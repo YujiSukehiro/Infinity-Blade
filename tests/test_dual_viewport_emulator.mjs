@@ -84,7 +84,7 @@ function computeElementLayoutRect(el, viewportW, viewportH, safeInsets, dodgeSca
   const cls = el.classList;
 
   // 1) Live Bot HUD pill (`top:44px; left:46%; transform:translateX(-50%)`)
-  if (el.id === 'ib-bot-hud') {
+  if (el.id === 'eb-bot-hud') {
     const w = Math.min(340, viewportW * 0.42);
     const h = 22;
     const cx = viewportW * 0.46;
@@ -92,76 +92,76 @@ function computeElementLayoutRect(el, viewportW, viewportH, safeInsets, dodgeSca
   }
 
   // 2) Combat HUD Top Bridge & Controls (`public/css/style.css` 1:1 rules)
-  if (cls.contains('ib-top-sword-notch')) {
+  if (cls.contains('eb-top-sword-notch')) {
     const w = 56;
     const h = 36;
     const left = viewportW * 0.5 - w * 0.5;
     return { left, top: st, width: w, height: h, right: left + w, bottom: st + h };
   }
-  if (cls.contains('ib-hp-wing-left')) {
+  if (cls.contains('eb-hp-wing-left')) {
     const left = sl;
     const right = viewportW * 0.5 - 34;
     return { left, top: st + 4, width: right - left, height: 18, right, bottom: st + 22 };
   }
-  if (cls.contains('ib-hp-wing-right')) {
+  if (cls.contains('eb-hp-wing-right')) {
     const left = viewportW * 0.5 + 34;
     const right = viewportW - sr;
     return { left, top: st + 4, width: right - left, height: 18, right, bottom: st + 22 };
   }
-  if (cls.contains('ib-foe-meta-strip')) {
+  if (cls.contains('eb-foe-meta-strip')) {
     const left = viewportW * 0.5 + 36;
     const right = viewportW - sr - 66;
     const w = Math.max(40, right - left);
     return { left, top: st + 24, width: w, height: 20, right: left + w, bottom: st + 44 };
   }
-  if (cls.contains('ib-radial-super')) {
+  if (cls.contains('eb-radial-super')) {
     return { left: sl, top: st + 28, width: 56, height: 56, right: sl + 56, bottom: st + 84 };
   }
-  if (cls.contains('ib-radial-magic')) {
+  if (cls.contains('eb-radial-magic')) {
     const left = viewportW - sr - 56;
     return { left, top: st + 28, width: 56, height: 56, right: left + 56, bottom: st + 84 };
   }
-  if (cls.contains('ib-dodge-left')) {
+  if (cls.contains('eb-dodge-left')) {
     const sz = 70 * dodgeScale;
     const top = viewportH - sb - sz;
     return { left: sl, top, width: sz, height: sz, right: sl + sz, bottom: top + sz };
   }
-  if (cls.contains('ib-dodge-right')) {
+  if (cls.contains('eb-dodge-right')) {
     const sz = 70 * dodgeScale;
     const left = viewportW - sr - sz;
     const top = viewportH - sb - sz;
     return { left, top, width: sz, height: sz, right: left + sz, bottom: top + sz };
   }
-  if (cls.contains('ib-shield-btn')) {
+  if (cls.contains('eb-shield-btn')) {
     const w = 78;
     const h = 74;
     const left = viewportW * 0.5 - w * 0.5;
     const top = viewportH - sb - h;
     return { left, top, width: w, height: h, right: left + w, bottom: top + h };
   }
-  if (cls.contains('ib-stab-reticle')) {
+  if (cls.contains('eb-stab-reticle')) {
     const pctL = parseFloat(el.style.left) || 50;
     const pctT = parseFloat(el.style.top) || 48;
     const cx = (pctL / 100) * viewportW;
     const cy = (pctT / 100) * viewportH;
     return { left: cx - 39, top: cy - 39, width: 78, height: 78, right: cx + 39, bottom: cy + 39 };
   }
-  if (cls.contains('ib-clash-widget')) {
+  if (cls.contains('eb-clash-widget')) {
     const cx = viewportW * 0.5;
     const cy = viewportH * 0.54;
     return { left: cx - 66, top: cy - 66, width: 132, height: 132, right: cx + 66, bottom: cy + 66 };
   }
-  if (cls.contains('ib-rune-draw-canvas')) {
+  if (cls.contains('eb-rune-draw-canvas')) {
     return { left: 0, top: 0, width: viewportW, height: viewportH, right: viewportW, bottom: viewportH };
   }
 
   // 3) Store / Inventory Split Layout (`left 42%` scanline rail + `right 58%` compact bottom-right card)
-  if (cls.contains('ib-inv-left-rail')) {
+  if (cls.contains('eb-inv-left-rail')) {
     const w = Math.min(420, Math.round(viewportW * 0.42));
     const h = viewportH - st - sb;
     return { left: sl, top: st, width: w, height: h, right: sl + w, bottom: st + h };
   }
-  if (cls.contains('ib-store-detail-card')) {
+  if (cls.contains('eb-store-detail-card')) {
     const w = Math.min(390, Math.round(viewportW * 0.52));
     const h = 110;
     const right = viewportW - sr - 10;
@@ -170,16 +170,16 @@ function computeElementLayoutRect(el, viewportW, viewportH, safeInsets, dodgeSca
   }
 
   // 4) Compact Centered Pause / Options Modals & Side-by-Side Touch/Mac Controls Reference Card
-  if (cls.contains('ib-modal-card')) {
+  if (cls.contains('eb-modal-card')) {
     const w = Math.min(670, Math.round(viewportW * 0.88));
     const h = Math.min(312, Math.round(viewportH * 0.86));
     const left = Math.round((viewportW - w) * 0.5);
     const top = Math.round((viewportH - h) * 0.5);
     return { left, top, width: w, height: h, right: left + w, bottom: top + h };
   }
-  if (cls.contains('ib-settings-grid')) {
+  if (cls.contains('eb-settings-grid')) {
     const modal = computeElementLayoutRect(
-      { id: '', classList: { contains: (c) => c === 'ib-modal-card' }, style: {} },
+      { id: '', classList: { contains: (c) => c === 'eb-modal-card' }, style: {} },
       viewportW,
       viewportH,
       safeInsets,
@@ -191,9 +191,9 @@ function computeElementLayoutRect(el, viewportW, viewportH, safeInsets, dodgeSca
     const h = 66;
     return { left, top, width: w, height: h, right: left + w, bottom: top + h };
   }
-  if (cls.contains('ib-controls-ref-card') || el.hasAttribute?.('data-controls-ref')) {
+  if (cls.contains('eb-controls-ref-card') || el.hasAttribute?.('data-controls-ref')) {
     const modal = computeElementLayoutRect(
-      { id: '', classList: { contains: (c) => c === 'ib-modal-card' }, style: {} },
+      { id: '', classList: { contains: (c) => c === 'eb-modal-card' }, style: {} },
       viewportW,
       viewportH,
       safeInsets,
@@ -216,7 +216,7 @@ function computeElementLayoutRect(el, viewportW, viewportH, safeInsets, dodgeSca
     el.hasAttribute?.('data-open-controls')
   ) {
     const modal = computeElementLayoutRect(
-      { id: '', classList: { contains: (c) => c === 'ib-modal-card' }, style: {} },
+      { id: '', classList: { contains: (c) => c === 'eb-modal-card' }, style: {} },
       viewportW,
       viewportH,
       safeInsets,
@@ -720,12 +720,12 @@ function createEmulatorViewport({
 
   const canvas = doc.createElement('canvas');
   canvas.id = 'game-canvas';
-  canvas.className = 'ib-webgl-canvas';
+  canvas.className = 'eb-webgl-canvas';
   doc.body.appendChild(canvas);
 
   const uiRoot = doc.createElement('div');
   uiRoot.id = 'ui-root';
-  uiRoot.className = 'ib-ui-root';
+  uiRoot.className = 'eb-ui-root';
   doc.body.appendChild(uiRoot);
 
   return {
@@ -847,8 +847,8 @@ test('1. Viewport 1 — iPhone Landscape Emulator (932x430, DPR 3, Touch, humanL
     await game.openCharacterStore();
     assertZeroLayoutOverlap(
       [
-        ['Store Left Rail', iphone.uiRoot.querySelector('.ib-inv-left-rail')],
-        ['Store Bottom-Right Card', iphone.uiRoot.querySelector('.ib-store-detail-card')],
+        ['Store Left Rail', iphone.uiRoot.querySelector('.eb-inv-left-rail')],
+        ['Store Bottom-Right Card', iphone.uiRoot.querySelector('.eb-store-detail-card')],
       ],
       932,
       430,
@@ -856,8 +856,8 @@ test('1. Viewport 1 — iPhone Landscape Emulator (932x430, DPR 3, Touch, humanL
     );
     assertZeroLayoutOverlap(
       [
-        ['Store Bottom-Right Card', iphone.uiRoot.querySelector('.ib-store-detail-card')],
-        ['Bot Status Pill', iphone.uiRoot.querySelector('#ib-bot-hud')],
+        ['Store Bottom-Right Card', iphone.uiRoot.querySelector('.eb-store-detail-card')],
+        ['Bot Status Pill', iphone.uiRoot.querySelector('#eb-bot-hud')],
       ],
       932,
       430,
@@ -880,7 +880,7 @@ test('1. Viewport 1 — iPhone Landscape Emulator (932x430, DPR 3, Touch, humanL
     );
     assertZeroLayoutOverlap(
       [
-        ['Options Settings Grid', iphone.uiRoot.querySelector('.ib-settings-grid')],
+        ['Options Settings Grid', iphone.uiRoot.querySelector('.eb-settings-grid')],
         ['Options Controls Ref Card', optRefCard],
         ['Restart BL1 Button', iphone.uiRoot.querySelector('[data-restart-bl1]')],
         ['Replay Tutorial Button', iphone.uiRoot.querySelector('[data-tutorial]')],
@@ -903,10 +903,10 @@ test('1. Viewport 1 — iPhone Landscape Emulator (932x430, DPR 3, Touch, humanL
     assert.equal(game.ui.activeScreen, UI_SCREENS.COMBAT);
     assertZeroLayoutOverlap(
       [
-        ['Player HP Wing', queryVisible(iphone.uiRoot, '.ib-hp-wing-left')],
-        ['Top Sword Pause Notch', queryVisible(iphone.uiRoot, '.ib-top-sword-notch')],
-        ['Wrecker HP Wing', queryVisible(iphone.uiRoot, '.ib-hp-wing-right')],
-        ['Wrecker Meta Strip', queryVisible(iphone.uiRoot, '.ib-foe-meta-strip')],
+        ['Player HP Wing', queryVisible(iphone.uiRoot, '.eb-hp-wing-left')],
+        ['Top Sword Pause Notch', queryVisible(iphone.uiRoot, '.eb-top-sword-notch')],
+        ['Wrecker HP Wing', queryVisible(iphone.uiRoot, '.eb-hp-wing-right')],
+        ['Wrecker Meta Strip', queryVisible(iphone.uiRoot, '.eb-foe-meta-strip')],
         ['Super Orb', queryVisible(iphone.uiRoot, '[data-super-btn]')],
         ['Magic Orb', queryVisible(iphone.uiRoot, '[data-magic-btn]')],
         ['Dodge Left', queryVisible(iphone.uiRoot, '[data-dodge-left]')],
@@ -921,11 +921,11 @@ test('1. Viewport 1 — iPhone Landscape Emulator (932x430, DPR 3, Touch, humanL
     const iphonePauseBtn = queryVisible(iphone.uiRoot, '[data-pause-btn]');
     assert.ok(iphonePauseBtn, 'Expected visible [data-pause-btn] on iPhone 932x430 Combat HUD');
     iphonePauseBtn.click();
-    const pauseRefCard = queryVisible(iphone.uiRoot, '.ib-combat-screen [data-controls-ref]');
+    const pauseRefCard = queryVisible(iphone.uiRoot, '.eb-combat-screen [data-controls-ref]');
     assert.ok(pauseRefCard, 'Combat PAUSE modal must render [data-controls-ref] card');
     assertZeroLayoutOverlap(
       [
-        ['Pause Settings Grid', queryVisible(iphone.uiRoot, '.ib-combat-screen .ib-settings-grid')],
+        ['Pause Settings Grid', queryVisible(iphone.uiRoot, '.eb-combat-screen .eb-settings-grid')],
         ['Pause Controls Ref Card', pauseRefCard],
         ['Resume Duel Button', queryVisible(iphone.uiRoot, '[data-resume]')],
         ['Exit To Title Button', queryVisible(iphone.uiRoot, '[data-title]')],
@@ -1071,7 +1071,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
 
   const findVisibleButtonByText = (substr) => {
     const needle = substr.toUpperCase();
-    for (const b of mac.uiRoot.querySelectorAll('button, .ib-tap-start-prompt, .ib-world-node')) {
+    for (const b of mac.uiRoot.querySelectorAll('button, .eb-tap-start-prompt, .eb-world-node')) {
       let cur = b;
       let hidden = false;
       while (cur && cur !== mac.uiRoot) {
@@ -1106,12 +1106,12 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     assert.equal(game.slot.prologueCompleted, false);
 
     // 1) Title Screen: Dismiss Splash -> Tap to Start -> Open Achievements via Left-Click -> Close via Mac `Escape`!
-    const splashOverlay = mac.uiRoot.querySelector('.ib-splash-overlay');
+    const splashOverlay = mac.uiRoot.querySelector('.eb-splash-overlay');
     if (splashOverlay && !splashOverlay.classList.contains('is-hidden')) {
       mouseClickEl(splashOverlay);
       step60Hz(game, 4);
     }
-    const tapStart = mac.uiRoot.querySelector('.ib-tap-start-prompt');
+    const tapStart = mac.uiRoot.querySelector('.eb-tap-start-prompt');
     if (tapStart && !tapStart.classList.contains('is-hidden')) {
       mouseClickEl(tapStart);
       step60Hz(game, 4);
@@ -1133,7 +1133,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     );
 
     if (game.ui.activeScreen === UI_SCREENS.CUTSCENE) {
-      const skipBtn = queryVisible(mac.uiRoot, '.ib-cutscene-ff-btn');
+      const skipBtn = queryVisible(mac.uiRoot, '.eb-cutscene-ff-btn');
       if (skipBtn) mouseClickEl(skipBtn);
       else game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
       await waitForCondition(() => game.phase === 'COMBAT', 'PrologueNODE_00 Combat start');
@@ -1170,7 +1170,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     // Advance Execution Cutscene -> "The First Ebb" Card -> Vow Cutscene -> `NODE_01` Exploration!
     for (let guard = 0; guard < 15 && game.phase !== 'EXPLORATION'; guard += 1) {
       if (game.ui.activeScreen === UI_SCREENS.CUTSCENE) {
-        const ff = queryVisible(mac.uiRoot, '.ib-cutscene-ff-btn');
+        const ff = queryVisible(mac.uiRoot, '.eb-cutscene-ff-btn');
         if (ff) mouseClickEl(ff);
         else game.ui.emit('CUTSCENE_COMPLETE', {});
       } else if (game.ui.activeScreen === UI_SCREENS.EBB_CARD) {
@@ -1198,8 +1198,8 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     );
 
     // 3) Mac Store: Trackpad `wheel` 360° Turntable + `OPTIONS` Controls Card Layout Audit + `Escape` to Close!
-    const topNotchExplore = queryVisible(mac.uiRoot, '.ib-exploration-screen .ib-top-sword-notch');
-    assert.ok(topNotchExplore, 'Expected visible .ib-top-sword-notch on Mac Exploration HUD');
+    const topNotchExplore = queryVisible(mac.uiRoot, '.eb-exploration-screen .eb-top-sword-notch');
+    assert.ok(topNotchExplore, 'Expected visible .eb-top-sword-notch on Mac Exploration HUD');
     mouseClickEl(topNotchExplore);
     await waitForCondition(
       () => game.phase === 'STORE' && game.ui.activeScreen === UI_SCREENS.CHARACTER_STORE,
@@ -1209,8 +1209,8 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
 
     assertZeroLayoutOverlap(
       [
-        ['Mac Store Left Rail', queryVisible(mac.uiRoot, '.ib-inv-left-rail')],
-        ['Mac Store Detail Card', queryVisible(mac.uiRoot, '.ib-store-detail-card')],
+        ['Mac Store Left Rail', queryVisible(mac.uiRoot, '.eb-inv-left-rail')],
+        ['Mac Store Detail Card', queryVisible(mac.uiRoot, '.eb-store-detail-card')],
       ],
       1440,
       900,
@@ -1237,7 +1237,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     assert.ok(macStoreRefCard.textContent.includes('Shift / Space'));
     assertZeroLayoutOverlap(
       [
-        ['Mac Options Settings Grid', queryVisible(mac.uiRoot, '.ib-settings-grid')],
+        ['Mac Options Settings Grid', queryVisible(mac.uiRoot, '.eb-settings-grid')],
         ['Mac Options Controls Ref Card', macStoreRefCard],
         ['Mac Restart BL1 Button', queryVisible(mac.uiRoot, '[data-restart-bl1]')],
         ['Mac Replay Tutorial Button', queryVisible(mac.uiRoot, '[data-tutorial]')],
@@ -1264,7 +1264,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     assert.equal(game.phase, 'EXPLORATION', 'Mac Escape key must close Store back to Exploration');
 
     // 4) Engage `NODE_01` Combat -> Verify Unsheathe + 1440x900 HUD Non-Overlap + Full Mac Input Matrix!
-    const engageBtn = queryVisible(mac.uiRoot, '.ib-engage-sword-ring') || findVisibleButtonByText('ENGAGE');
+    const engageBtn = queryVisible(mac.uiRoot, '.eb-engage-sword-ring') || findVisibleButtonByText('ENGAGE');
     if (engageBtn) mouseClickEl(engageBtn);
     else await game.engageCurrentEncounter({ skipIntro: false });
     await waitForCondition(
@@ -1278,10 +1278,10 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
 
     assertZeroLayoutOverlap(
       [
-        ['Mac Player HP Wing', mac.uiRoot.querySelector('.ib-hp-wing-left')],
-        ['Mac Top Sword Pause Notch', mac.uiRoot.querySelector('.ib-top-sword-notch')],
-        ['Mac Wrecker HP Wing', mac.uiRoot.querySelector('.ib-hp-wing-right')],
-        ['Mac Wrecker Meta Strip', mac.uiRoot.querySelector('.ib-foe-meta-strip')],
+        ['Mac Player HP Wing', mac.uiRoot.querySelector('.eb-hp-wing-left')],
+        ['Mac Top Sword Pause Notch', mac.uiRoot.querySelector('.eb-top-sword-notch')],
+        ['Mac Wrecker HP Wing', mac.uiRoot.querySelector('.eb-hp-wing-right')],
+        ['Mac Wrecker Meta Strip', mac.uiRoot.querySelector('.eb-foe-meta-strip')],
         ['Mac Super Orb', mac.uiRoot.querySelector('[data-super-btn]')],
         ['Mac Magic Orb', mac.uiRoot.querySelector('[data-magic-btn]')],
         ['Mac Dodge Left', mac.uiRoot.querySelector('[data-dodge-left]')],
@@ -1297,11 +1297,11 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     tapKey('Escape');
     assert.equal(game.combatPaused, true, 'Mac Escape must pause active combat');
     assert.equal(game.ui.combatHUD.pauseModalOpen, true);
-    const macPauseRef = mac.uiRoot.querySelector('.ib-combat-screen [data-controls-ref]');
+    const macPauseRef = mac.uiRoot.querySelector('.eb-combat-screen [data-controls-ref]');
     assert.ok(macPauseRef, 'Mac Combat PAUSE modal must display [data-controls-ref]');
     assertZeroLayoutOverlap(
       [
-        ['Mac Pause Settings Grid', mac.uiRoot.querySelector('.ib-combat-screen .ib-settings-grid')],
+        ['Mac Pause Settings Grid', mac.uiRoot.querySelector('.eb-combat-screen .eb-settings-grid')],
         ['Mac Pause Controls Ref Card', macPauseRef],
         ['Mac Resume Button', mac.uiRoot.querySelector('[data-resume]')],
         ['Mac Exit Title Button', mac.uiRoot.querySelector('[data-title]')],
@@ -1550,8 +1550,8 @@ test('3. Viewport 3 — Console / MFi Gamepad Emulator (1920x1080, DPR 2, Gamepa
     assert.ok(report.socketTransitionsVerified.includes('ChestMount->WeaponMountR'));
     assert.ok(report.socketTransitionsVerified.includes('WeaponMountR->ChestMount'));
 
-    const botHudEl = consoleView.uiRoot.querySelector('#ib-bot-hud');
-    assert.ok(botHudEl, 'Expected live #ib-bot-hud status pill on Console 1920x1080 viewport');
+    const botHudEl = consoleView.uiRoot.querySelector('#eb-bot-hud');
+    assert.ok(botHudEl, 'Expected live #eb-bot-hud status pill on Console 1920x1080 viewport');
     assert.ok(
       botHudEl.textContent.startsWith('[BOT PASS] 22_COMPLETE') && botHudEl.textContent.includes('Err:0'),
       `Expected [BOT PASS] 22_COMPLETE ... Err:0, got "${botHudEl.textContent}"`
@@ -1587,10 +1587,10 @@ test('3. Viewport 3 — Console / MFi Gamepad Emulator (1920x1080, DPR 2, Gamepa
     assert.equal(game.ui.activeScreen, UI_SCREENS.COMBAT);
     assertZeroLayoutOverlap(
       [
-        ['Player HP Wing', queryVisible(consoleView.uiRoot, '.ib-hp-wing-left')],
-        ['Top Sword Pause Notch', queryVisible(consoleView.uiRoot, '.ib-top-sword-notch')],
-        ['Wrecker HP Wing', queryVisible(consoleView.uiRoot, '.ib-hp-wing-right')],
-        ['Wrecker Meta Strip', queryVisible(consoleView.uiRoot, '.ib-foe-meta-strip')],
+        ['Player HP Wing', queryVisible(consoleView.uiRoot, '.eb-hp-wing-left')],
+        ['Top Sword Pause Notch', queryVisible(consoleView.uiRoot, '.eb-top-sword-notch')],
+        ['Wrecker HP Wing', queryVisible(consoleView.uiRoot, '.eb-hp-wing-right')],
+        ['Wrecker Meta Strip', queryVisible(consoleView.uiRoot, '.eb-foe-meta-strip')],
         ['Super Orb', queryVisible(consoleView.uiRoot, '[data-super-btn]')],
         ['Magic Orb', queryVisible(consoleView.uiRoot, '[data-magic-btn]')],
         ['Dodge Left', queryVisible(consoleView.uiRoot, '[data-dodge-left]')],
@@ -1677,8 +1677,8 @@ test('4. Viewport 4 — Compact iPhone SE Landscape Emulator (667x375, DPR 2, To
     assert.ok(report.socketTransitionsVerified.includes('ChestMount->WeaponMountR'));
     assert.ok(report.socketTransitionsVerified.includes('WeaponMountR->ChestMount'));
 
-    const botHudEl = iphoneSE.uiRoot.querySelector('#ib-bot-hud');
-    assert.ok(botHudEl, 'Expected live #ib-bot-hud status pill on Compact iPhone SE 667x375');
+    const botHudEl = iphoneSE.uiRoot.querySelector('#eb-bot-hud');
+    assert.ok(botHudEl, 'Expected live #eb-bot-hud status pill on Compact iPhone SE 667x375');
     assert.ok(
       botHudEl.textContent.startsWith('[BOT PASS] 22_COMPLETE') && botHudEl.textContent.includes('Err:0'),
       `Expected [BOT PASS] 22_COMPLETE ... Err:0, got "${botHudEl.textContent}"`
@@ -1700,8 +1700,8 @@ test('4. Viewport 4 — Compact iPhone SE Landscape Emulator (667x375, DPR 2, To
     await game.openCharacterStore();
     assertZeroLayoutOverlap(
       [
-        ['SE Store Left Rail', iphoneSE.uiRoot.querySelector('.ib-inv-left-rail')],
-        ['SE Store Bottom-Right Card', iphoneSE.uiRoot.querySelector('.ib-store-detail-card')],
+        ['SE Store Left Rail', iphoneSE.uiRoot.querySelector('.eb-inv-left-rail')],
+        ['SE Store Bottom-Right Card', iphoneSE.uiRoot.querySelector('.eb-store-detail-card')],
       ],
       667,
       375,
@@ -1719,7 +1719,7 @@ test('4. Viewport 4 — Compact iPhone SE Landscape Emulator (667x375, DPR 2, To
     assert.equal(seOptRefCard.getAttribute('data-active-input-mode'), 'TOUCH');
     assertZeroLayoutOverlap(
       [
-        ['SE Options Settings Grid', iphoneSE.uiRoot.querySelector('.ib-settings-grid')],
+        ['SE Options Settings Grid', iphoneSE.uiRoot.querySelector('.eb-settings-grid')],
         ['SE Options Controls Ref Card', seOptRefCard],
         ['SE Restart BL1 Button', iphoneSE.uiRoot.querySelector('[data-restart-bl1]')],
         ['SE Replay Tutorial Button', iphoneSE.uiRoot.querySelector('[data-tutorial]')],
@@ -1741,10 +1741,10 @@ test('4. Viewport 4 — Compact iPhone SE Landscape Emulator (667x375, DPR 2, To
     assert.equal(game.ui.activeScreen, UI_SCREENS.COMBAT);
     assertZeroLayoutOverlap(
       [
-        ['Player HP Wing', queryVisible(iphoneSE.uiRoot, '.ib-hp-wing-left')],
-        ['Top Sword Pause Notch', queryVisible(iphoneSE.uiRoot, '.ib-top-sword-notch')],
-        ['Wrecker HP Wing', queryVisible(iphoneSE.uiRoot, '.ib-hp-wing-right')],
-        ['Wrecker Meta Strip', queryVisible(iphoneSE.uiRoot, '.ib-foe-meta-strip')],
+        ['Player HP Wing', queryVisible(iphoneSE.uiRoot, '.eb-hp-wing-left')],
+        ['Top Sword Pause Notch', queryVisible(iphoneSE.uiRoot, '.eb-top-sword-notch')],
+        ['Wrecker HP Wing', queryVisible(iphoneSE.uiRoot, '.eb-hp-wing-right')],
+        ['Wrecker Meta Strip', queryVisible(iphoneSE.uiRoot, '.eb-foe-meta-strip')],
         ['Super Orb', queryVisible(iphoneSE.uiRoot, '[data-super-btn]')],
         ['Magic Orb', queryVisible(iphoneSE.uiRoot, '[data-magic-btn]')],
         ['Dodge Left', queryVisible(iphoneSE.uiRoot, '[data-dodge-left]')],
@@ -1759,11 +1759,11 @@ test('4. Viewport 4 — Compact iPhone SE Landscape Emulator (667x375, DPR 2, To
     const sePauseBtn = queryVisible(iphoneSE.uiRoot, '[data-pause-btn]');
     assert.ok(sePauseBtn, 'Expected visible [data-pause-btn] on 667x375 Combat HUD');
     sePauseBtn.click();
-    const sePauseRefCard = queryVisible(iphoneSE.uiRoot, '.ib-combat-screen [data-controls-ref]');
+    const sePauseRefCard = queryVisible(iphoneSE.uiRoot, '.eb-combat-screen [data-controls-ref]');
     assert.ok(sePauseRefCard, 'Combat PAUSE modal must render [data-controls-ref] on 667x375');
     assertZeroLayoutOverlap(
       [
-        ['SE Pause Settings Grid', queryVisible(iphoneSE.uiRoot, '.ib-combat-screen .ib-settings-grid')],
+        ['SE Pause Settings Grid', queryVisible(iphoneSE.uiRoot, '.eb-combat-screen .eb-settings-grid')],
         ['SE Pause Controls Ref Card', sePauseRefCard],
         ['SE Resume Duel Button', queryVisible(iphoneSE.uiRoot, '[data-resume]')],
         ['SE Exit To Title Button', queryVisible(iphoneSE.uiRoot, '[data-title]')],
@@ -1863,8 +1863,8 @@ test('5. Viewport 5 — QHD 27" Desktop Emulator (2560x1440, DPR 2, Keyboard + M
       `Expected live WheelEvent dispatches (Store turntable + Exploration pan) >= 2, got ${report.wheelEventsDispatched}`
     );
 
-    const botHudEl = qhd.uiRoot.querySelector('#ib-bot-hud');
-    assert.ok(botHudEl, 'Expected live #ib-bot-hud status pill on QHD 2560x1440 viewport');
+    const botHudEl = qhd.uiRoot.querySelector('#eb-bot-hud');
+    assert.ok(botHudEl, 'Expected live #eb-bot-hud status pill on QHD 2560x1440 viewport');
     assert.ok(
       botHudEl.textContent.startsWith('[BOT PASS] 22_COMPLETE') && botHudEl.textContent.includes('Err:0'),
       `Expected [BOT PASS] 22_COMPLETE ... Err:0, got "${botHudEl.textContent}"`
@@ -1886,9 +1886,9 @@ test('5. Viewport 5 — QHD 27" Desktop Emulator (2560x1440, DPR 2, Keyboard + M
     await game.openCharacterStore();
     assertZeroLayoutOverlap(
       [
-        ['QHD Store Left Rail', qhd.uiRoot.querySelector('.ib-inv-left-rail')],
-        ['QHD Store Bottom-Right Card', qhd.uiRoot.querySelector('.ib-store-detail-card')],
-        ['QHD Bot Status Pill', qhd.uiRoot.querySelector('#ib-bot-hud')],
+        ['QHD Store Left Rail', qhd.uiRoot.querySelector('.eb-inv-left-rail')],
+        ['QHD Store Bottom-Right Card', qhd.uiRoot.querySelector('.eb-store-detail-card')],
+        ['QHD Bot Status Pill', qhd.uiRoot.querySelector('#eb-bot-hud')],
       ],
       2560,
       1440,
@@ -1906,7 +1906,7 @@ test('5. Viewport 5 — QHD 27" Desktop Emulator (2560x1440, DPR 2, Keyboard + M
     assert.equal(qhdOptRefCard.getAttribute('data-active-input-mode'), 'KEYBOARD');
     assertZeroLayoutOverlap(
       [
-        ['QHD Options Settings Grid', qhd.uiRoot.querySelector('.ib-settings-grid')],
+        ['QHD Options Settings Grid', qhd.uiRoot.querySelector('.eb-settings-grid')],
         ['QHD Options Controls Ref Card', qhdOptRefCard],
         ['QHD Restart BL1 Button', qhd.uiRoot.querySelector('[data-restart-bl1]')],
         ['QHD Replay Tutorial Button', qhd.uiRoot.querySelector('[data-tutorial]')],
@@ -1928,10 +1928,10 @@ test('5. Viewport 5 — QHD 27" Desktop Emulator (2560x1440, DPR 2, Keyboard + M
     assert.equal(game.ui.activeScreen, UI_SCREENS.COMBAT);
     assertZeroLayoutOverlap(
       [
-        ['Player HP Wing', queryVisible(qhd.uiRoot, '.ib-hp-wing-left')],
-        ['Top Sword Pause Notch', queryVisible(qhd.uiRoot, '.ib-top-sword-notch')],
-        ['Wrecker HP Wing', queryVisible(qhd.uiRoot, '.ib-hp-wing-right')],
-        ['Wrecker Meta Strip', queryVisible(qhd.uiRoot, '.ib-foe-meta-strip')],
+        ['Player HP Wing', queryVisible(qhd.uiRoot, '.eb-hp-wing-left')],
+        ['Top Sword Pause Notch', queryVisible(qhd.uiRoot, '.eb-top-sword-notch')],
+        ['Wrecker HP Wing', queryVisible(qhd.uiRoot, '.eb-hp-wing-right')],
+        ['Wrecker Meta Strip', queryVisible(qhd.uiRoot, '.eb-foe-meta-strip')],
         ['Super Orb', queryVisible(qhd.uiRoot, '[data-super-btn]')],
         ['Magic Orb', queryVisible(qhd.uiRoot, '[data-magic-btn]')],
         ['Dodge Left', queryVisible(qhd.uiRoot, '[data-dodge-left]')],
@@ -1946,11 +1946,11 @@ test('5. Viewport 5 — QHD 27" Desktop Emulator (2560x1440, DPR 2, Keyboard + M
     const qhdPauseBtn = queryVisible(qhd.uiRoot, '[data-pause-btn]');
     assert.ok(qhdPauseBtn, 'Expected visible [data-pause-btn] on 2560x1440 Combat HUD');
     qhdPauseBtn.click();
-    const qhdPauseRefCard = queryVisible(qhd.uiRoot, '.ib-combat-screen [data-controls-ref]');
+    const qhdPauseRefCard = queryVisible(qhd.uiRoot, '.eb-combat-screen [data-controls-ref]');
     assert.ok(qhdPauseRefCard, 'Combat PAUSE modal must render [data-controls-ref] on 2560x1440');
     assertZeroLayoutOverlap(
       [
-        ['QHD Pause Settings Grid', queryVisible(qhd.uiRoot, '.ib-combat-screen .ib-settings-grid')],
+        ['QHD Pause Settings Grid', queryVisible(qhd.uiRoot, '.eb-combat-screen .eb-settings-grid')],
         ['QHD Pause Controls Ref Card', qhdPauseRefCard],
         ['QHD Resume Duel Button', queryVisible(qhd.uiRoot, '[data-resume]')],
         ['QHD Exit To Title Button', queryVisible(qhd.uiRoot, '[data-title]')],
@@ -2152,8 +2152,8 @@ test('6. Cycle 29 MOSS-Zeta 1.0x Real-Time Harness (?bot=zeta, 200ms Action Wind
       'Expected live ui.updateZetaRealtimeOverlay(telemetry) updates during ?bot=zeta run'
     );
     assert.ok(
-      zetaView.win.__IB_ZETA_REPORT__ && zetaView.win.__IB_ZETA_REPORT__.actionWindowMs === 200,
-      'Expected window.__IB_ZETA_REPORT__ published live'
+      zetaView.win.__EB_ZETA_REPORT__ && zetaView.win.__EB_ZETA_REPORT__.actionWindowMs === 200,
+      'Expected window.__EB_ZETA_REPORT__ published live'
     );
 
     game.destroy();

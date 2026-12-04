@@ -349,26 +349,26 @@ export class UIManager {
  }
  mount(rootElement) {
   this.root = rootElement;
-  this.root.classList.add("ib-ui-root");
+  this.root.classList.add("eb-ui-root");
   const doc = this.root.ownerDocument;
   const allowPortrait = this._isPortraitAllowedByQuery();
   this.portraitGuard = doc.createElement("div");
   this.portraitGuard.className = allowPortrait
-   ? "ib-portrait-guard force-dismissed"
-   : "ib-portrait-guard";
+   ? "eb-portrait-guard force-dismissed"
+   : "eb-portrait-guard";
   this.portraitGuard.setAttribute("data-portrait-guard", "true");
   this.portraitGuard.setAttribute("data-portrait-active", "false");
   this.portraitGuard.setAttribute("aria-hidden", "true");
   this.portraitGuard.innerHTML = `
-   <div class="ib-portrait-card">
-    <div class="ib-portrait-filigree" aria-hidden="true">
-     <span class="ib-portrait-filigree-line"></span>
-     <span class="ib-portrait-filigree-gem">◆</span>
-     <span class="ib-portrait-filigree-line is-right"></span>
+   <div class="eb-portrait-card">
+    <div class="eb-portrait-filigree" aria-hidden="true">
+     <span class="eb-portrait-filigree-line"></span>
+     <span class="eb-portrait-filigree-gem">◆</span>
+     <span class="eb-portrait-filigree-line is-right"></span>
     </div>
-    <div class="ib-rotate-glyph-stage" aria-hidden="true">
-     <div class="ib-rotate-orbit-ring"></div>
-     <div class="ib-rotate-glyph">
+    <div class="eb-rotate-glyph-stage" aria-hidden="true">
+     <div class="eb-rotate-orbit-ring"></div>
+     <div class="eb-rotate-glyph">
       <svg viewBox="0 0 96 58" width="96" height="58" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
        <rect x="3" y="3" width="90" height="52" rx="11" stroke="#EEC462" stroke-width="2.6" fill="rgba(9, 15, 25, 0.92)" />
        <rect x="7" y="7" width="82" height="44" rx="7.5" stroke="rgba(107, 228, 255, 0.42)" stroke-width="1.1" />
@@ -377,23 +377,23 @@ export class UIManager {
       </svg>
      </div>
     </div>
-    <div class="ib-portrait-kicker">STACK WIDESCREEN PRESENTATION</div>
-    <div class="ib-portrait-title">ROTATE DEVICE TO LANDSCAPE</div>
-    <div class="ib-portrait-sub">Ebbsworn is made for widescreen landscape. Rotate your phone horizontally to resume.</div>
-    <div class="ib-portrait-filigree" aria-hidden="true">
-     <span class="ib-portrait-filigree-line"></span>
-     <span class="ib-portrait-filigree-gem">❖</span>
-     <span class="ib-portrait-filigree-line is-right"></span>
+    <div class="eb-portrait-kicker">STACK WIDESCREEN PRESENTATION</div>
+    <div class="eb-portrait-title">ROTATE DEVICE TO LANDSCAPE</div>
+    <div class="eb-portrait-sub">Ebbsworn is made for widescreen landscape. Rotate your phone horizontally to resume.</div>
+    <div class="eb-portrait-filigree" aria-hidden="true">
+     <span class="eb-portrait-filigree-line"></span>
+     <span class="eb-portrait-filigree-gem">❖</span>
+     <span class="eb-portrait-filigree-line is-right"></span>
     </div>
    </div>
   `;
   this.root.appendChild(this.portraitGuard);
   this.toastEl = doc.createElement("div");
-  this.toastEl.className = "ib-achievement-toast is-hidden";
+  this.toastEl.className = "eb-achievement-toast is-hidden";
   this.toastEl.style.display = "none";
   this.root.appendChild(this.toastEl);
   this.zetaPillEl = doc.createElement("div");
-  this.zetaPillEl.className = "ib-zeta-hud-pill is-hidden";
+  this.zetaPillEl.className = "eb-zeta-hud-pill is-hidden";
   this.zetaPillEl.setAttribute("data-zeta-hud-pill", "true");
   this.zetaPillEl.setAttribute("data-zeta-active", "false");
   this.zetaPillEl.setAttribute("aria-hidden", "true");
@@ -487,56 +487,56 @@ export class UIManager {
  _mountLoadingScreen(doc) {
   if (!doc || !this.root) return;
   const overlay = doc.createElement("div");
-  overlay.className = "ib-loading-screen is-hidden";
-  overlay.setAttribute("data-ib-loading-screen", "true");
+  overlay.className = "eb-loading-screen is-hidden";
+  overlay.setAttribute("data-eb-loading-screen", "true");
   overlay.setAttribute("data-loading-visible", "false");
   overlay.setAttribute("data-loading-fading", "false");
   overlay.setAttribute("aria-hidden", "true");
   overlay.style.display = "none";
   const vignette = doc.createElement("div");
-  vignette.className = "ib-loading-vignette";
+  vignette.className = "eb-loading-vignette";
   vignette.setAttribute("aria-hidden", "true");
   const center = doc.createElement("div");
-  center.className = "ib-loading-center";
+  center.className = "eb-loading-center";
   const crest = doc.createElement("div");
-  crest.className = "ib-loading-crest";
+  crest.className = "eb-loading-crest";
   crest.setAttribute("data-loading-crest", "true");
   crest.setAttribute("aria-hidden", "true");
   const outerRing = doc.createElement("div");
-  outerRing.className = "ib-loading-crest-outer";
+  outerRing.className = "eb-loading-crest-outer";
   const innerRing = doc.createElement("div");
-  innerRing.className = "ib-loading-crest-inner";
+  innerRing.className = "eb-loading-crest-inner";
   const glyph = doc.createElement("div");
-  glyph.className = "ib-loading-crest-glyph";
+  glyph.className = "eb-loading-crest-glyph";
   glyph.innerHTML = `<svg viewBox="0 0 36 48" width="30" height="40" fill="none"><path d="M18 3L21.5 11L20 31H16L14.5 11L18 3Z" fill="#FFE69A" stroke="#C59638" stroke-width="1.2"/><path d="M9 31H27L24 34.5H12L9 31Z" fill="#EEC462"/><rect x="16.4" y="34.5" width="3.2" height="8" rx="1" fill="#A97926"/><circle cx="18" cy="44" r="2.2" fill="#6BE4FF"/></svg>`;
   crest.append(outerRing, innerRing, glyph);
   const kicker = doc.createElement("div");
-  kicker.className = "ib-loading-kicker";
+  kicker.className = "eb-loading-kicker";
   kicker.textContent = "EBBSWORN • SLACK WATER";
   const titleEl = doc.createElement("div");
-  titleEl.className = "ib-loading-title";
+  titleEl.className = "eb-loading-title";
   titleEl.setAttribute("data-loading-title", "true");
   titleEl.textContent = this._loadingScreenState.title;
   const subtitleEl = doc.createElement("div");
-  subtitleEl.className = "ib-loading-subtitle is-hidden";
+  subtitleEl.className = "eb-loading-subtitle is-hidden";
   subtitleEl.setAttribute("data-loading-subtitle", "true");
   const progWrap = doc.createElement("div");
-  progWrap.className = "ib-loading-progress-wrap";
+  progWrap.className = "eb-loading-progress-wrap";
   progWrap.setAttribute("data-loading-progress", "true");
   const track = doc.createElement("div");
-  track.className = "ib-loading-bar-track";
+  track.className = "eb-loading-bar-track";
   const fill = doc.createElement("div");
-  fill.className = "ib-loading-bar-fill";
+  fill.className = "eb-loading-bar-fill";
   fill.setAttribute("data-loading-bar-fill", "true");
   fill.style.width = "0%";
   track.appendChild(fill);
   const pctEl = doc.createElement("div");
-  pctEl.className = "ib-loading-pct";
+  pctEl.className = "eb-loading-pct";
   pctEl.setAttribute("data-loading-pct", "true");
   pctEl.textContent = "0%";
   progWrap.append(track, pctEl);
   const tipEl = doc.createElement("div");
-  tipEl.className = "ib-loading-tip";
+  tipEl.className = "eb-loading-tip";
   tipEl.setAttribute("data-loading-tip", "true");
   tipEl.textContent = this._loadingScreenState.tip;
   center.append(crest, kicker, titleEl, subtitleEl, progWrap, tipEl);
@@ -717,13 +717,13 @@ export class UIManager {
   }
   for (const styleHost of [this.root?.style, this.root?.ownerDocument?.documentElement?.style]) {
    if (!styleHost?.setProperty) continue;
-   styleHost.setProperty("--ib-cb-player-hp", pal.playerHp);
-   styleHost.setProperty("--ib-cb-enemy-hp", pal.enemyHp);
-   styleHost.setProperty("--ib-cb-pos-delta", pal.posDelta);
-   styleHost.setProperty("--ib-cb-neg-delta", pal.negDelta);
-   styleHost.setProperty("--ib-cb-stab-ring", pal.stabRing);
-   styleHost.setProperty("--ib-subtitle-scale", subScaleStr);
-   styleHost.setProperty("--ib-motion-scale", motionStr);
+   styleHost.setProperty("--eb-cb-player-hp", pal.playerHp);
+   styleHost.setProperty("--eb-cb-enemy-hp", pal.enemyHp);
+   styleHost.setProperty("--eb-cb-pos-delta", pal.posDelta);
+   styleHost.setProperty("--eb-cb-neg-delta", pal.negDelta);
+   styleHost.setProperty("--eb-cb-stab-ring", pal.stabRing);
+   styleHost.setProperty("--eb-subtitle-scale", subScaleStr);
+   styleHost.setProperty("--eb-motion-scale", motionStr);
   }
  }
  setAccessibilityOptions(patch = {}, { fromSubScreenEvent = false } = {}) {
@@ -866,15 +866,15 @@ export class UIManager {
   const formatted = formatVictoryDuelReport(rawReport, { colorblindMode: cbMode });
   if (!formatted) return null;
   const doc = this.modals.el.ownerDocument;
-  const victoryCard = this.modals.el.querySelector(".ib-victory-card") || this.modals.el;
+  const victoryCard = this.modals.el.querySelector(".eb-victory-card") || this.modals.el;
   const strip = doc.createElement("div");
-  strip.className = `ib-victory-rank-strip is-grade-${formatted.grade.replace("+", "-plus").toLowerCase()}${
+  strip.className = `eb-victory-rank-strip is-grade-${formatted.grade.replace("+", "-plus").toLowerCase()}${
    formatted.flawlessVictory ? " is-flawless" : ""
   }`;
   strip.setAttribute("data-victory-duel-craft", "true");
   strip.setAttribute("data-colorblind-mode", cbMode);
   const seal = doc.createElement("div");
-  seal.className = "ib-victory-rank-seal";
+  seal.className = "eb-victory-rank-seal";
   seal.setAttribute("data-victory-grade", formatted.grade);
   seal.setAttribute("data-flawless", formatted.flawlessVictory ? "true" : "false");
   seal.setAttribute("data-rank-color", formatted.sealColor);
@@ -882,11 +882,11 @@ export class UIManager {
   seal.style.borderColor = formatted.sealBorder;
   seal.textContent = formatted.sealText;
   const masteryWrap = doc.createElement("div");
-  masteryWrap.className = "ib-victory-mastery-chips";
+  masteryWrap.className = "eb-victory-mastery-chips";
   masteryWrap.setAttribute("data-victory-mastery-strip", "true");
   for (const ch of formatted.chips) {
    const pill = doc.createElement("span");
-   pill.className = `ib-victory-mastery-chip${ch.isFlawlessGold ? " is-flawless-gold" : ""}`;
+   pill.className = `eb-victory-mastery-chip${ch.isFlawlessGold ? " is-flawless-gold" : ""}`;
    pill.setAttribute("data-mastery-chip", ch.key);
    pill.setAttribute("data-chip-color", ch.color);
    pill.style.color = ch.color;
@@ -963,13 +963,13 @@ export class UIManager {
   this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt", "is-controller-toast");
   this.toastEl.classList.add("is-controller-toast");
   const orb = doc.createElement("span");
-  orb.className = "ib-ach-trophy-orb";
+  orb.className = "eb-ach-trophy-orb";
   orb.setAttribute("aria-hidden", "true");
   orb.textContent = "🎮";
   const copy = doc.createElement("span");
-  copy.className = "ib-ach-copy";
+  copy.className = "eb-ach-copy";
   const kicker = doc.createElement("span");
-  kicker.className = "ib-ach-kicker";
+  kicker.className = "eb-ach-kicker";
   const cleanModel = String(controllerId || "").trim().slice(0, 36);
   kicker.textContent = cleanModel
    ? cleanModel.toUpperCase()
@@ -977,7 +977,7 @@ export class UIManager {
     ? "GAMEPAD INPUT ACTIVE"
     : "GAMEPAD INPUT ENDED";
   const headline = doc.createElement("span");
-  headline.className = "ib-ach-headline";
+  headline.className = "eb-ach-headline";
   headline.textContent = connected ? "CONTROLLER CONNECTED" : "CONTROLLER DISCONNECTED";
   copy.append(kicker, headline);
   this.toastEl.append(orb, copy);
@@ -1146,13 +1146,13 @@ export class UIManager {
  syncAccessibleSemantics() {
   if (!this.root) return;
   this._syncControlsGuideCards();
-  const pauseBackdrop = this.combatHUD?.nodes?.pauseHost?.querySelector?.(".ib-modal-backdrop");
+  const pauseBackdrop = this.combatHUD?.nodes?.pauseHost?.querySelector?.(".eb-modal-backdrop");
   if (pauseBackdrop) {
    pauseBackdrop.setAttribute("role", "dialog");
    pauseBackdrop.setAttribute("aria-modal", "true");
    pauseBackdrop.setAttribute("aria-label", "Combat Paused");
   }
-  const optBackdrop = this.characterStoreUI?.el?.querySelector?.("[data-options-modal], .ib-modal-backdrop");
+  const optBackdrop = this.characterStoreUI?.el?.querySelector?.("[data-options-modal], .eb-modal-backdrop");
   if (optBackdrop) {
    optBackdrop.setAttribute("role", "dialog");
    optBackdrop.setAttribute("aria-modal", "true");
@@ -1161,7 +1161,7 @@ export class UIManager {
    }
   }
   if (this.modals?.el && !this.modals.el.classList.contains("is-hidden")) {
-   const modBackdrop = this.modals.el.querySelector(".ib-modal-backdrop");
+   const modBackdrop = this.modals.el.querySelector(".eb-modal-backdrop");
    if (modBackdrop && (this.modals.mode === "VICTORY" || this.modals.mode === "DEFEAT")) {
     modBackdrop.setAttribute("role", "dialog");
     modBackdrop.setAttribute("aria-modal", "true");
@@ -1194,24 +1194,24 @@ export class UIManager {
   }
   const ffBtn = this.cutscenePlayer?.el?.querySelector?.("[data-credits-ff]");
   if (ffBtn) {
-   const isFast = this.cutscenePlayer.creditsSpeed === 2 || ffBtn.classList.contains("ib-btn-gold");
+   const isFast = this.cutscenePlayer.creditsSpeed === 2 || ffBtn.classList.contains("eb-btn-gold");
    ffBtn.setAttribute("aria-pressed", isFast ? "true" : "false");
-   if (!ffBtn._ibAriaSynced) {
-    ffBtn._ibAriaSynced = true;
+   if (!ffBtn._ebAriaSynced) {
+    ffBtn._ebAriaSynced = true;
     ffBtn.addEventListener("click", () => {
-     const nowFast = this.cutscenePlayer.creditsSpeed === 2 || ffBtn.classList.contains("ib-btn-gold");
+     const nowFast = this.cutscenePlayer.creditsSpeed === 2 || ffBtn.classList.contains("eb-btn-gold");
      ffBtn.setAttribute("aria-pressed", nowFast ? "true" : "false");
     });
    }
   }
-  const inspBtn = this.explorationHUD?.el?.querySelector?.(".ib-inspect-btn");
+  const inspBtn = this.explorationHUD?.el?.querySelector?.(".eb-inspect-btn");
   if (inspBtn) {
    inspBtn.setAttribute("aria-pressed", this.explorationHUD.inspectOpen ? "true" : "false");
    if (!inspBtn.getAttribute("aria-label")) {
     inspBtn.setAttribute("aria-label", "Toggle Area Info");
    }
   }
-  const worldNodes = this.root.querySelectorAll?.(".ib-world-node") || [];
+  const worldNodes = this.root.querySelectorAll?.(".eb-world-node") || [];
   for (const wn of worldNodes) {
    if (!wn.getAttribute("role")) wn.setAttribute("role", "button");
    if (!wn.getAttribute("tabindex")) wn.setAttribute("tabindex", "0");
@@ -1227,7 +1227,7 @@ export class UIManager {
     btn.setAttribute("aria-label", titleHint);
     continue;
    }
-   if (btn.classList?.contains("ib-top-sword-notch")) {
+   if (btn.classList?.contains("eb-top-sword-notch")) {
     btn.setAttribute("aria-label", "Open Inventory and Character");
    } else if (btn.hasAttribute?.("data-pause-btn")) {
     btn.setAttribute("aria-label", "Pause Combat");
@@ -1256,19 +1256,19 @@ export class UIManager {
   this.closeAchievementsModal();
   const doc = this.root.ownerDocument;
   const backdrop = doc.createElement("div");
-  backdrop.className = "ib-modal-backdrop ib-interactive";
+  backdrop.className = "eb-modal-backdrop eb-interactive";
   backdrop.setAttribute("data-achievements-modal", "1");
   backdrop.setAttribute("role", "dialog");
   backdrop.setAttribute("aria-modal", "true");
   backdrop.setAttribute("aria-label", "Game Center Achievements");
   const card = doc.createElement("div");
-  card.className = "ib-panel ib-panel-gold ib-modal-card";
+  card.className = "eb-panel eb-panel-gold eb-modal-card";
   card.style.maxWidth = "600px";
   const title = doc.createElement("div");
-  title.className = "ib-dialog-title";
+  title.className = "eb-dialog-title";
   title.textContent = "GAME CENTER ACHIEVEMENTS (15)";
   const listWrap = doc.createElement("div");
-  listWrap.className = "ib-achievements-list";
+  listWrap.className = "eb-achievements-list";
   const items =
    Array.isArray(achievements) && achievements.length > 0
     ? achievements
@@ -1280,13 +1280,13 @@ export class UIManager {
      }));
   for (const ach of items) {
    const row = doc.createElement("div");
-   row.className = `ib-ach-modal-row${ach.unlocked ? " is-unlocked" : ""}`;
+   row.className = `eb-ach-modal-row${ach.unlocked ? " is-unlocked" : ""}`;
    row.textContent = `${ach.unlocked ? "🏆" : "•"} ${ach.title} (${ach.points || 10}G)`;
    listWrap.appendChild(row);
   }
   const closeBtn = doc.createElement("button");
   closeBtn.type = "button";
-  closeBtn.className = "ib-btn ib-btn-gold";
+  closeBtn.className = "eb-btn eb-btn-gold";
   closeBtn.setAttribute("data-close-achievements", "true");
   closeBtn.setAttribute("aria-label", "Close Achievements Dialog");
   closeBtn.textContent = "CLOSE";
@@ -1419,16 +1419,16 @@ export class UIManager {
   this.toastEl.innerHTML = "";
   this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt", "is-controller-toast");
   const orb = doc.createElement("span");
-  orb.className = "ib-ach-trophy-orb";
+  orb.className = "eb-ach-trophy-orb";
   orb.setAttribute("aria-hidden", "true");
   orb.textContent = "🏆";
   const copy = doc.createElement("span");
-  copy.className = "ib-ach-copy";
+  copy.className = "eb-ach-copy";
   const kicker = doc.createElement("span");
-  kicker.className = "ib-ach-kicker";
+  kicker.className = "eb-ach-kicker";
   kicker.textContent = "ACHIEVEMENT UNLOCKED";
   const headline = doc.createElement("span");
-  headline.className = "ib-ach-headline";
+  headline.className = "eb-ach-headline";
   headline.textContent = `${String(title).toUpperCase()} • ${points}G`;
   copy.append(kicker, headline);
   this.toastEl.append(orb, copy);
@@ -1452,16 +1452,16 @@ export class UIManager {
   this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt", "is-controller-toast");
   this.toastEl.classList.add(tone === "crimson" ? "is-crimson" : "is-emerald");
   const orb = doc.createElement("span");
-  orb.className = "ib-ach-trophy-orb";
+  orb.className = "eb-ach-trophy-orb";
   orb.setAttribute("aria-hidden", "true");
   orb.textContent = tone === "crimson" ? "!" : "✓";
   const copy = doc.createElement("span");
-  copy.className = "ib-ach-copy";
+  copy.className = "eb-ach-copy";
   const kicker = doc.createElement("span");
-  kicker.className = "ib-ach-kicker";
+  kicker.className = "eb-ach-kicker";
   kicker.textContent = String(kickerText).toUpperCase();
   const headline = doc.createElement("span");
-  headline.className = "ib-ach-headline";
+  headline.className = "eb-ach-headline";
   headline.textContent = String(headlineText).toUpperCase();
   copy.append(kicker, headline);
   this.toastEl.append(orb, copy);
@@ -1484,16 +1484,16 @@ export class UIManager {
   this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt", "is-controller-toast");
   this.toastEl.classList.add("is-key-prompt");
   const orb = doc.createElement("span");
-  orb.className = "ib-ach-trophy-orb";
+  orb.className = "eb-ach-trophy-orb";
   orb.setAttribute("aria-hidden", "true");
   orb.textContent = "🗝️";
   const copy = doc.createElement("span");
-  copy.className = "ib-ach-copy";
+  copy.className = "eb-ach-copy";
   const kicker = doc.createElement("span");
-  kicker.className = "ib-ach-kicker";
+  kicker.className = "eb-ach-kicker";
   kicker.textContent = "WRECK LOCKER SEALED";
   const headline = doc.createElement("span");
-  headline.className = "ib-ach-headline";
+  headline.className = "eb-ach-headline";
   headline.textContent = String(message || "REQUIRES SKELETON KEY").toUpperCase();
   copy.append(kicker, headline);
   this.toastEl.append(orb, copy);
@@ -1902,7 +1902,7 @@ export function auditScreenViewportCell(
   }
   case "13_THRONE_AND_HOLOGRAM": {
    ui.showScreen(UI_SCREENS.LENS_CHOICE, { keeperScreenX: 0.62, keeperScreenY: 0.40, swordScreenX: 0.34, swordScreenY: 0.72, autoMusic: false });
-   mountedNodeCount = ui.modals.el.querySelectorAll(".ib-world-node").length;
+   mountedNodeCount = ui.modals.el.querySelectorAll(".eb-world-node").length;
    namedBoxes = [
     ["throneTopPrompt", rectBox(W * 0.5 - 160, st + 12, 320, 32)],
     ["tendLightCircle", rectBox(W * 0.62 - 68, H * 0.40 - 34, 136, 68)],

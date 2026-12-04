@@ -167,8 +167,8 @@ Instead of reacting on the first frame `fsm.state` or `fsm.currentSwing` changes
    - Furthermore, add **`0.055s` swipe execution duration** (dispatching `pointerdown` at `t`, `pointermove` across `3` frames, and `pointerup` at `t + 0.050s` in real frame time rather than instantaneously in a single `onFrame` tick when `humanLatencyMs > 0`!).
    - **Automatic Fairness Anomaly Audit:** If a Wrecker strike impacts (`PLAYER_HIT`) *before* `humanLatencySec + 0.060s` (`310ms`) has elapsed since `_swingFirstSeenAt`, record a hard telemetry anomaly: `UNREACTABLE_STRIKE (${sw.moveName}: ${Math.round(elapsedMs)}ms < 310ms)`.
 2. **Stab Reticle Stimulus (`_stabStimulusKey`):**
-   - Record `_stabFirstSeenAt = this.totalSimulatedSec` when `.ib-stab-reticle` appears or moves to a new socket.
-   - Wait `this.humanLatencySec + 0.14s` (`390ms` visual notice + eye saccade + finger travel) before clicking `.ib-stab-reticle`.
+   - Record `_stabFirstSeenAt = this.totalSimulatedSec` when `.eb-stab-reticle` appears or moves to a new socket.
+   - Wait `this.humanLatencySec + 0.14s` (`390ms` visual notice + eye saccade + finger travel) before clicking `.eb-stab-reticle`.
 3. **Sword Clash Cadence Cap:**
    - Wait `this.humanLatencySec` (`0.250s`) after `SWORD_CLASH_QTE` overlay appears before first tap, then set `this.cooldownSec = 0.195` (**`5.13 taps/sec`**, strictly `<= 5.5 taps/sec` human thumb cap — replacing the superhuman `0.06s` / `16.7 taps/sec` mash at `human_playtest_bot.js:847`!).
 4. **Combo & Magic Cadence Cap:**

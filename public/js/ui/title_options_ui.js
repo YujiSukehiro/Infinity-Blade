@@ -10,19 +10,19 @@ export { CharacterStoreUI } from "./character_store_ui.js";
 export function buildSaveBackupRowHTML({ compact = false } = {}) {
   if (compact) {
     return `
-      <div class="ib-backup-btn-pair">
-        <button type="button" class="ib-btn ib-backup-btn" data-export-save aria-label="Export 5-Slot Save Backup JSON" title="Export 5-Slot Save Backup JSON">EXPORT SAVE</button>
-        <button type="button" class="ib-btn ib-btn-cyan ib-backup-btn" data-import-save aria-label="Import 5-Slot Save Backup JSON" title="Import 5-Slot Save Backup JSON">IMPORT SAVE</button>
+      <div class="eb-backup-btn-pair">
+        <button type="button" class="eb-btn eb-backup-btn" data-export-save aria-label="Export 5-Slot Save Backup JSON" title="Export 5-Slot Save Backup JSON">EXPORT SAVE</button>
+        <button type="button" class="eb-btn eb-btn-cyan eb-backup-btn" data-import-save aria-label="Import 5-Slot Save Backup JSON" title="Import 5-Slot Save Backup JSON">IMPORT SAVE</button>
         <input type="file" accept=".json,application/json" data-import-save-file aria-label="Select Save Backup JSON File" style="display:none;" />
       </div>
     `;
   }
   return `
-    <div class="ib-settings-row" style="grid-column: 1 / -1;">
+    <div class="eb-settings-row" style="grid-column: 1 / -1;">
       <span>5-SLOT SAVE BACKUP (JSON)</span>
-      <div class="ib-backup-btn-pair">
-        <button type="button" class="ib-btn ib-btn-gold ib-backup-btn" data-export-save aria-label="Export 5-Slot Save Backup JSON">EXPORT BACKUP</button>
-        <button type="button" class="ib-btn ib-btn-cyan ib-backup-btn" data-import-save aria-label="Import 5-Slot Save Backup JSON">IMPORT BACKUP</button>
+      <div class="eb-backup-btn-pair">
+        <button type="button" class="eb-btn eb-btn-gold eb-backup-btn" data-export-save aria-label="Export 5-Slot Save Backup JSON">EXPORT BACKUP</button>
+        <button type="button" class="eb-btn eb-btn-cyan eb-backup-btn" data-import-save aria-label="Import 5-Slot Save Backup JSON">IMPORT BACKUP</button>
         <input type="file" accept=".json,application/json" data-import-save-file aria-label="Select Save Backup JSON File" style="display:none;" />
       </div>
     </div>
@@ -153,22 +153,22 @@ export function buildFinderMatrix21SVG(urlString = "http://localhost:8080") {
     }
   }
 
-  return `<svg class="ib-lan-qr-svg" data-lan-finder-svg="21x21" viewBox="0 0 21 21" width="38" height="38" shape-rendering="crispEdges" aria-hidden="true"><rect width="21" height="21" fill="#07111f"/><path d="${cmds.join("")}" fill="#eaf6ff"/></svg>`;
+  return `<svg class="eb-lan-qr-svg" data-lan-finder-svg="21x21" viewBox="0 0 21 21" width="38" height="38" shape-rendering="crispEdges" aria-hidden="true"><rect width="21" height="21" fill="#07111f"/><path d="${cmds.join("")}" fill="#eaf6ff"/></svg>`;
 }
 
 export function buildLanPlayCardHTML({ url = null, win = null } = {}) {
   const resolvedUrl = escapeAttr(url || resolveLanPlayUrl(win));
   const qrSvg = buildFinderMatrix21SVG(resolvedUrl);
   return `
-    <div class="ib-settings-row ib-lan-play-card" data-lan-play-card style="grid-column: 1 / -1;">
-      <div class="ib-lan-card-left">
-        <div class="ib-lan-qr-frame">${qrSvg}</div>
-        <div class="ib-lan-copy-stack">
-          <div class="ib-lan-url-line" data-lan-url>${resolvedUrl}</div>
-          <div class="ib-lan-pwa-tip" data-lan-tip>Safari -&gt; Share -&gt; Add to Home Screen</div>
+    <div class="eb-settings-row eb-lan-play-card" data-lan-play-card style="grid-column: 1 / -1;">
+      <div class="eb-lan-card-left">
+        <div class="eb-lan-qr-frame">${qrSvg}</div>
+        <div class="eb-lan-copy-stack">
+          <div class="eb-lan-url-line" data-lan-url>${resolvedUrl}</div>
+          <div class="eb-lan-pwa-tip" data-lan-tip>Safari -&gt; Share -&gt; Add to Home Screen</div>
         </div>
       </div>
-      <button type="button" class="ib-btn ib-btn-gold ib-backup-btn" data-copy-lan-url aria-label="Copy iPhone LAN URL" data-lan-url-value="${resolvedUrl}">COPY IPHONE URL</button>
+      <button type="button" class="eb-btn eb-btn-gold eb-backup-btn" data-copy-lan-url aria-label="Copy iPhone LAN URL" data-lan-url-value="${resolvedUrl}">COPY IPHONE URL</button>
     </div>
   `;
 }
@@ -189,22 +189,22 @@ export function mountSaveSlotsModal(
   } = {}
 ) {
   const backdrop = doc.createElement("div");
-  backdrop.className = "ib-modal-backdrop ib-interactive";
+  backdrop.className = "eb-modal-backdrop eb-interactive";
   backdrop.setAttribute("data-save-slots-modal", "1");
   backdrop.setAttribute("role", "dialog");
   backdrop.setAttribute("aria-modal", "true");
   backdrop.setAttribute("aria-label", "5-Slot Ebb Save Selector");
 
   const card = doc.createElement("div");
-  card.className = "ib-panel ib-panel-gold ib-modal-card";
+  card.className = "eb-panel eb-panel-gold eb-modal-card";
   card.style.maxWidth = "560px";
 
   const title = doc.createElement("div");
-  title.className = "ib-dialog-title";
+  title.className = "eb-dialog-title";
   title.textContent = "SELECT EBB SAVE SLOT (1–5)";
 
   const list = doc.createElement("div");
-  list.className = "ib-save-slots-list";
+  list.className = "eb-save-slots-list";
   const normalizedSlots =
     Array.isArray(slots) && slots.length > 0
       ? slots
@@ -218,7 +218,7 @@ export function mountSaveSlotsModal(
     const isSelected = slotNum === Number(activeSlot || 1);
     const btn = doc.createElement("button");
     btn.type = "button";
-    btn.className = `ib-btn ib-save-slot-pill${isSelected ? " ib-btn-gold is-active" : ""}`;
+    btn.className = `eb-btn eb-save-slot-pill${isSelected ? " eb-btn-gold is-active" : ""}`;
     btn.setAttribute("data-select-save-slot", String(slotNum));
     btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
     btn.setAttribute("aria-label", sl.label || `Save Slot ${slotNum}`);
@@ -238,7 +238,7 @@ export function mountSaveSlotsModal(
   footer.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;";
   const closeBtn = doc.createElement("button");
   closeBtn.type = "button";
-  closeBtn.className = "ib-btn ib-btn-cyan";
+  closeBtn.className = "eb-btn eb-btn-cyan";
   closeBtn.setAttribute("data-close-save-slots", "true");
   closeBtn.setAttribute("aria-label", "Close Save Slots Dialog");
   closeBtn.textContent = "CLOSE";
@@ -314,12 +314,12 @@ export function buildControlsGuideInnerHTML({ activeInputMode = "TOUCH", context
       const pairsHtml = col.rows
         .map(
           (r) =>
-            `<div class="ib-control-pair"><span class="ib-kbd">${escapeAttr(r.key)}</span><span class="ib-control-action">${escapeAttr(r.action)}</span></div>`
+            `<div class="eb-control-pair"><span class="eb-kbd">${escapeAttr(r.key)}</span><span class="eb-control-action">${escapeAttr(r.action)}</span></div>`
         )
         .join("");
       return `
-        <div class="ib-controls-col ${col.cls}${isAct ? " is-active-device" : ""}" data-guide-col="${mKey}">
-          <div class="ib-controls-col-title">${escapeAttr(col.title)}</div>
+        <div class="eb-controls-col ${col.cls}${isAct ? " is-active-device" : ""}" data-guide-col="${mKey}">
+          <div class="eb-controls-col-title">${escapeAttr(col.title)}</div>
           ${pairsHtml}
         </div>
       `;
@@ -327,11 +327,11 @@ export function buildControlsGuideInnerHTML({ activeInputMode = "TOUCH", context
     .join("");
 
   return `
-    <div class="ib-controls-ref-header">
+    <div class="eb-controls-ref-header">
       <span>CONTROLS &amp; COMBAT MOVE-LIST QUICK REFERENCE</span>
-      <span class="ib-controls-active-pill" data-controls-active-badge="${norm}">${escapeAttr(rightBadge)}</span>
+      <span class="eb-controls-active-pill" data-controls-active-badge="${norm}">${escapeAttr(rightBadge)}</span>
     </div>
-    <div class="ib-controls-ref-cols">
+    <div class="eb-controls-ref-cols">
       ${colsHtml}
     </div>
   `;
@@ -345,7 +345,7 @@ export function upgradeControlsGuideCard(cardEl, { activeInputMode = "TOUCH", co
       : String(activeInputMode || "TOUCH").toUpperCase() === "KEYBOARD"
         ? "KEYBOARD"
         : "TOUCH";
-  cardEl.classList?.add?.("ib-controls-ref-card", "ib-controls-guide-3col");
+  cardEl.classList?.add?.("eb-controls-ref-card", "eb-controls-guide-3col");
   cardEl.setAttribute?.("data-controls-ref", "true");
   cardEl.setAttribute?.("data-controls-guide", "true");
   cardEl.setAttribute?.("data-active-input-mode", norm);
@@ -373,27 +373,27 @@ export function bindLanPlayControls(containerEl, { onAction = () => {}, audio = 
     copyBtn.setAttribute?.("data-copied", "true");
     copyBtn.textContent = "IPHONE URL COPIED ✓";
 
-    // Render emerald validation toast into root `.ib-achievement-toast` if mounted
+    // Render emerald validation toast into root `.eb-achievement-toast` if mounted
     let root = containerEl;
     while (root?.parentNode) root = root.parentNode;
-    const toastEl = root?.querySelector?.(".ib-achievement-toast") || null;
+    const toastEl = root?.querySelector?.(".eb-achievement-toast") || null;
     if (toastEl && doc) {
       toastEl.innerHTML = "";
       toastEl.classList.remove("is-hidden", "is-crimson", "is-key-prompt");
       toastEl.classList.add("is-emerald");
 
       const orb = doc.createElement("span");
-      orb.className = "ib-ach-trophy-orb";
+      orb.className = "eb-ach-trophy-orb";
       orb.setAttribute("aria-hidden", "true");
       orb.textContent = "✓";
 
       const copy = doc.createElement("span");
-      copy.className = "ib-ach-copy";
+      copy.className = "eb-ach-copy";
       const kicker = doc.createElement("span");
-      kicker.className = "ib-ach-kicker";
+      kicker.className = "eb-ach-kicker";
       kicker.textContent = "PLAY ON IPHONE / IPAD";
       const headline = doc.createElement("span");
-      headline.className = "ib-ach-headline";
+      headline.className = "eb-ach-headline";
       headline.textContent = "IPHONE URL COPIED";
 
       copy.append(kicker, headline);

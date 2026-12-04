@@ -435,7 +435,7 @@ class DummySock:
 def run_http(raw_req: str) -> tuple[str, bytes]:
     sock = DummySock(raw_req.encode("utf-8"))
     import os
-    os.environ["IB_QUIET_LOGS"] = "1"
+    os.environ["EB_QUIET_LOGS"] = "1"
     mod.LocalRangeHandler(sock, ("127.0.0.1", 54321), None)
     raw_resp = sock.out.getvalue()
     head, body = raw_resp.split(b"\\r\\n\\r\\n", 1)

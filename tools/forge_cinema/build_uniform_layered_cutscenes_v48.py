@@ -117,10 +117,10 @@ def _bootstrap_uv_if_needed() -> None:
         return
     except ImportError:
         pass
-    if os.environ.get("IB_UNIFORM_CUTSCENES_BOOTSTRAPPED") == "1" or not UV_BIN.exists():
+    if os.environ.get("EB_UNIFORM_CUTSCENES_BOOTSTRAPPED") == "1" or not UV_BIN.exists():
         return
     env = os.environ.copy()
-    env["IB_UNIFORM_CUTSCENES_BOOTSTRAPPED"] = "1"
+    env["EB_UNIFORM_CUTSCENES_BOOTSTRAPPED"] = "1"
     env["UV_CACHE_DIR"] = UV_CACHE
     env["HF_HUB_OFFLINE"] = "1"
     env["TRANSFORMERS_OFFLINE"] = "1"

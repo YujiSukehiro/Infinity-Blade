@@ -296,8 +296,8 @@ test("3. CutscenePlayer zero-lag <video>, opaque #05080f frame-0 backdrop, isVid
 
   // Opaque #05080f cinema backdrop during frame-0 decode (readyState < 2) so raw 3D mannequins never flash!
   assert.equal(player.el.style.backgroundColor, "#05080f");
-  const vidEl = player.el.querySelector(".ib-cutscene-cinema-video");
-  assert.ok(vidEl, "Expected <video class='ib-cutscene-cinema-video'> inside .ib-cutscene-screen");
+  const vidEl = player.el.querySelector(".eb-cutscene-cinema-video");
+  assert.ok(vidEl, "Expected <video class='eb-cutscene-cinema-video'> inside .eb-cutscene-screen");
   assert.equal(vidEl.muted, true);
   assert.equal(vidEl.playsInline, true);
   assert.equal(vidEl.preload, "auto");
@@ -323,7 +323,7 @@ test("3. CutscenePlayer zero-lag <video>, opaque #05080f frame-0 backdrop, isVid
   // Advance Beat 1 -> Beat 2: reuses exact same <video> element and seeks currentTime!
   const nextBtn = player.el.querySelector("[data-cutscene-next]");
   nextBtn.dispatch("click");
-  const vidElAfter = player.el.querySelector(".ib-cutscene-cinema-video");
+  const vidElAfter = player.el.querySelector(".eb-cutscene-cinema-video");
   assert.equal(vidElAfter, vidEl, "Advancing beat must reuse the same <video> element without remounting");
   assert.equal(vidEl.currentTime, player.beatStartOffsets[1]);
   assert.ok(actions.some((a) => a.act === "CUTSCENE_BEAT_ADVANCE" && a.payload.videoSeekSec === player.beatStartOffsets[1]));

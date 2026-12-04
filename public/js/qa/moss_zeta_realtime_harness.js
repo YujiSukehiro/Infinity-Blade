@@ -487,7 +487,7 @@ export class MossZetaRealtimeHarness {
 
   _findButtonByText(substr) {
     const needle = String(substr || '').toUpperCase();
-    for (const btn of this._qAll('button, .ib-tap-start-prompt, .ib-world-node')) {
+    for (const btn of this._qAll('button, .eb-tap-start-prompt, .eb-world-node')) {
       const txt = String(btn.textContent || btn.innerHTML || '')
         .replace(/<[^>]+>/g, ' ')
         .toUpperCase();
@@ -575,25 +575,25 @@ export class MossZetaRealtimeHarness {
           !fsm.foe?.immuneToAllElements
       ),
       allowedSpellId: fsm?.magicController?.getAllowedSpellIds?.()?.[0] || 'fire',
-      hasSplash: Boolean(this._q('.ib-splash-overlay')),
+      hasSplash: Boolean(this._q('.eb-splash-overlay')),
       hasAchievementsModal: Boolean(this._q('[data-achievements-modal]')),
-      hasTapStart: Boolean(this._q('.ib-tap-start-prompt')),
+      hasTapStart: Boolean(this._q('.eb-tap-start-prompt')),
       hasSoloBtn: Boolean(
         this._findButtonByText('SOLO CAMPAIGN') || this._findButtonByText('CONTINUE EBB')
       ),
-      hasCutsceneSkip: Boolean(this._q('.ib-cutscene-ff-btn')),
+      hasCutsceneSkip: Boolean(this._q('.eb-cutscene-ff-btn')),
       hasEbbBegin: Boolean(this._q('[data-begin-bl]')),
       hasVictoryContinue: Boolean(this._q('[data-continue]')),
       hasDefeatRetry: Boolean(
         this._findButtonByText('RESTART BATTLE') || this._findButtonByText('SAVE & NEXT EBB')
       ),
       hasLensBreak: Boolean(this._findButtonByText('BREAK THE LENS')),
-      hasEngageOrb: Boolean(this._q('.ib-engage-reticle')),
-      hasLootBadge: Boolean(this._q('.ib-loot-target:not(.is-locked-chest)')),
-      hasPathFork: Boolean(this._q('.ib-blue-path-ring')),
-      hasStabReticle: Boolean(this._q('.ib-stab-reticle')),
-      hasClashWidget: Boolean(this._q('.ib-clash-widget')),
-      hasRuneCanvas: Boolean(this.game?.uiRoot?.querySelector?.('.ib-rune-draw-canvas')),
+      hasEngageOrb: Boolean(this._q('.eb-engage-reticle')),
+      hasLootBadge: Boolean(this._q('.eb-loot-target:not(.is-locked-chest)')),
+      hasPathFork: Boolean(this._q('.eb-blue-path-ring')),
+      hasStabReticle: Boolean(this._q('.eb-stab-reticle')),
+      hasClashWidget: Boolean(this._q('.eb-clash-widget')),
+      hasRuneCanvas: Boolean(this.game?.uiRoot?.querySelector?.('.eb-rune-draw-canvas')),
       storeViewMode: g?.ui?.characterStoreUI?.viewMode || 'STORE',
       storeActiveCategory: g?.ui?.characterStoreUI?.activeCategory || 'weapon',
     };
@@ -683,7 +683,7 @@ export class MossZetaRealtimeHarness {
         kind: 'TAP_SELECTOR',
         category: 'UI',
         label: 'DISMISS_SPLASH',
-        payload: { selector: '.ib-splash-overlay' },
+        payload: { selector: '.eb-splash-overlay' },
       };
     }
     if (obs.hasAchievementsModal) {
@@ -700,7 +700,7 @@ export class MossZetaRealtimeHarness {
           kind: 'TAP_SELECTOR',
           category: 'UI',
           label: 'TAP_TO_START',
-          payload: { selector: '.ib-tap-start-prompt' },
+          payload: { selector: '.eb-tap-start-prompt' },
         };
       }
       if (obs.hasSoloBtn) {
@@ -720,7 +720,7 @@ export class MossZetaRealtimeHarness {
           kind: 'TAP_SELECTOR',
           category: 'UI',
           label: 'ADVANCE_CUTSCENE',
-          payload: { selector: '.ib-cutscene-ff-btn' },
+          payload: { selector: '.eb-cutscene-ff-btn' },
         };
       }
       return { kind: 'WAIT', category: 'IDLE', label: 'WATCH_CUTSCENE_1X', payload: {} };
@@ -771,7 +771,7 @@ export class MossZetaRealtimeHarness {
         kind: 'TAP_SELECTOR',
         category: 'UI',
         label: 'TAP_BEACONS_HOLOGRAM',
-        payload: { selector: '.ib-world-node' },
+        payload: { selector: '.eb-world-node' },
       };
     }
 
@@ -839,7 +839,7 @@ export class MossZetaRealtimeHarness {
           kind: 'TAP_SELECTOR',
           category: 'EXPLORE',
           label: 'OPEN_STORE_NOTCH',
-          payload: { selector: '.ib-top-sword-notch' },
+          payload: { selector: '.eb-top-sword-notch' },
         };
       }
       if (obs.nodeId && !this._panDoneAtNode.has(obs.nodeId)) {
@@ -917,7 +917,7 @@ export class MossZetaRealtimeHarness {
           kind: 'TAP_SELECTOR',
           category: 'COMBAT',
           label: 'STAB_WEAKPOINT',
-          payload: { selector: '.ib-stab-reticle' },
+          payload: { selector: '.eb-stab-reticle' },
         };
       }
 
@@ -1186,21 +1186,21 @@ export class MossZetaRealtimeHarness {
         break;
       }
       case 'BUY_OR_EQUIP_CARD': {
-        const cards = this._qAll('.ib-carousel-card');
+        const cards = this._qAll('.eb-carousel-card');
         if (cards[0]) this._clickElement(cards[0], nowMs);
-        const orb = this._q('.ib-action-orb-lg');
+        const orb = this._q('.eb-action-orb-lg');
         if (orb && !orb.disabled && orb.textContent?.trim() !== '✓') {
           this._clickElement(orb, nowMs + 4);
         }
         break;
       }
       case 'TAP_ENGAGE_ORB': {
-        const orb = this._q('.ib-engage-reticle');
+        const orb = this._q('.eb-engage-reticle');
         if (orb) this._clickElement(orb.parentElement || orb.parentNode || orb, nowMs);
         break;
       }
       case 'TAP_LOOT_BADGE': {
-        const badge = this._q('.ib-loot-target:not(.is-locked-chest)');
+        const badge = this._q('.eb-loot-target:not(.is-locked-chest)');
         if (badge) this._clickElement(badge.parentElement || badge.parentNode || badge, nowMs);
         break;
       }
@@ -1245,8 +1245,8 @@ export class MossZetaRealtimeHarness {
         break;
       }
       case 'TAP_PATH_FORK': {
-        const pathBadges = this._qAll('.ib-world-node').filter((n) =>
-          Boolean(n.querySelector?.('.ib-blue-path-ring'))
+        const pathBadges = this._qAll('.eb-world-node').filter((n) =>
+          Boolean(n.querySelector?.('.eb-blue-path-ring'))
         );
         if (pathBadges.length > 0) {
           const preferred =
@@ -1260,7 +1260,7 @@ export class MossZetaRealtimeHarness {
         break;
       }
       case 'PAN_EXPLORE': {
-        const panLayer = this._q('.ib-interactive') || this.game?.canvas;
+        const panLayer = this._q('.eb-interactive') || this.game?.canvas;
         if (panLayer) {
           const W = this.game?._viewportWidth?.() || 932;
           const deltaX = Math.round((win.payload.deltaXPx || 110) * Math.max(0.75, Math.min(2.0, W / 932)));
@@ -1273,7 +1273,7 @@ export class MossZetaRealtimeHarness {
         break;
       }
       case 'CLASH_TAP': {
-        const clashEl = this._q('.ib-clash-widget');
+        const clashEl = this._q('.eb-clash-widget');
         if (clashEl) {
           this._clickElement(clashEl, nowMs);
         } else if (this.game?.canvas) {
@@ -1360,7 +1360,7 @@ export class MossZetaRealtimeHarness {
         break;
       }
       case 'DRAW_RUNE': {
-        const runeCanvas = this.game?.uiRoot?.querySelector?.('.ib-rune-draw-canvas');
+        const runeCanvas = this.game?.uiRoot?.querySelector?.('.eb-rune-draw-canvas');
         if (runeCanvas) {
           const rect = runeCanvas.getBoundingClientRect?.() || { left: 0, top: 0, width: 960, height: 640 };
           const rawPts = this._buildRunePoints(win.payload.spellId);
@@ -1682,12 +1682,12 @@ export class MossZetaRealtimeHarness {
     const report = this.getTelemetry(nowMs);
     const win = this._win();
     if (win) {
-      win.__IB_ZETA_REPORT__ = report;
-      win.__IB_ZETA_HARNESS__ = this;
+      win.__EB_ZETA_REPORT__ = report;
+      win.__EB_ZETA_HARNESS__ = this;
     }
     if (typeof globalThis.window !== 'undefined') {
-      globalThis.window.__IB_ZETA_REPORT__ = report;
-      globalThis.window.__IB_ZETA_HARNESS__ = this;
+      globalThis.window.__EB_ZETA_REPORT__ = report;
+      globalThis.window.__EB_ZETA_HARNESS__ = this;
     }
     return report;
   }

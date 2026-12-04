@@ -331,12 +331,12 @@ function createMockDOM() {
 
   const canvas = doc.createElement('canvas');
   canvas.id = 'game-canvas';
-  canvas.className = 'ib-webgl-canvas';
+  canvas.className = 'eb-webgl-canvas';
   doc.body.appendChild(canvas);
 
   const uiRoot = doc.createElement('div');
   uiRoot.id = 'ui-root';
-  uiRoot.className = 'ib-ui-root';
+  uiRoot.className = 'eb-ui-root';
   doc.body.appendChild(uiRoot);
 
   return { doc, mockWin, canvas, uiRoot };
@@ -395,7 +395,7 @@ async function stepHumanConstrainedCombatUntil(game, bot, stopPredicate, { maxFr
 }
 
 function findWorldNodeByText(bot, needleUpper) {
-  for (const el of bot._qAll('.ib-world-node')) {
+  for (const el of bot._qAll('.eb-world-node')) {
     if (bot._elementTextUpper(el).includes(needleUpper)) {
       return el;
     }
@@ -518,9 +518,9 @@ test('Branch A (humanLatencyMs: 250): Prologue Death -> RESTART CLIMB -> Secret 
   bot._tookIntentionalChipForPotion = true; // Do not intentionally eat hits during Spring Tide check
 
   // Dismiss splash & click SOLO CAMPAIGN via real DOM events
-  const splash = bot._q('.ib-splash-overlay');
+  const splash = bot._q('.eb-splash-overlay');
   if (splash) bot.clickElement(splash);
-  const tapStart = bot._q('.ib-tap-start-prompt');
+  const tapStart = bot._q('.eb-tap-start-prompt');
   if (tapStart) bot.clickElement(tapStart);
   const soloBtn = bot._findButtonByText('SOLO CAMPAIGN');
   assert.ok(soloBtn, 'Title screen must show SOLO CAMPAIGN');
@@ -529,7 +529,7 @@ test('Branch A (humanLatencyMs: 250): Prologue Death -> RESTART CLIMB -> Secret 
 
   assert.equal(game.ui.activeScreen, UI_SCREENS.CUTSCENE);
   assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_01_FALSE_LIGHT');
-  bot.clickElement(bot._q('.ib-cutscene-ff-btn'));
+  bot.clickElement(bot._q('.eb-cutscene-ff-btn'));
   await new Promise((r) => setTimeout(r, 15));
 
   assert.equal(game.phase, 'COMBAT');
@@ -571,7 +571,7 @@ test('Branch A (humanLatencyMs: 250): Prologue Death -> RESTART CLIMB -> Secret 
   game.slot.allocatedStats.attack = 110;
   syncSaveSlotState(game.slot);
 
-  const engageOrb = bot._q('.ib-engage-reticle');
+  const engageOrb = bot._q('.eb-engage-reticle');
   assert.ok(engageOrb);
   bot.clickElement(bot._parentOrSelf(engageOrb));
   game.advanceTime(2.0);
@@ -610,8 +610,8 @@ test('Branch B (humanLatencyMs: 250): the Keeper Duel to <=33% HP -> Diegetic TE
   const bot = new HumanPlaytestBot(game, { mountHUD: false, humanLatencyMs: 250 });
   bot._tookIntentionalChipForPotion = true;
 
-  // Click `.ib-engage-reticle` -> guided walk up to the Keeper -> triggers `SCENE_04A_LANTERN_FIRST`!
-  const engageOrb = bot._q('.ib-engage-reticle');
+  // Click `.eb-engage-reticle` -> guided walk up to the Keeper -> triggers `SCENE_04A_LANTERN_FIRST`!
+  const engageOrb = bot._q('.eb-engage-reticle');
   assert.ok(engageOrb, 'NODE_11 Lantern must show Engage reticle');
   bot.clickElement(bot._parentOrSelf(engageOrb));
   game.advanceTime(2.0);
@@ -619,7 +619,7 @@ test('Branch B (humanLatencyMs: 250): the Keeper Duel to <=33% HP -> Diegetic TE
 
   if (game.ui.activeScreen === UI_SCREENS.CUTSCENE) {
     assert.ok(String(game.activeCutsceneCompiled?.id || '').includes('SCENE_04'));
-    bot.clickElement(bot._q('.ib-cutscene-ff-btn'));
+    bot.clickElement(bot._q('.eb-cutscene-ff-btn'));
     await new Promise((r) => setTimeout(r, 15));
   }
   assert.equal(game.phase, 'COMBAT');
@@ -646,7 +646,7 @@ test('Branch B (humanLatencyMs: 250): the Keeper Duel to <=33% HP -> Diegetic TE
   assert.ok(String(game.activeCutsceneCompiled?.id || '').includes('SCENE_05'));
 
   // Advance Ending: Tend Cutscene -> Credits -> next Ebb card -> `NODE_01`!
-  bot.clickElement(bot._q('.ib-cutscene-ff-btn'));
+  bot.clickElement(bot._q('.eb-cutscene-ff-btn'));
   await new Promise((r) => setTimeout(r, 15));
   assert.equal(game.ui.activeScreen, UI_SCREENS.CREDITS);
 
@@ -704,7 +704,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
   // 1) Enter `NODE_14A` Tide Door Chamber & tap the Ancient Tide Door via DOM!
   await game.enterNode('NODE_14A', { skipWalk: true });
   assert.equal(game.ui.activeScreen, UI_SCREENS.EXPLORATION);
-  const tideDoorBadge = bot._q('.ib-loot-target');
+  const tideDoorBadge = bot._q('.eb-loot-target');
   assert.ok(tideDoorBadge, 'NODE_14A must render interactive Ancient Tide Door prop target');
   bot.clickElement(bot._parentOrSelf(tideDoorBadge));
   game.advanceTime(2.0);
@@ -713,7 +713,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
   assert.equal(game.slot.tideDoorOpen, true, 'Tapping Tide Door with wpn_43 equipped must unlock Throat vaults');
   assert.equal(game.ui.activeScreen, UI_SCREENS.CUTSCENE);
   assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_07A_TIDE_DOOR');
-  bot.clickElement(bot._q('.ib-cutscene-ff-btn'));
+  bot.clickElement(bot._q('.eb-cutscene-ff-btn'));
   await new Promise((r) => setTimeout(r, 15));
   assert.equal(game.ui.activeScreen, UI_SCREENS.EXPLORATION);
 
@@ -753,8 +753,8 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
     await new Promise((r) => setTimeout(r, 20));
     assert.equal(game.slot.currentNodeId, cell.nodeId);
 
-    // Click `.ib-engage-reticle` -> guided walk to Throat vault Boss -> triggers Boss Intro Cutscene!
-    const engageOrb = bot._q('.ib-engage-reticle');
+    // Click `.eb-engage-reticle` -> guided walk to Throat vault Boss -> triggers Boss Intro Cutscene!
+    const engageOrb = bot._q('.eb-engage-reticle');
     assert.ok(engageOrb, `${cell.nodeId} must render Engage reticle`);
     bot.clickElement(bot._parentOrSelf(engageOrb));
     game.advanceTime(2.0);
@@ -762,7 +762,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
 
     assert.equal(game.ui.activeScreen, UI_SCREENS.CUTSCENE, `${cell.nodeId} must play spoken Skerrant intro cutscene`);
     assert.equal(game.activeCutsceneCompiled?.id, cell.introSceneId);
-    bot.clickElement(bot._q('.ib-cutscene-ff-btn'));
+    bot.clickElement(bot._q('.eb-cutscene-ff-btn'));
     await new Promise((r) => setTimeout(r, 15));
 
     assert.equal(game.phase, 'COMBAT');
@@ -803,7 +803,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(game.slot.currentNodeId, 'NODE_18');
 
-  const zeroEngage = bot._q('.ib-engage-reticle');
+  const zeroEngage = bot._q('.eb-engage-reticle');
   assert.ok(zeroEngage, 'NODE_18 Phase 1 must show Engage reticle for Bellman');
   bot.clickElement(bot._parentOrSelf(zeroEngage));
   game.advanceTime(2.0);
@@ -812,7 +812,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
   // Verify `SCENE_08A_BELLMAN` plays before Phase 1 Bellman!
   assert.equal(game.ui.activeScreen, UI_SCREENS.CUTSCENE);
   assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_08A_BELLMAN');
-  bot.clickElement(bot._q('.ib-cutscene-ff-btn'));
+  bot.clickElement(bot._q('.eb-cutscene-ff-btn'));
   await new Promise((r) => setTimeout(r, 15));
 
   assert.equal(game.phase, 'COMBAT');
@@ -843,7 +843,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
     game.activeCutsceneCompiled.lines.length >= 7,
     `SCENE_08B_THE_ROOT must contain the full 7-beat lineage twist (got ${game.activeCutsceneCompiled.lines.length})`
   );
-  bot.clickElement(bot._q('.ib-cutscene-ff-btn'));
+  bot.clickElement(bot._q('.eb-cutscene-ff-btn'));
   await new Promise((r) => setTimeout(r, 20));
 
   // 4) Phase 2: Zero-Heal Mirror-Stat `the Cantor` (`foe_08`) under `250ms` human latency!
@@ -867,7 +867,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
   assert.equal(game.ui.activeScreen, UI_SCREENS.CUTSCENE);
   assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_08C_DAWN_CAUSEWAY');
 
-  bot.clickElement(bot._q('.ib-cutscene-ff-btn'));
+  bot.clickElement(bot._q('.eb-cutscene-ff-btn'));
   await new Promise((r) => setTimeout(r, 15));
   assert.equal(game.ui.activeScreen, UI_SCREENS.CREDITS);
 

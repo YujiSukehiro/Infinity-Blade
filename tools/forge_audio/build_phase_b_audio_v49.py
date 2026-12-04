@@ -52,10 +52,10 @@ def _reexec_into_venv_if_needed() -> None:
         import scipy  # noqa: F401
         import soundfile  # noqa: F401
     except ImportError:
-        if os.environ.get("IB_V49_B1_BOOTSTRAPPED") == "1" or not VENV_PYTHON.is_file():
+        if os.environ.get("EB_V49_B1_BOOTSTRAPPED") == "1" or not VENV_PYTHON.is_file():
             raise
         env = os.environ.copy()
-        env["IB_V49_B1_BOOTSTRAPPED"] = "1"
+        env["EB_V49_B1_BOOTSTRAPPED"] = "1"
         sys.exit(subprocess.call([str(VENV_PYTHON), str(Path(__file__).resolve()), *sys.argv[1:]], env=env))
 
 
@@ -748,7 +748,7 @@ def step_vo(cp: Dict[str, Any], force: bool) -> Dict[str, Any]:
         print("[B1.1] vo: already verified & deduplicated, skipping")
         return cp["steps"][key]["details"]
 
-    with tempfile.TemporaryDirectory(prefix="ib_v49_b1_vo_") as td:
+    with tempfile.TemporaryDirectory(prefix="eb_v49_b1_vo_") as td:
         scratch = Path(td)
 
         # 1a. Distinct fierce armored-knight taunt for `vo_06_wrecker_bark_no_name` ("No name, no debt!")
@@ -1059,7 +1059,7 @@ def step_scenes(cp: Dict[str, Any], force: bool) -> Dict[str, Any]:
     MASTERS_DIR.mkdir(parents=True, exist_ok=True)
     CUTSCENE_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     results: Dict[str, Any] = {}
-    with tempfile.TemporaryDirectory(prefix="ib_v49_b1_scenes_") as td:
+    with tempfile.TemporaryDirectory(prefix="eb_v49_b1_scenes_") as td:
         scratch = Path(td)
         src_cache: Dict[str, np.ndarray] = {}
         for idx, (scene_id, spec) in enumerate(PHASE_B_SCENES.items(), 1):
@@ -1116,7 +1116,7 @@ def step_gate(cp: Dict[str, Any]) -> Dict[str, Any]:
     summary["vo06DistinctFromVo19"] = vo06_distinct
     summary["passed"] = summary["passed"] and vo06_distinct
 
-    with tempfile.TemporaryDirectory(prefix="ib_v49_b1_gate_") as td:
+    with tempfile.TemporaryDirectory(prefix="eb_v49_b1_gate_") as td:
         scratch = Path(td)
         for key, st in cp.get("steps", {}).items():
             for path_s, digest in st.get("outputs", {}).items():

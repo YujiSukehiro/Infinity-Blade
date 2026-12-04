@@ -140,7 +140,7 @@ test("2. Optical VFX passes: cyan-safe despill, contact shadow + wet reflection,
 });
 
 test("3. End-to-end BiRefNet + Optical-Flow layered MP4 composite preserves native audio, +faststart & zero fringe", () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "ib_vfx_comp_v48_"));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "eb_vfx_comp_v48_"));
   try {
     const bgPng = path.join(tmpDir, "locked_bg.png");
     const fgMp4 = path.join(tmpDir, "char_studio.mp4");

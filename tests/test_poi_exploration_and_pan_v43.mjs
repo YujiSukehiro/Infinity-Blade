@@ -462,7 +462,7 @@ test('3. Selecting Loot, Wooden Chest, Tide Door, Branching Route, or Duel POIs 
     'Chest opens automatically upon Renn arriving at the chest'
   );
 
-  // B) Duel Encounter POI (`.ib-engage-reticle`) guided walk -> COMBAT
+  // B) Duel Encounter POI (`.eb-engage-reticle`) guided walk -> COMBAT
   const engageNode = uiRoot.querySelector('[data-hotspot-kind="engage"]');
   assert.ok(engageNode, 'Expected Wrecker Duel POI in NODE_02');
   engageNode.click();
@@ -630,7 +630,7 @@ test('4. Camera Pan matches directional swipe (Right->Right, Left->Left, Up->Up,
       ],
     });
     const isCompact = vp.h <= 395 || vp.w <= 720;
-    const nodes = env.uiRoot.querySelectorAll('.ib-world-node');
+    const nodes = env.uiRoot.querySelectorAll('.eb-world-node');
     assert.equal(nodes.length, 6, `[${vp.name}] Expected all 6 clustered POIs mounted`);
     const boxes = nodes.map((n) => {
       const cx = (parseFloat(n.style.left) / 100) * vp.w;

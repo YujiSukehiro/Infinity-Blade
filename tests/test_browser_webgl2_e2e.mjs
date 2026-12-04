@@ -590,12 +590,12 @@ function createFullDOMWithWebGL2() {
 
   const canvas = doc.createElement("canvas");
   canvas.id = "game-canvas";
-  canvas.className = "ib-webgl-canvas";
+  canvas.className = "eb-webgl-canvas";
   doc.body.appendChild(canvas);
 
   const uiRoot = doc.createElement("div");
   uiRoot.id = "ui-root";
-  uiRoot.className = "ib-ui-root";
+  uiRoot.className = "eb-ui-root";
   doc.body.appendChild(uiRoot);
 
   const stepRafFrames = (count = 3, dtMs = 16.67, startMs = 1000) => {
@@ -679,9 +679,9 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     // 1. Boot Title Screen (`/`) via `bootGameBrowser` + Portrait Guard + Achievements Modal
     const game = await bootGameBrowser(harness.doc);
     assert.ok(game instanceof EbbGame);
-    assert.equal(harness.win.__IB_GAME__, game);
+    assert.equal(harness.win.__EB_GAME__, game);
     assert.equal(game.phase, "TITLE");
-    assert.ok(harness.uiRoot.querySelector(".ib-portrait-guard"), "Portrait Rotate Guard must mount in DOM");
+    assert.ok(harness.uiRoot.querySelector(".eb-portrait-guard"), "Portrait Rotate Guard must mount in DOM");
 
     harness.stepRafFrames(4);
     assert.ok(harness.stats.pbrSkinnedDraws > 0, "Title screen 3D Renn must submit skinned WebGL2 draws");

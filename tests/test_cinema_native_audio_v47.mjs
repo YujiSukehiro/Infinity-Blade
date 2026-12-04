@@ -225,7 +225,7 @@ test("2. Native scenes keep <video> muted, route continuous master audio via cut
   const prologueCompiled = compileCutsceneForUI(CUTSCENES.SCENE_01_FALSE_LIGHT);
   player.playScene(prologueCompiled);
 
-  const vid = player.el.querySelector(".ib-cutscene-cinema-video");
+  const vid = player.el.querySelector(".eb-cutscene-cinema-video");
   assert.ok(vid);
   assert.equal(vid.muted, true, "Prologue Veo 3.1 <video> must stay muted while WebAudio sceneMaster drives continuous audio");
   assert.equal(vid.defaultMuted, true);
@@ -253,7 +253,7 @@ test("2. Native scenes keep <video> muted, route continuous master audio via cut
     hasNativeVideoAudio: false,
   });
   player.playScene(throneOptOut);
-  const throneVid = player.el.querySelector(".ib-cutscene-cinema-video");
+  const throneVid = player.el.querySelector(".eb-cutscene-cinema-video");
   assert.equal(throneVid.muted, true);
   assert.equal(player.isNativeVideoAudioActive(), false);
   assert.ok(voCalls.length >= 1, "Opt-out non-native scene must invoke audio.playVoiceLine normally");
@@ -271,7 +271,7 @@ test("3. Always-muted <video> never triggers NotAllowedError or transient audioT
 
   const introCompiled = compileCutsceneForUI(CUTSCENES.SCENE_01_FALSE_LIGHT);
   playerBlocked.playScene(introCompiled);
-  const vidBlocked = playerBlocked.el.querySelector(".ib-cutscene-cinema-video");
+  const vidBlocked = playerBlocked.el.querySelector(".eb-cutscene-cinema-video");
   await new Promise((r) => setTimeout(r, 15));
 
   assert.equal(vidBlocked.playCalls.length, 1, "Muted <video> must play cleanly on the first attempt with zero NotAllowedError retry");
@@ -287,7 +287,7 @@ test("3. Always-muted <video> never triggers NotAllowedError or transient audioT
   playerSilentTrack.mount(envSilentTrack.root);
   const vowCompiled = compileCutsceneForUI(CUTSCENES.SCENE_02_FIRST_EBB);
   playerSilentTrack.playScene(vowCompiled);
-  const vidVow = playerSilentTrack.el.querySelector(".ib-cutscene-cinema-video");
+  const vidVow = playerSilentTrack.el.querySelector(".eb-cutscene-cinema-video");
   vidVow.audioTracks = [];
   vidVow.dispatch("loadedmetadata");
   assert.equal(vidVow.muted, true);
@@ -300,7 +300,7 @@ test("3. Always-muted <video> never triggers NotAllowedError or transient audioT
   const playerMuted = new CutscenePlayer({ audio: envMuted.audio });
   playerMuted.mount(envMuted.root);
   playerMuted.playScene(vowCompiled);
-  const vidMuted = playerMuted.el.querySelector(".ib-cutscene-cinema-video");
+  const vidMuted = playerMuted.el.querySelector(".eb-cutscene-cinema-video");
   assert.equal(vidMuted.muted, true);
   assert.equal(playerMuted.isNativeVideoAudioActive(), false);
   assert.equal(envMuted.masterStarts.length, 0);
@@ -308,7 +308,7 @@ test("3. Always-muted <video> never triggers NotAllowedError or transient audioT
 });
 
 test("4. VEO_CINEMA_SUBTITLES render unconditionally across all beats (even when muted or after loadedmetadata) with zero null title-card leaks", () => {
-  const findSubtitle = (player) => player.el.querySelector(".ib-subtitle-text")?.textContent ?? null;
+  const findSubtitle = (player) => player.el.querySelector(".eb-subtitle-text")?.textContent ?? null;
 
   const env = createTestEnv({ audioOpts: { isMuted: true } });
   const player = new CutscenePlayer({ audio: env.audio });
@@ -324,7 +324,7 @@ test("4. VEO_CINEMA_SUBTITLES render unconditionally across all beats (even when
   player.advanceBeat();
   assert.equal(findSubtitle(player), "Mate: Pilot... keep the roll!");
 
-  const vid = player.el.querySelector(".ib-cutscene-cinema-video");
+  const vid = player.el.querySelector(".eb-cutscene-cinema-video");
   vid.audioTracks = [];
   vid.dispatch("loadedmetadata");
   assert.equal(findSubtitle(player), "Mate: Pilot... keep the roll!", "VEO_CINEMA_SUBTITLES must never vanish on loadedmetadata or mute");

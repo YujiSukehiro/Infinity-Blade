@@ -9,7 +9,7 @@
  *   - Rings   (23):  rng_01 .. rng_23  (rng_17 = Leviathan Barb, rng_22 = Thorne, rng_23 = Drowned Hitch)
  *
  * Strict Ebbsworn Rules:
- *   - 100% Sword-and-Shield player stance across all 54 weapons (zero IB2 Dual/Heavy stances).
+ *   - 100% Sword-and-Shield player stance across all 54 weapons (no Dual/Heavy stances).
  *   - Zero gem slots; deterministic hardcoded stats, elements, resistances, and passive enchantments.
  *   - Sell prices: floor(0.25 * price) unmastered, floor(0.50 * price) mastered.
  */

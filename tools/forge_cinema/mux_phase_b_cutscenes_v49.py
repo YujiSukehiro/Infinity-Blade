@@ -98,10 +98,10 @@ def _bootstrap_uv_if_needed() -> None:
         return
     except ImportError:
         pass
-    if os.environ.get("IB_PHASE_B_MUX_BOOTSTRAPPED") == "1" or not UV_BIN.exists():
+    if os.environ.get("EB_PHASE_B_MUX_BOOTSTRAPPED") == "1" or not UV_BIN.exists():
         return
     env = os.environ.copy()
-    env["IB_PHASE_B_MUX_BOOTSTRAPPED"] = "1"
+    env["EB_PHASE_B_MUX_BOOTSTRAPPED"] = "1"
     env["UV_CACHE_DIR"] = UV_CACHE
     cmd = [
         str(UV_BIN),

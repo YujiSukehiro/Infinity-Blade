@@ -43,10 +43,10 @@ def _reexec_into_venv_if_needed() -> None:
         import scipy  # noqa: F401
         import soundfile  # noqa: F401
     except ImportError:
-        if os.environ.get("IB_V48_SLICE_BOOTSTRAPPED") == "1" or not VENV_PYTHON.is_file():
+        if os.environ.get("EB_V48_SLICE_BOOTSTRAPPED") == "1" or not VENV_PYTHON.is_file():
             raise
         env = os.environ.copy()
-        env["IB_V48_SLICE_BOOTSTRAPPED"] = "1"
+        env["EB_V48_SLICE_BOOTSTRAPPED"] = "1"
         sys.exit(subprocess.call([str(VENV_PYTHON), str(Path(__file__).resolve()), *sys.argv[1:]], env=env))
 
 
@@ -1018,7 +1018,7 @@ def run_pipeline(*, skip_cutscene_wavs: bool = False, only_ids: Optional[Sequenc
     master_audits: List[Dict[str, Any]] = []
     updated_vo_ids: List[str] = []
 
-    with tempfile.TemporaryDirectory(prefix="ib_v48_slice_") as td:
+    with tempfile.TemporaryDirectory(prefix="eb_v48_slice_") as td:
         scratch_dir = Path(td)
 
         for mspec in MASTER_SPECS:

@@ -549,7 +549,7 @@ test('3. CutscenePlayer pauses beat timers while <video> buffers over Wi-Fi, loc
     ],
   });
 
-  const vid = player.el.querySelector('.ib-cutscene-cinema-video');
+  const vid = player.el.querySelector('.eb-cutscene-cinema-video');
   assert.ok(vid);
   assert.equal(player.lineIndex, 0);
 
@@ -718,7 +718,7 @@ test('4. All 18 cutscenes (SCENE_01..SCENE_08C) activate native master audio, en
     player.playScene(compiled);
     assert.equal(player._nativeAudioActive, true, `${sceneId} must activate continuous native master audio`);
     assert.equal(player.isNativeVideoAudioActive(), true);
-    const vid = player.el.querySelector('.ib-cutscene-cinema-video');
+    const vid = player.el.querySelector('.eb-cutscene-cinema-video');
     assert.equal(vid.muted, true, `${sceneId} <video> must remain muted while sceneMaster drives audio`);
     assert.equal(masterStarts.length, 1);
     assert.equal(masterStarts[0].id, sceneId);

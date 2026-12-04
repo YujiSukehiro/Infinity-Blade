@@ -104,7 +104,7 @@ export class ArenaPvPHUD {
 
   mount(parent) {
     this.el = parent.ownerDocument.createElement("section");
-    this.el.className = "ib-screen ib-arena-screen is-hidden";
+    this.el.className = "eb-screen eb-arena-screen is-hidden";
     this.el.dataset.screen = "ARENA_PVP";
     parent.appendChild(this.el);
     this._render();
@@ -153,39 +153,39 @@ export class ArenaPvPHUD {
     const milestoneText = wave >= 10 ? "SURVIVOR CHAMPION UNLOCKED!" : `${10 - wave} WAVES TO SURVIVOR CREST`;
 
     const wrap = doc.createElement("div");
-    wrap.className = "ib-modal-backdrop";
+    wrap.className = "eb-modal-backdrop";
     wrap.innerHTML = `
-      <div class="ib-panel ib-panel-gold ib-modal-card" style="max-width:560px;text-align:center;">
-        <div style="font-family:var(--ib-font-display);font-weight:900;font-size:0.66rem;letter-spacing:0.16em;color:#9edcff;margin-bottom:2px;">
+      <div class="eb-panel eb-panel-gold eb-modal-card" style="max-width:560px;text-align:center;">
+        <div style="font-family:var(--eb-font-display);font-weight:900;font-size:0.66rem;letter-spacing:0.16em;color:#9edcff;margin-bottom:2px;">
           ARENA ENDURANCE GAUNTLET • ${milestoneText}
         </div>
-        <div style="font-family:var(--ib-font-display);font-weight:900;font-size:1.32rem;letter-spacing:0.06em;color:var(--ib-gold-bright);">
+        <div style="font-family:var(--eb-font-display);font-weight:900;font-size:1.32rem;letter-spacing:0.06em;color:var(--eb-gold-bright);">
           SURVIVOR ARENA — WAVE ${wave} CLEARED!
         </div>
-        <div class="ib-survivor-streak-strip">
-          <div class="ib-survivor-stat-box">
-            <span class="ib-survivor-stat-kicker">WAVE STREAK</span>
-            <span class="ib-survivor-stat-val">🔥 ${wave} IN A ROW</span>
+        <div class="eb-survivor-streak-strip">
+          <div class="eb-survivor-stat-box">
+            <span class="eb-survivor-stat-kicker">WAVE STREAK</span>
+            <span class="eb-survivor-stat-val">🔥 ${wave} IN A ROW</span>
           </div>
-          <div class="ib-survivor-stat-box">
-            <span class="ib-survivor-stat-kicker">GOLD MULTIPLIER</span>
-            <span class="ib-survivor-stat-val">🪙 ${goldMult.toFixed(2)}x BOUNTY</span>
+          <div class="eb-survivor-stat-box">
+            <span class="eb-survivor-stat-kicker">GOLD MULTIPLIER</span>
+            <span class="eb-survivor-stat-val">🪙 ${goldMult.toFixed(2)}x BOUNTY</span>
           </div>
-          <div class="ib-survivor-stat-box">
-            <span class="ib-survivor-stat-kicker">CARRYOVER HP</span>
-            <span class="ib-survivor-stat-val" style="color:${hpPct <= 35 ? "#ff7c84" : "#9effc4"};">${Math.ceil(s.knightHP)} / ${Math.ceil(s.knightMaxHP)}</span>
+          <div class="eb-survivor-stat-box">
+            <span class="eb-survivor-stat-kicker">CARRYOVER HP</span>
+            <span class="eb-survivor-stat-val" style="color:${hpPct <= 35 ? "#ff7c84" : "#9effc4"};">${Math.ceil(s.knightHP)} / ${Math.ceil(s.knightMaxHP)}</span>
           </div>
         </div>
-        <div class="ib-victory-xp-track" style="height:8px;margin-bottom:8px;">
-          <div class="ib-victory-xp-fill" style="width:${hpPct.toFixed(1)}%;"></div>
+        <div class="eb-victory-xp-track" style="height:8px;margin-bottom:8px;">
+          <div class="eb-victory-xp-fill" style="width:${hpPct.toFixed(1)}%;"></div>
         </div>
-        <div style="font-size:0.75rem;color:var(--ib-text-silver);margin:0 0 12px;line-height:1.35;">
+        <div style="font-size:0.75rem;color:var(--eb-text-silver);margin:0 0 12px;line-height:1.35;">
           Endurance Rule: Health (${Math.ceil(s.knightHP)} / ${Math.ceil(s.knightMaxHP)} HP) does NOT regenerate between waves,
           except on Level-Up or when purchasing &amp; equipping a new suit of Armor!
         </div>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <button class="ib-btn ib-btn-gold" data-surv-store>OPEN STORE / EQUIP</button>
-          <button class="ib-btn ib-btn-cyan" data-surv-next>START WAVE ${wave + 1} &gt;</button>
+          <button class="eb-btn eb-btn-gold" data-surv-store>OPEN STORE / EQUIP</button>
+          <button class="eb-btn eb-btn-cyan" data-surv-next>START WAVE ${wave + 1} &gt;</button>
         </div>
       </div>
     `;
@@ -204,7 +204,7 @@ export class ArenaPvPHUD {
   _renderMultiplayerLobby(doc) {
     const s = this.state;
     const wrap = doc.createElement("div");
-    wrap.className = "ib-modal-backdrop";
+    wrap.className = "eb-modal-backdrop";
 
     const foeCards = (s.playableFoes || [])
       .map((t, idx) => {
@@ -218,41 +218,41 @@ export class ArenaPvPHUD {
         const isFree = Number(t.cost || 0) <= 0;
         const costText = isFree ? (idx === 0 ? "FREE" : "UNLOCKED") : `฿${Number(t.cost).toLocaleString()}`;
         return `
-          <button type="button" class="ib-pvp-foe-card${sel ? " is-selected" : ""}" data-pick-foe="${escapeHtml(t.id)}">
-            <div class="ib-pvp-card-top">
-              <span class="ib-pvp-crest-wrap">
-                <span class="ib-pvp-crest-orb" aria-hidden="true">${crestSvg}</span>
-                <span class="ib-pvp-tier-tag">${escapeHtml(tierLabel)}</span>
+          <button type="button" class="eb-pvp-foe-card${sel ? " is-selected" : ""}" data-pick-foe="${escapeHtml(t.id)}">
+            <div class="eb-pvp-card-top">
+              <span class="eb-pvp-crest-wrap">
+                <span class="eb-pvp-crest-orb" aria-hidden="true">${crestSvg}</span>
+                <span class="eb-pvp-tier-tag">${escapeHtml(tierLabel)}</span>
               </span>
-              <span class="ib-pvp-cost-pill${isFree ? " is-free" : ""}">${costText}</span>
+              <span class="eb-pvp-cost-pill${isFree ? " is-free" : ""}">${costText}</span>
             </div>
-            <div class="ib-pvp-card-name">${escapeHtml(cleanName)}</div>
-            <div class="ib-pvp-card-archetype">${escapeHtml(archetype)}</div>
+            <div class="eb-pvp-card-name">${escapeHtml(cleanName)}</div>
+            <div class="eb-pvp-card-archetype">${escapeHtml(archetype)}</div>
           </button>
         `;
       })
       .join("");
 
     wrap.innerHTML = `
-      <div class="ib-panel ib-panel-gold ib-modal-card" style="max-width:660px;">
+      <div class="eb-panel eb-panel-gold eb-modal-card" style="max-width:660px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <strong style="font-family:var(--ib-font-display);font-size:1.08rem;letter-spacing:0.06em;color:var(--ib-gold-bright);">
+          <strong style="font-family:var(--eb-font-display);font-size:1.08rem;letter-spacing:0.06em;color:var(--eb-gold-bright);">
             ARENA 1v1 • FIRST TO 4 WINS
           </strong>
-          <span style="font-family:var(--ib-font-display);color:var(--ib-shield-soft);font-weight:900;font-size:0.82rem;">
+          <span style="font-family:var(--eb-font-display);color:var(--eb-shield-soft);font-weight:900;font-size:0.82rem;">
             KNIGHT ${s.knightWins} — ${s.foeWins} FOE • ${s.lobbyCountdownSec}s
           </span>
         </div>
-        <div class="ib-pvp-lobby-meta">
+        <div class="eb-pvp-lobby-meta">
           <span>ACTIVE ROLE: <strong style="color:#fff;letter-spacing:0.05em;">PLAY AS ${escapeHtml(s.playerRole)}</strong></span>
-          <span style="font-family:var(--ib-font-display);font-weight:900;color:var(--ib-gold-bright);">COMEBACK GOLD: ฿ ${Number(s.arenaGold).toLocaleString()}</span>
+          <span style="font-family:var(--eb-font-display);font-weight:900;color:var(--eb-gold-bright);">COMEBACK GOLD: ฿ ${Number(s.arenaGold).toLocaleString()}</span>
         </div>
-        <div class="ib-pvp-foe-grid">
+        <div class="eb-pvp-foe-grid">
           ${foeCards}
         </div>
         <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
-          <button class="ib-btn" style="padding:7px 13px;font-size:0.74rem;" data-toggle-role>SWITCH ROLE (KNIGHT / FOE)</button>
-          <button class="ib-btn ib-btn-cyan" style="padding:7px 18px;font-size:0.78rem;" data-start-round>FIGHT ROUND &gt;</button>
+          <button class="eb-btn" style="padding:7px 13px;font-size:0.74rem;" data-toggle-role>SWITCH ROLE (KNIGHT / FOE)</button>
+          <button class="eb-btn eb-btn-cyan" style="padding:7px 18px;font-size:0.78rem;" data-start-round>FIGHT ROUND &gt;</button>
         </div>
       </div>
     `;
@@ -286,23 +286,23 @@ export class ArenaPvPHUD {
 
     // Top Bridge: Knight HP (Blue Left) vs Human-Controlled Wrecker HP (Red Right) + Score
     const topBridge = doc.createElement("div");
-    topBridge.className = "ib-combat-top-bridge";
+    topBridge.className = "eb-combat-top-bridge";
     const kPct = Math.max(0, Math.min(100, (s.knightHP / Math.max(1, s.knightMaxHP)) * 100));
     const tPct = Math.max(0, Math.min(100, (s.foeHP / Math.max(1, s.foeMaxHP)) * 100));
     topBridge.innerHTML = `
-      <div class="ib-hp-wing-left">
-        <div class="ib-hp-num-left">${Math.ceil(s.knightHP)}</div>
-        <div class="ib-hp-track">
-          <div class="ib-hp-fill-player" style="width:${kPct.toFixed(1)}%;"></div>
+      <div class="eb-hp-wing-left">
+        <div class="eb-hp-num-left">${Math.ceil(s.knightHP)}</div>
+        <div class="eb-hp-track">
+          <div class="eb-hp-fill-player" style="width:${kPct.toFixed(1)}%;"></div>
         </div>
       </div>
-      <div class="ib-top-sword-notch" style="width:68px;font-family:var(--ib-font-display);font-weight:900;font-size:0.84rem;color:#fff;">
+      <div class="eb-top-sword-notch" style="width:68px;font-family:var(--eb-font-display);font-weight:900;font-size:0.84rem;color:#fff;">
         <span>${s.knightWins} - ${s.foeWins}</span>
       </div>
-      <div class="ib-hp-wing-right">
-        <div class="ib-hp-num-right">${Math.ceil(s.foeHP)}</div>
-        <div class="ib-hp-track">
-          <div class="ib-hp-fill-foe" style="width:${tPct.toFixed(1)}%;"></div>
+      <div class="eb-hp-wing-right">
+        <div class="eb-hp-num-right">${Math.ceil(s.foeHP)}</div>
+        <div class="eb-hp-track">
+          <div class="eb-hp-fill-foe" style="width:${tPct.toFixed(1)}%;"></div>
         </div>
       </div>
     `;
@@ -314,7 +314,7 @@ export class ArenaPvPHUD {
     idleWrap.style.cssText = `position:absolute;top:calc(var(--safe-top) + 28px);right:var(--safe-right);width:248px;padding:6px 10px;border-radius:6px;background:rgba(6,10,18,0.94);border:2px solid ${urgent ? "#ff4848" : "#ffd24c"};box-shadow:0 4px 16px rgba(0,0,0,0.92);z-index:26;`;
     const idlePct = Math.max(0, Math.min(100, (s.idleTimerRemainingSec / Math.max(0.1, s.idleTimerMaxSec)) * 100));
     idleWrap.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--ib-font-display);font-weight:900;font-size:0.74rem;color:${urgent ? "#ff6868" : "#ffe694"};text-shadow:0 1px 3px #000;margin-bottom:4px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--eb-font-display);font-weight:900;font-size:0.74rem;color:${urgent ? "#ff6868" : "#ffe694"};text-shadow:0 1px 3px #000;margin-bottom:4px;">
         <span>ATTACK TIMER</span>
         <span style="color:#ffffff;font-size:0.82rem;">${s.idleTimerRemainingSec.toFixed(1)}s ${urgent ? "• DIZZY!" : ""}</span>
       </div>
@@ -325,21 +325,21 @@ export class ArenaPvPHUD {
 
     // Attack Chain Pips (Top-Center)
     const pipsRow = doc.createElement("div");
-    pipsRow.className = "ib-chain-pips";
+    pipsRow.className = "eb-chain-pips";
     for (let i = 0; i < (s.chainPipsMax || 5); i++) {
       const pip = doc.createElement("div");
-      pip.className = `ib-chain-pip${i < s.chainPipsRemaining ? " is-filled" : ""}`;
+      pip.className = `eb-chain-pip${i < s.chainPipsRemaining ? " is-filled" : ""}`;
       pipsRow.appendChild(pip);
     }
 
     // Left Edge Vertical Speed / Power Slider (Top = Heavy 1.0, Bottom = Fast 0.0)
     const rail = doc.createElement("div");
-    rail.className = "ib-foe-speed-rail";
+    rail.className = "eb-foe-speed-rail";
     rail.innerHTML = `
-      <span style="font-size:0.6rem;font-weight:800;color:var(--ib-gold-bright);">HEAVY</span>
+      <span style="font-size:0.6rem;font-weight:800;color:var(--eb-gold-bright);">HEAVY</span>
       <input type="range" min="0" max="1" step="0.05" value="${s.speedPowerSlider}"
              data-foe-slider style="writing-mode:vertical-lr;direction:rtl;height:130px;" />
-      <span style="font-size:0.6rem;font-weight:800;color:var(--ib-shield-soft);">FAST</span>
+      <span style="font-size:0.6rem;font-weight:800;color:var(--eb-shield-soft);">FAST</span>
     `;
     rail.querySelector("[data-foe-slider]")?.addEventListener("input", (e) => {
       const val = Number(e.target.value);
@@ -357,7 +357,7 @@ export class ArenaPvPHUD {
     const skullSvg = `<svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="#ffd6d6" stroke-width="2" stroke-linejoin="round" style="pointer-events:none;"><path d="M14 4 C8.5 4 5 8 5 13 C5 16.5 6.8 18.8 9 20 V23 H19 V20 C21.2 18.8 23 16.5 23 13 C23 8 19.5 4 14 4 Z"/><circle cx="10.5" cy="13" r="1.8" fill="#ffd6d6"/><circle cx="17.5" cy="13" r="1.8" fill="#ffd6d6"/><line x1="12" y1="20" x2="12" y2="23"/><line x1="16" y1="20" x2="16" y2="23"/></svg>`;
     const furyBtn = doc.createElement("button");
     furyBtn.type = "button";
-    furyBtn.className = `ib-radial-btn ib-foe-fury-btn${tierClamped >= 1 ? ` is-ready is-tier-${tierClamped}` : ""}`;
+    furyBtn.className = `eb-radial-btn eb-foe-fury-btn${tierClamped >= 1 ? ` is-ready is-tier-${tierClamped}` : ""}`;
     furyBtn.setAttribute("data-foe-special", "1");
     furyBtn.title = tierClamped >= 1 ? `Unleash ${FURY_TIER_LABELS[tierClamped]} (Space)` : "Collect Fury Skulls to Charge";
     furyBtn.innerHTML = `
@@ -384,7 +384,7 @@ export class ArenaPvPHUD {
     skullHost.style.cssText = "position:absolute;inset:0;pointer-events:none;";
     for (const sk of s.activeFurySkulls || []) {
       const skEl = doc.createElement("div");
-      skEl.className = "ib-fury-skull-pop";
+      skEl.className = "eb-fury-skull-pop";
       skEl.style.left = `${Math.round((sk.screenX ?? 0.5) * 100)}%`;
       skEl.style.top = `${Math.round((sk.screenY ?? 0.5) * 100)}%`;
       skEl.innerHTML = skullSvg;

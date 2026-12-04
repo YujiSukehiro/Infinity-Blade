@@ -77,10 +77,10 @@ def _bootstrap_uv_if_needed() -> None:
         import torch  # noqa: F401
         import transformers  # noqa: F401
     except ImportError:
-        if os.environ.get("IB_V47_VOICE_BOOTSTRAPPED") == "1" or not UV_BIN.exists():
+        if os.environ.get("EB_V47_VOICE_BOOTSTRAPPED") == "1" or not UV_BIN.exists():
             raise
         env = os.environ.copy()
-        env["IB_V47_VOICE_BOOTSTRAPPED"] = "1"
+        env["EB_V47_VOICE_BOOTSTRAPPED"] = "1"
         env["UV_CACHE_DIR"] = UV_CACHE
         env["HF_HUB_OFFLINE"] = "1"
         env["PYTORCH_ENABLE_MPS_FALLBACK"] = "1"
@@ -1601,7 +1601,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if dump_dir is not None:
         dump_dir.mkdir(parents=True, exist_ok=True)
 
-    with tempfile.TemporaryDirectory(prefix="ib_v47_voices_") as td_str:
+    with tempfile.TemporaryDirectory(prefix="eb_v47_voices_") as td_str:
         scratch_dir = Path(td_str)
 
         prev_report = {}

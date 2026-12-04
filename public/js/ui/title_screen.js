@@ -28,7 +28,7 @@ export class TitleScreen {
 
   mount(parent) {
     this.el = parent.ownerDocument.createElement("section");
-    this.el.className = "ib-screen ib-title-screen is-hidden";
+    this.el.className = "eb-screen eb-title-screen is-hidden";
     this.el.dataset.screen = "TITLE";
     parent.appendChild(this.el);
     this._render();
@@ -90,10 +90,10 @@ export class TitleScreen {
 
     if (!this.splashDone) {
       const splash = doc.createElement("div");
-      splash.className = "ib-splash-overlay";
+      splash.className = "eb-splash-overlay";
       splash.innerHTML = `
-        <div class="ib-splash-crest" data-splash-crest>EBBSWORN</div>
-        <div class="ib-splash-sub" data-splash-sub>SLACK WATER ON THE VENNAR REACH</div>
+        <div class="eb-splash-crest" data-splash-crest>EBBSWORN</div>
+        <div class="eb-splash-sub" data-splash-sub>SLACK WATER ON THE VENNAR REACH</div>
       `;
       splash.addEventListener("pointerdown", () => {
         this.audio?.unlockAudio?.();
@@ -107,14 +107,14 @@ export class TitleScreen {
     }
 
     const layout = doc.createElement("div");
-    layout.className = "ib-title-layout";
+    layout.className = "eb-title-layout";
 
     // Top metadata bar: Game Center Achievements & Save Slot badge
     const topbar = doc.createElement("div");
-    topbar.className = "ib-title-topbar";
+    topbar.className = "eb-title-topbar";
 
     const achBtn = doc.createElement("button");
-    achBtn.className = "ib-btn";
+    achBtn.className = "eb-btn";
     achBtn.textContent = `ACHIEVEMENTS (${this.state.unlockedAchievementCount}/${this.state.totalAchievements})`;
     achBtn.addEventListener("click", () => {
       this.audio?.unlockAudio?.();
@@ -123,7 +123,7 @@ export class TitleScreen {
     });
 
     const slotBadge = doc.createElement("button");
-    slotBadge.className = "ib-btn ib-btn-gold";
+    slotBadge.className = "eb-btn eb-btn-gold";
     const ngTag = this.state.ngPlusCycle > 0 ? ` NG+${this.state.ngPlusCycle}` : "";
     slotBadge.textContent = `SLOT ${this.state.activeSlot}: EBB ${this.state.ebb}${ngTag} • LVL ${this.state.level}`;
     slotBadge.addEventListener("click", () => {
@@ -143,7 +143,7 @@ export class TitleScreen {
 
     // Center engraved EBBSWORN Logo
     const logo = doc.createElement("img");
-    logo.className = "ib-title-logo-img";
+    logo.className = "eb-title-logo-img";
     if (
       typeof deviceAssetStore.bindImageElement === "function" &&
       typeof logo.addEventListener === "function"
@@ -158,22 +158,22 @@ export class TitleScreen {
     const bottomWrap = doc.createElement("div");
     if (!this.modeSelectExpanded) {
       const tapStart = doc.createElement("div");
-      tapStart.className = "ib-tap-start-prompt";
+      tapStart.className = "eb-tap-start-prompt";
       tapStart.innerHTML = `
-        <div class="ib-filigree-rule" style="width:100%;" aria-hidden="true">
-          <span class="ib-filigree-line"></span>
-          <svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none">
+        <div class="eb-filigree-rule" style="width:100%;" aria-hidden="true">
+          <span class="eb-filigree-line"></span>
+          <svg class="eb-filigree-diamond" viewBox="0 0 20 10" fill="none">
             <path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/>
           </svg>
-          <span class="ib-filigree-line is-right"></span>
+          <span class="eb-filigree-line is-right"></span>
         </div>
         <span>TAP SCREEN TO START</span>
-        <div class="ib-filigree-rule" style="width:100%;" aria-hidden="true">
-          <span class="ib-filigree-line"></span>
-          <svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none">
+        <div class="eb-filigree-rule" style="width:100%;" aria-hidden="true">
+          <span class="eb-filigree-line"></span>
+          <svg class="eb-filigree-diamond" viewBox="0 0 20 10" fill="none">
             <path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/>
           </svg>
-          <span class="ib-filigree-line is-right"></span>
+          <span class="eb-filigree-line is-right"></span>
         </div>
       `;
       tapStart.addEventListener("click", () => {
@@ -185,24 +185,24 @@ export class TitleScreen {
       bottomWrap.appendChild(tapStart);
     } else {
       const modeBar = doc.createElement("div");
-      modeBar.className = "ib-mode-bar";
+      modeBar.className = "eb-mode-bar";
       const modes = [
         {
           id: "START_CAMPAIGN",
           label: this.state.hasSave ? `CONTINUE EBB ${this.state.ebb}` : "SOLO CAMPAIGN",
-          cls: "ib-btn ib-btn-gold ib-title-medallion-btn",
+          cls: "eb-btn eb-btn-gold eb-title-medallion-btn",
           svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="20" x2="20" y2="4"/><polyline points="13,4 20,4 20,11"/><line x1="6" y1="13" x2="11" y2="18"/></svg>`,
         },
         {
           id: "START_SURVIVOR",
           label: "SURVIVOR ARENA",
-          cls: "ib-btn ib-btn-cyan ib-title-medallion-btn",
+          cls: "eb-btn eb-btn-cyan eb-title-medallion-btn",
           svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M12 3 L20 6 V12 C20 17 16.5 20.2 12 22 C7.5 20.2 4 17 4 12 V6 Z"/></svg>`,
         },
         {
           id: "START_MULTIPLAYER",
           label: "MULTIPLAYER 1v1 (PILOT / WRECKER)",
-          cls: "ib-btn ib-title-medallion-btn",
+          cls: "eb-btn eb-title-medallion-btn",
           svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="4" y1="19" x2="19" y2="4"/><line x1="20" y1="19" x2="5" y2="4"/><circle cx="12" cy="12" r="2.2"/></svg>`,
         },
       ];

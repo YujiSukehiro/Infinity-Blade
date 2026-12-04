@@ -52,10 +52,10 @@ def _reexec_into_venv_if_needed() -> None:
         import scipy  # noqa: F401
         import soundfile  # noqa: F401
     except ImportError:
-        if os.environ.get("IB_V49_A1_BOOTSTRAPPED") == "1" or not VENV_PYTHON.is_file():
+        if os.environ.get("EB_V49_A1_BOOTSTRAPPED") == "1" or not VENV_PYTHON.is_file():
             raise
         env = os.environ.copy()
-        env["IB_V49_A1_BOOTSTRAPPED"] = "1"
+        env["EB_V49_A1_BOOTSTRAPPED"] = "1"
         sys.exit(subprocess.call([str(VENV_PYTHON), str(Path(__file__).resolve()), *sys.argv[1:]], env=env))
 
 
@@ -461,7 +461,7 @@ def step_music(cp: Dict[str, Any], force: bool) -> Dict[str, Any]:
     by_id = {m["trackId"]: m for m in spec.get("musicStems", [])}
     by_id.update(MUSIC_RECIPE_OVERRIDES)
     results: Dict[str, Any] = {}
-    with tempfile.TemporaryDirectory(prefix="ib_v49_a1_music_") as td:
+    with tempfile.TemporaryDirectory(prefix="eb_v49_a1_music_") as td:
         scratch = Path(td)
         cache: Dict[str, np.ndarray] = {}
         for tid in MUSIC_TRACKS:
@@ -661,7 +661,7 @@ def step_scenes(cp: Dict[str, Any], force: bool) -> Dict[str, Any]:
     MASTERS_DIR.mkdir(parents=True, exist_ok=True)
     CUTSCENE_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     results: Dict[str, Any] = {}
-    with tempfile.TemporaryDirectory(prefix="ib_v49_a1_scenes_") as td:
+    with tempfile.TemporaryDirectory(prefix="eb_v49_a1_scenes_") as td:
         scratch = Path(td)
         src_cache: Dict[str, np.ndarray] = {}
         for scene_id, spec in SCENES.items():
@@ -760,7 +760,7 @@ def gate_a1_scene(meta: Dict[str, Any]) -> Tuple[bool, List[str]]:
 
 def step_gate(cp: Dict[str, Any]) -> Dict[str, Any]:
     summary: Dict[str, Any] = {"files": {}, "passed": True}
-    with tempfile.TemporaryDirectory(prefix="ib_v49_a1_gate_") as td:
+    with tempfile.TemporaryDirectory(prefix="eb_v49_a1_gate_") as td:
         scratch = Path(td)
         for key, st in cp.get("steps", {}).items():
             if key == "gateA1":

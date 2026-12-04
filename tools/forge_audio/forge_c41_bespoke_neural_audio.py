@@ -50,7 +50,7 @@ UV_CACHE = "/Users/connor/.cache/uv"
 SFX_OUT_DIR = WORKSPACE_ROOT / "public/assets/audio/sfx"
 MUSIC_OUT_DIR = WORKSPACE_ROOT / "public/assets/audio/music"
 VO_OUT_DIR = WORKSPACE_ROOT / "public/assets/audio/vo"
-TMP_ENC_DIR = Path("/tmp/ib_c41_encode_tmp")
+TMP_ENC_DIR = Path("/tmp/eb_c41_encode_tmp")
 EAR_AUDIT_DIR = Path("/tmp/c41_ear_audit_wavs")
 REPORT_PATH = WORKSPACE_ROOT / "build/audits/c41_bespoke_neural_audio_report.json"
 
@@ -80,10 +80,10 @@ def _bootstrap_uv_if_needed() -> None:
             import mlx.core  # noqa: F401
             import mlx_audio  # noqa: F401
     except ImportError:
-        if os.environ.get("IB_C41_BOOTSTRAPPED") == "1" or not UV_BIN.exists():
+        if os.environ.get("EB_C41_BOOTSTRAPPED") == "1" or not UV_BIN.exists():
             raise
         env = os.environ.copy()
-        env["IB_C41_BOOTSTRAPPED"] = "1"
+        env["EB_C41_BOOTSTRAPPED"] = "1"
         env["UV_CACHE_DIR"] = UV_CACHE
         env["HF_HUB_OFFLINE"] = "1"
         env["PYTORCH_ENABLE_MPS_FALLBACK"] = "1"

@@ -52,10 +52,10 @@ def _bootstrap_uv_if_needed() -> None:
             import mlx.core  # noqa: F401
             import mlx_audio  # noqa: F401
     except ImportError:
-        if os.environ.get("IB_VOICE_FORGE_BOOTSTRAPPED") == "1" or not UV_BIN.exists():
+        if os.environ.get("EB_VOICE_FORGE_BOOTSTRAPPED") == "1" or not UV_BIN.exists():
             raise
         env = os.environ.copy()
-        env["IB_VOICE_FORGE_BOOTSTRAPPED"] = "1"
+        env["EB_VOICE_FORGE_BOOTSTRAPPED"] = "1"
         env["UV_CACHE_DIR"] = UV_CACHE
         env["HF_HUB_OFFLINE"] = "1"
         pkgs = [

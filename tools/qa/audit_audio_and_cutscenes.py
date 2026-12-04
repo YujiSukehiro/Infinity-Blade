@@ -568,7 +568,7 @@ def run_audit() -> tuple[dict, list[str]]:
         all_errors.append(f"Cinema MP4 pack {total_video_mib:.2f} MiB exceeds 60.0 MiB offline pack ceiling")
 
     cp_src = CUTSCENE_PLAYER_JS.read_text(encoding="utf-8") if CUTSCENE_PLAYER_JS.is_file() else ""
-    for req_cp in ("ib-cutscene-cinema-video", "playsinline", "preload", "currentTime"):
+    for req_cp in ("eb-cutscene-cinema-video", "playsinline", "preload", "currentTime"):
         if req_cp not in cp_src:
             all_errors.append(f"cutscene_player.js missing v45 cinema video token: {req_cp}")
 

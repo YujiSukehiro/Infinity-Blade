@@ -286,8 +286,8 @@ test("1. WebAudioMixer maps canonical Ebbsworn Tracks 01-11, zone ambience & nov
   mixer.setSlowMoDucking(false);
   assert.equal(mixer.slowMoDucked, false);
 
-  const ibSwing = await mixer.playSFX("slash_whoosh", { weaponId: "wpn_43", pan: -0.5 });
-  assert.equal(ibSwing.cueId, "relic_blade_swing");
+  const ebSwing = await mixer.playSFX("slash_whoosh", { weaponId: "wpn_43", pan: -0.5 });
+  assert.equal(ebSwing.cueId, "relic_blade_swing");
   const balloonHit = await mixer.playSFX("hit_flesh_armor", { weaponId: "wpn_30", pan: 0.4 });
   assert.equal(balloonHit.cueId, "balloon_of_war_squeak");
   assert.ok(Object.keys(GAME_SFX_MANIFEST).length >= 33);
@@ -307,18 +307,18 @@ test("2. UIManager mounts all 14 Ebbsworn screens/views, Store badges, Arena 6-F
   assert.equal(ui.toastEl.classList.contains("is-hidden"), true);
   assert.equal(ui.toastEl.textContent, "");
   ui.showScreen(UI_SCREENS.TITLE, { skipSplash: false });
-  assert.match(ui.titleScreen.el.allHtmlText(), /ib-splash-overlay/);
+  assert.match(ui.titleScreen.el.allHtmlText(), /eb-splash-overlay/);
   ui.showScreen(UI_SCREENS.TITLE, { skipSplash: true });
   assert.equal(ui.activeScreen, "TITLE");
-  const tapStart = ui.titleScreen.el.querySelector(".ib-tap-start-prompt");
+  const tapStart = ui.titleScreen.el.querySelector(".eb-tap-start-prompt");
   assert.ok(tapStart);
   tapStart.dispatch("click");
-  assert.match(ui.titleScreen.el.allHtmlText(), /ib-title-medallion-btn/);
+  assert.match(ui.titleScreen.el.allHtmlText(), /eb-title-medallion-btn/);
 
   ui.showAchievementToast("Circle of Life", 10);
   assert.equal(ui.toastEl.classList.contains("is-hidden"), false);
   const toastHtml = ui.toastEl.allHtmlText();
-  assert.match(toastHtml, /ib-ach-trophy-orb/);
+  assert.match(toastHtml, /eb-ach-trophy-orb/);
   assert.match(toastHtml, /ACHIEVEMENT UNLOCKED/);
   assert.match(toastHtml, /CIRCLE OF LIFE • 10G/);
 
@@ -332,10 +332,10 @@ test("2. UIManager mounts all 14 Ebbsworn screens/views, Store badges, Arena 6-F
     },
   });
   const csHtml = ui.cutscenePlayer.el.allHtmlText();
-  assert.match(csHtml, /ib-filigree-rule/);
-  assert.match(csHtml, /ib-chapter-plate/);
+  assert.match(csHtml, /eb-filigree-rule/);
+  assert.match(csHtml, /eb-chapter-plate/);
   assert.match(csHtml, /THE LANTERN/);
-  assert.match(csHtml, /ib-cutscene-ff-btn/);
+  assert.match(csHtml, /eb-cutscene-ff-btn/);
 
   // Screen 3: Exploration HUD
   ui.explorationHUD.update({
@@ -348,8 +348,8 @@ test("2. UIManager mounts all 14 Ebbsworn screens/views, Store badges, Arena 6-F
   });
   ui.showScreen(UI_SCREENS.EXPLORATION);
   assert.match(ui.explorationHUD.el.allHtmlText(), /INSERT DEAD RECKONING/);
-  assert.match(ui.explorationHUD.el.allHtmlText(), /ib-top-sword-notch/);
-  assert.match(ui.explorationHUD.el.allHtmlText(), /ib-inspect-btn/);
+  assert.match(ui.explorationHUD.el.allHtmlText(), /eb-top-sword-notch/);
+  assert.match(ui.explorationHUD.el.allHtmlText(), /eb-inspect-btn/);
 
   // Screen 4–6: Combat HUD + Separated Callout/Sub-Alert Lanes + Pause Controls + Slow-Mo Rune Canvas
   ui.setDodgeButtonScale(1.25);
@@ -370,14 +370,14 @@ test("2. UIManager mounts all 14 Ebbsworn screens/views, Store badges, Arena 6-F
   ui.combatHUD.showCallout("HUGE HIT!", "cyan");
   ui.combatHUD.showCallout("SUPER READY!", "cyan");
   const dualCalloutHtml = ui.combatHUD.nodes.fxLayer.allHtmlText();
-  assert.match(dualCalloutHtml, /ib-combat-callout/);
+  assert.match(dualCalloutHtml, /eb-combat-callout/);
   assert.match(dualCalloutHtml, /HUGE HIT!/);
-  assert.match(dualCalloutHtml, /ib-combat-sub-alert/);
+  assert.match(dualCalloutHtml, /eb-combat-sub-alert/);
   assert.match(dualCalloutHtml, /SUPER READY!/);
 
   ui.combatHUD.nodes.pauseBtn.dispatch("click");
   assert.equal(ui.combatHUD.pauseModalOpen, true);
-  assert.match(ui.combatHUD.nodes.pauseHost.allHtmlText(), /ib-controls-ref-card/);
+  assert.match(ui.combatHUD.nodes.pauseHost.allHtmlText(), /eb-controls-ref-card/);
   assert.match(ui.combatHUD.nodes.pauseHost.allHtmlText(), /Mac Keyboard/);
   ui.combatHUD.pauseModalOpen = false;
   ui.combatHUD.update({ runeCanvasActive: true, runeRemainingPct: 0.65 });
@@ -434,13 +434,13 @@ test("2. UIManager mounts all 14 Ebbsworn screens/views, Store badges, Arena 6-F
   assert.match(ui.modals.el.allHtmlText(), /BREAK THE LENS/);
 
   ui.showScreen(UI_SCREENS.HOLOGRAM_CONSOLE, { endingCode: "ENDING_ROOT" });
-  assert.match(ui.modals.el.allHtmlText(), /ib-holo-console-plate/);
+  assert.match(ui.modals.el.allHtmlText(), /eb-holo-console-plate/);
 
   ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_ROOT", subtitle: "THE TRUE AWAKENING" });
   assert.match(ui.cutscenePlayer.el.allHtmlText(), /THE PILOT<\/strong> — Odalie Renn/);
 
   ui.showScreen(UI_SCREENS.ARENA_PVP, { subMode: "MP_LOBBY", arenaGold: 1500 });
-  assert.match(ui.arenaHUD.el.allHtmlText(), /ib-pvp-foe-grid/);
+  assert.match(ui.arenaHUD.el.allHtmlText(), /eb-pvp-foe-grid/);
   assert.ok(ui.arenaHUD.el.querySelector('[data-pick-foe="foe_01"]'));
   assert.ok(ui.arenaHUD.el.querySelector('[data-pick-foe="foe_26"]'));
 
@@ -475,7 +475,7 @@ test("3. Cycle 09 Dual-Blade SWORD_CLASH_QTE Tug-of-War Meter & Critical Shield 
   ui.combatHUD.update({ shieldHP: 4, maxShieldHP: 20, shieldBroken: false });
   assert.equal(ui.combatHUD.nodes.shieldBtn.classList.contains("is-critical-fracture"), true);
   assert.equal(ui.combatHUD.nodes.shieldBtn.classList.contains("is-broken"), false);
-  assert.ok(ui.combatHUD.el.querySelector(".ib-shield-fracture-glint"));
+  assert.ok(ui.combatHUD.el.querySelector(".eb-shield-fracture-glint"));
 
   // At 0 HP / shieldBroken, switches cleanly from .is-critical-fracture to .is-broken
   ui.combatHUD.update({ shieldHP: 0, maxShieldHP: 20, shieldBroken: true });
@@ -488,24 +488,24 @@ test("3. Cycle 09 Dual-Blade SWORD_CLASH_QTE Tug-of-War Meter & Critical Shield 
   assert.equal(ui.combatHUD.nodes.shieldBtn.classList.contains("is-broken"), false);
 
   // B) Dual-Blade Clash Tug-of-War Meter (`clashBalance` 0..1, defaulting to 0.5 when NaN/unset)
-  assert.equal(ui.combatHUD.nodes.contextualLayer.querySelector(".ib-clash-widget"), null);
+  assert.equal(ui.combatHUD.nodes.contextualLayer.querySelector(".eb-clash-widget"), null);
 
   ui.combatHUD.update({ clashMeter: NaN });
-  let clashEl = ui.combatHUD.nodes.contextualLayer.querySelector(".ib-clash-widget");
-  assert.ok(clashEl, "Expected .ib-clash-widget when clash is active");
-  assert.match(clashEl.allHtmlText(), /ib-clash-pulse-ring/);
+  let clashEl = ui.combatHUD.nodes.contextualLayer.querySelector(".eb-clash-widget");
+  assert.ok(clashEl, "Expected .eb-clash-widget when clash is active");
+  assert.match(clashEl.allHtmlText(), /eb-clash-pulse-ring/);
   assert.match(clashEl.allHtmlText(), /CLASH 50%/);
-  assert.equal(clashEl.querySelector(".ib-clash-hero-fill").style.width, "50.0%");
-  assert.equal(clashEl.querySelector(".ib-clash-foe-fill").style.width, "50.0%");
-  assert.equal(clashEl.querySelector(".ib-clash-fulcrum").style.left, "50.0%");
+  assert.equal(clashEl.querySelector(".eb-clash-hero-fill").style.width, "50.0%");
+  assert.equal(clashEl.querySelector(".eb-clash-foe-fill").style.width, "50.0%");
+  assert.equal(clashEl.querySelector(".eb-clash-fulcrum").style.left, "50.0%");
 
   // Push tug-of-war to 0.78 in Renn's favor via `clashBalance`
   ui.combatHUD.update({ clashMeter: 0.78, clashBalance: 0.78 });
-  clashEl = ui.combatHUD.nodes.contextualLayer.querySelector(".ib-clash-widget");
+  clashEl = ui.combatHUD.nodes.contextualLayer.querySelector(".eb-clash-widget");
   assert.match(clashEl.allHtmlText(), /CLASH 78%/);
-  assert.equal(clashEl.querySelector(".ib-clash-hero-fill").style.width, "78.0%");
-  assert.equal(clashEl.querySelector(".ib-clash-foe-fill").style.width, "22.0%");
-  assert.equal(clashEl.querySelector(".ib-clash-fulcrum").style.left, "78.0%");
+  assert.equal(clashEl.querySelector(".eb-clash-hero-fill").style.width, "78.0%");
+  assert.equal(clashEl.querySelector(".eb-clash-foe-fill").style.width, "22.0%");
+  assert.equal(clashEl.querySelector(".eb-clash-fulcrum").style.left, "78.0%");
 
   // Verify pointerdown + click pair dispatches TAP_SWORD_CLASH exactly once (microtask dedupe)
   const tapsBefore = events.filter((e) => e.action === "TAP_SWORD_CLASH").length;
@@ -518,7 +518,7 @@ test("3. Cycle 09 Dual-Blade SWORD_CLASH_QTE Tug-of-War Meter & Critical Shield 
 
   // Clearing clashMeter: null removes widget cleanly even when clashBalance was previously set
   ui.combatHUD.update({ clashMeter: null });
-  assert.equal(ui.combatHUD.nodes.contextualLayer.querySelector(".ib-clash-widget"), null);
+  assert.equal(ui.combatHUD.nodes.contextualLayer.querySelector(".eb-clash-widget"), null);
 
   ui.destroy();
 });
@@ -661,9 +661,9 @@ test("5. Cycle 11 Store / Inventory Live Stat-Delta Comparison Pills (+ATK/-SHD/
   ui.characterStoreUI.selectedItemId = "wpn_43";
   ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "weapon", viewMode: "STORE" });
   const w43Html = ui.characterStoreUI.el.allHtmlText();
-  assert.match(w43Html, /ib-stat-delta-pill is-pos/);
+  assert.match(w43Html, /eb-stat-delta-pill is-pos/);
   assert.match(w43Html, /\+196 ATK/);
-  assert.match(w43Html, /ib-gold-mastery-bar/);
+  assert.match(w43Html, /eb-gold-mastery-bar/);
   assert.match(w43Html, /MASTERY \(40%\)/);
   assert.match(w43Html, /XP 6,000 \/ 15,000/);
 
@@ -671,14 +671,14 @@ test("5. Cycle 11 Store / Inventory Live Stat-Delta Comparison Pills (+ATK/-SHD/
   ui.characterStoreUI.selectedItemId = "wpn_03";
   ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "weapon", viewMode: "STORE" });
   const w03Html = ui.characterStoreUI.el.allHtmlText();
-  assert.match(w03Html, /ib-stat-delta-pill is-even/);
+  assert.match(w03Html, /eb-stat-delta-pill is-even/);
   assert.match(w03Html, /=0 ATK/);
 
   // 3) Inspect unequipped shd_03 vs equipped shd_14 -> -42 SHD (.is-neg) + gleaming ★ MASTERED (+1 SP) badge!
   ui.characterStoreUI.selectedItemId = "shd_03";
   ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "shield", viewMode: "INVENTORY" });
   const s03Html = ui.characterStoreUI.el.allHtmlText();
-  assert.match(s03Html, /ib-stat-delta-pill is-neg/);
+  assert.match(s03Html, /eb-stat-delta-pill is-neg/);
   assert.match(s03Html, /-42 SHD/);
   assert.match(s03Html, /★ MASTERED \(\+1 SP\)/);
 
@@ -753,9 +753,9 @@ test("6. Cycle 12 5-Slot Save Export/Import Backup Controls & Gold-Cyan RIPOSTE!
   ui.combatHUD.showCallout("PARRY!", "cyan");
   ui.combatHUD.showCallout("RIPOSTE! (1.35x)", "gold");
   const fxHtml = ui.combatHUD.nodes.fxLayer.allHtmlText();
-  assert.match(fxHtml, /ib-combat-callout/);
+  assert.match(fxHtml, /eb-combat-callout/);
   assert.match(fxHtml, /PARRY!/);
-  assert.match(fxHtml, /ib-combat-sub-alert is-riposte/);
+  assert.match(fxHtml, /eb-combat-sub-alert is-riposte/);
   assert.match(fxHtml, /RIPOSTE! \(1\.35x\)/);
 
   ui.destroy();
@@ -796,7 +796,7 @@ test("7. Cycle 13 6-Element Floating Damage Badges (+Elem / RESISTED), .is-dodge
       elementalDamage: 48,
       elementResisted: false,
     });
-    const pill = ui.combatHUD.nodes.fxLayer.querySelector(`.ib-elem-hit-pill.is-elem-${elemKey.toLowerCase()}`);
+    const pill = ui.combatHUD.nodes.fxLayer.querySelector(`.eb-elem-hit-pill.is-elem-${elemKey.toLowerCase()}`);
     assert.ok(pill, `Expected .is-elem-${elemKey.toLowerCase()} pill`);
     assert.equal(pill.getAttribute("data-elem-color"), hex);
     assert.equal(pill.style.color, hex);
@@ -812,16 +812,16 @@ test("7. Cycle 13 6-Element Floating Damage Badges (+Elem / RESISTED), .is-dodge
     elementalDamage: 0,
     elementResisted: true,
   });
-  const resPill = ui.combatHUD.nodes.fxLayer.querySelector(".ib-elem-hit-pill.is-resisted");
-  assert.ok(resPill, "Expected .ib-elem-hit-pill.is-resisted when elementResisted=true");
+  const resPill = ui.combatHUD.nodes.fxLayer.querySelector(".eb-elem-hit-pill.is-resisted");
+  assert.ok(resPill, "Expected .eb-elem-hit-pill.is-resisted when elementResisted=true");
   assert.equal(resPill.getAttribute("data-elem-resisted"), "true");
   assert.equal(resPill.textContent, "RESISTED");
 
   // Sub-alerts: DODGE COUNTER! (1.20x) -> .is-dodge-counter, RESISTED! -> .is-resisted
   ui.combatHUD.showCallout("DODGE COUNTER! (1.20x)", "dodge-counter");
-  assert.ok(ui.combatHUD.nodes.fxLayer.querySelector(".ib-combat-sub-alert.is-dodge-counter"));
+  assert.ok(ui.combatHUD.nodes.fxLayer.querySelector(".eb-combat-sub-alert.is-dodge-counter"));
   ui.combatHUD.showCallout("RESISTED!", "resisted");
-  assert.ok(ui.combatHUD.nodes.fxLayer.querySelector(".ib-combat-sub-alert.is-resisted"));
+  assert.ok(ui.combatHUD.nodes.fxLayer.querySelector(".eb-combat-sub-alert.is-resisted"));
 
   // 2) Cutscene HUD Bar (`Beat k / N • Tap/Space Next • Skip`) + Beat Advancing + Exact 932x430 & 1440x900 0 px² Overlap
   ui.showScreen(UI_SCREENS.CUTSCENE, {
@@ -838,12 +838,12 @@ test("7. Cycle 13 6-Element Floating Damage Badges (+Elem / RESISTED), .is-dodge
   });
 
   const csRoot = ui.cutscenePlayer.el;
-  assert.ok(csRoot.querySelector(".ib-chapter-plate"));
-  assert.ok(csRoot.querySelector(".ib-subtitle-ribbon"));
-  assert.ok(csRoot.querySelector(".ib-cutscene-hud-bar"));
+  assert.ok(csRoot.querySelector(".eb-chapter-plate"));
+  assert.ok(csRoot.querySelector(".eb-subtitle-ribbon"));
+  assert.ok(csRoot.querySelector(".eb-cutscene-hud-bar"));
   assert.match(csRoot.querySelector("[data-cutscene-beat]").allHtmlText(), /Beat 1 \/ 3/);
   assert.match(csRoot.querySelector("[data-cutscene-next]").allHtmlText(), /Tap\/Space Next/);
-  assert.match(csRoot.querySelector(".ib-cutscene-ff-btn").allHtmlText(), /Skip/);
+  assert.match(csRoot.querySelector(".eb-cutscene-ff-btn").allHtmlText(), /Skip/);
 
   // Exact CSS bounding-box overlap check across 932x430 iPhone Landscape & 1440x900 MacBook Pro viewports
   const viewports = [
@@ -880,8 +880,8 @@ test("7. Cycle 13 6-Element Floating Damage Badges (+Elem / RESISTED), .is-dodge
   assert.match(csRoot.querySelector("[data-cutscene-beat]").allHtmlText(), /Beat 2 \/ 3/);
   assert.ok(events.some((e) => e.action === "CUTSCENE_BEAT_ADVANCE" && e.payload.beatIndex === 1));
 
-  // Click Skip (.ib-cutscene-ff-btn) -> emits CUTSCENE_COMPLETE (skipped: true)
-  csRoot.querySelector(".ib-cutscene-ff-btn").dispatch("click");
+  // Click Skip (.eb-cutscene-ff-btn) -> emits CUTSCENE_COMPLETE (skipped: true)
+  csRoot.querySelector(".eb-cutscene-ff-btn").dispatch("click");
   assert.ok(events.some((e) => e.action === "CUTSCENE_COMPLETE" && e.payload.skipped === true));
 
   ui.destroy();
@@ -1022,11 +1022,11 @@ test("9. Cycle 15 Diegetic Ebbsworn Diamond Exploration Route Medallions (BOSS/T
   assert.equal(tideDoorNode.getAttribute("data-route-category"), "TIDE_DOOR");
   assert.equal(elevatorNode.getAttribute("data-route-category"), "ELEVATOR");
 
-  // Bot compatibility: every route medallion keeps .ib-world-node + .ib-blue-path-ring
+  // Bot compatibility: every route medallion keeps .eb-world-node + .eb-blue-path-ring
   for (const n of [bossNode, tideDoorNode, elevatorNode]) {
-    assert.ok(n.classList.contains("ib-world-node"));
-    assert.ok(n.querySelector(".ib-blue-path-ring"));
-    assert.ok(n.querySelector(".ib-diamond-medallion"));
+    assert.ok(n.classList.contains("eb-world-node"));
+    assert.ok(n.querySelector(".eb-blue-path-ring"));
+    assert.ok(n.querySelector(".eb-diamond-medallion"));
     const xPct = parseFloat(n.style.left);
     const yPct = parseFloat(n.style.top);
     assert.ok(xPct >= 15 && xPct <= 85, `Expected xPct in [15, 85], got ${xPct}`);
@@ -1046,7 +1046,7 @@ test("9. Cycle 15 Diegetic Ebbsworn Diamond Exploration Route Medallions (BOSS/T
     const notch = { left: vp.w * 0.5 - 28, top: vp.safe.top, right: vp.w * 0.5 + 28, bottom: vp.safe.top + 36 };
     const hub = { left: vp.w - vp.safe.right - 170, top: vp.safe.top, right: vp.w - vp.safe.right, bottom: vp.safe.top + 34 };
     const insp = { left: vp.w - vp.safe.right - 56, top: vp.h - vp.safe.bottom - 56, right: vp.w - vp.safe.right, bottom: vp.h - vp.safe.bottom };
-    for (const hotspot of expRoot.querySelectorAll(".ib-world-node")) {
+    for (const hotspot of expRoot.querySelectorAll(".eb-world-node")) {
       const cx = (parseFloat(hotspot.style.left) / 100) * vp.w;
       const cy = (parseFloat(hotspot.style.top) / 100) * vp.h;
       const hRect = { left: cx - 58, top: cy - 28, right: cx + 58, bottom: cy + 28 };
@@ -1114,14 +1114,14 @@ test("10. Cycle 16 Ceremonial Victory Tally (+1,250 XP / +850 GOLD / ★ ITEM MA
 
   // 2) Generational Ebb Scion Card (Positive Ebb II & Spring Tide -1 Crimson Eclipse)
   ui.showScreen(UI_SCREENS.EBB_CARD, { yearsLater: 20, ebb: 2 });
-  const blCardPos = ui.modals.el.querySelector(".ib-ebb-card-vignette");
+  const blCardPos = ui.modals.el.querySelector(".eb-ebb-card-vignette");
   assert.equal(blCardPos.getAttribute("data-ebb-theme"), "golden-scion");
   assert.ok(ui.modals.el.querySelector("[data-ebb-subtitle]"));
   assert.match(blCardPos.allHtmlText(), /──❖──/);
   assert.match(blCardPos.allHtmlText(), /EBB II — SLACK WATER/);
 
   ui.showScreen(UI_SCREENS.EBB_CARD, { yearsLater: 0, ebb: -1, note: "Drowned Hitch Loaned" });
-  const blCardNeg = ui.modals.el.querySelector(".ib-ebb-card-vignette");
+  const blCardNeg = ui.modals.el.querySelector(".eb-ebb-card-vignette");
   assert.equal(blCardNeg.classList.contains("is-negative-eclipse"), true);
   assert.equal(blCardNeg.getAttribute("data-ebb-theme"), "negative-eclipse");
   assert.match(blCardNeg.allHtmlText(), /SPRING TIDE I — THE REACH RUNS HIGH/);
@@ -1842,19 +1842,19 @@ test("17. Cycle 23 AAA Accessibility & Player Comfort Suite (Okabe-Ito Colorblin
     assert.equal(ui.combatHUD.nodes.playerFill.getAttribute("data-hp-color"), pal.playerHp);
     assert.equal(ui.combatHUD.nodes.foeFill.getAttribute("data-hp-color"), pal.enemyHp);
 
-    const stabEl = ui.combatHUD.nodes.contextualLayer.querySelector(".ib-stab-reticle");
+    const stabEl = ui.combatHUD.nodes.contextualLayer.querySelector(".eb-stab-reticle");
     assert.ok(stabEl, `Expected stab reticle in ${mode}`);
     assert.equal(stabEl.getAttribute("data-stab-ring-color"), pal.stabRing);
 
     ui.combatHUD.showCallout("BLOCK BREAK!", "crimson");
-    const calloutEl = ui.combatHUD.nodes.fxLayer.querySelector(".ib-combat-callout");
+    const calloutEl = ui.combatHUD.nodes.fxLayer.querySelector(".eb-combat-callout");
     assert.equal(
       calloutEl.getAttribute("data-callout-color"),
       mode === "NONE" ? "#ff4848" : pal.enemyHp
     );
 
     ui.combatHUD.showDamageNumber(120, { physicalDamage: 90, elementalDamage: 30, elementType: "FIRE" });
-    const elemPills = ui.combatHUD.nodes.fxLayer.querySelectorAll(".ib-elem-hit-pill");
+    const elemPills = ui.combatHUD.nodes.fxLayer.querySelectorAll(".eb-elem-hit-pill");
     const latestPill = elemPills[elemPills.length - 1];
     assert.equal(latestPill.getAttribute("data-elem-color"), pal.elements.FIRE);
 
@@ -1881,7 +1881,7 @@ test("17. Cycle 23 AAA Accessibility & Player Comfort Suite (Okabe-Ito Colorblin
     });
     ui.characterStoreUI.selectedItemId = shdLo.id;
     ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "shield", viewMode: "STORE", openOptions: false, autoMusic: false });
-    const negPillEl = ui.characterStoreUI.el.querySelector(".ib-stat-delta-pill.is-neg");
+    const negPillEl = ui.characterStoreUI.el.querySelector(".eb-stat-delta-pill.is-neg");
     assert.ok(negPillEl, `Expected .is-neg stat-delta pill in ${mode}`);
     assert.equal(negPillEl.getAttribute("data-delta-symbol"), mode === "NONE" ? "" : "▼");
   }
@@ -1906,7 +1906,7 @@ test("17. Cycle 23 AAA Accessibility & Player Comfort Suite (Okabe-Ito Colorblin
     subtitleSize: "LARGE",
   });
   assert.equal(root.getAttribute("data-subtitle-size"), "LARGE");
-  assert.equal(root.style["--ib-subtitle-scale"], "1.25");
+  assert.equal(root.style["--eb-subtitle-scale"], "1.25");
 
   for (const vp of RESPONSIVE_5_VIEWPORTS) {
     const cutCell = auditScreenViewportCell(ui, "02_CUTSCENE", vp, { catalog: ALL_ITEMS });
@@ -2286,22 +2286,22 @@ test("20. Cycle 26 1-Tap Store Inventory Quick-Filter Pills (ALL / OWNED / UNMAS
     assert.equal(pill.textContent, mode);
   }
   assert.equal(ui.getStoreFilter(), "ALL");
-  assert.equal(ui.characterStoreUI.el.querySelectorAll(".ib-carousel-card").length, weapons.length);
+  assert.equal(ui.characterStoreUI.el.querySelectorAll(".eb-carousel-card").length, weapons.length);
 
   // 2) Tap `OWNED` -> strictly filters to owned weapons (`3` cards)
   ui.characterStoreUI.el.querySelector('[data-store-filter="OWNED"]').dispatch("click");
   assert.equal(ui.getStoreFilter(), "OWNED");
-  assert.equal(ui.characterStoreUI.el.querySelectorAll(".ib-carousel-card").length, ownedWeaponIds.length);
+  assert.equal(ui.characterStoreUI.el.querySelectorAll(".eb-carousel-card").length, ownedWeaponIds.length);
 
   // 3) Tap `UNMASTERED` -> excludes mastered `weapons[0]` (`weapons.length - 1` cards)
   ui.characterStoreUI.el.querySelector('[data-store-filter="UNMASTERED"]').dispatch("click");
   assert.equal(ui.getStoreFilter(), "UNMASTERED");
-  assert.equal(ui.characterStoreUI.el.querySelectorAll(".ib-carousel-card").length, weapons.length - 1);
+  assert.equal(ui.characterStoreUI.el.querySelectorAll(".eb-carousel-card").length, weapons.length - 1);
 
   // 4) Tap `ELEMENTAL` -> strictly filters to elemental weapons (and verify shields resistances & rings spells too!)
   ui.characterStoreUI.el.querySelector('[data-store-filter="ELEMENTAL"]').dispatch("click");
   assert.equal(ui.getStoreFilter(), "ELEMENTAL");
-  const elemCards = ui.characterStoreUI.el.querySelectorAll(".ib-carousel-card");
+  const elemCards = ui.characterStoreUI.el.querySelectorAll(".eb-carousel-card");
   const expectedElemWeapons = applyStoreQuickFilter(weapons, "ELEMENTAL");
   assert.ok(expectedElemWeapons.length >= 10, "Expected elemental weapons in catalog");
   assert.equal(elemCards.length, expectedElemWeapons.length);
@@ -2319,17 +2319,17 @@ test("20. Cycle 26 1-Tap Store Inventory Quick-Filter Pills (ALL / OWNED / UNMAS
     storeFilter: "OWNED",
     autoMusic: false,
   });
-  assert.equal(ui.characterStoreUI.el.querySelectorAll(".ib-carousel-card").length, 0);
+  assert.equal(ui.characterStoreUI.el.querySelectorAll(".eb-carousel-card").length, 0);
   const emptyCard = ui.characterStoreUI.el.querySelector("[data-store-empty-state]");
   assert.ok(emptyCard, "Expected [data-store-empty-state] friendly card when filter matches 0 items");
-  assert.match(emptyCard.querySelector(".ib-store-empty-title").textContent, /NO MATCHING GEAR IN THIS TAB/);
+  assert.match(emptyCard.querySelector(".eb-store-empty-title").textContent, /NO MATCHING GEAR IN THIS TAB/);
 
   const showAllBtn = emptyCard.querySelector("[data-store-filter-reset]");
   assert.ok(showAllBtn && showAllBtn.textContent === "SHOW ALL");
   showAllBtn.dispatch("click");
   assert.equal(ui.getStoreFilter(), "ALL", "Clicking SHOW ALL must reset Store quick filter to ALL");
   assert.equal(ui.characterStoreUI.el.querySelector("[data-store-empty-state]"), null);
-  assert.ok(ui.characterStoreUI.el.querySelectorAll(".ib-carousel-card").length >= 30);
+  assert.ok(ui.characterStoreUI.el.querySelectorAll(".eb-carousel-card").length >= 30);
   assert.ok(filterEvents.some((e) => e.filter === "ALL" && e.reset === true));
 
   // Also test `UNMASTERED` empty state when all items in tab are 100% mastered
@@ -2348,7 +2348,7 @@ test("20. Cycle 26 1-Tap Store Inventory Quick-Filter Pills (ALL / OWNED / UNMAS
   assert.ok(ui.characterStoreUI.el.querySelector("[data-store-empty-state]"));
   ui.characterStoreUI.el.querySelector("[data-store-filter-reset]").dispatch("click");
   assert.equal(ui.getStoreFilter(), "ALL");
-  assert.equal(ui.characterStoreUI.el.querySelectorAll(".ib-carousel-card").length, armors.length);
+  assert.equal(ui.characterStoreUI.el.querySelectorAll(".eb-carousel-card").length, armors.length);
 
   // 6) Verify `0 px²` overlap, `0` viewport clipping & `>= 42%` unobstructed 3D Renn turntable stage across ALL 5 viewports (`667x375` -> `2560x1440`)
   for (const vp of RESPONSIVE_5_VIEWPORTS) {
@@ -2512,7 +2512,7 @@ test("21. Cycle 27 Semantic ARIA Landmarks, Zero Unlabeled Buttons Across All 14
   // Also check Exploration HUD icon-only crossed-swords notch button gets accessible `aria-label`
   ui.showScreen(UI_SCREENS.EXPLORATION, { autoMusic: false });
   assertAllMountedButtonsLabeled("Exploration_HUD");
-  const expNotch = ui.explorationHUD.el.querySelector(".ib-top-sword-notch");
+  const expNotch = ui.explorationHUD.el.querySelector(".eb-top-sword-notch");
   assert.ok((expNotch.getAttribute("aria-label") || "").includes("Inventory"));
 
   // 2) Verify `aria-pressed="true"|"false"` live sync across Store tabs, quick-filters, zoom toggle, Save Slots, Arena Wrecker cards & Credits 2x FF
@@ -2546,7 +2546,7 @@ test("21. Cycle 27 Semantic ARIA Landmarks, Zero Unlabeled Buttons Across All 14
 
   // 3) Verify crisp gold `:focus-visible` keyboard focus ring rules in `public/css/style.css`
   const cssSource = fs.readFileSync(new URL("../public/css/style.css", import.meta.url), "utf8");
-  assert.match(cssSource, /\.ib-btn:focus-visible/);
+  assert.match(cssSource, /\.eb-btn:focus-visible/);
   assert.match(cssSource, /outline:\s*2px\s+solid\s+#ffe484/i);
 
   // 4) Verify clean `Escape` key dismissal across `Achievements`, `Save Slots`, `Options -> Store`, `Store -> Exploration`, and `Combat <-> Pause`
@@ -2674,7 +2674,7 @@ test("22. Cycle 28 In-Game TOUCH / KEYBOARD / GAMEPAD Controls & Combat Move-Lis
 
   // 3) Verify scrollable modal containment CSS & `0 px²` overlap across ALL 5 viewports (`667x375` -> `2560x1440`)
   const cssSource = fs.readFileSync(new URL("../public/css/style.css", import.meta.url), "utf8");
-  assert.match(cssSource, /\.ib-controls-guide-3col\s+\.ib-controls-ref-cols/);
+  assert.match(cssSource, /\.eb-controls-guide-3col\s+\.eb-controls-ref-cols/);
   assert.match(cssSource, /overflow-y:\s*auto/);
 
   for (const vp of RESPONSIVE_5_VIEWPORTS) {
@@ -2737,7 +2737,7 @@ test("23. Cycle 29 Live [MOSS-ZETA 1.0x REALTIME] HUD Overlay Pill ([data-zeta-h
 
   // 3) Verify CSS enforces `pointer-events: none` and `0 px²` overlap across ALL 5 viewports × ALL 14 screens (`70 / 70` cells) while active!
   const cssSource = fs.readFileSync(new URL("../public/css/style.css", import.meta.url), "utf8");
-  assert.match(cssSource, /\.ib-zeta-hud-pill[\s\S]*?pointer-events:\s*none\s*!important/);
+  assert.match(cssSource, /\.eb-zeta-hud-pill[\s\S]*?pointer-events:\s*none\s*!important/);
 
   const all70WithZeta = auditAll70ScreenViewportCells(ui, { catalog: ALL_ITEMS });
   assert.equal(all70WithZeta.length, 70);
@@ -2781,9 +2781,9 @@ test("24. Cycle 36 Persistent ExplorationHUD Free-Pan (>=9px Drag-vs-Tap Guard, 
   ui.showScreen(UI_SCREENS.EXPLORATION, { autoMusic: false });
   const expRoot = ui.explorationHUD.el;
   const initialPanLayer = expRoot.querySelector("[data-exp-pan-layer]");
-  const initialNotchBtn = expRoot.querySelector(".ib-top-sword-notch");
-  const initialHubBtn = expRoot.querySelector(".ib-exp-helmet-hub");
-  const initialInspBtn = expRoot.querySelector(".ib-inspect-btn");
+  const initialNotchBtn = expRoot.querySelector(".eb-top-sword-notch");
+  const initialHubBtn = expRoot.querySelector(".eb-exp-helmet-hub");
+  const initialInspBtn = expRoot.querySelector(".eb-inspect-btn");
   assert.ok(initialPanLayer && initialNotchBtn && initialHubBtn && initialInspBtn);
 
   ui.explorationHUD.update({
@@ -2814,9 +2814,9 @@ test("24. Cycle 36 Persistent ExplorationHUD Free-Pan (>=9px Drag-vs-Tap Guard, 
     ],
   });
   assert.equal(expRoot.querySelector("[data-exp-pan-layer]"), initialPanLayer, "panLayer must stay mounted across 60 Hz updates");
-  assert.equal(expRoot.querySelector(".ib-top-sword-notch"), initialNotchBtn, "Top sword notch must stay persistent");
-  assert.equal(expRoot.querySelector(".ib-exp-helmet-hub"), initialHubBtn, "Gold/LVL pill must stay persistent");
-  assert.equal(expRoot.querySelector(".ib-inspect-btn"), initialInspBtn, "Inspect button must stay persistent");
+  assert.equal(expRoot.querySelector(".eb-top-sword-notch"), initialNotchBtn, "Top sword notch must stay persistent");
+  assert.equal(expRoot.querySelector(".eb-exp-helmet-hub"), initialHubBtn, "Gold/LVL pill must stay persistent");
+  assert.equal(expRoot.querySelector(".eb-inspect-btn"), initialInspBtn, "Inspect button must stay persistent");
   assert.equal(
     expRoot.querySelector('[data-loot-id="gold_walk_1"]'),
     goldNodeDuringWalk,
@@ -2869,8 +2869,8 @@ test("24. Cycle 36 Persistent ExplorationHUD Free-Pan (>=9px Drag-vs-Tap Guard, 
   assert.ok(events.some((e) => e.action === "ENGAGE_FOE" && e.payload.foeId === "foe_04"));
 
   // 5) Ceremonial Loading Screen (`ui.setLoadingScreen`) lifecycle, 180ms fade-out & 70-cell 0 px² preservation
-  const loadingEl = root.querySelector("[data-ib-loading-screen]");
-  assert.ok(loadingEl, "Expected [data-ib-loading-screen] mounted on UI root");
+  const loadingEl = root.querySelector("[data-eb-loading-screen]");
+  assert.ok(loadingEl, "Expected [data-eb-loading-screen] mounted on UI root");
   assert.equal(loadingEl.classList.contains("is-hidden"), true);
   assert.equal(loadingEl.style.display, "none");
   assert.equal(loadingEl.querySelectorAll("button").length, 0);

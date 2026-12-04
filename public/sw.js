@@ -645,10 +645,10 @@ self.addEventListener("fetch", (event) => {
 
   if (
     req.method === "POST" &&
-    (normPath === "__ib_telemetry" ||
-      normPath.startsWith("__ib_telemetry/") ||
-      url.pathname === "/__ib_telemetry" ||
-      url.pathname.startsWith("/__ib_telemetry/"))
+    (normPath === "__eb_telemetry" ||
+      normPath.startsWith("__eb_telemetry/") ||
+      url.pathname === "/__eb_telemetry" ||
+      url.pathname.startsWith("/__eb_telemetry/"))
   ) {
     event.respondWith(
       (async () => {

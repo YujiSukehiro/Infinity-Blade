@@ -95,7 +95,7 @@ magic_cast_dark: { pitchVar: 0.025, priority: 0.98, kind: "cast_dark", bus: "com
 magic_cast_heal: { pitchVar: 0.025, priority: 0.98, kind: "cast_heal", bus: "combat", sidechainDb: 0 },
 magic_cast_shield: { pitchVar: 0.025, priority: 0.98, kind: "cast_shield", bus: "combat", sidechainDb: 0 },
 magic_fizzle: { pitchVar: 0.00, priority: 0.75, kind: "fizzle", bus: "combat", sidechainDb: 0 },
-relic_blade_swing: { pitchVar: 0.03, priority: 0.90, kind: "ib_plasma", bus: "combat", sidechainDb: 0 },
+relic_blade_swing: { pitchVar: 0.03, priority: 0.90, kind: "eb_plasma", bus: "combat", sidechainDb: 0 },
 balloon_of_war_squeak: { pitchVar: 0.03, priority: 0.88, kind: "balloon", bus: "combat", sidechainDb: 0 },
 lady_finger_clack: { pitchVar: 0.03, priority: 0.88, kind: "bone_clack", bus: "combat", sidechainDb: 0 },
 touch_of_death_chime: { pitchVar: 0.03, priority: 0.88, kind: "dark_whisper", bus: "combat", sidechainDb: 0 },

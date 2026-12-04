@@ -12,7 +12,7 @@ canonical iPhone landscape hardware profiles:
 Verifies:
   - 0 WebGL2 / Metal vertex or fragment shader compile/link errors or GL_INVALID_* errors
     across all PBR arenas, 24-bone skinned knights/Foes, skyboxes, rainwater puddles,
-    ibGroundMossAO custom shader chunks, and 6-element slash ribbons
+    ebGroundMossAO custom shader chunks, and 6-element slash ribbons
   - Non-black 3D WebGL2 framebuffer pixels (verifies Metal actually rendered 3D geometry)
   - Real iOS TouchEvent + PointerEvent (pointerType='touch') dispatch across:
       * All 8 directional sword-slash swipes (R, UR, U, UL, L, DL, D, DR)
@@ -85,7 +85,7 @@ WEBGL_TELEMETRY_INIT_SCRIPT = r"""
     touchEventsSeen: 0,
     pointerTouchEventsSeen: 0,
   };
-  window.__IB_WEBKIT_GL_TELEMETRY__ = telemetry;
+  window.__EB_WEBKIT_GL_TELEMETRY__ = telemetry;
 
   window.addEventListener('touchstart', () => { telemetry.touchEventsSeen += 1; }, { capture: true, passive: true });
   window.addEventListener('pointerdown', (e) => {
@@ -95,8 +95,8 @@ WEBGL_TELEMETRY_INIT_SCRIPT = r"""
   const origGetContext = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function(type, attrs) {
     const ctx = origGetContext.call(this, type, attrs);
-    if (ctx && (type === 'webgl2' || type === 'webgl' || type === 'experimental-webgl') && !ctx.__ibHooked) {
-      ctx.__ibHooked = true;
+    if (ctx && (type === 'webgl2' || type === 'webgl' || type === 'experimental-webgl') && !ctx.__ebHooked) {
+      ctx.__ebHooked = true;
       telemetry.contextsCreated.push(type);
       try {
         telemetry.vendor = ctx.getParameter(ctx.VENDOR);
@@ -258,10 +258,10 @@ def sample_webgl_canvas_stats(page) -> dict:
           const w = gl.drawingBufferWidth;
           const h = gl.drawingBufferHeight;
           // Sample a 16x16 grid across the live drawingBuffer (with renderer forced to render once prior)
-          if (window.__IB_GAME__?.renderer?.renderFrame) {
-            try { window.__IB_GAME__.renderer.renderFrame(0.016); } catch (_) {}
-          } else if (window.ibGame?.renderer?.renderer && window.ibGame?.renderer?.scene && window.ibGame?.renderer?.camera) {
-            try { window.ibGame.renderer.renderer.render(window.ibGame.renderer.scene, window.ibGame.renderer.camera); } catch (_) {}
+          if (window.__EB_GAME__?.renderer?.renderFrame) {
+            try { window.__EB_GAME__.renderer.renderFrame(0.016); } catch (_) {}
+          } else if (window.ebGame?.renderer?.renderer && window.ebGame?.renderer?.scene && window.ebGame?.renderer?.camera) {
+            try { window.ebGame.renderer.renderer.render(window.ebGame.renderer.scene, window.ebGame.renderer.camera); } catch (_) {}
           }
           const px = new Uint8Array(4);
           let nonBlack = 0;
@@ -304,7 +304,7 @@ def main() -> int:
     server_proc = subprocess.Popen(
         [sys.executable, str(ROOT / "scripts" / "serve_https_lan.py"), "--host", "127.0.0.1", "--port", str(port)],
         cwd=str(ROOT),
-        env={**os.environ, "IB_QUIET_LOGS": "1"},
+        env={**os.environ, "EB_QUIET_LOGS": "1"},
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
@@ -350,11 +350,11 @@ def main() -> int:
             page.on("response", on_response)
 
             page.goto(f"{base_url}/?fresh=1&nosw=1", wait_until="domcontentloaded")
-            page.wait_for_function("() => Boolean(window.ibGame || window.__IB_GAME__)", timeout=20000)
+            page.wait_for_function("() => Boolean(window.ebGame || window.__EB_GAME__)", timeout=20000)
 
             # Inject Dynamic Island landscape safe-area simulation CSS check
             page.add_style_tag(
-                content=":root { --ib-sim-safe-left: 59px; --ib-sim-safe-right: 59px; --ib-sim-safe-bottom: 21px; }"
+                content=":root { --eb-sim-safe-left: 59px; --eb-sim-safe-right: 59px; --eb-sim-safe-bottom: 21px; }"
             )
             page.wait_for_timeout(600)
 
@@ -366,7 +366,7 @@ def main() -> int:
             # 1. Audio Autoplay Unlock via Real WebKit Touchscreen Tap
             audio_before = page.evaluate(
                 """() => {
-                  const g = window.ibGame || window.__IB_GAME__;
+                  const g = window.ebGame || window.__EB_GAME__;
                   return {
                     phase: g?.phase,
                     ctxState: g?.audio?.ctx?.state || 'none',
@@ -379,7 +379,7 @@ def main() -> int:
             page.wait_for_timeout(350)
             audio_after = page.evaluate(
                 """async () => {
-                  const g = window.ibGame || window.__IB_GAME__;
+                  const g = window.ebGame || window.__EB_GAME__;
                   if (g?.audio?.unlockAudio) await g.audio.unlockAudio();
                   return {
                     phase: g?.phase,
@@ -408,25 +408,25 @@ def main() -> int:
                     Array.from(document.querySelectorAll('button')).find((b) =>
                       (b.textContent || '').toUpperCase().includes(substr)
                     );
-                  const g = window.ibGame || window.__IB_GAME__;
+                  const g = window.ebGame || window.__EB_GAME__;
                   for (let step = 0; step < 30 && g.phase !== 'COMBAT'; step++) {
-                    const splash = document.querySelector('.ib-splash-overlay');
+                    const splash = document.querySelector('.eb-splash-overlay');
                     if (splash) { splash.click(); await sleep(140); continue; }
-                    const tapStart = document.querySelector('.ib-tap-start-prompt');
+                    const tapStart = document.querySelector('.eb-tap-start-prompt');
                     if (tapStart) { tapStart.click(); await sleep(160); continue; }
                     if (g.phase === 'TITLE') {
                       const soloBtn = findBtnByText('SOLO CAMPAIGN') || findBtnByText('CONTINUE EBB');
                       if (soloBtn) { soloBtn.click(); await sleep(220); continue; }
                     }
                     if (g.phase === 'CUTSCENE' || g.ui?.activeScreen === 'CUTSCENE') {
-                      const skipBtn = document.querySelector('.ib-cutscene-ff-btn, [data-skip-cutscene]');
+                      const skipBtn = document.querySelector('.eb-cutscene-ff-btn, [data-skip-cutscene]');
                       if (skipBtn) skipBtn.click();
                       else g.cutsceneDirector?.skip?.();
                       await sleep(220);
                       continue;
                     }
                     if (g.phase === 'EXPLORATION') {
-                      const engageBtn = document.querySelector('[data-engage-foe], .ib-engage-hotspot, .ib-hotspot-btn');
+                      const engageBtn = document.querySelector('[data-engage-foe], .eb-engage-hotspot, .eb-hotspot-btn');
                       if (engageBtn) engageBtn.click();
                       else g._enterCombatForCurrentNode?.();
                       await sleep(220);
@@ -437,7 +437,7 @@ def main() -> int:
                 }"""
             )
             page.wait_for_function(
-                "() => (window.ibGame || window.__IB_GAME__)?.phase === 'COMBAT'",
+                "() => (window.ebGame || window.__EB_GAME__)?.phase === 'COMBAT'",
                 timeout=15000,
             )
             page.wait_for_timeout(400)
@@ -446,7 +446,7 @@ def main() -> int:
             # Keep Wrecker HP high during the swipe/multitouch/magic drill so 9 slashes don't end the duel early!
             page.evaluate(
                 """() => {
-                  const g = window.ibGame || window.__IB_GAME__;
+                  const g = window.ebGame || window.__EB_GAME__;
                   if (g?.combatFSM?.foe) {
                     g.combatFSM.foe.maxHP = 99999;
                     g.combatFSM.foe.hp = 99999;
@@ -458,11 +458,11 @@ def main() -> int:
                     g.combatFSM.player.shieldHP = 9999;
                     g.combatFSM.player.shieldBroken = false;
                   }
-                  window.__IB_RECORDED_SLASH_DIRS__ = [];
+                  window.__EB_RECORDED_SLASH_DIRS__ = [];
                   const origOnIntent = g.combatInput.onIntent;
                   g.combatInput.onIntent = (intent) => {
                     if (intent?.type === 'SLASH_SWIPE') {
-                      window.__IB_RECORDED_SLASH_DIRS__.push({
+                      window.__EB_RECORDED_SLASH_DIRS__.push({
                         dir: intent.dir,
                         dirName: intent.dirName,
                         fromKeyboard: Boolean(intent.fromKeyboard),
@@ -507,7 +507,7 @@ def main() -> int:
             )
             page.wait_for_timeout(80)
 
-            recorded_slashes = page.evaluate("() => window.__IB_RECORDED_SLASH_DIRS__")
+            recorded_slashes = page.evaluate("() => window.__EB_RECORDED_SLASH_DIRS__")
             seen_dirs = [s["dir"] for s in recorded_slashes]
             missing_octants = [d for d in range(8) if d not in seen_dirs]
             if missing_octants:
@@ -526,7 +526,7 @@ def main() -> int:
             multitouch_result = page.evaluate(
                 """async () => {
                   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-                  const g = window.ibGame || window.__IB_GAME__;
+                  const g = window.ebGame || window.__EB_GAME__;
                   // Force combatFSM into a clean neutral standoff with full unbroken shield so player can hold block deterministically
                   if (g?.combatFSM) {
                     g.combatPaused = false;
@@ -633,7 +633,7 @@ def main() -> int:
             # 4. Test Slow-Mo Magic Rune Finger Trace ('O' Circle) on Apple WebKit!
             page.evaluate(
                 """() => {
-                  const g = window.ibGame || window.__IB_GAME__;
+                  const g = window.ebGame || window.__EB_GAME__;
                   // Ensure player owns/equips a ring with Fire ('O') or Heal ('U') so Magic button opens Rune Canvas
                   if (g?.combatFSM?.magicController) {
                     g.combatFSM.magicController.cooldownRemainingSec = 0;
@@ -677,11 +677,11 @@ def main() -> int:
             page_bot.on("pageerror", lambda err: bot_page_errors.append(str(err)))
 
             page_bot.goto(f"{base_url}/?bot=human&input=touch&fresh=1&nosw=1", wait_until="domcontentloaded")
-            page_bot.wait_for_function("() => Boolean((window.ibGame || window.__IB_GAME__)?.playtestBot)", timeout=20000)
+            page_bot.wait_for_function("() => Boolean((window.ebGame || window.__EB_GAME__)?.playtestBot)", timeout=20000)
             print("[3/5] Running full 22-stage Touch Campaign playthrough inside Apple WebKit + Metal...", flush=True)
             bot_report = page_bot.evaluate(
                 """async () => {
-                  const g = window.ibGame || window.__IB_GAME__;
+                  const g = window.ebGame || window.__EB_GAME__;
                   g?.stopLoop?.();
                   const b = g?.playtestBot;
                   const r = await b.runFullPlaythrough({ dt: 1 / 60, maxFrames: 45000 });
@@ -696,7 +696,7 @@ def main() -> int:
                       slashDirsVerified: (r.slashDirsVerified || []).length,
                       totalSimulatedSec: +(b.totalSimulatedSec || 0).toFixed(2),
                     },
-                    glTelemetry: window.__IB_WEBKIT_GL_TELEMETRY__,
+                    glTelemetry: window.__EB_WEBKIT_GL_TELEMETRY__,
                   };
                 }"""
             )
@@ -757,7 +757,7 @@ def main() -> int:
             page_se.on("pageerror", lambda err: se_errors.append(str(err)))
 
             page_se.goto(f"{base_url}/?bot=zeta&fresh=1&nosw=1", wait_until="domcontentloaded")
-            page_se.wait_for_function("() => Boolean((window.ibGame || window.__IB_GAME__)?.zetaHarness)", timeout=20000)
+            page_se.wait_for_function("() => Boolean((window.ebGame || window.__EB_GAME__)?.zetaHarness)", timeout=20000)
             page_se.wait_for_timeout(3200)
             shot_05 = PREVIEW_DIR / "iter31_webkit_05_iphone_se_667x375_zeta.png"
             page_se.screenshot(path=str(shot_05))
@@ -768,7 +768,7 @@ def main() -> int:
                   return {
                     zetaActive: pill?.getAttribute('data-zeta-active'),
                     pillText: pill?.textContent?.trim(),
-                    glTelemetry: window.__IB_WEBKIT_GL_TELEMETRY__,
+                    glTelemetry: window.__EB_WEBKIT_GL_TELEMETRY__,
                   };
                 }"""
             )
@@ -780,7 +780,7 @@ def main() -> int:
             # Open Character Store on iPhone SE 667x375 to verify 3D finger-drag turntable & compact layout in WebKit!
             page_se.evaluate(
                 """() => {
-                  const g = window.ibGame || window.__IB_GAME__;
+                  const g = window.ebGame || window.__EB_GAME__;
                   g?.zetaHarness?.stop?.();
                   g?.openStoreScreen?.() || g?.ui?.emit?.('OPEN_CHARACTER_HUB', { tab: 'EQUIP' });
                 }"""
@@ -792,14 +792,14 @@ def main() -> int:
             # Verify NODE_02 Exploration Hotspot De-Overlap on tightest iPhone SE 667x375 screen!
             se_explore_overlap = page_se.evaluate(
                 """async () => {
-                  const g = window.ibGame || window.__IB_GAME__;
+                  const g = window.ebGame || window.__EB_GAME__;
                   if (typeof g?.enterNode === 'function') {
                     await g.enterNode('NODE_02', { autoEngage: false, skipWalk: true });
                   }
                   g?.stepFrame?.(1 / 60);
                   g?.stepFrame?.(1 / 60);
                   await new Promise((r) => setTimeout(r, 250));
-                  const nodes = Array.from(document.querySelectorAll('.ib-world-node')).filter(
+                  const nodes = Array.from(document.querySelectorAll('.eb-world-node')).filter(
                     (el) => el.offsetParent !== null
                   );
                   const rects = nodes.map((el) => ({

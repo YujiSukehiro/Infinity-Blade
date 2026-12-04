@@ -51,10 +51,10 @@ from typing import Dict, List, Tuple
 try:
     import torch  # noqa: F401
 except ModuleNotFoundError:
-    if os.environ.get("IB_FORGE_UV_BOOTSTRAPPED") != "1":
+    if os.environ.get("EB_FORGE_UV_BOOTSTRAPPED") != "1":
         uv_bin = str(Path.home() / ".local" / "bin" / "uv")
         if Path(uv_bin).is_file():
-            env = dict(os.environ, IB_FORGE_UV_BOOTSTRAPPED="1")
+            env = dict(os.environ, EB_FORGE_UV_BOOTSTRAPPED="1")
             cmd = [
                 uv_bin, "run", "--offline", "--no-project", "--python", "3.11",
                 "--with", "torch", "--with", "safetensors", "--with", "scipy",

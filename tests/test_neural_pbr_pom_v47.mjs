@@ -89,10 +89,10 @@ test("2. v47 WebGL2 6-Step Parallax Occlusion Mapping (POM), Cavity Self-Shadowi
     new THREE.MeshStandardMaterial({ name: "vault_marble", metalness: 0.08, roughness: 0.48 }),
     "assets/models/arenas/node_00_prologue_throne.glb"
   );
-  assert.equal(stoneMat.userData.ibParallaxReliefPOM, true);
-  assert.equal(stoneMat.userData.ibPomSteps, 6);
-  assert.equal(stoneMat.userData.ibGroundMossAO, true);
-  assert.equal(stoneMat.userData.ibWetFlagstonePuddles, true);
+  assert.equal(stoneMat.userData.ebParallaxReliefPOM, true);
+  assert.equal(stoneMat.userData.ebPomSteps, 6);
+  assert.equal(stoneMat.userData.ebGroundMossAO, true);
+  assert.equal(stoneMat.userData.ebWetFlagstonePuddles, true);
 
   const mockArenaShader = {
     vertexShader: "#include <common>\nvoid main() {\n#include <worldpos_vertex>\n}",
@@ -109,17 +109,17 @@ test("2. v47 WebGL2 6-Step Parallax Occlusion Mapping (POM), Cavity Self-Shadowi
     ].join("\n"),
   };
   stoneMat.onBeforeCompile(mockArenaShader);
-  assert.ok(mockArenaShader.fragmentShader.includes("ibSamplePomDelta"), "Arena shader must inject 6-step POM helper");
-  assert.ok(mockArenaShader.fragmentShader.includes("ibPomOcc"), "Arena shader must inject horizon cavity self-occlusion");
-  assert.ok(mockArenaShader.fragmentShader.includes("ibTriM1"), "Arena shader must inject tri-planar micro-normal relief");
-  assert.ok(mockArenaShader.fragmentShader.includes("ibFireStormBounce"), "Arena shader must inject wet firelight/storm bounce");
+  assert.ok(mockArenaShader.fragmentShader.includes("ebSamplePomDelta"), "Arena shader must inject 6-step POM helper");
+  assert.ok(mockArenaShader.fragmentShader.includes("ebPomOcc"), "Arena shader must inject horizon cavity self-occlusion");
+  assert.ok(mockArenaShader.fragmentShader.includes("ebTriM1"), "Arena shader must inject tri-planar micro-normal relief");
+  assert.ok(mockArenaShader.fragmentShader.includes("ebFireStormBounce"), "Arena shader must inject wet firelight/storm bounce");
 
   const armorMat = upgradeToPhysicalMaterial(
     new THREE.MeshStandardMaterial({ name: "mat_forged_steel", metalness: 0.9, roughness: 0.3 }),
     "assets/models/equipment/hero_arm_05.glb"
   );
-  assert.equal(armorMat.userData.ibCurvatureArmorWear, true);
-  assert.equal(armorMat.userData.ibMaxFresnelRimLinear, MAX_FRESNEL_RIM_LINEAR);
+  assert.equal(armorMat.userData.ebCurvatureArmorWear, true);
+  assert.equal(armorMat.userData.ebMaxFresnelRimLinear, MAX_FRESNEL_RIM_LINEAR);
   const mockArmorShader = {
     vertexShader: "#include <common>\nvoid main() {\n#include <begin_vertex>\n}",
     fragmentShader: [
@@ -133,11 +133,11 @@ test("2. v47 WebGL2 6-Step Parallax Occlusion Mapping (POM), Cavity Self-Shadowi
     ].join("\n"),
   };
   armorMat.onBeforeCompile(mockArmorShader);
-  assert.ok(mockArmorShader.fragmentShader.includes("ibBevelCurv"), "Armor shader must modulate roughness by fwidth bevel curvature");
-  assert.ok(mockArmorShader.fragmentShader.includes("ibDentA"), "Armor shader must inject hammered micro-dent normal relief");
+  assert.ok(mockArmorShader.fragmentShader.includes("ebBevelCurv"), "Armor shader must modulate roughness by fwidth bevel curvature");
+  assert.ok(mockArmorShader.fragmentShader.includes("ebDentA"), "Armor shader must inject hammered micro-dent normal relief");
   assert.ok(
-    mockArmorShader.fragmentShader.includes("ibHorizOcc") && mockArmorShader.fragmentShader.includes("ibUpSheen"),
-    "Armor shader must suppress cartoon silhouette outlines via ibHorizOcc and use upward directional storm sheen"
+    mockArmorShader.fragmentShader.includes("ebHorizOcc") && mockArmorShader.fragmentShader.includes("ebUpSheen"),
+    "Armor shader must suppress cartoon silhouette outlines via ebHorizOcc and use upward directional storm sheen"
   );
 
   const brazierMat = upgradeToPhysicalMaterial(
@@ -149,7 +149,7 @@ test("2. v47 WebGL2 6-Step Parallax Occlusion Mapping (POM), Cavity Self-Shadowi
     }),
     "assets/models/arenas/node_00_prologue_throne.glb"
   );
-  assert.equal(brazierMat.userData.ibBrazierCoalBed, true, "Arena brazier caps must sink yellow dome into coal bed");
+  assert.equal(brazierMat.userData.ebBrazierCoalBed, true, "Arena brazier caps must sink yellow dome into coal bed");
   const flameTex = buildJaggedFlameTongueTexture(64, 96);
   assert.equal(flameTex.image.width, 64);
   assert.equal(flameTex.image.height, 96);

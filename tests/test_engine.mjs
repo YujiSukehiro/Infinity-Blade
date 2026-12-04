@@ -1389,10 +1389,10 @@ test("Cycle 05: 8-Element 3D spawnSpellCastEffect choreography & 20-flute broken
 test("Cycle 07: gold_02 Gothic lancet keep facades, weathered ashlar mortar & ground-contact moss/AO shader", async () => {
   const { upgradeToPhysicalMaterial } = await import("../public/js/engine/renderer_pbr.js");
 
-  // 1. Verify arena architectural stone upgrades receive `ibGroundMossAO` world-space ground-contact moss/dampness shader hook
+  // 1. Verify arena architectural stone upgrades receive `ebGroundMossAO` world-space ground-contact moss/dampness shader hook
   const stoneSrc = new THREE.MeshStandardMaterial({ name: "masonry_bricks", metalness: 0.04, roughness: 0.86 });
   const arenaMat = upgradeToPhysicalMaterial(stoneSrc, "assets/models/arenas/node_01_river_bridge.glb");
-  assert.equal(arenaMat.userData.ibGroundMossAO, true, "Exterior/Garrow arena stone must enable ibGroundMossAO");
+  assert.equal(arenaMat.userData.ebGroundMossAO, true, "Exterior/Garrow arena stone must enable ebGroundMossAO");
   assert.equal(typeof arenaMat.onBeforeCompile, "function");
 
   const mockShader = {
@@ -1400,14 +1400,14 @@ test("Cycle 07: gold_02 Gothic lancet keep facades, weathered ashlar mortar & gr
     fragmentShader: "#include <common>\nvoid main() {\n#include <map_fragment>\n#include <roughnessmap_fragment>\n}",
   };
   arenaMat.onBeforeCompile(mockShader);
-  assert.ok(mockShader.vertexShader.includes("vIbWorldPos") && mockShader.fragmentShader.includes("ibMossTint"), "Ground-contact moss/AO shader injection must populate world pos & moss tint");
+  assert.ok(mockShader.vertexShader.includes("vIbWorldPos") && mockShader.fragmentShader.includes("ebMossTint"), "Ground-contact moss/AO shader injection must populate world pos & moss tint");
 
   // Sterile Root (`node_18`) must skip ground moss weathering
   const rootVaultMat = upgradeToPhysicalMaterial(
     new THREE.MeshStandardMaterial({ name: "scifi_rebirth_white", metalness: 0.1, roughness: 0.35 }),
     "assets/models/arenas/node_18_root.glb"
   );
-  assert.notEqual(rootVaultMat.userData.ibGroundMossAO, true, "Sterile Root lab must skip castle moss weathering");
+  assert.notEqual(rootVaultMat.userData.ebGroundMossAO, true, "Sterile Root lab must skip castle moss weathering");
 });
 
 test("Cycle 08: Wet drawbridge timber bolts, woven banner linen normal threads, statue verdigris & <=28 atmospheric motes", async () => {
@@ -1796,7 +1796,7 @@ test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Foe / 9-Armor GPU
       foe.attachEquipment("offhand", new GLTFInstance(wpnAsset));
     }
 
-    // Trigger shield fracture (<0.50) to force per-instance material cloning (`ibShieldMatCloned`)
+    // Trigger shield fracture (<0.50) to force per-instance material cloning (`ebShieldMatCloned`)
     renderer.setShieldDamageRatio("hero", 0.22);
     renderer.vfx.pushBladeSample(`slash_${roomIdx}`, [0, 1.0, 1.0], [0.4, 1.8, 0.8], roomIdx * 0.1, "physical");
     renderer.vfx.pushBladeSample(`slash_${roomIdx}`, [0.2, 1.1, 1.0], [0.7, 1.6, 0.7], roomIdx * 0.1 + 0.016, "physical");
@@ -1849,16 +1849,16 @@ test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Foe / 9-Armor GPU
     asset.threeTemplate.scene.traverse((obj) => {
       if (obj.isMesh) {
         checkedTemplateMeshes++;
-        assert.equal(obj.geometry.userData?.ibSharedTemplate, true, `Cached template geometry in ${key} must keep ibSharedTemplate`);
-        assert.notEqual(obj.geometry.userData?._ibDisposed, true, `Cached template geometry in ${key} must NEVER be disposed`);
+        assert.equal(obj.geometry.userData?.ebSharedTemplate, true, `Cached template geometry in ${key} must keep ebSharedTemplate`);
+        assert.notEqual(obj.geometry.userData?._ebDisposed, true, `Cached template geometry in ${key} must NEVER be disposed`);
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
         for (const m of mats) {
-          assert.equal(m.userData?.ibSharedTemplate, true, `Cached template material in ${key} must keep ibSharedTemplate`);
-          assert.notEqual(m.userData?._ibDisposed, true, `Cached template material in ${key} must NEVER be disposed`);
+          assert.equal(m.userData?.ebSharedTemplate, true, `Cached template material in ${key} must keep ebSharedTemplate`);
+          assert.notEqual(m.userData?._ebDisposed, true, `Cached template material in ${key} must NEVER be disposed`);
         }
       }
       if (obj.isSkinnedMesh && obj.skeleton) {
-        assert.equal(obj.skeleton._ibSharedTemplate, true, `Cached template skeleton in ${key} must keep _ibSharedTemplate`);
+        assert.equal(obj.skeleton._ebSharedTemplate, true, `Cached template skeleton in ${key} must keep _ebSharedTemplate`);
       }
     });
   }
@@ -1929,7 +1929,7 @@ test("Cycle 13: 6-Element vfx.spawnElementalHitBurst (+ isResisted steel puff), 
     new THREE.MeshStandardMaterial({ name: "mat_forged_steel", metalness: 0.90, roughness: 0.34 }),
     "assets/models/equipment/hero_arm_04.glb"
   );
-  assert.equal(knightArmorMat.userData.ibFresnelRimPolish, true);
+  assert.equal(knightArmorMat.userData.ebFresnelRimPolish, true);
   assert.equal(knightArmorMat.clearcoat, 0.0, "Character armor must set clearcoat=0.0 to eliminate plastic whiteout glare");
   assert.ok(
     knightArmorMat.anisotropy >= 0.35 &&
@@ -1983,7 +1983,7 @@ test("Cycle 14: Distant Stack spire skylines & misty mountains, NODE_03B 5-bay o
     new THREE.MeshStandardMaterial({ name: "mat_forged_steel", metalness: 0.88, roughness: 0.28 }),
     "assets/models/equipment/hero_arm_04.glb"
   );
-  assert.equal(steelMat.userData.ibMaxFresnelRimLinear, 0.11);
+  assert.equal(steelMat.userData.ebMaxFresnelRimLinear, 0.11);
   const mockShader = { fragmentShader: "void main() {\n#include <lights_fragment_end>\n}" };
   steelMat.onBeforeCompile(mockShader);
   assert.ok(mockShader.fragmentShader.includes("1.0 - roughnessFactor"), "Fresnel rim shader must modulate by (1.0 - roughnessFactor)");
@@ -2344,7 +2344,7 @@ test("Cycle 20: NODE_03B wet flagstone sunset puddle reflections, setFoeWeaponSt
     new THREE.MeshStandardMaterial({ name: "courtyard_stone", metalness: 0.04, roughness: 0.82 }),
     "assets/models/arenas/node_03b_balcony_1.glb"
   );
-  assert.equal(stoneMat.userData.ibWetFlagstonePuddles, true, "Arena stone must enable wet flagstone puddle specular reflections");
+  assert.equal(stoneMat.userData.ebWetFlagstonePuddles, true, "Arena stone must enable wet flagstone puddle specular reflections");
 
   // 2. Verify NODE_03B right-arch golden-hour directional sun orientation & setFoeWeaponStage (CLUB -> PILLAR -> UNARMED)
   const renderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
@@ -2412,7 +2412,7 @@ test("Cycle 21: Damascus steel (#5E646E) vs antiqued bronze (#B88D4C) Plate 03 (
     new THREE.MeshStandardMaterial({ name: "ashen_knight_forge_pbr", metalness: 1.0, roughness: 1.0 }),
     "assets/models/equipment/hero_arm_04.glb"
   );
-  assert.equal(arm04Mat.userData.ibDamascusTwoTone, true, "hero_arm_04 must enable Damascus steel vs antiqued bronze two-tone shader");
+  assert.equal(arm04Mat.userData.ebDamascusTwoTone, true, "hero_arm_04 must enable Damascus steel vs antiqued bronze two-tone shader");
 
   const hlmShellMat = upgradeToPhysicalMaterial(
     new THREE.MeshStandardMaterial({ name: "hlm_26_Shell", color: 0xecf0f2, metalness: 0.88, roughness: 0.14 }),
@@ -3174,8 +3174,8 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
     targetParsed: perturbedParsed,
     sharedClipsParsed: renderer.sharedClipsParsed,
   });
-  assert.equal(baselineGuardedClip.userData.ibRetargetedByGuard, true);
-  assert.equal(guardedClip.userData.ibRetargetedByGuard, true, "Guard must intercept raw un-retargeted shared clip");
+  assert.equal(baselineGuardedClip.userData.ebRetargetedByGuard, true);
+  assert.equal(guardedClip.userData.ebRetargetedByGuard, true, "Guard must intercept raw un-retargeted shared clip");
 
   const unguardedSp2 = unguardedClip.tracks.find((t) => t.name === "spine_02.quaternion").values.subarray(0, 4);
   const baseGuardedSp2 = baselineGuardedClip.tracks.find((t) => t.name === "spine_02.quaternion").values.subarray(0, 4);
@@ -3212,7 +3212,7 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
     null,
     perturbedParsed
   );
-  assert.equal(partialGuarded.userData.ibSpineRestTracksAdded, 6, "Expected all 6 omitted spine/neck/head rest tracks restored");
+  assert.equal(partialGuarded.userData.ebSpineRestTracksAdded, 6, "Expected all 6 omitted spine/neck/head rest tracks restored");
 
   // 2. Verify live `renderer.getActorSpinePostureTelemetry` upright spine lock across Renn + foe_07 + foe_09 + repaired Wreckers!
   const heroChecks = [

@@ -180,10 +180,10 @@ def _bootstrap_uv_if_needed() -> None:
     """Re-execs CLI under offline cached `uv` environment when called from lightweight `.venv`."""
     if _has_inproc_torch_birefnet_deps():
         return
-    if os.environ.get("IB_VFX_COMPOSITOR_BOOTSTRAPPED") == "1" or not UV_BIN.exists():
+    if os.environ.get("EB_VFX_COMPOSITOR_BOOTSTRAPPED") == "1" or not UV_BIN.exists():
         return
     env = os.environ.copy()
-    env["IB_VFX_COMPOSITOR_BOOTSTRAPPED"] = "1"
+    env["EB_VFX_COMPOSITOR_BOOTSTRAPPED"] = "1"
     env["UV_CACHE_DIR"] = UV_CACHE
     env["HF_HUB_OFFLINE"] = "1"
     env["TRANSFORMERS_OFFLINE"] = "1"
@@ -419,7 +419,7 @@ class BiRefNetMattingEngine:
             np.savez_compressed(in_npz, frames=np.stack(frames_srgb_u8, axis=0))
             res_arg = str(int(matting_res)) if matting_res is not None else "0"
             env = os.environ.copy()
-            env["IB_VFX_COMPOSITOR_BOOTSTRAPPED"] = "1"
+            env["EB_VFX_COMPOSITOR_BOOTSTRAPPED"] = "1"
             env["UV_CACHE_DIR"] = UV_CACHE
             env["HF_HUB_OFFLINE"] = "1"
             env["TRANSFORMERS_OFFLINE"] = "1"

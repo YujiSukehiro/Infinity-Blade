@@ -440,7 +440,7 @@ foeTelegraph: null,
 }
 mount(parent) {
 this.el = parent.ownerDocument.createElement("section");
-this.el.className = "ib-screen ib-combat-screen is-hidden";
+this.el.className = "eb-screen eb-combat-screen is-hidden";
 this.el.dataset.screen = "COMBAT";
 this.el.setAttribute("data-responsive-hud", "5-viewports");
 parent.appendChild(this.el);
@@ -511,7 +511,7 @@ this._activeSubAlert.remove();
 this._activeSubAlert = null;
 }
 const sub = doc.createElement("div");
-sub.className = "ib-combat-sub-alert";
+sub.className = "eb-combat-sub-alert";
 if (tone === "riposte" || /RIPOSTE/.test(upper)) {
 sub.classList.add("is-riposte");
 } else if (
@@ -547,7 +547,7 @@ this._activeMainCallout = null;
 const cbMode = normalizeColorblindMode(this.state.colorblindMode);
 const cbPal = resolveColorblindPalette(cbMode);
 const banner = doc.createElement("div");
-banner.className = "ib-callout-banner ib-combat-callout";
+banner.className = "eb-callout-banner eb-combat-callout";
 if (tone === "ultra" || upper.includes("ULTRA")) {
 banner.classList.add("is-ultra");
 } else if (tone === "mega" || upper.includes("MEGA")) {
@@ -593,7 +593,7 @@ opts.element ??
 (isObjPayload ? (amount.elementType ?? amount.weaponElement ?? null) : null);
 const normElem = rawElem ? String(rawElem).trim().toLowerCase() : null;
 const numEl = doc.createElement("div");
-numEl.className = "ib-damage-float";
+numEl.className = "eb-damage-float";
 numEl.style.left = `${Math.round(nx * 100)}%`;
 numEl.style.top = `${Math.round(ny * 100)}%`;
 const rawNumeric = isObjPayload
@@ -639,18 +639,18 @@ explicitPhys !== null && explicitPhys !== undefined
 if (elemSpec && (elemDmg > 0 || isResisted)) {
 numEl.classList.add("has-elem-pill");
 const primarySpan = doc.createElement("span");
-primarySpan.className = "ib-dmg-primary";
+primarySpan.className = "eb-dmg-primary";
 primarySpan.textContent = `-${physNum}`;
 numEl.appendChild(primarySpan);
 const pillSpan = doc.createElement("span");
 if (isResisted) {
-pillSpan.className = "ib-elem-hit-pill is-resisted";
+pillSpan.className = "eb-elem-hit-pill is-resisted";
 pillSpan.setAttribute("data-elem-type", elemSpec.key);
 pillSpan.setAttribute("data-elem-resisted", "true");
 pillSpan.textContent = "RESISTED";
 } else {
 const resolvedColor = activeElemColor || elemSpec.color;
-pillSpan.className = `ib-elem-hit-pill is-elem-${elemSpec.key.toLowerCase()}`;
+pillSpan.className = `eb-elem-hit-pill is-elem-${elemSpec.key.toLowerCase()}`;
 pillSpan.setAttribute("data-elem-type", elemSpec.key);
 pillSpan.setAttribute("data-elem-color", resolvedColor);
 pillSpan.style.color = resolvedColor;
@@ -662,7 +662,7 @@ numEl.appendChild(pillSpan);
 numEl.style.color = activeElemColor || "#ffffff";
 numEl.textContent = `-${totalNum}`;
 }
-const activeFloats = this.nodes.fxLayer.querySelectorAll(".ib-damage-float");
+const activeFloats = this.nodes.fxLayer.querySelectorAll(".eb-damage-float");
 if (activeFloats.length >= 6) {
 for (let i = 0; i <= activeFloats.length - 6; i += 1) {
 activeFloats[i]?.remove?.();
@@ -678,70 +678,70 @@ this.nodes.shieldBtn.classList.add("is-impact");
 setTimeout(() => this.nodes?.shieldBtn?.classList.remove("is-impact"), 160);
 }
 _buildDOM() {
-this.el.innerHTML = `<div class="ib-combat-top-bridge">
-<div class="ib-hp-wing-left">
-<div class="ib-hp-num-left" data-player-num>600</div>
-<div class="ib-hp-track" data-player-track>
-<div class="ib-hp-ghost" data-player-ghost style="left:0;width:100%;"></div>
-<div class="ib-hp-fill-player" data-player-fill style="width:100%;"></div>
+this.el.innerHTML = `<div class="eb-combat-top-bridge">
+<div class="eb-hp-wing-left">
+<div class="eb-hp-num-left" data-player-num>600</div>
+<div class="eb-hp-track" data-player-track>
+<div class="eb-hp-ghost" data-player-ghost style="left:0;width:100%;"></div>
+<div class="eb-hp-fill-player" data-player-fill style="width:100%;"></div>
 </div>
 </div>
-<button class="ib-top-sword-notch ib-pause-medallion" data-pause-btn aria-label="Pause">
+<button class="eb-top-sword-notch eb-pause-medallion" data-pause-btn aria-label="Pause">
 <svg viewBox="0 0 28 24" width="22" height="19" fill="none" stroke="#f2f8ff" stroke-width="2.2" stroke-linecap="round">
 <line x1="6" y1="19" x2="22" y2="4" /><line x1="7" y1="14" x2="11" y2="18" />
 <line x1="22" y1="19" x2="6" y2="4" /><line x1="21" y1="14" x2="17" y2="18" />
 </svg>
 </button>
-<div class="ib-hp-wing-right" data-foe-wing>
-<div class="ib-hp-num-right" data-foe-num>500</div>
-<div class="ib-hp-track" data-foe-track>
-<div class="ib-hp-ghost" data-foe-ghost style="right:0;width:100%;"></div>
-<div class="ib-hp-fill-foe" data-foe-fill style="width:100%;"></div>
+<div class="eb-hp-wing-right" data-foe-wing>
+<div class="eb-hp-num-right" data-foe-num>500</div>
+<div class="eb-hp-track" data-foe-track>
+<div class="eb-hp-ghost" data-foe-ghost style="right:0;width:100%;"></div>
+<div class="eb-hp-fill-foe" data-foe-fill style="width:100%;"></div>
 </div>
 </div>
 </div>
-<div class="ib-foe-meta-strip" data-foe-meta></div>
-<button type="button" class="ib-radial-btn ib-radial-super" data-super-btn title="Super Attack (Q)">
-<span class="ib-hud-keycap-badge" data-hud-badge="super">TAP</span>
+<div class="eb-foe-meta-strip" data-foe-meta></div>
+<button type="button" class="eb-radial-btn eb-radial-super" data-super-btn title="Super Attack (Q)">
+<span class="eb-hud-keycap-badge" data-hud-badge="super">TAP</span>
 <svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="#e4f6ff" stroke-width="2.8" stroke-linecap="round" style="position:relative;z-index:2;">
 <line x1="9" y1="26" x2="17" y2="10" />
 <line x1="15" y1="26" x2="23" y2="10" />
 <line x1="21" y1="26" x2="29" y2="10" />
 </svg>
 </button>
-<button type="button" class="ib-radial-btn ib-radial-magic" data-magic-btn title="Cast Magic (E)">
-<span class="ib-hud-keycap-badge" data-hud-badge="magic">TAP</span>
-<svg class="ib-magic-cooldown-ring" data-magic-cooldown-ring viewBox="0 0 56 56" fill="none" aria-hidden="true">
-<circle class="ib-magic-cd-track" cx="28" cy="28" r="24" stroke-width="3" />
-<circle class="ib-magic-cd-arc" data-magic-cd-arc cx="28" cy="28" r="24" stroke-width="3.2" stroke-dasharray="150.8" stroke-dashoffset="0" />
+<button type="button" class="eb-radial-btn eb-radial-magic" data-magic-btn title="Cast Magic (E)">
+<span class="eb-hud-keycap-badge" data-hud-badge="magic">TAP</span>
+<svg class="eb-magic-cooldown-ring" data-magic-cooldown-ring viewBox="0 0 56 56" fill="none" aria-hidden="true">
+<circle class="eb-magic-cd-track" cx="28" cy="28" r="24" stroke-width="3" />
+<circle class="eb-magic-cd-arc" data-magic-cd-arc cx="28" cy="28" r="24" stroke-width="3.2" stroke-dasharray="150.8" stroke-dashoffset="0" />
 </svg>
-<svg class="ib-magic-glyph-icon" viewBox="0 0 36 36" width="24" height="24" fill="none" stroke="#e4f6ff" stroke-width="2.4" stroke-linecap="round" style="position:relative;z-index:2;margin-bottom:4px;">
+<svg class="eb-magic-glyph-icon" viewBox="0 0 36 36" width="24" height="24" fill="none" stroke="#e4f6ff" stroke-width="2.4" stroke-linecap="round" style="position:relative;z-index:2;margin-bottom:4px;">
 <circle cx="18" cy="18" r="5.5" />
 <line x1="18" y1="5" x2="18" y2="10" /><line x1="18" y1="26" x2="18" y2="31" />
 <line x1="5" y1="18" x2="10" y2="18" /><line x1="26" y1="18" x2="31" y2="18" />
 <line x1="9" y1="9" x2="12.5" y2="12.5" /><line x1="23.5" y1="23.5" x2="27" y2="27" />
 <line x1="27" y1="9" x2="23.5" y2="12.5" /><line x1="12.5" y1="23.5" x2="9" y2="27" />
 </svg>
-<span class="ib-magic-cooldown-sec" data-magic-cooldown-sec>READY</span>
+<span class="eb-magic-cooldown-sec" data-magic-cooldown-sec>READY</span>
 </button>
-<div class="ib-dodge-btn ib-dodge-left" data-dodge-left title="Dodge Left (A)">
-<span class="ib-hud-keycap-badge" data-hud-badge="dodgeLeft">TAP</span>
+<div class="eb-dodge-btn eb-dodge-left" data-dodge-left title="Dodge Left (A)">
+<span class="eb-hud-keycap-badge" data-hud-badge="dodgeLeft">TAP</span>
 <svg viewBox="0 0 48 64" width="42" height="54" fill="none" stroke="currentColor" stroke-width="3.2">
 <polyline points="30,8 12,32 30,56" />
 <polyline points="40,12 24,32 40,52" opacity="0.7" />
 </svg>
 </div>
-<div class="ib-shield-btn" data-shield-btn title="Hold Shield Block (Space)">
-<span class="ib-hud-keycap-badge" data-hud-badge="shield">HOLD</span>
-<svg class="ib-shield-fracture-glint" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+<div class="eb-shield-btn" data-shield-btn title="Hold Shield Block (Space)">
+<span class="eb-hud-keycap-badge" data-hud-badge="shield">HOLD</span>
+<svg class="eb-shield-fracture-glint" viewBox="0 0 64 64" fill="none" aria-hidden="true">
 <path d="M18 10 L28 24 L21 34 L33 49 L29 58" stroke="#ff9a3c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M47 13 L36 27 L44 37 L33 49" stroke="#ff5252" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M28 24 L36 27" stroke="#ffe29a" stroke-width="1.5" stroke-linecap="round" />
 </svg>
-<span class="ib-shield-num" data-shield-num>19</span>
+<span class="eb-shield-num" data-shield-num>19</span>
 </div>
-<div class="ib-dodge-btn ib-dodge-right" data-dodge-right title="Dodge Right (D)">
-<span class="ib-hud-keycap-badge" data-hud-badge="dodgeRight">TAP</span>
+<div class="eb-dodge-btn eb-dodge-right" data-dodge-right title="Dodge Right (D)">
+<span class="eb-hud-keycap-badge" data-hud-badge="dodgeRight">TAP</span>
 <svg viewBox="0 0 48 64" width="42" height="54" fill="none" stroke="currentColor" stroke-width="3.2">
 <polyline points="18,8 36,32 18,56" />
 <polyline points="8,12 24,32 8,52" opacity="0.7" />
@@ -993,15 +993,15 @@ this._tGhostTimer = setTimeout(() => {
 if (this.nodes?.foeGhost) this.nodes.foeGhost.style.width = `${this._ghostFoePct.toFixed(1)}%`;
 }, 130);
 }
-const chips = [`<span class="ib-elem-chip" style="border-color:var(--ib-bevel-gold);color:var(--ib-gold-bright);">${escapeHtml(s.foeName)} LVL ${s.foeLevel}</span>`];
+const chips = [`<span class="eb-elem-chip" style="border-color:var(--eb-bevel-gold);color:var(--eb-gold-bright);">${escapeHtml(s.foeName)} LVL ${s.foeLevel}</span>`];
 if (s.foeAttackElement) {
-chips.push(`<span class="ib-elem-chip" style="border-color:#ff8438;color:#ffb482;">ATK: ${escapeHtml(s.foeAttackElement)}</span>`);
+chips.push(`<span class="eb-elem-chip" style="border-color:#ff8438;color:#ffb482;">ATK: ${escapeHtml(s.foeAttackElement)}</span>`);
 }
 for (const r of s.foeResistances || []) {
-chips.push(`<span class="ib-elem-chip" style="border-color:#5ad8ff;color:#9ee8ff;">RES: ${escapeHtml(r)}</span>`);
+chips.push(`<span class="eb-elem-chip" style="border-color:#5ad8ff;color:#9ee8ff;">RES: ${escapeHtml(r)}</span>`);
 }
 for (const im of s.foeImmunities || []) {
-chips.push(`<span class="ib-elem-chip" style="border-color:#ff5c5c;color:#ff9e9e;">IMMUNE: ${escapeHtml(im)}</span>`);
+chips.push(`<span class="eb-elem-chip" style="border-color:#ff5c5c;color:#ff9e9e;">IMMUNE: ${escapeHtml(im)}</span>`);
 }
 this.nodes.foeMeta.innerHTML = chips.join("");
 const supPct = Math.max(0, Math.min(100, s.superPct));
@@ -1074,11 +1074,11 @@ return;
 const doc = this.el.ownerDocument;
 if (!this._parryTelegraphEl) {
 const wrap = doc.createElement("div");
-wrap.className = "ib-parry-telegraph";
+wrap.className = "eb-parry-telegraph";
 wrap.setAttribute("data-parry-telegraph", "true");
 wrap.setAttribute("aria-hidden", "true");
 wrap.innerHTML = `
-        <svg class="ib-parry-telegraph-svg" viewBox="0 0 200 200" fill="none">
+        <svg class="eb-parry-telegraph-svg" viewBox="0 0 200 200" fill="none">
           <g data-pt-swing-group>
             <path d="M 38 46 A 82 82 0 0 1 162 46" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" opacity="0.34" stroke-dasharray="6 6" />
             <path data-pt-swing-arc d="M 38 46 A 82 82 0 0 1 162 46" stroke="currentColor" stroke-width="5.2" stroke-linecap="round" stroke-dasharray="142" stroke-dashoffset="40" opacity="0.78" />
@@ -1086,7 +1086,7 @@ wrap.innerHTML = `
           </g>
           <g data-pt-counter-group>
             <path d="M 52 132 Q 100 150 148 100" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" opacity="0.52" />
-            <g class="ib-parry-telegraph-glide">
+            <g class="eb-parry-telegraph-glide">
               <line x1="62" y1="100" x2="138" y2="100" stroke="#f2fcff" stroke-width="4.8" stroke-linecap="round" />
               <polyline points="118,82 142,100 118,118" stroke="currentColor" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round" />
               <polyline points="100,86 120,100 100,114" stroke="#f2fcff" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
@@ -1098,7 +1098,7 @@ wrap.innerHTML = `
             <polyline points="152,82 172,100 152,118" stroke="currentColor" stroke-width="6.0" stroke-linecap="round" stroke-linejoin="round" />
           </g>
         </svg>
-        <div class="ib-parry-telegraph-pill" data-parry-telegraph-label></div>
+        <div class="eb-parry-telegraph-pill" data-parry-telegraph-label></div>
       `;
 this._parryTelegraphEl = wrap;
 this.nodes.fxLayer.appendChild(wrap);
@@ -1109,7 +1109,7 @@ el.setAttribute("data-telegraph-phase", desc.phase);
 el.setAttribute("data-parry-angle-deg", desc.svgParryDeg.toFixed(1));
 el.setAttribute("data-parry-octant", String(desc.octantIdx));
 el.style.color = desc.color;
-el.style.setProperty?.("--ib-telegraph-color", desc.color);
+el.style.setProperty?.("--eb-telegraph-color", desc.color);
 const swingGroup = el.querySelector("[data-pt-swing-group]");
 const swingArc = el.querySelector("[data-pt-swing-arc]");
 const counterGroup = el.querySelector("[data-pt-counter-group]");
@@ -1221,7 +1221,7 @@ TUTORIAL_COACHING_PROMPTS[skillKey] ||
 "";
 const doc = this.el.ownerDocument;
 const pill = doc.createElement("div");
-pill.className = "ib-coaching-prompt-pill";
+pill.className = "eb-coaching-prompt-pill";
 pill.setAttribute("data-coaching-prompt", skillKey);
 pill.setAttribute("data-coaching-mode", mode);
 pill.textContent = promptText;
@@ -1234,14 +1234,14 @@ if (this.state.stabReticle) {
 const sr = this.state.stabReticle;
 const cbPal = resolveColorblindPalette(this.state.colorblindMode);
 const stab = doc.createElement("div");
-stab.className = "ib-stab-reticle";
+stab.className = "eb-stab-reticle";
 stab.setAttribute("data-stab-ring-color", cbPal.stabRing);
-stab.style.setProperty?.("--ib-stab-ring-color", cbPal.stabRing);
+stab.style.setProperty?.("--eb-stab-ring-color", cbPal.stabRing);
 stab.style.left = `${Math.round((sr.screenX ?? 0.54) * 100)}%`;
 stab.style.top = `${Math.round((sr.screenY ?? 0.48) * 100)}%`;
 const scale = 0.55 + 0.55 * Math.max(0, Math.min(1, sr.remainingPct ?? 1));
 stab.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(2)})`;
-stab.innerHTML = `<div class="ib-stab-bullseye"></div>`;
+stab.innerHTML = `<div class="eb-stab-bullseye"></div>`;
 stab.addEventListener("pointerdown", (e) => {
 e.stopPropagation();
 this.audio?.playSFX?.("stab_pierce");
@@ -1263,27 +1263,27 @@ const balance = Number.isFinite(rawBalance) ? Math.max(0, Math.min(1, rawBalance
 const heroPct = (balance * 100).toFixed(1);
 const foePct = ((1 - balance) * 100).toFixed(1);
 const clash = doc.createElement("div");
-clash.className = "ib-clash-widget";
+clash.className = "eb-clash-widget";
 clash.innerHTML = `
-        <div class="ib-clash-medallion">
-          <div class="ib-clash-pulse-ring"></div>
-          <div class="ib-clash-core">
+        <div class="eb-clash-medallion">
+          <div class="eb-clash-pulse-ring"></div>
+          <div class="eb-clash-core">
             <svg viewBox="0 0 28 22" width="24" height="19" fill="none" stroke="#ffe596" stroke-width="2.2" stroke-linecap="round">
               <line x1="5" y1="18" x2="23" y2="3" /><line x1="23" y1="18" x2="5" y2="3" />
             </svg>
-            <div class="ib-clash-tap-label">TAP!</div>
+            <div class="eb-clash-tap-label">TAP!</div>
           </div>
         </div>
-        <div class="ib-clash-tug-plate">
-          <div class="ib-clash-tug-header">
-            <span class="ib-clash-side-hero">RENN</span>
-            <span class="ib-clash-side-pct">CLASH ${Math.round(balance * 100)}%</span>
-            <span class="ib-clash-side-foe">FOE</span>
+        <div class="eb-clash-tug-plate">
+          <div class="eb-clash-tug-header">
+            <span class="eb-clash-side-hero">RENN</span>
+            <span class="eb-clash-side-pct">CLASH ${Math.round(balance * 100)}%</span>
+            <span class="eb-clash-side-foe">FOE</span>
           </div>
-          <div class="ib-clash-tug-track">
-            <div class="ib-clash-hero-fill" style="width:${heroPct}%;"></div>
-            <div class="ib-clash-foe-fill" style="width:${foePct}%;"></div>
-            <div class="ib-clash-fulcrum" style="left:${heroPct}%;"></div>
+          <div class="eb-clash-tug-track">
+            <div class="eb-clash-hero-fill" style="width:${heroPct}%;"></div>
+            <div class="eb-clash-foe-fill" style="width:${foePct}%;"></div>
+            <div class="eb-clash-fulcrum" style="left:${heroPct}%;"></div>
           </div>
         </div>
       `;
@@ -1323,14 +1323,14 @@ this._runeTimerFillEl.style.width = `${remPct.toFixed(1)}%`;
 return;
 }
 const overlay = doc.createElement("div");
-overlay.className = "ib-rune-overlay";
+overlay.className = "eb-rune-overlay";
 const timerWrap = doc.createElement("div");
-timerWrap.className = "ib-rune-timer-wrap";
+timerWrap.className = "eb-rune-timer-wrap";
 const initPct = Math.max(0, Math.min(100, (this.state.runeRemainingPct ?? 1.0) * 100));
 timerWrap.innerHTML = `
-      <div class="ib-rune-timer-label">DRAW MAGIC RUNE</div>
-      <div class="ib-rune-timer-track">
-        <div class="ib-rune-timer-fill" data-rune-timer-fill style="width:${initPct.toFixed(1)}%;"></div>
+      <div class="eb-rune-timer-label">DRAW MAGIC RUNE</div>
+      <div class="eb-rune-timer-track">
+        <div class="eb-rune-timer-fill" data-rune-timer-fill style="width:${initPct.toFixed(1)}%;"></div>
       </div>
     `;
 this._runeTimerFillEl = timerWrap.querySelector("[data-rune-timer-fill]");
@@ -1340,7 +1340,7 @@ const primaryKey = String(primarySp.spellId || primarySp.spell || primarySp.id |
 const primaryGlyph = SPELL_GLYPH_LABELS[primaryKey] || SPELL_GLYPH_LABELS.fire;
 const [sx, sy] = primaryGlyph.startPt || [100, 28];
 const watermark = doc.createElement("div");
-watermark.className = "ib-rune-watermark-guide";
+watermark.className = "eb-rune-watermark-guide";
 watermark.setAttribute("data-rune-watermark", primaryKey);
 watermark.style.opacity = "0.28";
 const altSpellsText =
@@ -1355,23 +1355,23 @@ return gl ? `${gl.name} (${gl.symbol})` : k.toUpperCase();
 .join(" • ")
 : "";
 watermark.innerHTML = `
-      <svg class="ib-rune-watermark-svg" data-rune-watermark-svg viewBox="0 0 200 200" fill="none" aria-hidden="true">
+      <svg class="eb-rune-watermark-svg" data-rune-watermark-svg viewBox="0 0 200 200" fill="none" aria-hidden="true">
         <path d="${primaryGlyph.watermarkPath}" stroke="#eec462" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" />
         <path d="${primaryGlyph.watermarkPath}" stroke="#9eeeff" stroke-width="5.5" stroke-dasharray="10 8" stroke-linecap="round" stroke-linejoin="round" />
         <circle cx="${sx}" cy="${sy}" r="7.5" fill="#ffe484" stroke="#6be4ff" stroke-width="2.5" />
         <path d="${primaryGlyph.arrowPath}" stroke="#ffe484" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
-      <div class="ib-rune-watermark-label" data-rune-watermark-label>TRACE RUNE: ${escapeHtml(primaryGlyph.spellTitle)}</div>
-      <div class="ib-rune-watermark-sub">${escapeHtml(primaryGlyph.traceHint)}${
+      <div class="eb-rune-watermark-label" data-rune-watermark-label>TRACE RUNE: ${escapeHtml(primaryGlyph.spellTitle)}</div>
+      <div class="eb-rune-watermark-sub">${escapeHtml(primaryGlyph.traceHint)}${
 altSpellsText ? ` • ALT: ${escapeHtml(altSpellsText)}` : ""
 }</div>
     `;
 const canvas = doc.createElement("canvas");
-canvas.className = "ib-rune-draw-canvas";
+canvas.className = "eb-rune-draw-canvas";
 canvas.width = 960;
 canvas.height = 640;
 const guides = doc.createElement("div");
-guides.className = "ib-rune-guides-bottom";
+guides.className = "eb-rune-guides-bottom";
 guides.innerHTML = resolvedSpells
 .map((sp) => {
 const key = String(sp.spellId || sp.spell || sp.id || "fire").toLowerCase();
@@ -1379,12 +1379,12 @@ const tier = sp.tier ?? sp.level ?? "";
 const g = SPELL_GLYPH_LABELS[key] || { symbol: "?", name: key.toUpperCase(), svgPath: "M 18 34 L 50 34" };
 const label = tier ? `${g.name} ${tier}` : g.name;
 return `
-          <div class="ib-rune-guide-item">
-            <svg class="ib-rune-guide-svg" viewBox="0 0 68 68" fill="none">
+          <div class="eb-rune-guide-item">
+            <svg class="eb-rune-guide-svg" viewBox="0 0 68 68" fill="none">
               <path d="${g.svgPath}" stroke="#44b4ff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
               <path d="${g.svgPath}" stroke="#e8f8ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <div class="ib-rune-guide-caption">${escapeHtml(label)}</div>
+            <div class="eb-rune-guide-caption">${escapeHtml(label)}</div>
           </div>
         `;
 })
@@ -1452,58 +1452,58 @@ const cbMode = normalizeColorblindMode(this.state.colorblindMode);
 const motionStr = normalizeReducedMotionScale(this.state.reducedMotionScale, 1.0).toFixed(1);
 const subSize = normalizeSubtitleSize(this.state.subtitleSize);
 const modal = doc.createElement("div");
-modal.className = "ib-modal-backdrop";
+modal.className = "eb-modal-backdrop";
 modal.style.zIndex = "40";
-modal.innerHTML = `<div class="ib-panel ib-panel-gold ib-modal-card" style="max-width:650px;">
+modal.innerHTML = `<div class="eb-panel eb-panel-gold eb-modal-card" style="max-width:650px;">
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
-<div style="font-family:var(--ib-font-display);font-weight:900;font-size:1.1rem;color:var(--ib-gold-bright);letter-spacing:0.08em;">COMBAT PAUSED</div>
-<div style="font-size:0.7rem;color:var(--ib-text-silver);">Equipment swapping &amp; Potions are locked during active duels.</div>
+<div style="font-family:var(--eb-font-display);font-weight:900;font-size:1.1rem;color:var(--eb-gold-bright);letter-spacing:0.08em;">COMBAT PAUSED</div>
+<div style="font-size:0.7rem;color:var(--eb-text-silver);">Equipment swapping &amp; Potions are locked during active duels.</div>
 </div>
-<div class="ib-settings-grid">
-<label class="ib-settings-row"><span>MUSIC VOLUME</span><input type="range" min="0" max="1" step="0.05" value="${this.state.musicVolume}" data-opt-music /></label>
-<label class="ib-settings-row"><span>FX VOLUME</span><input type="range" min="0" max="1" step="0.05" value="${this.state.sfxVolume}" data-opt-sfx /></label>
-<label class="ib-settings-row"><span>DODGE SIZE (${this.state.dodgeScale.toFixed(2)}x)</span><input type="range" min="0.75" max="1.50" step="0.05" value="${this.state.dodgeScale}" data-opt-dodge style="width:140px;" /></label>
-<label class="ib-settings-row"><span>COACHING HINTS (BL1)</span><input type="checkbox" ${this.state.coachingHintsEnabled ? "checked" : ""} data-opt-coaching /></label>
-<label class="ib-settings-row"><span>COLORBLIND HUD</span><select data-opt-colorblind class="ib-opt-select">
+<div class="eb-settings-grid">
+<label class="eb-settings-row"><span>MUSIC VOLUME</span><input type="range" min="0" max="1" step="0.05" value="${this.state.musicVolume}" data-opt-music /></label>
+<label class="eb-settings-row"><span>FX VOLUME</span><input type="range" min="0" max="1" step="0.05" value="${this.state.sfxVolume}" data-opt-sfx /></label>
+<label class="eb-settings-row"><span>DODGE SIZE (${this.state.dodgeScale.toFixed(2)}x)</span><input type="range" min="0.75" max="1.50" step="0.05" value="${this.state.dodgeScale}" data-opt-dodge style="width:140px;" /></label>
+<label class="eb-settings-row"><span>COACHING HINTS (BL1)</span><input type="checkbox" ${this.state.coachingHintsEnabled ? "checked" : ""} data-opt-coaching /></label>
+<label class="eb-settings-row"><span>COLORBLIND HUD</span><select data-opt-colorblind class="eb-opt-select">
 <option value="NONE" ${cbMode === "NONE" ? "selected" : ""}>Off (Default)</option>
 <option value="DEUTERANOPIA" ${cbMode === "DEUTERANOPIA" ? "selected" : ""}>Deuteranopia</option>
 <option value="PROTANOPIA" ${cbMode === "PROTANOPIA" ? "selected" : ""}>Protanopia</option>
 <option value="TRITANOPIA" ${cbMode === "TRITANOPIA" ? "selected" : ""}>Tritanopia</option>
 </select></label>
-<label class="ib-settings-row"><span>CAMERA MOTION</span><select data-opt-reduced-motion class="ib-opt-select">
+<label class="eb-settings-row"><span>CAMERA MOTION</span><select data-opt-reduced-motion class="eb-opt-select">
 <option value="1.0" ${motionStr === "1.0" ? "selected" : ""}>100% (Full)</option>
 <option value="0.5" ${motionStr === "0.5" ? "selected" : ""}>50% (Reduced)</option>
 <option value="0.0" ${motionStr === "0.0" ? "selected" : ""}>0% (Off)</option>
 </select></label>
-<label class="ib-settings-row" style="grid-column: 1 / -1;"><span>SUBTITLE SIZE</span><select data-opt-subtitle-size class="ib-opt-select">
+<label class="eb-settings-row" style="grid-column: 1 / -1;"><span>SUBTITLE SIZE</span><select data-opt-subtitle-size class="eb-opt-select">
 <option value="STANDARD" ${subSize === "STANDARD" ? "selected" : ""}>Standard (100%)</option>
 <option value="LARGE" ${subSize === "LARGE" ? "selected" : ""}>Large (125%)</option>
 </select></label>
 </div>
-<div class="ib-controls-ref-card" data-controls-ref>
-<div class="ib-controls-ref-header"><span>TOUCH &amp; MAC CONTROLS REFERENCE</span><span style="color:var(--ib-shield-soft);font-size:0.62rem;">ESC TO RESUME</span></div>
-<div class="ib-controls-ref-cols">
-<div class="ib-controls-col is-touch">
-<div class="ib-controls-col-title">iPhone Touch</div>
-<div class="ib-control-pair"><span class="ib-kbd">8-Way Swipe</span><span class="ib-control-action">Slash &amp; Parry</span></div>
-<div class="ib-control-pair"><span class="ib-kbd">Hold &lt; / &gt;</span><span class="ib-control-action">Dodge Left / Right</span></div>
-<div class="ib-control-pair"><span class="ib-kbd">Hold Shield</span><span class="ib-control-action">Center Shield Block</span></div>
-<div class="ib-control-pair"><span class="ib-kbd">Tap /// • ✶</span><span class="ib-control-action">Super • Draw Rune</span></div>
-<div class="ib-control-pair"><span class="ib-kbd">Tap Ring • Drag</span><span class="ib-control-action">Stab/Clash • Pan/Turn</span></div>
+<div class="eb-controls-ref-card" data-controls-ref>
+<div class="eb-controls-ref-header"><span>TOUCH &amp; MAC CONTROLS REFERENCE</span><span style="color:var(--eb-shield-soft);font-size:0.62rem;">ESC TO RESUME</span></div>
+<div class="eb-controls-ref-cols">
+<div class="eb-controls-col is-touch">
+<div class="eb-controls-col-title">iPhone Touch</div>
+<div class="eb-control-pair"><span class="eb-kbd">8-Way Swipe</span><span class="eb-control-action">Slash &amp; Parry</span></div>
+<div class="eb-control-pair"><span class="eb-kbd">Hold &lt; / &gt;</span><span class="eb-control-action">Dodge Left / Right</span></div>
+<div class="eb-control-pair"><span class="eb-kbd">Hold Shield</span><span class="eb-control-action">Center Shield Block</span></div>
+<div class="eb-control-pair"><span class="eb-kbd">Tap /// • ✶</span><span class="eb-control-action">Super • Draw Rune</span></div>
+<div class="eb-control-pair"><span class="eb-kbd">Tap Ring • Drag</span><span class="eb-control-action">Stab/Clash • Pan/Turn</span></div>
 </div>
-<div class="ib-controls-col is-mac">
-<div class="ib-controls-col-title">Mac Keyboard &amp; Trackpad</div>
-<div class="ib-control-pair"><span class="ib-kbd">Left-Drag</span><span class="ib-control-action">8-Way Slash/Parry</span></div>
-<div class="ib-control-pair"><span class="ib-kbd-group"><span class="ib-kbd">A</span><span class="ib-kbd">D</span></span><span class="ib-control-action">Dodge Left / Right</span></div>
-<div class="ib-control-pair"><span class="ib-kbd-group"><span class="ib-kbd">Shift</span><span class="ib-kbd">Right-Click</span></span><span class="ib-control-action">Hold Block</span></div>
-<div class="ib-control-pair"><span class="ib-kbd-group"><span class="ib-kbd">Space</span><span class="ib-kbd">E</span></span><span class="ib-control-action">Super/Stab/Clash • Magic</span></div>
-<div class="ib-control-pair"><span class="ib-kbd">Two-Finger Scroll</span><span class="ib-control-action">Pan / Turntable</span></div>
+<div class="eb-controls-col is-mac">
+<div class="eb-controls-col-title">Mac Keyboard &amp; Trackpad</div>
+<div class="eb-control-pair"><span class="eb-kbd">Left-Drag</span><span class="eb-control-action">8-Way Slash/Parry</span></div>
+<div class="eb-control-pair"><span class="eb-kbd-group"><span class="eb-kbd">A</span><span class="eb-kbd">D</span></span><span class="eb-control-action">Dodge Left / Right</span></div>
+<div class="eb-control-pair"><span class="eb-kbd-group"><span class="eb-kbd">Shift</span><span class="eb-kbd">Right-Click</span></span><span class="eb-control-action">Hold Block</span></div>
+<div class="eb-control-pair"><span class="eb-kbd-group"><span class="eb-kbd">Space</span><span class="eb-kbd">E</span></span><span class="eb-control-action">Super/Stab/Clash • Magic</span></div>
+<div class="eb-control-pair"><span class="eb-kbd">Two-Finger Scroll</span><span class="eb-control-action">Pan / Turntable</span></div>
 </div>
 </div>
 </div>
 <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-<button class="ib-btn ib-btn-gold" style="padding:7px 16px;font-size:0.78rem;" data-resume>RESUME DUEL</button>
-<button class="ib-btn" style="padding:7px 16px;font-size:0.78rem;" data-title>EXIT TO TITLE</button>
+<button class="eb-btn eb-btn-gold" style="padding:7px 16px;font-size:0.78rem;" data-resume>RESUME DUEL</button>
+<button class="eb-btn" style="padding:7px 16px;font-size:0.78rem;" data-title>EXIT TO TITLE</button>
 </div>
 </div>`;
 const tickSliderFoley = () => {

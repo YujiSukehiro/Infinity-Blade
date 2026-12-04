@@ -494,12 +494,12 @@ function createLandscapeDOMHarness(width = 932, height = 430) {
 
   const canvas = doc.createElement('canvas');
   canvas.id = 'game-canvas';
-  canvas.className = 'ib-webgl-canvas';
+  canvas.className = 'eb-webgl-canvas';
   doc.body.appendChild(canvas);
 
   const uiRoot = doc.createElement('div');
   uiRoot.id = 'ui-root';
-  uiRoot.className = 'ib-ui-root';
+  uiRoot.className = 'eb-ui-root';
   doc.body.appendChild(uiRoot);
 
   return { doc, win, canvas, uiRoot };
@@ -596,7 +596,7 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
     });
     await game.boot({ searchParams: '?bot=human' });
     assert.ok(game.playtestBot, '?bot=human must create and start HumanPlaytestBot');
-    assert.ok(harness.uiRoot.querySelector('#ib-bot-hud'), 'Live #ib-bot-hud pill must mount');
+    assert.ok(harness.uiRoot.querySelector('#eb-bot-hud'), 'Live #eb-bot-hud pill must mount');
 
     game.playtestBot.includeBossClimb = true;
     game.playtestBot.includeArenaModes = true;
@@ -653,7 +653,7 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
         `Expected full boss climb to visit ${reqNode} (visited: ${report.visitedNodes.join(', ')})`
       );
     }
-    assert.equal(harness.win.__IB_PLAYTEST_REPORT__.completed, true);
+    assert.equal(harness.win.__EB_PLAYTEST_REPORT__.completed, true);
     assert.ok(
       game.renderer.assetCache.size >= 15,
       `Expected >=15 real .glb assets cached during 22-stage HumanPlaytestBot, got ${game.renderer.assetCache.size}`
@@ -1406,7 +1406,7 @@ test('4. V5.2 THREE.AnimationMixer Faded-Out LoopOnce Crossfade Guard (Equip_Wea
     assert.equal(freshReport.completed, true, `Fresh ?fresh=1 bot stopped at ${freshReport.currentStage}`);
     assert.deepEqual(freshReport.anomalies, []);
     assert.deepEqual(freshReport.prematureCutoffs, []);
-    assert.equal(hFresh.uiRoot.querySelector('#ib-bot-hud')?.dataset?.anomalies || '', '');
+    assert.equal(hFresh.uiRoot.querySelector('#eb-bot-hud')?.dataset?.anomalies || '', '');
     freshGame.destroy();
 
     // 2) Pre-cleared NewGame+ (`ngPlusCycle = 1`, `prologueCompleted = true`) Upper-Castle Boss Climb -> the Keeper -> Ending: Break!

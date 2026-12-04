@@ -6,14 +6,14 @@ Live Portrait <-> Landscape Thrash, Forced `WEBGL_lose_context` Recovery & `30s`
 ===============================================================================================================
 Closes every blind spot in real Apple WebKit + Metal (`iPhone 15 Pro Max`, `932x430 @ 3x`, `iOS 18.7` UA):
   - Gate 1: Local HTTPS (`https://127.0.0.1:<https_port>`) WITH `sw.js` (`v35`) ENABLED, `538`-file (`382.4 MiB`)
-            install into `ib_device_asset_pack_v1`, and `pinnedBlobCount === 0`.
+            install into `eb_device_asset_pack_v1`, and `pinnedBlobCount === 0`.
   - Gate 2: Hard mathematical GPU + Image RAM byte budget (`totalMB <= 135.0` & `totalDecimalMB <= 135.0`) across
             `Title -> Prologue -> Ebb Vow (SCENE_02) -> NODE_01 -> Character Store -> NODE_11 -> Combat`,
             with `cpuImageBitmapBytes === 0` after `warmSceneGPU()`, `shadowMapWidth === 2048`,
             `hasComposer === True`, `hasBloomPass === True`, `msaaSamples === 0`, `maxRenderPixels <= 1_250_000`,
             and global `PBRTexturePool` deduplication (`totalPoolRefs > pooledUniqueTextures`).
   - Gate 3: Live Orientation Thrash (`Portrait 430x932 @ 3x -> Landscape 932x430 @ 3x -> Portrait -> Landscape`)
-            verifying `.ib-portrait-guard` (`"ROTATE DEVICE TO LANDSCAPE"`), paused portrait FBOs, `0` context
+            verifying `.eb-portrait-guard` (`"ROTATE DEVICE TO LANDSCAPE"`), paused portrait FBOs, `0` context
             losses, `0` black frames (`nonBlackPixelRatio >= 0.70`), and peak `totalMB <= 135.0`.
   - Gate 4: Forced hardware `WEBGL_lose_context.loseContext()` -> `restoreContext()` mid-Story (`EXPLORATION`
             `NODE_11`) AND mid-`COMBAT` (`NODE_11` the Keeper duel), recovering in `< 1.5s` with `0` black frames
@@ -157,8 +157,8 @@ class HangingTlsBlackholeServer:
 
 SAMPLE_FRAMEBUFFER_INIT_SCRIPT = r"""
 (() => {
-window.__ibSampleFramebuffer = () => {
-  const g = window.__IB_GAME__;
+window.__ebSampleFramebuffer = () => {
+  const g = window.__EB_GAME__;
   const r = g?.renderer;
   const gl = r?.gl;
   if (!gl) return { hasGL: false, nonBlackPixelRatio: 0, meanLum: 0, stdLum: 0 };
@@ -198,8 +198,8 @@ window.__ibSampleFramebuffer = () => {
     stdLum: Number(std.toFixed(4)),
   };
 };
-window.__ibMeasureCanvasWhiteout = () => {
-  const g = window.__IB_GAME__;
+window.__ebMeasureCanvasWhiteout = () => {
+  const g = window.__EB_GAME__;
   const gl = g?.renderer?.gl;
   if (!gl) return { hasGL: false, clippedWhitePixelRatio: 1.0 };
   const w = gl.drawingBufferWidth;
@@ -230,7 +230,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Cycle 34 iPhone HTTPS + VRAM + Rotation + Context-Loss + Blackhole QA")
     parser.add_argument(
         "--artifact-dir",
-        default=os.environ.get("IB_ARTIFACT_SCREENSHOT_DIR", ""),
+        default=os.environ.get("EB_ARTIFACT_SCREENSHOT_DIR", ""),
         help="Optional directory to also copy the 3 timeline screenshots into",
     )
     args = parser.parse_args()
@@ -258,7 +258,7 @@ def main() -> int:
             str(https_port),
         ],
         cwd=str(ROOT),
-        env={**os.environ, "IB_QUIET_LOGS": "1"},
+        env={**os.environ, "EB_QUIET_LOGS": "1"},
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
@@ -340,7 +340,7 @@ def main() -> int:
             # GATE 1: Local HTTPS WITH `sw.js` (`v35`) ENABLED + 100% 538-File Install
             # =========================================================================
             page.goto(f"{https_base}/?fresh=1&skip_install=1", wait_until="domcontentloaded")
-            page.wait_for_function("() => Boolean(window.__IB_GAME__?.sceneActors?.arena)", timeout=30000)
+            page.wait_for_function("() => Boolean(window.__EB_GAME__?.sceneActors?.arena)", timeout=30000)
 
             sw_info = page.evaluate(
                 """async () => {
@@ -371,21 +371,21 @@ def main() -> int:
             # Verify wireless telemetry POST over HTTPS
             page.evaluate(
                 """async () => {
-                  const g = window.__IB_GAME__;
-                  await fetch('/__ib_telemetry', {
+                  const g = window.__EB_GAME__;
+                  await fetch('/__eb_telemetry', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(g.getMobileDiagnosticsSnapshot()),
                   });
                 }"""
             )
-            with loopback_opener.open(f"{https_base}/__ib_telemetry/latest", timeout=5) as tr:
+            with loopback_opener.open(f"{https_base}/__eb_telemetry/latest", timeout=5) as tr:
                 latest_tel = json.loads(tr.read().decode("utf-8"))
 
             t_install0 = time.perf_counter()
             install_status = page.evaluate(
                 """async () => {
-                  const g = window.__IB_GAME__;
+                  const g = window.__EB_GAME__;
                   return await g.installGameOnDevice({ concurrency: 12, showOverlay: true });
                 }"""
             )
@@ -424,11 +424,11 @@ def main() -> int:
                 )
 
             # =========================================================================
-            # GATE 1B: Ceremonial Loading Screen (`[data-ib-loading-screen]`) Visual & State Gate
+            # GATE 1B: Ceremonial Loading Screen (`[data-eb-loading-screen]`) Visual & State Gate
             # =========================================================================
             loading_active_check = page.evaluate(
                 """() => {
-                  const g = window.__IB_GAME__;
+                  const g = window.__EB_GAME__;
                   g.ui.setLoadingScreen({
                     visible: true,
                     title: 'THE STACK — PREPARING DUEL',
@@ -436,7 +436,7 @@ def main() -> int:
                     progressPct: 68,
                     immediate: true,
                   });
-                  const el = document.querySelector('[data-ib-loading-screen]');
+                  const el = document.querySelector('[data-eb-loading-screen]');
                   const cs = el ? window.getComputedStyle(el) : null;
                   const state = g.ui.getLoadingScreenState?.() || {};
                   return {
@@ -451,7 +451,7 @@ def main() -> int:
                 }"""
             )
             page.screenshot(path=str(shot_0_loading))
-            page.evaluate("() => window.__IB_GAME__.ui.setLoadingScreen({ visible: false, immediate: true })")
+            page.evaluate("() => window.__EB_GAME__.ui.setLoadingScreen({ visible: false, immediate: true })")
             if (
                 not loading_active_check.get("isVisibleApi")
                 or not loading_active_check.get("domMounted")
@@ -467,7 +467,7 @@ def main() -> int:
             # =========================================================================
             gate2_transitions = page.evaluate(
                 """async () => {
-                  const g = window.__IB_GAME__;
+                  const g = window.__EB_GAME__;
                   const r = g.renderer;
                   const fastTick = () => new Promise((resolve) => {
                     const ch = new MessageChannel();
@@ -565,7 +565,7 @@ def main() -> int:
             # Ensure loading fade-out overlay is immediately dismissed before capturing 01c_prologue_cutscene_continuity.png!
             page.evaluate(
                 """() => {
-                  const g = window.__IB_GAME__;
+                  const g = window.__EB_GAME__;
                   g?.ui?.setLoadingScreen?.({ visible: false, immediate: true });
                   g?.renderer?.renderFrame?.(1 / 60);
                 }"""
@@ -582,7 +582,7 @@ def main() -> int:
 
             gate2_vow_and_node01 = page.evaluate(
                 """async () => {
-                  const g = window.__IB_GAME__;
+                  const g = window.__EB_GAME__;
                   const r = g.renderer;
                   const fastTick = () => new Promise((resolve) => {
                     const ch = new MessageChannel();
@@ -649,7 +649,7 @@ def main() -> int:
             # Verify Loading Screen auto-hid after NODE_01 settled + Exploration Free-Scan (>=60px drag on [data-exp-pan-layer])!
             free_scan_check = page.evaluate(
                 """async () => {
-                  const g = window.__IB_GAME__;
+                  const g = window.__EB_GAME__;
                   // Wait past 180ms loading fade-out if active
                   await new Promise((r) => setTimeout(r, 240));
                   const loadingVisibleAfterSettle = Boolean(g.ui.isLoadingScreenVisible?.());
@@ -715,7 +715,7 @@ def main() -> int:
 
             gate2_part2 = page.evaluate(
                 """async () => {
-                  const g = window.__IB_GAME__;
+                  const g = window.__EB_GAME__;
                   const r = g.renderer;
                   const recordCheckpoint = async (stageName) => {
                     if (r._skyPanoramaPromises && r._skyPanoramaPromises.size > 0) {
@@ -773,7 +773,7 @@ def main() -> int:
             # Advance to step 7 of Gate 2: Active Combat in NODE_11 (the Keeper Duel)
             combat_ckpt = page.evaluate(
                 """async () => {
-                  const g = window.__IB_GAME__;
+                  const g = window.__EB_GAME__;
                   const r = g.renderer;
                   await g.engageCurrentEncounter({ skipIntro: true });
                   if (r._skyPanoramaPromises && r._skyPanoramaPromises.size > 0) {
@@ -817,7 +817,7 @@ def main() -> int:
             # Cycle 38 Gate 2D: Human Dropped-Elbow Posture (THREE.Skeleton Idle_Combat) + 100% Unobstructed Enemy Framing!
             posture_and_framing = page.evaluate(
                 """() => {
-                  const g = window.__IB_GAME__;
+                  const g = window.__EB_GAME__;
                   const r = g.renderer;
                   const W = window.innerWidth || 932;
                   const H = window.innerHeight || 430;
@@ -897,7 +897,7 @@ def main() -> int:
                   const heroSpan = projectActorSpan(g.sceneActors.hero, 1.15);
                   const foeSpan = projectActorSpan(g.sceneActors.foe, 1.18);
                   const scabbardVisible = Boolean(g.sceneActors.hero?._backScabbardGroup?.visible);
-                  const whiteout = window.__ibMeasureCanvasWhiteout();
+                  const whiteout = window.__ebMeasureCanvasWhiteout();
                   return {
                     heroArms,
                     foeArms,
@@ -935,7 +935,7 @@ def main() -> int:
             # Advance the Keeper duel into FOE_WINDUP (u ~ 0.55) to verify grand chamber hold + 3D & HUD directional parry arc!
             windup_glint_check = page.evaluate(
                 """() => {
-                  const g = window.__IB_GAME__;
+                  const g = window.__EB_GAME__;
                   const r = g.renderer;
                   let reachedWindupHold = false;
                   let windupU = 0;
@@ -995,7 +995,7 @@ def main() -> int:
             # Cycle 39 + Cycle 40 Gate 2E: Crescent Plasma Blade-Wake + Sparks + Shockwave + Anti-Whiteout + WebAudioMixer v2!
             vfx_burst_check = page.evaluate(
                 """async () => {
-                  const g = window.__IB_GAME__;
+                  const g = window.__EB_GAME__;
                   const r = g.renderer;
                   await g.audio?.unlockAudio?.();
                   g.audio?.resetCombatVocals?.();
@@ -1040,7 +1040,7 @@ def main() -> int:
                   r.vfx.spawnClashShockwave?.(clashPt, { radius: 1.55 });
                   r.triggerContactFlash(clashPt, 1.0, 1.0, 1.0);
                   r.renderFrame(1 / 60);
-                  const whiteout = window.__ibMeasureCanvasWhiteout();
+                  const whiteout = window.__ebMeasureCanvasWhiteout();
                   const playerRibbon = r._ribbonMeshes?.get?.('player_sword') || null;
                   const ribbonVerts = playerRibbon?.geometry?.attributes?.position?.count || 0;
                   return {
@@ -1066,7 +1066,7 @@ def main() -> int:
             page.screenshot(path=str(shot_1f_vfx))
             page.evaluate(
                 """() => {
-                  const g = window.__IB_GAME__;
+                  const g = window.__EB_GAME__;
                   g.renderer?.vfx?.clearTrail?.('player_sword');
                   g.combatFSM?._enterNeutralStandoff?.(2.0);
                   g.sceneActors?.hero?.playAnimation?.('Idle_Combat', { loop: true, crossFade: 0 });
@@ -1153,12 +1153,12 @@ def main() -> int:
 
                 step_info = page.evaluate(
                     """(expectPortrait) => {
-                      const g = window.__IB_GAME__;
+                      const g = window.__EB_GAME__;
                       const r = g.renderer;
                       if (!expectPortrait) {
                         g.stepFrame(1 / 60);
                       }
-                      const guardEl = document.querySelector('.ib-portrait-guard');
+                      const guardEl = document.querySelector('.eb-portrait-guard');
                       const cs = guardEl ? window.getComputedStyle(guardEl) : null;
                       const guardVisible = Boolean(
                         guardEl &&
@@ -1171,7 +1171,7 @@ def main() -> int:
                       const bk = r.getVramByteBreakdown();
                       const fb = expectPortrait
                         ? { drawingBufferW: r.gl?.drawingBufferWidth || 0, drawingBufferH: r.gl?.drawingBufferHeight || 0, nonBlackPixelRatio: 1.0, meanLum: 0.1 }
-                        : window.__ibSampleFramebuffer();
+                        : window.__ebSampleFramebuffer();
                       return {
                         viewportW: window.innerWidth,
                         viewportH: window.innerHeight,
@@ -1224,7 +1224,7 @@ def main() -> int:
             # 4A: Mid-Story (`EXPLORATION` in `NODE_11`)
             loss_explore = page.evaluate(
                 """async () => {
-                  const g = window.__IB_GAME__;
+                  const g = window.__EB_GAME__;
                   await g.enterNode('NODE_11', { autoEngage: false, skipWalk: true });
                   g.stepFrame(1 / 60);
 
@@ -1250,7 +1250,7 @@ def main() -> int:
                   g.stepFrame(1 / 60);
                   const recoveryMs = Number((performance.now() - t0).toFixed(1));
 
-                  const fb = window.__ibSampleFramebuffer();
+                  const fb = window.__ebSampleFramebuffer();
                   const bk = g.renderer.getVramByteBreakdown();
                   const snap = g.getMobileDiagnosticsSnapshot();
                   return {
@@ -1271,7 +1271,7 @@ def main() -> int:
             # 4B: Mid-Combat (`COMBAT` in `NODE_11` the Keeper Duel)
             loss_combat = page.evaluate(
                 """async () => {
-                  const g = window.__IB_GAME__;
+                  const g = window.__EB_GAME__;
                   await g.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
                   g.stepFrame(1 / 60);
                   if (g.combatFSM?.foe) {
@@ -1302,7 +1302,7 @@ def main() -> int:
                   g.stepFrame(1 / 60);
                   const recoveryMs = Number((performance.now() - t0).toFixed(1));
 
-                  const fb = window.__ibSampleFramebuffer();
+                  const fb = window.__ebSampleFramebuffer();
                   const bk = g.renderer.getVramByteBreakdown();
                   const snap = g.getMobileDiagnosticsSnapshot();
                   const hudShieldVisible = Boolean(document.querySelector('[data-shield-btn]')?.offsetParent !== null);
@@ -1380,16 +1380,16 @@ def main() -> int:
 
             t_blackhole0 = time.perf_counter()
             page.reload(wait_until="domcontentloaded", timeout=10000)
-            page.wait_for_function("() => Boolean(window.__IB_GAME__?.sceneActors?.arena)", timeout=8000)
+            page.wait_for_function("() => Boolean(window.__EB_GAME__?.sceneActors?.arena)", timeout=8000)
 
             blackhole_story = page.evaluate(
                 """async () => {
-                  const g = window.__IB_GAME__;
+                  const g = window.__EB_GAME__;
                   // Transition Title -> Solo Campaign Story (NODE_00 / NODE_01) while server stalls 30s!
                   await g.enterNode('NODE_01', { autoEngage: false, skipWalk: true });
                   g.renderer.warmSceneGPU();
                   g.stepFrame(1 / 60);
-                  const fb = window.__ibSampleFramebuffer();
+                  const fb = window.__ebSampleFramebuffer();
                   return {
                     phase: g.phase,
                     nodeId: g.slot?.currentNodeId || null,
@@ -1407,7 +1407,7 @@ def main() -> int:
             # Verify HTTP 206 Partial Content .m4a & .mp4 slicing & WebAudio decode purely from sw.js + IndexedDB while blackhole stalls!
             blackhole_audio = page.evaluate(
                 """async () => {
-                  const g = window.__IB_GAME__;
+                  const g = window.__EB_GAME__;
                   const rangeResp = await fetch('assets/audio/vo/vo_01_mate_chart_shows_nothing.m4a', {
                     headers: { Range: 'bytes=0-4095' },
                   });
@@ -1479,7 +1479,7 @@ def main() -> int:
             real_errors = [
                 e
                 for e in (console_errors + page_errors)
-                if "__ib_telemetry" not in e
+                if "__eb_telemetry" not in e
                 and "Load failed" not in e
                 and "cancelled" not in e.lower()
                 and "aborted" not in e.lower()

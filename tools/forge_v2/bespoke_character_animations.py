@@ -185,7 +185,7 @@ BESPOKE_CHARACTER_SPECS: Dict[str, Dict] = {
 
 def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
     """
-    Returns the exhaustive 100% native embedded clip dictionary (`IB_Clip_Name -> bespoke_stem`)
+    Returns the exhaustive 100% native embedded clip dictionary (`EB_Clip_Name -> bespoke_stem`)
     for `char_id` (`arm_01..09` or `foe_01..28`). Every clip in gameplay, store, exploration,
     and cinema cutscenes resolves natively inside the character's own `.glb` (`0` shared fallbacks).
     """

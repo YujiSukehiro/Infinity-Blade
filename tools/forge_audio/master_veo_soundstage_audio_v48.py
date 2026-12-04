@@ -47,10 +47,10 @@ def _reexec_into_venv_if_needed() -> None:
         import scipy  # noqa: F401
         import soundfile  # noqa: F401
     except ImportError:
-        if os.environ.get("IB_V48_AUDIO_BOOTSTRAPPED") == "1" or not VENV_PYTHON.is_file():
+        if os.environ.get("EB_V48_AUDIO_BOOTSTRAPPED") == "1" or not VENV_PYTHON.is_file():
             raise
         env = os.environ.copy()
-        env["IB_V48_AUDIO_BOOTSTRAPPED"] = "1"
+        env["EB_V48_AUDIO_BOOTSTRAPPED"] = "1"
         sys.exit(subprocess.call([str(VENV_PYTHON), str(Path(__file__).resolve()), *sys.argv[1:]], env=env))
 
 
@@ -229,7 +229,7 @@ def decode_media_to_stereo_44k(path: Path, scratch_dir: Optional[Path] = None) -
     if scratch_dir is not None:
         scratch_dir.mkdir(parents=True, exist_ok=True)
         return _run_decode(scratch_dir)
-    with tempfile.TemporaryDirectory(prefix="ib_v48_dec_") as td:
+    with tempfile.TemporaryDirectory(prefix="eb_v48_dec_") as td:
         return _run_decode(Path(td))
 
 
@@ -1694,7 +1694,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         )
         return 0
 
-    with tempfile.TemporaryDirectory(prefix="ib_v48_master_") as td:
+    with tempfile.TemporaryDirectory(prefix="eb_v48_master_") as td:
         scratch_dir = Path(td)
         if args.inspect:
             dump_dir = Path(args.dump_slices_dir) if args.dump_slices_dir else None

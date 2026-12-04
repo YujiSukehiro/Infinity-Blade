@@ -249,21 +249,21 @@ def evaluate_motion_octant_alignment_and_whip() -> Dict:
         })
 
     parry_results: List[Dict] = []
-    for ib_name, _stem, theta_deg, *_rest in PARRY_OCTANT_SPECS:
-        h_ch, p_ch = hand_and_tip_char_local(ib_name, parry_spec["tChamber"])
-        h_df, p_df = hand_and_tip_char_local(ib_name, parry_spec["tDeflect"])
+    for eb_name, _stem, theta_deg, *_rest in PARRY_OCTANT_SPECS:
+        h_ch, p_ch = hand_and_tip_char_local(eb_name, parry_spec["tChamber"])
+        h_df, p_df = hand_and_tip_char_local(eb_name, parry_spec["tDeflect"])
         d_hand = h_df - h_ch
         d_char = p_df - p_ch
         hand_2d_m = float(math.hypot(d_hand[0], d_hand[1]))
         tip_2d_m = float(math.hypot(d_char[0], d_char[1]))
-        base_parry_2d_m = float(CYCLE_36_BASELINE_EXCURSIONS["parryHandExcursion2DMeters"][ib_name])
+        base_parry_2d_m = float(CYCLE_36_BASELINE_EXCURSIONS["parryHandExcursion2DMeters"][eb_name])
 
         v_hero_scr = np.array([-d_char[0], d_char[1]], dtype=np.float64)
         v_unit = v_hero_scr / max(1e-8, float(np.linalg.norm(v_hero_scr)))
         target_unit = np.array([math.cos(math.radians(theta_deg)), math.sin(math.radians(theta_deg))])
         cos_sim = float(np.dot(v_unit, target_unit))
         parry_results.append({
-            "clip": ib_name,
+            "clip": eb_name,
             "targetScreenAngleDeg": float(theta_deg),
             "beforeHandExcursion2DMeters": round(base_parry_2d_m, 3),
             "afterHandExcursion2DMeters": round(hand_2d_m, 3),

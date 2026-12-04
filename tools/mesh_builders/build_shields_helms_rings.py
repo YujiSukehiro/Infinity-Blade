@@ -453,7 +453,7 @@ for hi in range(6):
     gear_solid = gear_solid.cut(l_hole)
 SHAPES['ring_cog_gear'] = (gear_solid, 0.0065)
 """
-    _FC_SHR_CACHE = run_freecad_brep_shapes(script, Path("/tmp/fc_home/ib_shr_brep_iter01b.npz"))
+    _FC_SHR_CACHE = run_freecad_brep_shapes(script, Path("/tmp/fc_home/eb_shr_brep_iter01b.npz"))
     return _FC_SHR_CACHE
 
 

@@ -88,10 +88,10 @@ def _bootstrap_uv_if_needed() -> None:
         import transformers  # noqa: F401
         from phonemizer import phonemize  # noqa: F401
     except ImportError:
-        if os.environ.get("IB_C43_VOICE_BOOTSTRAPPED") == "1" or not UV_BIN.exists():
+        if os.environ.get("EB_C43_VOICE_BOOTSTRAPPED") == "1" or not UV_BIN.exists():
             raise
         env = os.environ.copy()
-        env["IB_C43_VOICE_BOOTSTRAPPED"] = "1"
+        env["EB_C43_VOICE_BOOTSTRAPPED"] = "1"
         env["UV_CACHE_DIR"] = UV_CACHE
         env["HF_HUB_OFFLINE"] = "1"
         env["PYTORCH_ENABLE_MPS_FALLBACK"] = "1"
@@ -1461,7 +1461,7 @@ def run_dry_check() -> int:
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Cycle 43 (v44) Neural Voice & Grunt Weight Optimizer")
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--staging-dir", type=str, required=False, default="/tmp/ib_v44_voice_staging")
+    ap.add_argument("--staging-dir", type=str, required=False, default="/tmp/eb_v44_voice_staging")
     ap.add_argument("--kokoro-steps", type=int, default=14)
     ap.add_argument("--sota-steps", type=int, default=80)
     ap.add_argument("--tango-subspace-steps", type=int, default=18)
@@ -1490,7 +1490,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         stage_a = optimize_kokoro_speaker_and_lora_weights(steps_per_role=int(args.kokoro_steps))
         stage_b = optimize_nextgen_qwen3_and_chatterbox_latents(steps=int(args.sota_steps))
         ab_kokoro = stage_ab_candidates(staging_dir, tf_eng=None, skip_grunts=True)
-        shutil.rmtree(Path("/tmp/ib_c41_encode_tmp"), ignore_errors=True)
+        shutil.rmtree(Path("/tmp/eb_c41_encode_tmp"), ignore_errors=True)
         prev_state["v43CorpusBefore"] = v43_corpus_before
         prev_state["neuralWeightOptimization"]["stageA_kokoroStyleProsodyAndLoRA"] = stage_a
         prev_state["neuralWeightOptimization"]["stageB_qwen3TtsAndChatterboxLatents"] = stage_b
@@ -1521,7 +1521,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         ab_results = stage_ab_candidates(staging_dir, tf_eng=tf_eng)
         del tf_eng
         gc.collect()
-        shutil.rmtree(Path("/tmp/ib_c41_encode_tmp"), ignore_errors=True)
+        shutil.rmtree(Path("/tmp/eb_c41_encode_tmp"), ignore_errors=True)
 
         state = {
             "cycle": 43,

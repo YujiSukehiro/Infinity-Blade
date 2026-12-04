@@ -288,7 +288,7 @@ class LocalRangeHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt: str, *args) -> None:
-        if os.environ.get("IB_QUIET_LOGS") == "1":
+        if os.environ.get("EB_QUIET_LOGS") == "1":
             return
         super().log_message(fmt, *args)
 
@@ -341,7 +341,7 @@ class LocalRangeHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         global _LAST_TELEMETRY_PACKET
         parsed = urllib.parse.urlsplit(self.path)
-        if parsed.path == "/__ib_telemetry":
+        if parsed.path == "/__eb_telemetry":
             length = min(65536, max(0, int(self.headers.get("Content-Length", "0") or 0)))
             raw = self.rfile.read(length) if length > 0 else b"{}"
             try:
@@ -370,7 +370,7 @@ class LocalRangeHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         parsed = urllib.parse.urlsplit(self.path)
-        if parsed.path == "/__ib_telemetry/latest":
+        if parsed.path == "/__eb_telemetry/latest":
             with _TELEMETRY_LOCK:
                 payload = json.dumps(_LAST_TELEMETRY_PACKET or {"status": "waiting_for_phone"}).encode("utf-8")
             self.send_response(HTTPStatus.OK)

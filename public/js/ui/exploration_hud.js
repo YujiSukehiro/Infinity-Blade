@@ -40,7 +40,7 @@ this._skipNextSyncInRender=false;
 this.state={nodeId:"NODE_01",nodeName:"The Shingle",gold:0,level:1,unspentStatPoints:0,potions:1,skeletonKeys:0,ownsRelic:false,isWalkingRail:false,activeVantageId:"entry",activeGuidedPoi:null,vantageTargets:[],pathTargets:[],lootTargets:[],foePreview:null,};
 }
 mount(parent){this.el=parent.ownerDocument.createElement("section");
-this.el.className="ib-screen ib-exploration-screen is-hidden";
+this.el.className="eb-screen eb-exploration-screen is-hidden";
 this.el.dataset.screen="EXPLORATION";
 this._buildStaticChrome();
 parent.appendChild(this.el);
@@ -50,19 +50,19 @@ return this;
 _buildStaticChrome(){if(!this.el||this.panLayer)return;
 const doc=this.el.ownerDocument;
 this.panLayer=doc.createElement("div");
-this.panLayer.className="ib-interactive ib-exp-pan-layer";
+this.panLayer.className="eb-interactive eb-exp-pan-layer";
 this.panLayer.setAttribute("data-exp-pan-layer","true");
 this.panLayer.style.cssText="position:absolute;inset:0;z-index:1;touch-action:none;";
 this._bindPanSurface(this.panLayer,true);
 this.el.appendChild(this.panLayer);
 this.hotspotHost=doc.createElement("div");
-this.hotspotHost.className="ib-exp-hotspot-host";
+this.hotspotHost.className="eb-exp-hotspot-host";
 this.hotspotHost.style.cssText="position:absolute;inset:0;z-index:4;pointer-events:none;";
 this.el.appendChild(this.hotspotHost);
 this.topCenterEl=doc.createElement("div");
-this.topCenterEl.className="ib-exp-top-center";
+this.topCenterEl.className="eb-exp-top-center";
 this.notchBtn=doc.createElement("button");
-this.notchBtn.className="ib-top-sword-notch";
+this.notchBtn.className="eb-top-sword-notch";
 this.notchBtn.title="Open Inventory & Character";
 this.notchBtn.setAttribute("aria-label","Open Inventory & Character");
 this.notchBtn.innerHTML=`<svg viewBox="0 0 28 24" width="22" height="19" fill="none" stroke="#f2f8ff" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="19" x2="22" y2="4"/><line x1="7" y1="14" x2="11" y2="18"/><line x1="22" y1="19" x2="6" y2="4"/><line x1="21" y1="14" x2="17" y2="18"/></svg>`;
@@ -73,7 +73,7 @@ this.onAction("OPEN_CHARACTER_HUB",{});
 this.topCenterEl.appendChild(this.notchBtn);
 this.el.appendChild(this.topCenterEl);
 this.hubBtn=doc.createElement("button");
-this.hubBtn.className="ib-exp-helmet-hub";
+this.hubBtn.className="eb-exp-helmet-hub";
 this.hubBtn.style.zIndex="5";
 this.hubBtn.setAttribute("aria-label","Open Character Status and Store");
 this.hubBtn.addEventListener("click",()=>{this.audio?.unlockAudio?.();
@@ -82,7 +82,7 @@ this.onAction("OPEN_CHARACTER_HUB",{});
 });
 this.el.appendChild(this.hubBtn);
 this.inspBtn=doc.createElement("button");
-this.inspBtn.className="ib-inspect-btn";
+this.inspBtn.className="eb-inspect-btn";
 this.inspBtn.style.zIndex="6";
 this.inspBtn.title="Tap to Toggle Info";
 this.inspBtn.setAttribute("aria-label","Toggle Area Info");
@@ -95,7 +95,7 @@ this._render();
 });
 this.el.appendChild(this.inspBtn);
 this.guidedWalkPillEl=doc.createElement("div");
-this.guidedWalkPillEl.className="ib-guided-walk-pill is-hidden";
+this.guidedWalkPillEl.className="eb-guided-walk-pill is-hidden";
 this.guidedWalkPillEl.setAttribute("data-guided-walk-pill","true");
 this.guidedWalkPillEl.setAttribute("role","button");
 this.guidedWalkPillEl.setAttribute("tabindex","0");
@@ -148,8 +148,8 @@ const lvlNum=Number(this.state.level||1);
 const spNum=Number(this.state.unspentStatPoints||0);
 const hubSig=`${goldNum}|${lvlNum}|${spNum}`;
 if(this.hubBtn&&this._lastHubSig!==hubSig){this._lastHubSig=hubSig;
-const spHtml=spNum>0?`<span class="ib-exp-sp-badge">+${spNum} SP</span>`:"";
-this.hubBtn.innerHTML=`<span style="font-family:var(--ib-font-display);font-weight:900;font-size:0.86rem;color:#fff;"><span style="color:#eac15a;">$</span>${goldNum.toLocaleString()} <span style="color:var(--ib-text-silver);font-size:0.74rem;">• LVL ${lvlNum}</span></span>${spHtml}`;
+const spHtml=spNum>0?`<span class="eb-exp-sp-badge">+${spNum} SP</span>`:"";
+this.hubBtn.innerHTML=`<span style="font-family:var(--eb-font-display);font-weight:900;font-size:0.86rem;color:#fff;"><span style="color:#eac15a;">$</span>${goldNum.toLocaleString()} <span style="color:var(--eb-text-silver);font-size:0.74rem;">• LVL ${lvlNum}</span></span>${spHtml}`;
 }
 const walking=Boolean(this.state.isWalkingRail);
 const guidedPoi=this.state.activeGuidedPoi||null;
@@ -303,7 +303,7 @@ structureChanged=true;
 }
 entry.data={path,routeMeta,targetId,isRouteGuidedDest};
 if(entry.contentSig!==contentSig){entry.contentSig=contentSig;
-entry.el.className=`ib-world-node ${routeMeta.cls}${isRouteGuidedDest ? " is-guided-destination" : ""}`;
+entry.el.className=`eb-world-node ${routeMeta.cls}${isRouteGuidedDest ? " is-guided-destination" : ""}`;
 entry.el.setAttribute("data-nav-target",targetId);
 entry.el.setAttribute("data-route-category",routeMeta.category);
 entry.el.setAttribute("data-hotspot-kind","path");
@@ -311,9 +311,9 @@ entry.el.setAttribute("data-world-poi","ROUTE");
 entry.el.setAttribute("data-hotspot-id",targetId);
 entry.el.setAttribute("aria-label",displayLabel);
 const lockHintHtml=routeMeta.lockHint
-?`<div class="ib-route-lock-hint">${escapeHtml(routeMeta.lockHint)}</div>`
+?`<div class="eb-route-lock-hint">${escapeHtml(routeMeta.lockHint)}</div>`
 :"";
-entry.el.innerHTML=`<div class="ib-blue-path-ring ib-diamond-medallion ${routeMeta.cls}"><span class="ib-diamond-medallion-inner" aria-hidden="true">${routeMeta.icon}</span></div><div class="ib-path-plate ib-route-plate ${routeMeta.cls}"><div class="ib-route-kicker">${routeMeta.icon} ${escapeHtml(routeMeta.kicker)}</div><div class="ib-route-title">${escapeHtml(displayLabel)}</div>${lockHintHtml}</div>`;
+entry.el.innerHTML=`<div class="eb-blue-path-ring eb-diamond-medallion ${routeMeta.cls}"><span class="eb-diamond-medallion-inner" aria-hidden="true">${routeMeta.icon}</span></div><div class="eb-path-plate eb-route-plate ${routeMeta.cls}"><div class="eb-route-kicker">${routeMeta.icon} ${escapeHtml(routeMeta.kicker)}</div><div class="eb-route-title">${escapeHtml(displayLabel)}</div>${lockHintHtml}</div>`;
 }
 const leftCss=`${px}%`;
 const topCss=`${py}%`;
@@ -363,13 +363,13 @@ structureChanged=true;
 }
 entry.data={vp,vantageId,vantageLabel,isVantageGuidedDest};
 if(entry.contentSig!==contentSig){entry.contentSig=contentSig;
-entry.el.className=`ib-world-node is-vantage-poi${vp.isEntryReturn ? " is-entry-return" : ""}${isVantageGuidedDest ? " is-guided-destination" : ""}`;
+entry.el.className=`eb-world-node is-vantage-poi${vp.isEntryReturn ? " is-entry-return" : ""}${isVantageGuidedDest ? " is-guided-destination" : ""}`;
 entry.el.setAttribute("data-hotspot-kind","vantage");
 entry.el.setAttribute("data-vantage-id",vantageId);
 entry.el.setAttribute("data-world-poi","VANTAGE");
 entry.el.setAttribute("data-hotspot-id",vantageId);
 entry.el.setAttribute("aria-label",`Walk to ${vantageLabel}`);
-entry.el.innerHTML=`<div class="ib-vantage-ring"><span class="ib-vantage-glyph" aria-hidden="true">❖</span></div><div class="ib-vantage-plate"><span class="ib-vantage-kicker">${escapeHtml(kickerLabel)}</span><span class="ib-vantage-title">${escapeHtml(vantageLabel)}</span></div>`;
+entry.el.innerHTML=`<div class="eb-vantage-ring"><span class="eb-vantage-glyph" aria-hidden="true">❖</span></div><div class="eb-vantage-plate"><span class="eb-vantage-kicker">${escapeHtml(kickerLabel)}</span><span class="eb-vantage-title">${escapeHtml(vantageLabel)}</span></div>`;
 }
 const leftCss=`${vx}%`;
 const topCss=`${vy}%`;
@@ -422,7 +422,7 @@ if(loot.kind==="chest"){if(isOrnateChest){badgeText=isKeyLocked
 const contentSig=`${loot.kind || "loot"}|${loot.id || ""}|${isOrnateChest ? 1 : 0}|${isKeyLocked ? 1 : 0}|${isDiegeticPickup ? 1 : 0}|${isDiegeticChest ? 1 : 0}|${badgeText}|${isLootGuidedDest ? 1 : 0}`;
 let entry=this._hotspotMap.get(key);
 if(!entry){const itemEl=doc.createElement("div");
-itemEl.className="ib-world-node";
+itemEl.className="eb-world-node";
 itemEl.setAttribute("role","button");
 itemEl.setAttribute("tabindex","0");
 itemEl.style.zIndex="4";
@@ -455,29 +455,29 @@ structureChanged=true;
 }
 entry.data={loot,isKeyLocked,isLootGuidedDest};
 if(entry.contentSig!==contentSig){entry.contentSig=contentSig;
-entry.el.className=`ib-world-node${isDiegeticPickup ? " is-diegetic-loot-node" : ""}${isLootGuidedDest ? " is-guided-destination" : ""}`;
+entry.el.className=`eb-world-node${isDiegeticPickup ? " is-diegetic-loot-node" : ""}${isLootGuidedDest ? " is-guided-destination" : ""}`;
 entry.el.setAttribute("data-hotspot-kind",String(loot.kind||"loot"));
 entry.el.setAttribute("data-loot-id",String(loot.id||""));
 entry.el.setAttribute("data-world-poi","LOOT");
 entry.el.setAttribute("data-hotspot-id",String(loot.id||""));
 entry.el.setAttribute("aria-label",badgeText);
 const badge=entry.badge;
-badge.className="ib-loot-target";
+badge.className="eb-loot-target";
 badge.style.borderColor="";
 badge.style.color="";
 if(isDiegeticPickup){const kindCls=loot.kind==="potion"?"is-kind-potion":loot.kind==="key"?"is-kind-key":"is-kind-gold";
 badge.classList.add("is-diegetic-pickup",kindCls);
 const sparkGlyph=loot.kind==="key"?"🗝️":"✦";
 const whisperText=loot.label||(loot.kind==="potion"?"HEALTH VIAL":loot.kind==="key"?"SKELETON KEY":"GOLD");
-badge.innerHTML=`<span class="ib-diegetic-spark" aria-hidden="true">${sparkGlyph}</span><span class="ib-diegetic-whisper">${escapeHtml(whisperText)}</span>`;
+badge.innerHTML=`<span class="eb-diegetic-spark" aria-hidden="true">${sparkGlyph}</span><span class="eb-diegetic-whisper">${escapeHtml(whisperText)}</span>`;
 }else{if(isDiegeticChest)badge.classList.add("is-diegetic-chest");
 if(loot.kind==="chest"&&isOrnateChest){badge.classList.add("is-ornate-chest");
 if(isKeyLocked)badge.classList.add("is-locked-chest");
 }else if(loot.kind==="key"){badge.classList.add("is-ornate-chest");
 }else if(loot.kind==="potion"){badge.style.borderColor="#ff7a8a";
 badge.style.color="#ffb8c2";
-}else if(loot.kind==="tide_door"){badge.style.borderColor="var(--ib-shield-cyan)";
-badge.style.color="var(--ib-shield-soft)";
+}else if(loot.kind==="tide_door"){badge.style.borderColor="var(--eb-shield-cyan)";
+badge.style.color="var(--eb-shield-soft)";
 }
 badge.textContent=badgeText;
 }
@@ -498,7 +498,7 @@ const ty=preplacedEngage?preplacedEngage.ty:clampSafeY(tp.screenY??0.48);
 const contentSig=`${tp.id || ""}|${tp.name || ""}|${tp.level ?? ""}|${isEngageGuidedDest ? 1 : 0}`;
 let entry=this._hotspotMap.get(key);
 if(!entry){const engageNode=doc.createElement("div");
-engageNode.className="ib-world-node";
+engageNode.className="eb-world-node";
 engageNode.setAttribute("data-hotspot-kind","engage");
 engageNode.setAttribute("role","button");
 engageNode.setAttribute("tabindex","0");
@@ -523,11 +523,11 @@ structureChanged=true;
 }
 entry.data={tp,isEngageGuidedDest};
 if(entry.contentSig!==contentSig){entry.contentSig=contentSig;
-entry.el.className=`ib-world-node${isEngageGuidedDest ? " is-guided-destination" : ""}`;
+entry.el.className=`eb-world-node${isEngageGuidedDest ? " is-guided-destination" : ""}`;
 entry.el.setAttribute("data-world-poi","DUEL");
 entry.el.setAttribute("data-hotspot-id",String(tp.id||"foe"));
 entry.el.setAttribute("aria-label",`Challenge ${tp.name} Level ${tp.level}`);
-entry.el.innerHTML=`<div class="ib-engage-reticle" title="Engage Wrecker"><svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="16" stroke="rgba(255,214,132,0.55)" stroke-width="1.2" stroke-dasharray="5 4" /><line x1="10" y1="30" x2="30" y2="10" stroke="#fff6ec" stroke-width="2.8" /><line x1="11" y1="23" x2="17" y2="29" stroke="#ffd27d" stroke-width="2.4" /><line x1="30" y1="30" x2="10" y2="10" stroke="#fff6ec" stroke-width="2.8" /><line x1="29" y1="23" x2="23" y2="29" stroke="#ffd27d" stroke-width="2.4" /></svg></div><div class="ib-engage-plate">${escapeHtml(tp.name)} • LVL ${tp.level}</div>`;
+entry.el.innerHTML=`<div class="eb-engage-reticle" title="Engage Wrecker"><svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="16" stroke="rgba(255,214,132,0.55)" stroke-width="1.2" stroke-dasharray="5 4" /><line x1="10" y1="30" x2="30" y2="10" stroke="#fff6ec" stroke-width="2.8" /><line x1="11" y1="23" x2="17" y2="29" stroke="#ffd27d" stroke-width="2.4" /><line x1="30" y1="30" x2="10" y2="10" stroke="#fff6ec" stroke-width="2.8" /><line x1="29" y1="23" x2="23" y2="29" stroke="#ffd27d" stroke-width="2.4" /></svg></div><div class="eb-engage-plate">${escapeHtml(tp.name)} • LVL ${tp.level}</div>`;
 }
 const leftCss=`${tx}%`;
 const topCss=`${ty}%`;
@@ -543,7 +543,7 @@ const guidedSig=`${guidedPoi.category || ""}|${guidedPoi.id || ""}|${guidedPoi.l
 if(this.guidedWalkPillEl.classList.contains("is-hidden")){this.guidedWalkPillEl.classList.remove("is-hidden");
 }
 if(this._lastGuidedSig!==guidedSig){this._lastGuidedSig=guidedSig;
-this.guidedWalkPillEl.innerHTML=`<span class="ib-guided-walk-copy">❖ ${escapeHtml(String(guidedPoi.label || "ADVANCING").toUpperCase())} <span class="ib-guided-walk-sub">• TAP TO ARRIVE</span></span><span class="ib-guided-walk-bar"><span class="ib-guided-walk-fill" style="width:${pct}%;"></span></span>`;
+this.guidedWalkPillEl.innerHTML=`<span class="eb-guided-walk-copy">❖ ${escapeHtml(String(guidedPoi.label || "ADVANCING").toUpperCase())} <span class="eb-guided-walk-sub">• TAP TO ARRIVE</span></span><span class="eb-guided-walk-bar"><span class="eb-guided-walk-fill" style="width:${pct}%;"></span></span>`;
 }
 }else if(!this.guidedWalkPillEl.classList.contains("is-hidden")){this.guidedWalkPillEl.classList.add("is-hidden");
 this._lastGuidedSig="";
@@ -560,7 +560,7 @@ if(this.inspectOpen){const inspectSig=tp
 ?`tp:${tp.id}|${tp.name}|${tp.level}|${tp.hp}|${tp.attackElement}|${(tp.resistances || []).join(",")}|${(tp.immunities || []).join(",")}`
 :`room:${this.state.nodeName || this.state.nodeId}`;
 if(!this.inspectModalEl){this.inspectModalEl=doc.createElement("div");
-this.inspectModalEl.className="ib-panel ib-panel-gold ib-inspect-modal";
+this.inspectModalEl.className="eb-panel eb-panel-gold eb-inspect-modal";
 this.inspectModalEl.style.zIndex="7";
 this.el.appendChild(this.inspectModalEl);
 this._lastInspectSig="";
@@ -569,8 +569,8 @@ structureChanged=true;
 if(this._lastInspectSig!==inspectSig){this._lastInspectSig=inspectSig;
 if(tp){const resStr=(tp.resistances||[]).length?tp.resistances.join(", ").toUpperCase():"NONE";
 const immStr=(tp.immunities||[]).length?tp.immunities.join(", ").toUpperCase():"NONE";
-this.inspectModalEl.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(238,196,98,0.4);padding-bottom:6px;margin-bottom:8px;"><strong style="font-family:var(--ib-font-display);color:var(--ib-gold-bright);font-size:0.98rem;">${escapeHtml(tp.name)}</strong><span style="color:var(--ib-shield-soft);font-weight:800;font-size:0.84rem;">LVL ${tp.level}</span></div><div style="display:grid;gap:5px;font-size:0.8rem;"><div style="display:flex;justify-content:space-between;"><span>HEALTH:</span><strong style="color:#ff6e6e;">${Number(tp.hp || 0).toLocaleString()} HP</strong></div><div style="display:flex;justify-content:space-between;"><span>ELEMENTAL ATK:</span><strong style="color:var(--ib-shield-soft);">${escapeHtml((tp.attackElement || "PHYSICAL").toUpperCase())}</strong></div><div style="display:flex;justify-content:space-between;"><span>RESIST (0.5x):</span><strong style="color:#ffb36b;">${escapeHtml(resStr)}</strong></div><div style="display:flex;justify-content:space-between;"><span>IMMUNE (0.0x):</span><strong style="color:#ff5c5c;">${escapeHtml(immStr)}</strong></div></div>`;
-}else{this.inspectModalEl.innerHTML=`<div style="font-family:var(--ib-font-display);color:var(--ib-gold-bright);font-size:0.9rem;margin-bottom:4px;">${escapeHtml(this.state.nodeName || this.state.nodeId)}</div><div style="font-size:0.78rem;color:var(--ib-text-silver);">Drag across screen to look around for hidden Gold Bags, Health Vials, and Treasure Chests.</div>`;
+this.inspectModalEl.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(238,196,98,0.4);padding-bottom:6px;margin-bottom:8px;"><strong style="font-family:var(--eb-font-display);color:var(--eb-gold-bright);font-size:0.98rem;">${escapeHtml(tp.name)}</strong><span style="color:var(--eb-shield-soft);font-weight:800;font-size:0.84rem;">LVL ${tp.level}</span></div><div style="display:grid;gap:5px;font-size:0.8rem;"><div style="display:flex;justify-content:space-between;"><span>HEALTH:</span><strong style="color:#ff6e6e;">${Number(tp.hp || 0).toLocaleString()} HP</strong></div><div style="display:flex;justify-content:space-between;"><span>ELEMENTAL ATK:</span><strong style="color:var(--eb-shield-soft);">${escapeHtml((tp.attackElement || "PHYSICAL").toUpperCase())}</strong></div><div style="display:flex;justify-content:space-between;"><span>RESIST (0.5x):</span><strong style="color:#ffb36b;">${escapeHtml(resStr)}</strong></div><div style="display:flex;justify-content:space-between;"><span>IMMUNE (0.0x):</span><strong style="color:#ff5c5c;">${escapeHtml(immStr)}</strong></div></div>`;
+}else{this.inspectModalEl.innerHTML=`<div style="font-family:var(--eb-font-display);color:var(--eb-gold-bright);font-size:0.9rem;margin-bottom:4px;">${escapeHtml(this.state.nodeName || this.state.nodeId)}</div><div style="font-size:0.78rem;color:var(--eb-text-silver);">Drag across screen to look around for hidden Gold Bags, Health Vials, and Treasure Chests.</div>`;
 }
 }
 }else if(this.inspectModalEl){this.inspectModalEl.remove();
@@ -595,9 +595,9 @@ return true;
 }
 return false;
 }
-_bindPanSurface(surfaceEl,isBackgroundPanLayer=false){surfaceEl.addEventListener("pointerdown",(e)=>{if(e._ibExpPanHandled)return;
+_bindPanSurface(surfaceEl,isBackgroundPanLayer=false){surfaceEl.addEventListener("pointerdown",(e)=>{if(e._ebExpPanHandled)return;
 if(typeof e.button==="number"&&e.button!==0)return;
-e._ibExpPanHandled=true;
+e._ebExpPanHandled=true;
 const pid=e.pointerId??1;
 const cx=Number(e.clientX??0);
 const cy=Number(e.clientY??0);
@@ -607,13 +607,13 @@ this._suppressClickUntilMs=0;
 try{surfaceEl.setPointerCapture?.(pid);
 }catch{}
 });
-surfaceEl.addEventListener("pointermove",(e)=>{if(e._ibExpPanHandled||!this._panState)return;
+surfaceEl.addEventListener("pointermove",(e)=>{if(e._ebExpPanHandled||!this._panState)return;
 if(e.pointerId!==undefined&&
 this._panState.pointerId!==undefined&&
 e.pointerId!==this._panState.pointerId
 ){return;
 }
-e._ibExpPanHandled=true;
+e._ebExpPanHandled=true;
 const cx=Number(e.clientX??this._panState.lastX);
 const cy=Number(e.clientY??this._panState.lastY);
 const stepDx=cx-this._panState.lastX;
@@ -639,8 +639,8 @@ this.onAction("PAN_EXPLORATION_CAMERA",{deltaYawDeg,deltaPitchDeg,rawDxPx:emitDx
 }
 }
 });
-const endGesture=(e)=>{if(e?._ibExpPanHandled||!this._panState)return;
-if(e)e._ibExpPanHandled=true;
+const endGesture=(e)=>{if(e?._ebExpPanHandled||!this._panState)return;
+if(e)e._ebExpPanHandled=true;
 const wasDrag=Boolean(this._panState.isDragging);
 const wasBgPan=Boolean(this._panState.isBackgroundPanLayer);
 const startX=this._panState.startX;

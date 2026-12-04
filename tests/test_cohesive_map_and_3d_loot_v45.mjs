@@ -589,7 +589,7 @@ test('3. Diegetic 3D Loot Props: Upgraded GLBs Grounded at yMin=0, 3D Glint Halo
   // At entry gaze, visible in-frustum pickups render with minimal .is-diegetic-pickup reticle + [data-world-poi="LOOT"]
   const initialDiegeticNodes = uiRoot.querySelectorAll('[data-world-poi="LOOT"]');
   assert.ok(initialDiegeticNodes.length >= 1, 'In-frustum unobstructed 3D pickups expose minimal diegetic hit target');
-  const firstBadge = initialDiegeticNodes[0].querySelector('.ib-loot-target');
+  const firstBadge = initialDiegeticNodes[0].querySelector('.eb-loot-target');
   assert.ok(firstBadge?.classList.contains('is-diegetic-pickup'), 'Gold/vial uses minimal translucent .is-diegetic-pickup reticle');
 
   // Pan sharply upward/sideways so a pickup leaves the camera frustum -> verify it is CULLED (inFront: false), NEVER clamped to screen edges!

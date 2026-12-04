@@ -195,7 +195,7 @@ test('8 Castable Spells (Tiers 1-6), Oppositions, Cooldowns & the Keeper Lv 100+
     ['dark', 'fire', 'heal', 'ice', 'light', 'poison', 'shield', 'shock'],
   );
 
-  // No IB2 Blunt or castable Drain spell on any Ebbsworn ring
+  // No Blunt or castable Drain spell on any Ebbsworn ring
   for (const ring of RINGS) {
     for (const sp of ring.spells) {
       assert.ok(SPELLS_BY_ID[sp.spellId], `Ring ${ring.id} spell ${sp.spellId} must be canonical Ebbsworn`);
@@ -900,7 +900,7 @@ test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEM
 
   // Category 1: Weapons (`wpn_43` Dead Reckoning, `wpn_44` Leviathan drop, `wpn_51..53` NG+, `wpn_54` BL-10 are locked at fresh BL1)
   const wpnAll = filterStoreCatalogItems(WEAPONS, 'ALL', freshSlot);
-  assert.equal(wpnAll.length, 48, 'Fresh BL1 Store unlocks 48 standard weapons (excluding IB, Leviathan, 3 NG+, 1 Drowned Bellman)');
+  assert.equal(wpnAll.length, 48, 'Fresh BL1 Store unlocks 48 standard weapons (excluding Dead Reckoning, Leviathan, 3 NG+, 1 Drowned Bellman)');
   assert.equal(wpnAll.some((w) => w.id === 'wpn_43'), false, 'Dead Reckoning locked before defeating the Keeper');
 
   const wpnOwned = filterStoreCatalogItems(WEAPONS, 'OWNED', freshSlot);

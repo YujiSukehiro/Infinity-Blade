@@ -287,12 +287,12 @@ function createMockDOM() {
 
   const canvas = doc.createElement('canvas');
   canvas.id = 'game-canvas';
-  canvas.className = 'ib-webgl-canvas';
+  canvas.className = 'eb-webgl-canvas';
   doc.body.appendChild(canvas);
 
   const uiRoot = doc.createElement('div');
   uiRoot.id = 'ui-root';
-  uiRoot.className = 'ib-ui-root';
+  uiRoot.className = 'eb-ui-root';
   doc.body.appendChild(uiRoot);
 
   return { doc, mockWin, canvas, uiRoot };
@@ -1000,7 +1000,7 @@ test('V5 Diegetic Unsheathe/Sheathe Socket Transfers, Flicker-Free Store Gear An
   await botGame.boot({ searchParams: '?bot=human&fresh=1' });
   assert.equal(botGame.slot.prologueCompleted, false, '?fresh=1 must reset active slot to fresh Prologue');
   assert.ok(botGame.playtestBot, '?bot=human must instantiate and start HumanPlaytestBot');
-  assert.ok(u3.querySelector('#ib-bot-hud'), '?bot=human must mount #ib-bot-hud status pill');
+  assert.ok(u3.querySelector('#eb-bot-hud'), '?bot=human must mount #eb-bot-hud status pill');
 
   // Configure concise room cap for unit suite while still running all 22 stages (Campaign + Store + Unsheathe/Sheathe + Survivor + 1v1 PvP)!
   botGame.playtestBot.includeBossClimb = false;

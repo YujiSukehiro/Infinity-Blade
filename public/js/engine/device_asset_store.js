@@ -343,7 +343,7 @@ export class DeviceAssetStore {
   bindImageElement(imgEl, rawUrl) {
     if (!imgEl || !rawUrl) return;
     const norm = normalizeAssetPath(rawUrl);
-    imgEl._ibBoundAssetPath = norm;
+    imgEl._ebBoundAssetPath = norm;
 
     const canCreateRevocableBlob =
       typeof Blob !== "undefined" &&
@@ -384,7 +384,7 @@ export class DeviceAssetStore {
 
     if (!this.db || this.isServiceWorkerControlled) {
       for (const item of batch) {
-        if (item.imgEl._ibBoundAssetPath === item.norm) {
+        if (item.imgEl._ebBoundAssetPath === item.norm) {
           item.imgEl.src = this.resolveAssetUrlSync(item.rawUrl);
         }
       }
@@ -394,7 +394,7 @@ export class DeviceAssetStore {
     const storeNames = this._getReadableAssetStores();
     if (storeNames.length === 0) {
       for (const item of batch) {
-        if (item.imgEl._ibBoundAssetPath === item.norm) {
+        if (item.imgEl._ebBoundAssetPath === item.norm) {
           item.imgEl.src = resolveRelativeAssetUrl(item.rawUrl);
         }
       }
@@ -406,7 +406,7 @@ export class DeviceAssetStore {
       tx = this.db.transaction(storeNames.length === 1 ? storeNames[0] : storeNames, "readonly");
     } catch {
       for (const item of batch) {
-        if (item.imgEl._ibBoundAssetPath === item.norm) {
+        if (item.imgEl._ebBoundAssetPath === item.norm) {
           item.imgEl.src = resolveRelativeAssetUrl(item.rawUrl);
         }
       }
@@ -431,7 +431,7 @@ export class DeviceAssetStore {
         const ab = rec ? extractArrayBuffer(rec.data) : null;
         if (!ab) {
           for (const t of targets) {
-            if (t.imgEl._ibBoundAssetPath === norm) {
+            if (t.imgEl._ebBoundAssetPath === norm) {
               t.imgEl.src = resolveRelativeAssetUrl(t.rawUrl);
             }
           }
@@ -439,7 +439,7 @@ export class DeviceAssetStore {
         }
         const mime = inferImageMime(norm, rec.mime);
         for (const t of targets) {
-          if (t.imgEl._ibBoundAssetPath !== norm) continue;
+          if (t.imgEl._ebBoundAssetPath !== norm) continue;
           const blobUrl = URL.createObjectURL(new Blob([ab], { type: mime }));
           this.telemetry.deviceHits += 1;
           this.telemetry.bytesReadFromDevice += ab.byteLength;

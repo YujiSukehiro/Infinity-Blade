@@ -1070,7 +1070,7 @@ try:
     ring_solid = ring_solid.makeChamfer(0.0045, ring_solid.Edges)
 except Exception:
     pass
-SHAPES['ib_keyhole'] = (ring_solid, 0.0042)
+SHAPES['eb_keyhole'] = (ring_solid, 0.0042)
 
 # B) B-Rep Bronzed Circuitry Fuller Strip Boolean-Cut by 6 Exact Circular Perforations!
 wires = []
@@ -1090,12 +1090,12 @@ core_loft = Part.makeLoft(wires, True, False)
 for hy, hr in [(0.39, 0.025), (0.51, 0.020), (0.61, 0.015), (0.82, 0.0095), (0.91, 0.0080), (0.99, 0.0065)]:
     drill = Part.makeCylinder(hr, 0.06, FreeCAD.Vector(0, hy, -0.03), FreeCAD.Vector(0, 0, 1))
     core_loft = core_loft.cut(drill)
-SHAPES['ib_bronze_core'] = (core_loft, 0.0042)
+SHAPES['eb_bronze_core'] = (core_loft, 0.0042)
 """,
-        Path("/tmp/fc_home/ib_wpn43_brep.npz"),
+        Path("/tmp/fc_home/eb_wpn43_brep.npz"),
     )
-    if "ib_keyhole" in fc_ib:
-        b.add_mesh(fc_ib["ib_keyhole"], mat_platinum, crease_deg=32.0)
+    if "eb_keyhole" in fc_ib:
+        b.add_mesh(fc_ib["eb_keyhole"], mat_platinum, crease_deg=32.0)
     else:
         keyhole = trimesh.creation.annulus(r_min=r_in, r_max=r_out, height=0.028, sections=44)
         keyhole.apply_translation([0.0, ring_cy, 0.0])
@@ -1318,8 +1318,8 @@ SHAPES['ib_bronze_core'] = (core_loft, 0.0042)
             chev.apply_translation([sgn_w * x_mid_wing, y_rib, 0.0])
             b.add_mesh(chev, mat_bronze_core, crease_deg=30.0)
 
-    if "ib_bronze_core" in fc_ib:
-        b.add_mesh(fc_ib["ib_bronze_core"], mat_bronze_core, crease_deg=34.0)
+    if "eb_bronze_core" in fc_ib:
+        b.add_mesh(fc_ib["eb_bronze_core"], mat_bronze_core, crease_deg=34.0)
     else:
         for fm in fuller_meshes:
             b.add_mesh(fm, mat_bronze_core, crease_deg=55.0)

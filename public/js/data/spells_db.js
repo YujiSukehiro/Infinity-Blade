@@ -6,7 +6,7 @@
  *
  * Strict Ebbsworn Rules:
  *   - Drain exists ONLY as a passive weapon attribute / shield resistance in Ebbsworn, never as a castable ring spell.
- *   - Blunt / Weaken does NOT exist in the base game(introduced in IB2).
+ *   - Blunt / Weaken does not exist in this game.
  *   - SpellMultiplier = 1.00 + 0.01 * max(0, TotalMagic - 10)
  *   - Ring Cooldown   = max(1.5s, BaseCooldownSec * (1 - TotalMagic / 185))
  */

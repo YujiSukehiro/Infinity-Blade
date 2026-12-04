@@ -40,7 +40,7 @@ export class VictoryDefeatModals {
 
   mount(parent) {
     this.el = parent.ownerDocument.createElement("section");
-    this.el.className = "ib-screen ib-modals-screen is-hidden";
+    this.el.className = "eb-screen eb-modals-screen is-hidden";
     this.el.dataset.screen = "MODALS";
     parent.appendChild(this.el);
     return this;
@@ -119,23 +119,23 @@ export class VictoryDefeatModals {
         const pct = sl.wasAlreadyMastered || sl.justMastered ? 100 : Math.min(100, Math.round(sl.pct ?? 0));
         let statusHtml = "";
         if (sl.justMastered) {
-          statusHtml = `<span class="ib-victory-mastered-badge" data-item-mastered-badge>★ ITEM MASTERED (+1 SP)</span>`;
+          statusHtml = `<span class="eb-victory-mastered-badge" data-item-mastered-badge>★ ITEM MASTERED (+1 SP)</span>`;
         } else if (sl.wasAlreadyMastered) {
-          statusHtml = `<span class="ib-xp-slot-wasted">MASTERED — DISCARDED -${Number(sl.wastedXp || 0).toLocaleString("en-US")} XP!</span>`;
+          statusHtml = `<span class="eb-xp-slot-wasted">MASTERED — DISCARDED -${Number(sl.wastedXp || 0).toLocaleString("en-US")} XP!</span>`;
         } else {
-          statusHtml = `<span style="color:var(--ib-shield-soft);">+${Number(sl.xpGained || 0).toLocaleString("en-US")} XP (${pct}%)</span>`;
+          statusHtml = `<span style="color:var(--eb-shield-soft);">+${Number(sl.xpGained || 0).toLocaleString("en-US")} XP (${pct}%)</span>`;
         }
 
         const fillMod = sl.wasAlreadyMastered ? " is-wasted" : (sl.justMastered ? " is-mastered" : "");
         const rowMod = sl.justMastered ? " is-just-mastered" : "";
         return `
-          <div class="ib-victory-slot-row${rowMod}">
+          <div class="eb-victory-slot-row${rowMod}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.72rem;line-height:1.15;">
               <strong>${escapeHtml(sl.itemName)}</strong>
               ${statusHtml}
             </div>
-            <div class="ib-victory-xp-track">
-              <div class="ib-victory-xp-fill${fillMod}" style="width:${pct}%;"></div>
+            <div class="eb-victory-xp-track">
+              <div class="eb-victory-xp-fill${fillMod}" style="width:${pct}%;"></div>
             </div>
           </div>
         `;
@@ -144,12 +144,12 @@ export class VictoryDefeatModals {
 
     const masteredSummaryHtml =
       justMasteredCount > 0 && newlyMasteredSlots.length === 0
-        ? `<div class="ib-victory-mastered-banner" data-item-mastered-badge>★ ITEM MASTERED (+${justMasteredCount} SP)</div>`
+        ? `<div class="eb-victory-mastered-banner" data-item-mastered-badge>★ ITEM MASTERED (+${justMasteredCount} SP)</div>`
         : "";
 
     const skillPtsAwarded = Math.max(2, (Number(d.levelsGained) || 1) * 2);
     const levelUpBannerHtml = d.leveledUp
-      ? `<div class="ib-victory-levelup-banner" data-levelup-banner>⚔ LEVEL UP!${
+      ? `<div class="eb-victory-levelup-banner" data-levelup-banner>⚔ LEVEL UP!${
           d.newLevel ? ` LVL ${d.newLevel}` : ""
         } • +${skillPtsAwarded} SKILL POINTS EARNED</div>`
       : "";
@@ -158,23 +158,23 @@ export class VictoryDefeatModals {
     const formattedGold = Number(d.goldEarned ?? 0).toLocaleString("en-US");
 
     const backdrop = doc.createElement("div");
-    backdrop.className = "ib-modal-backdrop";
+    backdrop.className = "eb-modal-backdrop";
     backdrop.innerHTML = `
-      <div class="ib-panel ib-panel-gold ib-modal-card ib-victory-card" style="padding:10px 16px;">
-        <div style="font-family:var(--ib-font-display);font-size:1.26rem;line-height:1.08;color:var(--ib-gold-bright);text-align:center;letter-spacing:0.14em;">
+      <div class="eb-panel eb-panel-gold eb-modal-card eb-victory-card" style="padding:10px 16px;">
+        <div style="font-family:var(--eb-font-display);font-size:1.26rem;line-height:1.08;color:var(--eb-gold-bright);text-align:center;letter-spacing:0.14em;">
           VICTORY!
         </div>
-        <div class="ib-filigree-rule" style="width:72%;margin:3px auto 5px;" aria-hidden="true">
-          <span class="ib-filigree-line"></span>
-          <svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none">
+        <div class="eb-filigree-rule" style="width:72%;margin:3px auto 5px;" aria-hidden="true">
+          <span class="eb-filigree-line"></span>
+          <svg class="eb-filigree-diamond" viewBox="0 0 20 10" fill="none">
             <path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/>
           </svg>
-          <span class="ib-filigree-line is-right"></span>
+          <span class="eb-filigree-line is-right"></span>
         </div>
 
-        <div class="ib-victory-tally-hero" data-victory-tally>
-          <div class="ib-victory-tally-pill is-xp" data-victory-xp>+${formattedTotalXp} XP</div>
-          <div class="ib-victory-tally-pill is-gold" data-victory-gold>+${formattedGold} GOLD</div>
+        <div class="eb-victory-tally-hero" data-victory-tally>
+          <div class="eb-victory-tally-pill is-xp" data-victory-xp>+${formattedTotalXp} XP</div>
+          <div class="eb-victory-tally-pill is-gold" data-victory-gold>+${formattedGold} GOLD</div>
         </div>
 
         ${levelUpBannerHtml}
@@ -182,14 +182,14 @@ export class VictoryDefeatModals {
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin:5px 0;padding:5px 9px;background:rgba(8,12,20,0.78);border-radius:6px;font-size:0.71rem;">
           <div>BASE BATTLE XP: <strong>+${Number(d.baseXp ?? 110).toLocaleString("en-US")}</strong></div>
-          <div style="text-align:right;color:var(--ib-gold-bright);">GOLD LOOTED: <strong>+${formattedGold} GOLD</strong></div>
+          <div style="text-align:right;color:var(--eb-gold-bright);">GOLD LOOTED: <strong>+${formattedGold} GOLD</strong></div>
           <div>SPEED BONUS: <strong>+${Math.round((mods.speed ?? 0) * 100)}%</strong></div>
           <div style="text-align:right;">FINISHING BONUS: <strong>+${Math.round((mods.finishing ?? 0) * 100)}%</strong></div>
           <div>SHIELD INTACT: <strong>+${Math.round((mods.shield ?? 0) * 100)}%</strong></div>
           <div style="text-align:right;">SUPER / MAGIC: <strong>+${Math.round(((mods.super ?? 0) + (mods.magic ?? 0)) * 100)}%</strong></div>
           <div style="grid-column:1 / -1;border-top:1px solid rgba(238,196,98,0.3);padding-top:3px;display:flex;justify-content:space-between;">
             <span>TOTAL BATTLE XP (SPLIT 1/${slots.length || 5} PER GEAR SLOT):</span>
-            <strong style="color:var(--ib-shield-soft);">+${formattedTotalXp} XP (CHAR +${Number(d.characterXpGained ?? d.totalXp ?? 0).toLocaleString("en-US")} XP)</strong>
+            <strong style="color:var(--eb-shield-soft);">+${formattedTotalXp} XP (CHAR +${Number(d.characterXpGained ?? d.totalXp ?? 0).toLocaleString("en-US")} XP)</strong>
           </div>
         </div>
 
@@ -199,14 +199,14 @@ export class VictoryDefeatModals {
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
           <div data-levelup-slot></div>
-          <button class="ib-btn ib-btn-cyan" data-continue>CONTINUE &gt;</button>
+          <button class="eb-btn eb-btn-cyan" data-continue>CONTINUE &gt;</button>
         </div>
       </div>
     `;
 
     if (d.leveledUp || (d.unspentStatPoints ?? 0) > 0) {
       const lvBtn = doc.createElement("button");
-      lvBtn.className = "ib-btn ib-btn-gold";
+      lvBtn.className = "eb-btn eb-btn-gold";
       lvBtn.textContent = d.leveledUp
         ? `LEVEL UP! (+2 SKILL PTS) — ALLOCATE (${d.unspentStatPoints || 2})`
         : `ALLOCATE SKILL POINTS (${d.unspentStatPoints})`;
@@ -236,13 +236,13 @@ export class VictoryDefeatModals {
     const isKeeperExecution = Boolean(d.isKeeper);
 
     const backdrop = doc.createElement("div");
-    backdrop.className = "ib-modal-backdrop";
+    backdrop.className = "eb-modal-backdrop";
     backdrop.innerHTML = `
-      <div class="ib-panel ib-modal-card" style="max-width:480px;border-color:#ff4d4d;text-align:center;">
-        <div style="font-family:var(--ib-font-display);font-size:1.45rem;color:#ff4d4d;letter-spacing:0.1em;margin-bottom:8px;">
+      <div class="eb-panel eb-modal-card" style="max-width:480px;border-color:#ff4d4d;text-align:center;">
+        <div style="font-family:var(--eb-font-display);font-size:1.45rem;color:#ff4d4d;letter-spacing:0.1em;margin-bottom:8px;">
           YOU HAVE BEEN DEFEATED
         </div>
-        <div style="font-size:0.85rem;color:var(--ib-text-silver);margin-bottom:18px;">
+        <div style="font-size:0.85rem;color:var(--eb-text-silver);margin-bottom:18px;">
           ${isKeeperExecution
             ? "The Keeper turns the lens on you. The flood takes you; the next ebb returns you with your level, gold, and blades."
             : (isPrologueTutorial
@@ -256,7 +256,7 @@ export class VictoryDefeatModals {
     const actHost = backdrop.querySelector("[data-defeat-actions]");
     if (!isKeeperExecution) {
       const retryBtn = doc.createElement("button");
-      retryBtn.className = "ib-btn ib-btn-cyan";
+      retryBtn.className = "eb-btn eb-btn-cyan";
       retryBtn.textContent = "RESTART BATTLE";
       retryBtn.addEventListener("click", () => {
         this.audio?.playSFX?.("ui_engage_duel");
@@ -267,7 +267,7 @@ export class VictoryDefeatModals {
     }
 
     const nextBlBtn = doc.createElement("button");
-    nextBlBtn.className = "ib-btn ib-btn-gold";
+    nextBlBtn.className = "eb-btn eb-btn-gold";
     nextBlBtn.textContent = isPrologueTutorial ? "RESTART CLIMB" : "SAVE & NEXT EBB";
     nextBlBtn.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_modal_open");
@@ -289,19 +289,19 @@ export class VictoryDefeatModals {
     const roman = toRomanNumeral(Math.abs(blNum));
 
     const blackout = doc.createElement("div");
-    blackout.className = `ib-ebb-card-vignette${isNegative ? " is-negative-eclipse" : ""}`;
+    blackout.className = `eb-ebb-card-vignette${isNegative ? " is-negative-eclipse" : ""}`;
     blackout.setAttribute("data-ebb-theme", isNegative ? "negative-eclipse" : "golden-scion");
 
     const diamondStroke = isNegative ? "#ff6868" : "#eec462";
     const diamondFill = isNegative ? "rgba(255, 72, 88, 0.38)" : "rgba(107, 228, 255, 0.32)";
     const ruleSvg = `
-      <div class="ib-filigree-rule${isNegative ? " is-crimson-eclipse" : ""}" data-filigree-divider style="width:min(460px,72vw);" aria-hidden="true">
-        <span class="ib-filigree-line"></span>
-        <span class="ib-skerrant-filigree-glyph" aria-hidden="true">──❖──</span>
-        <svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none">
+      <div class="eb-filigree-rule${isNegative ? " is-crimson-eclipse" : ""}" data-filigree-divider style="width:min(460px,72vw);" aria-hidden="true">
+        <span class="eb-filigree-line"></span>
+        <span class="eb-skerrant-filigree-glyph" aria-hidden="true">──❖──</span>
+        <svg class="eb-filigree-diamond" viewBox="0 0 20 10" fill="none">
           <path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="${diamondStroke}" stroke-width="1.2" fill="${diamondFill}"/>
         </svg>
-        <span class="ib-filigree-line is-right"></span>
+        <span class="eb-filigree-line is-right"></span>
       </div>
     `;
 
@@ -317,20 +317,20 @@ export class VictoryDefeatModals {
 
     blackout.innerHTML = `
       ${ruleSvg}
-      <div class="ib-ebb-kicker">
+      <div class="eb-ebb-kicker">
         ${escapeHtml(kickerText)}
       </div>
-      <div class="ib-ebb-main-title">
+      <div class="eb-ebb-main-title">
         ${escapeHtml(mainTitle)}
       </div>
-      <div class="ib-ebb-scion-sub" data-ebb-subtitle>
+      <div class="eb-ebb-scion-sub" data-ebb-subtitle>
         ${escapeHtml(scionSubtitle)}
       </div>
-      <div style="font-size:0.82rem;color:${isNegative ? "#ffb8c0" : "var(--ib-shield-soft)"};margin-bottom:2px;">
+      <div style="font-size:0.82rem;color:${isNegative ? "#ffb8c0" : "var(--eb-shield-soft)"};margin-bottom:2px;">
         ${escapeHtml(note)}
       </div>
       ${ruleSvg}
-      <button class="ib-btn ${isNegative ? "ib-btn-crimson" : "ib-btn-gold"}" data-begin-bl style="margin-top:4px;">ENTER THE STACK &gt;</button>
+      <button class="eb-btn ${isNegative ? "eb-btn-crimson" : "eb-btn-gold"}" data-begin-bl style="margin-top:4px;">ENTER THE STACK &gt;</button>
     `;
     blackout.querySelector("[data-begin-bl]")?.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_engage_duel");
@@ -347,20 +347,20 @@ export class VictoryDefeatModals {
 
     // Subtitle bar at bottom + two diegetic 3D world-projected selection circles!
     const topHint = doc.createElement("div");
-    topHint.style.cssText = "position:absolute;top:calc(var(--safe-top) + 14px);left:50%;transform:translateX(-50%);padding:6px 16px;border-radius:999px;background:rgba(8,12,20,0.86);border:1.5px solid var(--ib-bevel-gold);font-family:var(--ib-font-display);font-size:0.85rem;color:var(--ib-gold-bright);";
+    topHint.style.cssText = "position:absolute;top:calc(var(--safe-top) + 14px);left:50%;transform:translateX(-50%);padding:6px 16px;border-radius:999px;background:rgba(8,12,20,0.86);border:1.5px solid var(--eb-bevel-gold);font-family:var(--eb-font-display);font-size:0.85rem;color:var(--eb-gold-bright);";
     topHint.textContent = "\"IT WILL WANT TRIMMING BY MORNING...\"";
 
     const joinNode = doc.createElement("div");
-    joinNode.className = "ib-world-node";
+    joinNode.className = "eb-world-node";
     joinNode.style.left = `${Math.round(d.keeperScreenX * 100)}%`;
     joinNode.style.top = `${Math.round(d.keeperScreenY * 100)}%`;
     joinNode.innerHTML = `
-      <div class="ib-blue-path-ring" style="border-color:var(--ib-gold-bright);">
+      <div class="eb-blue-path-ring" style="border-color:var(--eb-gold-bright);">
         <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="#ffe28c" stroke-width="2.1" stroke-linejoin="round">
           <path d="M4 20 L6 9 L11 14 L14 7 L17 14 L22 9 L24 20 Z" />
         </svg>
       </div>
-      <div style="margin-top:6px;padding:3px 11px;border-radius:4px;background:rgba(16,12,6,0.92);border:1px solid var(--ib-gold-bright);color:var(--ib-gold-bright);font-family:var(--ib-font-display);font-weight:800;font-size:0.76rem;">
+      <div style="margin-top:6px;padding:3px 11px;border-radius:4px;background:rgba(16,12,6,0.92);border:1px solid var(--eb-gold-bright);color:var(--eb-gold-bright);font-family:var(--eb-font-display);font-weight:800;font-size:0.76rem;">
         TEND THE LIGHT
       </div>
     `;
@@ -371,17 +371,17 @@ export class VictoryDefeatModals {
     });
 
     const swordNode = doc.createElement("div");
-    swordNode.className = "ib-world-node";
+    swordNode.className = "eb-world-node";
     swordNode.style.left = `${Math.round(d.swordScreenX * 100)}%`;
     swordNode.style.top = `${Math.round(d.swordScreenY * 100)}%`;
     swordNode.innerHTML = `
-      <div class="ib-blue-path-ring">
+      <div class="eb-blue-path-ring">
         <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="#eefaff" stroke-width="2.3" stroke-linecap="round">
           <line x1="6" y1="22" x2="22" y2="6" /><line x1="7" y1="16" x2="12" y2="21" />
           <line x1="22" y1="22" x2="6" y2="6" /><line x1="21" y1="16" x2="16" y2="21" />
         </svg>
       </div>
-      <div style="margin-top:6px;padding:3px 11px;border-radius:4px;background:rgba(6,14,24,0.94);border:1px solid var(--ib-shield-cyan);color:#fff;font-family:var(--ib-font-display);font-weight:800;font-size:0.76rem;">
+      <div style="margin-top:6px;padding:3px 11px;border-radius:4px;background:rgba(6,14,24,0.94);border:1px solid var(--eb-shield-cyan);color:#fff;font-family:var(--eb-font-display);font-weight:800;font-size:0.76rem;">
         BREAK THE LENS &amp; FIGHT!
       </div>
     `;
@@ -421,13 +421,13 @@ export class VictoryDefeatModals {
          </svg>`;
 
     const node = doc.createElement("div");
-    node.className = "ib-world-node";
+    node.className = "eb-world-node";
     node.style.left = `${Math.round(consoleScreenX * 100)}%`;
     node.style.top = `${Math.round(consoleScreenY * 100)}%`;
     node.innerHTML = `
-      <div class="ib-holo-reticle">${holoSvg}</div>
-      <div class="ib-holo-console-plate">
-        <div style="color:var(--ib-gold-bright);font-size:0.68rem;letter-spacing:0.14em;margin-bottom:2px;">WHAT THE LIGHT SHOWS</div>
+      <div class="eb-holo-reticle">${holoSvg}</div>
+      <div class="eb-holo-console-plate">
+        <div style="color:var(--eb-gold-bright);font-size:0.68rem;letter-spacing:0.14em;margin-bottom:2px;">WHAT THE LIGHT SHOWS</div>
         <div style="font-weight:900;">${holoTitle}</div>
         <div style="color:#ffffff;font-size:0.72rem;margin-top:3px;">TAP CONSOLE TO CONTINUE &gt;</div>
       </div>
@@ -448,25 +448,25 @@ export class VictoryDefeatModals {
   _renderNgPlusChoiceModal(doc, endingId) {
     this.el.innerHTML = "";
     const backdrop = doc.createElement("div");
-    backdrop.className = "ib-modal-backdrop";
+    backdrop.className = "eb-modal-backdrop";
     backdrop.innerHTML = `
-      <div class="ib-panel ib-panel-gold ib-modal-card" style="max-width:520px;text-align:center;">
-        <div style="font-family:var(--ib-font-display);font-size:1.35rem;color:var(--ib-gold-bright);letter-spacing:0.12em;">
+      <div class="eb-panel eb-panel-gold eb-modal-card" style="max-width:520px;text-align:center;">
+        <div style="font-family:var(--eb-font-display);font-size:1.35rem;color:var(--eb-gold-bright);letter-spacing:0.12em;">
           ALL GOOD THINGS...
         </div>
-        <div class="ib-filigree-rule" style="width:76%;margin:4px auto 10px;" aria-hidden="true">
-          <span class="ib-filigree-line"></span>
-          <svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none">
+        <div class="eb-filigree-rule" style="width:76%;margin:4px auto 10px;" aria-hidden="true">
+          <span class="eb-filigree-line"></span>
+          <svg class="eb-filigree-diamond" viewBox="0 0 20 10" fill="none">
             <path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/>
           </svg>
-          <span class="ib-filigree-line is-right"></span>
+          <span class="eb-filigree-line is-right"></span>
         </div>
-        <div style="font-size:0.84rem;color:var(--ib-text-silver);margin-bottom:14px;line-height:1.45;">
-          the Cantor has fallen. Continue your current Ebb with all gear, or begin <strong style="color:var(--ib-gold-bright);">NewGame+</strong> to unlock uncapped Item Re-Mastery (<strong style="color:var(--ib-shield-soft);">Item²</strong>) and higher-tier rewards!
+        <div style="font-size:0.84rem;color:var(--eb-text-silver);margin-bottom:14px;line-height:1.45;">
+          the Cantor has fallen. Continue your current Ebb with all gear, or begin <strong style="color:var(--eb-gold-bright);">NewGame+</strong> to unlock uncapped Item Re-Mastery (<strong style="color:var(--eb-shield-soft);">Item²</strong>) and higher-tier rewards!
         </div>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <button class="ib-btn ib-btn-cyan" data-cont-bl>CONTINUE NEXT EBB</button>
-          <button class="ib-btn ib-btn-gold" data-start-ngp>BEGIN NEWGAME+ &gt;</button>
+          <button class="eb-btn eb-btn-cyan" data-cont-bl>CONTINUE NEXT EBB</button>
+          <button class="eb-btn eb-btn-gold" data-start-ngp>BEGIN NEWGAME+ &gt;</button>
         </div>
       </div>
     `;

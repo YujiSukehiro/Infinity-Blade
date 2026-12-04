@@ -3514,27 +3514,27 @@ def retarget_clip_to_character(
 # V4 Canonical Ebbsworn 8-Direction Full-Arc Kimodo Clips & Directional Parries (`#100` 1B)
 # ==============================================================================
 
-def get_physics_mode_for_ib_clip(ib_name: str, kind: str, stem: str) -> str:
+def get_physics_mode_for_eb_clip(eb_name: str, kind: str, stem: str) -> str:
     """Maps each Ebbsworn animation clip to its Cycle 01 Phase 1B biomechanical physics enhancer profile."""
     if stem.startswith("v5_"):
         return "synthesized"
-    if ib_name == "Dodge_Left":
+    if eb_name == "Dodge_Left":
         return "dodge_l"
-    if ib_name == "Dodge_Right":
+    if eb_name == "Dodge_Right":
         return "dodge_r"
-    if ib_name == "Stab_Thrust":
+    if eb_name == "Stab_Thrust":
         return "thrust"
-    if ib_name == "Parry_Left":
+    if eb_name == "Parry_Left":
         return "parry_l"
-    if ib_name == "Parry_Right":
+    if eb_name == "Parry_Right":
         return "parry_r"
-    if ib_name == "Parry_Deflect":
+    if eb_name == "Parry_Deflect":
         return "parry_hi"
-    if ib_name == "Shield_Break_Stagger":
+    if eb_name == "Shield_Break_Stagger":
         return "stagger"
-    if ib_name in ("Block_Impact", "Block_Impact_Light", "Hit_React"):
+    if eb_name in ("Block_Impact", "Block_Impact_Light", "Hit_React"):
         return "block_hit"
-    if ib_name in (
+    if eb_name in (
         "Combo_Finish_Heavy",
         "Attack_Shield_Bash",
         "Keeper_Lens_Flurry",
@@ -3543,7 +3543,7 @@ def get_physics_mode_for_ib_clip(ib_name: str, kind: str, stem: str) -> str:
         "Giant_Bear_Grab",
     ):
         return "heavy_attack"
-    if ib_name.startswith("Slash_") or ib_name in (
+    if eb_name.startswith("Slash_") or eb_name in (
         "Attack_Kick_Roundhouse",
         "Attack_Punch_Backhand",
         "Dual_Cross_Scissor",
@@ -6008,9 +6008,9 @@ def synthesize_v5_diegetic_clips_for_slug(
     for oct_args in octant_slash_table:
         clip_built = build_octant_slash_clip(*oct_args[1:])
         # Blend real 408-tensor `Kimodo-SOMA-SEED-v1.1` diffused whole-body hip/root secondary settle (zero endpoint seam!)
-        ib_nm = _slash_stem_to_ib.get(oct_args[0])
-        if _kimodo_diffused and ib_nm in _kimodo_diffused["by_clip"]:
-            k_pos30 = _kimodo_diffused["by_clip"][ib_nm]["pos30"]  # [32, 30, 3], J00 = Hips
+        eb_nm = _slash_stem_to_ib.get(oct_args[0])
+        if _kimodo_diffused and eb_nm in _kimodo_diffused["by_clip"]:
+            k_pos30 = _kimodo_diffused["by_clip"][eb_nm]["pos30"]  # [32, 30, 3], J00 = Hips
             n_f = clip_built["pelvis_delta_world"].shape[0]
             idx_k = np.clip(np.round(np.linspace(0, k_pos30.shape[0] - 1, n_f)).astype(int), 0, k_pos30.shape[0] - 1)
             hip_wave = k_pos30[idx_k, 0, :] - k_pos30[0:1, 0, :]
@@ -8295,10 +8295,10 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
         "Death_Collapse_Giant": ("shared", "v5_death_collapse_giant"),
         "Death_Collapse_Mech": ("shared", "v5_death_collapse_mech"),
     })
-    for ib_name, (kind, stem) in alias_map.items():
+    for eb_name, (kind, stem) in alias_map.items():
         if stem in shared_cache:
-            pm = get_physics_mode_for_ib_clip(ib_name, kind, stem)
-            anims.append(pack_retargeted_anim(ib_name, shared_cache[stem], is_dodge=("Dodge_" in ib_name), pmode=pm))
+            pm = get_physics_mode_for_eb_clip(eb_name, kind, stem)
+            anims.append(pack_retargeted_anim(eb_name, shared_cache[stem], is_dodge=("Dodge_" in eb_name), pmode=pm))
 
     # Also embed all 15 canonical v46 `Cutscene_*` story-acting clips into `forge_shared_clips.glb`!
     from forge_v2.bespoke_character_animations import synthesize_bespoke_character_clips
@@ -9066,20 +9066,20 @@ def build_single_forge_character_glb(
             time_acc_cache[t_key] = bcb.push_anim_acc(t32, 5126, "SCALAR", with_minmax=True)
         return time_acc_cache[t_key]
 
-    for ib_name, stem in bespoke_map.items():
-        is_dodge = ib_name in ("Dodge_Left", "Dodge_Right")
+    for eb_name, stem in bespoke_map.items():
+        is_dodge = eb_name in ("Dodge_Left", "Dodge_Right")
         pmode = "v5_exact"
-        is_cut = ib_name.startswith("Cutscene_") or stem.startswith("v5_cutscene_")
+        is_cut = eb_name.startswith("Cutscene_") or stem.startswith("v5_cutscene_")
         is_dth = (
-            ib_name.startswith("Death_Collapse")
+            eb_name.startswith("Death_Collapse")
             or stem.startswith("v5_death_collapse")
-            or ib_name == "Cutscene_Impaled_Collapse"
+            or eb_name == "Cutscene_Impaled_Collapse"
             or stem == "v5_cutscene_impaled_collapse"
         )
         ukey = (stem, pmode, is_dth, is_cut)
         if ukey not in unique_clip_outputs:
             cdata = bespoke_clips[stem]
-            is_draw_stow = ib_name in ("Draw_Unsheathe", "Sheathe_Stow") or stem in ("v5_draw_unsheathe", "v5_sheathe_stow")
+            is_draw_stow = eb_name in ("Draw_Unsheathe", "Sheathe_Stow") or stem in ("v5_draw_unsheathe", "v5_sheathe_stow")
             r_ckey = (char_id, stem, pmode, is_draw_stow)
             ret = retarget_clip_to_character(
                 cdata,
@@ -9181,7 +9181,7 @@ def build_single_forge_character_glb(
                 sampler=si,
                 target=pygltflib.AnimationChannelTarget(node=ni, path="rotation"),
             ))
-        gltf_anims.append(pygltflib.Animation(name=ib_name, samplers=samplers, channels=channels))
+        gltf_anims.append(pygltflib.Animation(name=eb_name, samplers=samplers, channels=channels))
 
     blob = bcb.build_blob()
     final_gltf = pygltflib.GLTF2(

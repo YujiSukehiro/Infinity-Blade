@@ -8,7 +8,7 @@
  * or `combatFSM.state` are never mutated by the bot).
  *
  * Activated live in the browser via `?bot=human` (or `?playtest_bot=1`), mounting a
- * live `#ib-bot-hud` status pill and publishing `window.__IB_PLAYTEST_REPORT__`,
+ * live `#eb-bot-hud` status pill and publishing `window.__EB_PLAYTEST_REPORT__`,
  * and also runnable deterministically at 60 Hz from Node.js / Three.js test suites
  * via `await bot.runFullPlaythrough()`.
  */
@@ -320,7 +320,7 @@ export class HumanPlaytestBot {
   }
 
   /* ------------------------------------------------------------------------ */
-  /* Live `#ib-bot-hud` Status Pill & `window.__IB_PLAYTEST_REPORT__`         */
+  /* Live `#eb-bot-hud` Status Pill & `window.__EB_PLAYTEST_REPORT__`         */
   /* ------------------------------------------------------------------------ */
 
   _mountStatusHUD() {
@@ -328,7 +328,7 @@ export class HumanPlaytestBot {
     const host = this.game.uiRoot || doc?.body;
     if (!doc || !host || this.hudEl) return;
     const pill = doc.createElement('div');
-    pill.id = 'ib-bot-hud';
+    pill.id = 'eb-bot-hud';
     pill.style.cssText = [
       'position:fixed',
       'top:44px',
@@ -449,12 +449,12 @@ export class HumanPlaytestBot {
     const report = this.getReport();
     const win = this._win();
     if (win) {
-      win.__IB_PLAYTEST_REPORT__ = report;
-      win.__IB_PLAYTEST_BOT__ = this;
+      win.__EB_PLAYTEST_REPORT__ = report;
+      win.__EB_PLAYTEST_BOT__ = this;
     }
     if (typeof globalThis.window !== 'undefined') {
-      globalThis.window.__IB_PLAYTEST_REPORT__ = report;
-      globalThis.window.__IB_PLAYTEST_BOT__ = this;
+      globalThis.window.__EB_PLAYTEST_REPORT__ = report;
+      globalThis.window.__EB_PLAYTEST_BOT__ = this;
     }
     return report;
   }
@@ -934,7 +934,7 @@ export class HumanPlaytestBot {
   }
 
   drawSpellRuneOnOverlay(spellId = 'fire') {
-    const runeCanvas = this.game.uiRoot?.querySelector?.('.ib-rune-draw-canvas');
+    const runeCanvas = this.game.uiRoot?.querySelector?.('.eb-rune-draw-canvas');
     if (!runeCanvas) return false;
     const rect = runeCanvas.getBoundingClientRect?.() || { left: 0, top: 0, width: 960, height: 640 };
     const toClient = (nx, ny) => ({
@@ -1050,7 +1050,7 @@ export class HumanPlaytestBot {
 
   _findButtonByText(substr) {
     const needle = String(substr).toUpperCase();
-    for (const btn of this._qAll('button, .ib-tap-start-prompt, .ib-world-node')) {
+    for (const btn of this._qAll('button, .eb-tap-start-prompt, .eb-world-node')) {
       const txt = this._elementTextUpper(btn);
       if (txt.includes(needle) && !btn.disabled) {
         return btn;
@@ -1424,7 +1424,7 @@ export class HumanPlaytestBot {
         this.cooldownSec = 0.195;
         return;
       }
-      const clashEl = this._q('.ib-clash-widget');
+      const clashEl = this._q('.eb-clash-widget');
       if (clashEl) {
         this.clickElement(clashEl, 'sword_clash_tap');
       } else {
@@ -1452,7 +1452,7 @@ export class HumanPlaytestBot {
         this.cooldownSec = 0.16;
         return;
       }
-      const stabEl = this._q('.ib-stab-reticle');
+      const stabEl = this._q('.eb-stab-reticle');
       if (stabEl) {
         this.clickElement(stabEl, 'stab_reticle_tap');
         this.cooldownSec = 0.16;
@@ -1792,7 +1792,7 @@ export class HumanPlaytestBot {
 
     switch (this.stage) {
       case '01_TITLE_AND_ACHIEVEMENTS': {
-        const splash = this._q('.ib-splash-overlay');
+        const splash = this._q('.eb-splash-overlay');
         if (splash) {
           if (this.isGamepadProfile) this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'splash_tap');
           else this.clickElement(splash, 'splash_tap');
@@ -1817,7 +1817,7 @@ export class HumanPlaytestBot {
           this._advanceStage('02_START_SOLO_PROLOGUE_CUTSCENE');
           break;
         }
-        const tapStart = this._q('.ib-tap-start-prompt');
+        const tapStart = this._q('.eb-tap-start-prompt');
         if (tapStart) {
           if (this.isGamepadProfile) this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'tap_to_start');
           else this.clickElement(tapStart, 'tap_to_start');
@@ -1840,7 +1840,7 @@ export class HumanPlaytestBot {
 
       case '02_START_SOLO_PROLOGUE_CUTSCENE': {
         if (screen === UI_SCREENS.TITLE) {
-          const tapStart = this._q('.ib-tap-start-prompt');
+          const tapStart = this._q('.eb-tap-start-prompt');
           if (tapStart) {
             if (this.isGamepadProfile) this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'tap_to_start');
             else this.clickElement(tapStart, 'tap_to_start');
@@ -1871,7 +1871,7 @@ export class HumanPlaytestBot {
               this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'cutscene_skip');
               this.cooldownSec = 0.18;
             } else {
-              const skipBtn = this._q('.ib-cutscene-ff-btn');
+              const skipBtn = this._q('.eb-cutscene-ff-btn');
               if (skipBtn) {
                 this.clickElement(skipBtn, 'cutscene_skip');
                 this.cooldownSec = 0.18;
@@ -1895,7 +1895,7 @@ export class HumanPlaytestBot {
               this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'cutscene_skip');
               this.cooldownSec = 0.16;
             } else {
-              const skipBtn = this._q('.ib-cutscene-ff-btn');
+              const skipBtn = this._q('.eb-cutscene-ff-btn');
               if (skipBtn) {
                 this.clickElement(skipBtn, 'cutscene_skip');
                 this.cooldownSec = 0.16;
@@ -1930,7 +1930,7 @@ export class HumanPlaytestBot {
             this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'cutscene_skip');
             this.cooldownSec = 0.16;
           } else {
-            const skipBtn = this._q('.ib-cutscene-ff-btn');
+            const skipBtn = this._q('.eb-cutscene-ff-btn');
             if (skipBtn) {
               this.clickElement(skipBtn, 'cutscene_skip');
               this.cooldownSec = 0.16;
@@ -1978,7 +1978,7 @@ export class HumanPlaytestBot {
         }
         // Toggle `!` inspect modal once
         if (!this.buttonsVerified.has('explore_inspect_toggle')) {
-          const inspBtn = this._q('.ib-inspect-btn');
+          const inspBtn = this._q('.eb-inspect-btn');
           if (inspBtn) {
             if (this.isGamepadProfile) {
               if (!this._inspectClosePending) {
@@ -2047,7 +2047,7 @@ export class HumanPlaytestBot {
           this.buttonsVerified.add('explore_vantage_poi');
         }
         // Collect any remaining visible HUD loot badges in NODE_01
-        const lootBadge = this._q('.ib-loot-target:not(.is-locked-chest)');
+        const lootBadge = this._q('.eb-loot-target:not(.is-locked-chest)');
         if (lootBadge) {
           if (this.isGamepadProfile) {
             this.tapGamepadButton(GAMEPAD_BUTTONS.X_SQUARE, 'explore_loot_badge');
@@ -2065,7 +2065,7 @@ export class HumanPlaytestBot {
           this._advanceStage('06_STORE_ALL_5_TABS_AND_TURNTABLE');
           break;
         }
-        const storeNotch = this._q('.ib-top-sword-notch');
+        const storeNotch = this._q('.eb-top-sword-notch');
         if (storeNotch) {
           this.clickElement(storeNotch, 'open_store_notch');
           this._storeStep = 0;
@@ -2116,8 +2116,8 @@ export class HumanPlaytestBot {
             if (this.isGamepadProfile) {
               this.tapGamepadButton(GAMEPAD_BUTTONS.DPAD_RIGHT, `store_preview_${spec.slot}`);
             } else {
-              const cards = this._qAll('.ib-carousel-card');
-              const unequippedCard = cards.find((c) => !c.querySelector('.ib-carousel-eq-tick')) || cards[1] || cards[0];
+              const cards = this._qAll('.eb-carousel-card');
+              const unequippedCard = cards.find((c) => !c.querySelector('.eb-carousel-eq-tick')) || cards[1] || cards[0];
               if (unequippedCard) {
                 this.clickElement(unequippedCard, `store_preview_${spec.slot}`);
               }
@@ -2156,7 +2156,7 @@ export class HumanPlaytestBot {
             this.cooldownSec = 0.15;
             break;
           }
-          const rightStage = this._q('.ib-inv-right-stage');
+          const rightStage = this._q('.eb-inv-right-stage');
           const yawBefore = this.game.storePortraitYawDeg;
           this.dragElementHorizontal(rightStage, 85, 'store_turntable_drag');
           if (Math.abs(this.game.storePortraitYawDeg - yawBefore) < 1.0) {
@@ -2200,7 +2200,7 @@ export class HumanPlaytestBot {
             this.cooldownSec = 0.12;
             break;
           }
-          const engageOrb = this._q('.ib-engage-reticle');
+          const engageOrb = this._q('.eb-engage-reticle');
           if (engageOrb) {
             this.clickElement(this._parentOrSelf(engageOrb), 'engage_foe_orb');
             this.cooldownSec = 0.12;
@@ -2395,7 +2395,7 @@ export class HumanPlaytestBot {
             break;
           }
           // Collect any post-victory unlocked chest or loot first
-          const lootBadge = this._q('.ib-loot-target:not(.is-locked-chest)');
+          const lootBadge = this._q('.eb-loot-target:not(.is-locked-chest)');
           if (lootBadge) {
             if (this.isGamepadProfile) {
               this.tapGamepadButton(GAMEPAD_BUTTONS.X_SQUARE, 'explore_loot_badge');
@@ -2405,7 +2405,7 @@ export class HumanPlaytestBot {
             this.cooldownSec = 0.12;
             break;
           }
-          const pathNode = this._q('.ib-blue-path-ring');
+          const pathNode = this._q('.eb-blue-path-ring');
           if (pathNode) {
             if (this.isGamepadProfile) {
               this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'blue_path_fork');
@@ -2444,14 +2444,14 @@ export class HumanPlaytestBot {
               this.cooldownSec = 0.15;
               break;
             }
-            const panLayer = this._q('.ib-interactive');
+            const panLayer = this._q('.eb-interactive');
             if (panLayer) {
               this.dragElementHorizontal(panLayer, -140, 'node02_pan');
               this.cooldownSec = 0.15;
               break;
             }
           }
-          const lootBadge = this._q('.ib-loot-target');
+          const lootBadge = this._q('.eb-loot-target');
           if (lootBadge) {
             if (this.isGamepadProfile) {
               this.tapGamepadButton(GAMEPAD_BUTTONS.X_SQUARE, 'explore_loot_badge');
@@ -2466,7 +2466,7 @@ export class HumanPlaytestBot {
             this.cooldownSec = 0.20;
             break;
           }
-          const storeNotch = this._q('.ib-top-sword-notch');
+          const storeNotch = this._q('.eb-top-sword-notch');
           if (storeNotch) {
             this.clickElement(storeNotch, 'open_store_notch_2');
             this.cooldownSec = 0.20;
@@ -2564,7 +2564,7 @@ export class HumanPlaytestBot {
         }
 
         if (this._storePhase2Step === 4) {
-          const cards = this._qAll('.ib-carousel-card');
+          const cards = this._qAll('.eb-carousel-card');
           if (this.isGamepadProfile) {
             const firstId = cards[0]?.dataset?.itemId || cards[0]?.getAttribute?.('data-item-id') || null;
             if (firstId && this.game.ui?.characterStoreUI?.selectedItemId !== firstId) {
@@ -2584,7 +2584,7 @@ export class HumanPlaytestBot {
         }
 
         if (this._storePhase2Step === 5) {
-          const actionOrb = this._q('.ib-action-orb-lg');
+          const actionOrb = this._q('.eb-action-orb-lg');
           if (actionOrb && !actionOrb.disabled && actionOrb.textContent !== '✓') {
             if (this.isGamepadProfile) {
               this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'store_buy_or_equip');
@@ -2628,7 +2628,7 @@ export class HumanPlaytestBot {
             this.cooldownSec = 0.25;
             break;
           }
-          const engageOrb = this._q('.ib-engage-reticle');
+          const engageOrb = this._q('.eb-engage-reticle');
           if (engageOrb) {
             this.clickElement(this._parentOrSelf(engageOrb), 'engage_foe_orb');
             this.cooldownSec = 0.25;
@@ -2686,7 +2686,7 @@ export class HumanPlaytestBot {
             this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'cutscene_skip');
             this.cooldownSec = 0.16;
           } else {
-            const skipBtn = this._q('.ib-cutscene-ff-btn');
+            const skipBtn = this._q('.eb-cutscene-ff-btn');
             if (skipBtn) {
               this.clickElement(skipBtn, 'cutscene_skip');
               this.cooldownSec = 0.16;
@@ -2753,7 +2753,7 @@ export class HumanPlaytestBot {
           }
 
           // Collect visible room loot / chests (skipping unopenable key-locked chests)
-          const lootBadge = this._q('.ib-loot-target:not(.is-locked-chest)');
+          const lootBadge = this._q('.eb-loot-target:not(.is-locked-chest)');
           if (lootBadge) {
             const lootHost = this._parentOrSelf(lootBadge);
             const lootKey = `${this.game.slot.currentNodeId}:${lootHost?.getAttribute?.('data-loot-id') || lootBadge.textContent}`;
@@ -2779,7 +2779,7 @@ export class HumanPlaytestBot {
               this._advanceStage('12_STORE_STATS_POTION_AND_BUY_RING');
               break;
             }
-            const storeNotch = this._q('.ib-top-sword-notch');
+            const storeNotch = this._q('.eb-top-sword-notch');
             if (storeNotch) {
               this.clickElement(storeNotch, 'open_store_for_ring');
               this._storePhase2Step = 3;
@@ -2790,7 +2790,7 @@ export class HumanPlaytestBot {
           }
 
           // Engage room Wrecker if alive!
-          const engageOrb = this._q('.ib-engage-reticle');
+          const engageOrb = this._q('.eb-engage-reticle');
           if (engageOrb) {
             if (this.game.slot.currentNodeId === 'NODE_11') {
               this._advanceStage('16_BOSS_LANTERN_AND_ENDING_BREAK');
@@ -2805,8 +2805,8 @@ export class HumanPlaytestBot {
           }
 
           // Otherwise advance along the upper Stack Boss route (Courtyard -> Brute NODE_04 -> Giant NODE_06 -> Shingle Reeve NODE_10 -> the Keeper NODE_11)!
-          const pathBadges = this._qAll('.ib-world-node').filter((n) =>
-            Boolean(n.querySelector('.ib-blue-path-ring'))
+          const pathBadges = this._qAll('.eb-world-node').filter((n) =>
+            Boolean(n.querySelector('.eb-blue-path-ring'))
           );
           if (pathBadges.length > 0) {
             let targetIdx = pathBadges.findIndex((n) =>
@@ -2859,7 +2859,7 @@ export class HumanPlaytestBot {
             this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'cutscene_skip');
             this.cooldownSec = 0.16;
           } else {
-            const skipBtn = this._q('.ib-cutscene-ff-btn');
+            const skipBtn = this._q('.eb-cutscene-ff-btn');
             if (skipBtn) {
               this.clickElement(skipBtn, 'cutscene_skip');
               this.cooldownSec = 0.16;
@@ -2888,7 +2888,7 @@ export class HumanPlaytestBot {
             this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'engage_keeper');
             this.cooldownSec = 0.20;
           } else {
-            const engageOrb = this._q('.ib-engage-reticle');
+            const engageOrb = this._q('.eb-engage-reticle');
             if (engageOrb) {
               this.clickElement(this._parentOrSelf(engageOrb), 'engage_keeper');
               this.cooldownSec = 0.20;
@@ -2932,7 +2932,7 @@ export class HumanPlaytestBot {
             this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'beacons_hologram_tap');
             this.cooldownSec = 0.20;
           } else {
-            const holoNode = this._q('.ib-world-node');
+            const holoNode = this._q('.eb-world-node');
             if (holoNode) {
               this.clickElement(holoNode, 'beacons_hologram_tap');
               this.cooldownSec = 0.20;
@@ -2966,7 +2966,7 @@ export class HumanPlaytestBot {
         if (screen === UI_SCREENS.CUTSCENE) {
           if (this.isGamepadProfile) this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS);
           else {
-            const skipBtn = this._q('.ib-cutscene-ff-btn');
+            const skipBtn = this._q('.eb-cutscene-ff-btn');
             if (skipBtn) this.clickElement(skipBtn);
           }
           this.cooldownSec = 0.16;
@@ -3003,12 +3003,12 @@ export class HumanPlaytestBot {
             break;
           }
           // Engage room Wrecker briefly so we can use the authentic Combat Pause -> `EXIT TO TITLE` button!
-          const engageOrb = this._q('.ib-engage-reticle');
+          const engageOrb = this._q('.eb-engage-reticle');
           if (engageOrb) {
             this.clickElement(this._parentOrSelf(engageOrb));
             this.cooldownSec = 0.20;
           } else {
-            const pathNode = this._q('.ib-blue-path-ring');
+            const pathNode = this._q('.eb-blue-path-ring');
             if (pathNode) this.clickElement(this._parentOrSelf(pathNode));
             this.cooldownSec = 0.20;
           }
@@ -3018,7 +3018,7 @@ export class HumanPlaytestBot {
 
       case '18_SURVIVOR_ARENA_WAVE': {
         if (screen === UI_SCREENS.TITLE) {
-          const tapStart = this._q('.ib-tap-start-prompt');
+          const tapStart = this._q('.eb-tap-start-prompt');
           if (tapStart) {
             if (this.isGamepadProfile) this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS);
             else this.clickElement(tapStart);
@@ -3092,7 +3092,7 @@ export class HumanPlaytestBot {
 
       case '19_MULTIPLAYER_1V1_LOBBY': {
         if (screen === UI_SCREENS.TITLE) {
-          const tapStart = this._q('.ib-tap-start-prompt');
+          const tapStart = this._q('.eb-tap-start-prompt');
           if (tapStart) {
             if (this.isGamepadProfile) this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS);
             else this.clickElement(tapStart);
@@ -3165,7 +3165,7 @@ export class HumanPlaytestBot {
           }
 
           // Pop any floating Fury Skulls if Knight stunned Wrecker
-          const skullEl = this._q('.ib-fury-skull-pop');
+          const skullEl = this._q('.eb-fury-skull-pop');
           if (skullEl) {
             if (this.isGamepadProfile) {
               this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'foe_pvp_fury_skull');
@@ -3306,7 +3306,7 @@ export class HumanPlaytestBot {
         await yieldMacrotask();
       }
 
-      // When `drawSpellRuneOnOverlay` just finished a stroke on `.ib-rune-draw-canvas`,
+      // When `drawSpellRuneOnOverlay` just finished a stroke on `.eb-rune-draw-canvas`,
       // yield once for `CombatHUD`'s real `440ms` multi-stroke `setTimeout` to fire cleanly!
       if (prevRuneWait === 0 && this._pendingRuneWaitSec > 0) {
         await new Promise((resolve) => setTimeout(resolve, 460));

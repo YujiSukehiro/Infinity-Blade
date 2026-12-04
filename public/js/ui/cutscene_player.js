@@ -181,7 +181,7 @@ return Number(vid.currentTime);
 return this.beatStartOffsets[this.lineIndex]||0;
 }
 mount(parent){
-this.el=parent.ownerDocument.createElement("section");this.el.className="ib-screen ib-cutscene-screen is-hidden";this.el.dataset.screen="CUTSCENE";this.el.style.backgroundColor="#05080f";
+this.el=parent.ownerDocument.createElement("section");this.el.className="eb-screen eb-cutscene-screen is-hidden";this.el.dataset.screen="CUTSCENE";this.el.style.backgroundColor="#05080f";
 parent.appendChild(this.el);
 return this;
 }
@@ -395,7 +395,7 @@ this._scheduleBeatTimerOnly();
 _mountCinemaStage(){
 if(!this.el)return;const doc=this.el.ownerDocument;this.el.innerHTML="";const token=++this._videoToken;this._videoErrored=false;this._nativeAudioActive=false;this._gestureGatePending=false;this._pendingAudioReanchor=false;this._tailTransitionFired=false;this._pendingSeekSec=null;this._videoClockActive=false;this._videoBuffering=false;this._pausedBeatRemainMs=null;const canonicalId=resolveCinemaVideoSceneId(this.activeScene?.id);const relVideoPath=this.activeScene?.videoUrl||(canonicalId?`assets/video/cutscenes/${canonicalId}.mp4`:"");this.el.style.backgroundColor=relVideoPath?"#05080f":"transparent";
 if(relVideoPath){
-const nativeVol=hasNativeCinemaAudio(this.activeScene)?this._resolveNativeVideoVolume():0;const useNativeMaster=nativeVol>0.001;const vid=doc.createElement("video");vid.className="ib-cutscene-cinema-video";vid.setAttribute("data-cutscene-video",canonicalId||"CUSTOM");vid.setAttribute("data-video-path",relVideoPath);vid.setAttribute("playsinline","");vid.setAttribute("webkit-playsinline","");vid.setAttribute("preload","auto");vid.setAttribute("muted","");vid.setAttribute("aria-hidden","true");
+const nativeVol=hasNativeCinemaAudio(this.activeScene)?this._resolveNativeVideoVolume():0;const useNativeMaster=nativeVol>0.001;const vid=doc.createElement("video");vid.className="eb-cutscene-cinema-video";vid.setAttribute("data-cutscene-video",canonicalId||"CUSTOM");vid.setAttribute("data-video-path",relVideoPath);vid.setAttribute("playsinline","");vid.setAttribute("webkit-playsinline","");vid.setAttribute("preload","auto");vid.setAttribute("muted","");vid.setAttribute("aria-hidden","true");
 vid.muted=true;vid.defaultMuted=true;
 if(useNativeMaster){
 this._nativeAudioActive=true;
@@ -482,7 +482,7 @@ this._seekAndPlayVideo(this.beatStartOffsets[this.lineIndex]||0);
 }
 };
 const store=this.assetStore||deviceAssetStore;const canUseIdbBlob=!store?.isServiceWorkerControlled&&Boolean(store?.db)&&typeof store?.isAssetInstalled==="function"&&store.isAssetInstalled(relVideoPath)&&typeof store?.fetchArrayBuffer==="function"&&typeof Blob==="function"&&typeof URL?.createObjectURL==="function";
-const scrim=doc.createElement("div");scrim.className="ib-cutscene-cinema-scrim";scrim.setAttribute("aria-hidden","true");scrim.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(180deg,rgba(3,6,12,0.44) 0%,rgba(3,6,12,0.03) 22%,rgba(3,6,12,0.05) 72%,rgba(3,6,12,0.74) 100%);";this._videoEl=vid;this._scrimEl=scrim;this.el.append(vid,scrim);
+const scrim=doc.createElement("div");scrim.className="eb-cutscene-cinema-scrim";scrim.setAttribute("aria-hidden","true");scrim.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(180deg,rgba(3,6,12,0.44) 0%,rgba(3,6,12,0.03) 22%,rgba(3,6,12,0.05) 72%,rgba(3,6,12,0.74) 100%);";this._videoEl=vid;this._scrimEl=scrim;this.el.append(vid,scrim);
 if(canUseIdbBlob){
 store.fetchArrayBuffer(relVideoPath).then((ab)=>{
 if(token!==this._videoToken||this._videoEl!==vid||!ab)return;const blobUrl=URL.createObjectURL(new Blob([ab],{
@@ -493,7 +493,7 @@ if(token!==this._videoToken||this._videoEl!==vid)return;vid.src=this._resolveVid
 }
 else{vid.src=this._resolveVideoUrl(relVideoPath);startWhenSrcAssigned();}
 }
-const host=doc.createElement("div");host.className="ib-cutscene-overlay-host";host.style.cssText="position:absolute;inset:0;z-index:10;pointer-events:none;";this._overlayHost=host;this.el.appendChild(host);
+const host=doc.createElement("div");host.className="eb-cutscene-overlay-host";host.style.cssText="position:absolute;inset:0;z-index:10;pointer-events:none;";this._overlayHost=host;this.el.appendChild(host);
 }
 _seekAndPlayVideo(targetSec){
 const vid=this._videoEl;
@@ -610,20 +610,20 @@ endingId="ENDING_BREAK",subtitle="THE CYCLE CONTINUES"}
 this._clearTimers();this._unbindKeyListener();this._releaseVideo({fadeOutSec:0.26});this.mode="CREDITS";this.creditsSpeed=1;this.activeScene={
 endingId,subtitle};
 if(!this.el)return;this.el.classList.remove("is-hidden");if(this.audio?.currentTrackId!=="track_11"){this.audio?.playMusic?.("track_11",{
-fadeSec:0.28});}const doc=this.el.ownerDocument;this.el.innerHTML="";const wrap=doc.createElement("div");wrap.className="ib-ebb-blackout ib-credits-screen";wrap.setAttribute("data-credits-screen",endingId);const filigreeHtml=`<div class="ib-filigree-rule" data-filigree-divider style="width:min(480px,74vw);" aria-hidden="true"><span class="ib-filigree-line"></span><span class="ib-skerrant-filigree-glyph" aria-hidden="true">──❖──</span><svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none"><path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/></svg><span class="ib-filigree-line is-right"></span></div>`;wrap.innerHTML=`${filigreeHtml}<div class="ib-credits-header"><div class="ib-credits-logo-title">EBBSWORN</div><div class="ib-credits-subtitle">${escapeHtml(subtitle)}</div></div><div class="ib-credits-roll-viewport" data-credits-viewport><div class="ib-credits-roll-track" data-credits-track style="animation-duration:18s;"><div><strong>EBBSWORN</strong> — The sea returns what the Light has taken</div><div><strong>THE PILOT</strong> — Odalie Renn, of the grain-cog <em>Patient Wren</em></div><div><strong>THE LAMP COURT</strong> — Sabeth Marl, Brannoch Tole, Isaude Pell, Hob Capstan, Mistress Evenlode</div><div><strong>BELOW THE WATERLINE</strong> — Fathom Nine, the Bellman</div><div><strong>THE MUSTER</strong> — Two hundred and twelve hands, all answered for</div><div><strong>SKERRANT CANT &amp; THE VENNAR REACH</strong> — An original work</div><div><strong>DESIGN, CODE, ART &amp; SOUND</strong> — The Ebbsworn project</div></div></div>${filigreeHtml}`;const actionsBar=doc.createElement("div");
-actionsBar.className="ib-credits-actions";
-actionsBar.setAttribute("data-credits-actions","true");const ffBtn=doc.createElement("button");ffBtn.type="button";ffBtn.className="ib-btn ib-btn-cyan";ffBtn.setAttribute("data-credits-ff","true");ffBtn.textContent="2x FAST-FORWARD";ffBtn.addEventListener("click",()=>{
+fadeSec:0.28});}const doc=this.el.ownerDocument;this.el.innerHTML="";const wrap=doc.createElement("div");wrap.className="eb-ebb-blackout eb-credits-screen";wrap.setAttribute("data-credits-screen",endingId);const filigreeHtml=`<div class="eb-filigree-rule" data-filigree-divider style="width:min(480px,74vw);" aria-hidden="true"><span class="eb-filigree-line"></span><span class="eb-skerrant-filigree-glyph" aria-hidden="true">──❖──</span><svg class="eb-filigree-diamond" viewBox="0 0 20 10" fill="none"><path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/></svg><span class="eb-filigree-line is-right"></span></div>`;wrap.innerHTML=`${filigreeHtml}<div class="eb-credits-header"><div class="eb-credits-logo-title">EBBSWORN</div><div class="eb-credits-subtitle">${escapeHtml(subtitle)}</div></div><div class="eb-credits-roll-viewport" data-credits-viewport><div class="eb-credits-roll-track" data-credits-track style="animation-duration:18s;"><div><strong>EBBSWORN</strong> — The sea returns what the Light has taken</div><div><strong>THE PILOT</strong> — Odalie Renn, of the grain-cog <em>Patient Wren</em></div><div><strong>THE LAMP COURT</strong> — Sabeth Marl, Brannoch Tole, Isaude Pell, Hob Capstan, Mistress Evenlode</div><div><strong>BELOW THE WATERLINE</strong> — Fathom Nine, the Bellman</div><div><strong>THE MUSTER</strong> — Two hundred and twelve hands, all answered for</div><div><strong>SKERRANT CANT &amp; THE VENNAR REACH</strong> — An original work</div><div><strong>DESIGN, CODE, ART &amp; SOUND</strong> — The Ebbsworn project</div></div></div>${filigreeHtml}`;const actionsBar=doc.createElement("div");
+actionsBar.className="eb-credits-actions";
+actionsBar.setAttribute("data-credits-actions","true");const ffBtn=doc.createElement("button");ffBtn.type="button";ffBtn.className="eb-btn eb-btn-cyan";ffBtn.setAttribute("data-credits-ff","true");ffBtn.textContent="2x FAST-FORWARD";ffBtn.addEventListener("click",()=>{
 this.audio?.playSFX?.("ui_tab_switch");this.creditsSpeed=this.creditsSpeed===2?1:2;const track=wrap.querySelector("[data-credits-track]");
 if(track){
 track.classList.toggle("is-fast-forward",this.creditsSpeed===2);
 track.style.animationDuration=this.creditsSpeed===2?"9s":"18s";
 }
-ffBtn.classList.toggle("ib-btn-gold",this.creditsSpeed===2);ffBtn.textContent=this.creditsSpeed===2?"2x FAST-FORWARD: ON":"2x FAST-FORWARD";this.onAction("CREDITS_FAST_FORWARD",{
+ffBtn.classList.toggle("eb-btn-gold",this.creditsSpeed===2);ffBtn.textContent=this.creditsSpeed===2?"2x FAST-FORWARD: ON":"2x FAST-FORWARD";this.onAction("CREDITS_FAST_FORWARD",{
 speed:this.creditsSpeed,endingId});
-});const contBtn=doc.createElement("button");contBtn.type="button";contBtn.className="ib-btn ib-btn-gold";contBtn.setAttribute("data-credits-continue","true");contBtn.textContent=endingId==="ENDING_ROOT"?"PROCEED TO POST-GAME / NEWGAME+ >":"CONTINUE EBB >";contBtn.addEventListener("click",()=>{
+});const contBtn=doc.createElement("button");contBtn.type="button";contBtn.className="eb-btn eb-btn-gold";contBtn.setAttribute("data-credits-continue","true");contBtn.textContent=endingId==="ENDING_ROOT"?"PROCEED TO POST-GAME / NEWGAME+ >":"CONTINUE EBB >";contBtn.addEventListener("click",()=>{
 this.audio?.playSFX?.("ui_engage_duel");this.hide();this.onAction("CREDITS_COMPLETE",{
 endingId});
-});const titleBtn=doc.createElement("button");titleBtn.type="button";titleBtn.className="ib-btn";titleBtn.setAttribute("data-credits-title","true");titleBtn.textContent="RETURN TO TITLE";titleBtn.addEventListener("click",()=>{
+});const titleBtn=doc.createElement("button");titleBtn.type="button";titleBtn.className="eb-btn";titleBtn.setAttribute("data-credits-title","true");titleBtn.textContent="RETURN TO TITLE";titleBtn.addEventListener("click",()=>{
 this.audio?.playSFX?.("ui_back");this.hide();this.onAction("CREDITS_RETURN_TO_TITLE",{
 endingId});this.onAction("RETURN_TO_TITLE",{
 from:"CREDITS",endingId});
@@ -838,34 +838,34 @@ _renderCutsceneLine(){
 if(!this.el)return;
 if(!this._overlayHost)this._mountCinemaStage();const host=this._overlayHost||this.el;const doc=this.el.ownerDocument;const baseLine=(this.activeScene?.lines||[])[this.lineIndex]||{
 skerrant:"",english:""};const canonicalId=resolveCinemaVideoSceneId(this.activeScene?.id);const rawVeoSubs=canonicalId&&!this.activeScene?.preserveLineDurations?VEO_CINEMA_SUBTITLES[canonicalId]:null;const vSubs=Array.isArray(rawVeoSubs)&&rawVeoSubs.length===(this.activeScene?.lines||[]).length?rawVeoSubs:null;const vSub=vSubs?(vSubs[this.lineIndex]??{e:""}):null;const line=vSub?{...baseLine,speaker:"",skerrant:"",english:vSub.e?(vSub.s?`${vSub.s}: ${vSub.e}`:vSub.e):""}:baseLine;host.innerHTML="";const catcher=doc.createElement("div");
-catcher.className="ib-interactive";
+catcher.className="eb-interactive";
 catcher.style.cssText="position:absolute;inset:0;z-index:20;pointer-events:auto;";
 catcher.addEventListener("pointerdown",()=>{
 if(this._gestureGatePending){this._unlockGestureGateAndStart();return;}
 this._revealSkipPill();
 });const topNotchWrap=doc.createElement("div");
-topNotchWrap.className="ib-exp-top-center";
+topNotchWrap.className="eb-exp-top-center";
 topNotchWrap.style.zIndex="26";
-topNotchWrap.innerHTML=`<div class="ib-top-sword-notch" aria-hidden="true"><svg viewBox="0 0 28 24" width="22" height="19" fill="none" stroke="#f2f8ff" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="19" x2="22" y2="4"/><line x1="7" y1="14" x2="11" y2="18"/><line x1="22" y1="19" x2="6" y2="4"/><line x1="21" y1="14" x2="17" y2="18"/></svg></div>`;let chapterPlate=null;
+topNotchWrap.innerHTML=`<div class="eb-top-sword-notch" aria-hidden="true"><svg viewBox="0 0 28 24" width="22" height="19" fill="none" stroke="#f2f8ff" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="19" x2="22" y2="4"/><line x1="7" y1="14" x2="11" y2="18"/><line x1="22" y1="19" x2="6" y2="4"/><line x1="21" y1="14" x2="17" y2="18"/></svg></div>`;let chapterPlate=null;
 if(this.lineIndex===0){
 const plateMeta=this._resolveChapterPlate();
 if(plateMeta){
 chapterPlate=doc.createElement("div");
-chapterPlate.className="ib-chapter-plate";
+chapterPlate.className="eb-chapter-plate";
 chapterPlate.setAttribute("aria-hidden","true");
 if(plateMeta.chapterTitle){
 const titleEl=doc.createElement("div");
-titleEl.className="ib-chapter-title";
+titleEl.className="eb-chapter-title";
 titleEl.textContent=plateMeta.chapterTitle;
 chapterPlate.appendChild(titleEl);
 }
 const ruleEl=doc.createElement("div");
-ruleEl.className="ib-chapter-rule";
-ruleEl.innerHTML=`<svg class="ib-chapter-rule-diamond" viewBox="0 0 16 10" fill="none"><path d="M1 5 L8 1 L15 5 L8 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.34)"/></svg><span class="ib-chapter-rule-line"></span>`;
+ruleEl.className="eb-chapter-rule";
+ruleEl.innerHTML=`<svg class="eb-chapter-rule-diamond" viewBox="0 0 16 10" fill="none"><path d="M1 5 L8 1 L15 5 L8 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.34)"/></svg><span class="eb-chapter-rule-line"></span>`;
 chapterPlate.appendChild(ruleEl);
 if(plateMeta.chapterSubtitle){
 const subEl=doc.createElement("div");
-subEl.className="ib-chapter-subtitle";
+subEl.className="eb-chapter-subtitle";
 subEl.textContent=plateMeta.chapterSubtitle;
 chapterPlate.appendChild(subEl);
 }
@@ -873,48 +873,48 @@ chapterPlate.appendChild(subEl);
 }
 const makeFiligreeRule=()=>{
 const rule=doc.createElement("div");
-rule.className="ib-filigree-rule";
+rule.className="eb-filigree-rule";
 rule.setAttribute("aria-hidden","true");
-rule.innerHTML=`<span class="ib-filigree-line"></span><svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none"><path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/></svg><span class="ib-filigree-line is-right"></span>`;
+rule.innerHTML=`<span class="eb-filigree-line"></span><svg class="eb-filigree-diamond" viewBox="0 0 20 10" fill="none"><path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/></svg><span class="eb-filigree-line is-right"></span>`;
 return rule;
 };const botBar=doc.createElement("div");
-botBar.className="ib-letterbox-bottom ib-subtitle-ribbon";
+botBar.className="eb-letterbox-bottom eb-subtitle-ribbon";
 botBar.setAttribute("data-subtitle-ribbon","true");
 botBar.style.zIndex="24";
 if(line.skerrant||line.english){
 botBar.appendChild(makeFiligreeRule());
 if(line.skerrant){
 const pEl=doc.createElement("div");
-pEl.className="ib-subtitle-skerrant";
+pEl.className="eb-subtitle-skerrant";
 pEl.textContent=line.speaker?`${line.speaker}: "${line.skerrant}"`:`"${line.skerrant}"`;
 botBar.appendChild(pEl);
 }
 const eEl=doc.createElement("div");
-eEl.className="ib-subtitle-text";
+eEl.className="eb-subtitle-text";
 eEl.textContent=line.english||line.skerrant||"";
 botBar.appendChild(eEl);
 botBar.appendChild(makeFiligreeRule());
 }
 else{
 botBar.style.background="transparent";const eEl=doc.createElement("div");
-eEl.className="ib-subtitle-text";
+eEl.className="eb-subtitle-text";
 eEl.textContent="";
 botBar.appendChild(eEl);
 }
 const totalBeats=Math.max(1,(this.activeScene?.lines||[]).length);const beatNum=Math.min(totalBeats,this.lineIndex+1);const hudBar=doc.createElement("div");
-hudBar.className=`ib-cutscene-hud-bar${this.skipVisible ? " is-revealed" : ""}`;
+hudBar.className=`eb-cutscene-hud-bar${this.skipVisible ? " is-revealed" : ""}`;
 hudBar.setAttribute("data-cutscene-hud-bar","true");const beatBadge=doc.createElement("span");
-beatBadge.className="ib-cutscene-beat-pill";
+beatBadge.className="eb-cutscene-beat-pill";
 beatBadge.setAttribute("data-cutscene-beat",`${beatNum}/${totalBeats}`);
 beatBadge.textContent=`Beat ${beatNum} / ${totalBeats}`;const makeSep=()=>{
 const s=doc.createElement("span");
-s.className="ib-cutscene-hud-sep";
+s.className="eb-cutscene-hud-sep";
 s.setAttribute("aria-hidden","true");
 s.textContent="•";
 return s;
-};const nextBtn=doc.createElement("button");nextBtn.type="button";nextBtn.className="ib-cutscene-next-btn";nextBtn.setAttribute("data-cutscene-next","true");nextBtn.title="Advance Beat (Tap / Space)";nextBtn.textContent="Tap/Space Next";nextBtn.addEventListener("click",(e)=>{e.stopPropagation();this.audio?.playSFX?.("ui_card_select");this.advanceBeat();});const speedBtn=doc.createElement("button");speedBtn.type="button";speedBtn.className="ib-cutscene-next-btn";speedBtn.setAttribute("data-cutscene-speed","true");speedBtn.setAttribute("aria-pressed",this.playbackSpeed===2?"true":"false");speedBtn.title="Toggle 2x Cutscene Speed";speedBtn.textContent=this.playbackSpeed===2?"2x ON":"2x";speedBtn.addEventListener("click",(e)=>{
+};const nextBtn=doc.createElement("button");nextBtn.type="button";nextBtn.className="eb-cutscene-next-btn";nextBtn.setAttribute("data-cutscene-next","true");nextBtn.title="Advance Beat (Tap / Space)";nextBtn.textContent="Tap/Space Next";nextBtn.addEventListener("click",(e)=>{e.stopPropagation();this.audio?.playSFX?.("ui_card_select");this.advanceBeat();});const speedBtn=doc.createElement("button");speedBtn.type="button";speedBtn.className="eb-cutscene-next-btn";speedBtn.setAttribute("data-cutscene-speed","true");speedBtn.setAttribute("aria-pressed",this.playbackSpeed===2?"true":"false");speedBtn.title="Toggle 2x Cutscene Speed";speedBtn.textContent=this.playbackSpeed===2?"2x ON":"2x";speedBtn.addEventListener("click",(e)=>{
 e.stopPropagation();this.audio?.playSFX?.("ui_tab_switch");this.setPlaybackSpeed(this.playbackSpeed===2?1:2);
-});const ffBtn=doc.createElement("button");ffBtn.type="button";ffBtn.className=`ib-cutscene-ff-btn${this.skipVisible ? " is-revealed" : ""}`;ffBtn.setAttribute("data-cutscene-skip","true");ffBtn.title="Skip Cutscene";ffBtn.innerHTML=`<span class="ib-skip-hold-fill" data-skip-hold-fill style="width:0%"></span><span class="ib-skip-label">Skip &gt;&gt;</span>`;const holdFill=ffBtn.querySelector("[data-skip-hold-fill]");const clearHold=()=>{
+});const ffBtn=doc.createElement("button");ffBtn.type="button";ffBtn.className=`eb-cutscene-ff-btn${this.skipVisible ? " is-revealed" : ""}`;ffBtn.setAttribute("data-cutscene-skip","true");ffBtn.title="Skip Cutscene";ffBtn.innerHTML=`<span class="eb-skip-hold-fill" data-skip-hold-fill style="width:0%"></span><span class="eb-skip-label">Skip &gt;&gt;</span>`;const holdFill=ffBtn.querySelector("[data-skip-hold-fill]");const clearHold=()=>{
 if(this._holdTimer){clearTimeout(this._holdTimer);this._holdTimer=null;}
 if(holdFill)holdFill.style.width="0%";
 };ffBtn.addEventListener("pointerdown",(e)=>{
@@ -931,7 +931,7 @@ else host.append(catcher,topNotchWrap,botBar,hudBar);
 if(this._gestureGatePending){
 const gateBtn=doc.createElement("button");
 gateBtn.type="button";
-gateBtn.className="ib-btn ib-btn-gold ib-cutscene-gesture-gate";
+gateBtn.className="eb-btn eb-btn-gold eb-cutscene-gesture-gate";
 gateBtn.setAttribute("data-cutscene-gesture-gate","true");
 gateBtn.setAttribute("aria-label","Tap or press Space to begin cutscene with audio");
 gateBtn.textContent="TAP OR PRESS SPACE TO BEGIN";
@@ -943,11 +943,11 @@ host.appendChild(gateBtn);
 else{this._gestureGateBtn=null;}
 if(Array.isArray(line.choices)&&line.choices.length>0){
 const choiceWrap=doc.createElement("div");
-choiceWrap.className="ib-cutscene-choice-overlay ib-interactive";
+choiceWrap.className="eb-cutscene-choice-overlay eb-interactive";
 choiceWrap.setAttribute("data-cutscene-choice-bar","true");
 choiceWrap.style.cssText="position:absolute;inset:0;z-index:27;display:flex;align-items:center;justify-content:center;gap:24px;pointer-events:auto;";
 for(const ch of line.choices){
-const isTend=ch.id==="CHOICE_TEND_LIGHT"||ch.outcome==="ENDING_TEND";const btn=doc.createElement("button");btn.type="button";btn.className=isTend?"ib-btn ib-btn-cyan":"ib-btn ib-btn-gold";btn.setAttribute("data-cutscene-choice",ch.id);btn.textContent=isTend?"TEND THE LIGHT":"BREAK THE LENS";btn.addEventListener("click",(e)=>{
+const isTend=ch.id==="CHOICE_TEND_LIGHT"||ch.outcome==="ENDING_TEND";const btn=doc.createElement("button");btn.type="button";btn.className=isTend?"eb-btn eb-btn-cyan":"eb-btn eb-btn-gold";btn.setAttribute("data-cutscene-choice",ch.id);btn.textContent=isTend?"TEND THE LIGHT":"BREAK THE LENS";btn.addEventListener("click",(e)=>{
 e.stopPropagation();this.audio?.playSFX?.("ui_engage_duel");this.hide({fadeOutSec:0.22});this.onAction("CUTSCENE_CHOICE",{
 choiceId:ch.id,outcome:ch.outcome});this.onAction(isTend?"LENS_CHOICE_TEND":"LENS_CHOICE_BREAK",{
 choiceId:ch.id});

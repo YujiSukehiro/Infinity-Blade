@@ -530,7 +530,7 @@ test("3. CutscenePlayer shows accessible [data-cutscene-gesture-gate] only when 
   assert.equal(mixer.isSceneMasterPlaying("SCENE_01_FALSE_LIGHT"), false, "Must wait for vid.readyState >= 3 before starting master");
 
   // Promote video to readyState = 4 and fire canplay -> starts video + sceneMaster on the exact same rAF tick!
-  const vid = player.el.querySelector(".ib-cutscene-cinema-video");
+  const vid = player.el.querySelector(".eb-cutscene-cinema-video");
   vid.readyState = 4;
   vid.dispatchEvent({ type: "canplay" });
   await new Promise((r) => setTimeout(r, 15));

@@ -51,10 +51,10 @@ def _bootstrap_uv_if_needed() -> None:
         import torch  # noqa: F401
         import transformers  # noqa: F401
     except ImportError:
-        if os.environ.get("IB_MUSIC_SFX_BOOTSTRAPPED") == "1" or not UV_BIN.exists():
+        if os.environ.get("EB_MUSIC_SFX_BOOTSTRAPPED") == "1" or not UV_BIN.exists():
             raise
         env = os.environ.copy()
-        env["IB_MUSIC_SFX_BOOTSTRAPPED"] = "1"
+        env["EB_MUSIC_SFX_BOOTSTRAPPED"] = "1"
         env["UV_CACHE_DIR"] = UV_CACHE
         env["HF_HUB_OFFLINE"] = "1"
         env["PYTORCH_ENABLE_MPS_FALLBACK"] = "1"

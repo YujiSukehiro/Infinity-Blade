@@ -1596,7 +1596,7 @@ await this.openCharacterStore();
 }else if(autostart==='pvp'){await this.startMultiplayerMode({autoStartRoundAsFoe:true});
 }else{await this.enterTitleScreen({skipSplash});
 }
-if(typeof globalThis.window!=='undefined'){globalThis.window.__IB_GAME__=this;
+if(typeof globalThis.window!=='undefined'){globalThis.window.__EB_GAME__=this;
 }
 const rawHumanLatency=params.get('human_latency');
 const parsedHumanLatencyMs=
@@ -1703,7 +1703,7 @@ this.ui?.setLoadingScreen?.({visible:true,title,subtitle,progressPct,tip:tip||th
 }
 _setTransitionLoadingPill(visible,label='LOADING THE STACK...',{immediate=false}={}){const doc=this.uiRoot?.ownerDocument||globalThis.document;
 if(!doc||!this.uiRoot||typeof doc.createElement!=='function')return;
-let el=this.uiRoot.querySelector?.('[data-ib-loading-pill]');
+let el=this.uiRoot.querySelector?.('[data-eb-loading-pill]');
 if(!visible){if(this._loadingIndicatorTimer){clearTimeout(this._loadingIndicatorTimer);
 this._loadingIndicatorTimer=null;
 }
@@ -1711,9 +1711,9 @@ if(el)el.style.display='none';
 return;
 }
 const showNow=()=>{if(!this.uiRoot)return;
-let pill=this.uiRoot.querySelector?.('[data-ib-loading-pill]');
+let pill=this.uiRoot.querySelector?.('[data-eb-loading-pill]');
 if(!pill){pill=doc.createElement('div');
-pill.setAttribute('data-ib-loading-pill','true');
+pill.setAttribute('data-eb-loading-pill','true');
 pill.style.cssText=
 'position:fixed;right:18px;bottom:16px;z-index:9999;pointer-events:none;'+
 'padding:6px 12px;border-radius:999px;background:rgba(6,10,18,0.86);'+
@@ -1779,7 +1779,7 @@ let bgBadge=null;
 let continueEarlyResolve=null;
 const ensureBgBadge=()=>{if(bgBadge||!doc||!this.uiRoot||typeof doc.createElement!=='function')return bgBadge;
 bgBadge=doc.createElement('div');
-bgBadge.setAttribute('data-ib-bg-install-pill','true');
+bgBadge.setAttribute('data-eb-bg-install-pill','true');
 bgBadge.style.cssText=
 'position:fixed;left:16px;bottom:14px;z-index:9998;pointer-events:none;'+
 'padding:6px 12px;border-radius:999px;background:rgba(6,10,18,0.88);'+
@@ -1789,7 +1789,7 @@ this.uiRoot.appendChild(bgBadge);
 return bgBadge;
 };
 if(showOverlay&&doc&&this.uiRoot&&typeof doc.createElement==='function'){overlay=doc.createElement('div');
-overlay.setAttribute('data-ib-device-installer','true');
+overlay.setAttribute('data-eb-device-installer','true');
 overlay.style.cssText=
 'position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;'+
 'background:radial-gradient(circle at 50% 38%, rgba(18,28,46,0.96), rgba(4,6,11,0.99));'+
@@ -3948,27 +3948,27 @@ const totalPoints=allList.reduce((acc,a)=>acc+(a.points||0),0);
 const earnedPoints=allList.reduce((acc,a)=>acc+(unlockedMap[a.id]?(a.points||0):0),0
 );
 const backdrop=doc.createElement('div');
-backdrop.className='ib-modal-backdrop ib-interactive';
+backdrop.className='eb-modal-backdrop eb-interactive';
 backdrop.setAttribute('data-achievements-modal','1');
 backdrop.style.cssText='position:absolute;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,8,14,0.82);pointer-events:auto;';
 const rowsHtml=allList
 .map((ach)=>{const isUnlocked=Boolean(unlockedMap[ach.id]);
 const borderCol=isUnlocked?'rgba(238,196,98,0.65)':'rgba(115,130,145,0.32)';
-const titleCol=isUnlocked?'var(--ib-gold-bright)':'var(--ib-text-silver)';
+const titleCol=isUnlocked?'var(--eb-gold-bright)':'var(--eb-text-silver)';
 const badgeText=isUnlocked?'UNLOCKED':(ach.secret?'SECRET':'LOCKED');
 const badgeCol=isUnlocked?'#4ed16e':'#8d9aa8';
 return `
      <div data-ach-id="${ach.id}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;background:rgba(10,16,24,0.92);border:1px solid ${borderCol};">
       <div style="text-align:left;">
-       <div style="font-family:var(--ib-font-display);font-size:0.88rem;color:${titleCol};">
+       <div style="font-family:var(--eb-font-display);font-size:0.88rem;color:${titleCol};">
         ${isUnlocked ? '🏆 ' : ''}${ach.title} <span style="font-size:0.7rem;opacity:0.7;">(${ach.patch})</span>
        </div>
-       <div style="font-size:0.76rem;color:var(--ib-text-silver);margin-top:3px;">
+       <div style="font-size:0.76rem;color:var(--eb-text-silver);margin-top:3px;">
         ${ach.description}
        </div>
       </div>
       <div style="text-align:right;white-space:nowrap;">
-       <div style="font-family:var(--ib-font-num);font-weight:800;font-size:0.86rem;color:var(--ib-gold-bright);">${ach.points} G</div>
+       <div style="font-family:var(--eb-font-num);font-weight:800;font-size:0.86rem;color:var(--eb-gold-bright);">${ach.points} G</div>
        <div style="font-size:0.66rem;font-weight:800;letter-spacing:0.06em;color:${badgeCol};">${badgeText}</div>
       </div>
      </div>
@@ -3976,17 +3976,17 @@ return `
 })
 .join('');
 backdrop.innerHTML=`
-   <div class="ib-panel ib-panel-gold ib-modal-card" style="width:min(640px,92vw);max-height:84vh;display:flex;flex-direction:column;gap:12px;padding:18px 20px;">
+   <div class="eb-panel eb-panel-gold eb-modal-card" style="width:min(640px,92vw);max-height:84vh;display:flex;flex-direction:column;gap:12px;padding:18px 20px;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(238,196,98,0.38);padding-bottom:8px;">
      <div>
-      <div style="font-family:var(--ib-font-display);font-size:1.15rem;color:var(--ib-gold-bright);letter-spacing:0.08em;">
+      <div style="font-family:var(--eb-font-display);font-size:1.15rem;color:var(--eb-gold-bright);letter-spacing:0.08em;">
        GAME CENTER ACHIEVEMENTS
       </div>
-      <div style="font-size:0.76rem;color:var(--ib-text-silver);">
+      <div style="font-size:0.76rem;color:var(--eb-text-silver);">
        Unlocked ${unlockedCount} / ${allList.length} • ${earnedPoints} / ${totalPoints} G
       </div>
      </div>
-     <button class="ib-btn ib-btn-gold" data-ach-close>CLOSE</button>
+     <button class="eb-btn eb-btn-gold" data-ach-close>CLOSE</button>
     </div>
     <div style="display:grid;gap:8px;overflow-y:auto;max-height:58vh;padding-right:4px;">
      ${rowsHtml}
@@ -4886,7 +4886,7 @@ if(intent.type==='BLOCK_END'||intent.type==='DODGE_END'){return;
 };
 const onWheel=(e)=>{if(this.phase==='EXPLORATION'){if(e.cancelable)e.preventDefault();
 this.panExplorationCamera((e.deltaX||0)*0.14,-(e.deltaY||0)*0.10);
-}else if(this.phase==='STORE'){if(e.target?.closest?.('.ib-inv-carousel, .ib-modal-card'))return;
+}else if(this.phase==='STORE'){if(e.target?.closest?.('.eb-inv-carousel, .eb-modal-card'))return;
 const dx=Math.abs(e.deltaX||0)>Math.abs(e.deltaY||0)?e.deltaX:e.deltaY;
 if(Math.abs(dx)>0.2){if(e.cancelable)e.preventDefault();
 this.storePortraitYawDeg+=dx*0.25;
@@ -4925,7 +4925,7 @@ this.sceneActors.hero.setTransform(pos,rot,1.0);
 const endStoreDrag=(e)=>{storeDragX=null;
 if(canvasDownPt&&this.phase==='EXPLORATION'&&e?.type==='pointerup'){const dist=Math.hypot((e.clientX??canvasDownPt.x)-canvasDownPt.x,(e.clientY??canvasDownPt.y)-canvasDownPt.y);
 canvasDownPt=null;
-if(dist<9){if(e)e._ibCanvasPropTapHandled=true;
+if(dist<9){if(e)e._ebCanvasPropTapHandled=true;
 const rect=canvas.getBoundingClientRect();
 this.tryPickWorldProp3D(e.clientX-rect.left,e.clientY-rect.top,rect.width,rect.height,{poiGuided:true,});
 }
@@ -4935,8 +4935,8 @@ this.tryPickWorldProp3D(e.clientX-rect.left,e.clientY-rect.top,rect.width,rect.h
 canvas.addEventListener('pointerup',endStoreDrag);
 canvas.addEventListener('pointercancel',endStoreDrag);
 canvas.addEventListener('dblclick',(e)=>{if(this.phase!=='STORE')return;
-if(e?._ibStoreZoomHandled)return;
-if(e)e._ibStoreZoomHandled=true;
+if(e?._ebStoreZoomHandled)return;
+if(e)e._ebStoreZoomHandled=true;
 this.toggleStoreZoomMode({source:'CANVAS_DBLCLICK',playSfx:true,syncUI:true});
 });
 if(this.uiRoot&&typeof this.uiRoot.addEventListener==='function'){let downPt=null;
@@ -4952,16 +4952,16 @@ this.uiRoot.addEventListener('pointerup',(e)=>{if(!downPt||this.phase!=='EXPLORA
 const dist=Math.hypot(e.clientX-downPt.x,e.clientY-downPt.y);
 const tag=String(downPt.target?.tagName||'').toUpperCase();
 const isButtonOrBadge=
-tag==='BUTTON'||Boolean(downPt.target?.closest?.('button, .ib-world-node'));
+tag==='BUTTON'||Boolean(downPt.target?.closest?.('button, .eb-world-node'));
 downPt=null;
-if(!e?._ibCanvasPropTapHandled&&dist<9&&!isButtonOrBadge){const rect=canvas.getBoundingClientRect();
+if(!e?._ebCanvasPropTapHandled&&dist<9&&!isButtonOrBadge){const rect=canvas.getBoundingClientRect();
 this.tryPickWorldProp3D(e.clientX-rect.left,e.clientY-rect.top,rect.width,rect.height,{poiGuided:true,});
 }
 });
-this.uiRoot.addEventListener('click',(e)=>{if(this.phase==='STORE'&&e.target?.closest?.('[data-store-zoom-toggle]')){if(this._storeZoomHandledByUiActionStamp||e?._ibStoreZoomHandled){this._storeZoomHandledByUiActionStamp=false;
+this.uiRoot.addEventListener('click',(e)=>{if(this.phase==='STORE'&&e.target?.closest?.('[data-store-zoom-toggle]')){if(this._storeZoomHandledByUiActionStamp||e?._ebStoreZoomHandled){this._storeZoomHandledByUiActionStamp=false;
 return;
 }
-if(e)e._ibStoreZoomHandled=true;
+if(e)e._ebStoreZoomHandled=true;
 this.toggleStoreZoomMode({source:'DOM_ZOOM_TOGGLE',playSfx:true,syncUI:true});
 return;
 }
@@ -4969,25 +4969,25 @@ if(this.phase==='ARENA_PVP'&&e.target?.closest?.('[data-foe-special]')){this.tri
 return;
 }
 if(this.phase!=='COMBAT'||!this.combatFSM)return;
-const magicTarget=e.target?.closest?.('[data-magic-btn], .ib-radial-magic');
+const magicTarget=e.target?.closest?.('[data-magic-btn], .eb-radial-magic');
 if(magicTarget&&this.combatFSM.magicController.isReady()){this.audio.playSFX('magic_canvas_hum');
 this.combatFSM.handleIntent({type:'MAGIC_TAP'});
 this._syncCombatHUD();
 return;
 }
-const superTarget=e.target?.closest?.('[data-super-btn], .ib-radial-super');
+const superTarget=e.target?.closest?.('[data-super-btn], .eb-radial-super');
 if(superTarget&&this.combatFSM.superMeter>=100){this.audio.playSFX('super_burst');
 this.combatFSM.handleIntent({type:'SUPER_TAP'});
 this._syncCombatHUD();
 }
 });
 this.uiRoot.addEventListener('dblclick',(e)=>{if(this.phase!=='STORE')return;
-if(e.target?.closest?.('.ib-inv-left-rail, .ib-store-detail-card, .ib-modal-card, .ib-modal-backdrop, button, input, select, a, [data-store-zoom-toggle]'
+if(e.target?.closest?.('.eb-inv-left-rail, .eb-store-detail-card, .eb-modal-card, .eb-modal-backdrop, button, input, select, a, [data-store-zoom-toggle]'
 )
 ){return;
 }
-if(e?._ibStoreZoomHandled)return;
-if(e)e._ibStoreZoomHandled=true;
+if(e?._ebStoreZoomHandled)return;
+if(e)e._ebStoreZoomHandled=true;
 this.toggleStoreZoomMode({source:'STAGE_DBLCLICK',playSfx:true,syncUI:true});
 });
 }
@@ -5029,7 +5029,7 @@ return[...this.uiRoot.querySelectorAll(selector)].filter((el)=>this._isVisibleGa
 _queryVisibleGamepad(selector){return this._queryVisibleGamepadAll(selector)[0]||null;
 }
 _findVisibleGamepadButtonByText(substr){const needle=String(substr||'').toUpperCase();
-for(const btn of this._queryVisibleGamepadAll('button, .ib-tap-start-prompt, .ib-world-node')){const txt=String(btn.textContent||btn.innerHTML||'').replace(/<[^>]+>/g,' ').toUpperCase();
+for(const btn of this._queryVisibleGamepadAll('button, .eb-tap-start-prompt, .eb-world-node')){const txt=String(btn.textContent||btn.innerHTML||'').replace(/<[^>]+>/g,' ').toUpperCase();
 if(txt.includes(needle))return btn;
 }
 return null;
@@ -5127,7 +5127,7 @@ if(this.phase==='TITLE'){if(this.uiRoot?.querySelector?.('[data-achievements-mod
 }
 return;
 }
-if(this.phase==='EXPLORATION'){const inspBtn=this._queryVisibleGamepad('.ib-inspect-btn');
+if(this.phase==='EXPLORATION'){const inspBtn=this._queryVisibleGamepad('.eb-inspect-btn');
 if(inspBtn)inspBtn.click();
 return;
 }
@@ -5150,13 +5150,13 @@ if(this.phase==='TITLE'&&!this.uiRoot?.querySelector?.('[data-achievements-modal
 if(menuBtns.length>0){this._gamepadTitleMenuIndex=
 (this._gamepadTitleMenuIndex+delta+menuBtns.length)%menuBtns.length;
 }
-}else if(this.phase==='EXPLORATION'&&(leftEdge||rightEdge)){const pathBadges=this._queryVisibleGamepadAll('.ib-world-node').filter((n)=>
-Boolean(n.querySelector?.('.ib-blue-path-ring'))
+}else if(this.phase==='EXPLORATION'&&(leftEdge||rightEdge)){const pathBadges=this._queryVisibleGamepadAll('.eb-world-node').filter((n)=>
+Boolean(n.querySelector?.('.eb-blue-path-ring'))
 );
 if(pathBadges.length>0){this._gamepadExplorePathIndex=
 (this._gamepadExplorePathIndex+delta+pathBadges.length)%pathBadges.length;
 }
-}else if(this.phase==='STORE'&&(leftEdge||rightEdge)){const cards=this._queryVisibleGamepadAll('.ib-carousel-card');
+}else if(this.phase==='STORE'&&(leftEdge||rightEdge)){const cards=this._queryVisibleGamepadAll('.eb-carousel-card');
 if(cards.length>0){const selId=this.ui?.characterStoreUI?.selectedItemId||null;
 let curIdx=cards.findIndex((c)=>
 (selId&&(c.dataset?.itemId===selId||c.getAttribute?.('data-item-id')===selId))||
@@ -5236,7 +5236,7 @@ this.ui.combatHUD._syncDOM?.();
 }
 return;
 }
-if(activeScreen===UI_SCREENS.CUTSCENE||this.phase==='CUTSCENE'){const skipBtn=this._queryVisibleGamepad('.ib-cutscene-ff-btn');
+if(activeScreen===UI_SCREENS.CUTSCENE||this.phase==='CUTSCENE'){const skipBtn=this._queryVisibleGamepad('.eb-cutscene-ff-btn');
 if(skipBtn)this._activateGamepadDOMTarget(skipBtn);
 else this.ui?.emit?.('CUTSCENE_COMPLETE',{});
 return;
@@ -5248,7 +5248,7 @@ if(swordBtn)this._activateGamepadDOMTarget(swordBtn);
 else this.ui?.emit?.('LENS_CHOICE_BREAK',{});
 return;
 }
-if((this.phase==='COMBAT'||this.phase==='ARENA_PVP')&&this.combatFSM&&!this.combatPaused){if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe'){const skullEl=this._queryVisibleGamepad('.ib-fury-skull-pop');
+if((this.phase==='COMBAT'||this.phase==='ARENA_PVP')&&this.combatFSM&&!this.combatPaused){if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe'){const skullEl=this._queryVisibleGamepad('.eb-fury-skull-pop');
 if(skullEl){skullEl.click();
 return;
 }
@@ -5262,7 +5262,7 @@ this._syncCombatHUD();
 return;
 }
 }
-if(activeScreen===UI_SCREENS.CUTSCENE||this.phase==='CUTSCENE'){const skipBtn=this._queryVisibleGamepad('.ib-cutscene-ff-btn');
+if(activeScreen===UI_SCREENS.CUTSCENE||this.phase==='CUTSCENE'){const skipBtn=this._queryVisibleGamepad('.eb-cutscene-ff-btn');
 if(skipBtn)skipBtn.click();
 else this.ui?.emit?.('CUTSCENE_COMPLETE',{});
 }else if(activeScreen===UI_SCREENS.EBB_CARD){const beginBtn=this._queryVisibleGamepad('[data-begin-bl]');
@@ -5281,7 +5281,7 @@ this._findVisibleGamepadButtonByText('CONTINUE')||
 this._findVisibleGamepadButtonByText('PROCEED');
 if(credBtn)credBtn.click();
 else this.ui?.emit?.('CREDITS_COMPLETE',{endingId:'ENDING_BREAK'});
-}else if(activeScreen===UI_SCREENS.HOLOGRAM_CONSOLE){const holoNode=this._queryVisibleGamepad('.ib-world-node');
+}else if(activeScreen===UI_SCREENS.HOLOGRAM_CONSOLE){const holoNode=this._queryVisibleGamepad('.eb-world-node');
 if(holoNode)holoNode.click();
 else this.ui?.emit?.('HOLOGRAM_PROCEED_NEXT_EBB',{endingId:'ENDING_BREAK'});
 }else if(activeScreen===UI_SCREENS.ARENA_PVP){const subMode=this.ui?.arenaHUD?.state?.subMode;
@@ -5295,15 +5295,15 @@ else this.ui?.emit?.('ARENA_START_ROUND',{});
 }else if(this.phase==='STORE'){if(this.ui?.characterStoreUI?.viewMode==='STATS'){const plusBtn=this._queryVisibleGamepadAll('button').find((b)=>String(b.textContent||'').trim()==='+'
 );
 if(plusBtn)plusBtn.click();
-}else{const orb=this._queryVisibleGamepad('.ib-action-orb-lg');
+}else{const orb=this._queryVisibleGamepad('.eb-action-orb-lg');
 if(orb&&String(orb.textContent||'').trim()!=='✓'){orb.click();
 }
 }
-}else if(this.phase==='TITLE'){const splash=this._queryVisibleGamepad('.ib-splash-overlay');
+}else if(this.phase==='TITLE'){const splash=this._queryVisibleGamepad('.eb-splash-overlay');
 if(splash){this._activateGamepadDOMTarget(splash);
 return;
 }
-const tapStart=this._queryVisibleGamepad('.ib-tap-start-prompt');
+const tapStart=this._queryVisibleGamepad('.eb-tap-start-prompt');
 if(tapStart){this._activateGamepadDOMTarget(tapStart);
 return;
 }
@@ -5323,11 +5323,11 @@ if(this._activeGuidedWalk){if(this._activeGuidedWalk.elapsedSec>=0.25){this.comp
 }
 return;
 }
-const engageOrb=this._queryVisibleGamepad('.ib-engage-reticle');
+const engageOrb=this._queryVisibleGamepad('.eb-engage-reticle');
 if(engageOrb){this._activateGamepadDOMTarget(engageOrb.parentElement||engageOrb.parentNode||engageOrb);
 }else if(this.currentEncounterSpec){this.ui?.emit?.('ENGAGE_FOE',{foeId:this.currentEncounterSpec.foeId,poiGuided:true,});
-}else{const pathBadges=this._queryVisibleGamepadAll('.ib-world-node').filter((n)=>
-Boolean(n.querySelector?.('.ib-blue-path-ring'))
+}else{const pathBadges=this._queryVisibleGamepadAll('.eb-world-node').filter((n)=>
+Boolean(n.querySelector?.('.eb-blue-path-ring'))
 );
 if(pathBadges.length>0){const targetBadge=pathBadges[this._gamepadExplorePathIndex%pathBadges.length];
 this._activateGamepadDOMTarget(targetBadge);
@@ -5347,7 +5347,7 @@ if(potBtn)potBtn.click();
 }
 return;
 }
-if(this.phase==='EXPLORATION'){const inspBtn=this._queryVisibleGamepad('.ib-inspect-btn');
+if(this.phase==='EXPLORATION'){const inspBtn=this._queryVisibleGamepad('.eb-inspect-btn');
 if(inspBtn)inspBtn.click();
 return;
 }
@@ -5368,7 +5368,7 @@ case 'CAST_PRIMARY_MAGIC':{if(this.phase==='EXPLORATION'){if(this._activeGuidedW
 }
 return;
 }
-const lootBadge=this._queryVisibleGamepad('.ib-loot-target:not(.is-locked-chest)');
+const lootBadge=this._queryVisibleGamepad('.eb-loot-target:not(.is-locked-chest)');
 if(lootBadge){this._activateGamepadDOMTarget(lootBadge.parentElement||lootBadge.parentNode||lootBadge);
 return;
 }
@@ -5820,7 +5820,7 @@ mt.accumSec=(mt.accumSec||0)+(Number(dt)||0.016);
 if(mt.accumSec<2.5)return;
 mt.accumSec=0;
 try{const payload=JSON.stringify(this.getMobileDiagnosticsSnapshot());
-if(typeof globalThis.fetch==='function'){globalThis.fetch('/__ib_telemetry',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,keepalive:true,}).catch(()=>{mt.enabled=false;
+if(typeof globalThis.fetch==='function'){globalThis.fetch('/__eb_telemetry',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,keepalive:true,}).catch(()=>{mt.enabled=false;
 });
 }
 }catch{mt.enabled=false;
@@ -5946,7 +5946,7 @@ if(this._lastFrameMs===null)this._lastFrameMs=nowMs;
 const dt=Math.min(0.05,Math.max(0.001,(nowMs-this._lastFrameMs)*0.001));
 this._lastFrameMs=nowMs;
 try{this.stepFrame(dt);
-}catch(err){console.error('[IB Loop Error]',err);
+}catch(err){console.error('[Loop Error]',err);
 this.playtestBot?._recordAnomaly?.('LOOP_EXCEPTION',String(err?.message||err));
 }finally{if(this._rafId!==null){this._rafId=globalThis.requestAnimationFrame(tick);
 }
@@ -5980,14 +5980,14 @@ this.audio?.stopMusic(0.05);
 }
 export async function bootGameBrowser(doc=globalThis.document){if(!doc||!doc.body)return null;
 let canvas=
-doc.querySelector('#gl-canvas, #ib-canvas, #game-canvas, canvas');
+doc.querySelector('#gl-canvas, #eb-canvas, #game-canvas, canvas');
 if(!canvas){canvas=doc.createElement('canvas');
 canvas.id='gl-canvas';
 canvas.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;';
 doc.body.appendChild(canvas);
 }
 let uiRoot=
-doc.querySelector('#ui-root, #ib-ui-root, #app');
+doc.querySelector('#ui-root, #eb-ui-root, #app');
 if(!uiRoot){uiRoot=doc.createElement('div');
 uiRoot.id='ui-root';
 doc.body.appendChild(uiRoot);

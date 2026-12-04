@@ -868,9 +868,9 @@
           if (o.position && o.quaternion && o.scale) {
             o.userData = {
               ...o.userData,
-              ibBindRestPos: o.position.clone(),
-              ibBindRestQuat: o.quaternion.clone(),
-              ibBindRestScale: o.scale.clone(),
+              ebBindRestPos: o.position.clone(),
+              ebBindRestQuat: o.quaternion.clone(),
+              ebBindRestScale: o.scale.clone(),
             };
           }
           if (o.name) {
@@ -974,16 +974,16 @@
           runeRing.position.y = 0.93;
           grp.add(plinth, runeRing);
 
-          const ibAsset = await this._loadGLTF("/assets/models/equipment/wpn_43.glb", true);
-          const ibObj = ibAsset.scene.clone(true);
-          ibObj.position.set(0, 1.05, 0);
-          ibObj.rotation.set(Math.PI, 0, 0);
-          ibObj.scale.setScalar(1.10);
-          ibObj.visible = false;
-          grp.add(ibObj);
+          const ebAsset = await this._loadGLTF("/assets/models/equipment/wpn_43.glb", true);
+          const ebObj = ebAsset.scene.clone(true);
+          ebObj.position.set(0, 1.05, 0);
+          ebObj.rotation.set(Math.PI, 0, 0);
+          ebObj.scale.setScalar(1.10);
+          ebObj.visible = false;
+          grp.add(ebObj);
 
           this.stageGroup.add(grp);
-          this.activeProps.push({ spec: propSpec, obj: grp, slottedBlade: ibObj });
+          this.activeProps.push({ spec: propSpec, obj: grp, slottedBlade: ebObj });
         } else if (propSpec.kind === "BEACONS_HOLOGRAM_3D" || propSpec.kind === "EARTH_MOON_HOLOGRAM_3D") {
           const holo = buildHologram3DGroup(
             this.globeTextures,
@@ -1000,13 +1000,13 @@
           const obMesh = obAsset.scene.clone(true);
           grp.add(obMesh);
 
-          const ibAsset = await this._loadGLTF("/assets/models/equipment/wpn_43.glb", true);
-          const ibObj = ibAsset.scene.clone(true);
-          ibObj.position.set(0, 1.26, 0);
-          ibObj.rotation.set(Math.PI, 0, 0);
-          ibObj.scale.setScalar(1.08);
-          ibObj.visible = false;
-          grp.add(ibObj);
+          const ebAsset = await this._loadGLTF("/assets/models/equipment/wpn_43.glb", true);
+          const ebObj = ebAsset.scene.clone(true);
+          ebObj.position.set(0, 1.26, 0);
+          ebObj.rotation.set(Math.PI, 0, 0);
+          ebObj.scale.setScalar(1.08);
+          ebObj.visible = false;
+          grp.add(ebObj);
 
           const beamCore = new THREE.Mesh(
             new THREE.CylinderGeometry(0.11, 0.16, 6.5, 24, 1, true),
@@ -1068,7 +1068,7 @@
           grp.add(activeFx);
 
           this.stageGroup.add(grp);
-          this.activeProps.push({ spec: propSpec, obj: grp, slottedBlade: ibObj, activeFx, haloRing });
+          this.activeProps.push({ spec: propSpec, obj: grp, slottedBlade: ebObj, activeFx, haloRing });
         } else if (propSpec.kind === "LAMPFIRE_CHAINS_RIG") {
           const grp = new THREE.Group();
           const chainMat = new THREE.MeshStandardMaterial({

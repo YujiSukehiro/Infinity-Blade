@@ -965,7 +965,7 @@ test('Cycle 03 Weapon-Weight Feel (42ms/58ms/78ms Hitstop, Ribbon Span, SFX Pitc
   const talonWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_02); // Curved hawkbill 0.88m
   const steelWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_01); // Arming sword 0.94m
   const axeWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_03);   // Wrecking Adze
-  const ibWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_43);    // Dead Reckoning
+  const ebWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_43);    // Dead Reckoning
   const balloonWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_30); // Bladder Buoy
   const fingerWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_35);  // Last Sounding
 
@@ -980,7 +980,7 @@ test('Cycle 03 Weapon-Weight Feel (42ms/58ms/78ms Hitstop, Ribbon Span, SFX Pitc
   assert.ok(talonWeight.cameraImpulseScale < steelWeight.cameraImpulseScale && steelWeight.cameraImpulseScale < axeWeight.cameraImpulseScale);
   assert.ok(talonWeight.sfxPitchScale > steelWeight.sfxPitchScale && steelWeight.sfxPitchScale > axeWeight.sfxPitchScale);
 
-  assert.equal(ibWeight.specialFeedback, 'RELIC_AEGIS');
+  assert.equal(ebWeight.specialFeedback, 'RELIC_AEGIS');
   assert.equal(balloonWeight.specialFeedback, 'BALLOON_BOUNCE');
   assert.equal(fingerWeight.specialFeedback, 'FINGER_POKE');
 
@@ -1452,7 +1452,7 @@ test('Cycle 06 Physical Shield Block-Skid Knockback (-0.14m/-0.28m + 0.68m Boot-
   );
 
   // 3) Wrong-Angle Parry Swipe (`DIR.U` vertical swipe against `L -> R` horizontal parryable swing) ->
-  //    emits `PARRY_MISSED_ANGLE` & routes `"WRONG PARRY ANGLE!"` to `.ib-combat-sub-alert` (`opts.subAlert === true`)!
+  //    emits `PARRY_MISSED_ANGLE` & routes `"WRONG PARRY ANGLE!"` to `.eb-combat-sub-alert` (`opts.subAlert === true`)!
   hudCallouts.length = 0;
   fsm.handleIntent({ type: 'BLOCK_END' });
   fsm.startFoeChain([
@@ -4040,8 +4040,8 @@ test('Cycle 18 Store Zoom Toggle ([data-store-zoom-toggle] + Turntable Double-Cl
   assert.equal(game.renderer.storeZoomMode, 'HERO');
   assert.equal(zoomBtn.getAttribute('data-zoom-mode'), 'HERO');
 
-  // 3) Double-clicking (`dblclick`) on the Store 3D Turntable stage (`.ib-inv-right-stage`) and `canvas` toggles `HERO <-> FULL_BODY`!
-  const rightStage = uiRoot.querySelector('.ib-inv-right-stage');
+  // 3) Double-clicking (`dblclick`) on the Store 3D Turntable stage (`.eb-inv-right-stage`) and `canvas` toggles `HERO <-> FULL_BODY`!
+  const rightStage = uiRoot.querySelector('.eb-inv-right-stage');
   assert.ok(rightStage, 'Store right turntable stage must exist');
   rightStage.dispatchBubbling('dblclick');
   assert.equal(game.storeZoomMode, 'FULL_BODY', 'Stage dblclick in STORE must toggle HERO -> FULL_BODY');
@@ -4050,8 +4050,8 @@ test('Cycle 18 Store Zoom Toggle ([data-store-zoom-toggle] + Turntable Double-Cl
   canvas.dispatchBubbling('dblclick');
   assert.equal(game.storeZoomMode, 'HERO', 'Canvas dblclick in STORE must toggle FULL_BODY -> HERO');
 
-  // Double-clicking inside `.ib-inv-left-rail` in STORE must NOT toggle zoom
-  const leftRail = uiRoot.querySelector('.ib-inv-left-rail');
+  // Double-clicking inside `.eb-inv-left-rail` in STORE must NOT toggle zoom
+  const leftRail = uiRoot.querySelector('.eb-inv-left-rail');
   assert.ok(leftRail);
   leftRail.dispatchBubbling('dblclick');
   assert.equal(game.storeZoomMode, 'HERO', 'Double-clicking left inventory carousel must not toggle Store zoom');

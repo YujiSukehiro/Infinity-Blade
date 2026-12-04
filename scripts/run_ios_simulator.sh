@@ -102,7 +102,7 @@ if [[ "$MODE" == "--safari" || "$MODE" == "--bot-zeta" ]]; then
   [[ "$MODE" == "--bot-zeta" ]] && TARGET_URL="http://127.0.0.1:8090/?bot=zeta&fresh=1"
   if ! lsof -iTCP:8090 -sTCP:LISTEN >/dev/null 2>&1; then
     echo "-> Starting local Ebbsworn HTTP 206 server on :8090..."
-    nohup python3 "$ROOT_DIR/scripts/serve_https_lan.py" --host 0.0.0.0 --port 8090 >/tmp/ib_sim_server.log 2>&1 &
+    nohup python3 "$ROOT_DIR/scripts/serve_https_lan.py" --host 0.0.0.0 --port 8090 >/tmp/eb_sim_server.log 2>&1 &
     sleep 1
   fi
   echo "-> Opening $TARGET_URL in iOS MobileSafari ($DEVICE_NAME)..."

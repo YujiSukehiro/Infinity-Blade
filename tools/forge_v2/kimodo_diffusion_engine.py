@@ -231,7 +231,7 @@ class KimodoTwoStageDiffusionEngine:
             raise FileNotFoundError(f"Kimodo-SOMA-SEED-v1.1 snapshot not found in {hub_cache}")
 
         self.device = torch.device("cpu")
-        if prefer_mps and os.environ.get("IB_FORCE_CPU", "0") != "1":
+        if prefer_mps and os.environ.get("EB_FORCE_CPU", "0") != "1":
             try:
                 if torch.backends.mps.is_available():
                     _ = torch.zeros(4, device="mps") + 1.0

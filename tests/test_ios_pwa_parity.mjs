@@ -130,7 +130,7 @@ test('2. index.html & style.css iOS Safari viewport-fit=cover, Dynamic Island sa
   assert.match(css, /env\(safe-area-inset-left/);
   assert.match(css, /touch-action:\s*none/);
   assert.match(css, /-webkit-user-select:\s*none/);
-  assert.match(css, /\.ib-portrait-guard/);
+  assert.match(css, /\.eb-portrait-guard/);
 });
 
 test('3. sw.js CORE_SHELL_ASSETS & Full public/ Tree Coverage (156 Icons, 22 Arenas, 28 Wreckers, 9 Armors, 81 .m4a)', () => {
@@ -389,7 +389,7 @@ test('6. Cycle 25 Live Ephemeral-Port serve_https_lan.py HTTP 200 / 206 Partial 
   // Spawn a real child `serve_https_lan.py` process on 127.0.0.1 with ephemeral OS port `--port 0`
   const proc = spawn(pythonBin, [serverScript, '--host', '127.0.0.1', '--port', '0', '--stdio-rpc'], {
     cwd: ROOT_DIR,
-    env: { ...process.env, IB_QUIET_LOGS: '1', PYTHONUNBUFFERED: '1' },
+    env: { ...process.env, EB_QUIET_LOGS: '1', PYTHONUNBUFFERED: '1' },
     stdio: ['pipe', 'pipe', 'pipe'],
   });
 
@@ -975,7 +975,7 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   assert.equal(mobileRenderer.assetCache.has('./assets/models/arenas/node_00_prologue_throne.glb'), false);
   assert.equal(mobileRenderer.assetCache.has('./assets/models/characters/foe_07.glb'), false);
 
-  // 3) Verify 382.4 MiB on-device asset_manifest.json + DeviceAssetStore + warmSceneGPU + HTTP/1.1 ETag & /__ib_telemetry
+  // 3) Verify 382.4 MiB on-device asset_manifest.json + DeviceAssetStore + warmSceneGPU + HTTP/1.1 ETag & /__eb_telemetry
   const { normalizeAssetPath } = await import('../public/js/engine/device_asset_store.js');
   assert.equal(normalizeAssetPath('./assets/models/arenas/node_01_river_bridge.glb?v=2'), 'assets/models/arenas/node_01_river_bridge.glb');
   assert.equal(normalizeAssetPath('http://192.168.1.10:8090/assets/ui/icons/wpn_43.webp'), 'assets/ui/icons/wpn_43.webp');
@@ -994,12 +994,12 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   assert.match(mainSrc, /warmSceneGPU/, 'main.js must pre-warm shaders and textures via warmSceneGPU() during scene loads');
   assert.match(mainSrc, /_prefetchUrlsParallel/, 'main.js must prefetch .glb URLs in parallel BEFORE clearScene()');
   assert.match(mainSrc, /_ebbVowStagePromise/, 'main.js must synchronize Ebb 1 card background staging with EBB_CARD_COMPLETE');
-  assert.match(mainSrc, /\/__ib_telemetry/, 'main.js must stream mobile diagnostics beacons to /__ib_telemetry');
+  assert.match(mainSrc, /\/__eb_telemetry/, 'main.js must stream mobile diagnostics beacons to /__eb_telemetry');
 
   const lanServerSrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'serve_https_lan.py'), 'utf8');
   assert.match(lanServerSrc, /protocol_version\s*=\s*"HTTP\/1\.1"/, 'serve_https_lan.py must use HTTP/1.1 Keep-Alive');
   assert.match(lanServerSrc, /If-None-Match/, 'serve_https_lan.py must support ETag -> 304 Not Modified');
-  assert.match(lanServerSrc, /\/__ib_telemetry\/latest/, 'serve_https_lan.py must expose /__ib_telemetry/latest');
+  assert.match(lanServerSrc, /\/__eb_telemetry\/latest/, 'serve_https_lan.py must expose /__eb_telemetry/latest');
 
   const swSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
   assert.match(swSrc, /CACHE_NAME\s*=\s*"ebbsworn-pwa-v1"/, 'sw.js must use the ebbsworn-pwa cache (replacing legacy v50) for full-game 18-scene clock-slaved cinema & hot 206 Range cache');
@@ -1418,30 +1418,30 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   );
   assert.equal(abortedHangCount, 2, 'AbortController must abort both hanging shell/manifest fetches');
 
-  // Verify POST /__ib_telemetry fast 500ms AbortController timeout & offline 204 no-op when PC tunnel is shut down!
+  // Verify POST /__eb_telemetry fast 500ms AbortController timeout & offline 204 no-op when PC tunnel is shut down!
   fetchMode = 'offline';
-  const offlineTelemetryResp = await dispatchFetch('/__ib_telemetry', {
+  const offlineTelemetryResp = await dispatchFetch('/__eb_telemetry', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ phase: 'COMBAT', fps: 60 }),
   });
-  assert.equal(offlineTelemetryResp.status, 204, 'Offline POST /__ib_telemetry must immediately resolve with 204');
+  assert.equal(offlineTelemetryResp.status, 204, 'Offline POST /__eb_telemetry must immediately resolve with 204');
 
   fetchMode = 'hang10s';
   abortedHangCount = 0;
   const telHangT0 = Date.now();
-  const hungTelemetryResp = await dispatchFetch('/__ib_telemetry', {
+  const hungTelemetryResp = await dispatchFetch('/__eb_telemetry', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ phase: 'COMBAT', fps: 60 }),
   });
   const telHangElapsed = Date.now() - telHangT0;
-  assert.equal(hungTelemetryResp.status, 204, 'Hanging POST /__ib_telemetry must abort in ~500ms and resolve with 204');
+  assert.equal(hungTelemetryResp.status, 204, 'Hanging POST /__eb_telemetry must abort in ~500ms and resolve with 204');
   assert.ok(
     telHangElapsed >= 420 && telHangElapsed < 1200,
-    `Expected ~500ms AbortController timeout on POST /__ib_telemetry, took ${telHangElapsed}ms`
+    `Expected ~500ms AbortController timeout on POST /__eb_telemetry, took ${telHangElapsed}ms`
   );
-  assert.equal(abortedHangCount, 1, 'AbortController must abort hanging POST /__ib_telemetry');
+  assert.equal(abortedHangCount, 1, 'AbortController must abort hanging POST /__eb_telemetry');
 
   // 3) DeviceAssetStore v35 Zero-Pinned-Blob Invariant & Microtask Coalesced `bindImageElement` Batching
   const { DeviceAssetStore } = await import('../public/js/engine/device_asset_store.js');
@@ -1793,12 +1793,12 @@ test('11. Cycle 34 End-to-End Integration: PBRTexturePool Deduplication, <=135 M
     userData: {},
   };
   attachImmediateBitmapCloseOnUpload(fakeTex);
-  assert.equal(fakeTex.userData.ibBackedByImageBitmap, true);
-  assert.equal(fakeTex.userData.ibBitmapClosed, false);
+  assert.equal(fakeTex.userData.ebBackedByImageBitmap, true);
+  assert.equal(fakeTex.userData.ebBitmapClosed, false);
   fakeTex.onUpdate(fakeTex);
   assert.equal(bitmapClosedCount, 1, 'onUpdate after texImage2D must immediately call ImageBitmap.close()');
-  assert.equal(fakeTex.userData.ibBitmapClosed, true);
-  assert.equal(fakeTex.source.data._ibClosedBitmap, true);
+  assert.equal(fakeTex.userData.ebBitmapClosed, true);
+  assert.equal(fakeTex.source.data._ebClosedBitmap, true);
   assert.equal(fakeTex.version, 1, 'Closing ImageBitmap must NOT bump tex.version');
   assert.equal(fakeTex.source.version, 1, 'Closing ImageBitmap must NOT bump tex.source.version');
 

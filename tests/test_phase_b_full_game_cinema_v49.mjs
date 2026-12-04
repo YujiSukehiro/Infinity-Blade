@@ -314,7 +314,7 @@ test("2. Pure-action/camera/fade beats render empty subtitles with zero titleCar
     player.playScene(comp);
     for (let b = 0; b < comp.lines.length; b += 1) {
       if (b > 0) player.advanceBeat();
-      const subText = player.el.querySelector(".ib-subtitle-text")?.textContent ?? "";
+      const subText = player.el.querySelector(".eb-subtitle-text")?.textContent ?? "";
       assert.equal(subText, "", `${pureActionId} beat ${b} must render empty subtitle ribbon, got "${subText}"`);
     }
   }
@@ -334,7 +334,7 @@ test("2. Pure-action/camera/fade beats render empty subtitles with zero titleCar
   ]) {
     const comp = compileCutsceneForUI(CUTSCENES[sid]);
     player.playScene(comp);
-    const b0Text = player.el.querySelector(".ib-subtitle-text")?.textContent ?? "";
+    const b0Text = player.el.querySelector(".eb-subtitle-text")?.textContent ?? "";
     assert.equal(b0Text, "", `${sid} action beat 0 must render empty subtitle, got "${b0Text}"`);
   }
 
@@ -344,14 +344,14 @@ test("2. Pure-action/camera/fade beats render empty subtitles with zero titleCar
   assert.equal(sched08c.beats[sched08c.beats.length - 1].subtitle, "Another light, further up the coast...");
 
   player.playScene(c08c);
-  assert.equal(player.el.querySelector(".ib-subtitle-text")?.textContent, "");
+  assert.equal(player.el.querySelector(".eb-subtitle-text")?.textContent, "");
   player.advanceBeat();
-  assert.match(player.el.querySelector(".ib-subtitle-text")?.textContent || "", /there is always another light/i);
-  assert.match(player.el.querySelector(".ib-subtitle-skerrant")?.textContent || "", /skar-harr lum ve/i);
+  assert.match(player.el.querySelector(".eb-subtitle-text")?.textContent || "", /there is always another light/i);
+  assert.match(player.el.querySelector(".eb-subtitle-skerrant")?.textContent || "", /skar-harr lum ve/i);
   player.advanceBeat();
-  assert.match(player.el.querySelector(".ib-subtitle-text")?.textContent || "", /Then I'll walk/i);
+  assert.match(player.el.querySelector(".eb-subtitle-text")?.textContent || "", /Then I'll walk/i);
   player.advanceBeat();
-  assert.equal(player.el.querySelector(".ib-subtitle-text")?.textContent, "Another light, further up the coast...");
+  assert.equal(player.el.querySelector(".eb-subtitle-text")?.textContent, "Another light, further up the coast...");
 });
 
 /* -------------------------------------------------------------------------- */
@@ -400,7 +400,7 @@ test("3. SCENE_05_THE_LENS locks onto [data-cutscene-choice-bar] on Beat 2 and v
   stopFadeCalls.length = 0;
   emittedActions.length = 0;
 
-  const vid = player.el.querySelector(".ib-cutscene-cinema-video");
+  const vid = player.el.querySelector(".eb-cutscene-cinema-video");
   vid.currentTime = 11.25;
   vid.ended = true;
   vid.dispatchEvent({ type: "timeupdate" });

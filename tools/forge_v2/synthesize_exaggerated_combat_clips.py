@@ -1404,9 +1404,9 @@ def synthesize_exaggerated_v5_clips_for_slug(
 
     for oct_args in SLASH_OCTANT_SPECS:
         clip_built = build_exaggerated_octant_slash_clip(*oct_args[1:])
-        ib_nm = _slash_stem_to_ib.get(oct_args[0])
-        if _kimodo_diffused and ib_nm in _kimodo_diffused["by_clip"]:
-            k_pos30 = _kimodo_diffused["by_clip"][ib_nm]["pos30"]
+        eb_nm = _slash_stem_to_ib.get(oct_args[0])
+        if _kimodo_diffused and eb_nm in _kimodo_diffused["by_clip"]:
+            k_pos30 = _kimodo_diffused["by_clip"][eb_nm]["pos30"]
             n_f = clip_built["pelvis_delta_world"].shape[0]
             idx_k = np.clip(np.round(np.linspace(0, k_pos30.shape[0] - 1, n_f)).astype(int), 0, k_pos30.shape[0] - 1)
             hip_wave = k_pos30[idx_k, 0, :] - k_pos30[0:1, 0, :]
@@ -1516,7 +1516,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
             easing_powers={1: 0.74, 2: 0.78},
         )
 
-    for _ib_p, p_stem, *p_rest in PARRY_OCTANT_SPECS:
+    for _eb_p, p_stem, *p_rest in PARRY_OCTANT_SPECS:
         out_clips[p_stem] = build_exaggerated_octant_parry_clip(*p_rest)
         out_clips[p_stem]["_clip_tag"] = p_stem
 

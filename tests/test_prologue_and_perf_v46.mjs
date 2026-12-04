@@ -320,7 +320,7 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
 
   // Verify clear diegetic champion callout + persistent boss role subtitle in CombatHUD!
   assert.equal(game._lastPrologueChampionCallout, "THE SHINGLE REEVE — BOARDING MASTER");
-  const subAlert = game.ui.combatHUD.el.querySelector('.ib-combat-sub-alert');
+  const subAlert = game.ui.combatHUD.el.querySelector('.eb-combat-sub-alert');
   assert.ok(subAlert, 'Expected golden champion sub-alert banner on NODE_00 combat start');
   assert.match(subAlert.textContent, /THE SHINGLE REEVE — BOARDING MASTER/);
   const metaText = collectDOMText(game.ui.combatHUD.nodes.foeMeta);
