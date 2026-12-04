@@ -26,6 +26,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { FILM_CUTSCENE_IDS } from './helpers/media_counts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -1375,16 +1376,18 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   assert.equal(idbRange416.status, 416);
 
   // Verify `.mp4` cinema cutscene HTTP 206 Partial Content (`video/mp4`) directly from IndexedDB when offline
-  const realMp4Bytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4'));
+  // Any shipped film will do (the first filmed scene in the registry); in-engine scenes ship no mp4.
+  const FILM_MP4 = `assets/video/cutscenes/${FILM_CUTSCENE_IDS[0]}.mp4`;
+  const realMp4Bytes = fs.readFileSync(path.join(PUBLIC_DIR, FILM_MP4));
   const mp4Ab = realMp4Bytes.buffer.slice(realMp4Bytes.byteOffset, realMp4Bytes.byteOffset + realMp4Bytes.byteLength);
-  swIdbSim.stores.get('assets').set('assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4', {
-    path: 'assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4',
+  swIdbSim.stores.get('assets').set(FILM_MP4, {
+    path: FILM_MP4,
     hash: 'h_mp4',
     bytes: mp4Ab.byteLength,
     mime: 'application/octet-stream', // generic mime -> sw.js must infer `video/mp4`!
     data: mp4Ab,
   });
-  const idbMp4Range = await dispatchFetch('/assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4', {
+  const idbMp4Range = await dispatchFetch(`/${FILM_MP4}`, {
     headers: { Range: 'bytes=0-1023' },
   });
   assert.equal(idbMp4Range.status, 206);
@@ -1392,10 +1395,10 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   assert.equal(idbMp4Range.headers.get('Content-Range'), `bytes 0-1023/${realMp4Bytes.length}`);
   assert.deepEqual(Buffer.from(await idbMp4Range.arrayBuffer()), realMp4Bytes.subarray(0, 1024));
 
-  // Verify CacheStorage hit on `/assets/ui/title_logo.png` (pre-cached in CORE_SHELL_ASSETS, not in IDB) issues 0 background fetches even when online!
+  // Verify CacheStorage hit on `/assets/ui/shield_crest.png` (pre-cached in CORE_SHELL_ASSETS, not in IDB) issues 0 background fetches even when online!
   fetchMode = 'disk';
   fetchCallCount = 0;
-  const cachedLogoResp = await dispatchFetch('/assets/ui/title_logo.png');
+  const cachedLogoResp = await dispatchFetch('/assets/ui/shield_crest.png');
   assert.equal(cachedLogoResp.status, 200);
   assert.equal(fetchCallCount, 0, 'CacheStorage binary hit must perform 0 background revalidation fetches');
 
@@ -1456,8 +1459,8 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
       initialVersion: 1,
       preseedLegacyBlobs: new Map([
         [
-          'assets/ui/title_logo.png',
-          { path: 'assets/ui/title_logo.png', hash: 'h_logo', bytes: 16, mime: 'image/png', data: new Uint8Array([1, 2, 3, 4]).buffer },
+          'assets/ui/shield_crest.png',
+          { path: 'assets/ui/shield_crest.png', hash: 'h_logo', bytes: 16, mime: 'image/png', data: new Uint8Array([1, 2, 3, 4]).buffer },
         ],
       ]),
       preseedMeta: new Map([
@@ -1467,7 +1470,7 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
             key: 'install_state_v1',
             packVersion: 'v35-store-test',
             installedHashes: {
-              'assets/ui/title_logo.png': 'h_logo',
+              'assets/ui/shield_crest.png': 'h_logo',
               'assets/ui/icons/wpn_01.webp': 'h_wpn01',
             },
             manifest: {
@@ -1475,7 +1478,7 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
               totalFiles: 2,
               totalBytes: 32,
               files: [
-                { path: 'assets/ui/title_logo.png', hash: 'h_logo', bytes: 16, mime: 'image/png' },
+                { path: 'assets/ui/shield_crest.png', hash: 'h_logo', bytes: 16, mime: 'image/png' },
                 { path: 'assets/ui/icons/wpn_01.webp', hash: 'h_wpn01', bytes: 16, mime: 'image/webp' },
               ],
             },
@@ -1523,8 +1526,8 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
     // When SW-controlled, bindImageElement assigns relative ./assets/... URL synchronously with 0 IDB transactions & 0 Blobs
     storeIdbSim.resetTxCount();
     const swImg = { src: '', addEventListener() {} };
-    store.bindImageElement(swImg, 'assets/ui/title_logo.png');
-    assert.equal(swImg.src, './assets/ui/title_logo.png');
+    store.bindImageElement(swImg, 'assets/ui/shield_crest.png');
+    assert.equal(swImg.src, './assets/ui/shield_crest.png');
     assert.equal(storeIdbSim.getTxCount(), 0);
     assert.equal(store.getStatus().pinnedBlobCount, 0);
 
@@ -1561,7 +1564,7 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
     const img1 = makeMockImg();
     const img2 = makeMockImg();
     const img3 = makeMockImg();
-    store.bindImageElement(img1, 'assets/ui/title_logo.png'); // from legacy `blobs`
+    store.bindImageElement(img1, 'assets/ui/shield_crest.png'); // from legacy `blobs`
     store.bindImageElement(img2, 'assets/ui/icons/wpn_01.webp'); // from v2 `assets`
     store.bindImageElement(img3, 'assets/ui/icons/wpn_01.webp'); // duplicate path in same microtask!
 
@@ -2184,8 +2187,8 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/ebbswo
       './assets/models/equipment/wpn_43.glb'
     );
     assert.equal(
-      resolveRelativeAssetUrl('/assets/ui/title_logo.png'),
-      './assets/ui/title_logo.png'
+      resolveRelativeAssetUrl('/assets/ui/shield_crest.png'),
+      './assets/ui/shield_crest.png'
     );
 
     Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: mockSubpathIdb });
@@ -2207,7 +2210,7 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/ebbswo
     await ghStore.init();
     assert.equal(fetchedUrls[0], './assets/asset_manifest.json', 'refreshManifest() must fetch ./assets/asset_manifest.json relative to subpath base');
     assert.equal(ghStore.isAssetInstalled('https://connor.github.io/ebbsworn/assets/models/equipment/wpn_43.glb'), true);
-    assert.equal(ghStore.resolveAssetUrlSync('assets/ui/title_logo.png'), './assets/ui/title_logo.png');
+    assert.equal(ghStore.resolveAssetUrlSync('assets/ui/shield_crest.png'), './assets/ui/shield_crest.png');
 
     // Installed asset reads straight from IndexedDB (`0` network fetches)
     const beforeLen = fetchedUrls.length;

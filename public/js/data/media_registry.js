@@ -74,6 +74,9 @@ export function validateMediaRegistry(reg) {
     if (!cs.spec || !Array.isArray(cs.spec.beats) || cs.spec.beats.length === 0) problems.push(`cutscene ${id}: spec.beats must be a non-empty array`);
     if (cs.spec && cs.spec.id !== id) problems.push(`cutscene ${id}: spec.id is ${cs.spec.id}`);
     if (!cs.plate || typeof cs.plate.chapterTitle !== 'string') problems.push(`cutscene ${id}: plate.chapterTitle is required`);
+    // `video: null` = no film yet: the scene plays as in-engine staging (spec beats, voice lines, subtitles)
+    if (cs.video !== null && (typeof cs.video !== 'object' || Array.isArray(cs.video))) problems.push(`cutscene ${id}: video must be an object or null`);
+    if (cs.video === null && (cs.shots != null || cs.subtitleCues != null)) problems.push(`cutscene ${id}: a scene without a film cannot have shots or subtitleCues`);
     if (cs.shots != null) {
       if (!Array.isArray(cs.shots) || cs.shots.length === 0) problems.push(`cutscene ${id}: shots must be null or a non-empty array`);
       else if (cs.shots.some((s) => !(Number(s?.durationSec) > 0))) problems.push(`cutscene ${id}: every shot needs durationSec > 0`);
@@ -152,8 +155,10 @@ export function buildCutscenePlayerTables(reg = MEDIA_REGISTRY) {
   const transitions = {};
   const cantBeatIndex = {};
   const subtitleCues = {};
+  const inEngine = [];
   for (const id of getAllCutsceneIds(reg)) {
     const cs = reg.cutscenes[id];
+    if (!hasCutsceneFilm(id, reg)) inEngine.push(id);
     plates[id] = { chapterTitle: cs.plate.chapterTitle, chapterSubtitle: cs.plate.chapterSubtitle ?? '' };
     if (cs.video?.nativeAudio) nativeAudio.push(id);
     if (Array.isArray(cs.shots) && cs.shots.length > 0) {
@@ -175,8 +180,22 @@ export function buildCutscenePlayerTables(reg = MEDIA_REGISTRY) {
     transitions,
     cantBeatIndex,
     subtitleCues,
+    inEngine,
     aliases: { ...(reg.cutsceneAliases || {}) },
   };
+}
+
+/** True when the scene has a film; false for `video: null` (played as in-engine staging until a master exists). */
+export function hasCutsceneFilm(id, reg = MEDIA_REGISTRY) {
+  const cs = reg.cutscenes[id];
+  return Boolean(cs) && cs.video !== null;
+}
+
+/** The scene's film path (relative to public/), or null when it has none. */
+export function getCutsceneFilmPath(id, reg = MEDIA_REGISTRY) {
+  const cs = reg.cutscenes[id];
+  if (!cs || cs.video === null) return null;
+  return cs.video?.file || `${reg.paths?.video || 'assets/video/cutscenes'}/${id}.mp4`;
 }
 
 /** Sum of spec beats over the directed cutscenes. */
@@ -211,6 +230,7 @@ export function getMediaCounts(reg = MEDIA_REGISTRY) {
     sfx: Object.keys(reg.sfx).length,
     audioFiles: Object.keys(reg.voiceLines).length + Object.keys(reg.music).length + Object.keys(reg.sfx).length,
     nativeAudioCutscenes: Object.values(reg.cutscenes).filter((c) => c.video?.nativeAudio).length,
+    cutsceneFilms: Object.values(reg.cutscenes).filter((c) => c.video !== null).length,
   });
 }
 
@@ -236,6 +256,7 @@ export function listRegistryMediaFiles(reg = MEDIA_REGISTRY) {
   const files = new Set();
   const p = reg.paths || {};
   for (const [id, cs] of Object.entries(reg.cutscenes)) {
+    if (cs.video === null) continue;
     files.add(cs.video?.file || `${p.video}/${id}.mp4`);
     if (cs.video?.nativeAudio) files.add(cs.video?.masterAudio || `${p.cutsceneMasterAudio}/${id}.m4a`);
   }

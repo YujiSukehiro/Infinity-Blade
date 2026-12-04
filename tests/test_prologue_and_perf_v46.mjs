@@ -16,6 +16,7 @@ import { completePrologueNormal } from '../public/js/game/ebbs.js';
 import { DIR, DIR_VECTORS } from '../public/js/combat/gestures.js';
 import { FIXED_DT } from '../public/js/combat/combat_fsm.js';
 import { UI_SCREENS } from '../public/js/ui/ui_manager.js';
+import { MEDIA_REGISTRY_JSON } from './helpers/media_counts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -382,30 +383,43 @@ test('2. Browser RAF Skips 100% of WebGL renderFrame(dt) While Cutscene <video> 
   await new Promise((r) => setTimeout(r, 40));
   assert.equal(game.phase, 'CUTSCENE');
 
-  // Simulate active browser RAF loop + ready H.264 `<video>` covering the viewport
+  // The prologue streams a film only once a finished master is installed (registry `video` set); until then it
+  // plays as in-engine staging, which needs WebGL every frame and must never take the video fast path.
+  const prologueFilmed = MEDIA_REGISTRY_JSON.cutscenes.SCENE_01_FALSE_LIGHT.video !== null;
   game._rafId = 777;
-  const vid = game.ui.cutscenePlayer._videoEl;
-  assert.ok(vid, 'CutscenePlayer must mount <video> element for canonical cutscenes');
-  vid.readyState = 4;
-  vid.style.opacity = '1';
+  if (!prologueFilmed) {
+    assert.equal(game.ui.cutscenePlayer._videoEl ?? null, null, 'In-engine prologue mounts no <video>');
+    assert.equal(game.isCutsceneVideoCoveringViewport(), false);
+    const before = game.renderer._renderFrameCount || 0;
+    const skippedBefore0 = game._cutsceneSkippedWebGLFrames || 0;
+    for (let f = 0; f < 60; f += 1) game.stepFrame(FIXED_DT);
+    assert.ok((game.renderer._renderFrameCount || 0) - before > 0, 'In-engine staging renders WebGL frames');
+    assert.equal((game._cutsceneSkippedWebGLFrames || 0) - skippedBefore0, 0, 'No video fast path without a film');
+  } else {
+    // Simulate active browser RAF loop + ready H.264 `<video>` covering the viewport
+    const vid = game.ui.cutscenePlayer._videoEl;
+    assert.ok(vid, 'CutscenePlayer must mount <video> element for canonical cutscenes');
+    vid.readyState = 4;
+    vid.style.opacity = '1';
 
-  assert.equal(game.isCutsceneVideoCoveringViewport(), true);
+    assert.equal(game.isCutsceneVideoCoveringViewport(), true);
 
-  const rendersBefore = game.renderer._renderFrameCount || 0;
-  const skippedBefore = game._cutsceneSkippedWebGLFrames || 0;
-  for (let f = 0; f < 60; f += 1) {
+    const rendersBefore = game.renderer._renderFrameCount || 0;
+    const skippedBefore = game._cutsceneSkippedWebGLFrames || 0;
+    for (let f = 0; f < 60; f += 1) {
+      game.stepFrame(FIXED_DT);
+    }
+    const rendersDuringVideo = (game.renderer._renderFrameCount || 0) - rendersBefore;
+    const skippedDuringVideo = (game._cutsceneSkippedWebGLFrames || 0) - skippedBefore;
+
+    assert.equal(rendersDuringVideo, 0, 'Expected 0 WebGL renderFrame(dt) calls while <video> covers viewport in browser RAF');
+    assert.equal(skippedDuringVideo, 60, 'Expected all 60 cutscene RAF ticks to take zero-WebGL fast path');
+
+    // Also verify explicit `cutscenePlayer.isVideoCoveringViewport()` contract
+    game.ui.cutscenePlayer.isVideoCoveringViewport = () => true;
     game.stepFrame(FIXED_DT);
+    assert.equal((game.renderer._renderFrameCount || 0) - rendersBefore, 0);
   }
-  const rendersDuringVideo = (game.renderer._renderFrameCount || 0) - rendersBefore;
-  const skippedDuringVideo = (game._cutsceneSkippedWebGLFrames || 0) - skippedBefore;
-
-  assert.equal(rendersDuringVideo, 0, 'Expected 0 WebGL renderFrame(dt) calls while <video> covers viewport in browser RAF');
-  assert.equal(skippedDuringVideo, 60, 'Expected all 60 cutscene RAF ticks to take zero-WebGL fast path');
-
-  // Also verify explicit `cutscenePlayer.isVideoCoveringViewport()` contract
-  game.ui.cutscenePlayer.isVideoCoveringViewport = () => true;
-  game.stepFrame(FIXED_DT);
-  assert.equal((game.renderer._renderFrameCount || 0) - rendersBefore, 0);
 
   // Completing the cutscene must render 1 clean warm frame as the <video> hides!
   const rendersBeforeComplete = game.renderer._renderFrameCount || 0;

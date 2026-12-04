@@ -14,6 +14,11 @@ const voiceLines = Object.keys(reg.voiceLines).length;
 const music = Object.keys(reg.music).length;
 const sfx = Object.keys(reg.sfx).length;
 
+/** ids of the cutscenes that have a film, in registry order */
+export const FILM_CUTSCENE_IDS = Object.freeze(Object.keys(reg.cutscenes).filter((id) => reg.cutscenes[id].video !== null));
+/** ids of the cutscenes without a film (in-engine staging) */
+export const IN_ENGINE_CUTSCENE_IDS = Object.freeze(Object.keys(reg.cutscenes).filter((id) => reg.cutscenes[id].video === null));
+
 export const MEDIA_COUNTS = Object.freeze({
   /** every registered cutscene */
   cutscenes: Object.keys(reg.cutscenes).length,
@@ -23,6 +28,8 @@ export const MEDIA_COUNTS = Object.freeze({
   directedCutsceneBeats: reg.cutsceneOrder.reduce((n, id) => n + reg.cutscenes[id].spec.beats.length, 0),
   /** cutscenes whose sound is a continuous master track */
   nativeAudioCutscenes: Object.values(reg.cutscenes).filter((c) => c.video && c.video.nativeAudio).length,
+  /** cutscenes that have a film (`video` not null); the rest play as in-engine staging until a master exists */
+  cutsceneFilms: Object.values(reg.cutscenes).filter((c) => c.video !== null).length,
   voiceLines,
   music,
   sfx,

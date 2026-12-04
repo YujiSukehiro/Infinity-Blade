@@ -29,7 +29,7 @@ import { advanceToCastleNode } from "../public/js/game/ebbs.js";
 import { FIXED_DT } from "../public/js/combat/combat_fsm.js";
 import { DIR, DIR_VECTORS } from "../public/js/combat/gestures.js";
 import { UI_SCREENS } from "../public/js/ui/ui_manager.js";
-import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
+import { MEDIA_COUNTS, FILM_CUTSCENE_IDS } from './helpers/media_counts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -245,6 +245,15 @@ test("1. All 18 canonical cutscenes enroll in NATIVE_AUDIO_VIDEO_SCENES + CINEMA
   assert.equal(NATIVE_AUDIO_VIDEO_SCENES.size, MEDIA_COUNTS.nativeAudioCutscenes);
 
   for (const sid of ALL_18_CUTSCENE_IDS) {
+    if (!FILM_CUTSCENE_IDS.includes(sid)) {
+      // no film yet: in-engine staging with the scene's own voice lines, so no continuous master and no files
+      assert.equal(NATIVE_AUDIO_VIDEO_SCENES.has(sid), false, `${sid} has no film, so no native master`);
+      assert.equal(hasNativeCinemaAudio(sid), false);
+      for (const rel of [`assets/audio/cutscenes/${sid}.m4a`, `assets/video/cutscenes/${sid}.mp4`]) {
+        assert.ok(!fs.existsSync(path.join(ROOT_DIR, "public", rel)), `${rel} is shipped but ${sid} has no film`);
+      }
+      continue;
+    }
     assert.equal(NATIVE_AUDIO_VIDEO_SCENES.has(sid), true, `Missing ${sid} in NATIVE_AUDIO_VIDEO_SCENES`);
     assert.equal(hasNativeCinemaAudio(sid), true);
     const trans = CINEMA_AUDIO_TRANSITIONS[sid];
@@ -266,8 +275,8 @@ test("1. All 18 canonical cutscenes enroll in NATIVE_AUDIO_VIDEO_SCENES + CINEMA
     }
   }
 
-  // Verify 1:1 beat offset alignment between compileCutsceneForUI and compileCutsceneBeatTimeline across SCENE_03..SCENE_08C
-  for (const sid of ALL_18_CUTSCENE_IDS.slice(3)) {
+  // Verify 1:1 beat offset alignment between compileCutsceneForUI and compileCutsceneBeatTimeline for every filmed scene
+  for (const sid of ALL_18_CUTSCENE_IDS.filter((id) => FILM_CUTSCENE_IDS.includes(id))) {
     const tl = compileCutsceneBeatTimeline(sid);
     const ui = compileCutsceneForUI(CUTSCENES[sid]);
     assert.ok(ui.lines.every((l) => l.voiceId === null), `${sid} native scene lines must set voiceId=null`);

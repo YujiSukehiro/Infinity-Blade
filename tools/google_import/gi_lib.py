@@ -296,6 +296,9 @@ def normalize_scene_meta(raw: Any) -> Dict[str, Dict[str, Any]]:
         trans = meta.get("audioTransition")
         if trans is not None and (not isinstance(trans, dict) or not set(trans) <= set(TRANSITION_KEYS)):
             errors.append(f"{where}: audioTransition may only set {', '.join(TRANSITION_KEYS)}")
+        film = meta.get("film")
+        if film is not None and film not in ("shots", "master"):
+            errors.append(f'{where}: film must be "shots" (built from the shots below) or "master" (installed with --masters only)')
         cbi = meta.get("cantBeatIndex")
         if cbi is not None and (not isinstance(cbi, int) or isinstance(cbi, bool) or cbi < 0):
             errors.append(f"{where}: cantBeatIndex must be a beat index >= 0")
@@ -877,6 +880,8 @@ def plan_registry_updates(
             continue
         meta = scene_meta.get(scene, {})
         old = reg["cutscenes"].get(scene)
+        if scene_film_is_master(scene, meta, old):
+            continue  # finished masters own this scene's row (ingest.py --masters); raw shots never overwrite it
         cs = copy.deepcopy(old) if old else {"id": scene}
         video_dest = shots[0]["dest"]
         durs = [round(float(d), 4) for d in st["shotDurationsSec"]]
@@ -936,6 +941,12 @@ def plan_registry_updates(
         cs["spec"] = spec
         put("cutscenes", scene, cs)
     return new, changes
+
+
+def scene_film_is_master(scene: str, meta: Optional[Dict[str, Any]], row: Optional[Dict[str, Any]]) -> bool:
+    """True when the scene's film must come from a finished master (shot list `"film": "master"`, or a registry
+    row a master was installed into), so raw-shot ingest neither builds nor registers it."""
+    return (meta or {}).get("film") == "master" or bool((row or {}).get("master"))
 
 
 def sync_derived_catalogs(out_root: Path, repo_root: Path = REPO_ROOT) -> Optional[str]:

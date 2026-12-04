@@ -178,7 +178,7 @@ Re-record all 33. The text below is the current line (Skerrant lines are spoken 
 | `textures/mat_aegis_infinity_{albedo,normal,orm,emissive}.webp` | old glowing-circuit set. **Cannot be renamed yet**: referenced by URI from inside 14 shipped `.glb` files | retire; "no glowing circuitry" (7) |
 | `textures/mat_lens_brass_{albedo,normal,orm,emissive}.webp` | renamed from the old gold-and-platinum trim; pixels unchanged | lens brass and prism glass (7 Materials) |
 | `textures/sky_root_cavern.webp`, `textures/sky_throne_golden.webp`, `textures/sky_storm_cliffs.webp` | old skies (laboratory cavern, golden throne storm) | overcast teal coastal skies; warm light reserved for the Light (7 Palette) |
-| `ui/title_logo.png`, `ui/app_icon_180.png`, `ui/app_icon_512.png`, `ui/shield_crest.png`, `ui/store_olive_backdrop.png`, `ui/rune_atlas.png` | title art, icons and heraldic UI made for the old title (not opened during this pass; check by eye) | 1 Title; 7 UI: engraved brass, chart linework, no heraldic shields |
+| `ui/app_icon_180.png`, `ui/app_icon_512.png`, `ui/shield_crest.png`, `ui/store_olive_backdrop.png`, `ui/rune_atlas.png` | icons and heraldic UI made for the old title (not opened during this pass; check by eye). The old-name `ui/title_logo.png` is deleted; the title is the CSS wordmark | 1 Title; 7 UI: engraved brass, chart linework, no heraldic shields |
 | `ui/icons/*.webp` (156) | shop icons rendered from the old gear meshes | regenerate after section 3 |
 
 ## 7. Source-side voice inputs and trained weights

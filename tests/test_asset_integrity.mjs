@@ -341,7 +341,6 @@ test('2. All 156 Studio Shop Icons (.webp), 73 V2 PBR & Panorama Maps (.webp), T
   for (const uiPng of [
     'assets/ui/app_icon_180.png',
     'assets/ui/app_icon_512.png',
-    'assets/ui/title_logo.png',
     'assets/ui/store_olive_backdrop.png',
     'assets/ui/shield_crest.png',
     'assets/ui/rune_atlas.png',
@@ -663,7 +662,7 @@ test('6. Case-Sensitive Disk Asset-Graph Referential Integrity & Cold-Boot Shell
   assert.equal(countExt('.webp', 'assets/textures/'), 73, 'Expected 73 .webp PBR & sky panorama textures');
   assert.equal(countExt('.m4a', 'assets/audio/'), MEDIA_COUNTS.audioFiles + MEDIA_COUNTS.nativeAudioCutscenes, 'Expected 174 .m4a AAC audio files (33 VO + 112 SFX + 11 Music + 18 Cutscene Masters)');
   assert.equal(countExt('.m4a', 'assets/audio/cutscenes/'), MEDIA_COUNTS.nativeAudioCutscenes, 'Expected 18 continuous cutscene master .m4a files');
-  assert.equal(countExt('.mp4', 'assets/video/cutscenes/'), MEDIA_COUNTS.cutscenes, 'Expected 18 cinema cutscene .mp4 files');
+  assert.equal(countExt('.mp4', 'assets/video/cutscenes/'), MEDIA_COUNTS.cutsceneFilms, 'Expected one .mp4 per filmed cutscene (in-engine scenes ship none)');
   {
     const mp4RelPaths = [...exactDiskFiles.keys()].filter((p) => p.startsWith('assets/video/cutscenes/') && p.endsWith('.mp4'));
     let totalMp4Bytes = 0;
@@ -688,7 +687,7 @@ test('6. Case-Sensitive Disk Asset-Graph Referential Integrity & Cold-Boot Shell
       assert.ok((manifest.onDemand || []).some((f) => f.path === relMp4), `${relMp4} must be on-demand media in asset_manifest.json`);
     }
   }
-  assert.equal(countExt('.png', 'assets/ui/'), 6, 'Expected 6 retina UI .png assets');
+  assert.equal(countExt('.png', 'assets/ui/'), 5, 'Expected 5 retina UI .png assets');
   assert.ok(countExt('.json', 'assets/') >= 6, 'Expected >= 6 .json asset/data manifests');
   assert.ok(countExt('.css', 'css/') >= 1, 'Expected >= 1 .css stylesheet');
   assert.ok(countExt('.js') >= 60 && countExt('.js', 'js/') >= 30, 'Expected >= 60 total .js files (>= 30 app ES modules in public/js/)');

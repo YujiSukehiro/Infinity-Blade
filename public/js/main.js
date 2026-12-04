@@ -2014,7 +2014,8 @@ if(typeof cp.isVideoCoveringViewport==='function'){return Boolean(cp.isVideoCove
 const vid=cp._videoEl;
 return Boolean(vid&&!vid.error&&Number(vid.readyState||0)>=2&&vid.style?.opacity!=='0'&&!cp.el?.classList?.contains?.('is-hidden'));
 }
-_prewarmCutsceneMedia(sceneId,{musicTrackId=null}={}){const cid=resolveCinemaVideoSceneId(sceneId)||String(sceneId||'').trim();
+_prewarmCutsceneMedia(sceneId,{musicTrackId=null}={}){const cid0=resolveCinemaVideoSceneId(sceneId)||String(sceneId||'').trim();
+const cid=cid0&&MEDIA_REGISTRY.cutscenes[cid0]?.video===null?null:cid0;/* no film yet (in-engine staging): nothing to prewarm but music */
 const tasks=[];
 if(cid&&typeof this.audio?.prewarmSceneMaster==='function'){tasks.push(this.audio.prewarmSceneMaster(cid));
 }
@@ -5533,7 +5534,7 @@ if(!this._prologueDisarmJCutFired&&this._prologueDisarmPendingSec<=0.20){this._p
 this.audio?.stopMusic?.(0.30);
 this.audio?.setCombatMixState?.(false,0.20);
 this.audio?.setAmbienceZone?.('astral_hall',{fadeSec:0.20});
-this.audio?.startSceneMaster?.('SCENE_01B_BOARDING',{offsetSec:0,playbackRate:1,fadeInSec:0.20});
+if(MEDIA_REGISTRY.cutscenes.SCENE_01B_BOARDING?.video?.nativeAudio)this.audio?.startSceneMaster?.('SCENE_01B_BOARDING',{offsetSec:0,playbackRate:1,fadeInSec:0.20});
 }
 if(this._prologueDisarmPendingSec<=1e-6){this._prologueDisarmPendingSec=0;
 this._prologueDisarmJCutFired=false;

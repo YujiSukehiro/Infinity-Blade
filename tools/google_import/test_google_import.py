@@ -23,6 +23,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import gi_lib as gi  # noqa: E402
 import ingest  # noqa: E402
+import masters as gm  # noqa: E402
 import status  # noqa: E402
 
 HAVE_FFMPEG = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
@@ -486,6 +487,159 @@ class EndToEndTests(unittest.TestCase):
             rep = ingest.run_once(args, gi.load_shotlist(sl)[0])
             self.assertEqual(len(rep["errors"]), 1)
             self.assertIn("allowShort", rep["errors"][0])
+
+
+def _sha(p: Path) -> str:
+    return gi.sha256_file(p)
+
+
+@unittest.skipUnless(HAVE_FFMPEG, "ffmpeg/ffprobe not installed")
+class MasterModeTests(unittest.TestCase):
+    """`ingest.py --masters`: finished scene films + beats.json installed without re-cutting (synthetic fixtures)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix="gi_masters_"))
+        cls.masters, cls.out = cls.tmp / "cutscene_masters", cls.tmp / "out"
+        cls.masters.mkdir()
+        (cls.out / "assets" / "data").mkdir(parents=True)
+        reg = gi.empty_registry()
+        reg["voiceLines"]["vo_t_old"] = {"id": "vo_t_old", "speakerProfileId": "HERO_PILOT", "cantText": "Old line.",
+                                         "englishSubtitle": "", "durationSec": 1.0, "file": "assets/audio/vo/vo_t_old.m4a"}
+        reg["cutscenes"]["SCENE_T_OLD"] = {
+            "id": "SCENE_T_OLD", "plate": {"chapterTitle": "OLD SCENE", "chapterSubtitle": "KEPT"}, "video": None, "shots": None,
+            "cantBeatIndex": None, "audioTransition": dict(gi.DEFAULT_TRANSITION), "trigger": {"type": "ENGINE"},
+            "spec": {"id": "SCENE_T_OLD", "nodeId": "NODE_00", "chapterTitle": "OLD SCENE", "chapterSubtitle": "KEPT",
+                     "musicTrack": None, "titleCard": None, "beats": [
+                         {"kind": "camera_crane", "durationSec": 1.0, "eyeFrom": [1, 2, 3], "eyeTo": [1, 2, 2], "lookAt": [0, 1, 0], "fov": 40},
+                         {"kind": "dialogue", "voiceLineId": "vo_t_old", "anim": "Renn_Speak", "eyeFrom": [0, 2, 3],
+                          "eyeTo": [0, 2, 2], "lookAt": [0, 1, 0], "fov": 36}]}}
+        gi.write_registry(cls.out, reg)
+        # SCENE_T_NEW: a film in the wrong format (640x360, 30 fps, 48 kHz mono audio) -> transcoded
+        _ffmpeg("-f", "lavfi", "-i", "testsrc2=s=640x360:r=30:d=3", "-f", "lavfi", "-i", "sine=f=330:r=48000:d=3",
+                "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-ac", "1", "-c:a", "aac",
+                str(cls.masters / "SCENE_T_NEW.mp4"))
+        (cls.masters / "SCENE_T_NEW.beats.json").write_text(json.dumps({
+            "id": "SCENE_T_NEW", "generatedBy": "tools/cutscene_edit/assemble.py", "edl": "edl/SCENE_T_NEW.json",
+            "video": {"durationSec": 3.0}, "incomplete": False, "cantBeatIndex": 1,
+            "plate": {"chapterTitle": "NEW SCENE", "chapterSubtitle": "A MASTER"},
+            "trigger": {"type": "PRE_FIGHT", "nodeId": "NODE_05"},
+            "shots": [{"durationSec": 1.2, "subtitle": {"e": ""}, "title": "open"},
+                      {"durationSec": 1.8, "subtitle": {"s": "Renn", "e": "Start again.", "c": "Esk."}, "title": "line"}],
+            "cuts": [1.2, 1.8], "cutPointsSec": [1.2],
+            "subtitleCues": [{"atSec": 0.0, "e": ""}, {"atSec": 1.5, "s": "Renn", "e": "Start again.", "c": "Esk."},
+                             {"atSec": 2.7, "e": ""}]}))
+        # SCENE_T_OLD: already in the game's format (1280x720, 24 fps, H.264, AAC 44.1k stereo) + separate master m4a
+        _ffmpeg("-f", "lavfi", "-i", "color=c=0x203040:s=1280x720:r=24:d=2.5", "-f", "lavfi", "-i", "sine=f=220:r=44100:d=2.5",
+                "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-b:v", "400k", "-ac", "2", "-c:a", "aac",
+                "-movflags", "+faststart", str(cls.masters / "SCENE_T_OLD.mp4"))
+        _ffmpeg("-f", "lavfi", "-i", "sine=f=220:r=44100:d=2.5", "-af", "volume=-8dB", "-ac", "2", "-c:a", "aac", "-b:a", "192k",
+                str(cls.masters / "SCENE_T_OLD.m4a"))
+        (cls.masters / "SCENE_T_OLD.beats.json").write_text(json.dumps({
+            "id": "SCENE_T_OLD", "incomplete": False, "cantBeatIndex": None,
+            "shots": [{"durationSec": 0.75, "subtitle": {"e": ""}}, {"durationSec": 1.0, "subtitle": {"e": ""}},
+                      {"durationSec": 0.75, "subtitle": {"s": "Renn", "e": "Old line."}}],
+            "cuts": [0.75, 1.0, 0.75], "cutPointsSec": [0.75, 1.75]}))
+        # SCENE_T_HALF: the assembler flagged it incomplete -> refused
+        shutil.copyfile(cls.masters / "SCENE_T_OLD.mp4", cls.masters / "SCENE_T_HALF.mp4")
+        (cls.masters / "SCENE_T_HALF.beats.json").write_text(json.dumps({
+            "id": "SCENE_T_HALF", "incomplete": True, "shots": [{"durationSec": 2.5, "subtitle": {"e": ""}}]}))
+        cls.before = {p.name: _sha(p) for p in cls.masters.iterdir()}
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def _run(self, *extra):
+        args = ingest.parse_args(["--out-root", str(self.out), "--masters", str(self.masters), *extra])
+        return gm.run_masters(args)
+
+    def test_1_dry_run_writes_nothing(self):
+        rep = self._run("--dry-run")
+        acts = {a["id"]: a for a in rep["actions"]}
+        self.assertEqual(acts["SCENE_T_NEW"]["action"], "would-install")
+        self.assertTrue(acts["SCENE_T_NEW"]["transcode"])
+        self.assertEqual(acts["SCENE_T_OLD"]["transcode"], [])
+        self.assertFalse((self.out / "assets" / "video").exists())
+        self.assertTrue(any("SCENE_T_HALF" in e and "incomplete" in e for e in rep["errors"]))
+
+    def test_2_install_meets_the_game_contracts(self):
+        rep = self._run("--scene", "SCENE_T_NEW", "--scene", "SCENE_T_OLD")
+        self.assertEqual(rep["errors"], [])
+        acts = {a["id"]: a for a in rep["actions"]}
+        self.assertEqual(acts["SCENE_T_NEW"]["action"], "installed")
+        self.assertTrue(acts["SCENE_T_NEW"]["transcode"])  # wrong size / rate -> transcoded
+        self.assertEqual(acts["SCENE_T_OLD"]["transcode"], [])  # already compliant -> copied, not re-encoded
+        for scene, dur, fps in (("SCENE_T_NEW", 3.0, 30), ("SCENE_T_OLD", 2.5, 24)):
+            mp4 = self.out / "assets" / "video" / "cutscenes" / f"{scene}.mp4"
+            m4a = self.out / "assets" / "audio" / "cutscenes" / f"{scene}.m4a"
+            info = gi.probe(mp4)
+            v, a = info["video"], info["audio"]
+            self.assertEqual((v["codec"], v["width"], v["height"], v["pixFmt"]), ("h264", 1280, 720, "yuv420p"))
+            self.assertAlmostEqual(v["fps"], fps, places=2)
+            self.assertAlmostEqual(v["durationSec"], dur, delta=0.05)  # not re-cut
+            self.assertEqual((a["codec"], a["sampleRate"], a["channels"]), ("aac", 44100, 2))
+            self.assertTrue(gi.moov_before_mdat(mp4))
+            ma = gi.probe(m4a)
+            self.assertAlmostEqual(ma["durationSec"], v["durationSec"], delta=0.06)
+            self.assertLessEqual(gi.measure_levels(m4a)["peakDb"], gi.lin_to_db(gi.AUDIO_SPEC["cutscene_master"]["peakCeiling"]) + 0.01)
+        reg = json.loads((self.out / gi.REGISTRY_REL).read_text())
+        new = reg["cutscenes"]["SCENE_T_NEW"]
+        self.assertEqual(new["video"]["file"], "assets/video/cutscenes/SCENE_T_NEW.mp4")
+        self.assertTrue(new["video"]["nativeAudio"])
+        self.assertEqual(new["shots"], [{"durationSec": 1.2, "subtitle": {"e": ""}},
+                                        {"durationSec": 1.8, "subtitle": {"s": "Renn", "e": "Start again.", "c": "Esk."}}])
+        self.assertEqual(new["subtitleCues"][1], {"atSec": 1.5, "s": "Renn", "e": "Start again.", "c": "Esk."})
+        self.assertEqual(new["cuts"], [1.2, 1.8])
+        self.assertEqual(new["cantBeatIndex"], 1)
+        self.assertEqual(new["trigger"], {"type": "PRE_FIGHT", "nodeId": "NODE_05"})
+        self.assertEqual(new["plate"]["chapterTitle"], "NEW SCENE")
+        self.assertEqual(new["master"]["generatedBy"], "tools/cutscene_edit/assemble.py")
+        self.assertEqual([b["durationSec"] for b in new["spec"]["beats"]], [1.2, 1.8])
+        old = reg["cutscenes"]["SCENE_T_OLD"]
+        self.assertEqual(old["plate"]["chapterTitle"], "OLD SCENE")  # kept: beats.json gave no plate
+        self.assertEqual(old["trigger"], {"type": "ENGINE"})
+        # 2 staged beats vs 3 master beats: re-laid as 3 staging beats reusing the old cameras, durations from the master
+        self.assertEqual([b["kind"] for b in old["spec"]["beats"]], ["action", "action", "action"])
+        self.assertEqual([b["durationSec"] for b in old["spec"]["beats"]], [0.75, 1.0, 0.75])
+        self.assertEqual(old["spec"]["beats"][0]["eyeFrom"], [1, 2, 3])
+        self.assertTrue(any("vo_t_old" in w for w in acts["SCENE_T_OLD"]["warnings"]))
+        man = json.loads((self.out / "assets" / "asset_manifest.json").read_text())
+        self.assertIn("assets/video/cutscenes/SCENE_T_NEW.mp4", {f["path"] for f in man["onDemand"]})
+        self.assertNotIn("assets/video/cutscenes/SCENE_T_NEW.mp4", {f["path"] for f in man["files"]})
+        # the masters folder is only read
+        self.assertEqual({p.name: _sha(p) for p in self.masters.iterdir()}, self.before)
+
+    def test_3_rerun_is_a_no_op_and_raw_shots_never_overwrite_a_master(self):
+        rep = self._run("--scene", "SCENE_T_NEW", "--scene", "SCENE_T_OLD")
+        self.assertEqual({a["action"] for a in rep["actions"]}, {"skip"})
+        self.assertIsNone(rep["registry"])
+        self.assertIsNone(rep["manifest"])
+        reg = json.loads((self.out / gi.REGISTRY_REL).read_text())
+        self.assertTrue(gi.scene_film_is_master("SCENE_T_NEW", {}, reg["cutscenes"]["SCENE_T_NEW"]))
+        self.assertTrue(gi.scene_film_is_master("SCENE_X", {"film": "master"}, None))
+        self.assertFalse(gi.scene_film_is_master("SCENE_X", {}, {"video": {"file": "x.mp4"}}))
+        # a raw-shot scene of the same id does not replace the master's row
+        shots = norm([entry("SCENE_T_NEW_shot01", "cutscene_shot", scene="SCENE_T_NEW", order=1, durationSec=1.0)])
+        state = {"entries": {}, "scenes": {"SCENE_T_NEW": {"outputs": [{"path": "x"}], "shotDurationsSec": [1.0], "durationSec": 1.0}}}
+        after, changes = gi.plan_registry_updates(reg, shots, {}, state)
+        self.assertEqual(changes, [])
+        self.assertEqual(after["cutscenes"]["SCENE_T_NEW"], reg["cutscenes"]["SCENE_T_NEW"])
+
+    def test_4_bad_beats_json_is_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            shutil.copyfile(self.masters / "SCENE_T_OLD.mp4", d / "SCENE_T_BAD.mp4")
+            (d / "SCENE_T_BAD.beats.json").write_text(json.dumps({"id": "SCENE_T_BAD", "shots": [{"durationSec": 9.0}]}))
+            args = ingest.parse_args(["--out-root", str(Path(td) / "out"), "--masters", str(d)])
+            (Path(td) / "out" / "assets").mkdir(parents=True)
+            rep = gm.run_masters(args)
+            self.assertEqual(len(rep["errors"]), 1)
+            self.assertIn("add up to", rep["errors"][0])
+            self.assertFalse((Path(td) / "out" / "assets" / "video").exists())
+
+    def test_5_default_masters_dir_is_the_main_checkout_build_folder(self):
+        self.assertEqual(gm.default_masters_dir().parts[-2:], ("build", "cutscene_masters"))
 
 
 if __name__ == "__main__":

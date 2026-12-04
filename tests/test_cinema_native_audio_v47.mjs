@@ -15,7 +15,16 @@ import {
   NATIVE_AUDIO_VIDEO_SCENES,
   hasNativeCinemaAudio,
 } from "../public/js/ui/cutscene_player.js";
-import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
+import { MEDIA_COUNTS, MEDIA_REGISTRY_JSON } from './helpers/media_counts.mjs';
+
+// Data-driven: which scenes have a film comes from the registry (a finished master installs one); a scene without a
+// film plays as in-engine staging. The native-film checks run on the prologue when it is filmed, else on the first
+// filmed story scene.
+const REG = MEDIA_REGISTRY_JSON.cutscenes;
+const isNative = (id) => Boolean(REG[id]?.video?.nativeAudio);
+const NATIVE_SCENE = isNative("SCENE_01_FALSE_LIGHT") ? "SCENE_01_FALSE_LIGHT"
+  : MEDIA_REGISTRY_JSON.cutsceneOrder.find((id) => isNative(id));
+const subtitleText = (row) => (row?.e ? (row.s ? `${row.s}: ${row.e}` : row.e) : "");
 
 class MockMediaNode {
   constructor(tag, doc, { rejectUnmutedPlay = false } = {}) {
@@ -199,17 +208,18 @@ function createTestEnv({ rejectUnmutedPlay = false, audioOpts = {} } = {}) {
 
 test("1. NATIVE_AUDIO_VIDEO_SCENES allowlist covers all 18 canonical cutscenes and honors explicit hasNativeVideoAudio overrides", () => {
   assert.equal(NATIVE_AUDIO_VIDEO_SCENES.size, MEDIA_COUNTS.nativeAudioCutscenes);
-  assert.deepEqual([...NATIVE_AUDIO_VIDEO_SCENES].sort(), Object.keys(CANONICAL_CHAPTER_PLATES).sort());
-  assert.equal(hasNativeCinemaAudio("SCENE_01_FALSE_LIGHT"), true);
-  assert.equal(hasNativeCinemaAudio("SCENE_01"), true);
-  assert.equal(hasNativeCinemaAudio("SCENE_01B_BOARDING"), true);
-  assert.equal(hasNativeCinemaAudio("SCENE_02_FIRST_EBB"), true);
-  assert.equal(hasNativeCinemaAudio("SCENE_VOW"), true);
+  assert.deepEqual([...NATIVE_AUDIO_VIDEO_SCENES].sort(), Object.keys(CANONICAL_CHAPTER_PLATES).filter(isNative).sort());
+  assert.equal(hasNativeCinemaAudio("SCENE_01_FALSE_LIGHT"), isNative("SCENE_01_FALSE_LIGHT"));
+  assert.equal(hasNativeCinemaAudio("SCENE_01"), isNative("SCENE_01_FALSE_LIGHT"));
+  assert.equal(hasNativeCinemaAudio("SCENE_01B_BOARDING"), isNative("SCENE_01B_BOARDING"));
+  assert.equal(hasNativeCinemaAudio("SCENE_02_FIRST_EBB"), isNative("SCENE_02_FIRST_EBB"));
+  assert.equal(hasNativeCinemaAudio("SCENE_VOW"), isNative("SCENE_02_FIRST_EBB"));
   assert.equal(hasNativeCinemaAudio("SCENE_04_THRONE_CONFRONTATION"), true);
   assert.equal(hasNativeCinemaAudio("SCENE_08C"), true);
 
   for (const sid of Object.keys(CANONICAL_CHAPTER_PLATES)) {
-    assert.equal(hasNativeCinemaAudio(sid), true, `Expected native master audio for ${sid}`);
+    assert.equal(hasNativeCinemaAudio(sid), isNative(sid), `native master audio for ${sid} follows the registry`);
+    if (REG[sid].video === null) assert.equal(hasNativeCinemaAudio({ id: sid, hasNativeVideoAudio: false }), false);
   }
   assert.equal(hasNativeCinemaAudio("CUSTOM_INLINE_SCENE"), false);
   assert.equal(hasNativeCinemaAudio({ id: "CUSTOM_INLINE_SCENE", hasNativeVideoAudio: true }), true);
@@ -223,7 +233,7 @@ test("2. Native scenes keep <video> muted, route continuous master audio via cut
   const player = new CutscenePlayer({ audio });
   player.mount(root);
 
-  const prologueCompiled = compileCutsceneForUI(CUTSCENES.SCENE_01_FALSE_LIGHT);
+  const prologueCompiled = compileCutsceneForUI(CUTSCENES[NATIVE_SCENE]);
   player.playScene(prologueCompiled);
 
   const vid = player.el.querySelector(".eb-cutscene-cinema-video");
@@ -236,7 +246,7 @@ test("2. Native scenes keep <video> muted, route continuous master audio via cut
   );
   assert.equal(player.isNativeVideoAudioActive(), true);
   assert.equal(masterStarts.length, 1);
-  assert.equal(masterStarts[0].sceneId, "SCENE_01_FALSE_LIGHT");
+  assert.equal(masterStarts[0].sceneId, NATIVE_SCENE);
   assert.equal(audio.voiceDuckingActive, true, "Background WebAudio music must duck under continuous cinema master");
   assert.equal(voCalls.length, 0, "Duplicate single-line playVoiceLine must be suppressed when native scene master is active");
 
@@ -245,7 +255,7 @@ test("2. Native scenes keep <video> muted, route continuous master audio via cut
   assert.equal(player.isNativeVideoAudioActive(), true);
   assert.equal(vid.muted, true);
   assert.equal(voCalls.length, 0);
-  assert.ok(masterSyncs.some((s) => s.opts?.forceReanchor === true && Math.abs(s.sec - 10.292) < 0.01));
+  assert.ok(masterSyncs.some((s) => s.opts?.forceReanchor === true && Math.abs(s.sec - REG[NATIVE_SCENE].shots[0].durationSec) < 0.01));
   assert.equal(audio.voiceDuckingActive, true);
 
   // Explicit opt-out (`hasNativeVideoAudio: false`) plays muted <video> and triggers normal WebAudio playVoiceLine
@@ -272,7 +282,7 @@ test("3. Always-muted <video> never triggers NotAllowedError or transient audioT
   const playerBlocked = new CutscenePlayer({ audio: envBlocked.audio });
   playerBlocked.mount(envBlocked.root);
 
-  const introCompiled = compileCutsceneForUI(CUTSCENES.SCENE_01_FALSE_LIGHT);
+  const introCompiled = compileCutsceneForUI(CUTSCENES[NATIVE_SCENE]);
   playerBlocked.playScene(introCompiled);
   const vidBlocked = playerBlocked.el.querySelector(".eb-cutscene-cinema-video");
   await new Promise((r) => setTimeout(r, 15));
@@ -288,7 +298,7 @@ test("3. Always-muted <video> never triggers NotAllowedError or transient audioT
   const envSilentTrack = createTestEnv();
   const playerSilentTrack = new CutscenePlayer({ audio: envSilentTrack.audio });
   playerSilentTrack.mount(envSilentTrack.root);
-  const vowCompiled = compileCutsceneForUI(CUTSCENES.SCENE_02_FIRST_EBB);
+  const vowCompiled = compileCutsceneForUI(CUTSCENES[NATIVE_SCENE]);
   playerSilentTrack.playScene(vowCompiled);
   const vidVow = playerSilentTrack.el.querySelector(".eb-cutscene-cinema-video");
   vidVow.audioTracks = [];
@@ -312,36 +322,33 @@ test("3. Always-muted <video> never triggers NotAllowedError or transient audioT
 
 test("4. VEO_CINEMA_SUBTITLES render unconditionally across all beats (even when muted or after loadedmetadata) with zero null title-card leaks", () => {
   const findSubtitle = (player) => player.el.querySelector(".eb-subtitle-text")?.textContent ?? null;
-
-  const env = createTestEnv({ audioOpts: { isMuted: true } });
-  const player = new CutscenePlayer({ audio: env.audio });
-  player.mount(env.root);
-  const execCompiled = compileCutsceneForUI(CUTSCENES.SCENE_01B_BOARDING);
-  player.playScene(execCompiled);
-  assert.equal(player.isNativeVideoAudioActive(), false);
-  assert.equal(findSubtitle(player), "");
-  player.advanceBeat();
-  // the Flow cut of 01B speaks only "Wreck-taker!" on this shot (subtitles carry exactly the spoken line)
-  assert.equal(findSubtitle(player), "Shingle Reeve: Wreck-taker!");
-  player.advanceBeat();
-  assert.equal(findSubtitle(player), "Shingle Reeve: The sea collects its debt.");
-  player.advanceBeat();
-  assert.equal(findSubtitle(player), "Mate: Pilot... keep the roll!");
-
-  const vid = player.el.querySelector(".eb-cutscene-cinema-video");
-  vid.audioTracks = [];
-  vid.dispatch("loadedmetadata");
-  assert.equal(findSubtitle(player), "Mate: Pilot... keep the roll!", "VEO_CINEMA_SUBTITLES must never vanish on loadedmetadata or mute");
-  player.destroy();
-
-  const envVow = createTestEnv();
-  const vowPlayer = new CutscenePlayer({ audio: envVow.audio });
-  vowPlayer.mount(envVow.root);
-  vowPlayer.playScene(compileCutsceneForUI(CUTSCENES.SCENE_02_FIRST_EBB));
-  assert.equal(findSubtitle(vowPlayer), "", "Beat 0 of SCENE_02_FIRST_EBB must be clean empty string, never leaking title card");
-  vowPlayer.advanceBeat();
-  assert.equal(findSubtitle(vowPlayer), "", "Beat 1 of SCENE_02_FIRST_EBB must be clean empty string");
-  vowPlayer.advanceBeat();
-  assert.equal(findSubtitle(vowPlayer), "Renn: Two hundred and twelve. Start again.");
-  vowPlayer.destroy();
+  // Every beat shows exactly its subtitle: the film's rows (from the master's beats.json) when the scene is filmed,
+  // the staged lines' own text (English, else the cant line under its speaker) when it plays in-engine. Muting never hides them.
+  for (const sid of ["SCENE_01B_BOARDING", "SCENE_02_FIRST_EBB"]) {
+    const env = createTestEnv({ audioOpts: { isMuted: true } });
+    const player = new CutscenePlayer({ audio: env.audio });
+    player.mount(env.root);
+    const compiled = compileCutsceneForUI(CUTSCENES[sid]);
+    player.playScene(compiled);
+    assert.equal(player.isNativeVideoAudioActive(), false);
+    const filmed = REG[sid].video !== null;
+    const expected = filmed
+      ? REG[sid].shots.map((row) => subtitleText(row.subtitle))
+      : player.activeScene.lines.map((l) => l.english || l.skerrant || "");
+    assert.equal(expected.length, player.activeScene.lines.length);
+    assert.ok(expected.some(Boolean), `${sid} carries its spoken lines as subtitles`);
+    assert.equal(findSubtitle(player), expected[0], `${sid} beat 0 (never a title-card leak)`);
+    for (let i = 1; i < expected.length; i += 1) {
+      player.advanceBeat();
+      assert.equal(findSubtitle(player), expected[i], `${sid} beat ${i}`);
+    }
+    const vid = player.el.querySelector(".eb-cutscene-cinema-video");
+    assert.equal(Boolean(vid), filmed, `${sid}: a <video> exactly when the scene has a film`);
+    if (vid) {
+      vid.audioTracks = [];
+      vid.dispatch("loadedmetadata");
+      assert.equal(findSubtitle(player), expected[expected.length - 1], "VEO_CINEMA_SUBTITLES must never vanish on loadedmetadata or mute");
+    }
+    player.destroy();
+  }
 });

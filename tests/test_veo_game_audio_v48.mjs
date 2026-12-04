@@ -18,7 +18,10 @@ import {
   VOICE_LINES,
   VOICE_LINES_CATALOG,
 } from "../public/js/data/dialogue_skerrant.js";
-import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
+import { MEDIA_COUNTS, FILM_CUTSCENE_IDS } from './helpers/media_counts.mjs';
+
+// Opening scenes without a film yet (no finished master) play as in-engine staging: they ship no mp4 at all.
+const FILMED = new Set(FILM_CUTSCENE_IDS);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -75,6 +78,10 @@ test("1. v48 Veo 3.1 Soundstage Masterer hygiene (0 oscillators, 0 tanh, 0 synth
 test("2. Mastered Veo 3.1 Prologue, Execution & Ebb Vow MP4 films meet +faststart, multi-shot story arc & peak gates", () => {
   for (const sid of ["SCENE_01_FALSE_LIGHT", "SCENE_01B_BOARDING", "SCENE_02_FIRST_EBB"]) {
     const mp4Path = path.join(CUTSCENES_DIR, `${sid}.mp4`);
+    if (!FILMED.has(sid)) {
+      assert.equal(fs.existsSync(mp4Path), false, `${sid} plays in-engine: no stale film may ship`);
+      continue;
+    }
     assert.ok(fs.existsSync(mp4Path), `Missing cutscene MP4: ${sid}.mp4`);
     const buf = fs.readFileSync(mp4Path);
     assert.ok(buf.byteLength > 500_000, `${sid}.mp4 unexpectedly small (${buf.byteLength}B)`);
@@ -94,11 +101,12 @@ test("2. Mastered Veo 3.1 Prologue, Execution & Ebb Vow MP4 films meet +faststar
   const byScene = Object.fromEntries((report.cutscenesMastered || []).map((c) => [c.sceneId, c]));
   assert.ok(byScene.SCENE_01_FALSE_LIGHT, "Expected SCENE_01_FALSE_LIGHT in v48 report");
   assert.ok(byScene.SCENE_01B_BOARDING, "Expected SCENE_01B_BOARDING in v48 report");
-  assert.ok(
+  // The v48 report audits the historical masters; its story-arc gates only bind while those scenes are filmed.
+  if (FILMED.has("SCENE_01_FALSE_LIGHT")) assert.ok(
     byScene.SCENE_01_FALSE_LIGHT.shots.length >= 4 && byScene.SCENE_01_FALSE_LIGHT.videoDurationSec >= 13.5,
     "SCENE_01_FALSE_LIGHT must include Lore tale + Renn challenge + the Keeper command + Shingle Reeve descending stairs"
   );
-  assert.ok(
+  if (FILMED.has("SCENE_01B_BOARDING")) assert.ok(
     byScene.SCENE_01B_BOARDING.shots.length >= 4 && byScene.SCENE_01B_BOARDING.videoDurationSec >= 12.5,
     "SCENE_01B_BOARDING must include Disarm + the Keeper 'Enough!' standing + Descending stairs + Execution"
   );

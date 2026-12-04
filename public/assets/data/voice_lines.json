@@ -7229,7 +7229,7 @@
         {
           "kind": "action",
           "anim": "Renn_ShovedAcrossTiltingDeck",
-          "durationSec": 5,
+          "durationSec": 1.2,
           "eyeFrom": [
             -1.45,
             1.28,
@@ -7253,7 +7253,7 @@
           "kind": "action",
           "anim": "Reeve_HookPilotOverSide",
           "vfx": "hook_chain_spark",
-          "durationSec": 6,
+          "durationSec": 1.2,
           "eyeFrom": [
             1.18,
             1.22,
@@ -7294,12 +7294,11 @@
           ],
           "fov": 34,
           "heroAnim": "Death_Collapse",
-          "foeAnim": "talk_explain",
-          "durationSec": 6
+          "foeAnim": "talk_explain"
         },
         {
           "kind": "fade_black",
-          "durationSec": 7.9167
+          "durationSec": 1
         }
       ]
     },
@@ -7315,7 +7314,7 @@
       "beats": [
         {
           "kind": "camera_orbit",
-          "durationSec": 6,
+          "durationSec": 1.7,
           "from": [
             -1.85,
             1.38,
@@ -7353,7 +7352,7 @@
         {
           "kind": "action",
           "anim": "Renn_ReadMusterRollAndStand",
-          "durationSec": 6,
+          "durationSec": 1.4,
           "eyeFrom": [
             0.82,
             1.52,
@@ -7404,8 +7403,7 @@
             1.8
           ],
           "heroAnim": "skill_sovereign_wrath",
-          "foeAnim": null,
-          "durationSec": 7
+          "foeAnim": null
         }
       ]
     },

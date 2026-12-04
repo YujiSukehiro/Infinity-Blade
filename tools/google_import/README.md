@@ -20,6 +20,29 @@ python3 tools/google_import/status.py --check       # exit 1 while anything is s
 `ingest.py --watch` polls the inbox instead of running once. `--out-root DIR` writes into `DIR/assets/...`
 instead of `public/` (state then lives in `DIR/_google_import/`), which is the way to try a batch safely.
 
+## Finished masters (`--masters`)
+
+A scene the story editor has cut as a whole (`tools/cutscene_edit/assemble.py`) arrives as
+`build/cutscene_masters/<SCENE_ID>.mp4` + `<SCENE_ID>.beats.json` (+ `.report.json`). Install it as is:
+
+```sh
+python3 tools/google_import/ingest.py --masters --dry-run                 # what would be installed
+python3 tools/google_import/ingest.py --masters                           # all finished masters
+python3 tools/google_import/ingest.py --masters DIR --scene SCENE_01B_BOARDING
+```
+
+With no `DIR` it reads `build/cutscene_masters` of this checkout, or of the main checkout when run from a git
+worktree (read-only: nothing there is moved or written). A master is never re-cut: the video is remuxed with
+`+faststart` when it already meets the game's H.264 1280x720 spec and bitrate cap, else transcoded once with
+keyframes forced at its cuts and beat starts; its continuous audio becomes the scene master `.m4a`. `shots`,
+`cuts`, `subtitleCues`, `cantBeatIndex` and the trigger go straight from `beats.json` into the registry row,
+which is marked `master` (raw-shot ingest then never rebuilds that scene; `"film": "master"` in the shot list's
+`scenes` meta says the same before a master exists). A `beats.json` with `incomplete: true`, unsorted cues or
+beat lengths that do not add up to the video is refused. Re-running is a no-op until the master changes.
+
+A scene whose registry row has `"video": null` has no film yet: it plays as in-engine staging (its `spec` beats,
+voice lines, `musicTrack` and subtitles) until a master is installed.
+
 ## Shot list (`shotlist.json`)
 
 `{"entries": [...], "scenes": {...}}`, one entry per wanted file from Google:

@@ -11,7 +11,8 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
-import { CUTSCENES } from "../public/js/data/dialogue_skerrant.js";
+import { CUTSCENES, VOICE_LINES } from "../public/js/data/dialogue_skerrant.js";
+import { MEDIA_REGISTRY_JSON, FILM_CUTSCENE_IDS } from "./helpers/media_counts.mjs";
 import { compileCinemaVideoBeatSchedule } from "../public/js/game/cutscene_director.js";
 import {
   CINEMA_AUDIO_TRANSITIONS,
@@ -347,38 +348,38 @@ function createMockDOM(viewportW = 932, viewportH = 430) {
 /* -------------------------------------------------------------------------- */
 
 test("1. Canonical Phase A beat durations, offsets & VEO_CINEMA_SUBTITLES match 1:1 with zero voicedIdx->targetVoIdx corruption", () => {
-  assert.deepEqual(VEO_CINEMA_BEAT_DURATIONS.SCENE_01_FALSE_LIGHT, [10.2917, 9.7917, 5.0, 5.2917, 4.5]);
-  // 01B / 02 are the Flow cuts (one beat per measured shot); the prologue keeps its original film.
-  assert.deepEqual(VEO_CINEMA_BEAT_DURATIONS.SCENE_01B_BOARDING, [5.0, 6.0, 6.0, 7.9167]);
-  assert.deepEqual(VEO_CINEMA_BEAT_DURATIONS.SCENE_02_FIRST_EBB, [6.0, 6.0, 7.0]);
-  assert.equal(VEO_CINEMA_VIDEO_DURATIONS.SCENE_01_FALSE_LIGHT, 34.875);
-  assert.equal(VEO_CINEMA_VIDEO_DURATIONS.SCENE_01B_BOARDING, 24.9167);
-  assert.equal(VEO_CINEMA_VIDEO_DURATIONS.SCENE_02_FIRST_EBB, 19.0);
-
-  assert.deepEqual(VEO_CINEMA_SUBTITLES.SCENE_02_FIRST_EBB, [
-    { e: "" },
-    { e: "" },
-    { s: "Renn", e: "Two hundred and twelve. Start again." },
-  ]);
-
-  const introSched = compileCinemaVideoBeatSchedule("SCENE_01_FALSE_LIGHT");
-  assert.deepEqual(introSched.beatStartOffsetsSec, [0, 10.2917, 20.0834, 25.0834, 30.3751].map((v, i) => introSched.beatStartOffsetsSec[i]));
-  assert.ok(Math.abs(introSched.beatStartOffsetsSec[4] - 30.375) <= 0.001);
-  assert.ok(introSched.beats.every((b) => b.voiceLineId === null), "Native scene beats must never inherit single-line voiceLineId");
-
-  const execSched = compileCinemaVideoBeatSchedule("SCENE_01B_BOARDING");
-  assert.deepEqual(execSched.beatStartOffsetsSec, [0, 5, 11, 17]);
-  assert.ok(execSched.beats.every((b) => b.voiceLineId === null));
-
-  const vowSched = compileCinemaVideoBeatSchedule("SCENE_02_FIRST_EBB");
-  assert.deepEqual(vowSched.beatStartOffsetsSec, [0, 6, 12]);
-  assert.ok(vowSched.beats.every((b) => b.voiceLineId === null));
-
+  // Data-driven from the media registry (rows written by `ingest.py --masters` from each master's beats.json), so a
+  // re-cut opening scene needs no edit here. A scene without a film plays as in-engine staging.
   for (const sid of ["SCENE_01_FALSE_LIGHT", "SCENE_01B_BOARDING", "SCENE_02_FIRST_EBB"]) {
+    const row = MEDIA_REGISTRY_JSON.cutscenes[sid];
     const uiComp = compileCutsceneForUI(CUTSCENES[sid], { yearsLater: 20, ebb: 1 });
+    const sched = compileCinemaVideoBeatSchedule(sid);
+    if (row.video === null) {
+      assert.equal(VEO_CINEMA_BEAT_DURATIONS[sid], undefined, `${sid} has no film, so no film-timed beats`);
+      assert.equal(VEO_CINEMA_VIDEO_DURATIONS[sid], undefined);
+      assert.equal(VEO_CINEMA_SUBTITLES[sid], undefined);
+      // in-engine: the staged beats keep their own voice lines (played through playVoiceLine) and subtitles
+      const voiced = CUTSCENES[sid].beats.filter((b) => b.kind === "dialogue" && b.voiceLineId).map((b) => b.voiceLineId);
+      assert.deepEqual(uiComp.lines.filter((l) => l.voiceId).map((l) => l.voiceId), voiced, `${sid} keeps its voice lines`);
+      for (const l of uiComp.lines.filter((x) => x.voiceId)) {
+        assert.ok(l.english || l.skerrant, `${sid} voiced line ${l.voiceId} needs a subtitle`);
+        assert.ok(l.durationSec >= VOICE_LINES[l.voiceId].durationSec, `${sid} ${l.voiceId} line shorter than its voice`);
+      }
+      assert.equal(sched.beats.length, uiComp.lines.length);
+      continue;
+    }
+    const durs = row.shots.map((x) => x.durationSec);
+    assert.deepEqual(VEO_CINEMA_BEAT_DURATIONS[sid], durs);
+    assert.equal(VEO_CINEMA_VIDEO_DURATIONS[sid], row.video.durationSec);
+    assert.deepEqual(VEO_CINEMA_SUBTITLES[sid], row.shots.map((x) => x.subtitle));
+    assert.ok(Math.abs(durs.reduce((a, b) => a + b, 0) - row.video.durationSec) <= 0.15, `${sid} beats cover the film`);
+    let acc = 0;
+    const offsets = durs.map((d) => { const o = acc; acc += d; return o; });
+    sched.beatStartOffsetsSec.forEach((o, i) => assert.ok(Math.abs(o - offsets[i]) <= 0.001, `${sid} beat ${i} offset`));
+    assert.ok(sched.beats.every((b) => b.voiceLineId === null), "Native scene beats must never inherit single-line voiceLineId");
     assert.ok(uiComp.lines.every((l) => l.voiceId === null), `${sid} UI lines must have voiceId=null`);
     const aligned = buildVeoAlignedLines(CUTSCENES[sid].beats, sid, false);
-    assert.equal(aligned.length, VEO_CINEMA_BEAT_DURATIONS[sid].length);
+    assert.equal(aligned.length, durs.length);
   }
 });
 
@@ -477,6 +478,9 @@ test("2. WebAudioMixer loads .m4a (with .mp4 fallback), trims [0.97..1.03]*speed
 /* -------------------------------------------------------------------------- */
 
 test("3. CutscenePlayer shows accessible [data-cutscene-gesture-gate] only when audio.ctx.state !== 'running', waits for readyState >= 3 + buffer, and starts on same rAF", async (t) => {
+  // the prologue when it has a film, else the first filmed story scene (the gate is about native film playback)
+  const GATE_SCENE = FILM_CUTSCENE_IDS.includes("SCENE_01_FALSE_LIGHT") ? "SCENE_01_FALSE_LIGHT"
+    : MEDIA_REGISTRY_JSON.cutsceneOrder.find((id) => MEDIA_REGISTRY_JSON.cutscenes[id].video?.nativeAudio);
   const { doc, mockWin, uiRoot } = createMockDOM(932, 430);
   const origCreate = doc.createElement.bind(doc);
   doc.createElement = (tag) => {
@@ -500,13 +504,13 @@ test("3. CutscenePlayer shows accessible [data-cutscene-gesture-gate] only when 
   const player = new CutscenePlayer({ audio: mixer });
   t.after(() => player.destroy());
   player.mount(uiRoot);
-  player.playScene(compileCutsceneForUI(CUTSCENES.SCENE_01_FALSE_LIGHT));
+  player.playScene(compileCutsceneForUI(CUTSCENES[GATE_SCENE]));
 
   const gateBtn = player.el.querySelector('[data-cutscene-gesture-gate="true"]');
   assert.ok(gateBtn, "Expected [data-cutscene-gesture-gate] when audio.ctx.state === 'suspended'");
   assert.equal(gateBtn.type, "button");
   assert.ok((gateBtn.getAttribute("aria-label") || "").length > 10);
-  assert.equal(mixer.isSceneMasterPlaying("SCENE_01_FALSE_LIGHT"), false, "Must not start audio before gesture + readyState >= 3");
+  assert.equal(mixer.isSceneMasterPlaying(GATE_SCENE), false, "Must not start audio before gesture + readyState >= 3");
 
   // Verify 0 px^2 layout overlap against chapter plate (top-left), top notch (top-center), HUD bar (top-right), and subtitle ribbon (bottom-center)
   // Gate button sits centered at (466, 215) ~260x40 => y in [195, 235]; top chrome is y <= 92, bottom subtitle is y >= 340!
@@ -528,7 +532,7 @@ test("3. CutscenePlayer shows accessible [data-cutscene-gesture-gate] only when 
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(fakeCtx.state, "running");
   assert.equal(player.el.querySelector('[data-cutscene-gesture-gate="true"]'), null);
-  assert.equal(mixer.isSceneMasterPlaying("SCENE_01_FALSE_LIGHT"), false, "Must wait for vid.readyState >= 3 before starting master");
+  assert.equal(mixer.isSceneMasterPlaying(GATE_SCENE), false, "Must wait for vid.readyState >= 3 before starting master");
 
   // Promote video to readyState = 4 and fire canplay -> starts video + sceneMaster on the exact same rAF tick!
   const vid = player.el.querySelector(".eb-cutscene-cinema-video");
@@ -539,7 +543,7 @@ test("3. CutscenePlayer shows accessible [data-cutscene-gesture-gate] only when 
 
   assert.equal(vid.paused, false);
   assert.equal(vid.muted, true);
-  assert.equal(mixer.isSceneMasterPlaying("SCENE_01_FALSE_LIGHT"), true);
+  assert.equal(mixer.isSceneMasterPlaying(GATE_SCENE), true);
   player.destroy();
 });
 
@@ -548,6 +552,10 @@ test("3. CutscenePlayer shows accessible [data-cutscene-gesture-gate] only when 
 /* -------------------------------------------------------------------------- */
 
 test("4. Full Tutorial arc pre-warms masters, suppresses duplicate track_01, fires 34.625s track_10 J-cut, holds 0.80s disarm w/ +0.60s Execution J-cut, and walks onto NODE_01 bridge", async () => {
+  // Data-driven: each opening scene either has a film (registry `video`, from a finished master) or plays as
+  // in-engine staging; the film-only hand-offs (master prewarm, tail J-cuts, audio J-cut) are checked only for films.
+  const filmed = (id) => FILM_CUTSCENE_IDS.includes(id);
+  const reg = MEDIA_REGISTRY_JSON.cutscenes;
   const { canvas, uiRoot } = createMockDOM();
   const storage = new Map();
   const game = new EbbGame({
@@ -593,30 +601,44 @@ test("4. Full Tutorial arc pre-warms masters, suppresses duplicate track_01, fir
 
   assert.equal(game.phase, "CUTSCENE");
   assert.equal(game.activeCutsceneCompiled?.id, "SCENE_01_FALSE_LIGHT");
-  assert.ok(prewarmedScenes.includes("SCENE_01_FALSE_LIGHT"));
+  assert.equal(prewarmedScenes.includes("SCENE_01_FALSE_LIGHT"), filmed("SCENE_01_FALSE_LIGHT"), "only a film has a master to prewarm");
   assert.ok(prewarmedTracks.includes("track_10"));
-  assert.equal(
-    musicCalls.some((m) => m.tid === "track_01"),
-    false,
-    "Native cinema SCENE_01_FALSE_LIGHT must NOT start duplicate track_01 background score"
-  );
-  assert.equal(game.audio.currentAmbienceZone, "astral_hall", "NODE_00 Prologue must preserve astral_hall room-tone");
+  assert.equal(Boolean(game.ui.cutscenePlayer._videoEl), filmed("SCENE_01_FALSE_LIGHT"), "in-engine scenes mount no <video>");
+  if (filmed("SCENE_01_FALSE_LIGHT")) {
+    assert.equal(
+      musicCalls.some((m) => m.tid === "track_01"),
+      false,
+      "Native cinema SCENE_01_FALSE_LIGHT must NOT start duplicate track_01 background score"
+    );
+  } else {
+    // in-engine staging has no master track: it scores itself with the scene's own music
+    assert.ok(musicCalls.some((m) => m.tid === CUTSCENES.SCENE_01_FALSE_LIGHT.musicTrack), "in-engine prologue plays its musicTrack");
+  }
+  if (filmed("SCENE_01_FALSE_LIGHT")) {
+    assert.equal(game.audio.currentAmbienceZone, "astral_hall", "NODE_00 Prologue film must preserve astral_hall room-tone");
+  } else {
+    assert.ok(game.audio.currentAmbienceZone, "in-engine prologue keeps the arena's room tone");
+  }
 
   // Verify beat advance & 2x playback speed lock cutsceneElapsedSec
   game.ui.cutscenePlayer.setPlaybackSpeed(2);
   assert.equal(game._cutscenePlaybackSpeed, 2);
   game.ui.cutscenePlayer.advanceBeat();
-  assert.ok(Math.abs(game.cutsceneElapsedSec - 10.292) < 0.01, "CUTSCENE_BEAT_ADVANCE must sync main.js cutsceneElapsedSec");
+  const beat1At = filmed("SCENE_01_FALSE_LIGHT") ? reg.SCENE_01_FALSE_LIGHT.shots[0].durationSec : game.ui.cutscenePlayer.beatStartOffsets[1];
+  assert.ok(beat1At > 0 && Math.abs(game.cutsceneElapsedSec - beat1At) < 0.01, "CUTSCENE_BEAT_ADVANCE must sync main.js cutsceneElapsedSec");
 
-  // Simulate video reaching 34.625s -> 250ms track_10 J-cut fires BEFORE CUTSCENE_COMPLETE!
-  const introVid = game.ui.cutscenePlayer._videoEl;
-  introVid.duration = 34.875;
-  introVid.currentTime = 34.63;
-  game.ui.cutscenePlayer.stepClockSync(false);
-  assert.ok(
-    musicCalls.some((m) => m.tid === "track_10" && Math.abs((m.opts?.fadeSec ?? 0) - 0.25) < 1e-3),
-    "Expected 250ms track_10 J-cut at 34.625s"
-  );
+  if (filmed("SCENE_01_FALSE_LIGHT")) {
+    // Simulate the film reaching its tail -> 250ms track_10 J-cut fires BEFORE CUTSCENE_COMPLETE!
+    const introVid = game.ui.cutscenePlayer._videoEl;
+    const filmSec = reg.SCENE_01_FALSE_LIGHT.video.durationSec;
+    introVid.duration = filmSec;
+    introVid.currentTime = filmSec - 0.245;
+    game.ui.cutscenePlayer.stepClockSync(false);
+    assert.ok(
+      musicCalls.some((m) => m.tid === "track_10" && Math.abs((m.opts?.fadeSec ?? 0) - 0.25) < 1e-3),
+      "Expected 250ms track_10 J-cut at the film's tail"
+    );
+  }
   assert.equal(CINEMA_AUDIO_TRANSITIONS.SCENE_01_FALSE_LIGHT.tailFadeSec, 0.28);
 
   // Finish Prologue Intro -> Seamless handoff into NODE_00 Combat (track_10 continues without restart!)
@@ -624,11 +646,13 @@ test("4. Full Tutorial arc pre-warms masters, suppresses duplicate track_01, fir
   game.ui.emit("CUTSCENE_COMPLETE", {});
   await new Promise((r) => setTimeout(r, 30));
   assert.equal(game.phase, "COMBAT");
-  assert.equal(
-    musicCalls.filter((m) => m.tid === "track_10").length,
-    musicCountAfterJCut,
-    "track_10 started during J-cut must continue seamlessly into NODE_00 combat with zero re-trigger"
-  );
+  if (filmed("SCENE_01_FALSE_LIGHT")) {
+    assert.equal(
+      musicCalls.filter((m) => m.tid === "track_10").length,
+      musicCountAfterJCut,
+      "track_10 started during J-cut must continue seamlessly into NODE_00 combat with zero re-trigger"
+    );
+  }
 
   // Trigger Phase-2 Enrage -> pre-warms SCENE_01B_BOARDING + track_02
   game._forcePlayablePrologueEnrage = true;
@@ -637,7 +661,7 @@ test("4. Full Tutorial arc pre-warms masters, suppresses duplicate track_01, fir
   game.combatFSM.slashBuffer.reset();
   game.combatFSM.handleIntent({ type: "SLASH_SWIPE", dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
   assert.equal(game.combatFSM.prologueEnrageActive, true);
-  assert.ok(prewarmedScenes.includes("SCENE_01B_BOARDING"));
+  assert.equal(prewarmedScenes.includes("SCENE_01B_BOARDING"), filmed("SCENE_01B_BOARDING"));
   assert.ok(prewarmedTracks.includes("track_02"));
 
   // Trigger Disarm Climax -> _prologueDisarmPendingSec = 0.80s, +0.60s fires 200ms J-cut into SCENE_01B_BOARDING!
@@ -647,9 +671,10 @@ test("4. Full Tutorial arc pre-warms masters, suppresses duplicate track_01, fir
   masterStarts.length = 0;
   for (let i = 0; i < 38; i += 1) game.stepFrame(FIXED_DT); // ~0.633s elapsed -> remaining <= 0.20s!
   assert.equal(game.phase, "COMBAT", "At +0.63s post-disarm, Combat HUD is still finishing its 0.80s read");
-  assert.ok(
+  assert.equal(
     masterStarts.some((s) => s.id === "SCENE_01B_BOARDING" && Math.abs((s.opts?.fadeInSec ?? 0) - 0.20) < 1e-3),
-    "Expected 200ms SCENE_01B_BOARDING audio J-cut at +0.60s post-disarm"
+    Boolean(reg.SCENE_01B_BOARDING.video?.nativeAudio),
+    "200ms SCENE_01B_BOARDING audio J-cut at +0.60s post-disarm when (and only when) it has a film master"
   );
 
   for (let i = 0; i < 15; i += 1) game.stepFrame(FIXED_DT); // Finish remaining 0.20s -> enters SCENE_01B_BOARDING!
@@ -661,7 +686,7 @@ test("4. Full Tutorial arc pre-warms masters, suppresses duplicate track_01, fir
   await new Promise((r) => setTimeout(r, 35));
   assert.equal(game.ui.activeScreen, UI_SCREENS.EBB_CARD);
   assert.ok(musicCalls.some((m) => m.tid === "track_02" && Math.abs((m.opts?.fadeSec ?? 0) - 0.45) < 1e-3));
-  assert.ok(prewarmedScenes.includes("SCENE_02_FIRST_EBB"));
+  assert.equal(prewarmedScenes.includes("SCENE_02_FIRST_EBB"), filmed("SCENE_02_FIRST_EBB"));
   assert.ok(prewarmedTracks.includes("track_05"));
 
   // Complete Card -> SCENE_02_FIRST_EBB -> NODE_01 Exploration with skipWalk: false!

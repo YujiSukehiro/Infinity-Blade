@@ -12,6 +12,8 @@ import {buildCutscenePlayerTables} from "../data/media_registry.js";
 const REGISTRY_TABLES=buildCutscenePlayerTables();
 export const CANONICAL_CHAPTER_PLATES=Object.freeze(REGISTRY_TABLES.plates);
 export const NATIVE_AUDIO_VIDEO_SCENES=Object.freeze(new Set(REGISTRY_TABLES.nativeAudio));
+/** scenes with no film yet: played as in-engine staging (3D stage behind, spec lines, voice lines, subtitles) */
+export const IN_ENGINE_CUTSCENE_SCENES=Object.freeze(new Set(REGISTRY_TABLES.inEngine));
 export const CUTSCENE_VO_TAIL_MARGIN_SEC=0.38;
 export const VEO_CINEMA_BEAT_DURATIONS=REGISTRY_TABLES.beatDurations;
 export const VEO_CINEMA_VIDEO_DURATIONS=REGISTRY_TABLES.videoDurations;
@@ -374,7 +376,7 @@ this._scheduleBeatTimerOnly();
 });
 }
 _mountCinemaStage(){
-if(!this.el)return;const doc=this.el.ownerDocument;this.el.innerHTML="";const token=++this._videoToken;this._videoErrored=false;this._nativeAudioActive=false;this._gestureGatePending=false;this._pendingAudioReanchor=false;this._tailTransitionFired=false;this._pendingSeekSec=null;this._videoClockActive=false;this._videoBuffering=false;this._pausedBeatRemainMs=null;const canonicalId=resolveCinemaVideoSceneId(this.activeScene?.id);const relVideoPath=this.activeScene?.videoUrl||(canonicalId?`assets/video/cutscenes/${canonicalId}.mp4`:"");this.el.style.backgroundColor=relVideoPath?"#05080f":"transparent";
+if(!this.el)return;const doc=this.el.ownerDocument;this.el.innerHTML="";const token=++this._videoToken;this._videoErrored=false;this._nativeAudioActive=false;this._gestureGatePending=false;this._pendingAudioReanchor=false;this._tailTransitionFired=false;this._pendingSeekSec=null;this._videoClockActive=false;this._videoBuffering=false;this._pausedBeatRemainMs=null;const canonicalId=resolveCinemaVideoSceneId(this.activeScene?.id);const relVideoPath=this.activeScene?.videoUrl||(canonicalId&&!IN_ENGINE_CUTSCENE_SCENES.has(canonicalId)?`assets/video/cutscenes/${canonicalId}.mp4`:"");this.el.style.backgroundColor=relVideoPath?"#05080f":"transparent";
 if(relVideoPath){
 const nativeVol=hasNativeCinemaAudio(this.activeScene)?this._resolveNativeVideoVolume():0;const useNativeMaster=nativeVol>0.001;const vid=doc.createElement("video");vid.className="eb-cutscene-cinema-video";vid.setAttribute("data-cutscene-video",canonicalId||"CUSTOM");vid.setAttribute("data-video-path",relVideoPath);vid.setAttribute("playsinline","");vid.setAttribute("webkit-playsinline","");vid.setAttribute("preload","auto");vid.setAttribute("muted","");vid.setAttribute("aria-hidden","true");
 vid.muted=true;vid.defaultMuted=true;

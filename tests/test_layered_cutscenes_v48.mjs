@@ -39,6 +39,7 @@ import {
   VEO_CINEMA_VIDEO_DURATIONS,
 } from "../public/js/ui/cutscene_player.js";
 import { compileCutsceneForUI } from "../public/js/main.js";
+import { FILM_CUTSCENE_IDS, MEDIA_REGISTRY_JSON } from "./helpers/media_counts.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -301,15 +302,21 @@ test("2. All 3 multi-layer cutscenes obey shared plate lock, [0.78x..1.15x] conf
   }
 });
 
-test("3. CutscenePlayer & CutsceneDirector sync 1:1 with exact 5-beat / 4-beat / 3-beat durations & subtitles", () => {
-  assert.equal(VEO_CINEMA_BEAT_DURATIONS.SCENE_01_FALSE_LIGHT.length, 5);
-  assert.equal(VEO_CINEMA_SUBTITLES.SCENE_01_FALSE_LIGHT.length, 5);
-  assert.equal(VEO_CINEMA_BEAT_DURATIONS.SCENE_01B_BOARDING.length, 4);
-  assert.equal(VEO_CINEMA_SUBTITLES.SCENE_01B_BOARDING.length, 4);
-  assert.equal(VEO_CINEMA_BEAT_DURATIONS.SCENE_02_FIRST_EBB.length, 3);
-  assert.equal(VEO_CINEMA_SUBTITLES.SCENE_02_FIRST_EBB.length, 3);
+test("3. CutscenePlayer & CutsceneDirector sync 1:1 with the registry's beat durations & subtitles", () => {
+  // Data-driven: beat counts come from the registry rows (a master's beats.json), so a re-cut scene needs no test edit.
+  // Opening scenes without a film play in-engine and must not appear in the film tables at all.
+  const OPENING = ["SCENE_01_FALSE_LIGHT", "SCENE_01B_BOARDING", "SCENE_02_FIRST_EBB"];
+  const REG = MEDIA_REGISTRY_JSON.cutscenes;
+  for (const sid of OPENING.filter((id) => REG[id].video === null)) {
+    assert.equal(VEO_CINEMA_BEAT_DURATIONS[sid], undefined, `${sid} has no film beats`);
+    assert.equal(VEO_CINEMA_SUBTITLES[sid], undefined, `${sid} has no film subtitles`);
+  }
+  const synced = [...new Set([...OPENING, ...FILM_CUTSCENE_IDS])].filter((id) => REG[id].video?.nativeAudio);
+  assert.ok(synced.length > 0);
 
-  for (const sid of ["SCENE_01_FALSE_LIGHT", "SCENE_01B_BOARDING", "SCENE_02_FIRST_EBB"]) {
+  for (const sid of synced) {
+    assert.equal(VEO_CINEMA_BEAT_DURATIONS[sid].length, REG[sid].shots.length);
+    assert.equal(VEO_CINEMA_SUBTITLES[sid].length, REG[sid].shots.length);
     const sumBeats = VEO_CINEMA_BEAT_DURATIONS[sid].reduce((a, b) => a + b, 0);
     assert.ok(
       Math.abs(sumBeats - VEO_CINEMA_VIDEO_DURATIONS[sid]) <= 0.002,

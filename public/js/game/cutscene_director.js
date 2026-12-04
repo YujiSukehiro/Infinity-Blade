@@ -930,7 +930,9 @@ export const CINEMA_VIDEO_BASE_DIR = 'assets/video/cutscenes';
 export function resolveCinemaCutsceneVideoPath(sceneIdOrSpec) {
   const canonicalId = resolveCanonicalCutsceneId(sceneIdOrSpec);
   if (!ALL_CUTSCENE_IDS.includes(canonicalId)) return null;
-  return MEDIA_REGISTRY.cutscenes[canonicalId]?.video?.file || `${CINEMA_VIDEO_BASE_DIR}/${canonicalId}.mp4`;
+  const cs = MEDIA_REGISTRY.cutscenes[canonicalId];
+  if (cs && cs.video === null) return null; // no film yet: in-engine staging
+  return cs?.video?.file || `${CINEMA_VIDEO_BASE_DIR}/${canonicalId}.mp4`;
 }
 
 export function compileCinemaVideoBeatSchedule(sceneIdOrSpec) {
@@ -1180,7 +1182,7 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
     return Object.freeze({
       storyboardIndex: index + 1,
       sceneId,
-      videoPath: `${CINEMA_VIDEO_BASE_DIR}/${sceneId}.mp4`,
+      videoPath: resolveCinemaCutsceneVideoPath(sceneId),
       nodeId: effectiveNodeId,
       arenaModelPath: node.modelPath,
       lightingZoneId: node.lightingZoneId,

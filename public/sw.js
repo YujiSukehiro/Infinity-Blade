@@ -131,7 +131,6 @@ const CORE_SHELL_ASSETS = [
   "./js/world/save_system.js",
   "./assets/ui/app_icon_180.png",
   "./assets/ui/app_icon_512.png",
-  "./assets/ui/title_logo.png",
   "./assets/ui/store_olive_backdrop.png",
   "./assets/ui/shield_crest.png",
   "./assets/ui/rune_atlas.png",

@@ -7,6 +7,9 @@ Ingest media downloaded from Google Flow / AI Studio into the game's asset tree.
     python3 tools/google_import/ingest.py --dry-run       # show what would happen, write nothing
     python3 tools/google_import/ingest.py --watch         # keep polling the inbox
     python3 tools/google_import/ingest.py --out-root /tmp/scratch_public   # write somewhere other than public/
+    python3 tools/google_import/ingest.py --masters       # install finished scene masters (<id>.mp4 + <id>.beats.json)
+                                                          # from build/cutscene_masters/ without re-cutting them
+    python3 tools/google_import/ingest.py --masters DIR --scene SCENE_01B_BOARDING   # one master from DIR
 
 Files are matched to shot-list entries by the entry id appearing in the file name (`cs_intro_01.mp4`,
 `cs_intro_01 (1).mp4`, `take3-cs_intro_01.mov`). See README.md for the fallbacks.
@@ -23,6 +26,7 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gi_lib as gi  # noqa: E402
+import masters as gm  # noqa: E402
 
 
 ACTIVE_GATE_DB = -42.0  # same gate tools/qa/audit_audio_and_cutscenes.py uses for VO "active speech" RMS
@@ -239,6 +243,10 @@ def run_once(args: argparse.Namespace, entries: List[Dict[str, Any]]) -> Dict[st
                 report["errors"].append(str(exc))
 
         # Scenes: built once every shot has a staged source; rebuilt when any shot's bytes or recipe change.
+        try:
+            registry_rows = gi.load_registry(out_root)[0].get("cutscenes", {})
+        except gi.MediaError:
+            registry_rows = {}
         for scene, shots in scene_shots.items():
             sources: List[Path] = []
             waiting: List[str] = []
@@ -253,6 +261,9 @@ def run_once(args: argparse.Namespace, entries: List[Dict[str, Any]]) -> Dict[st
                 else:
                     waiting.append(s["id"])
             base = {"id": scene, "kind": "scene", "dest": shots[0]["dest"], "shots": [s["id"] for s in shots]}
+            if gi.scene_film_is_master(scene, scene_meta.get(scene), registry_rows.get(scene)):
+                act.append({**base, "action": "skip", "why": "film comes from a finished master (ingest.py --masters)"})
+                continue
             if waiting:
                 if len(waiting) < len(shots) or any(s["id"] in m["chosen"] for s in shots):
                     act.append({**base, "action": "waiting", "missingShots": waiting})
@@ -348,6 +359,10 @@ def print_report(report: Dict[str, Any], args: argparse.Namespace) -> None:
             print(f"{tag}{k:<9} scene {a['id']:<22} -> {a['dest']} + {gi.master_dest_for(a['dest'])}  "
                   f"{a['durationSec']}s @ {a['fps']} fps, shots {a['shotDurationsSec']}"
                   f"{' (replaces existing)' if a['replaces'] else ''}")
+        elif k in ("installed", "would-install"):
+            how = ("transcoded: " + "; ".join(a["transcode"])) if a.get("transcode") else "copied (already in the game's format)"
+            print(f"{tag}{k:<9} master {a['id']:<21} -> {a['dest']}  {a['durationSec']}s, {a['beats']} beats, {how}"
+                  + (f", {a['kbps']} kbit/s" if a.get("kbps") else ""))
         elif k == "built":
             print(f"{tag}built     scene {a['id']:<22} -> {a['dest']} + {gi.master_dest_for(a['dest'])}  "
                   f"{a['durationSec']}s @ {a['fps']} fps, shots {a['shotDurationsSec']}, "
@@ -376,7 +391,7 @@ def print_report(report: Dict[str, Any], args: argparse.Namespace) -> None:
     for err in report["errors"]:
         print(f"{tag}ERROR: {err}", file=sys.stderr)
     if not report["actions"] and not report["errors"] and not report["notes"]:
-        print(f"{tag}nothing to do: no matching files in {args.inbox}")
+        print(f"{tag}nothing to do: no matching files in {getattr(args, 'masters_dir', None) or args.inbox}")
 
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
@@ -399,6 +414,11 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
                     help="cutscene codec (default h264, which is what the game and its audits expect)")
     ap.add_argument("--rebuild-manifest", action="store_true", help="rewrite asset_manifest.json even if nothing was ingested")
     ap.add_argument("--json", action="store_true", help="print the run report as JSON")
+    ap.add_argument("--masters", nargs="?", type=Path, const=Path("__default__"), default=None, metavar="DIR",
+                    help="master mode: install finished scene masters from DIR (default build/cutscene_masters, of the "
+                         "main checkout when run in a git worktree); the folder is only read")
+    ap.add_argument("--scene", action="append", default=[], dest="scenes", metavar="SCENE_ID",
+                    help="with --masters: only this scene (repeatable)")
     args = ap.parse_args(argv)
     args.assignments = {}
     for item in args.assign:
@@ -407,6 +427,12 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
             ap.error(f"--assign expects FILE=ID, got {item!r}")
         args.assignments[Path(name).name] = eid
     args.settle_sec = 1.5 if args.watch else 0.0
+    if args.masters is not None:
+        args.masters_dir = gm.default_masters_dir() if str(args.masters) == "__default__" else args.masters
+        if args.watch:
+            ap.error("--masters runs once; drop --watch")
+    elif args.scenes:
+        ap.error("--scene needs --masters")
     return args
 
 
@@ -420,6 +446,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 2
     for w in warnings:
         print(f"shot list warning: {w}")
+    if args.masters is not None:
+        report = gm.run_masters(args)
+        if args.json:
+            print(json.dumps(report, indent=2, default=str))
+        else:
+            print_report(report, args)
+        return 1 if report["errors"] else 0
     if not args.inbox.is_dir():
         if args.dry_run:
             print(f"[dry-run] inbox {args.inbox} does not exist yet")

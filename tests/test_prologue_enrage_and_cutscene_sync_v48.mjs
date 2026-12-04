@@ -32,7 +32,12 @@ import {
   configureVeoCinemaScene,
 } from '../public/js/ui/cutscene_player.js';
 import { UI_SCREENS } from '../public/js/ui/ui_manager.js';
-import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
+import { MEDIA_COUNTS, FILM_CUTSCENE_IDS, MEDIA_REGISTRY_JSON } from './helpers/media_counts.mjs';
+
+// Filmed scenes come from the registry: the opening scenes only stream a film once a finished master is installed.
+const NATIVE_FILMS = [...new Set(['SCENE_01_FALSE_LIGHT', 'SCENE_01B_BOARDING', ...FILM_CUTSCENE_IDS])].filter(
+  (id) => MEDIA_REGISTRY_JSON.cutscenes[id]?.video?.nativeAudio
+);
 
 function makeMemoryStorage() {
   const map = new Map();
@@ -501,7 +506,7 @@ test('2. God-tier player dodging first 2 enraged swings still gets overwhelmed &
 /* 3. Video-Clock-Locked Cutscene Sync (Zero Premature Buffering Cut-Off)     */
 /* -------------------------------------------------------------------------- */
 
-test('3. CutscenePlayer pauses beat timers while <video> buffers over Wi-Fi, locks to timeupdate & vid.ended, and supports 5-shot / 4-shot Veo hooks', async () => {
+test('3. CutscenePlayer pauses beat timers while <video> buffers over Wi-Fi, locks to timeupdate & vid.ended, and supports re-cut Veo beat hooks', async () => {
   const { root, doc } = (() => {
     const d = createMockDOM();
     return { root: d.uiRoot, doc: d.doc };
@@ -542,7 +547,7 @@ test('3. CutscenePlayer pauses beat timers while <video> buffers over Wi-Fi, loc
   player.mount(root);
 
   player.playScene({
-    id: 'SCENE_01B_BOARDING',
+    id: NATIVE_FILMS.includes('SCENE_01B_BOARDING') ? 'SCENE_01B_BOARDING' : NATIVE_FILMS[0],
     preserveLineDurations: true,
     lines: [
       { voiceId: null, speaker: 'the Keeper', skerrant: '', english: 'Enough!', durationSec: 0.32 },
@@ -587,38 +592,30 @@ test('3. CutscenePlayer pauses beat timers while <video> buffers over Wi-Fi, loc
   assert.equal(events.some((e) => e.act === 'CUTSCENE_COMPLETE' && e.payload.skipped === false), true);
   player.destroy();
 
-  // Also verify clean 5-shot SCENE_01_FALSE_LIGHT & 4-shot SCENE_01B_BOARDING hook configuration & restore
-  const savedIntroDurs = [...VEO_CINEMA_BEAT_DURATIONS.SCENE_01_FALSE_LIGHT];
-  const savedIntroSubs = [...VEO_CINEMA_SUBTITLES.SCENE_01_FALSE_LIGHT];
-  const savedIntroVidDur = VEO_CINEMA_VIDEO_DURATIONS.SCENE_01_FALSE_LIGHT;
-  const savedExecDurs = [...VEO_CINEMA_BEAT_DURATIONS.SCENE_01B_BOARDING];
-  const savedExecSubs = [...VEO_CINEMA_SUBTITLES.SCENE_01B_BOARDING];
-  const savedExecVidDur = VEO_CINEMA_VIDEO_DURATIONS.SCENE_01B_BOARDING;
+  // Also verify the re-cut hook: reconfiguring two filmed scenes to a different beat count (as a newly installed
+  // master would) keeps director schedule, compiled UI lines and player offsets 1:1, and restores cleanly.
+  const hookScenes = NATIVE_FILMS.slice(0, 2);
+  assert.equal(hookScenes.length, 2);
+  const saved = hookScenes.map((sid) => ({
+    sid,
+    durs: VEO_CINEMA_BEAT_DURATIONS[sid] ? [...VEO_CINEMA_BEAT_DURATIONS[sid]] : null,
+    subs: VEO_CINEMA_SUBTITLES[sid] ? [...VEO_CINEMA_SUBTITLES[sid]] : null,
+    vidDur: VEO_CINEMA_VIDEO_DURATIONS[sid],
+  }));
 
   try {
-    configureVeoCinemaScene('SCENE_01_FALSE_LIGHT', {
-      beatDurations: [2.5, 2.5, 2.8, 2.4, 2.3],
-      subtitles: [
-        { e: 'For ages, the Lamp Court ruled over mortals...' },
-        { e: 'Until one warrior dared enter the Garrow Stack.' },
-        { s: 'Renn', e: 'Pilot. The chart shows nothing on that bearing.' },
-        { s: 'the Keeper', e: 'Shingle Reeve — break him.' },
-        { e: '' },
-      ],
-      videoDurationSec: 12.5,
-    });
-    configureVeoCinemaScene('SCENE_01B_BOARDING', {
-      beatDurations: [1.8, 2.2, 2.6, 3.4],
-      subtitles: [
-        { e: '' },
-        { s: 'the Keeper', e: 'Enough!' },
-        { s: 'the Keeper', e: 'The sea collects its debt.' },
-        { s: 'Renn', e: 'Pilot... keep the roll!' },
-      ],
-      videoDurationSec: 10.0,
+    hookScenes.forEach((sid, k) => {
+      const len = VEO_CINEMA_BEAT_DURATIONS[sid]?.length || 3;
+      const n = k === 0 ? len + 1 : Math.max(2, len - 1); // one longer, one shorter re-cut
+      const beatDurations = Array.from({ length: n }, (_, i) => 1.8 + 0.3 * i);
+      configureVeoCinemaScene(sid, {
+        beatDurations,
+        subtitles: beatDurations.map((_, i) => (i === 0 ? { e: '' } : { s: 'Renn', e: `Line ${i}` })),
+        videoDurationSec: beatDurations.reduce((x, y) => x + y, 0),
+      });
     });
 
-    for (const sid of ['SCENE_01_FALSE_LIGHT', 'SCENE_01B_BOARDING']) {
+    for (const sid of hookScenes) {
       const sched = compileCinemaVideoBeatSchedule(sid);
       const uiComp = compileCutsceneForUI(CUTSCENES[sid]);
       assert.equal(sched.beats.length, VEO_CINEMA_BEAT_DURATIONS[sid].length);
@@ -635,16 +632,14 @@ test('3. CutscenePlayer pauses beat timers while <video> buffers over Wi-Fi, loc
       p2.destroy();
     }
   } finally {
-    configureVeoCinemaScene('SCENE_01_FALSE_LIGHT', {
-      beatDurations: savedIntroDurs,
-      subtitles: savedIntroSubs,
-      videoDurationSec: savedIntroVidDur,
-    });
-    configureVeoCinemaScene('SCENE_01B_BOARDING', {
-      beatDurations: savedExecDurs,
-      subtitles: savedExecSubs,
-      videoDurationSec: savedExecVidDur,
-    });
+    for (const { sid, durs, subs, vidDur } of saved) {
+      if (durs) VEO_CINEMA_BEAT_DURATIONS[sid] = durs;
+      else delete VEO_CINEMA_BEAT_DURATIONS[sid];
+      if (subs) VEO_CINEMA_SUBTITLES[sid] = subs;
+      else delete VEO_CINEMA_SUBTITLES[sid];
+      if (vidDur !== undefined) VEO_CINEMA_VIDEO_DURATIONS[sid] = vidDur;
+      else delete VEO_CINEMA_VIDEO_DURATIONS[sid];
+    }
   }
 });
 

@@ -24,6 +24,7 @@ import {
   CANONICAL_CHAPTER_PLATES,
   CINEMA_AUDIO_TRANSITIONS,
   NATIVE_AUDIO_VIDEO_SCENES,
+  IN_ENGINE_CUTSCENE_SCENES,
   VEO_CINEMA_BEAT_DURATIONS,
   VEO_CINEMA_SUBTITLES,
   VEO_CINEMA_VIDEO_DURATIONS,
@@ -66,13 +67,15 @@ test('1. media_registry.json is valid, complete on disk, precached, and the JS t
   for (const [id, cs] of Object.entries(MEDIA_REGISTRY_JSON.cutscenes)) {
     assert.deepEqual(JSON.parse(JSON.stringify(CUTSCENES[id])), cs.spec, `CUTSCENES.${id}`);
     assert.deepEqual({ ...CANONICAL_CHAPTER_PLATES[id] }, cs.plate, `plate ${id}`);
-    assert.equal(NATIVE_AUDIO_VIDEO_SCENES.has(id), Boolean(cs.video.nativeAudio), `nativeAudio ${id}`);
+    assert.equal(NATIVE_AUDIO_VIDEO_SCENES.has(id), Boolean(cs.video?.nativeAudio), `nativeAudio ${id}`);
     assert.deepEqual({ ...CINEMA_AUDIO_TRANSITIONS[id] }, cs.audioTransition, `audioTransition ${id}`);
     assert.deepEqual(VEO_CINEMA_BEAT_DURATIONS[id] ?? null, cs.shots ? cs.shots.map((s) => s.durationSec) : null, `shots ${id}`);
     assert.deepEqual(VEO_CINEMA_SUBTITLES[id] ?? null, cs.shots ? cs.shots.map((s) => s.subtitle) : null, `subtitles ${id}`);
-    assert.equal(VEO_CINEMA_VIDEO_DURATIONS[id] ?? null, cs.video.durationSec ?? null, `video duration ${id}`);
+    assert.equal(VEO_CINEMA_VIDEO_DURATIONS[id] ?? null, cs.video?.durationSec ?? null, `video duration ${id}`);
     assert.equal(resolveCinemaVideoSceneId(id), id);
-    assert.equal(resolveCinemaCutsceneVideoPath(id), cs.video.file);
+    // `video: null` = no film yet (in-engine staging): no path, not native, no film-timed beats
+    assert.equal(resolveCinemaCutsceneVideoPath(id), cs.video === null ? null : cs.video.file);
+    assert.equal(IN_ENGINE_CUTSCENE_SCENES.has(id), cs.video === null, `in-engine ${id}`);
   }
   for (const [alias, target] of Object.entries(MEDIA_REGISTRY_JSON.cutsceneAliases)) {
     assert.equal(resolveCinemaVideoSceneId(alias), target, `alias ${alias}`);
@@ -117,6 +120,8 @@ test('2. validateMediaRegistry rejects the mistakes that would break playback', 
     [(r) => { r.cutscenes[firstId].spec.beats[0].voiceLineId = 'vo_nope'; }, /vo_nope/],
     [(r) => { delete r.voiceLines[Object.keys(r.voiceLines)[0]].durationSec; }, /durationSec must be > 0/],
     [(r) => { r.music[Object.keys(r.music)[0]].url = ''; }, /url is required/],
+    [(r) => { r.cutscenes[firstId].video = null; r.cutscenes[firstId].shots = [{ durationSec: 1 }]; }, /without a film cannot have shots/],
+    [(r) => { r.cutscenes[firstId].video = 'film.mp4'; }, /video must be an object or null/],
   ];
   for (const [mutate, re] of cases) {
     const reg = clone();
@@ -126,6 +131,10 @@ test('2. validateMediaRegistry rejects the mistakes that would break playback', 
   }
   const tables = buildCutscenePlayerTables(MEDIA_REGISTRY_JSON);
   assert.equal(tables.nativeAudio.length, MEDIA_COUNTS.nativeAudioCutscenes);
+  assert.equal(tables.inEngine.length, MEDIA_COUNTS.cutscenes - MEDIA_COUNTS.cutsceneFilms);
+  // a scene without a film is never listed as media (nothing to precache or stream)
+  const filmless = Object.keys(MEDIA_REGISTRY_JSON.cutscenes).filter((id) => MEDIA_REGISTRY_JSON.cutscenes[id].video === null);
+  for (const id of filmless) assert.ok(!listRegistryMediaFiles().some((f) => f.includes(`/${id}.`)), `${id} has no media files`);
   assert.deepEqual(findTriggeredCutsceneIds('PRE_FIGHT', 'NODE_05'), [], 'story scenes are engine-triggered');
 });
 

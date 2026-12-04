@@ -3,12 +3,14 @@
   "_comment": "Ebbsworn shot list: every cutscene shot, voice line, sound effect and music cue the game plays. Written from docs/ORIGINAL_GAME_BIBLE.md (section 8 for the 14 cutscenes, section 7 for style and the audio palette, section 10 for voices). Generate each prompt, drop the file in build/google_inbox/ named by its id, run ingest.py.",
   "scenes": {
     "SCENE_01_FALSE_LIGHT": {
+      "film": "master",
       "bible": "8.1 A Light Where No Light Should Be",
       "summary": "Night, gale, the deck of the Patient Wren. Renn sees a steady light the chart does not show, trusts it and gives the bearing.",
       "nodeId": "NODE_00",
       "musicTrack": "track_01"
     },
     "SCENE_01B_BOARDING": {
+      "film": "master",
       "bible": "8.2 Boarding",
       "summary": "The hull strikes. Wreckers come over the rail in the dark; the Shingle Reeve hooks Renn over the side and she sinks past the lanterns of older wrecks.",
       "nodeId": "NODE_00",
@@ -50,6 +52,7 @@
       ]
     },
     "SCENE_02_FIRST_EBB": {
+      "film": "master",
       "bible": "8.3 First Ebb",
       "summary": "She wakes on the Shingle at slack water. The muster roll is inked on her arm and running wet; one name dries hard. She reads the total aloud and stands.",
       "nodeId": "NODE_01",

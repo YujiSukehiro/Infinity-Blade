@@ -54,46 +54,8 @@
     "chapterTitle": "PROLOGUE • A LIGHT WHERE NO LIGHT SHOULD BE",
     "chapterSubtitle": "THE PATIENT WREN — NIGHT ON THE VENNAR REACH"
    },
-   "video": {
-    "file": "assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4",
-    "masterAudio": "assets/audio/cutscenes/SCENE_01_FALSE_LIGHT.m4a",
-    "nativeAudio": true,
-    "durationSec": 34.875
-   },
-   "shots": [
-    {
-     "durationSec": 10.2917,
-     "subtitle": {
-      "e": "On the Vennar Reach stands a steady light that is on no chart."
-     }
-    },
-    {
-     "durationSec": 9.7917,
-     "subtitle": {
-      "e": "Ships steer by it onto the reef — until the sea sends one pilot back to climb."
-     }
-    },
-    {
-     "durationSec": 5,
-     "subtitle": {
-      "s": "Mate",
-      "e": "Pilot. The chart shows nothing on that bearing."
-     }
-    },
-    {
-     "durationSec": 5.2917,
-     "subtitle": {
-      "s": "Renn",
-      "e": "It is steady. Steer for the light."
-     }
-    },
-    {
-     "durationSec": 4.5,
-     "subtitle": {
-      "e": ""
-     }
-    }
-   ],
+   "video": null,
+   "shots": null,
    "cantBeatIndex": 2,
    "audioTransition": {
     "headFadeSec": 0.18,
@@ -236,43 +198,8 @@
     "chapterTitle": "BOARDING",
     "chapterSubtitle": "THE SHINGLE REEVE COMES OVER THE RAIL"
    },
-   "video": {
-    "file": "assets/video/cutscenes/SCENE_01B_BOARDING.mp4",
-    "masterAudio": "assets/audio/cutscenes/SCENE_01B_BOARDING.m4a",
-    "nativeAudio": true,
-    "durationSec": 24.9167
-   },
-   "shots": [
-    {
-     "durationSec": 5.0,
-     "subtitle": {
-      "e": ""
-     }
-    },
-    {
-     "durationSec": 6.0,
-     "subtitle": {
-      "s": "Shingle Reeve",
-      "e": "Wreck-taker!",
-      "c": "Brask grep!"
-     }
-    },
-    {
-     "durationSec": 6.0,
-     "subtitle": {
-      "s": "Shingle Reeve",
-      "e": "The sea collects its debt.",
-      "c": "Esk harr korr."
-     }
-    },
-    {
-     "durationSec": 7.9167,
-     "subtitle": {
-      "s": "Mate",
-      "e": "Pilot... keep the roll!"
-     }
-    }
-   ],
+   "video": null,
+   "shots": null,
    "cantBeatIndex": 2,
    "audioTransition": {
     "headFadeSec": 0.2,
@@ -300,7 +227,7 @@
      {
       "kind": "action",
       "anim": "Renn_ShovedAcrossTiltingDeck",
-      "durationSec": 5.0,
+      "durationSec": 1.2,
       "eyeFrom": [
        -1.45,
        1.28,
@@ -324,7 +251,7 @@
       "kind": "action",
       "anim": "Reeve_HookPilotOverSide",
       "vfx": "hook_chain_spark",
-      "durationSec": 6.0,
+      "durationSec": 1.2,
       "eyeFrom": [
        1.18,
        1.22,
@@ -365,44 +292,14 @@
       ],
       "fov": 34,
       "heroAnim": "Death_Collapse",
-      "foeAnim": "talk_explain",
-      "durationSec": 6.0
+      "foeAnim": "talk_explain"
      },
      {
       "kind": "fade_black",
-      "durationSec": 7.9167
+      "durationSec": 1
      }
     ]
-   },
-   "cuts": [
-    5.0,
-    6.0,
-    6.0,
-    7.9167
-   ],
-   "subtitleCues": [
-    {
-     "atSec": 0.0,
-     "e": ""
-    },
-    {
-     "atSec": 5.0,
-     "s": "Shingle Reeve",
-     "e": "Wreck-taker!",
-     "c": "Brask grep!"
-    },
-    {
-     "atSec": 11.0,
-     "s": "Shingle Reeve",
-     "e": "The sea collects its debt.",
-     "c": "Esk harr korr."
-    },
-    {
-     "atSec": 17.0,
-     "s": "Mate",
-     "e": "Pilot... keep the roll!"
-    }
-   ]
+   }
   },
   "SCENE_02_FIRST_EBB": {
    "id": "SCENE_02_FIRST_EBB",
@@ -410,33 +307,8 @@
     "chapterTitle": "FIRST EBB",
     "chapterSubtitle": "THE SHINGLE — SLACK WATER BELOW GARROW STACK"
    },
-   "video": {
-    "file": "assets/video/cutscenes/SCENE_02_FIRST_EBB.mp4",
-    "masterAudio": "assets/audio/cutscenes/SCENE_02_FIRST_EBB.m4a",
-    "nativeAudio": true,
-    "durationSec": 19.0
-   },
-   "shots": [
-    {
-     "durationSec": 6.0,
-     "subtitle": {
-      "e": ""
-     }
-    },
-    {
-     "durationSec": 6.0,
-     "subtitle": {
-      "e": ""
-     }
-    },
-    {
-     "durationSec": 7.0,
-     "subtitle": {
-      "s": "Renn",
-      "e": "Two hundred and twelve. Start again."
-     }
-    }
-   ],
+   "video": null,
+   "shots": null,
    "cantBeatIndex": 2,
    "audioTransition": {
     "headFadeSec": 0.25,
@@ -463,7 +335,7 @@
     "beats": [
      {
       "kind": "camera_orbit",
-      "durationSec": 6.0,
+      "durationSec": 1.7,
       "from": [
        -1.85,
        1.38,
@@ -501,7 +373,7 @@
      {
       "kind": "action",
       "anim": "Renn_ReadMusterRollAndStand",
-      "durationSec": 6.0,
+      "durationSec": 1.4,
       "eyeFrom": [
        0.82,
        1.52,
@@ -552,27 +424,10 @@
        1.8
       ],
       "heroAnim": "skill_sovereign_wrath",
-      "foeAnim": null,
-      "durationSec": 7.0
+      "foeAnim": null
      }
     ]
-   },
-   "cuts": [
-    6.0,
-    6.0,
-    7.0
-   ],
-   "subtitleCues": [
-    {
-     "atSec": 0.0,
-     "e": ""
-    },
-    {
-     "atSec": 12.0,
-     "s": "Renn",
-     "e": "Two hundred and twelve. Start again."
-    }
-   ]
+   }
   },
   "SCENE_03_THE_FLOOD": {
    "id": "SCENE_03_THE_FLOOD",

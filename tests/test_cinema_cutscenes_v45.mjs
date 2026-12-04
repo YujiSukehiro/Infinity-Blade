@@ -26,7 +26,7 @@ import {
   resolveCinemaVideoSceneId,
 } from "../public/js/ui/cutscene_player.js";
 import { compileCutsceneForUI } from "../public/js/main.js";
-import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
+import { MEDIA_COUNTS, FILM_CUTSCENE_IDS } from './helpers/media_counts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORKSPACE_ROOT = path.resolve(__dirname, "..");
@@ -205,12 +205,18 @@ test("1. All 18 pre-rendered cinema .mp4 cutscenes exist with valid ISO BMFF fty
   let totalBytes = 0;
   for (const sceneId of ALL_18_CUTSCENE_IDS) {
     const relPath = resolveCinemaCutsceneVideoPath(sceneId);
-    assert.equal(relPath, `assets/video/cutscenes/${sceneId}.mp4`);
     assert.equal(resolveCinemaVideoSceneId(sceneId), sceneId);
 
     const sb = CUTSCENE_STORYBOARD_SPECS.find((s) => s.sceneId === sceneId);
     assert.ok(sb, `Missing storyboard spec for ${sceneId}`);
     assert.equal(sb.videoPath, relPath);
+    if (!FILM_CUTSCENE_IDS.includes(sceneId)) {
+      // no film yet (registry `video: null`): played as in-engine staging until a finished master is installed
+      assert.equal(relPath, null, `${sceneId} has no film, so it must not resolve a video path`);
+      assert.ok(!fs.existsSync(path.join(VIDEO_DIR, `${sceneId}.mp4`)), `${sceneId}.mp4 is shipped but unregistered`);
+      continue;
+    }
+    assert.equal(relPath, `assets/video/cutscenes/${sceneId}.mp4`);
 
     const fullPath = path.join(VIDEO_DIR, `${sceneId}.mp4`);
     assert.ok(fs.existsSync(fullPath), `Missing pre-rendered cinema MP4: ${relPath}`);
@@ -236,12 +242,12 @@ test("1. All 18 pre-rendered cinema .mp4 cutscenes exist with valid ISO BMFF fty
 
   // Budgets: the precached offline pack and the on-demand (streamed) media are measured separately.
   //   - cutscene media inside the precached pack (manifest `files`): <= 60 MiB
-  //   - on-demand media (manifest `onDemand`, every cutscene film): <= 200 MiB
+  //   - on-demand films (manifest `onDemand` entries under assets/video/): <= 200 MiB
   const manifest = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, "assets", "asset_manifest.json"), "utf8"));
   const MiB = 1024 * 1024;
   const precached = new Map(manifest.files.map((f) => [f.path, f]));
   const onDemand = new Map((manifest.onDemand || []).map((f) => [f.path, f]));
-  for (const sceneId of ALL_18_CUTSCENE_IDS) {
+  for (const sceneId of FILM_CUTSCENE_IDS) {
     const relPath = resolveCinemaCutsceneVideoPath(sceneId);
     assert.ok(onDemand.has(relPath), `${relPath} must be listed as on-demand media in asset_manifest.json`);
     assert.ok(!precached.has(relPath), `${relPath} must not be in the precached offline pack`);
@@ -257,7 +263,9 @@ test("1. All 18 pre-rendered cinema .mp4 cutscenes exist with valid ISO BMFF fty
   const onDemandBytes = [...onDemand.values()].reduce((n, f) => n + f.bytes, 0);
   assert.equal(manifest.onDemandBytes, onDemandBytes);
   assert.equal(manifest.onDemandFiles, onDemand.size);
-  assert.ok(onDemandBytes / MiB <= 200.0, `On-demand media exceeds 200 MiB: ${(onDemandBytes / MiB).toFixed(2)} MiB`);
+  // The 200 MiB cap is for streamed films only (on-demand cast models have their own cap in test_cast_install).
+  const filmBytes = [...onDemand.values()].filter((f) => f.path.startsWith("assets/video/")).reduce((n, f) => n + f.bytes, 0);
+  assert.ok(filmBytes / MiB <= 200.0, `On-demand films exceed 200 MiB: ${(filmBytes / MiB).toFixed(2)} MiB`);
   assert.equal(manifest.totalBytes, [...precached.values()].reduce((n, f) => n + f.bytes, 0), "totalBytes counts the precached pack only");
 });
 
@@ -401,6 +409,7 @@ test("3. CutscenePlayer zero-lag <video>, opaque #05080f frame-0 backdrop, isVid
 });
 
 test("4. Live HTTP 200 OK & iOS Safari 206 Partial Content Range streaming for .mp4 cinema cutscenes", () => {
+  const filmRel = resolveCinemaCutsceneVideoPath(FILM_CUTSCENE_IDS[0]);
   const pyOut = execFileSync(
     path.join(WORKSPACE_ROOT, ".venv", "bin", "python"),
     [
@@ -408,8 +417,8 @@ test("4. Live HTTP 200 OK & iOS Safari 206 Partial Content Range streaming for .
       [
         "import json",
         "from scripts.serve_https_lan import execute_raw_http_bytes",
-        "r200 = execute_raw_http_bytes(b'GET /assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4 HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n')",
-        "r206 = execute_raw_http_bytes(b'GET /assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4 HTTP/1.1\\r\\nHost: localhost\\r\\nRange: bytes=0-4095\\r\\n\\r\\n')",
+        `r200 = execute_raw_http_bytes(b'GET /${filmRel} HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n')`,
+        `r206 = execute_raw_http_bytes(b'GET /${filmRel} HTTP/1.1\\r\\nHost: localhost\\r\\nRange: bytes=0-4095\\r\\n\\r\\n')`,
         "h200, b200 = r200.split(b'\\r\\n\\r\\n', 1)",
         "h206, b206 = r206.split(b'\\r\\n\\r\\n', 1)",
         "print(json.dumps({",
