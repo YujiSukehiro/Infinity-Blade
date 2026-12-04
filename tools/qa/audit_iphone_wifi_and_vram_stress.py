@@ -538,7 +538,7 @@ def main() -> int:
                   }
                   const combatReeveRef = g.sceneActors?.foe || null;
                   const foeInstanceCount = [...r.instances].filter((inst) =>
-                    /titan_\d+/.test(String(inst?.url || inst?._assetRef?.url || ''))
+                    /foe_\d+/.test(String(inst?.url || inst?._assetRef?.url || ''))
                   ).length;
                   const prologueContinuity = {
                     reeveMountedInCutscene,
@@ -1000,7 +1000,7 @@ def main() -> int:
                   await g.audio?.unlockAudio?.();
                   g.audio?.resetCombatVocals?.();
                   const vocalRes = await g.audio?.playCombatVocal?.('FOE_TAUNT', {
-                    foeId: 'titan_07',
+                    foeId: 'foe_07',
                     forceTaunt: true,
                   });
                   const mixerV2TopologyOk = Boolean(
@@ -1014,7 +1014,7 @@ def main() -> int:
                   const duckSnap = g.audio?.lastSidechainDuck ? { ...g.audio.lastSidechainDuck } : null;
                   const uiEquipRes = await g.audio?.playSFX?.('ui_equip_weapon');
                   const wpnSwingRes = await g.audio?.playWeaponSwing?.('wpn_43');
-                  const foeSwingRes = await g.audio?.playFoeSwing?.('titan_22', { isHeavy: true });
+                  const foeSwingRes = await g.audio?.playFoeSwing?.('foe_22', { isHeavy: true });
 
                   const hero = g.sceneActors?.hero;
                   const foe = g.sceneActors?.foe;

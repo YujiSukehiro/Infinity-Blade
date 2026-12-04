@@ -6,7 +6,7 @@
  *     modules on `install` for instant offline boot on iPhone & iPad Home-Screen PWAs.
  *  2. Network-first strategy for HTML/JS/CSS/JSON when online (ensuring live updates take effect immediately)
  *     paired with dynamic runtime caching + background `PRECACHE_URLS` / `GET_CACHE_TELEMETRY` support across
- *     all `156` `.webp` shop icons, `22` arena `.glb`s, `28` foe `.glb`s, `9` `siris_arm_*.glb`s, `73` PBR `.webp`
+ *     all `156` `.webp` shop icons, `22` arena `.glb`s, `28` foe `.glb`s, `9` `hero_arm_*.glb`s, `73` PBR `.webp`
  *     textures, and `81` `.m4a` VO/SFX/Music tracks.
  *  3. Spec-compliant HTTP `206 Partial Content` (`Range: bytes=start-end` & suffix `bytes=-N`) slicing from
  *     cached ArrayBuffers — mandatory for iOS Safari / WebKit `.m4a` audio decoding when offline!

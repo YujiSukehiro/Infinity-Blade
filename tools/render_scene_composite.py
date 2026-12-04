@@ -74,7 +74,7 @@ ZONE_LIGHTING = {
         "rim_col": np.array([0.48, 0.92, 1.15], dtype=np.float32),
         "fog_col": np.array([0.035, 0.075, 0.115], dtype=np.float32),
         "fog_density": 0.013,
-        "panorama": "assets/textures/sky_rebirth_cavern.webp",
+        "panorama": "assets/textures/sky_root_cavern.webp",
         "sky_exposure": 0.85,
         "point_lights": [
             (np.array([0.8, 3.8, -1.2], dtype=np.float32), np.array([2.8, 3.2, 3.6], dtype=np.float32)),
@@ -549,11 +549,11 @@ def _apply_damascus_two_tone_calibration(
 ) -> None:
     """
     Cycle 22 (`gold_03` Dark Forged Charcoal-Gunmetal Steel `#3A404A`/`#4A525E` vs Antiqued-Bronze `#B88D4C`):
-    Eliminates periodic zebra stripes (`<= 7%` organic anisotropic micro-grain), grades `siris_arm_04` primary
+    Eliminates periodic zebra stripes (`<= 7%` organic anisotropic micro-grain), grades `hero_arm_04` primary
     plates & `hlm_26` faceplate into dark forged gunmetal steel with warm antiqued bronze borders, and preserves
     `shd_04`'s native dark obsidian/iron face + engraved medallion & rim!
     """
-    if "siris_arm_04" in body_rel:
+    if "hero_arm_04" in body_rel:
         for dc in all_dcs[:body_dc_count]:
             src_alb = dc["mat"]["albedo_tex"]
             src_orm = dc["mat"]["orm_tex"]
@@ -1369,7 +1369,7 @@ def main() -> None:
         look_target=np.array([-0.08, 1.44, -1.15], dtype=np.float32),
         fov_deg=53.0,
         hero_spec={
-            "body": "assets/models/equipment/siris_arm_01.glb",
+            "body": "assets/models/equipment/hero_arm_01.glb",
             "helm": "assets/models/equipment/hlm_01.glb",
             "weapon": "assets/models/equipment/wpn_09.glb",
             "pos": [0.82, 0.0, 0.62],
@@ -1378,7 +1378,7 @@ def main() -> None:
             "time": 0.52,
         },
         foe_spec={
-            "body": "assets/models/characters/titan_09.glb",
+            "body": "assets/models/characters/foe_09.glb",
             "weapon": "assets/models/equipment/wpn_48.glb",
             "pos": [-0.66, 0.0, -1.22],
             "face_target": [0.82, 0.0, 0.62],
@@ -1429,7 +1429,7 @@ def main() -> None:
         look_target=np.array([0.13, 9.55, 0.0], dtype=np.float32),
         fov_deg=38.5,
         hero_spec={
-            "body": "assets/models/equipment/siris_arm_04.glb",
+            "body": "assets/models/equipment/hero_arm_04.glb",
             "helm": "assets/models/equipment/hlm_26.glb",
             "weapon": "assets/models/equipment/wpn_43.glb",
             "shield": "assets/models/equipment/shd_04.glb",
@@ -1443,7 +1443,7 @@ def main() -> None:
     )
 
     # 4. Master Live Plate 04 (`gold_04`: Throne Cutscene Rule-of-Thirds OTS vs the Keeper Raising Dead Reckoning (`Keeper_Blade_Skyward`) + Open Ocular Storm Vista!)
-    keeper_scene_probe = load_scene_from_path_or_bytes(WORKSPACE / "public/assets/models/characters/titan_07.glb")
+    keeper_scene_probe = load_scene_from_path_or_bytes(WORKSPACE / "public/assets/models/characters/foe_07.glb")
     has_skyward_clip = any(a.name == "Keeper_Blade_Skyward" for a in (keeper_scene_probe.gltf.animations or []))
     keeper_clip = "Keeper_Blade_Skyward" if has_skyward_clip else "Magic_Cast_Rune"
     keeper_time = 0.95 if has_skyward_clip else 0.44
@@ -1467,7 +1467,7 @@ def main() -> None:
         look_target=np.array([-0.08, 1.88, -2.35], dtype=np.float32),
         fov_deg=50.0,
         hero_spec={
-            "body": "assets/models/equipment/siris_arm_01.glb",
+            "body": "assets/models/equipment/hero_arm_01.glb",
             "helm": "assets/models/equipment/hlm_01.glb",
             "weapon": "assets/models/equipment/wpn_01.glb",
             "pos": [-1.04, 0.0, 1.56],
@@ -1476,7 +1476,7 @@ def main() -> None:
             "time": 0.20,
         },
         foe_spec={
-            "body": "assets/models/characters/titan_07.glb",
+            "body": "assets/models/characters/foe_07.glb",
             "weapon": "assets/models/equipment/wpn_43.glb",
             "pos": [0.28, 0.24, -2.32],
             "face_target": [-1.04, 0.0, 1.56],

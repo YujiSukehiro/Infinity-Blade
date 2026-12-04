@@ -860,7 +860,7 @@ def run_visual_pbr_critic(
         },
         {
             "priority": 3,
-            "target": "Endgame Sci-Fi Two-Tone Chamfer Contrast (`siris_arm_08` Omega & `siris_arm_09` Drowned Bellman)",
+            "target": "Endgame Sci-Fi Two-Tone Chamfer Contrast (`hero_arm_08` Omega & `hero_arm_09` Drowned Bellman)",
             "evidence": (
                 f"Turntable meanQualityScore100={sheets_report['hero_9armors_turntable']['meanQualityScore100']:.1f} "
                 f"(maxSurfaceHighlightClipPct={sheets_report['hero_9armors_turntable']['maxSurfaceHighlightClipPct']:.4f}% < 1.2%)"

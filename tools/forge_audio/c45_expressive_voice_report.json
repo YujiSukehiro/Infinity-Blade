@@ -773,7 +773,7 @@
       }
     },
     "spokenTaunts": {
-      "vox_taunt_raidriar_01": {
+      "vox_taunt_keeper_01": {
         "role": "KEEPER_VOICE",
         "durationSec": 2.11,
         "maxAbsSample": 0.780191,
@@ -786,7 +786,7 @@
         "dynamicEnergySpanDb": 13.479,
         "expressivenessScore": 80.44
       },
-      "vox_taunt_raidriar_02": {
+      "vox_taunt_keeper_02": {
         "role": "KEEPER_VOICE",
         "durationSec": 1.7595,
         "maxAbsSample": 0.679746,
@@ -799,7 +799,7 @@
         "dynamicEnergySpanDb": 11.203,
         "expressivenessScore": 93.58
       },
-      "vox_taunt_raidriar_03": {
+      "vox_taunt_keeper_03": {
         "role": "KEEPER_VOICE",
         "durationSec": 1.78,
         "maxAbsSample": 0.786727,
@@ -812,7 +812,7 @@
         "dynamicEnergySpanDb": 11.197,
         "expressivenessScore": 83.65
       },
-      "vox_taunt_raidriar_04": {
+      "vox_taunt_keeper_04": {
         "role": "KEEPER_VOICE",
         "durationSec": 2.16,
         "maxAbsSample": 0.781368,
@@ -1557,7 +1557,7 @@
       }
     },
     "spokenTaunts": {
-      "vox_taunt_raidriar_01": {
+      "vox_taunt_keeper_01": {
         "role": "KEEPER_VOICE",
         "durationSec": 3.1,
         "maxAbsSample": 0.765638,
@@ -1570,7 +1570,7 @@
         "dynamicEnergySpanDb": 18.867,
         "expressivenessScore": 87.35
       },
-      "vox_taunt_raidriar_02": {
+      "vox_taunt_keeper_02": {
         "role": "KEEPER_VOICE",
         "durationSec": 3.03,
         "maxAbsSample": 0.746889,
@@ -1583,7 +1583,7 @@
         "dynamicEnergySpanDb": 8.673,
         "expressivenessScore": 81.17
       },
-      "vox_taunt_raidriar_03": {
+      "vox_taunt_keeper_03": {
         "role": "KEEPER_VOICE",
         "durationSec": 2.1,
         "maxAbsSample": 0.739996,
@@ -1596,7 +1596,7 @@
         "dynamicEnergySpanDb": 15.645,
         "expressivenessScore": 72.03
       },
-      "vox_taunt_raidriar_04": {
+      "vox_taunt_keeper_04": {
         "role": "KEEPER_VOICE",
         "durationSec": 2.39,
         "maxAbsSample": 0.745679,

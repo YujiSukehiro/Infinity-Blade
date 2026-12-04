@@ -1030,7 +1030,7 @@ def build_animation_specifications(skel: RigSkeletonSpec, foe_id: str | None = N
         mt3 = _merge_pose(g, {"Chest": (8.0, 359.0, 0.0)})
         clips.append({"name": "Mech_Turret_Spin", "times": [0.0, 0.26, 0.52, 0.78], "poses": [mt0, mt1, mt2, mt3]})
 
-    if foe_id == "titan_07":
+    if foe_id == "foe_07":
         gk1 = _merge_pose(g, {"hips_pos": (0.03, -0.13, 0.16), "Hips": (10.0, 22.0, 4.0), "Chest": (12.0, 36.0, 4.0), "UpperArm.R": (-72.0, 58.0, 18.0), "ForeArm.R": (-12.0, 32.0, 42.0)})
         gk2 = _merge_pose(g, {"hips_pos": (-0.03, -0.13, 0.16), "Hips": (10.0, -28.0, -4.0), "Chest": (10.0, -34.0, -4.0), "UpperArm.R": (-74.0, -58.0, -46.0), "ForeArm.R": (-12.0, -26.0, -36.0)})
         clips.append({

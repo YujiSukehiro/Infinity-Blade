@@ -431,9 +431,9 @@ swing.triggersBreakOnDefense?.parry||
 swing.isHeavyOvercommit||
 cat==='WEAPON_HEAVY'
 );
-if(isFinisher){if(dbFoe?.id==='titan_07'){candidates.push('Keeper_Helio_Tempest','Keeper_Lens_Flurry','Combo_Finish_Heavy');
-}else if(dbFoe?.id==='titan_28'||rig==='RIG_E_MECH'){candidates.push('Bellman_Hydraulic_Slam','Combo_Finish_Heavy','Slash_U2D');
-}else if(dbFoe?.id==='titan_08'){candidates.push('Cantor_Mirror_Fury','Combo_Finish_Ultra','Combo_Finish_Heavy');
+if(isFinisher){if(dbFoe?.id==='foe_07'){candidates.push('Keeper_Helio_Tempest','Keeper_Lens_Flurry','Combo_Finish_Heavy');
+}else if(dbFoe?.id==='foe_28'||rig==='RIG_E_MECH'){candidates.push('Bellman_Hydraulic_Slam','Combo_Finish_Heavy','Slash_U2D');
+}else if(dbFoe?.id==='foe_08'){candidates.push('Cantor_Mirror_Fury','Combo_Finish_Ultra','Combo_Finish_Heavy');
 }else if(rig==='RIG_D_GIANT'){candidates.push('Giant_Overhead_Smash','Giant_Pillar_Sweep','Combo_Finish_Heavy');
 }else if(rig==='RIG_C_DUAL'){candidates.push('Dual_Cross_Scissor','Dual_Whirlwind','Combo_Finish_Heavy');
 }else{candidates.push('Combo_Finish_Heavy');
@@ -859,7 +859,7 @@ const prevFoePos=this.sceneActors?.foe?.position
 :null;
 const hadFoeBeforeLoss=Boolean(this.sceneActors?.foe);
 const prevFoeUrl=String(this.sceneActors?.foe?.url||'');
-const prevFoeMatch=prevFoeUrl.match(/(titan_\d+)\.glb/i);
+const prevFoeMatch=prevFoeUrl.match(/(foe_\d+)\.glb/i);
 const prevSceneFoeId=prevFoeMatch?prevFoeMatch[1].toLowerCase():null;
 this._prewarmedPrologueFoe=null;
 this._prologueThroneObserver=null;
@@ -952,7 +952,7 @@ if(savedPhase==='EXPLORATION'){if(node.chest&&!(this.slot.currentRun?.openedChes
 :'assets/models/props/prop_chest_wooden.glb'
 );
 }
-if(node.id==='NODE_14A'&&!this.slot.tideDoorOpen){prefetchUrls.push('assets/models/props/prop_obelisk.glb');
+if(node.id==='NODE_14A'&&!this.slot.tideDoorOpen){prefetchUrls.push('assets/models/props/prop_tide_lock.glb');
 }
 const pickups=this.slot.currentRun?.spawnedPickupsByNode?.[node.id]||[];
 for(const p of pickups){if(p.collected)continue;
@@ -1164,7 +1164,7 @@ const wpnSpec=eq.weapon?getEffectiveItemSpec(eq.weapon):null;
 const shdSpec=getEffectiveItemSpec(eq.shield||'shd_01');
 const hlmSpec=getEffectiveItemSpec(eq.helmet||'hlm_01');
 this._syncWeaponTrailElement(wpnSpec);
-const[armAsset,wpnAsset,shdAsset,hlmAsset]=await Promise.all([this._safeLoadGLB(armSpec?.modelPath||`assets/models/equipment/siris_${eq.armor || 'arm_01'}.glb`),this._safeLoadGLB(wpnSpec?.modelPath||`assets/models/equipment/${eq.weapon || 'wpn_01'}.glb`),this._safeLoadGLB(shdSpec?.modelPath||`assets/models/equipment/${eq.shield || 'shd_01'}.glb`),this._safeLoadGLB(hlmSpec?.modelPath||`assets/models/equipment/${eq.helmet || 'hlm_01'}.glb`),]);
+const[armAsset,wpnAsset,shdAsset,hlmAsset]=await Promise.all([this._safeLoadGLB(armSpec?.modelPath||`assets/models/equipment/hero_${eq.armor || 'arm_01'}.glb`),this._safeLoadGLB(wpnSpec?.modelPath||`assets/models/equipment/${eq.weapon || 'wpn_01'}.glb`),this._safeLoadGLB(shdSpec?.modelPath||`assets/models/equipment/${eq.shield || 'shd_01'}.glb`),this._safeLoadGLB(hlmSpec?.modelPath||`assets/models/equipment/${eq.helmet || 'hlm_01'}.glb`),]);
 const hero=this.renderer.spawnInstance(armAsset);
 const resolvedTarget=
 faceTarget||
@@ -1270,7 +1270,7 @@ return this.audio?.playSFX?.(opts.finisherCue||'hit_flesh_armor',opts);
 }
 _playFoeSwingAudio(foeSpec,opts={}){if(typeof this.audio?.playFoeSwing==='function'){return this.audio.playFoeSwing(foeSpec,opts);
 }
-return this.audio?.playSFX?.(opts.isHeavy?'titan_whoosh_heavy':'titan_whoosh_light',opts);
+return this.audio?.playSFX?.(opts.isHeavy?'foe_whoosh_heavy':'foe_whoosh_light',opts);
 }
 _playFoeHitPlayerAudio(foeSpec,opts={}){if(typeof this.audio?.playFoeHitPlayer==='function'){return this.audio.playFoeHitPlayer(foeSpec,opts);
 }
@@ -1411,7 +1411,7 @@ playBestClip(hero,cam.isWalkingRail
 :['Idle_Exploration','Idle_Combat'],{loop:true,speed:1.0,restart:false}
 );
 }
-async _spawnAdditionalFoeInstance(foeId,position=[0,0,-2.2],disarmStage=0,faceTarget=[0,0,1.8]){const dbFoe=getFoeById(foeId)||getFoeById('titan_09');
+async _spawnAdditionalFoeInstance(foeId,position=[0,0,-2.2],disarmStage=0,faceTarget=[0,0,1.8]){const dbFoe=getFoeById(foeId)||getFoeById('foe_09');
 const modelPath=dbFoe?.modelPath||`assets/models/characters/${foeId}.glb`;
 const foeAsset=await this._safeLoadGLB(modelPath);
 const foeInst=this.renderer.spawnInstance(foeAsset);
@@ -1498,21 +1498,21 @@ if(this.combatFSM&&typeof this.combatFSM.getDuelPerformanceReport==='function'){
 return null;
 }
 async _syncFoeWeaponAttachment(foeInst,dbFoe,disarmStage=0){if(!foeInst||!dbFoe)return;
-if(dbFoe.rigClass==='RIG_D_GIANT'&&dbFoe.id!=='titan_25'){const weaponStage=getGiantWeaponStage(disarmStage);
+if(dbFoe.rigClass==='RIG_D_GIANT'&&dbFoe.id!=='foe_25'){const weaponStage=getGiantWeaponStage(disarmStage);
 this._lastGiantWeaponStage=weaponStage;
 this.renderer?.setFoeWeaponStage?.(weaponStage);
 if(disarmStage===0){const wpnId=dbFoe.equipment?.weaponId||'wpn_giant_club';
 const wpnPath=ITEMS_BY_ID[wpnId]?.modelPath||`assets/models/equipment/${wpnId}.glb`;
 const wpnAsset=await this._safeLoadGLB(wpnPath);
 foeInst.attachEquipment('weapon',new GLTFInstance(wpnAsset));
-}else if(disarmStage===1){const stage1Prop=dbFoe.id==='titan_24'?'wpn_giant_pillar':'wpn_giant_trunk';
+}else if(disarmStage===1){const stage1Prop=dbFoe.id==='foe_24'?'wpn_giant_pillar':'wpn_giant_trunk';
 const trunkAsset=await this._safeLoadGLB(`assets/models/equipment/${stage1Prop}.glb`);
 foeInst.attachEquipment('weapon',new GLTFInstance(trunkAsset));
 }else{foeInst.attachEquipment('weapon',null);
 }
 return;
 }
-if(dbFoe.rigClass==='RIG_D_GIANT'&&dbFoe.id==='titan_25'){this._lastGiantWeaponStage=GIANT_WEAPON_STAGES.CLUB;
+if(dbFoe.rigClass==='RIG_D_GIANT'&&dbFoe.id==='foe_25'){this._lastGiantWeaponStage=GIANT_WEAPON_STAGES.CLUB;
 this.renderer?.setFoeWeaponStage?.(GIANT_WEAPON_STAGES.CLUB);
 }
 if(dbFoe.rigClass==='RIG_C_DUAL'){const mainWpnId=dbFoe.equipment?.weaponId||'wpn_05';
@@ -1667,10 +1667,10 @@ const armSpec=getEffectiveItemSpec(eq.armor||'arm_01');
 const wpnSpec=eq.weapon?getEffectiveItemSpec(eq.weapon):null;
 const shdSpec=getEffectiveItemSpec(eq.shield||'shd_01');
 const hlmSpec=getEffectiveItemSpec(eq.helmet||'hlm_01');
-return[armSpec?.modelPath||`assets/models/equipment/siris_${eq.armor || 'arm_01'}.glb`,wpnSpec?.modelPath||`assets/models/equipment/${eq.weapon || 'wpn_01'}.glb`,shdSpec?.modelPath||`assets/models/equipment/${eq.shield || 'shd_01'}.glb`,hlmSpec?.modelPath||`assets/models/equipment/${eq.helmet || 'hlm_01'}.glb`,];
+return[armSpec?.modelPath||`assets/models/equipment/hero_${eq.armor || 'arm_01'}.glb`,wpnSpec?.modelPath||`assets/models/equipment/${eq.weapon || 'wpn_01'}.glb`,shdSpec?.modelPath||`assets/models/equipment/${eq.shield || 'shd_01'}.glb`,hlmSpec?.modelPath||`assets/models/equipment/${eq.helmet || 'hlm_01'}.glb`,];
 }
 _collectFoeLoadoutPaths(foeId){if(!foeId)return[];
-const dbFoe=getFoeById(foeId)||getFoeById('titan_09');
+const dbFoe=getFoeById(foeId)||getFoeById('foe_09');
 const urls=[dbFoe?.modelPath||`assets/models/characters/${foeId}.glb`];
 const eq=dbFoe?.equipment||{};
 for(const itemId of[eq.weaponId,eq.offhandWeaponId,eq.shieldId]){if(!itemId)continue;
@@ -1681,7 +1681,7 @@ return urls;
 }
 _resolveZoneSkyPanoramaUri(nodeId='NODE_01'){const zone=String(CASTLE_NODES[nodeId]?.zone||'ZONE_A');
 if(zone.startsWith('ZONE_C'))return 'assets/textures/sky_throne_golden.webp';
-if(zone.startsWith('ZONE_D'))return 'assets/textures/sky_rebirth_cavern.webp';
+if(zone.startsWith('ZONE_D'))return 'assets/textures/sky_root_cavern.webp';
 return 'assets/textures/sky_storm_cliffs.webp';
 }
 _nextLoadingTip(){const tips=['Swipe directly opposite a Wrecker weapon swing to trigger a Parry Break.','Drag horizontally across any room to scan for Gold Bags, Potions, and Chests.','Master every equipped Weapon, Shield, Helm, Armor, and Ring to earn Stat Points.','Hold Shield to absorb unparryable punches, or Dodge perpendicular to red Guard Crushes.',];
@@ -2113,7 +2113,7 @@ if(node.chest&&!(this.slot.currentRun?.openedChests||[]).includes(node.chest.id)
 :'assets/models/props/prop_chest_wooden.glb'
 );
 }
-if(node.id==='NODE_14A'&&!this.slot.tideDoorOpen){prefetchUrls.push('assets/models/props/prop_obelisk.glb');
+if(node.id==='NODE_14A'&&!this.slot.tideDoorOpen){prefetchUrls.push('assets/models/props/prop_tide_lock.glb');
 }
 const pickups=this.slot.currentRun?.spawnedPickupsByNode?.[node.id]||[];
 for(const p of pickups){if(p.collected)continue;
@@ -2209,7 +2209,7 @@ this.renderer?.attachLootGlintHalo?.(inst,'chest');
 this.sceneActors.worldProps.push({id:node.chest.id,kind:'chest',chestType:isOrnate?'guarded_ornate':'free_wooden',requiresKey:isOrnate,label:isOrnate?'ORNATE CHEST':'WOODEN CHEST',position:node.chest.position,radius:0.95,instance:inst,});
 }
 if(node.id==='NODE_14A'&&!this.slot.tideDoorOpen){const obPos=node.tide_door?.position||[0,0.8,-1.5];
-const asset=await this._safeLoadGLB('assets/models/props/prop_obelisk.glb');
+const asset=await this._safeLoadGLB('assets/models/props/prop_tide_lock.glb');
 if(navSeq!==undefined&&this._enterNodeSeq!==navSeq)return;
 const inst=this.renderer.spawnInstance(asset);
 inst.setTransform(obPos);
@@ -2512,7 +2512,7 @@ if(inst?._lootGlintGroup){inst._lootGlintGroup.visible=Boolean(inst.visible&&p.i
 return{id:prop.id,kind:prop.kind,chestType:prop.chestType||null,requiresKey:Boolean(prop.requiresKey),label:prop.label,screenX:p.x,screenY:p.y,inFront:p.inFront,diegetic3D:isDiegeticPickup,diegetic3DChest:prop.kind==='chest',};
 });
 let foePreview=null;
-if(this.currentEncounterSpec){const dbFoe=getFoeById(this.currentEncounterSpec.foeId)||getFoeById('titan_09');
+if(this.currentEncounterSpec){const dbFoe=getFoeById(this.currentEncounterSpec.foeId)||getFoeById('foe_09');
 const tSpawn=node.encounter?.foeSpawnPos||[0,0,-2.2];
 const tp=projectNorm([tSpawn[0],tSpawn[1]+1.35,tSpawn[2]],0.50,0.48,0.35);
 foePreview={id:this.currentEncounterSpec.foeId,name:dbFoe?.name||'Wrecker',level:Math.max(1,Number(this.currentEncounterSpec.level)||1),hp:this.currentEncounterSpec.maxHP,attackElement:dbFoe?.combatProfile?.innateElements?.[0]||'Physical',resistances:dbFoe?.combatProfile?.innateResistances||[],immunities:this.currentEncounterSpec.magicAndElementalImmune
@@ -2541,7 +2541,7 @@ this._prewarmedPrologueFoe=null;
 this._prologueThroneObserver=null;
 const pPos=CASTLE_NODES.NODE_00.encounter.playerCombatPos;
 const tPos=CASTLE_NODES.NODE_00.encounter.foeSpawnPos;
-const dkId=encSpec.foeId||'titan_17';
+const dkId=encSpec.foeId||'foe_17';
 if(!this.sceneActors.hero||!this.sceneActors.foe||this.sceneActors.foe.foeId!==dkId){this._driveLoadingScreen(true,{title:'THE LANTERN — PREPARING DUEL',subtitle:'STAGING PROLOGUE ENCOUNTER',progressPct:55,});
 try{if(this.sceneActors.hero){this.sceneActors.hero.visible=true;
 this._setKnightGearStowedOnBack(this.sceneActors.hero,false,{smoothTransferSec:0});
@@ -2604,9 +2604,9 @@ return id?{id,tier:Number(s.tier??s.level??1)}:null;
 const ringControllerSpec=ringSpec&&normalizedRingSpells.length>0
 ?{id:ringSpec.id,name:ringSpec.name,baseCooldownSec:ringSpec.baseCooldownSec,spells:normalizedRingSpells,}
 :null;
-const dbFoe=getFoeById(encSpec.foeId)||getFoeById('titan_09');
+const dbFoe=getFoeById(encSpec.foeId)||getFoeById('foe_09');
 const rigClass=dbFoe?.rigClass||'RIG_A_KNIGHT';
-const rawChainIds=[...(dbFoe?.combatProfile?.normalChains||['A1']),...(dbFoe?.combatProfile?.furyChains||[]),...(rigClass==='RIG_D_GIANT'&&encSpec.foeId!=='titan_25'?['D1','D2','D3']:[]),];
+const rawChainIds=[...(dbFoe?.combatProfile?.normalChains||['A1']),...(dbFoe?.combatProfile?.furyChains||[]),...(rigClass==='RIG_D_GIANT'&&encSpec.foeId!=='foe_25'?['D1','D2','D3']:[]),];
 const chainIds=[...new Set(rawChainIds)];
 const resolvedChains=chainIds
 .map((cid)=>ATTACK_CHAINS[cid])
@@ -2659,7 +2659,7 @@ this.combatFSM=new CombatFSM({rng:this.rng,strictOpposingParryOnly:this.settings
 const rec=this.slot.itemProgress[id]||{xp:0,masteredCycle:-1};
 const targetXP=getItemMasteryTargetXP(id,this.slot.ngPlusCycle);
 return{slot:sl,id,name:ITEMS_BY_ID[id]?.name||id,masteryXP:isItemMasteredInCycle(this.slot,id)?targetXP:rec.xp,masteryTargetXP:targetXP,xpGainMultiplier:totals.enchantments.slotXpGainMultipliers[sl]??1.0,};
-}),},foeSpec:{id:encSpec.foeId,name:dbFoe?.name||'Wrecker',level:encSpec.level,rig:rigClass,maxHP:encSpec.maxHP,slashDamage:encSpec.slashDamage,elementalType:elemType,elementalDamage:elemDmg,immunities:dbFoe?.combatProfile?.innateImmunities||[],resistances:dbFoe?.combatProfile?.innateResistances||[],weaknesses:dbFoe?.combatProfile?.vulnerableElements||[],weaknessMultipliers:encSpec.foeId==='titan_25'?{fire:1.5}:null,isKeeper:encSpec.foeId==='titan_07',isFirstKeeperKillRun:Boolean(encSpec.midFightLensChoiceAtHPFraction),immuneToAllElements:Boolean(encSpec.magicAndElementalImmune),isCantor:encSpec.foeId==='titan_08',parriesRequiredToBreak:dbFoe?.combatProfile?.baseParriesToBreak??2,undisarmable:encSpec.foeId==='titan_25',speedScalar:encSpec.animRate??1.0,chains:resolvedChains.length>0?resolvedChains:null,},});
+}),},foeSpec:{id:encSpec.foeId,name:dbFoe?.name||'Wrecker',level:encSpec.level,rig:rigClass,maxHP:encSpec.maxHP,slashDamage:encSpec.slashDamage,elementalType:elemType,elementalDamage:elemDmg,immunities:dbFoe?.combatProfile?.innateImmunities||[],resistances:dbFoe?.combatProfile?.innateResistances||[],weaknesses:dbFoe?.combatProfile?.vulnerableElements||[],weaknessMultipliers:encSpec.foeId==='foe_25'?{fire:1.5}:null,isKeeper:encSpec.foeId==='foe_07',isFirstKeeperKillRun:Boolean(encSpec.midFightLensChoiceAtHPFraction),immuneToAllElements:Boolean(encSpec.magicAndElementalImmune),isCantor:encSpec.foeId==='foe_08',parriesRequiredToBreak:dbFoe?.combatProfile?.baseParriesToBreak??2,undisarmable:encSpec.foeId==='foe_25',speedScalar:encSpec.animRate??1.0,chains:resolvedChains.length>0?resolvedChains:null,},});
 if(preserveAllState&&prevFSM){this.combatFSM.player.hp=prevFSM.player.hp;
 this.combatFSM.player.shieldHP=prevFSM.player.shieldHP;
 this.combatFSM.player.shieldBroken=prevFSM.player.shieldBroken;
@@ -2707,7 +2707,7 @@ this._syncArenaFoeHUD();
 }else{this.phase='COMBAT';
 this._syncCombatHUD();
 this.ui?.showScreen(UI_SCREENS.COMBAT,{nodeId,foeId:encSpec.foeId,rigClass,});
-if(isPrologue&&encSpec.foeId==='titan_17'){const calloutText="THE SHINGLE REEVE — BOARDING MASTER";
+if(isPrologue&&encSpec.foeId==='foe_17'){const calloutText="THE SHINGLE REEVE — BOARDING MASTER";
 this._lastPrologueChampionCallout=calloutText;
 this.ui?.combatHUD?.showCallout?.(calloutText,'gold',{subAlert:true,durationMs:2800});
 }
@@ -3456,7 +3456,7 @@ const weaponStage=evt.weaponStage||getGiantWeaponStage(stage);
 this._lastGiantWeaponStage=weaponStage;
 this.renderer?.setFoeWeaponStage?.(weaponStage);
 const resolvedFoeId=dbFoe?.id||evt.foeId||this.combatFSM?.foe?.id||'';
-const isPillarGiant=resolvedFoeId==='titan_24'||evt.backupWeaponKind==='UPROOTED_PILLAR';
+const isPillarGiant=resolvedFoeId==='foe_24'||evt.backupWeaponKind==='UPROOTED_PILLAR';
 const disarmSubText=
 stage===1
 ?(isPillarGiant?'WEAPON DISARMED! • UPROOTED PILLAR!':'WEAPON DISARMED!')
@@ -3560,8 +3560,8 @@ this.renderer?.vfx?.spawnElementalBurst?.([tPos[0],(tPos[1]??0)+1.28,tPos[2]],'d
 this.renderer?.triggerContactFlash?.([tPos[0],(tPos[1]??0)+1.28,tPos[2]]);
 this.renderer?.camera?.triggerImpactPunch?.({kind:'PROLOGUE_ENRAGE_ROAR',slashVector:[0,-1],dirX:0,strength:0.92,intensity:0.92});
 this.gamepad?.triggerRumble?.('COMBO_FINISHER',1.15);
-this.audio?.playCombatVocal?.('FOE_ENRAGE',{foeId:dbFoe?.id||'titan_17',rigClass:dbFoe?.rigClass||'RIG_A_KNIGHT',forceTaunt:true,bypassCooldown:true});
-this.audio?.playSFX?.('titan_swing_colossus',{pitchScale:0.92});
+this.audio?.playCombatVocal?.('FOE_ENRAGE',{foeId:dbFoe?.id||'foe_17',rigClass:dbFoe?.rigClass||'RIG_A_KNIGHT',forceTaunt:true,bypassCooldown:true});
+this.audio?.playSFX?.('foe_swing_colossus',{pitchScale:0.92});
 const banner='THE REEVE IS ROUSED — UNSTOPPABLE FURY!';
 this._lastPrologueEnrageBanner=banner;
 this.ui?.combatHUD?.showCallout?.(banner,'crimson',{subAlert:true,durationMs:3200});
@@ -3590,7 +3590,7 @@ const heroTask=this.sceneActors.hero
 this.sceneActors.hero.setTransform(execHeroPos,Quat.setAxisAngle(Quat.create(),[0,1,0],sYaw),1.0);
 })
 :this.spawnEquippedKnight(execHeroPos,PROLOGUE_LOADOUT,execRaidPos);
-const raidTask=this.spawnFoeActor('titan_07',execRaidPos,0,execHeroPos);
+const raidTask=this.spawnFoeActor('foe_07',execRaidPos,0,execHeroPos);
 Promise.all([heroTask,raidTask]).then(()=>{if(this.phase==='CUTSCENE'){playBestClip(this.sceneActors.hero,['Cutscene_Impaled_Collapse','Hit_React','Death_Collapse'],{loop:false});
 playBestClip(this.sceneActors.foe,['Cutscene_Execute_Impale','Slash_U2D','Intro_Taunt'],{loop:false});
 }
@@ -3693,7 +3693,7 @@ this.audio?.setCombatMixState?.(false,0.22);
 this.audio?.setAmbienceZone?.('astral_hall',{fadeSec:0.25});
 this.audio?.stopMusic?.(0.25);
 this.audio?.startSceneMaster?.('SCENE_08B_THE_ROOT',{offsetSec:0,playbackRate:1,fadeInSec:0.22});
-await this.spawnFoeActor('titan_08',CASTLE_NODES.NODE_18.encounter.foeSpawnPos,0,CASTLE_NODES.NODE_18.encounter.playerCombatPos
+await this.spawnFoeActor('foe_08',CASTLE_NODES.NODE_18.encounter.foeSpawnPos,0,CASTLE_NODES.NODE_18.encounter.playerCombatPos
 );
 this.playCutscene(CUTSCENES.SCENE_08B_THE_ROOT,()=>{this.engageCurrentEncounter({skipIntro:true,preserveAllState:true});
 });
@@ -4247,7 +4247,7 @@ this.renderer.setZoneByNode('ARENA_DRY_DOCK');
 this._syncEbbAtmosphere('ARENA_DRY_DOCK');
 const arenaAsset=await this._safeLoadGLB(CASTLE_NODES.ARENA_DRY_DOCK.modelPath);
 this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
-const foeSpec=getFoeById(foeTierSpec.foeId)||getFoeById('titan_01');
+const foeSpec=getFoeById(foeTierSpec.foeId)||getFoeById('foe_01');
 const rigClass=foeSpec?.rigClass||foeTierSpec.rig||'RIG_A_KNIGHT';
 const standoff=resolveCombatStandoffPositions('ARENA_DRY_DOCK',rigClass);
 await this.spawnEquippedKnight(standoff.playerPos,null,standoff.foePos);
@@ -4458,7 +4458,7 @@ if(this._activeGuidedWalk?.category===POI_CATEGORIES.DUEL){await this.completeGu
 break;
 }
 if(payload?.poiGuided&&this.phase==='EXPLORATION'){const curNodeId=this.slot?.currentNodeId||'NODE_01';
-const dbFoe=getFoeById(this.currentEncounterSpec.foeId)||getFoeById('titan_09');
+const dbFoe=getFoeById(this.currentEncounterSpec.foeId)||getFoeById('foe_09');
 const standoff=resolveCombatStandoffPositions(curNodeId,dbFoe?.rigClass||'RIG_A_KNIGHT'
 );
 this.startGuidedPoiWalk({id:this.currentEncounterSpec.foeId,category:POI_CATEGORIES.DUEL,label:dbFoe?.name?`CHALLENGE ${dbFoe.name}`:'CHALLENGE WRECKER',targetPos:standoff.foePos,standoffPos:standoff.playerPos,onArrive:async()=>{await this.engageCurrentEncounter();
@@ -4666,7 +4666,7 @@ case 'LENS_CHOICE_BREAK':{const refRes=resolveKeeperMidFightChoice(this.slot,'CH
 );
 this.playCutscene(refRes.cutscene,()=>{this.combatFSM?.chooseBreakTheLens();
 this.phase='COMBAT';
-this.ui.showScreen(UI_SCREENS.COMBAT,{nodeId:'NODE_11',foeId:'titan_07',});
+this.ui.showScreen(UI_SCREENS.COMBAT,{nodeId:'NODE_11',foeId:'foe_07',});
 });
 break;
 }
@@ -5443,7 +5443,7 @@ if(beat.kind==='MECH_REACTOR_CRASH'){this.renderer?.vfx?.spawnParrySparks?.([liv
 this.renderer?.triggerContactFlash?.(groundPos);
 this.audio?.playSFX?.('shield_shatter',{pitchScale:0.74});
 }else if(beat.kind==='GIANT_FINAL_CRASH'){this.renderer?.triggerContactFlash?.(groundPos);
-this.audio?.playSFX?.('titan_hit_colossus',{pitchScale:0.88});
+this.audio?.playSFX?.('foe_hit_colossus',{pitchScale:0.88});
 }else{this.audio?.playSFX?.('shield_block_thud',{pitchScale:0.76});
 }
 this.renderer?.camera?.triggerImpactPunch?.({kind:beat.kind,dirX:0,slashVector:[0,-1],strength:beat.punchStrength,intensity:beat.punchStrength,});
@@ -5731,7 +5731,7 @@ const isUnparryableSw=curSw?.parryable===false||isUnblockableSw;
 const foeElem=this.combatFSM.foe.elementalType;
 const foePalette=isUnblockableSw
 ?'crimson_crush'
-:this.combatFSM.foe.id==='titan_07'
+:this.combatFSM.foe.id==='foe_07'
 ?'relic'
 :foeElem&&['fire','ice','shock','poison','light','dark','drain'].includes(foeElem)
 ?foeElem
@@ -5906,7 +5906,7 @@ return{id:snap.stabReticle.socket,screenX:sx,screenY:sy,remainingPct:1.0-snap.st
 _syncCombatHUD(){if(!this.ui||!this.combatFSM)return;
 const snap=this.combatFSM.getSnapshot();
 const stabHud=this._projectActiveStabReticle();
-const isPrologueReeve=this.slot?.currentNodeId==='NODE_00'&&this.combatFSM.foe.id==='titan_17';
+const isPrologueReeve=this.slot?.currentNodeId==='NODE_00'&&this.combatFSM.foe.id==='foe_17';
 const hudFoeName=isPrologueReeve
 ?"THE SHINGLE REEVE — BOARDING MASTER"
 :snap.foeName.toUpperCase();

@@ -3,7 +3,7 @@
 Cycle 20 Exhaustive `54 / 54` Weapons & `29 / 29` Shields Equipped-on-Hero Master Auditor
 & `12 x 7 = 84-Cell` 3D PBR Showcase Sheet (`tools/qa/render_all_54wpns_29shields_equipped.py`)
 
-1. Mounts ALL `54` player weapons (`wpn_01..54`) onto Hero (`siris_arm_01..09.glb`, read-only)
+1. Mounts ALL `54` player weapons (`wpn_01..54`) onto Hero (`hero_arm_01..09.glb`, read-only)
    via `WeaponMountR` in `Idle_Combat` (`t = 0.25s`) across all `9 x 54 = 486` pairings, asserting:
    - Hilt-origin grip alignment `<= 4.5 cm` (`0.045m`) from `WeaponMountR` (both local grip centroid
      offset and posed sword-hand finger phalanx curl distance),
@@ -192,7 +192,7 @@ def main() -> None:
 
     for k in range(1, 10):
         aid = f"arm_{k:02d}"
-        asc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"siris_{aid}.glb")
+        asc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"hero_{aid}.glb")
 
         # --- Pose A: `Idle_Combat @ 0.25s` (486 Weapon Pairings) ---
         wm_c = asc.evaluate_world_nodes("Idle_Combat", 0.25)

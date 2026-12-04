@@ -1,7 +1,7 @@
 # Cycle 01 Audit — Modular Gear, Socket Clearances, PBR Contrast & World Props (`iter_01_modular_gear_and_items.md`)
 
 **Auditor**: `@items-magic`  
-**Scope**: Read-only programmatic audit across all **`9`** Renn modular armors (`siris_arm_01..09.glb`), **`41`** helmets (`hlm_01..31.glb` + `hlm_09_a..j.glb`), **`57`** weapons (`wpn_01..54.glb` + `wpn_giant_{club,trunk,pillar}.glb`), **`29`** shields (`shd_01..29.glb`), **`23`** magic rings (`rng_01..23.glb`), and **`5`** world props (`prop_chest_wooden`, `prop_chest_ornate`, `prop_gold_bag`, `prop_potion_vial`, `prop_obelisk`) = **`164` `.glb` assets** & **`1,116` cross-equipment socket pairings** (`369` armor×helm + `486` armor×weapon + `261` armor×shield).  
+**Scope**: Read-only programmatic audit across all **`9`** Renn modular armors (`hero_arm_01..09.glb`), **`41`** helmets (`hlm_01..31.glb` + `hlm_09_a..j.glb`), **`57`** weapons (`wpn_01..54.glb` + `wpn_giant_{club,trunk,pillar}.glb`), **`29`** shields (`shd_01..29.glb`), **`23`** magic rings (`rng_01..23.glb`), and **`5`** world props (`prop_chest_wooden`, `prop_chest_ornate`, `prop_gold_bag`, `prop_potion_vial`, `prop_tide_lock`) = **`164` `.glb` assets** & **`1,116` cross-equipment socket pairings** (`369` armor×helm + `486` armor×weapon + `261` armor×shield).  
 **Disk Guardrail Check**: `159 GiB` free on `/System/Volumes/Data` (`>= 60 GB` floor satisfied).
 
 ---
@@ -10,7 +10,7 @@
 
 | Matrix / Asset Group | Total Count / Pairings | Passing Baseline | Outliers Identified | Highest-Priority Issue Found |
 | :--- | :---: | :---: | :---: | :--- |
-| **Renn Modular Armors (`siris_arm_01..09`)** | `9` GLBs | `9/9` headless + socketed | `2` systemic | `arm_05..09` share identical `armored_paladin` silhouette (`21,729` tris) with tint-only variance; Exploration back-stow (`main.js`) clips `1.0–3.7 cm` into dorsal back plate |
+| **Renn Modular Armors (`hero_arm_01..09`)** | `9` GLBs | `9/9` headless + socketed | `2` systemic | `arm_05..09` share identical `armored_paladin` silhouette (`21,729` tris) with tint-only variance; Exploration back-stow (`main.js`) clips `1.0–3.7 cm` into dorsal back plate |
 | **Armor × Helmet Matrix (`9 × 41`)** | `369` pairings | `342/369` flush (`0` gap) | `3` helms (`27` pairings) | `hlm_23` (*Helio*) `yMin = -0.040m` sinks `3.6 cm` below `neck_01` & grazes front gorget; `hlm_09_h` (*Hallow*) `yMin = +0.0174m` sits `1.5 cm` high; `hlm_22` (*Oroku*) `baseR = 0.156m` shikoro grazes pauldrons |
 | **Armor × Weapon Matrix (`9 × 54` + `3` Giant)** | `486` pairings + `3` | `0` blade-in-forearm | Systemic `+0.092m` offset + `6` mesh outliers | `WeaponMountR` (`fist_center + 0.092m`) places closed fist at weapon `y ∈ [-0.135, -0.049]`, leaving `12.5 cm` bare grip below crossguard (`y = +0.076m`); `wpn_20/26` knuckle loop offset; `wpn_giant_pillar` missing grip rings |
 | **Armor × Shield Matrix (`9 × 29`)** | `261` pairings | `243/261` flush (`W<=0.53, H<=0.675`) | `2` shields (`18` pairings) | Deep-domed `shd_14` (*The Wall*, `curv=0.32`, `strapZ=+0.0003m`) & `shd_18` (*Patriot*, `strapZ=-0.0054m`) pull interior straps forward of `Z=0`, leaving a `1.6–2.1 cm` forearm air gap |
@@ -21,13 +21,13 @@
 
 ## 2. Detailed Socket & Clearance Audit (`9 × 41 × 54 × 29`)
 
-### 2.1 Renn Socket Reference Table (`siris_arm_01..09.glb`)
+### 2.1 Renn Socket Reference Table (`hero_arm_01..09.glb`)
 
 | Armor IDs | Base `TRELLIS.2` Archetype | Tris | `neck_01.y` | `HeadMount` `(x, y, z)` |Armor `topY` | Front Gorget `relZ` | Dorsal Back `minZ` (`relChestZ`) | `WeaponMountR` `(x, y, z)` | `ShieldMountL` `(x, y, z)` |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `siris_arm_01, 03, 04` | `ashen_knight` | `22,701` | `1.5350` | `[+0.0021, 1.5388, -0.0444]` | `1.5850` | `+0.1377m` | `-0.2347m` (`-0.1905m`) | `[-0.5159, 1.0290, +0.1979]` | `[+0.5793, 1.1097, +0.0810]` |
-| `siris_arm_02` | `skeletal_warrior` | `22,696` | `1.5261` | `[+0.0087, 1.5302, +0.0107]` | `1.5761` | `+0.0778m` | `-0.1614m` (`-0.1665m`) | `[-0.5673, 0.9319, +0.1265]` | `[+0.5599, 1.0287, +0.0100]` |
-| `siris_arm_05..09` | `armored_paladin` | `21,729` | `1.5341` | `[-0.0039, 1.5379, +0.0052]` | `1.5841` | `+0.1288m` | `-0.2018m` (`-0.2174m`) | `[-0.5414, 0.8833, +0.1305]` | `[+0.5888, 1.0176, +0.0175]` |
+| `hero_arm_01, 03, 04` | `ashen_knight` | `22,701` | `1.5350` | `[+0.0021, 1.5388, -0.0444]` | `1.5850` | `+0.1377m` | `-0.2347m` (`-0.1905m`) | `[-0.5159, 1.0290, +0.1979]` | `[+0.5793, 1.1097, +0.0810]` |
+| `hero_arm_02` | `skeletal_warrior` | `22,696` | `1.5261` | `[+0.0087, 1.5302, +0.0107]` | `1.5761` | `+0.0778m` | `-0.1614m` (`-0.1665m`) | `[-0.5673, 0.9319, +0.1265]` | `[+0.5599, 1.0287, +0.0100]` |
+| `hero_arm_05..09` | `armored_paladin` | `21,729` | `1.5341` | `[-0.0039, 1.5379, +0.0052]` | `1.5841` | `+0.1288m` | `-0.2018m` (`-0.2174m`) | `[-0.5414, 0.8833, +0.1305]` | `[+0.5888, 1.0176, +0.0175]` |
 
 ### 2.2 Critical Finding A — Exploration `ChestMount` Back-Stow Clipping (`main.js:1029–1054`)
 - **Measured Geometry**:
@@ -90,7 +90,7 @@
 2. **`tools/mesh_builders/build_weapons.py` (`@items-magic`)**:
    - Enrich `wpn_giant_pillar` (segmented iron shackles + grip wrap rings), `wpn_giant_trunk` (iron chains + heartwood splinters, `rSpan >= 0.45`), `wpn_35` (*Touch of Death* subtle stone pore normal + Lamp Court finger ring), and `wpn_30` (*Balloon of War* specular sheen contrast).
 3. **Cross-Agent Socket Sync (`@enemies-bosses` & `@combat-spec`)**:
-   - `@enemies-bosses` (`build_characters.py`): Shift `WeaponMountR` / `OffhandMountL` palm offset from `+0.092m` -> `+0.018m` so Renn's closed fist chokes cleanly up behind the crossguard (`y ∈ [-0.060, +0.025]`), and differentiate `siris_arm_05..09` silhouettes with distinct 3D pauldron/crest attachments.
+   - `@enemies-bosses` (`build_characters.py`): Shift `WeaponMountR` / `OffhandMountL` palm offset from `+0.092m` -> `+0.018m` so Renn's closed fist chokes cleanly up behind the crossguard (`y ∈ [-0.060, +0.025]`), and differentiate `hero_arm_05..09` silhouettes with distinct 3D pauldron/crest attachments.
    - `@combat-spec` (`main.js:1029, 1053`): Update Exploration `ChestMount` stow offsets from `z = -0.18 / -0.23` -> `z = -0.232` (weapon) and `z = -0.272` (shield) to eliminate the `1.0–3.7 cm` dorsal back-plate clip.
    - `@world-story` (`build_arenas.py`): Fix `prop_potion_vial` `crystal_glass` (`metallic = 0.04`), `prop_gold_bag` (`yMin = 0.0`), and `prop_chest_wooden` iron-vs-wood PBR split.
 

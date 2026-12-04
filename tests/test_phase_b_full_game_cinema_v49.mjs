@@ -572,7 +572,7 @@ test("4. NODE_10..NODE_18 pre-warm cutscene masters + boss tracks, preserve ambi
   assert.equal(game.audio.currentAmbienceZone, "astral_hall");
   game.ui.emit("CUTSCENE_COMPLETE", {});
   await new Promise((r) => setTimeout(r, 20));
-  assert.equal(game.combatFSM.foe.id, "titan_28");
+  assert.equal(game.combatFSM.foe.id, "foe_28");
 
   // Slay Bellman -> fires 220ms SCENE_08B J-cut before spawning the Cantor!
   masterStarts.length = 0;
@@ -590,7 +590,7 @@ test("4. NODE_10..NODE_18 pre-warm cutscene masters + boss tracks, preserve ambi
   // Slay the Cantor -> SCENE_08C tail J-cuts track_11 -> Credits continues track_11 seamlessly with 0 restarts!
   game.ui.emit("CUTSCENE_COMPLETE", {});
   await new Promise((r) => setTimeout(r, 20));
-  assert.equal(game.combatFSM.foe.id, "titan_08");
+  assert.equal(game.combatFSM.foe.id, "foe_08");
   game.combatFSM._enterBreakWindow("PARRY_BREAK", 3.0, 6);
   game.combatFSM.foe.hp = 5;
   game.combatFSM.handleIntent({ type: "SLASH_SWIPE", dir: DIR.R, vector: DIR_VECTORS[DIR.R] });

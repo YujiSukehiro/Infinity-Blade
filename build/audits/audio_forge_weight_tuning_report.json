@@ -1095,7 +1095,7 @@
         "compositeScore": 89.846
       },
       {
-        "cueId": "titan_whoosh_light",
+        "cueId": "foe_whoosh_light",
         "overallRmsDbfs": -17.24,
         "maxAbsSample": 0.74929,
         "dcOffset": 6.7e-05,
@@ -1106,7 +1106,7 @@
         "compositeScore": 92.612
       },
       {
-        "cueId": "titan_whoosh_heavy",
+        "cueId": "foe_whoosh_heavy",
         "overallRmsDbfs": -16.716,
         "maxAbsSample": 0.77144,
         "dcOffset": 3.7e-05,
@@ -1381,7 +1381,7 @@
         "compositeScore": 94.236
       },
       {
-        "cueId": "infinity_blade_swing",
+        "cueId": "relic_blade_swing",
         "overallRmsDbfs": -15.631,
         "maxAbsSample": 0.840357,
         "dcOffset": 0.001141,

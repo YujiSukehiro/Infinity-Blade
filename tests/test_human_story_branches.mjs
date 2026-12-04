@@ -18,7 +18,7 @@
  *           - `NODE_17` `the Briner` (`SCENE_07D_BRINER` -> *Leviathan Tooth* `wpn_44`)
  *      -> `NODE_18` Root:
  *           - Phase 1 `Bellman` (`SCENE_08A_BELLMAN`) fought genuinely under `250ms` human latency
- *           - 7-Beat Twist `SCENE_08B_THE_ROOT` -> Zero-Heal Mirror-Stat `the Cantor` (`titan_08`) fought genuinely under `250ms` latency
+ *           - 7-Beat Twist `SCENE_08B_THE_ROOT` -> Zero-Heal Mirror-Stat `the Cantor` (`foe_08`) fought genuinely under `250ms` latency
  *      -> **Ending: The Root** (`SCENE_08C_DAWN_CAUSEWAY` + `COAST_LIGHT` 3D Hologram) -> Credits -> Hologram Console
  *      -> `"BEGIN NEWGAME+ >"` (`ngPlusCycle === 1`, Level & Stats preserved, `Item^2` uncapped re-mastery!)
  */
@@ -534,7 +534,7 @@ test('Branch A (humanLatencyMs: 250): Prologue Death -> RESTART CLIMB -> Secret 
 
   assert.equal(game.phase, 'COMBAT');
   assert.equal(game.slot.currentNodeId, 'NODE_00');
-  assert.equal(game.combatFSM.foe.id, 'titan_17');
+  assert.equal(game.combatFSM.foe.id, 'foe_17');
 
   // Stand undefended in Prologue until Shingle Reeve genuinely defeats Renn (`0` counter-hits -> `Drowned Bellman` loan!)
   let guardFrames = 0;
@@ -623,7 +623,7 @@ test('Branch B (humanLatencyMs: 250): the Keeper Duel to <=33% HP -> Diegetic TE
     await new Promise((r) => setTimeout(r, 15));
   }
   assert.equal(game.phase, 'COMBAT');
-  assert.equal(game.combatFSM.foe.id, 'titan_07');
+  assert.equal(game.combatFSM.foe.id, 'foe_07');
 
   // Fight the Keeper genuinely under `250ms` human perceptual latency until `<= 33% HP` opens `LENS_CHOICE`!
   await stepHumanConstrainedCombatUntil(
@@ -722,7 +722,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
     {
       pathText: 'COUNTING VAULT',
       nodeId: 'NODE_15',
-      foeId: 'titan_21',
+      foeId: 'foe_21',
       introSceneId: 'SCENE_07B_TALLYWIFE',
       dropId: 'rng_17',
       cellKey: 'tallywife',
@@ -730,7 +730,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
     {
       pathText: 'WINDLASS PIT',
       nodeId: 'NODE_16',
-      foeId: 'titan_25',
+      foeId: 'foe_25',
       introSceneId: 'SCENE_07C_WINDLASS',
       dropId: 'shd_25',
       cellKey: 'windlass',
@@ -738,7 +738,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
     {
       pathText: 'BRINE CISTERN',
       nodeId: 'NODE_17',
-      foeId: 'titan_18',
+      foeId: 'foe_18',
       introSceneId: 'SCENE_07D_BRINER',
       dropId: 'wpn_44',
       cellKey: 'briner',
@@ -816,7 +816,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
   await new Promise((r) => setTimeout(r, 15));
 
   assert.equal(game.phase, 'COMBAT');
-  assert.equal(game.combatFSM.foe.id, 'titan_28');
+  assert.equal(game.combatFSM.foe.id, 'foe_28');
 
   // Wound Renn slightly before finishing Bellman so we strictly verify ZERO post-fight heal into the Cantor!
   game.combatFSM.player.hp = Math.floor(game.combatFSM.player.maxHP * 0.78);
@@ -829,7 +829,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
     game,
     bot,
     (g) => {
-      if (g.combatFSM && g.combatFSM.foe.id === 'titan_28') {
+      if (g.combatFSM && g.combatFSM.foe.id === 'foe_28') {
         hpAtBellmanEnd = g.combatFSM.player.hp;
         shieldAtBellmanEnd = g.combatFSM.player.shieldHP;
       }
@@ -846,9 +846,9 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
   bot.clickElement(bot._q('.ib-cutscene-ff-btn'));
   await new Promise((r) => setTimeout(r, 20));
 
-  // 4) Phase 2: Zero-Heal Mirror-Stat `the Cantor` (`titan_08`) under `250ms` human latency!
+  // 4) Phase 2: Zero-Heal Mirror-Stat `the Cantor` (`foe_08`) under `250ms` human latency!
   assert.equal(game.phase, 'COMBAT');
-  assert.equal(game.combatFSM.foe.id, 'titan_08');
+  assert.equal(game.combatFSM.foe.id, 'foe_08');
   assert.equal(game.combatFSM.player.hp, hpAtBellmanEnd, 'Bellman -> the Cantor must enforce ZERO post-fight HP heal');
   assert.equal(game.combatFSM.player.shieldHP, shieldAtBellmanEnd, 'Bellman -> the Cantor must enforce ZERO shield refill');
 
@@ -956,7 +956,7 @@ test('Cycle 09 CutsceneDirector 3D Stage Props (wpn_43 Pedestal/Fallen, SCENE_07
   }
 
   const tideDoorProps = getCutsceneStageProps('SCENE_07A');
-  assert.ok(tideDoorProps.some((p) => p.modelPath === 'assets/models/props/prop_obelisk.glb'));
+  assert.ok(tideDoorProps.some((p) => p.modelPath === 'assets/models/props/prop_tide_lock.glb'));
   assert.ok(tideDoorProps.some((p) => p.modelPath === 'assets/models/equipment/wpn_43.glb'));
   assert.ok(tideDoorProps.some((p) => p.kind === 'TIDE_DOOR_ACTIVATION_BEAM'), 'SCENE_07A must spawn glowing Tide Door beam');
 
@@ -1112,7 +1112,7 @@ test('Cycle 09 CutsceneDirector 3D Stage Props (wpn_43 Pedestal/Fallen, SCENE_07
 
   game.playCutscene(CUTSCENES.SCENE_07A_TIDE_DOOR, () => {});
   await new Promise((r) => setTimeout(r, 15));
-  assert.equal(director.activeNativeInstances.length, 2, 'SCENE_07A must spawn prop_obelisk.glb + slotted wpn_43.glb');
+  assert.equal(director.activeNativeInstances.length, 2, 'SCENE_07A must spawn prop_tide_lock.glb + slotted wpn_43.glb');
   assert.ok(director.activeBeamState, 'SCENE_07A must activate Tide Door cyan/gold column state');
   game.stepFrame(0.25);
   game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
@@ -1759,7 +1759,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
     assert.equal(compiled?.id, expectedSceneId, `Expected cutscene ${expectedSceneId}, got ${compiled?.id}`);
     experiencedCutscenes.add(expectedSceneId);
 
-    // Verify 3D Cutscene Stage Props (`wpn_43`, `prop_obelisk`, `TIDE_DOOR_ACTIVATION_BEAM`, `FLOOR_GLOW`, `COAST_LIGHT`)
+    // Verify 3D Cutscene Stage Props (`wpn_43`, `prop_tide_lock`, `TIDE_DOOR_ACTIVATION_BEAM`, `FLOOR_GLOW`, `COAST_LIGHT`)
     const stagePropSpecs = getCutsceneStageProps(expectedSceneId);
     const expectedGlbProps = stagePropSpecs.filter((p) => Boolean(p.modelPath));
     if (stagePropSpecs.length > 0) {
@@ -1855,7 +1855,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   game.ui.emit('START_CAMPAIGN', {});
   await playAndVerifyLiveCutscene(game, director, 'SCENE_01_FALSE_LIGHT');
   assert.equal(game.slot.currentNodeId, 'NODE_00');
-  assert.equal(game.combatFSM.foe.id, 'titan_17'); // Shingle Reeve Tutorial
+  assert.equal(game.combatFSM.foe.id, 'foe_17'); // Shingle Reeve Tutorial
 
   // Land 2 tutorial counter-hits -> triggers `SCENE_01B_BOARDING` (`01B` Boarding)!
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 5);
@@ -1893,7 +1893,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   await game.enterNode('NODE_11', { autoEngage: false, skipWalk: true });
   game.ui.emit('ENGAGE_FOE', {});
   await playAndVerifyLiveCutscene(game, director, 'SCENE_04A_LANTERN_FIRST');
-  assert.equal(game.combatFSM.foe.id, 'titan_07');
+  assert.equal(game.combatFSM.foe.id, 'foe_07');
   game.combatFSM._applyFoeHitToPlayer(999_999, 0, null, 'THRONE_DEATH');
   game.ui.emit('DEFEAT_NEXT_EBB', {});
   await playAndVerifyLiveCutscene(game, director, 'SCENE_04C_BLEACHED');
@@ -2077,14 +2077,14 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   await game.enterNode('NODE_18', { autoEngage: false, skipWalk: true });
   game.ui.emit('ENGAGE_FOE', {});
   await playAndVerifyLiveCutscene(game, director, 'SCENE_08A_BELLMAN');
-  assert.equal(game.combatFSM.foe.id, 'titan_28');
+  assert.equal(game.combatFSM.foe.id, 'foe_28');
 
   game.combatFSM.player.hp = 512;
   game.combatFSM.player.shieldHP = 7;
   await slayActiveDuel(game);
   await playAndVerifyLiveCutscene(game, director, 'SCENE_08B_THE_ROOT');
 
-  assert.equal(game.combatFSM.foe.id, 'titan_08');
+  assert.equal(game.combatFSM.foe.id, 'foe_08');
   assert.equal(game.combatFSM.player.hp, 512, 'the Cantor mirror duel must enforce ZERO post-fight HP heal');
   assert.equal(game.combatFSM.player.shieldHP, 7, 'the Cantor mirror duel must enforce ZERO shield refill');
 

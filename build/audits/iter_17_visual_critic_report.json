@@ -4080,7 +4080,7 @@
     },
     {
       "priority": 3,
-      "target": "Endgame Sci-Fi Two-Tone Chamfer Contrast (`siris_arm_08` Omega & `siris_arm_09` Drowned Bellman)",
+      "target": "Endgame Sci-Fi Two-Tone Chamfer Contrast (`hero_arm_08` Omega & `hero_arm_09` Drowned Bellman)",
       "evidence": "Turntable meanQualityScore100=98.5 (maxSurfaceHighlightClipPct=0.0130% < 1.2%)",
       "recommendation": "Add brushed titanium-silver (#9ABED4) and gunmetal-crimson (#A82842) bevel borders on Sets 08 & 09 to match Sets 01-07's crisp silhouette edge density."
     },

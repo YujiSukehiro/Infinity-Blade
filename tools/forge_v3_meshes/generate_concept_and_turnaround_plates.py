@@ -132,7 +132,7 @@ INGREDIENT_SPECS: List[Dict] = [
 TURNAROUND_SPECS: List[Dict] = [
     # Hero Characters / Armors (orthographic studio plates on uniform #808080 neutral background)
     {
-        "id": "siris_arm_01",
+        "id": "hero_arm_01",
         "seed": 4801,
         "prompt": (
             "Orthographic front-facing 3D character asset turnaround sheet of a medieval dark-fantasy knight suit of "
@@ -143,7 +143,7 @@ TURNAROUND_SPECS: List[Dict] = [
         ),
     },
     {
-        "id": "siris_arm_05",
+        "id": "hero_arm_05",
         "seed": 4802,
         "prompt": (
             "Orthographic front-facing 3D character asset turnaround of ornate ancestral Adamant Gothic plate armor "
@@ -153,7 +153,7 @@ TURNAROUND_SPECS: List[Dict] = [
         ),
     },
     {
-        "id": "titan_07",
+        "id": "foe_07",
         "seed": 4803,
         "prompt": (
             "Orthographic front-facing 3D character asset turnaround of the Keeper sovereign Gothic plate "
@@ -164,7 +164,7 @@ TURNAROUND_SPECS: List[Dict] = [
         ),
     },
     {
-        "id": "titan_17",
+        "id": "foe_17",
         "seed": 4804,
         "prompt": (
             "Orthographic front-facing 3D character asset turnaround of the Shingle Reeve champion armor on a solid flat "
@@ -175,7 +175,7 @@ TURNAROUND_SPECS: List[Dict] = [
         ),
     },
     {
-        "id": "titan_09",
+        "id": "foe_09",
         "seed": 4805,
         "prompt": (
             "Orthographic front-facing 3D character asset turnaround of the Figurehead-Bearer colossus brute armor on a "

@@ -3,7 +3,7 @@
 Cycle 02 Modular Equipment Matrix Auditor & 3x3 Showcase Renderer (`tools/qa/audit_modular_matrix.py`)
 
 Verifies:
-  1. All `9 × 41 = 369` Renn Armor (`siris_arm_01..09`) × Helmet (`hlm_01..31` + `hlm_09_a..j`) pairings
+  1. All `9 × 41 = 369` Renn Armor (`hero_arm_01..09`) × Helmet (`hlm_01..31` + `hlm_09_a..j`) pairings
      attached to `HeadMount` across `Idle_Store_Portrait` and `Idle_Combat`:
        - Zero neck daylight gap (`helm_base_y_local <= +0.005m` cleanly overlapping Renn's chainmail gorget rim)
        - Zero pauldron / outer-gorget collision (`0` penetrations into `clavicle_l/r` & `upperarm_l/r` armor plates)
@@ -42,7 +42,7 @@ CANONICAL_PROPS = [
     "prop_potion_vial",
     "prop_gold_bag",
     "prop_key_skeleton",
-    "prop_obelisk",
+    "prop_tide_lock",
 ]
 STOWED_SCABBARD_LOCAL = np.array([-0.14, 0.28, -0.232, 1.0], dtype=np.float32)
 

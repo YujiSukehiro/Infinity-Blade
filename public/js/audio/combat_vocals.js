@@ -49,10 +49,10 @@ const _mkVox = (id, category, archetype, baseGain, pitchVar, priority, defaultPa
   });
 
 export const COMBAT_VOCALS_CATALOG = Object.freeze({
-  vox_taunt_raidriar_01: _mkVox("vox_taunt_raidriar_01", "taunt", "KEEPER", 0.96, 0.015, 0.98, 0.10, "Eyes to the Light!"),
-  vox_taunt_raidriar_02: _mkVox("vox_taunt_raidriar_02", "taunt", "KEEPER", 0.96, 0.015, 0.98, 0.10, "The flood takes you here!"),
-  vox_taunt_raidriar_03: _mkVox("vox_taunt_raidriar_03", "taunt", "KEEPER", 0.95, 0.015, 0.98, 0.10, "Predictable, pilot!"),
-  vox_taunt_raidriar_04: _mkVox("vox_taunt_raidriar_04", "taunt", "KEEPER", 0.98, 0.015, 0.99, 0.10, "Face Dead Reckoning!"),
+  vox_taunt_keeper_01: _mkVox("vox_taunt_keeper_01", "taunt", "KEEPER", 0.96, 0.015, 0.98, 0.10, "Eyes to the Light!"),
+  vox_taunt_keeper_02: _mkVox("vox_taunt_keeper_02", "taunt", "KEEPER", 0.96, 0.015, 0.98, 0.10, "The flood takes you here!"),
+  vox_taunt_keeper_03: _mkVox("vox_taunt_keeper_03", "taunt", "KEEPER", 0.95, 0.015, 0.98, 0.10, "Predictable, pilot!"),
+  vox_taunt_keeper_04: _mkVox("vox_taunt_keeper_04", "taunt", "KEEPER", 0.98, 0.015, 0.99, 0.10, "Face Dead Reckoning!"),
   vox_taunt_knight_01: _mkVox("vox_taunt_knight_01", "taunt", "LAMP_COURT_KNIGHT", 0.94, 0.020, 0.96, 0.12, "Show me your steel!"),
   vox_taunt_knight_02: _mkVox("vox_taunt_knight_02", "taunt", "LAMP_COURT_KNIGHT", 0.94, 0.020, 0.96, 0.12, "Is that all you carry, drowned one?"),
   vox_taunt_knight_03: _mkVox("vox_taunt_knight_03", "taunt", "LAMP_COURT_KNIGHT", 0.95, 0.020, 0.96, 0.12, "You cannot break the Lamp Court!"),
@@ -63,9 +63,9 @@ export const COMBAT_VOCALS_CATALOG = Object.freeze({
   vox_knight_atk_01: _mkVox("vox_knight_atk_01", "foe_attack", "LAMP_COURT_KNIGHT", 0.87, 0.030, 0.88, 0.14),
   vox_knight_atk_02: _mkVox("vox_knight_atk_02", "foe_attack", "LAMP_COURT_KNIGHT", 0.88, 0.030, 0.88, 0.14),
   vox_knight_atk_03: _mkVox("vox_knight_atk_03", "foe_attack", "LAMP_COURT_KNIGHT", 0.90, 0.030, 0.90, 0.14),
-  vox_raidriar_atk_01: _mkVox("vox_raidriar_atk_01", "foe_attack", "KEEPER", 0.90, 0.025, 0.92, 0.12),
-  vox_raidriar_atk_02: _mkVox("vox_raidriar_atk_02", "foe_attack", "KEEPER", 0.92, 0.025, 0.92, 0.12),
-  vox_raidriar_heavy_01: _mkVox("vox_raidriar_heavy_01", "foe_attack", "KEEPER", 0.94, 0.025, 0.94, 0.12),
+  vox_keeper_atk_01: _mkVox("vox_keeper_atk_01", "foe_attack", "KEEPER", 0.90, 0.025, 0.92, 0.12),
+  vox_keeper_atk_02: _mkVox("vox_keeper_atk_02", "foe_attack", "KEEPER", 0.92, 0.025, 0.92, 0.12),
+  vox_keeper_heavy_01: _mkVox("vox_keeper_heavy_01", "foe_attack", "KEEPER", 0.94, 0.025, 0.94, 0.12),
   vox_brute_atk_01: _mkVox("vox_brute_atk_01", "foe_attack", "COLOSSUS_BRUTE", 0.91, 0.030, 0.91, 0.14),
   vox_brute_atk_02: _mkVox("vox_brute_atk_02", "foe_attack", "COLOSSUS_BRUTE", 0.94, 0.030, 0.93, 0.14),
   vox_brute_hit_01: _mkVox("vox_brute_hit_01", "foe_hit", "COLOSSUS_BRUTE", 0.92, 0.030, 0.92, 0.14),
@@ -79,22 +79,22 @@ export const COMBAT_VOCALS_CATALOG = Object.freeze({
   vox_monster_hit_02: _mkVox("vox_monster_hit_02", "foe_stagger", "MONSTER", 0.95, 0.030, 0.94, 0.14),
   vox_mech_atk_01: _mkVox("vox_mech_atk_01", "foe_attack", "EXO_MECH", 0.90, 0.025, 0.91, 0.14),
   vox_mech_hit_01: _mkVox("vox_mech_hit_01", "foe_hit", "EXO_MECH", 0.92, 0.025, 0.92, 0.14),
-  vox_titan_hit_01: _mkVox("vox_titan_hit_01", "foe_hit", "LAMP_COURT_KNIGHT", 0.87, 0.030, 0.89, 0.14),
-  vox_titan_hit_02: _mkVox("vox_titan_hit_02", "foe_hit", "LAMP_COURT_KNIGHT", 0.89, 0.030, 0.89, 0.14),
-  vox_titan_hit_03: _mkVox("vox_titan_hit_03", "foe_hit", "KEEPER", 0.90, 0.030, 0.90, 0.12),
-  vox_titan_stagger_01: _mkVox("vox_titan_stagger_01", "foe_stagger", "LAMP_COURT_KNIGHT", 0.94, 0.030, 0.94, 0.12),
+  vox_foe_hit_01: _mkVox("vox_foe_hit_01", "foe_hit", "LAMP_COURT_KNIGHT", 0.87, 0.030, 0.89, 0.14),
+  vox_foe_hit_02: _mkVox("vox_foe_hit_02", "foe_hit", "LAMP_COURT_KNIGHT", 0.89, 0.030, 0.89, 0.14),
+  vox_foe_hit_03: _mkVox("vox_foe_hit_03", "foe_hit", "KEEPER", 0.90, 0.030, 0.90, 0.12),
+  vox_foe_stagger_01: _mkVox("vox_foe_stagger_01", "foe_stagger", "LAMP_COURT_KNIGHT", 0.94, 0.030, 0.94, 0.12),
   vox_knight_stagger_01: _mkVox("vox_knight_stagger_01", "foe_stagger", "LAMP_COURT_KNIGHT", 0.93, 0.030, 0.94, 0.12),
 
-  vox_siris_atk_01: _mkVox("vox_siris_atk_01", "hero_attack", "HERO", 0.83, 0.030, 0.87, -0.18),
-  vox_siris_atk_02: _mkVox("vox_siris_atk_02", "hero_attack", "HERO", 0.85, 0.030, 0.88, -0.18),
-  vox_siris_atk_03: _mkVox("vox_siris_atk_03", "hero_attack", "HERO", 0.84, 0.030, 0.88, -0.18),
-  vox_siris_heavy_01: _mkVox("vox_siris_heavy_01", "hero_heavy", "HERO", 0.90, 0.025, 0.93, -0.16),
-  vox_siris_riposte_01: _mkVox("vox_siris_riposte_01", "hero_riposte", "HERO", 0.91, 0.025, 0.94, -0.16),
-  vox_siris_dodge_01: _mkVox("vox_siris_dodge_01", "hero_dodge", "HERO", 0.76, 0.030, 0.84, -0.20),
-  vox_siris_dodge_02: _mkVox("vox_siris_dodge_02", "hero_dodge", "HERO", 0.76, 0.030, 0.84, -0.20),
-  vox_siris_hit_01: _mkVox("vox_siris_hit_01", "hero_hit", "HERO", 0.88, 0.030, 0.91, -0.18),
-  vox_siris_hit_02: _mkVox("vox_siris_hit_02", "hero_hit", "HERO", 0.90, 0.030, 0.92, -0.18),
-  vox_siris_stagger_01: _mkVox("vox_siris_stagger_01", "hero_stagger", "HERO", 0.93, 0.025, 0.94, -0.16),
+  vox_hero_atk_01: _mkVox("vox_hero_atk_01", "hero_attack", "HERO", 0.83, 0.030, 0.87, -0.18),
+  vox_hero_atk_02: _mkVox("vox_hero_atk_02", "hero_attack", "HERO", 0.85, 0.030, 0.88, -0.18),
+  vox_hero_atk_03: _mkVox("vox_hero_atk_03", "hero_attack", "HERO", 0.84, 0.030, 0.88, -0.18),
+  vox_hero_heavy_01: _mkVox("vox_hero_heavy_01", "hero_heavy", "HERO", 0.90, 0.025, 0.93, -0.16),
+  vox_hero_riposte_01: _mkVox("vox_hero_riposte_01", "hero_riposte", "HERO", 0.91, 0.025, 0.94, -0.16),
+  vox_hero_dodge_01: _mkVox("vox_hero_dodge_01", "hero_dodge", "HERO", 0.76, 0.030, 0.84, -0.20),
+  vox_hero_dodge_02: _mkVox("vox_hero_dodge_02", "hero_dodge", "HERO", 0.76, 0.030, 0.84, -0.20),
+  vox_hero_hit_01: _mkVox("vox_hero_hit_01", "hero_hit", "HERO", 0.88, 0.030, 0.91, -0.18),
+  vox_hero_hit_02: _mkVox("vox_hero_hit_02", "hero_hit", "HERO", 0.90, 0.030, 0.92, -0.18),
+  vox_hero_stagger_01: _mkVox("vox_hero_stagger_01", "hero_stagger", "HERO", 0.93, 0.025, 0.94, -0.16),
 });
 
 export const HEAVY_FOLEY_CUES = Object.freeze({
@@ -104,10 +104,10 @@ export const HEAVY_FOLEY_CUES = Object.freeze({
   footstep_wood: Object.freeze({ pitchVar: 0.035, priority: 0.72, kind: "footstep_wood", bus: "world", sidechainDb: 0 }),
 });
 
-const MONSTER_FOE_IDS = new Set(["titan_14", "titan_15", "titan_22", "titan_23", "titan_24", "titan_25"]);
-const BRUTE_WARLORD_FOE_IDS = new Set(["titan_10", "titan_11", "titan_12", "titan_13", "titan_16", "titan_18"]);
-const ASSASSIN_FOE_IDS = new Set(["titan_02", "titan_06", "titan_19", "titan_20", "titan_21"]);
-const MECH_FOE_IDS = new Set(["titan_09", "titan_26", "titan_27", "titan_28"]);
+const MONSTER_FOE_IDS = new Set(["foe_14", "foe_15", "foe_22", "foe_23", "foe_24", "foe_25"]);
+const BRUTE_WARLORD_FOE_IDS = new Set(["foe_10", "foe_11", "foe_12", "foe_13", "foe_16", "foe_18"]);
+const ASSASSIN_FOE_IDS = new Set(["foe_02", "foe_06", "foe_19", "foe_20", "foe_21"]);
+const MECH_FOE_IDS = new Set(["foe_09", "foe_26", "foe_27", "foe_28"]);
 
 export function resolveFoeVocalArchetype({ foeId = null, rigClass = null, name = null, archetype = null } = {}) {
   if (archetype && FOE_VOCAL_ARCHETYPES[String(archetype).toUpperCase()]) {
@@ -116,7 +116,7 @@ export function resolveFoeVocalArchetype({ foeId = null, rigClass = null, name =
   const tid = String(foeId || "").trim().toLowerCase();
   const rig = String(rigClass || "").trim().toUpperCase();
   const nm = String(name || "").trim().toLowerCase();
-  if (tid === "titan_07" || nm.includes("keeper")) return FOE_VOCAL_ARCHETYPES.KEEPER;
+  if (tid === "foe_07" || nm.includes("keeper")) return FOE_VOCAL_ARCHETYPES.KEEPER;
   if (MECH_FOE_IDS.has(tid) || rig === "RIG_E_MECH" || /\b(mech|golem|automaton|lamp-engine|buoy-walker|bellman)\b/.test(nm)) return FOE_VOCAL_ARCHETYPES.EXO_MECH;
   if (ASSASSIN_FOE_IDS.has(tid) || rig === "RIG_C_DUAL" || /(tallywife|lizardman|sorok|archer|queen|assassin|jester|rogue|gaffman|pressed hand|rigger|flenser)/.test(nm)) {
     return FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN;
@@ -128,19 +128,19 @@ export function resolveFoeVocalArchetype({ foeId = null, rigClass = null, name =
 
 export const ARCHETYPE_CUE_POOLS = Object.freeze({
   [FOE_VOCAL_ARCHETYPES.KEEPER]: Object.freeze({
-    taunt: ["vox_taunt_raidriar_01", "vox_taunt_raidriar_02", "vox_taunt_raidriar_03", "vox_taunt_raidriar_04"],
-    attack: ["vox_raidriar_atk_01", "vox_raidriar_atk_02", "vox_knight_atk_02"],
-    heavyAttack: ["vox_raidriar_heavy_01", "vox_raidriar_atk_02", "vox_raidriar_atk_01"],
-    hit: ["vox_titan_hit_03", "vox_titan_hit_02", "vox_titan_hit_01"],
-    stagger: ["vox_titan_stagger_01", "vox_knight_stagger_01", "vox_titan_hit_03"],
+    taunt: ["vox_taunt_keeper_01", "vox_taunt_keeper_02", "vox_taunt_keeper_03", "vox_taunt_keeper_04"],
+    attack: ["vox_keeper_atk_01", "vox_keeper_atk_02", "vox_knight_atk_02"],
+    heavyAttack: ["vox_keeper_heavy_01", "vox_keeper_atk_02", "vox_keeper_atk_01"],
+    hit: ["vox_foe_hit_03", "vox_foe_hit_02", "vox_foe_hit_01"],
+    stagger: ["vox_foe_stagger_01", "vox_knight_stagger_01", "vox_foe_hit_03"],
     pitchBase: 0.99,
   }),
   [FOE_VOCAL_ARCHETYPES.LAMP_COURT_KNIGHT]: Object.freeze({
     taunt: ["vox_taunt_knight_01", "vox_taunt_knight_02", "vox_taunt_knight_03", "vox_taunt_knight_04"],
     attack: ["vox_knight_atk_01", "vox_knight_atk_02", "vox_knight_atk_03"],
-    heavyAttack: ["vox_knight_atk_03", "vox_raidriar_heavy_01", "vox_knight_atk_02"],
-    hit: ["vox_titan_hit_01", "vox_titan_hit_02", "vox_titan_hit_03"],
-    stagger: ["vox_titan_stagger_01", "vox_knight_stagger_01"],
+    heavyAttack: ["vox_knight_atk_03", "vox_keeper_heavy_01", "vox_knight_atk_02"],
+    hit: ["vox_foe_hit_01", "vox_foe_hit_02", "vox_foe_hit_03"],
+    stagger: ["vox_foe_stagger_01", "vox_knight_stagger_01"],
     pitchBase: 1.00,
   }),
   [FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN]: Object.freeze({
@@ -155,8 +155,8 @@ export const ARCHETYPE_CUE_POOLS = Object.freeze({
     taunt: ["vox_taunt_brute_01", "vox_taunt_brute_02", "vox_taunt_knight_04"],
     attack: ["vox_brute_atk_01", "vox_brute_atk_02", "vox_knight_atk_03"],
     heavyAttack: ["vox_brute_atk_02", "vox_brute_atk_01", "vox_monster_roar_01"],
-    hit: ["vox_brute_hit_01", "vox_titan_hit_02", "vox_monster_hit_01"],
-    stagger: ["vox_titan_stagger_01", "vox_brute_hit_01", "vox_knight_stagger_01"],
+    hit: ["vox_brute_hit_01", "vox_foe_hit_02", "vox_monster_hit_01"],
+    stagger: ["vox_foe_stagger_01", "vox_brute_hit_01", "vox_knight_stagger_01"],
     pitchBase: 0.98,
   }),
   [FOE_VOCAL_ARCHETYPES.MONSTER]: Object.freeze({
@@ -178,13 +178,13 @@ export const ARCHETYPE_CUE_POOLS = Object.freeze({
 });
 
 export const HERO_CUE_POOLS = Object.freeze({
-  attack: ["vox_siris_atk_01", "vox_siris_atk_02", "vox_siris_atk_03"],
-  heavyAttack: ["vox_siris_heavy_01", "vox_siris_riposte_01", "vox_siris_atk_02"],
-  finisher: ["vox_siris_heavy_01", "vox_siris_riposte_01"],
-  riposte: ["vox_siris_riposte_01", "vox_siris_heavy_01"],
-  dodge: ["vox_siris_dodge_01", "vox_siris_dodge_02"],
-  hit: ["vox_siris_hit_01", "vox_siris_hit_02"],
-  stagger: ["vox_siris_stagger_01", "vox_siris_hit_02"],
+  attack: ["vox_hero_atk_01", "vox_hero_atk_02", "vox_hero_atk_03"],
+  heavyAttack: ["vox_hero_heavy_01", "vox_hero_riposte_01", "vox_hero_atk_02"],
+  finisher: ["vox_hero_heavy_01", "vox_hero_riposte_01"],
+  riposte: ["vox_hero_riposte_01", "vox_hero_heavy_01"],
+  dodge: ["vox_hero_dodge_01", "vox_hero_dodge_02"],
+  hit: ["vox_hero_hit_01", "vox_hero_hit_02"],
+  stagger: ["vox_hero_stagger_01", "vox_hero_hit_02"],
 });
 
 export function resolveAnimationVocalEvent(clipName, { isPlayer = true } = {}) {
@@ -350,7 +350,7 @@ export class CombatVocalDirector {
         return { skipped: true, reason: "taunt_already_playing", eventType: normEvent, archetype: arch };
       }
       const tid = String(opts.foeId || "").toLowerCase();
-      const pureBeast = tid === "titan_09" || tid === "titan_15" || tid === "titan_22";
+      const pureBeast = tid === "foe_09" || tid === "foe_15" || tid === "foe_22";
       const tauntList = pureBeast
         ? archPool.taunt.filter((id) => !COMBAT_VOCALS_CATALOG[id]?.isTaunt)
         : archPool.taunt;

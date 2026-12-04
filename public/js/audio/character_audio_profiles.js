@@ -17,11 +17,11 @@ export const BESPOKE_WEAPON_AND_FOE_FOLEY_CUES = Object.freeze({
   wpn_elem_fire: Object.freeze({ pitchVar: 0.03, priority: 0.91, kind: "cast_fire", bus: "combat", sidechainDb: 0 }),
   wpn_elem_ice: Object.freeze({ pitchVar: 0.03, priority: 0.91, kind: "cast_ice", bus: "combat", sidechainDb: 0 }),
   wpn_elem_shock: Object.freeze({ pitchVar: 0.03, priority: 0.91, kind: "cast_shock", bus: "combat", sidechainDb: 0 }),
-  titan_swing_colossus: Object.freeze({ pitchVar: 0.03, priority: 0.93, kind: "whoosh_heavy", bus: "combat", sidechainDb: 0 }),
-  titan_hit_colossus: Object.freeze({ pitchVar: 0.025, priority: 0.96, kind: "finisher_2", bus: "combat", sidechainDb: 0 }),
-  titan_swing_assassin: Object.freeze({ pitchVar: 0.03, priority: 0.89, kind: "whoosh_light", bus: "combat", sidechainDb: 0 }),
-  titan_swing_mech: Object.freeze({ pitchVar: 0.025, priority: 0.92, kind: "whoosh_heavy", bus: "combat", sidechainDb: 0 }),
-  titan_hit_mech: Object.freeze({ pitchVar: 0.025, priority: 0.95, kind: "finisher_2", bus: "combat", sidechainDb: 0 }),
+  foe_swing_colossus: Object.freeze({ pitchVar: 0.03, priority: 0.93, kind: "whoosh_heavy", bus: "combat", sidechainDb: 0 }),
+  foe_hit_colossus: Object.freeze({ pitchVar: 0.025, priority: 0.96, kind: "finisher_2", bus: "combat", sidechainDb: 0 }),
+  foe_swing_assassin: Object.freeze({ pitchVar: 0.03, priority: 0.89, kind: "whoosh_light", bus: "combat", sidechainDb: 0 }),
+  foe_swing_mech: Object.freeze({ pitchVar: 0.025, priority: 0.92, kind: "whoosh_heavy", bus: "combat", sidechainDb: 0 }),
+  foe_hit_mech: Object.freeze({ pitchVar: 0.025, priority: 0.95, kind: "finisher_2", bus: "combat", sidechainDb: 0 }),
 });
 
 const HEAVY_PROFILES = new Set(["blade_heavy", "axe_cleave", "mace_blunt", "electric_dynamo"]);
@@ -82,7 +82,7 @@ export function resolvePlayerWeaponAudio(weaponItem = null) {
     return {
       weaponId: id || "wpn_43",
       weaponClass: "KEY_RELIC",
-      swingCue: "infinity_blade_swing",
+      swingCue: "relic_blade_swing",
       hitCue: "wpn_hit_heavy_crush",
       elementalCue,
       parryCue: "parry_perfect_ring",
@@ -188,10 +188,10 @@ export function resolveFoeActionAudio(foeSpec = null, { isHeavy = false } = {}) 
     archetype: resolved.vocalArchetype || null,
   });
 
-  if (tid === "titan_07" || vocalArchetype === FOE_VOCAL_ARCHETYPES.KEEPER) {
+  if (tid === "foe_07" || vocalArchetype === FOE_VOCAL_ARCHETYPES.KEEPER) {
     return {
-      foeId: tid || "titan_07",
-      swingCue: isHeavy ? "infinity_blade_swing" : "titan_whoosh_heavy",
+      foeId: tid || "foe_07",
+      swingCue: isHeavy ? "relic_blade_swing" : "foe_whoosh_heavy",
       hitPlayerCue: "wpn_hit_heavy_crush",
       footstepPitch: 0.94,
       vocalArchetype: FOE_VOCAL_ARCHETYPES.KEEPER,
@@ -200,17 +200,17 @@ export function resolveFoeActionAudio(foeSpec = null, { isHeavy = false } = {}) 
 
   if (
     rig === "RIG_E_MECH" ||
-    tid === "titan_28" ||
-    tid === "titan_26" ||
-    tid === "titan_27" ||
-    tid === "titan_09" ||
+    tid === "foe_28" ||
+    tid === "foe_26" ||
+    tid === "foe_27" ||
+    tid === "foe_09" ||
     vocalArchetype === FOE_VOCAL_ARCHETYPES.EXO_MECH ||
     /\b(mech|golem|automaton|zero|lamp-engine|buoy-walker|bellman)\b/.test(name)
   ) {
     return {
       foeId: tid || null,
-      swingCue: "titan_swing_mech",
-      hitPlayerCue: "titan_hit_mech",
+      swingCue: "foe_swing_mech",
+      hitPlayerCue: "foe_hit_mech",
       footstepPitch: 0.76,
       vocalArchetype: FOE_VOCAL_ARCHETYPES.EXO_MECH,
     };
@@ -218,17 +218,17 @@ export function resolveFoeActionAudio(foeSpec = null, { isHeavy = false } = {}) 
 
   if (
     rig === "RIG_D_GIANT" ||
-    tid === "titan_22" ||
-    tid === "titan_23" ||
-    tid === "titan_24" ||
-    tid === "titan_25" ||
-    tid === "titan_14" ||
+    tid === "foe_22" ||
+    tid === "foe_23" ||
+    tid === "foe_24" ||
+    tid === "foe_25" ||
+    tid === "foe_14" ||
     /\b(colossus|windlass|foreman|stone_sentinel|giant|troll|executioner|warden|tide-ox|mastbreaker|dredger)\b/.test(name)
   ) {
     return {
       foeId: tid || null,
-      swingCue: "titan_swing_colossus",
-      hitPlayerCue: "titan_hit_colossus",
+      swingCue: "foe_swing_colossus",
+      hitPlayerCue: "foe_hit_colossus",
       footstepPitch: 0.72,
       vocalArchetype,
     };
@@ -236,17 +236,17 @@ export function resolveFoeActionAudio(foeSpec = null, { isHeavy = false } = {}) 
 
   if (
     rig === "RIG_C_DUAL" ||
-    tid === "titan_02" ||
-    tid === "titan_06" ||
-    tid === "titan_19" ||
-    tid === "titan_20" ||
-    tid === "titan_21" ||
+    tid === "foe_02" ||
+    tid === "foe_06" ||
+    tid === "foe_19" ||
+    tid === "foe_20" ||
+    tid === "foe_21" ||
     vocalArchetype === FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN ||
     /(assassin|tallywife|lizardman|sorok|raider_queen|queen|archer|jester|rogue|gaffman|pressed hand|rigger|flenser)/.test(name)
   ) {
     return {
       foeId: tid || null,
-      swingCue: "titan_swing_assassin",
+      swingCue: "foe_swing_assassin",
       hitPlayerCue: "wpn_hit_slash_light",
       footstepPitch: 1.14,
       vocalArchetype: FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN,
@@ -256,7 +256,7 @@ export function resolveFoeActionAudio(foeSpec = null, { isHeavy = false } = {}) 
   const heavyKnight = Boolean(isHeavy || rig === "RIG_B_BRUTE");
   return {
     foeId: tid || null,
-    swingCue: heavyKnight ? "titan_whoosh_heavy" : "titan_whoosh_light",
+    swingCue: heavyKnight ? "foe_whoosh_heavy" : "foe_whoosh_light",
     hitPlayerCue: heavyKnight ? "wpn_hit_heavy_crush" : "hit_flesh_armor",
     footstepPitch: rig === "RIG_B_BRUTE" ? 0.88 : 1.0,
     vocalArchetype,

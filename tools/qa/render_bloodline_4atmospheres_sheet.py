@@ -482,7 +482,7 @@ PANEL_SPECS = [
         "cam_look": [-0.28, 2.18, -8.5],
         "fov": 55.0,
         "hero": {
-            "body": "assets/models/equipment/siris_arm_04.glb",
+            "body": "assets/models/equipment/hero_arm_04.glb",
             "weapon": "assets/models/equipment/wpn_09.glb",
             "shield": "assets/models/equipment/shd_04.glb",
             "helm": "assets/models/equipment/hlm_26.glb",
@@ -492,7 +492,7 @@ PANEL_SPECS = [
             "twoTone04": True,
         },
         "foe": {
-            "body": "assets/models/characters/titan_03.glb",
+            "body": "assets/models/characters/foe_03.glb",
             "weapon": "assets/models/equipment/wpn_10.glb",
             "shield": "assets/models/equipment/shd_02.glb",
             "pos": [0.22, 0.0, -1.55],
@@ -527,7 +527,7 @@ PANEL_SPECS = [
         "cam_look": [1.35, 2.35, -7.8],
         "fov": 55.0,
         "hero": {
-            "body": "assets/models/equipment/siris_arm_05.glb",
+            "body": "assets/models/equipment/hero_arm_05.glb",
             "weapon": "assets/models/equipment/wpn_10.glb",
             "shield": "assets/models/equipment/shd_14.glb",
             "helm": "assets/models/equipment/hlm_22.glb",
@@ -536,7 +536,7 @@ PANEL_SPECS = [
             "t": 0.22,
         },
         "foe": {
-            "body": "assets/models/characters/titan_09.glb",
+            "body": "assets/models/characters/foe_09.glb",
             "weapon": "assets/models/equipment/wpn_15.glb",
             "shield": "assets/models/equipment/shd_09.glb",
             "pos": [0.18, 0.0, -1.25],
@@ -571,7 +571,7 @@ PANEL_SPECS = [
         "cam_look": [-0.28, 2.18, -8.5],
         "fov": 55.0,
         "hero": {
-            "body": "assets/models/equipment/siris_arm_06.glb",
+            "body": "assets/models/equipment/hero_arm_06.glb",
             "weapon": "assets/models/equipment/wpn_43.glb",
             "shield": "assets/models/equipment/shd_25.glb",
             "helm": "assets/models/equipment/hlm_23.glb",
@@ -580,7 +580,7 @@ PANEL_SPECS = [
             "t": 0.15,
         },
         "foe": {
-            "body": "assets/models/characters/titan_21.glb",
+            "body": "assets/models/characters/foe_21.glb",
             "weapon": "assets/models/equipment/wpn_36.glb",
             "shield": None,
             "pos": [0.22, 0.0, -1.55],
@@ -615,7 +615,7 @@ PANEL_SPECS = [
         "cam_look": [-0.20, 2.42, -8.5],
         "fov": 56.0,
         "hero": {
-            "body": "assets/models/equipment/siris_arm_09.glb",
+            "body": "assets/models/equipment/hero_arm_09.glb",
             "weapon": "assets/models/equipment/wpn_54.glb",
             "shield": "assets/models/equipment/shd_29.glb",
             "helm": "assets/models/equipment/hlm_29.glb",
@@ -624,7 +624,7 @@ PANEL_SPECS = [
             "t": 0.20,
         },
         "foe": {
-            "body": "assets/models/characters/titan_17.glb",
+            "body": "assets/models/characters/foe_17.glb",
             "weapon": "assets/models/equipment/wpn_44.glb",
             "shield": "assets/models/equipment/shd_19.glb",
             "pos": [0.22, 0.0, -1.55],

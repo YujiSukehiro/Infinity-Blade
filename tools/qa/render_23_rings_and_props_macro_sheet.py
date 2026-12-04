@@ -7,7 +7,7 @@ Renders a comprehensive `2400 x 2000` (`6 cols x 5 rows = 30 cells` of `400 x 40
 studio macro inspection sheet:
   - Cells 1..23: All 23 canonical Ebbsworn Magic Rings (`rng_01` .. `rng_23`) at macro jewelry zoom!
   - Cells 24..29: All 6 interactive 3D World Props (`prop_potion_vial`, `prop_gold_bag`,
-                  `prop_chest_wooden`, `prop_chest_ornate`, `prop_key_skeleton`, `prop_obelisk`),
+                  `prop_chest_wooden`, `prop_chest_ornate`, `prop_key_skeleton`, `prop_tide_lock`),
                   verifying `|yMin| <= 0.005m` ground contact!
   - Cell 30: Combined `Tide Door + Reliquary Chest + Potion + Gold Bag + Skeleton Key` Treasure Ensemble!
 
@@ -94,7 +94,7 @@ def main() -> None:
         ("prop_chest_wooden", "Wooden Chest",    "Oak + 36 Iron Rivets + Padlock",       24.0, 18.0, 1.16),
         ("prop_chest_ornate", "Ornate Chest",    "Reliquary + Gold Studs + Sun-Lock",    24.0, 18.0, 1.16),
         ("prop_key_skeleton", "Skeleton Key",    "Quatrefoil Bow + 5-Tooth Bit + Glow",  28.0, 28.0, 1.20),
-        ("prop_obelisk",      "Ancient Tide Door", "B-Rep Slot + Etched Runes + Pyramid",  22.0, 14.0, 1.16),
+        ("prop_tide_lock",      "Ancient Tide Door", "B-Rep Slot + Etched Runes + Pyramid",  22.0, 14.0, 1.16),
     ]
     prop_dcs_cache: dict[str, list[dict]] = {}
     for pid, ptitle, psub, yaw, pitch, zm in prop_specs:
@@ -112,7 +112,7 @@ def main() -> None:
 
     # 3. Cell 30: Combined Grounded Treasure & Tide Door Ensemble (`y = 0.000m` stone floor!)
     ens_dcs = (
-        translate_dcs(prop_dcs_cache["prop_obelisk"], (0.0, 0.0, -0.55), scale=0.85)
+        translate_dcs(prop_dcs_cache["prop_tide_lock"], (0.0, 0.0, -0.55), scale=0.85)
         + translate_dcs(prop_dcs_cache["prop_chest_ornate"], (-0.62, 0.0, 0.22), scale=0.82)
         + translate_dcs(prop_dcs_cache["prop_chest_wooden"], (+0.62, 0.0, 0.22), scale=0.82)
         + translate_dcs(prop_dcs_cache["prop_gold_bag"], (-0.22, 0.0, 0.58), scale=0.95)

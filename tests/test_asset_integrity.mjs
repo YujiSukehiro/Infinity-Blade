@@ -298,7 +298,7 @@ test('1. All 215 V3 .glb Models (37 1024^3 TRELLIS.2 Characters + 125-Clip Kimod
     'assets/models/props/prop_chest_ornate.glb',
     'assets/models/props/prop_gold_bag.glb',
     'assets/models/props/prop_potion_vial.glb',
-    'assets/models/props/prop_obelisk.glb',
+    'assets/models/props/prop_tide_lock.glb',
   ]) {
     readGLBFile(propRel);
   }

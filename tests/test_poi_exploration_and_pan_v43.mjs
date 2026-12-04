@@ -618,7 +618,7 @@ test('4. Camera Pan matches directional swipe (Right->Right, Left->Left, Up->Up,
       gold: 8450,
       level: 7,
       isWalkingRail: false,
-      foePreview: { id: 'titan_01', name: 'SHINGLE REEVE', level: 4, screenX: 0.50, screenY: 0.49, inFront: true },
+      foePreview: { id: 'foe_01', name: 'SHINGLE REEVE', level: 4, screenX: 0.50, screenY: 0.49, inFront: true },
       vantageTargets: [
         { id: 'vp_left', label: 'Stern-Gate Alcove', screenX: 0.46, screenY: 0.51, inFront: true },
         { id: 'vp_right', label: 'Tide Well Overlook', screenX: 0.54, screenY: 0.51, inFront: true },

@@ -225,7 +225,7 @@ throne = throne.fuse(Part.makeLoft(back_wires, True, True))
 throne = throne.cut(Part.makeCylinder(0.42, 0.35, V(0.0, 3.85, 0.25), V(0.0, 0.0, 1.0)))
 store["throne_monolith_v"], store["throne_monolith_f"] = tessellate(throne, 0.035, 0.20)
 
-# 11. Boolean-Slotted Tapered Tide Door Monolith (`prop_obelisk.glb` & `NODE_14A`)
+# 11. Boolean-Slotted Tapered Tide Door Monolith (`prop_tide_lock.glb` & `NODE_14A`)
 ob_wires = [
     Part.makePolygon([V(-0.35, 0.30, -0.25), V(0.35, 0.30, -0.25), V(0.35, 0.30, 0.25), V(-0.35, 0.30, 0.25), V(-0.35, 0.30, -0.25)]),
     Part.makePolygon([V(-0.26, 1.42, -0.19), V(0.26, 1.42, -0.19), V(0.26, 1.42, 0.19), V(-0.26, 1.42, 0.19), V(-0.26, 1.42, -0.19)]),

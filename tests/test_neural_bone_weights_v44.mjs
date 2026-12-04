@@ -221,7 +221,7 @@ test('3. All 37 Character/Armor GLBs: Zero Cross-Limb Leakage, Zero Twist Weight
 test('4. Scabbard Draw/Stow Socket Handoff Precision (<= 1.20cm) Preserved Under v44 Neural Bone Pivots', () => {
   const STOWED_LOCAL = [-0.14, 0.28, -0.232];
   for (const armId of ['arm_01', 'arm_02', 'arm_04', 'arm_06', 'arm_08', 'arm_09']) {
-    const hero = loadGLBInstance(`assets/models/equipment/siris_${armId}.glb`);
+    const hero = loadGLBInstance(`assets/models/equipment/hero_${armId}.glb`);
     const wpnIdx = findNodeByExactName(hero, 'WeaponMountR');
     const chIdx = findNodeByExactName(hero, 'ChestMount');
 
@@ -244,8 +244,8 @@ test('4. Scabbard Draw/Stow Socket Handoff Precision (<= 1.20cm) Preserved Under
 
     const drawCm = evalScabbardGapCm('Draw_Unsheathe', 0.08, 0.45);
     const stowCm = evalScabbardGapCm('Sheathe_Stow', 0.45, 0.85);
-    assert.ok(drawCm <= 1.20, `siris_${armId} Draw_Unsheathe scabbard transfer (${drawCm.toFixed(3)}cm) > 1.20cm`);
-    assert.ok(stowCm <= 1.20, `siris_${armId} Sheathe_Stow scabbard transfer (${stowCm.toFixed(3)}cm) > 1.20cm`);
+    assert.ok(drawCm <= 1.20, `hero_${armId} Draw_Unsheathe scabbard transfer (${drawCm.toFixed(3)}cm) > 1.20cm`);
+    assert.ok(stowCm <= 1.20, `hero_${armId} Sheathe_Stow scabbard transfer (${stowCm.toFixed(3)}cm) > 1.20cm`);
   }
 });
 
@@ -258,10 +258,10 @@ test('5. Physics 3,118-Clip Suite & Scapulohumeral Overhead Clavicle Elevation V
   assert.ok(rep.physics150ClipSuiteGate.maxHumerusTwistDeg <= 82.0, `maxHumerusTwistDeg (${rep.physics150ClipSuiteGate.maxHumerusTwistDeg}) <= 82.0°`);
   assert.ok(rep.physics150ClipSuiteGate.maxWristBendDeg <= 68.0, `maxWristBendDeg (${rep.physics150ClipSuiteGate.maxWristBendDeg}) <= 68.0°`);
 
-  // Verify the Keeper (`titan_07`) & Renn (`siris_arm_06`) actively elevate `clavicle_r` shoulder socket on overhead apex!
+  // Verify the Keeper (`foe_07`) & Renn (`hero_arm_06`) actively elevate `clavicle_r` shoulder socket on overhead apex!
   for (const [rel, clip, tApex] of [
-    ['assets/models/characters/titan_07.glb', 'Keeper_Helio_Tempest', 0.85],
-    ['assets/models/equipment/siris_arm_06.glb', 'Combo_Finish_Ultra', 0.62],
+    ['assets/models/characters/foe_07.glb', 'Keeper_Helio_Tempest', 0.85],
+    ['assets/models/equipment/hero_arm_06.glb', 'Combo_Finish_Ultra', 0.62],
   ]) {
     const inst = loadGLBInstance(rel);
     const sp3Idx = findNodeByExactName(inst, 'spine_03');

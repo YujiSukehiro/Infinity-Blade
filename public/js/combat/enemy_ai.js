@@ -16,7 +16,7 @@ export { BESPOKE_FOE_PROFILES, FOE_ANIMATION_ARCHETYPES };
 
 export function resolveFoeBespokeMotionProfile(foeOrId) {
   const id = typeof foeOrId === 'string' ? foeOrId : foeOrId?.id || foeOrId?.foeId;
-  return (id && BESPOKE_FOE_PROFILES[id]) || BESPOKE_FOE_PROFILES.titan_01;
+  return (id && BESPOKE_FOE_PROFILES[id]) || BESPOKE_FOE_PROFILES.foe_01;
 }
 
 const INV_SQRT2 = Math.SQRT1_2;
@@ -1303,7 +1303,7 @@ export class EnemyAIController {
   }
 
   getActiveParryWindowSec() {
-    const isFastBoss = this.foe.id === 'titan_07' || this.foe.id === 'titan_21' || this.foe.id === 'titan_08';
+    const isFastBoss = this.foe.id === 'foe_07' || this.foe.id === 'foe_21' || this.foe.id === 'foe_08';
     return {
       leadSec: isFastBoss ? 0.20 : 0.24,
       graceSec: 0.03,
@@ -1314,7 +1314,7 @@ export class EnemyAIController {
     if (this.hp <= 0) return;
     const hpRatio = this.hp / this.maxHp;
 
-    if (this.foe.id === 'titan_07' && !this.midFightDisarmTriggered && hpRatio <= 0.33) {
+    if (this.foe.id === 'foe_07' && !this.midFightDisarmTriggered && hpRatio <= 0.33) {
       this.midFightDisarmTriggered = true;
       this.activeChain = null;
       this.activeStabPrompt = null;
@@ -1357,11 +1357,11 @@ export class EnemyAIController {
 
   selectNextChain() {
     let furyProb = 0.20;
-    if (this.keeperPhase === 2 || (this.foe.id === 'titan_28' && this.isEnraged)) {
+    if (this.keeperPhase === 2 || (this.foe.id === 'foe_28' && this.isEnraged)) {
       furyProb = 0.75;
     } else if (this.isEnraged) {
       furyProb = 0.60;
-    } else if (this.foe.id === 'titan_18' && this.brinerDetectedShieldTurtle) {
+    } else if (this.foe.id === 'foe_18' && this.brinerDetectedShieldTurtle) {
       furyProb = 0.65;
     }
 
@@ -1596,7 +1596,7 @@ export class EnemyAIController {
     let elemDmg = 0;
     let enemyHealed = 0;
 
-    if ((swingSpec.isChop || this.activeChain?.isFuryStepback || this.foe.id === 'titan_08') && this.stats.elementalPortion > 0) {
+    if ((swingSpec.isChop || this.activeChain?.isFuryStepback || this.foe.id === 'foe_08') && this.stats.elementalPortion > 0) {
       elemDmg = this.stats.elementalPortion;
       const primaryElem = this.stats.attackElements[0];
       if (primaryElem && hasElementCI(shieldResistances, primaryElem)) {
@@ -1771,7 +1771,7 @@ export class EnemyAIController {
       return { outcome: 'SHIELD_ALREADY_BROKEN_HIT', ...hit };
     }
 
-    if (this.foe.id === 'titan_18') {
+    if (this.foe.id === 'foe_18') {
       const lacksFireOrDrain = !hasElementCI(shieldResistances, 'fire') || !hasElementCI(shieldResistances, 'drain');
       if (lacksFireOrDrain) this.brinerDetectedShieldTurtle = true;
     }
@@ -1828,7 +1828,7 @@ export class EnemyAIController {
     const shieldHpAfter = playerShieldHp - shieldDrain;
     const isFinalStrike = this.strikeIndex === this.activeChain.strikes.length - 1;
     if (isFinalStrike && swingSpec.triggersBlockBreakOnFinal) {
-      const isFast = this.foe.id === 'titan_02' || this.foe.id === 'titan_07' || this.foe.id === 'titan_21';
+      const isFast = this.foe.id === 'foe_02' || this.foe.id === 'foe_07' || this.foe.id === 'foe_21';
       const dur = isFast ? BREAK_SPECS.BLOCK_BREAK.fastBossDurationSec : BREAK_SPECS.BLOCK_BREAK.baseDurationSec;
       this._enterBreakWindow(BREAK_SPECS.BLOCK_BREAK, { customDurationSec: dur });
       return {
@@ -1970,7 +1970,7 @@ export class EnemyAIController {
     }
 
     if (this.hp <= 0) {
-      const hasScriptedDeath = this.foe.id === 'titan_07' || this.foe.id === 'titan_28' || this.foe.id === 'titan_08';
+      const hasScriptedDeath = this.foe.id === 'foe_07' || this.foe.id === 'foe_28' || this.foe.id === 'foe_08';
       this.activeChain = null;
       this.activeStabPrompt = null;
       if (hasScriptedDeath) {
@@ -2096,7 +2096,7 @@ export class EnemyAIController {
     }
 
     if (this.hp <= 0) {
-      const hasScriptedDeath = this.foe.id === 'titan_07' || this.foe.id === 'titan_28' || this.foe.id === 'titan_08';
+      const hasScriptedDeath = this.foe.id === 'foe_07' || this.foe.id === 'foe_28' || this.foe.id === 'foe_08';
       this.state = hasScriptedDeath ? AI_STATES.DEFEATED : AI_STATES.FINISHING_BONUS;
       this.stateTimerSec = hasScriptedDeath ? 0 : 1.75;
       return { outcome: 'MAGIC_KO', damageDealt: finalDmg, enemyHp: 0 };
@@ -2151,7 +2151,7 @@ export class RootVaultSequenceController {
       ringCooldownSec: playerState?.ringCooldownSec ?? 0,
     };
 
-    this.activeController = new EnemyAIController('titan_28', {
+    this.activeController = new EnemyAIController('foe_28', {
       ngPlusCycle,
       seed,
     });
@@ -2173,7 +2173,7 @@ export class RootVaultSequenceController {
     this.stage = 'CANTOR';
     this.potionsLockedBetweenStages = true;
 
-    this.activeController = new EnemyAIController('titan_08', {
+    this.activeController = new EnemyAIController('foe_08', {
       ngPlusCycle: this.ngPlusCycle,
       playerStats: {
         maxHp: this.playerSnapshot.maxHp,

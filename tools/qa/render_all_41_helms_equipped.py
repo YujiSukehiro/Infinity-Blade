@@ -5,14 +5,14 @@ Cycle 19 Master `7 x 6` All-41-Helmets Equipped-on-Hero Bust/Shoulders Visual Co
 
 Mounts EVERY SINGLE ONE of all 41 helmets in *Ebbsworn* (`hlm_01..31` + `10` seasonal
 `hlm_09_a..j` variants = `41 / 41` helmets) onto Renn's headless two-tone 3D armors
-(`siris_arm_01..09.glb`, strictly read-only) in `7 cols x 6 rows = 42` high-detail `384 x 384`
+(`hero_arm_01..09.glb`, strictly read-only) in `7 cols x 6 rows = 42` high-detail `384 x 384`
 (`2688 x 2304` @ `2x SSAA`) bust/gorget/pauldron close-up cells:
   - Cells 01..31: All 31 canonical base Ebbsworn helmets (`hlm_01` *Watch Cap* .. `hlm_31` *Drowned Dome*)
   - Cells 32..41: All 10 seasonal Holiday variants (`hlm_09_a` *Frosted* .. `hlm_09_j` *Yule Lantern*)
   - Cell 42:      `2 x 2` 180-deg Rear Nape & Gorget Seal Verification Quad (`hlm_22`, `hlm_23`, `hlm_26`, `hlm_30`)
 
 Quantitative Gates across all `41` helmets & all `9 x 41 = 369` armor x helmet pairings:
-  1. `0` double-helmet / residual head vertices inside `siris_arm_01..09.glb` (`headZoneArmorVerts == 0`
+  1. `0` double-helmet / residual head vertices inside `hero_arm_01..09.glb` (`headZoneArmorVerts == 0`
      inside cranium cylinder `r_xz < 0.082m, y > HeadMount.y + 0.060m`).
   2. `0` floating neck gaps (`yMin_local in [-0.0120m, +0.0055m]` across all `41 / 41` helmets).
   3. `0` pauldron clipping (`minPauldronClearanceM >= 0.0040m` across all `369 / 369` pairings).
@@ -117,7 +117,7 @@ def main() -> None:
 
     for i in range(1, 10):
         aid = f"arm_{i:02d}"
-        asc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"siris_{aid}.glb")
+        asc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"hero_{aid}.glb")
         wmats = asc.evaluate_world_nodes("Idle_Store_Portrait", 0.0)
         adcs, _, _ = asc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
         averts = np.vstack([dc["v_world"] for dc in adcs])
@@ -158,11 +158,11 @@ def main() -> None:
         }
         if not strict_y_mono or neck_above_sp3 < 0.045 or head_above_neck < 0.055:
             failures.append(
-                f"siris_{aid}.glb: sunken/inverted cervical column (mono={strict_y_mono}, neck-sp3={neck_above_sp3:.3f}m, hd-neck={head_above_neck:.3f}m)"
+                f"hero_{aid}.glb: sunken/inverted cervical column (mono={strict_y_mono}, neck-sp3={neck_above_sp3:.3f}m, hd-neck={head_above_neck:.3f}m)"
             )
         if kyph_bow > 0.038 or turtle_z > 0.050:
             failures.append(
-                f"siris_{aid}.glb: hunchback/turtle-neck posture (kyphBow={kyph_bow:.4f}m, headForwardZ={turtle_z:.4f}m)"
+                f"hero_{aid}.glb: hunchback/turtle-neck posture (kyphBow={kyph_bow:.4f}m, headForwardZ={turtle_z:.4f}m)"
             )
 
         # Gate 1: Verify Renn armor is 100% cleanly headless above gorget (`r_xz < 0.082m, y > HeadMount.y + 0.060m`)
@@ -171,7 +171,7 @@ def main() -> None:
         res_cnt = int(np.count_nonzero((r_xz < 0.082) & (averts[:, 1] > h_orig[1] + 0.060)))
         cranium_residual_counts[aid] = res_cnt
         if res_cnt > 0:
-            failures.append(f"siris_{aid}.glb: {res_cnt} residual cranium vertices inside HeadMount volume")
+            failures.append(f"hero_{aid}.glb: {res_cnt} residual cranium vertices inside HeadMount volume")
 
         armor_cache[aid] = (asc, m_head, adcs, averts)
 

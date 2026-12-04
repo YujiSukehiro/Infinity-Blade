@@ -184,8 +184,8 @@
       }
     },
     "combatTaunts": {
-      "vox_taunt_raidriar_01": {
-        "file": "vox_taunt_raidriar_01.m4a",
+      "vox_taunt_keeper_01": {
+        "file": "vox_taunt_keeper_01.m4a",
         "role": "KEEPER_VOICE",
         "pcmDurationSec": 2.02,
         "maxAbsSample": 0.782415,
@@ -203,8 +203,8 @@
         "vocalScore": 56.58,
         "isClean": true
       },
-      "vox_taunt_raidriar_02": {
-        "file": "vox_taunt_raidriar_02.m4a",
+      "vox_taunt_keeper_02": {
+        "file": "vox_taunt_keeper_02.m4a",
         "role": "KEEPER_VOICE",
         "pcmDurationSec": 1.85,
         "maxAbsSample": 0.780042,
@@ -222,8 +222,8 @@
         "vocalScore": 61.37,
         "isClean": true
       },
-      "vox_taunt_raidriar_03": {
-        "file": "vox_taunt_raidriar_03.m4a",
+      "vox_taunt_keeper_03": {
+        "file": "vox_taunt_keeper_03.m4a",
         "role": "KEEPER_VOICE",
         "pcmDurationSec": 1.77,
         "maxAbsSample": 0.781415,
@@ -241,8 +241,8 @@
         "vocalScore": 89.46,
         "isClean": false
       },
-      "vox_taunt_raidriar_04": {
-        "file": "vox_taunt_raidriar_04.m4a",
+      "vox_taunt_keeper_04": {
+        "file": "vox_taunt_keeper_04.m4a",
         "role": "KEEPER_VOICE",
         "pcmDurationSec": 1.86,
         "maxAbsSample": 0.778594,
@@ -770,8 +770,8 @@
       }
     },
     "combatTaunts": {
-      "vox_taunt_raidriar_01": {
-        "file": "vox_taunt_raidriar_01.m4a",
+      "vox_taunt_keeper_01": {
+        "file": "vox_taunt_keeper_01.m4a",
         "role": "KEEPER_VOICE",
         "pcmDurationSec": 3.1,
         "maxAbsSample": 0.765638,
@@ -820,8 +820,8 @@
           "directorNote": "Thunderous, bone-rattling Lamp Court sovereign command!"
         }
       },
-      "vox_taunt_raidriar_02": {
-        "file": "vox_taunt_raidriar_02.m4a",
+      "vox_taunt_keeper_02": {
+        "file": "vox_taunt_keeper_02.m4a",
         "role": "KEEPER_VOICE",
         "pcmDurationSec": 3.03,
         "maxAbsSample": 0.746889,
@@ -870,8 +870,8 @@
           "directorNote": "Lethal, roaring sovereign wrath mid-duel!"
         }
       },
-      "vox_taunt_raidriar_03": {
-        "file": "vox_taunt_raidriar_03.m4a",
+      "vox_taunt_keeper_03": {
+        "file": "vox_taunt_keeper_03.m4a",
         "role": "KEEPER_VOICE",
         "pcmDurationSec": 2.1,
         "maxAbsSample": 0.739996,
@@ -920,8 +920,8 @@
           "directorNote": "Bone-chilling aristocratic contempt & sharp mid-parry sneer!"
         }
       },
-      "vox_taunt_raidriar_04": {
-        "file": "vox_taunt_raidriar_04.m4a",
+      "vox_taunt_keeper_04": {
+        "file": "vox_taunt_keeper_04.m4a",
         "role": "KEEPER_VOICE",
         "pcmDurationSec": 2.39,
         "maxAbsSample": 0.745679,

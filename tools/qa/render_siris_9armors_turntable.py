@@ -3,7 +3,7 @@
 Cycle 09 Canonical 9-Set Renn Full-Panoply 9x3 Studio Turntable Auditor
 (`tools/qa/render_siris_9armors_turntable.py`)
 
-Renders all 9 Renn Armors (`siris_arm_01..09.glb`, read-only), each equipped with its
+Renders all 9 Renn Armors (`hero_arm_01..09.glb`, read-only), each equipped with its
 canonical lore-matched Helmet (`HeadMount`), Sword (`WeaponMountR`), Shield (`ShieldMountL`),
 and Magic Ring (`ring_01_r` finger attachment + high-res corner studio inset) across:
   - Col 1: `Front` (`0 deg` Turntable — Visor, Gorget, Breastplate, Sword Bevels & Runes)
@@ -149,7 +149,7 @@ def main() -> None:
     neck_occipital_gap_count = 0
 
     for arm_id, set_title, hid, wid, sid, rid in CANONICAL_PANOPLIES:
-        arm_glb_path = EQUIP_DIR / f"siris_{arm_id}.glb"
+        arm_glb_path = EQUIP_DIR / f"hero_{arm_id}.glb"
         asc = rprev.load_scene_from_path_or_bytes(arm_glb_path)
         wmats = asc.evaluate_world_nodes("Idle_Store_Portrait", 0.0)
         arm_dcs, _, _ = asc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
@@ -168,9 +168,9 @@ def main() -> None:
         m_span = float(mr_im[:, :, 2].max() - mr_im[:, :, 2].min())
         eff_pbr_span = round(max(r_span, m_span), 4)
         if two_tone_lum_contrast < 0.14:
-            failures.append(f"siris_{arm_id}: twoToneLumContrast={two_tone_lum_contrast:.4f} < 0.14")
+            failures.append(f"hero_{arm_id}: twoToneLumContrast={two_tone_lum_contrast:.4f} < 0.14")
         if eff_pbr_span < 0.30:
-            failures.append(f"siris_{arm_id}: effPbrSpan={eff_pbr_span:.4f} < 0.30")
+            failures.append(f"hero_{arm_id}: effPbrSpan={eff_pbr_span:.4f} < 0.30")
 
         m_head = wmats[find_node_index(asc, "HeadMount")]
         m_wpn = wmats[find_node_index(asc, "WeaponMountR")]
@@ -258,7 +258,7 @@ def main() -> None:
             min_omega_tabard_center_lum = round(float(tab_lum.min()), 2)
             omega_tabard_dark_slit_px = int(np.sum(tab_lum < 65.0))
             if omega_tabard_dark_slit_px > 0:
-                failures.append(f"siris_arm_08: {omega_tabard_dark_slit_px} dark groin-tabard slit pixels (min_lum={min_omega_tabard_center_lum})")
+                failures.append(f"hero_arm_08: {omega_tabard_dark_slit_px} dark groin-tabard slit pixels (min_lum={min_omega_tabard_center_lum})")
 
         row_cells: list[np.ndarray] = []
         for col_idx, (tt_deg, pitch_deg, zm, view_tag, view_desc) in enumerate(turntable_views):

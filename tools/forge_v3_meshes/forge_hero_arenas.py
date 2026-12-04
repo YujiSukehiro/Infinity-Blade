@@ -392,7 +392,7 @@ def build_recessed_gatehouse_portcullis_vault(z_gate: float = 13.6, scale: float
          interior shadow baffle (so directional sunlight NEVER turns the doorway into a bright grey slab!),
       2. A heavy 3D wrought-iron Portcullis lattice (`forged_iron` / `dark_plate_steel`) with spiked
          vertical bars descending to `y = 2.55m` (100% above navigation raycasts at `y <= 1.35m`
-         while framing `titan_09` inside the Gothic gate archway!).
+         while framing `foe_09` inside the Gothic gate archway!).
     """
     vault_dark: List[trimesh.Trimesh] = []
     iron_bars: List[trimesh.Trimesh] = []

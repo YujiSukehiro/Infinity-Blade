@@ -582,7 +582,7 @@ throne = throne.fuse(Part.makeLoft(back_wires, True, True))
 throne = throne.cut(Part.makeCylinder(0.42, 0.35, V(0.0, 3.85, 0.25), V(0.0, 0.0, 1.0)))
 store["throne_monolith_v"], store["throne_monolith_f"] = tessellate(throne, 0.035, 0.20)
 
-# 11. Boolean-Slotted Tapered Tide Door Monolith (`prop_obelisk.glb` & `NODE_14A`)
+# 11. Boolean-Slotted Tapered Tide Door Monolith (`prop_tide_lock.glb` & `NODE_14A`)
 ob_wires = [
     Part.makePolygon([V(-0.35, 0.30, -0.25), V(0.35, 0.30, -0.25), V(0.35, 0.30, 0.25), V(-0.35, 0.30, 0.25), V(-0.35, 0.30, -0.25)]),
     Part.makePolygon([V(-0.26, 1.42, -0.19), V(0.26, 1.42, -0.19), V(0.26, 1.42, 0.19), V(-0.26, 1.42, 0.19), V(-0.26, 1.42, -0.19)]),
@@ -3730,7 +3730,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         )
         add_zone_pointlight_braziers(b, node_id)
 
-        # Preserve exact `[0.0, 0.11, 2.6]` (`r=1.34, h=0.22`) dais for `tide_door` (`y=0.22` @ `z=-1.5` post-flip) — `prop_obelisk` spawns live on top!
+        # Preserve exact `[0.0, 0.11, 2.6]` (`r=1.34, h=0.22`) dais for `tide_door` (`y=0.22` @ `z=-1.5` post-flip) — `prop_tide_lock` spawns live on top!
         b.add("dark_plate_steel", cyl_part(1.34, 0.22, 20, [0.0, 0.11, 2.6]))
         b.add("royal_gold", torus_part(1.34, 0.045, 24, 6, [0.0, 0.20, 2.6], axis="y"))
         b.add("aegis_cyan_glow", torus_part(1.52, 0.042, 28, 8, [0.0, 0.025, 2.6], axis="y"))
@@ -4391,8 +4391,8 @@ def build_prop_potion_vial() -> MultiMaterialSceneBuilder:
     return ground_builder_to_zero_y(b)
 
 
-def build_prop_obelisk() -> MultiMaterialSceneBuilder:
-    b = MultiMaterialSceneBuilder("prop_obelisk")
+def build_prop_tide_lock() -> MultiMaterialSceneBuilder:
+    b = MultiMaterialSceneBuilder("prop_tide_lock")
     b.add("scifi_rebirth_white", cyl_part(0.88, 0.16, 16, [0.0, 0.08, 0.0]))
     b.add("obsidian_matte", cyl_part(0.70, 0.14, 16, [0.0, 0.23, 0.0]))
     b.add("scifi_rebirth_white", brep_part("tide_door_body", [0.0, 0.0, 0.0]))
@@ -4435,7 +4435,7 @@ def main() -> None:
             ("prop_key_skeleton.glb", build_prop_key_skeleton),
             ("prop_gold_bag.glb", build_prop_gold_bag),
             ("prop_potion_vial.glb", build_prop_potion_vial),
-            ("prop_obelisk.glb", build_prop_obelisk),
+            ("prop_tide_lock.glb", build_prop_tide_lock),
         ]
         for fname, fn in prop_builders:
             out_path = PROPS_OUT_DIR / fname

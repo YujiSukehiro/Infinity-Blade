@@ -30,13 +30,13 @@ test("1. All 44 human combat & animation vocal .m4a cues exist on disk with natu
   assert.equal(Object.keys(GAME_SFX_MANIFEST).length, 112, "Expected 112 total SFX cues in GAME_SFX_MANIFEST");
 
   const requiredNewCues = [
-    "vox_siris_atk_03",
-    "vox_siris_heavy_01",
-    "vox_siris_riposte_01",
-    "vox_siris_dodge_01",
-    "vox_siris_dodge_02",
-    "vox_siris_stagger_01",
-    "vox_raidriar_heavy_01",
+    "vox_hero_atk_03",
+    "vox_hero_heavy_01",
+    "vox_hero_riposte_01",
+    "vox_hero_dodge_01",
+    "vox_hero_dodge_02",
+    "vox_hero_stagger_01",
+    "vox_keeper_heavy_01",
     "vox_knight_stagger_01",
     "vox_brute_atk_01",
     "vox_brute_atk_02",
@@ -107,28 +107,28 @@ test("2. CombatVocalDirector round-robin variety, dodge breath separation, ripos
   const staggerGasp = dir.selectCue(COMBAT_VOCAL_EVENTS.HERO_STAGGER, { nowSec: 21.5 });
   assert.equal(lightBeforeRiposte.skipped, false);
   assert.equal(riposteShout.skipped, false);
-  assert.equal(riposteShout.cueId, "vox_siris_riposte_01");
+  assert.equal(riposteShout.cueId, "vox_hero_riposte_01");
   assert.equal(finisherCry.skipped, false);
   assert.ok(HERO_CUE_POOLS.finisher.includes(finisherCry.cueId));
   assert.equal(staggerGasp.skipped, false);
-  assert.equal(staggerGasp.cueId, "vox_siris_stagger_01");
+  assert.equal(staggerGasp.cueId, "vox_hero_stagger_01");
 
   // All 6 Wrecker archetypes resolve dedicated cues
   for (const [spec, expectedArch] of [
-    [{ foeId: "titan_07" }, FOE_VOCAL_ARCHETYPES.KEEPER],
-    [{ foeId: "titan_01" }, FOE_VOCAL_ARCHETYPES.LAMP_COURT_KNIGHT],
-    [{ foeId: "titan_10" }, FOE_VOCAL_ARCHETYPES.COLOSSUS_BRUTE],
-    [{ foeId: "titan_19" }, FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN],
-    [{ foeId: "titan_22" }, FOE_VOCAL_ARCHETYPES.MONSTER],
-    [{ foeId: "titan_28" }, FOE_VOCAL_ARCHETYPES.EXO_MECH],
+    [{ foeId: "foe_07" }, FOE_VOCAL_ARCHETYPES.KEEPER],
+    [{ foeId: "foe_01" }, FOE_VOCAL_ARCHETYPES.LAMP_COURT_KNIGHT],
+    [{ foeId: "foe_10" }, FOE_VOCAL_ARCHETYPES.COLOSSUS_BRUTE],
+    [{ foeId: "foe_19" }, FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN],
+    [{ foeId: "foe_22" }, FOE_VOCAL_ARCHETYPES.MONSTER],
+    [{ foeId: "foe_28" }, FOE_VOCAL_ARCHETYPES.EXO_MECH],
   ]) {
     assert.equal(resolveFoeVocalArchetype(spec), expectedArch);
     const prof = resolveCharacterVocalProfile(spec);
     assert.equal(prof.archetype, expectedArch);
     assert.ok(prof.maxPitchVar <= 0.035);
     const preload = getCombatVocalPreloadCueIds(spec);
-    assert.ok(preload.includes("vox_siris_dodge_01"));
-    assert.ok(preload.includes("vox_siris_heavy_01"));
+    assert.ok(preload.includes("vox_hero_dodge_01"));
+    assert.ok(preload.includes("vox_hero_heavy_01"));
   }
 });
 
@@ -155,7 +155,7 @@ test("3. Animation clip mapping & WebAudioMixer live combat dodge/riposte/finish
   await mixer.playSFX("parry_perfect_ring");
   const ripRes = await mixer.playCombatVocal(COMBAT_VOCAL_EVENTS.HERO_HEAVY_ATTACK);
   assert.equal(ripRes.eventType, COMBAT_VOCAL_EVENTS.HERO_RIPOSTE);
-  assert.equal(ripRes.cueId, "vox_siris_riposte_01");
+  assert.equal(ripRes.cueId, "vox_hero_riposte_01");
 
   // 3) Finisher hit banner followed by HERO_HEAVY_ATTACK promotes to HERO_FINISHER
   mixer.resetCombatVocals();
@@ -168,11 +168,11 @@ test("3. Animation clip mapping & WebAudioMixer live combat dodge/riposte/finish
   mixer.resetCombatVocals();
   const animRes = await mixer.playAnimationVocal("Keeper_Helio_Tempest", {
     isPlayer: false,
-    foeId: "titan_07",
+    foeId: "foe_07",
   });
   assert.equal(animRes.eventType, COMBAT_VOCAL_EVENTS.FOE_HEAVY_ATTACK);
   assert.equal(animRes.archetype, FOE_VOCAL_ARCHETYPES.KEEPER);
-  assert.equal(animRes.cueId, "vox_raidriar_heavy_01");
+  assert.equal(animRes.cueId, "vox_keeper_heavy_01");
 });
 
 test("4. Forge source code enforces zero synthetic oscillators, zero tanh, and pure linear peak normalization", () => {

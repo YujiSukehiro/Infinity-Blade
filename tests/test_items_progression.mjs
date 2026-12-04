@@ -139,7 +139,7 @@ test('146-Item Canonical Ebbsworn Database counts, IDs, paths, and parametric 3D
     assert.equal(item.sellPriceUnmastered, Math.floor(item.price * 0.25));
     assert.equal(item.sellPriceMastered, Math.floor(item.price * 0.50));
     if (item.category === 'armor') {
-      assert.equal(item.modelPath, `assets/models/equipment/siris_${item.id}.glb`);
+      assert.equal(item.modelPath, `assets/models/equipment/hero_${item.id}.glb`);
     } else {
       assert.equal(item.modelPath, `assets/models/equipment/${item.id}.glb`);
     }
@@ -666,7 +666,7 @@ test('Test 8: 1,116-Pairing Modular Socket Matrix, Scabbard Transfer & 6/6 Groun
     'prop_potion_vial',
     'prop_gold_bag',
     'prop_key_skeleton',
-    'prop_obelisk',
+    'prop_tide_lock',
   ];
   assert.equal(report.worldPropsSummary.propsAudited, 6);
   assert.equal(report.worldPropsSummary.allHaveORM, true);

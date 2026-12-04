@@ -39,10 +39,10 @@ const V47_SLICE_VO_IDS = [
 ];
 
 const V47_COMBAT_TAUNT_IDS = [
-  "vox_taunt_raidriar_01",
-  "vox_taunt_raidriar_02",
-  "vox_taunt_raidriar_03",
-  "vox_taunt_raidriar_04",
+  "vox_taunt_keeper_01",
+  "vox_taunt_keeper_02",
+  "vox_taunt_keeper_03",
+  "vox_taunt_keeper_04",
   "vox_taunt_knight_01",
   "vox_taunt_knight_02",
   "vox_taunt_knight_03",
@@ -173,12 +173,12 @@ test("3. v47 before-vs-after expressiveness telemetry, register contrast, and 1:
     "Renn projected battle-cry (vo_01) must sit dramatically above the Keeper's sub-bass lethal whisper (vo_02)"
   );
   assert.ok(
-    tauntsAfter.vox_taunt_raidriar_01.phraseF0MedianHz > voAfter.vo_02_reeve_sea_collects.phraseF0MedianHz &&
+    tauntsAfter.vox_taunt_keeper_01.phraseF0MedianHz > voAfter.vo_02_reeve_sea_collects.phraseF0MedianHz &&
       Math.max(
-        tauntsAfter.vox_taunt_raidriar_01.phraseF0MedianHz,
-        tauntsAfter.vox_taunt_raidriar_02.phraseF0MedianHz
+        tauntsAfter.vox_taunt_keeper_01.phraseF0MedianHz,
+        tauntsAfter.vox_taunt_keeper_02.phraseF0MedianHz
       ) > voAfter.vo_02_reeve_sea_collects.phraseF0MedianHz + 15.0,
-    "the Keeper thunderous combat roar (vox_taunt_raidriar_01/02) must project above his intimate execution whisper (vo_02)"
+    "the Keeper thunderous combat roar (vox_taunt_keeper_01/02) must project above his intimate execution whisper (vo_02)"
   );
 
   // Exact JS <-> JSON parity & cold-boot size discipline

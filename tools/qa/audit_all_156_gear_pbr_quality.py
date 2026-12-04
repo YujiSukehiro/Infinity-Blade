@@ -9,14 +9,14 @@ Audits every single equipment `.glb` in `public/assets/models/equipment/*.glb`:
   - `29` Shields (`shd_01..29.glb`)
   - `41` Helmets (`31` base `hlm_01..31.glb` + `10` seasonal Holiday variants `hlm_09_a..j.glb`)
   - `23` Magic Rings (`rng_01..23.glb`)
-  - `9`  Renn Armors (`siris_arm_01..09.glb`, strictly READ-ONLY)
+  - `9`  Renn Armors (`hero_arm_01..09.glb`, strictly READ-ONLY)
   = `159` `.glb` binaries total!
 
 Checks enforced on all `159` `.glb`s:
   1. `0` NaN/Inf vertex positions and `0` NaN/Inf or zero-length normals (`|n| >= 0.50`).
   2. Valid ORM metallic & roughness texture channels (`has_orm_tex == True`, `0.0 <= M, R <= 1.0`)
      and genuine PBR dynamic range (`effR_span >= 0.30` across all `150` modular equipment `.glb`s,
-     and `max(effR_span, effM_span) >= 0.30` on the `9` read-only baked `siris_arm_01..09.glb`s).
+     and `max(effR_span, effM_span) >= 0.30` on the `9` read-only baked `hero_arm_01..09.glb`s).
   3. Class-accurate physical metric bounding-box dimensions (`dx, dy, dz` in meters) with zero
      micro-shrunk or oversized outliers across weapons, giant weapons, shields, helmets, rings & armors.
   4. Renders a `2400 x 1600` (`6 x 4 = 24` cells of `400 x 400` @ `2x SSAA`) Mid-Tier Catalog
@@ -77,7 +77,7 @@ def classify_glb(stem: str) -> str:
         return "helmet"
     if stem.startswith("rng_"):
         return "ring"
-    if stem.startswith("siris_arm_"):
+    if stem.startswith("hero_arm_"):
         return "armor"
     raise ValueError(f"Unrecognized equipment GLB stem: {stem}")
 
@@ -174,7 +174,7 @@ def main() -> None:
             if eff_r_span < 0.30:
                 failures.append(f"{stem}: effR_span={eff_r_span:.4f} < 0.30")
         else:
-            # Read-only single-material baked character armors (`siris_arm_01..09.glb`)
+            # Read-only single-material baked character armors (`hero_arm_01..09.glb`)
             if max(eff_r_span, eff_m_span) < 0.30 or eff_r_span < 0.20:
                 failures.append(f"{stem}: armor PBR span too narrow (effR_span={eff_r_span:.4f}, effM_span={eff_m_span:.4f})")
 

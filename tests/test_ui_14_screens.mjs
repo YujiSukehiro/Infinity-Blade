@@ -267,8 +267,8 @@ test("1. WebAudioMixer maps canonical Ebbsworn Tracks 01-11, zone ambience & nov
   assert.equal(Object.keys(GAME_MUSIC_TRACKS).length, 11);
   assert.equal(resolveGameMusicTrack({ screen: "TITLE" }), "track_02");
   assert.equal(resolveGameMusicTrack({ screen: "COMBAT", nodeId: "NODE_01" }), "track_03");
-  assert.equal(resolveGameMusicTrack({ screen: "COMBAT", foeId: "titan_07" }), "track_11");
-  assert.equal(resolveGameMusicTrack({ screen: "COMBAT", foeId: "titan_25" }), "track_08");
+  assert.equal(resolveGameMusicTrack({ screen: "COMBAT", foeId: "foe_07" }), "track_11");
+  assert.equal(resolveGameMusicTrack({ screen: "COMBAT", foeId: "foe_25" }), "track_08");
   assert.equal(resolveGameMusicTrack({ screen: "EXPLORATION", nodeId: "NODE_14A" }), "track_07");
 
   const mixer = new WebAudioMixer();
@@ -287,7 +287,7 @@ test("1. WebAudioMixer maps canonical Ebbsworn Tracks 01-11, zone ambience & nov
   assert.equal(mixer.slowMoDucked, false);
 
   const ibSwing = await mixer.playSFX("slash_whoosh", { weaponId: "wpn_43", pan: -0.5 });
-  assert.equal(ibSwing.cueId, "infinity_blade_swing");
+  assert.equal(ibSwing.cueId, "relic_blade_swing");
   const balloonHit = await mixer.playSFX("hit_flesh_armor", { weaponId: "wpn_30", pan: 0.4 });
   assert.equal(balloonHit.cueId, "balloon_of_war_squeak");
   assert.ok(Object.keys(GAME_SFX_MANIFEST).length >= 33);
@@ -441,8 +441,8 @@ test("2. UIManager mounts all 14 Ebbsworn screens/views, Store badges, Arena 6-F
 
   ui.showScreen(UI_SCREENS.ARENA_PVP, { subMode: "MP_LOBBY", arenaGold: 1500 });
   assert.match(ui.arenaHUD.el.allHtmlText(), /ib-pvp-foe-grid/);
-  assert.ok(ui.arenaHUD.el.querySelector('[data-pick-foe="titan_01"]'));
-  assert.ok(ui.arenaHUD.el.querySelector('[data-pick-foe="titan_26"]'));
+  assert.ok(ui.arenaHUD.el.querySelector('[data-pick-foe="foe_01"]'));
+  assert.ok(ui.arenaHUD.el.querySelector('[data-pick-foe="foe_26"]'));
 
   ui.showScreen(UI_SCREENS.ARENA_PVP, { subMode: "SURVIVOR_BANNER", waveNumber: 7, knightHP: 840, knightMaxHP: 1200 });
   assert.match(ui.arenaHUD.el.allHtmlText(), /7 IN A ROW/);
@@ -1602,19 +1602,19 @@ test("14. Cycle 20 Ebb-1 Tutorial Coaching Prompts (0 px² Overlap, >=2 Demo & B
   const cycleStates = [
     { screen: "PROLOGUE_VOW", nodeId: "NODE_00" }, // track_01
     { screen: "TITLE" }, // track_02
-    { screen: "COMBAT", nodeId: "NODE_01", foeId: "titan_01" }, // track_03
-    { screen: "COMBAT", nodeId: "NODE_04", foeId: "titan_05" }, // track_04
+    { screen: "COMBAT", nodeId: "NODE_01", foeId: "foe_01" }, // track_03
+    { screen: "COMBAT", nodeId: "NODE_04", foeId: "foe_05" }, // track_04
     { screen: "EXPLORATION", nodeId: "NODE_03A" }, // track_05
     { screen: "CHARACTER_STORE", nodeId: "NODE_03A" }, // seamless track_05
-    { screen: "COMBAT", nodeId: "NODE_05", foeId: "titan_02", rigClass: "RIG_C_DUAL" }, // track_06
+    { screen: "COMBAT", nodeId: "NODE_05", foeId: "foe_02", rigClass: "RIG_C_DUAL" }, // track_06
     { screen: "EXPLORATION", nodeId: "NODE_14A" }, // track_07
-    { screen: "COMBAT", nodeId: "NODE_15", foeId: "titan_21", isMiniboss: true }, // track_08 (the Tallywife)
-    { screen: "COMBAT", nodeId: "NODE_18", foeId: "titan_28", rigClass: "RIG_E_MECH" }, // track_08 (Bellman)
+    { screen: "COMBAT", nodeId: "NODE_15", foeId: "foe_21", isMiniboss: true }, // track_08 (the Tallywife)
+    { screen: "COMBAT", nodeId: "NODE_18", foeId: "foe_28", rigClass: "RIG_E_MECH" }, // track_08 (Bellman)
     { screen: "EXPLORATION", nodeId: "NODE_10" }, // track_09
-    { screen: "COMBAT", nodeId: "NODE_10", foeId: "titan_17" }, // track_10 (Shingle Reeve)
-    { screen: "COMBAT", nodeId: "NODE_11", foeId: "titan_07" }, // track_11 (the Keeper)
+    { screen: "COMBAT", nodeId: "NODE_10", foeId: "foe_17" }, // track_10 (Shingle Reeve)
+    { screen: "COMBAT", nodeId: "NODE_11", foeId: "foe_07" }, // track_11 (the Keeper)
     { screen: "VICTORY", nodeId: "NODE_11" }, // seamless victory continuity
-    { screen: "COMBAT", nodeId: "NODE_18", foeId: "titan_08" }, // track_11 (the Cantor)
+    { screen: "COMBAT", nodeId: "NODE_18", foeId: "foe_08" }, // track_11 (the Cantor)
     { screen: "CREDITS" }, // track_11 (Credits)
   ];
   const visitedTracks = new Set();
@@ -2531,12 +2531,12 @@ test("21. Cycle 27 Semantic ARIA Landmarks, Zero Unlabeled Buttons Across All 14
   zoomBtn.dispatch("click");
   assert.equal(zoomBtn.getAttribute("aria-pressed"), "true");
 
-  ui.showScreen(UI_SCREENS.ARENA_PVP, { subMode: "MP_LOBBY", selectedFoeId: "titan_01", autoMusic: false });
-  assert.equal(ui.arenaHUD.el.querySelector('[data-pick-foe="titan_01"]').getAttribute("aria-pressed"), "true");
-  assert.equal(ui.arenaHUD.el.querySelector('[data-pick-foe="titan_14"]').getAttribute("aria-pressed"), "false");
-  ui.arenaHUD.el.querySelector('[data-pick-foe="titan_14"]').dispatch("click");
-  assert.equal(ui.arenaHUD.el.querySelector('[data-pick-foe="titan_14"]').getAttribute("aria-pressed"), "true");
-  assert.equal(ui.arenaHUD.el.querySelector('[data-pick-foe="titan_01"]').getAttribute("aria-pressed"), "false");
+  ui.showScreen(UI_SCREENS.ARENA_PVP, { subMode: "MP_LOBBY", selectedFoeId: "foe_01", autoMusic: false });
+  assert.equal(ui.arenaHUD.el.querySelector('[data-pick-foe="foe_01"]').getAttribute("aria-pressed"), "true");
+  assert.equal(ui.arenaHUD.el.querySelector('[data-pick-foe="foe_14"]').getAttribute("aria-pressed"), "false");
+  ui.arenaHUD.el.querySelector('[data-pick-foe="foe_14"]').dispatch("click");
+  assert.equal(ui.arenaHUD.el.querySelector('[data-pick-foe="foe_14"]').getAttribute("aria-pressed"), "true");
+  assert.equal(ui.arenaHUD.el.querySelector('[data-pick-foe="foe_01"]').getAttribute("aria-pressed"), "false");
 
   ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_BREAK", autoMusic: false });
   const ffBtn = ui.cutscenePlayer.el.querySelector("[data-credits-ff]");
@@ -2796,7 +2796,7 @@ test("24. Cycle 36 Persistent ExplorationHUD Free-Pan (>=9px Drag-vs-Tap Guard, 
       { id: "gold_walk_1", kind: "gold", label: "GOLD (+150G)", screenX: 0.28, screenY: 0.68, inFront: true },
       { id: "vial_behind", kind: "potion", label: "HEALTH VIAL", screenX: 0.75, screenY: 0.70, inFront: false },
     ],
-    foePreview: { id: "titan_04", name: "FERAL TROLL", level: 6, screenX: 0.52, screenY: 0.48, inFront: true },
+    foePreview: { id: "foe_04", name: "FERAL TROLL", level: 6, screenX: 0.52, screenY: 0.48, inFront: true },
   });
 
   assert.equal(expRoot.querySelector('[data-nav-target="NODE_04"]'), null, "Route medallion must stay hidden during entry walk");
@@ -2837,7 +2837,7 @@ test("24. Cycle 36 Persistent ExplorationHUD Free-Pan (>=9px Drag-vs-Tap Guard, 
       { id: "NODE_04", label: "COURTYARD", screenX: 0.34, screenY: 0.44, inFront: true },
       { id: "NODE_05", label: "REAR ARCH", screenX: 0.50, screenY: 0.50, inFront: false },
     ],
-    foePreview: { id: "titan_04", name: "FERAL TROLL", level: 6, screenX: 0.54, screenY: 0.48, inFront: true },
+    foePreview: { id: "foe_04", name: "FERAL TROLL", level: 6, screenX: 0.54, screenY: 0.48, inFront: true },
   });
   const engageNode = expRoot.querySelector('[data-hotspot-kind="engage"]');
   const routeNode = expRoot.querySelector('[data-nav-target="NODE_04"]');
@@ -2850,7 +2850,7 @@ test("24. Cycle 36 Persistent ExplorationHUD Free-Pan (>=9px Drag-vs-Tap Guard, 
   engageNode.dispatch("pointermove", { clientX: 416, clientY: 224, pointerId: 7 });
   // Even if main.js calls explorationHUD.update() mid-drag on pointermove, panLayer & engageNode stay alive!
   ui.explorationHUD.update({
-    foePreview: { id: "titan_04", name: "FERAL TROLL", level: 6, screenX: 0.48, screenY: 0.48, inFront: true },
+    foePreview: { id: "foe_04", name: "FERAL TROLL", level: 6, screenX: 0.48, screenY: 0.48, inFront: true },
   });
   engageNode.dispatch("pointermove", { clientX: 438, clientY: 226, pointerId: 7 });
   engageNode.dispatch("pointerup", { clientX: 438, clientY: 226, pointerId: 7 });
@@ -2866,7 +2866,7 @@ test("24. Cycle 36 Persistent ExplorationHUD Free-Pan (>=9px Drag-vs-Tap Guard, 
   engageNode.dispatch("pointermove", { clientX: 403, clientY: 221, pointerId: 8 });
   engageNode.dispatch("pointerup", { clientX: 403, clientY: 221, pointerId: 8 });
   engageNode.dispatch("click");
-  assert.ok(events.some((e) => e.action === "ENGAGE_FOE" && e.payload.foeId === "titan_04"));
+  assert.ok(events.some((e) => e.action === "ENGAGE_FOE" && e.payload.foeId === "foe_04"));
 
   // 5) Ceremonial Loading Screen (`ui.setLoadingScreen`) lifecycle, 180ms fade-out & 70-cell 0 px² preservation
   const loadingEl = root.querySelector("[data-ib-loading-screen]");

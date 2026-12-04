@@ -433,7 +433,7 @@
   "stagedAbCandidates": {
     "tauntCandidates": [
       {
-        "id": "vox_taunt_raidriar_01",
+        "id": "vox_taunt_keeper_01",
         "role": "KEEPER_VOICE",
         "text": "Eyes to the Light!",
         "v43Issue": "Initial 'K' of 'Kneel' and final 'g' of 'King' clipped; closed_mouth_hum(cent=579Hz)",
@@ -448,7 +448,7 @@
         "postAacMaxAbsSample": 0.78019
       },
       {
-        "id": "vox_taunt_raidriar_03",
+        "id": "vox_taunt_keeper_03",
         "role": "KEEPER_VOICE",
         "text": "Predictable, pilot!",
         "v43Issue": "Truncated mid-word ('Predictable, mor-') and muffled (score=57.91, cent=304Hz)",
@@ -463,7 +463,7 @@
         "postAacMaxAbsSample": 0.78673
       },
       {
-        "id": "vox_taunt_raidriar_04",
+        "id": "vox_taunt_keeper_04",
         "role": "KEEPER_VOICE",
         "text": "Face Ebbsworn!",
         "v43Issue": "Truncated final syllable ('Face the Infinity Bla-')",
@@ -610,7 +610,7 @@
     ],
     "gruntCandidates": [
       {
-        "id": "vox_titan_hit_02",
+        "id": "vox_foe_hit_02",
         "kind": "grunt",
         "winningSeed": 83299,
         "v43Issue": "clean=False closed_mouth_hum(cent=546Hz, open=0.18)",
@@ -706,7 +706,7 @@
         "postAacMaxAbsSample": 0.77625
       },
       {
-        "id": "vox_raidriar_atk_01",
+        "id": "vox_keeper_atk_01",
         "kind": "grunt",
         "winningSeed": 92119,
         "v43Issue": "Low glottal periodicity (0.241) and score=97.83 in v43",
@@ -725,12 +725,12 @@
   },
   "promotedEarVerifiedUpgrades": {
     "promotedVoxCues": [
-      "vox_taunt_raidriar_01",
-      "vox_taunt_raidriar_03",
-      "vox_taunt_raidriar_04",
+      "vox_taunt_keeper_01",
+      "vox_taunt_keeper_03",
+      "vox_taunt_keeper_04",
       "vox_taunt_knight_03",
       "vox_taunt_knight_04",
-      "vox_titan_hit_02",
+      "vox_foe_hit_02",
       "vox_knight_atk_02",
       "vox_monster_roar_01",
       "vox_assassin_atk_02"

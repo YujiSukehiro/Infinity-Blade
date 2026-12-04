@@ -3,7 +3,7 @@
 Cycle 42 Exaggerated Game-Like Animation Synthesizer (`tools/forge_v2/synthesize_exaggerated_combat_clips.py`)
 
 Transforms Ebbsworn's character & Wrecker animation suite (`forge_shared_clips.glb`,
-`siris_arm_01..09.glb`, `titan_01..28.glb`) with dramatic *Elden Ring* + *Lost Ark* physicality
+`hero_arm_01..09.glb`, `foe_01..28.glb`) with dramatic *Elden Ring* + *Lost Ark* physicality
 WITHOUT modifying `tools/mesh_builders/build_characters.py`:
   1. **Elden Ring Delayed Coil & Wide Silhouette Anticipation**:
      - `64°–76°` full-body axial torsion (`pelvis -> spine_01..03 -> clavicles`),
@@ -2605,7 +2605,7 @@ def _retarget_clip_anatomical_exaggerated(
 ) -> Dict:
     """
     Wraps `retarget_clip_to_character` with hard human anatomical joint-limit enforcement across all
-    3,118 clips (`forge_shared_clips.glb`, `siris_arm_01..09.glb`, `titan_01..28.glb`).
+    3,118 clips (`forge_shared_clips.glb`, `hero_arm_01..09.glb`, `foe_01..28.glb`).
     """
     ret = _ORIG_RETARGET(
         clip_data,
@@ -3122,7 +3122,7 @@ def _retarget_clip_anatomical_exaggerated(
 def build_all_exaggerated_character_glbs(only_ids: str = "") -> Dict:
     """
     Executes the full 38-GLB *Lost Ark* × *Elden Ring* build (`forge_shared_clips.glb`,
-    `siris_arm_01..09.glb`, `titan_01..28.glb`) using `tools/forge_v2/` exaggerated synthesis
+    `hero_arm_01..09.glb`, `foe_01..28.glb`) using `tools/forge_v2/` exaggerated synthesis
     while leaving `tools/mesh_builders/build_characters.py` and `public/assets/ui/icons/` untouched!
     """
     t0 = time.perf_counter()
@@ -3223,7 +3223,7 @@ def build_all_exaggerated_character_glbs(only_ids: str = "") -> Dict:
             out_path = WORKSPACE / "public" / foe["modelPath"]
             cfg = bc.FOE_FORGE_MAPPING[tid]
             vr = foe.get("visualRecipe", {})
-            emi_hex = "#00E5FF" if tid == "titan_28" else vr.get("emissiveHex", "#000000")
+            emi_hex = "#00E5FF" if tid == "foe_28" else vr.get("emissiveHex", "#000000")
             emi_int = 1.45 if (emi_hex and emi_hex != "#000000") else 0.0
             target_h = 1.85 * float(foe.get("scale", 1.0))
             info = bc.build_single_forge_character_glb(
@@ -3259,7 +3259,7 @@ def build_all_exaggerated_character_glbs(only_ids: str = "") -> Dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Synthesize Elden Ring x Lost Ark Exaggerated Animations into 38 GLBs")
-    parser.add_argument("--only-ids", type=str, default="", help="Optional comma-separated subset of arm_XX/titan_XX/shared")
+    parser.add_argument("--only-ids", type=str, default="", help="Optional comma-separated subset of arm_XX/foe_XX/shared")
     args = parser.parse_args()
     summary = build_all_exaggerated_character_glbs(only_ids=args.only_ids)
     print(json.dumps(summary, indent=2))

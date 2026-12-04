@@ -107,17 +107,17 @@ const HERO_STORY_CUTSCENE_CLIPS = [
 ];
 
 const FOE_STORY_CUTSCENE_MAP = {
-  titan_07: [
+  foe_07: [
     'Cutscene_Throne_Command', 'Cutscene_Champion_Step_Down', 'Cutscene_Kneel_Wounded',
     'Cutscene_Execute_Impale', 'Cutscene_Impaled_Collapse', 'Cutscene_Offer_Hand',
     'Keeper_Helio_Tempest', 'Keeper_Blade_Skyward', 'Keeper_Lens_Flurry', 'Intro_Taunt_Keeper',
   ],
-  titan_08: ['Cutscene_Pod_Awaken', 'Cutscene_Kneel_Wounded', 'Cutscene_Impaled_Collapse', 'Cantor_Mirror_Fury'],
-  titan_17: ['Cutscene_Champion_Step_Down', 'Cutscene_Impaled_Collapse'],
-  titan_18: ['Cutscene_Throne_Command', 'Cutscene_Champion_Step_Down', 'Cutscene_Offer_Hand', 'Intro_Taunt_Briner'],
-  titan_21: ['Cutscene_Break_Chains_Roar', 'Intro_Taunt_Tallywife'],
-  titan_25: ['Cutscene_Break_Chains_Roar', 'Intro_Taunt_Windlass'],
-  titan_28: ['Cutscene_Champion_Step_Down', 'Cutscene_Break_Chains_Roar', 'Intro_Taunt_Bellman'],
+  foe_08: ['Cutscene_Pod_Awaken', 'Cutscene_Kneel_Wounded', 'Cutscene_Impaled_Collapse', 'Cantor_Mirror_Fury'],
+  foe_17: ['Cutscene_Champion_Step_Down', 'Cutscene_Impaled_Collapse'],
+  foe_18: ['Cutscene_Throne_Command', 'Cutscene_Champion_Step_Down', 'Cutscene_Offer_Hand', 'Intro_Taunt_Briner'],
+  foe_21: ['Cutscene_Break_Chains_Roar', 'Intro_Taunt_Tallywife'],
+  foe_25: ['Cutscene_Break_Chains_Roar', 'Intro_Taunt_Windlass'],
+  foe_28: ['Cutscene_Champion_Step_Down', 'Cutscene_Break_Chains_Roar', 'Intro_Taunt_Bellman'],
 };
 
 const DUAL_CLIPS = [
@@ -157,7 +157,7 @@ test('1. All 37 character GLBs embed 100% of combat, weapon-class & cutscene cli
     inst.bindSharedAnimations(sharedParsed);
 
     const needed = [...UNIVERSAL_REQUIRED_CLIPS, 'Foe_Shield_Bash_Kick', 'Foe_Unblockable_Sky_Cleave'];
-    if (foe.rigClass === 'RIG_C_DUAL' || foe.id === 'titan_02' || foe.id === 'titan_08' || foe.id === 'titan_15') {
+    if (foe.rigClass === 'RIG_C_DUAL' || foe.id === 'foe_02' || foe.id === 'foe_08' || foe.id === 'foe_15') {
       needed.push(...DUAL_CLIPS);
     } else {
       assert.equal(inst.nativeClipNames.has('Dual_Whirlwind'), false, `${foe.id} (${foe.rigClass}) must prune unused Dual_Whirlwind`);
@@ -257,12 +257,12 @@ test('2. 8 Distinct Wrecker Martial Archetypes & Pairwise Non-Identical Per-Char
   }
 
   // Verify strong biomechanical contrast across archetypes:
-  // Primal Monsters (titan_22, 23, 25) & Predatory Stalkers (02, 15, 19, 20) lean significantly further forward
+  // Primal Monsters (foe_22, 23, 25) & Predatory Stalkers (02, 15, 19, 20) lean significantly further forward
   // and crouch deeper than Long-Reach Lamp Duelists (07, 08, 17, 18)!
   const meanOf = (ids, fn) => ids.reduce((s, id) => s + fn(metricsById[id]), 0) / ids.length;
-  const sovereignIds = ['titan_07', 'titan_08', 'titan_17', 'titan_18'];
-  const monsterIds = ['titan_22', 'titan_23', 'titan_25'];
-  const stalkerIds = ['titan_02', 'titan_15', 'titan_19', 'titan_20'];
+  const sovereignIds = ['foe_07', 'foe_08', 'foe_17', 'foe_18'];
+  const monsterIds = ['foe_22', 'foe_23', 'foe_25'];
+  const stalkerIds = ['foe_02', 'foe_15', 'foe_19', 'foe_20'];
 
   const sovLean = meanOf(sovereignIds, (m) => m.spineLeanDeg);
   const monLean = meanOf(monsterIds, (m) => m.spineLeanDeg);
@@ -276,16 +276,16 @@ test('2. 8 Distinct Wrecker Martial Archetypes & Pairwise Non-Identical Per-Char
 
   // Verify same-slug Wreckers that previously shared byte-identical animations are now genuinely distinct!
   const sameSlugPairs = [
-    ['titan_01', 'titan_04'], // ashen_knight: Bastion vs Silent Blademaster
-    ['titan_01', 'titan_03'], // ashen_knight: Heater Phalanx vs Gilded Vanguard
-    ['titan_07', 'titan_12'], // armored_paladin: Keeper Sovereign vs Glacial Blademaster
-    ['titan_10', 'titan_11'], // armored_paladin: Cerulean Phalanx vs Crimson Reaver
-    ['titan_06', 'titan_21'], // bandit_scout: Skirmisher Rogue vs the Tallywife Blademaster
-    ['titan_08', 'titan_17'], // hollow_warden: the Cantor vs Shingle Reeve
-    ['titan_15', 'titan_25'], // thornfolk_warchief: Ballast-Bearer Stalker vs the Windlass Behemoth
-    ['titan_18', 'titan_23'], // the_foreman: the Briner Sovereign vs Executioner Monster
-    ['titan_09', 'titan_28'], // sentinel_prime: Horned Brute vs Bellman
-    ['titan_26', 'titan_27'], // stone_sentinel: Lamp-Engine vs Buoy-Walker
+    ['foe_01', 'foe_04'], // ashen_knight: Bastion vs Silent Blademaster
+    ['foe_01', 'foe_03'], // ashen_knight: Heater Phalanx vs Gilded Vanguard
+    ['foe_07', 'foe_12'], // armored_paladin: Keeper Sovereign vs Glacial Blademaster
+    ['foe_10', 'foe_11'], // armored_paladin: Cerulean Phalanx vs Crimson Reaver
+    ['foe_06', 'foe_21'], // bandit_scout: Skirmisher Rogue vs the Tallywife Blademaster
+    ['foe_08', 'foe_17'], // hollow_warden: the Cantor vs Shingle Reeve
+    ['foe_15', 'foe_25'], // thornfolk_warchief: Ballast-Bearer Stalker vs the Windlass Behemoth
+    ['foe_18', 'foe_23'], // the_foreman: the Briner Sovereign vs Executioner Monster
+    ['foe_09', 'foe_28'], // sentinel_prime: Horned Brute vs Bellman
+    ['foe_26', 'foe_27'], // stone_sentinel: Lamp-Engine vs Buoy-Walker
   ];
   for (const [idA, idB] of sameSlugPairs) {
     const a = metricsById[idA];
@@ -352,8 +352,8 @@ test('3. Grounded Brute/Monster/Construct/Mecha Wreckers have ZERO 360° balleri
     }
   }
 
-  // Verify Bellman (`titan_28`) rigid hydraulic thoracic chassis lock (`spine_01 <-> spine_02` delta <= 3.5°)
-  const zmParsed = loadParsedGLB('assets/models/characters/titan_28.glb');
+  // Verify Bellman (`foe_28`) rigid hydraulic thoracic chassis lock (`spine_01 <-> spine_02` delta <= 3.5°)
+  const zmParsed = loadParsedGLB('assets/models/characters/foe_28.glb');
   const zmBind = new GLTFInstance(zmParsed);
   zmBind.update(0);
   const sp1Idx = zmBind.nodeNameMap.get('spine_01');
@@ -375,7 +375,7 @@ test('3. Grounded Brute/Monster/Construct/Mecha Wreckers have ZERO 360° balleri
       const flexDeg = rotDeg3(dR1, dR2);
       assert.ok(
         flexDeg <= 3.5,
-        `Bellman titan_28::${clip}@${tSec.toFixed(2)}s organic spine_01->spine_02 flex ${flexDeg.toFixed(2)}° > 3.5°!`
+        `Bellman foe_28::${clip}@${tSec.toFixed(2)}s organic spine_01->spine_02 flex ${flexDeg.toFixed(2)}° > 3.5°!`
       );
     }
   }
@@ -443,8 +443,8 @@ test('5. v46 Expressive Physical Story-Acting Cutscene Clips (15 clips) exhibit 
     inst.updateMatrices();
   };
 
-  // 5A. Renn / Renn Story-Acting Clips (`siris_arm_01` & `siris_arm_05`)
-  const hero = new GLTFInstance(loadParsedGLB('assets/models/equipment/siris_arm_01.glb'));
+  // 5A. Renn / Renn Story-Acting Clips (`hero_arm_01` & `hero_arm_05`)
+  const hero = new GLTFInstance(loadParsedGLB('assets/models/equipment/hero_arm_01.glb'));
   hero.update(0);
   const sPel = hero.nodeNameMap.get('pelvis');
   const sHd = hero.nodeNameMap.get('head');
@@ -510,8 +510,8 @@ test('5. v46 Expressive Physical Story-Acting Cutscene Clips (15 clips) exhibit 
   const ahGazeDeg = (Math.asin(Math.max(-1, Math.min(1, ahHdR[5]))) * 180) / Math.PI;
   assert.ok(ahGazeDeg >= 18.0 && ahGazeDeg <= 25.5, `Cutscene_Awe_Hologram gaze elevation (${ahGazeDeg.toFixed(2)}°) must be in [18°, 25.5°]`);
 
-  // 5B. the Keeper (`titan_07`), Shingle Reeve (`titan_17`), the Cantor (`titan_08`), the Windlass (`titan_25`)
-  const keeper = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_07.glb'));
+  // 5B. the Keeper (`foe_07`), Shingle Reeve (`foe_17`), the Cantor (`foe_08`), the Windlass (`foe_25`)
+  const keeper = new GLTFInstance(loadParsedGLB('assets/models/characters/foe_07.glb'));
   keeper.update(0);
   const rPel = keeper.nodeNameMap.get('pelvis');
   const rHl = keeper.nodeNameMap.get('hand_l');
@@ -532,14 +532,14 @@ test('5. v46 Expressive Physical Story-Acting Cutscene Clips (15 clips) exhibit 
   sampleAt(keeper, 'Cutscene_Impaled_Collapse', 2.50);
   assert.ok(getNodePos(keeper, rPel)[1] <= 0.36, 'Cutscene_Impaled_Collapse must slump down onto the flagstones');
 
-  const reeve = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_17.glb'));
+  const reeve = new GLTFInstance(loadParsedGLB('assets/models/characters/foe_17.glb'));
   sampleAt(reeve, 'Cutscene_Champion_Step_Down', 0.0);
   const dkZ0 = getNodePos(reeve, reeve.nodeNameMap.get('pelvis'))[2];
   sampleAt(reeve, 'Cutscene_Champion_Step_Down', 1.34);
   const dkZ1 = getNodePos(reeve, reeve.nodeNameMap.get('pelvis'))[2];
   assert.ok(dkZ1 - dkZ0 >= 0.50, `Cutscene_Champion_Step_Down forward step (${(dkZ1 - dkZ0).toFixed(3)}m) < 0.50m`);
 
-  const windlass = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_25.glb'));
+  const windlass = new GLTFInstance(loadParsedGLB('assets/models/characters/foe_25.glb'));
   const gHl = windlass.nodeNameMap.get('hand_l');
   const gHr = windlass.nodeNameMap.get('hand_r');
   sampleAt(windlass, 'Cutscene_Break_Chains_Roar', 0.0);
@@ -548,7 +548,7 @@ test('5. v46 Expressive Physical Story-Acting Cutscene Clips (15 clips) exhibit 
   const span1 = Math.abs(getNodePos(windlass, gHl)[0] - getNodePos(windlass, gHr)[0]);
   assert.ok(span1 - span0 >= 1.40, `the Windlass Cutscene_Break_Chains_Roar chain-snap wingspan delta (${(span1 - span0).toFixed(2)}m) < 1.40m`);
 
-  const cantor = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_08.glb'));
+  const cantor = new GLTFInstance(loadParsedGLB('assets/models/characters/foe_08.glb'));
   sampleAt(cantor, 'Cutscene_Pod_Awaken', 0.0);
   const paZ0 = getNodePos(cantor, cantor.nodeNameMap.get('pelvis'))[2];
   sampleAt(cantor, 'Cutscene_Pod_Awaken', 1.66);

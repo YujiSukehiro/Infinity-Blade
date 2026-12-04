@@ -533,7 +533,7 @@ test("V4 Three.js Socket Mount Resolution (dot-stripped & dot-free), One-Shot Au
   assert.equal(intersectRayAABB, gltfIntersectRayAABB);
   assert.equal(closestPointSegmentAABB, gltfClosestPointSegmentAABB);
 
-  const heroPath = path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_01.glb");
+  const heroPath = path.join(WORKSPACE, "public/assets/models/equipment/hero_arm_01.glb");
   const wpnPath = path.join(WORKSPACE, "public/assets/models/equipment/wpn_01.glb");
   const shdPath = path.join(WORKSPACE, "public/assets/models/equipment/shd_01.glb");
   const sharedPath = path.join(WORKSPACE, "public/assets/models/characters/forge_shared_clips.glb");
@@ -560,8 +560,8 @@ test("V4 Three.js Socket Mount Resolution (dot-stripped & dot-free), One-Shot Au
   heroInst.attachEquipment("offhand", offInst);
   heroInst.updateMatrices();
 
-  // Load real siris_arm_01.glb through Three.js GLTFLoader + SkeletonUtils.clone (which strips '.' from node names!)
-  const heroThreeAsset = await buildThreeAssetFromGLBBuffer(heroBuf, "", "assets/models/equipment/siris_arm_01.glb");
+  // Load real hero_arm_01.glb through Three.js GLTFLoader + SkeletonUtils.clone (which strips '.' from node names!)
+  const heroThreeAsset = await buildThreeAssetFromGLBBuffer(heroBuf, "", "assets/models/equipment/hero_arm_01.glb");
   const clonedRoot = SkeletonUtils.clone(heroThreeAsset.scene);
   const boneByName = new Map();
   clonedRoot.traverse((o) => {
@@ -654,7 +654,7 @@ test("V4 Three.js Socket Mount Resolution (dot-stripped & dot-free), One-Shot Au
 });
 
 test("V5 Zero-Pop Smooth Socket Handoff (smoothTransferSec) & Live Animation/Socket Introspection API", async () => {
-  const heroPath = path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_01.glb");
+  const heroPath = path.join(WORKSPACE, "public/assets/models/equipment/hero_arm_01.glb");
   const wpnPath = path.join(WORKSPACE, "public/assets/models/equipment/wpn_43.glb");
   const shdPath = path.join(WORKSPACE, "public/assets/models/equipment/shd_25.glb");
   const hlmPath = path.join(WORKSPACE, "public/assets/models/equipment/hlm_18.glb");
@@ -665,7 +665,7 @@ test("V5 Zero-Pop Smooth Socket Handoff (smoothTransferSec) & Live Animation/Soc
   const hlmBuf = fs.readFileSync(hlmPath);
 
   const [heroThree, wpnThree, shdThree, hlmThree] = await Promise.all([
-    buildThreeAssetFromGLBBuffer(heroBuf, "", "assets/models/equipment/siris_arm_01.glb"),
+    buildThreeAssetFromGLBBuffer(heroBuf, "", "assets/models/equipment/hero_arm_01.glb"),
     buildThreeAssetFromGLBBuffer(wpnBuf, "", "assets/models/equipment/wpn_43.glb"),
     buildThreeAssetFromGLBBuffer(shdBuf, "", "assets/models/equipment/shd_25.glb"),
     buildThreeAssetFromGLBBuffer(hlmBuf, "", "assets/models/equipment/hlm_18.glb"),
@@ -904,9 +904,9 @@ test("V5.1 VFX Polish: Zero-border spark/lance DataTextures, 360deg camera-align
 });
 
 test("V5.2 THREE.AnimationMixer crossFadeTo LoopOnce regression: faded-out clip never yanks active clip to idle", async () => {
-  const heroPath = path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_01.glb");
+  const heroPath = path.join(WORKSPACE, "public/assets/models/equipment/hero_arm_01.glb");
   const heroBuf = fs.readFileSync(heroPath);
-  const heroThree = await buildThreeAssetFromGLBBuffer(heroBuf, "", "assets/models/equipment/siris_arm_01.glb");
+  const heroThree = await buildThreeAssetFromGLBBuffer(heroBuf, "", "assets/models/equipment/hero_arm_01.glb");
   const heroAsset = { parsed: parseGLB(heroBuf), threeTemplate: heroThree };
 
   const { EbbRenderer } = await import("../public/js/engine/renderer_pbr.js");
@@ -959,7 +959,7 @@ test("Cycle 01 Phase 1B: 4096x2048 sky panoramas, wet-floor clearcoat, triggerIm
   const skyMeta = JSON.parse(
     fs.readFileSync(path.join(WORKSPACE, "public/assets/textures/sky_panoramas.json"), "utf-8")
   );
-  for (const key of ["sky_storm_cliffs", "sky_throne_golden", "sky_rebirth_cavern"]) {
+  for (const key of ["sky_storm_cliffs", "sky_throne_golden", "sky_root_cavern"]) {
     assert.deepEqual(skyMeta[key].resolution, [4096, 2048], `Expected 4096x2048 on ${key}`);
   }
 
@@ -1405,7 +1405,7 @@ test("Cycle 07: gold_02 Gothic lancet keep facades, weathered ashlar mortar & gr
   // Sterile Root (`node_18`) must skip ground moss weathering
   const rootVaultMat = upgradeToPhysicalMaterial(
     new THREE.MeshStandardMaterial({ name: "scifi_rebirth_white", metalness: 0.1, roughness: 0.35 }),
-    "assets/models/arenas/node_18_rebirth_chamber.glb"
+    "assets/models/arenas/node_18_root.glb"
   );
   assert.notEqual(rootVaultMat.userData.ibGroundMossAO, true, "Sterile Root lab must skip castle moss weathering");
 });
@@ -1500,15 +1500,15 @@ test("Cycle 09: Progressive 3D shield battle-damage (setShieldDamageRatio), 14+ 
   assert.ok(clashLances[0].b > 2.0, "Winning clashBalance (0.78) must shift grind sparks toward cyan-gold");
 
   // 3. Verify `renderer.setShieldDamageRatio(actorId, hpRatio)` across 1.0 -> 0.40 -> 0.15 -> 0.0 -> 1.0 repair!
-  const heroBuf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_01.glb"));
+  const heroBuf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/hero_arm_01.glb"));
   const shdSteelBuf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/shd_01.glb"));
   const shdEnergyBuf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/shd_28.glb"));
 
-  const heroThree = await buildThreeAssetFromGLBBuffer(heroBuf, "", "assets/models/equipment/siris_arm_01.glb");
+  const heroThree = await buildThreeAssetFromGLBBuffer(heroBuf, "", "assets/models/equipment/hero_arm_01.glb");
   const shdSteelThree = await buildThreeAssetFromGLBBuffer(shdSteelBuf, "", "assets/models/equipment/shd_01.glb");
   const shdEnergyThree = await buildThreeAssetFromGLBBuffer(shdEnergyBuf, "", "assets/models/equipment/shd_28.glb");
 
-  const heroAsset = { parsed: parseGLB(heroBuf), threeTemplate: heroThree, url: "assets/models/equipment/siris_arm_01.glb" };
+  const heroAsset = { parsed: parseGLB(heroBuf), threeTemplate: heroThree, url: "assets/models/equipment/hero_arm_01.glb" };
   const shdSteelAsset = { parsed: parseGLB(shdSteelBuf), threeTemplate: shdSteelThree, url: "assets/models/equipment/shd_01.glb" };
   const shdEnergyAsset = { parsed: parseGLB(shdEnergyBuf), threeTemplate: shdEnergyThree, url: "assets/models/equipment/shd_28.glb" };
 
@@ -1713,8 +1713,8 @@ test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Foe / 9-Armor GPU
     return renderer.loadGLBFromArrayBuffer(relPath, buf);
   };
 
-  const foeRels = Array.from({ length: 28 }, (_, i) => `assets/models/characters/titan_${String(i + 1).padStart(2, "0")}.glb`);
-  const armorRels = Array.from({ length: 9 }, (_, i) => `assets/models/equipment/siris_arm_${String(i + 1).padStart(2, "0")}.glb`);
+  const foeRels = Array.from({ length: 28 }, (_, i) => `assets/models/characters/foe_${String(i + 1).padStart(2, "0")}.glb`);
+  const armorRels = Array.from({ length: 9 }, (_, i) => `assets/models/equipment/hero_arm_${String(i + 1).padStart(2, "0")}.glb`);
   const weaponRels = [
     "assets/models/equipment/wpn_01.glb",
     "assets/models/equipment/wpn_09.glb",
@@ -1737,7 +1737,7 @@ test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Foe / 9-Armor GPU
     "assets/models/props/prop_chest_ornate.glb",
     "assets/models/props/prop_potion_vial.glb",
     "assets/models/props/prop_gold_bag.glb",
-    "assets/models/props/prop_obelisk.glb",
+    "assets/models/props/prop_tide_lock.glb",
   ];
 
   // Run 50 consecutive Room swaps cycling all 22 Arenas, all 28 Wreckers, all 9 Renn Armors, shield fractures & hot-swaps!
@@ -1927,7 +1927,7 @@ test("Cycle 13: 6-Element vfx.spawnElementalHitBurst (+ isResisted steel puff), 
   // 2. Verify grazing Fresnel silhouette rim polish on armored characters (and skipped on arenas)
   const knightArmorMat = upgradeToPhysicalMaterial(
     new THREE.MeshStandardMaterial({ name: "mat_forged_steel", metalness: 0.90, roughness: 0.34 }),
-    "assets/models/equipment/siris_arm_04.glb"
+    "assets/models/equipment/hero_arm_04.glb"
   );
   assert.equal(knightArmorMat.userData.ibFresnelRimPolish, true);
   assert.equal(knightArmorMat.clearcoat, 0.0, "Character armor must set clearcoat=0.0 to eliminate plastic whiteout glare");
@@ -1981,7 +1981,7 @@ test("Cycle 14: Distant Stack spire skylines & misty mountains, NODE_03B 5-bay o
   assert.ok(MAX_FRESNEL_RIM_LINEAR <= 0.11, `Expected MAX_FRESNEL_RIM_LINEAR <= 0.11, got ${MAX_FRESNEL_RIM_LINEAR}`);
   const steelMat = upgradeToPhysicalMaterial(
     new THREE.MeshStandardMaterial({ name: "mat_forged_steel", metalness: 0.88, roughness: 0.28 }),
-    "assets/models/equipment/siris_arm_04.glb"
+    "assets/models/equipment/hero_arm_04.glb"
   );
   assert.equal(steelMat.userData.ibMaxFresnelRimLinear, 0.11);
   const mockShader = { fragmentShader: "void main() {\n#include <lights_fragment_end>\n}" };
@@ -2149,8 +2149,8 @@ test("Cycle 17: 3D Boss Enrage Auras across all 4 palettes (RAGE_CRIMSON, HELIO_
     return renderer.loadGLBFromArrayBuffer(relPath, buf);
   };
   const [heroAsset, foeAsset] = await Promise.all([
-    loadAsset("assets/models/equipment/siris_arm_01.glb"),
-    loadAsset("assets/models/characters/titan_28.glb"),
+    loadAsset("assets/models/equipment/hero_arm_01.glb"),
+    loadAsset("assets/models/characters/foe_28.glb"),
   ]);
 
   const hero = renderer.spawnInstance(heroAsset);
@@ -2363,7 +2363,7 @@ test("Cycle 20: NODE_03B wet flagstone sunset puddle reflections, setFoeWeaponSt
   const mockFoe = {
     visible: true,
     parsed: { skins: [{}] },
-    _assetRef: { url: "assets/models/characters/titan_23.glb" },
+    _assetRef: { url: "assets/models/characters/foe_23.glb" },
     attachments: new Map([["weapon", { instance: mockWpnInst }]]),
     _slotThreeRoots: new Map([["weapon", mockWpnInst._threeRoot]]),
   };
@@ -2407,12 +2407,12 @@ test("Cycle 21: Damascus steel (#5E646E) vs antiqued bronze (#B88D4C) Plate 03 (
     upgradeToPhysicalMaterial,
   } = await import("../public/js/engine/renderer_pbr.js");
 
-  // 1. Verify Damascus gunmetal-steel (`#5E646E`) vs antiqued-bronze (`#B88D4C`) two-tone upgrade on `siris_arm_04` & `hlm_26`
+  // 1. Verify Damascus gunmetal-steel (`#5E646E`) vs antiqued-bronze (`#B88D4C`) two-tone upgrade on `hero_arm_04` & `hlm_26`
   const arm04Mat = upgradeToPhysicalMaterial(
     new THREE.MeshStandardMaterial({ name: "ashen_knight_forge_pbr", metalness: 1.0, roughness: 1.0 }),
-    "assets/models/equipment/siris_arm_04.glb"
+    "assets/models/equipment/hero_arm_04.glb"
   );
-  assert.equal(arm04Mat.userData.ibDamascusTwoTone, true, "siris_arm_04 must enable Damascus steel vs antiqued bronze two-tone shader");
+  assert.equal(arm04Mat.userData.ibDamascusTwoTone, true, "hero_arm_04 must enable Damascus steel vs antiqued bronze two-tone shader");
 
   const hlmShellMat = upgradeToPhysicalMaterial(
     new THREE.MeshStandardMaterial({ name: "hlm_26_Shell", color: 0xecf0f2, metalness: 0.88, roughness: 0.14 }),
@@ -2442,9 +2442,9 @@ test("Cycle 21: Damascus steel (#5E646E) vs antiqued bronze (#B88D4C) Plate 03 (
   const [arenaA, arenaC, arm01, arm04, foe07, wpn43, shd04, hlm26] = await Promise.all([
     loadCached("assets/models/arenas/node_03b_balcony_1.glb"),
     loadCached("assets/models/arenas/node_11_throne_room.glb"),
-    loadCached("assets/models/equipment/siris_arm_01.glb"),
-    loadCached("assets/models/equipment/siris_arm_04.glb"),
-    loadCached("assets/models/characters/titan_07.glb"),
+    loadCached("assets/models/equipment/hero_arm_01.glb"),
+    loadCached("assets/models/equipment/hero_arm_04.glb"),
+    loadCached("assets/models/characters/foe_07.glb"),
     loadCached("assets/models/equipment/wpn_43.glb"),
     loadCached("assets/models/equipment/shd_04.glb"),
     loadCached("assets/models/equipment/hlm_26.glb"),
@@ -2747,8 +2747,8 @@ test("Cycle 24: Diegetic 3D Back Scabbard Throat/Baldric Bracket on ChestMount a
 
   const [arm04, wpn43, shd04, hlm26] = await Promise.all([
     renderer.loadGLBFromArrayBuffer(
-      "assets/models/equipment/siris_arm_04.glb",
-      fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_04.glb"))
+      "assets/models/equipment/hero_arm_04.glb",
+      fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/hero_arm_04.glb"))
     ),
     renderer.loadGLBFromArrayBuffer(
       "assets/models/equipment/wpn_43.glb",
@@ -3125,7 +3125,7 @@ test("Cycle 28: Expanded 11-Sheet / 285-Cell Blind Perceptual Quality Critic Aud
   }
 });
 
-test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelemetry upright spine lock across Renn + titan_07 + titan_09", async () => {
+test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelemetry upright spine lock across Renn + foe_07 + foe_09", async () => {
   const {
     EbbRenderer,
     CANONICAL_SPINE_CHAIN,
@@ -3149,13 +3149,13 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
   assert.ok(renderer.sharedClipsParsed?.animations?.length >= 150, "Expected >= 150 clips in forge_shared_clips.glb");
 
   // 1. Prove Runtime Bind-Delta Retargeting Guard intercepts un-retargeted shared clips & omitted spine tracks!
-  const arm04Buf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_04.glb")).buffer;
+  const arm04Buf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/hero_arm_04.glb")).buffer;
   const baselineParsed = parseGLB(arm04Buf);
   const perturbedParsed = parseGLB(arm04Buf);
   delete perturbedParsed.restWorldRotations;
   const sp2Node = perturbedParsed.nodes.find((n) => n.name === "spine_02");
   const sp3Node = perturbedParsed.nodes.find((n) => n.name === "spine_03");
-  assert.ok(sp2Node && sp3Node, "Expected spine_02 and spine_03 on siris_arm_04");
+  assert.ok(sp2Node && sp3Node, "Expected spine_02 and spine_03 on hero_arm_04");
   const half22 = ((22.0 * Math.PI) / 180.0) * 0.5;
   const qPlus22X = new Float32Array([Math.sin(half22), 0, 0, Math.cos(half22)]);
   const qMinus22X = new Float32Array([-Math.sin(half22), 0, 0, Math.cos(half22)]);
@@ -3214,11 +3214,11 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
   );
   assert.equal(partialGuarded.userData.ibSpineRestTracksAdded, 6, "Expected all 6 omitted spine/neck/head rest tracks restored");
 
-  // 2. Verify live `renderer.getActorSpinePostureTelemetry` upright spine lock across Renn + titan_07 + titan_09 + repaired Wreckers!
+  // 2. Verify live `renderer.getActorSpinePostureTelemetry` upright spine lock across Renn + foe_07 + foe_09 + repaired Wreckers!
   const heroChecks = [
-    "assets/models/equipment/siris_arm_01.glb",
-    "assets/models/equipment/siris_arm_04.glb",
-    "assets/models/equipment/siris_arm_09.glb",
+    "assets/models/equipment/hero_arm_01.glb",
+    "assets/models/equipment/hero_arm_04.glb",
+    "assets/models/equipment/hero_arm_09.glb",
   ];
   const clipsToVerify = ["Idle_Exploration", "Walk_Exploration", "Idle_Store_Portrait", "Idle_Combat"];
 
@@ -3254,14 +3254,14 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
     renderer.removeInstance(inst);
   }
 
-  // Verify `titan_07` (the Keeper), `titan_09` (Figurehead-Bearer), and the other repaired ForgeV2 Wreckers (`14, 21, 26, 27`)!
+  // Verify `foe_07` (the Keeper), `foe_09` (Figurehead-Bearer), and the other repaired ForgeV2 Wreckers (`14, 21, 26, 27`)!
   const foeChecks = [
-    "assets/models/characters/titan_07.glb",
-    "assets/models/characters/titan_09.glb",
-    "assets/models/characters/titan_14.glb",
-    "assets/models/characters/titan_21.glb",
-    "assets/models/characters/titan_26.glb",
-    "assets/models/characters/titan_27.glb",
+    "assets/models/characters/foe_07.glb",
+    "assets/models/characters/foe_09.glb",
+    "assets/models/characters/foe_14.glb",
+    "assets/models/characters/foe_21.glb",
+    "assets/models/characters/foe_26.glb",
+    "assets/models/characters/foe_27.glb",
   ];
 
   for (const relUrl of foeChecks) {
@@ -3302,7 +3302,7 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
     }
 
     // 3. Negative detector sanity check on the final Wrecker instance: synthetic severe dorsal hunch MUST trip `isHeroicUpright === false`!
-    if (relUrl.endsWith("titan_09.glb")) {
+    if (relUrl.endsWith("foe_09.glb")) {
       const sp2Bone = foeInst._threeBoneByName.get("spine_02");
       const neckBone = foeInst._threeBoneByName.get("neck_01");
       sp2Bone.position.z -= 0.14;
@@ -3482,13 +3482,13 @@ test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -
   // 1) Verify exact 112 SFX manifest cues & 44 combat vocals including FERAL_ASSASSIN + EXO_MECH
   assert.equal(Object.keys(GAME_SFX_MANIFEST).length, 112, "Expected 112 canonical SFX manifest entries");
   assert.equal(Object.keys(COMBAT_VOCALS_CATALOG).length, 44, "Expected 44 combat vocal entries");
-  assert.equal(resolveFoeVocalArchetype({ foeId: "titan_21", rigClass: "RIG_C_DUAL" }), FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN);
+  assert.equal(resolveFoeVocalArchetype({ foeId: "foe_21", rigClass: "RIG_C_DUAL" }), FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN);
   assert.equal(resolveFoeVocalArchetype({ name: "Shadow Assassin" }), FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN);
-  assert.equal(resolveFoeVocalArchetype({ foeId: "titan_28", rigClass: "RIG_E_MECH" }), FOE_VOCAL_ARCHETYPES.EXO_MECH);
-  assert.equal(resolveFoeVocalArchetype({ foeId: "titan_07" }), FOE_VOCAL_ARCHETYPES.KEEPER);
+  assert.equal(resolveFoeVocalArchetype({ foeId: "foe_28", rigClass: "RIG_E_MECH" }), FOE_VOCAL_ARCHETYPES.EXO_MECH);
+  assert.equal(resolveFoeVocalArchetype({ foeId: "foe_07" }), FOE_VOCAL_ARCHETYPES.KEEPER);
 
   // 2) Verify bespoke weapon-class & elemental resolvers + Wrecker archetype action resolvers
-  assert.equal(resolvePlayerWeaponAudio("wpn_43").swingCue, "infinity_blade_swing");
+  assert.equal(resolvePlayerWeaponAudio("wpn_43").swingCue, "relic_blade_swing");
   assert.equal(resolvePlayerWeaponAudio("wpn_30").swingCue, "balloon_of_war_squeak");
   assert.equal(resolvePlayerWeaponAudio("wpn_20").swingCue, "lady_finger_clack");
   assert.equal(resolvePlayerWeaponAudio("wpn_35").swingCue, "touch_of_death_chime");
@@ -3505,14 +3505,14 @@ test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -
   assert.equal(resolvePlayerWeaponAudio("wpn_17").elementalCue, "wpn_elem_ice");
   assert.equal(resolvePlayerWeaponAudio("wpn_07").elementalCue, "wpn_elem_shock");
 
-  assert.equal(resolveFoeActionAudio("titan_07", { isHeavy: true }).swingCue, "infinity_blade_swing");
-  assert.equal(resolveFoeActionAudio("titan_07", { isHeavy: false }).swingCue, "titan_whoosh_heavy");
-  assert.equal(resolveFoeActionAudio("titan_25").swingCue, "titan_swing_colossus");
-  assert.equal(resolveFoeActionAudio("titan_25").hitPlayerCue, "titan_hit_colossus");
-  assert.equal(resolveFoeActionAudio("titan_21").swingCue, "titan_swing_assassin");
-  assert.equal(resolveFoeActionAudio("titan_28").swingCue, "titan_swing_mech");
-  assert.equal(resolveFoeActionAudio("titan_09").hitPlayerCue, "titan_hit_mech");
-  assert.equal(resolveFoeActionAudio("titan_01", { isHeavy: false }).swingCue, "titan_whoosh_light");
+  assert.equal(resolveFoeActionAudio("foe_07", { isHeavy: true }).swingCue, "relic_blade_swing");
+  assert.equal(resolveFoeActionAudio("foe_07", { isHeavy: false }).swingCue, "foe_whoosh_heavy");
+  assert.equal(resolveFoeActionAudio("foe_25").swingCue, "foe_swing_colossus");
+  assert.equal(resolveFoeActionAudio("foe_25").hitPlayerCue, "foe_hit_colossus");
+  assert.equal(resolveFoeActionAudio("foe_21").swingCue, "foe_swing_assassin");
+  assert.equal(resolveFoeActionAudio("foe_28").swingCue, "foe_swing_mech");
+  assert.equal(resolveFoeActionAudio("foe_09").hitPlayerCue, "foe_hit_mech");
+  assert.equal(resolveFoeActionAudio("foe_01", { isHeavy: false }).swingCue, "foe_whoosh_light");
 
   const makeParam = (initVal = 1.0) => {
     const events = [];
@@ -3604,7 +3604,7 @@ test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -
 
     // 4) Gentle -2.2 dB (0.78x, 8ms attack / 140ms release) musical micro-pocket ONLY on climax cues
     const fakeBuf = mixer.ctx.createBuffer(2, 4410, 44100);
-    for (const c of ["parry_clang", "parry_perfect_ring", "hit_ultra", "ui_equip_weapon", "wpn_swing_heavy", "wpn_hit_heavy_crush", "wpn_elem_fire", "titan_swing_colossus"]) {
+    for (const c of ["parry_clang", "parry_perfect_ring", "hit_ultra", "ui_equip_weapon", "wpn_swing_heavy", "wpn_hit_heavy_crush", "wpn_elem_fire", "foe_swing_colossus"]) {
       mixer.bufferCache.set(`assets/audio/sfx/${c}.m4a`, fakeBuf);
     }
 
@@ -3628,8 +3628,8 @@ test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -
     const hitRes = await mixer.playWeaponHit("wpn_44");
     assert.equal(hitRes.cueId, "wpn_hit_heavy_crush");
     assert.equal(hitRes.profile.elementalCue, "wpn_elem_fire");
-    const titRes = await mixer.playFoeSwing("titan_25");
-    assert.equal(titRes.cueId, "titan_swing_colossus");
+    const titRes = await mixer.playFoeSwing("foe_25");
+    assert.equal(titRes.cueId, "foe_swing_colossus");
 
     const expMix = mixer.setCombatMixState(false);
     const cmbMix = mixer.setCombatMixState(true);

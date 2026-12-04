@@ -56,13 +56,13 @@ ATMO_PANEL_SPECS = [
         "ambient_readability": 0.342,
         "eclipse_ring": False,
         "hero": {
-            "body": "assets/models/equipment/siris_arm_03.glb",
+            "body": "assets/models/equipment/hero_arm_03.glb",
             "weapon": "assets/models/equipment/wpn_09.glb",
             "shield": "assets/models/equipment/shd_04.glb",
             "helm": "assets/models/equipment/hlm_01.glb",
         },
         "foe": {
-            "body": "assets/models/characters/titan_03.glb",
+            "body": "assets/models/characters/foe_03.glb",
             "weapon": "assets/models/equipment/wpn_10.glb",
             "shield": "assets/models/equipment/shd_02.glb",
         },
@@ -85,13 +85,13 @@ ATMO_PANEL_SPECS = [
         "ambient_readability": 0.324,
         "eclipse_ring": False,
         "hero": {
-            "body": "assets/models/equipment/siris_arm_04.glb",
+            "body": "assets/models/equipment/hero_arm_04.glb",
             "weapon": "assets/models/equipment/wpn_10.glb",
             "shield": "assets/models/equipment/shd_14.glb",
             "helm": "assets/models/equipment/hlm_26.glb",
         },
         "foe": {
-            "body": "assets/models/characters/titan_09.glb",
+            "body": "assets/models/characters/foe_09.glb",
             "weapon": "assets/models/equipment/wpn_15.glb",
             "shield": "assets/models/equipment/shd_09.glb",
         },
@@ -114,13 +114,13 @@ ATMO_PANEL_SPECS = [
         "ambient_readability": 0.334,
         "eclipse_ring": False,
         "hero": {
-            "body": "assets/models/equipment/siris_arm_06.glb",
+            "body": "assets/models/equipment/hero_arm_06.glb",
             "weapon": "assets/models/equipment/wpn_43.glb",
             "shield": "assets/models/equipment/shd_25.glb",
             "helm": "assets/models/equipment/hlm_23.glb",
         },
         "foe": {
-            "body": "assets/models/characters/titan_07.glb",
+            "body": "assets/models/characters/foe_07.glb",
             "weapon": "assets/models/equipment/wpn_43.glb",
             "shield": "assets/models/equipment/shd_12.glb",
         },
@@ -143,13 +143,13 @@ ATMO_PANEL_SPECS = [
         "ambient_readability": 0.365,
         "eclipse_ring": True,
         "hero": {
-            "body": "assets/models/equipment/siris_arm_09.glb",
+            "body": "assets/models/equipment/hero_arm_09.glb",
             "weapon": "assets/models/equipment/wpn_54.glb",
             "shield": "assets/models/equipment/shd_29.glb",
             "helm": "assets/models/equipment/hlm_29.glb",
         },
         "foe": {
-            "body": "assets/models/characters/titan_17.glb",
+            "body": "assets/models/characters/foe_17.glb",
             "weapon": "assets/models/equipment/wpn_44.glb",
             "shield": "assets/models/equipment/shd_19.glb",
         },

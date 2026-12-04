@@ -66,10 +66,10 @@
       1024,
       1024
     ],
-    "albedo": "assets/textures/mat_deathless_gold_platinum_albedo.webp",
-    "normal": "assets/textures/mat_deathless_gold_platinum_normal.webp",
-    "orm": "assets/textures/mat_deathless_gold_platinum_orm.webp",
-    "emissive": "assets/textures/mat_deathless_gold_platinum_emissive.webp"
+    "albedo": "assets/textures/mat_lens_brass_albedo.webp",
+    "normal": "assets/textures/mat_lens_brass_normal.webp",
+    "orm": "assets/textures/mat_lens_brass_orm.webp",
+    "emissive": "assets/textures/mat_lens_brass_emissive.webp"
   },
   "mat_royal_gold_filigree": {
     "category": "neural_flux2_pbr_v47",

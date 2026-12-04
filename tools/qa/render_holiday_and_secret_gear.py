@@ -132,7 +132,7 @@ def main() -> None:
 
     armor_cache: dict[str, tuple[rprev.LoadedGLBScene, list[np.ndarray], list[dict], np.ndarray]] = {}
     for aid in all_arm_ids:
-        asc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"siris_{aid}.glb")
+        asc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"hero_{aid}.glb")
         wmats = asc.evaluate_world_nodes("Idle_Store_Portrait", 0.0)
         adcs, _, _ = asc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
         averts = np.vstack([dc["v_world"] for dc in adcs])

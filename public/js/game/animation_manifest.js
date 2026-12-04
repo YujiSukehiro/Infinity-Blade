@@ -63,35 +63,35 @@ export const ANIMATION_MANIFEST = Object.freeze({
   }),
   Intro_Taunt_Keeper: Object.freeze({
     name: 'Intro_Taunt_Keeper',
-    foeId: 'titan_07',
+    foeId: 'foe_07',
     durationSec: 1.52,
     loop: false,
     fallbacks: Object.freeze(['Intro_Taunt_Keeper', 'Intro_Taunt', 'Idle_Combat']),
   }),
   Intro_Taunt_Bellman: Object.freeze({
     name: 'Intro_Taunt_Bellman',
-    foeId: 'titan_28',
+    foeId: 'foe_28',
     durationSec: 1.56,
     loop: false,
     fallbacks: Object.freeze(['Intro_Taunt_Bellman', 'Intro_Taunt', 'Idle_Combat']),
   }),
   Intro_Taunt_Windlass: Object.freeze({
     name: 'Intro_Taunt_Windlass',
-    foeId: 'titan_25',
+    foeId: 'foe_25',
     durationSec: 1.50,
     loop: false,
     fallbacks: Object.freeze(['Intro_Taunt_Windlass', 'Intro_Taunt', 'Idle_Combat']),
   }),
   Intro_Taunt_Tallywife: Object.freeze({
     name: 'Intro_Taunt_Tallywife',
-    foeId: 'titan_21',
+    foeId: 'foe_21',
     durationSec: 1.46,
     loop: false,
     fallbacks: Object.freeze(['Intro_Taunt_Tallywife', 'Intro_Taunt', 'Idle_Combat']),
   }),
   Intro_Taunt_Briner: Object.freeze({
     name: 'Intro_Taunt_Briner',
-    foeId: 'titan_18',
+    foeId: 'foe_18',
     durationSec: 1.50,
     loop: false,
     fallbacks: Object.freeze(['Intro_Taunt_Briner', 'Intro_Taunt', 'Idle_Combat']),
@@ -234,7 +234,7 @@ export function resolveFoeBigMoveCandidates(swing = {}, dbFoe = {}) {
 
   if (isUnblockable && cat === 'WEAPON_HEAVY' && isOverheadOrCenter && isClimacticFinisher) {
     // Preserve bespoke primary signatures on the 3 unique story bosses while chaining Sky_Cleave fallback
-    if (foeId === 'titan_07') {
+    if (foeId === 'foe_07') {
       return [
         'Keeper_Helio_Tempest',
         'Foe_Unblockable_Sky_Cleave',
@@ -243,7 +243,7 @@ export function resolveFoeBigMoveCandidates(swing = {}, dbFoe = {}) {
         'Slash_U2D',
       ];
     }
-    if (foeId === 'titan_28') {
+    if (foeId === 'foe_28') {
       return [
         'Bellman_Hydraulic_Slam',
         'Foe_Unblockable_Sky_Cleave',
@@ -251,7 +251,7 @@ export function resolveFoeBigMoveCandidates(swing = {}, dbFoe = {}) {
         'Slash_U2D',
       ];
     }
-    if (foeId === 'titan_08') {
+    if (foeId === 'foe_08') {
       return [
         'Cantor_Mirror_Fury',
         'Foe_Unblockable_Sky_Cleave',
@@ -354,11 +354,11 @@ export function resolveRigDeathShockwaveSchedule(rigOrFoe) {
 }
 
 export const BOSS_INTRO_TAUNT_BY_FOE_ID = Object.freeze({
-  titan_07: 'Intro_Taunt_Keeper',
-  titan_28: 'Intro_Taunt_Bellman',
-  titan_25: 'Intro_Taunt_Windlass',
-  titan_21: 'Intro_Taunt_Tallywife',
-  titan_18: 'Intro_Taunt_Briner',
+  foe_07: 'Intro_Taunt_Keeper',
+  foe_28: 'Intro_Taunt_Bellman',
+  foe_25: 'Intro_Taunt_Windlass',
+  foe_21: 'Intro_Taunt_Tallywife',
+  foe_18: 'Intro_Taunt_Briner',
 });
 
 /**

@@ -14,9 +14,9 @@ All runtime paths resolve relative to `public/` (served as web root `/`):
 | **Weapons (`54`)** | `assets/models/equipment/wpn_01.glb` .. `wpn_54.glb` | Origin `(0,0,0)` at grip center; blade extends along **`+Y`**, cutting edge faces **`+Z` / `-Z`**, crossguard along **`±X`**. `wpn_43` = *Dead Reckoning*, `wpn_10` = *Keelson*, `wpn_44` = *Leviathan Tooth*. |
 | **Shields (`29`)** | `assets/models/equipment/shd_01.glb` .. `shd_29.glb` | Origin `(0,0,0)` at forearm strap mount (`ShieldMount.L`); outward shield boss faces **`+Z`** (or outward normal of left forearm). |
 | **Helmets (`31 + 10`)** | `assets/models/equipment/hlm_01.glb` .. `hlm_31.glb` + `hlm_09_a.glb` .. `hlm_09_j.glb` | Origin `(0,0,0)` at `Head` bone pivot (base of cranium); face visor looks along **`+Z`**. |
-| **Player Armors (`9`)** | `assets/models/equipment/siris_arm_01.glb` .. `siris_arm_09.glb` | 24-bone rigged knight body + armor plates (`JOINTS_0`, `WEIGHTS_0`) + embedded combat `animations[]` (matches `items_db.js` & `items_catalog.json` `modelPath`). |
-| **Wreckers & Bosses (`28`)** | `assets/models/characters/titan_01.glb` .. `titan_28.glb` | Uses `RIG_A_KNIGHT` .. `RIG_E_MECH` (up to 24 joints) + rig animation clips (matches `enemies_catalog.json` `modelPath`). |
-| **Stack Stages (`22`)** | `node.modelPath` in `public/assets/data/castle_nodes.json` (`assets/models/arenas/node_00_prologue_throne.glb` .. `assets/models/arenas/node_18_rebirth_chamber.glb` + `assets/models/arenas/arena_coliseum.glb`) | **22 `.glb` files** (`21` Stack nodes `NODE_00..NODE_18` incl. `03A/03B` & `14A/14B` + `ARENA_DRY_DOCK`). Wave 2B arena builder MUST read `node.modelPath` directly from `public/assets/data/castle_nodes.json`. |
+| **Player Armors (`9`)** | `assets/models/equipment/hero_arm_01.glb` .. `hero_arm_09.glb` | 24-bone rigged knight body + armor plates (`JOINTS_0`, `WEIGHTS_0`) + embedded combat `animations[]` (matches `items_db.js` & `items_catalog.json` `modelPath`). |
+| **Wreckers & Bosses (`28`)** | `assets/models/characters/foe_01.glb` .. `foe_28.glb` | Uses `RIG_A_KNIGHT` .. `RIG_E_MECH` (up to 24 joints) + rig animation clips (matches `enemies_catalog.json` `modelPath`). |
+| **Stack Stages (`22`)** | `node.modelPath` in `public/assets/data/castle_nodes.json` (`assets/models/arenas/node_00_prologue_throne.glb` .. `assets/models/arenas/node_18_root.glb` + `assets/models/arenas/arena_dry_dock.glb`) | **22 `.glb` files** (`21` Stack nodes `NODE_00..NODE_18` incl. `03A/03B` & `14A/14B` + `ARENA_DRY_DOCK`). Wave 2B arena builder MUST read `node.modelPath` directly from `public/assets/data/castle_nodes.json`. |
 | **Shop / UI Icons** | `assets/ui/icons/<item_id>.webp` | `256x256` RGBA studio render generated via `tools/render_glb_preview.py <glb> --icon public/assets/ui/icons/<id>.webp --size 256`. |
 | **PBR Textures (`22 sets + 3 Sky Panoramas`)** | `assets/textures/<set>_{albedo,normal,orm[,emissive]}.webp` + `assets/textures/sky_{storm_cliffs,throne_golden,root_vault_cavern}.webp` | Indexed in `public/assets/textures/textures_manifest.json` (`22` `1024x1024` PBR sets incl. AI trim/masonry/flagstone/bull-gate + AmbientCG scans) & `sky_panoramas.json` (`3` seamless `2048x1024` equirectangular panoramas; `73` `.webp` files total). |
 | **Audio (`Music / SFX / VO`)** | `assets/audio/music/track_01.m4a`..`track_11.m4a`, `assets/audio/sfx/<cue>.m4a`, `assets/audio/vo/<line_id>.m4a` | `128 kbps` AAC `.m4a` mastered via `/opt/homebrew/bin/ffmpeg`. |
@@ -78,7 +78,7 @@ Every Wave 2B `.glb` builder MUST visually inspect its generated models using `t
 
 # 2. Render 4-pose skeletal animation verification strip:
 .venv/bin/python tools/render_glb_preview.py \
-  public/assets/models/equipment/siris_arm_06.glb \
+  public/assets/models/equipment/hero_arm_06.glb \
   --anim Slash_L2R --times 0.0,0.15,0.30,0.45 \
   -o build/previews/hero_slash_strip.png
 
@@ -101,7 +101,7 @@ const renderer = new EbbRenderer(canvas, { maxDpr: 2.0 });
 renderer.setZoneByNode("NODE_11"); // Automatically applies ZONE_C palette, bloom & cubemap
 
 // Load & spawn rigged character + modular equipment
-const heroAsset = await renderer.loadGLBAsset("assets/models/equipment/siris_arm_01.glb");
+const heroAsset = await renderer.loadGLBAsset("assets/models/equipment/hero_arm_01.glb");
 const swordAsset = await renderer.loadGLBAsset("assets/models/equipment/wpn_43.glb");
 const shieldAsset = await renderer.loadGLBAsset("assets/models/equipment/shd_01.glb");
 const helmAsset = await renderer.loadGLBAsset("assets/models/equipment/hlm_01.glb");

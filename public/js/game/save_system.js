@@ -132,7 +132,7 @@ export const CAREER_STATS_STORAGE_PREFIX = 'ebbsworn_career_';
 export const ACCESSIBILITY_STORAGE_KEY = 'ebbsworn_accessibility';
 
 const LEGACY_FOE_ID_PATTERN = /^titan_(\d\d)$/; // LEGACY-KEEP
-const CURRENT_FOE_ID_PREFIX = 'titan_';
+const CURRENT_FOE_ID_PREFIX = 'foe_';
 
 export const LEGACY_IDENTITY_TOKENS = Object.freeze([
   'bloodline', 'negativeBloodlineDepth', 'completedBloodlinesCount', 'ngPlusBloodlinesCompleted', // LEGACY-KEEP

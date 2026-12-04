@@ -5,7 +5,7 @@ v47 Neural PBR + 6-Step Parallax Occlusion Mapping (POM) + Chiaroscuro Rain/Braz
 
 Renders a `2560x1440` (`2x2` Grid, `2x2` SSAA per panel) showcase directly from the live
 `.glb` arenas/characters (`node_00_prologue_throne.glb`, `node_01_river_bridge.glb`,
-`siris_arm_05/01.glb`, `titan_07/17/09.glb`, `wpn_43.glb`) and newly forged neural PBR
+`hero_arm_05/01.glb`, `foe_07/17/09.glb`, `wpn_43.glb`) and newly forged neural PBR
 `.webp` material sets (`env_vault_plaster`, `env_bricks`, `env_bridge_stone`,
 `env_courtyard_stone`, `mat_forged_steel`, `mat_damascene_steel`, `mat_royal_gold_filigree`),
 executing the exact 6-step POM raymarch + cavity self-shadowing + wet firelight bounce +
@@ -708,20 +708,20 @@ def main() -> None:
     ]
     throne_actors = [
         {
-            "body": "assets/models/equipment/siris_arm_05.glb",
+            "body": "assets/models/equipment/hero_arm_05.glb",
             "pos": np.array([-0.32, 0.0, 1.25], dtype=np.float32),
             "face_target": np.array([0.20, 0.0, -1.25], dtype=np.float32),
             "helm": "assets/models/equipment/hlm_05.glb",
             "weapon": "assets/models/equipment/wpn_05.glb",
         },
         {
-            "body": "assets/models/characters/titan_17.glb",
+            "body": "assets/models/characters/foe_17.glb",
             "pos": np.array([0.52, 0.0, -1.25], dtype=np.float32),
             "face_target": np.array([-0.32, 0.0, 1.25], dtype=np.float32),
             "weapon": "assets/models/equipment/wpn_26.glb",
         },
         {
-            "body": "assets/models/characters/titan_07.glb",
+            "body": "assets/models/characters/foe_07.glb",
             "pos": np.array([0.0, 0.95, -4.65], dtype=np.float32),
             "face_target": np.array([0.0, 0.95, 1.25], dtype=np.float32),
             "weapon": "assets/models/equipment/wpn_43.glb",
@@ -735,7 +735,7 @@ def main() -> None:
     ]
     bridge_actors = [
         {
-            "body": "assets/models/equipment/siris_arm_01.glb",
+            "body": "assets/models/equipment/hero_arm_01.glb",
             "pos": np.array([-0.28, 0.0, 1.30], dtype=np.float32),
             "face_target": np.array([0.22, 0.0, -1.35], dtype=np.float32),
             "helm": "assets/models/equipment/hlm_01.glb",
@@ -743,7 +743,7 @@ def main() -> None:
             "shield": "assets/models/equipment/shd_01.glb",
         },
         {
-            "body": "assets/models/characters/titan_09.glb",
+            "body": "assets/models/characters/foe_09.glb",
             "pos": np.array([0.24, 0.0, -1.35], dtype=np.float32),
             "face_target": np.array([-0.28, 0.0, 1.30], dtype=np.float32),
             "weapon": "assets/models/equipment/wpn_18.glb",

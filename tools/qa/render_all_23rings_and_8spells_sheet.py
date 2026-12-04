@@ -535,7 +535,7 @@ def main() -> None:
 
     for k in range(1, 10):
         aid = f"arm_{k:02d}"
-        asc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"siris_{aid}.glb")
+        asc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"hero_{aid}.glb")
 
         # Pose A: `Equip_Ring_Check @ 0.35s`
         wm_eq = asc.evaluate_world_nodes("Equip_Ring_Check", 0.35)

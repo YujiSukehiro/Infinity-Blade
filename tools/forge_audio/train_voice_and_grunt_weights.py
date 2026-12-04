@@ -956,7 +956,7 @@ def optimize_tangoflux_grunt_projection_weights(subspace_steps: int = 18, e2e_wa
 # Truncated/muffled spoken taunts caught in v43 ear-audit + brute warlord authority upgrades:
 V44_TAUNT_CANDIDATE_SPECS: List[dict] = [
     {
-        "id": "vox_taunt_raidriar_01",
+        "id": "vox_taunt_keeper_01",
         "role": "KEEPER_VOICE",
         "text": "Eyes to the Light!",
         "speed": 0.90,
@@ -966,7 +966,7 @@ V44_TAUNT_CANDIDATE_SPECS: List[dict] = [
         "v43Issue": "Initial 'K' of 'Kneel' and final 'g' of 'King' clipped; closed_mouth_hum(cent=579Hz)",
     },
     {
-        "id": "vox_taunt_raidriar_03",
+        "id": "vox_taunt_keeper_03",
         "role": "KEEPER_VOICE",
         "text": "Predictable, pilot!",
         "speed": 0.89,
@@ -976,7 +976,7 @@ V44_TAUNT_CANDIDATE_SPECS: List[dict] = [
         "v43Issue": "Truncated mid-word ('Predictable, mor-') and muffled (score=57.91, cent=304Hz)",
     },
     {
-        "id": "vox_taunt_raidriar_04",
+        "id": "vox_taunt_keeper_04",
         "role": "KEEPER_VOICE",
         "text": "Face Ebbsworn!",
         "speed": 0.90,
@@ -1030,7 +1030,7 @@ V44_TAUNT_CANDIDATE_SPECS: List[dict] = [
 # Non-verbal combat grunts/roars where v43 failed `isClean=True` or scored lowest:
 V44_GRUNT_CANDIDATE_SPECS: List[dict] = [
     {
-        "id": "vox_titan_hit_02",
+        "id": "vox_foe_hit_02",
         "kind": "grunt",
         "target_dur": 0.50,
         "gen_dur": 2.6,
@@ -1090,7 +1090,7 @@ V44_GRUNT_CANDIDATE_SPECS: List[dict] = [
         "v43Issue": "Low glottal periodicity (0.203) and score=96.17 in v43",
     },
     {
-        "id": "vox_raidriar_atk_01",
+        "id": "vox_keeper_atk_01",
         "kind": "grunt",
         "target_dur": 0.46,
         "gen_dur": 2.5,

@@ -5,7 +5,7 @@ v45 Native Per-Character Bespoke Martial Archetype & Skeleton-Solved Animation E
 
 Eliminates runtime & cutscene reliance on cross-character shared animations (`forge_shared_clips.glb`)
 by solving 100% of every character's combat, exploration, store, weapon-class, and cutscene/dialogue
-animations natively on THAT character's own `dst_bind` skeleton (`arm_01..09` + `titan_01..28`),
+animations natively on THAT character's own `dst_bind` skeleton (`arm_01..09` + `foe_01..28`),
 with 9 distinct martial archetypes and 37 unique per-character biomechanical motion profiles.
 """
 from __future__ import annotations
@@ -138,55 +138,55 @@ BESPOKE_CHARACTER_SPECS: Dict[str, Dict] = {
     "arm_09": _spec("HEROIC_SCION_HEAVY",  -0.056,  3.7, -26.5, -6.0, 1.05, 0.19,  1.2, -0.5, [-0.24, -0.18, 0.28], [ 0.26, 0.87, 0.42], [ 0.46, -0.46, 0.76], [0.28, -0.15, 0.29], breath_dur=2.75, walk_dur=1.24, walk_stride=0.23, walk_bounce=0.017),
 
     # --- 1. REGAL SOVEREIGN DUELISTS (Tall aristocratic fencing posture, proud chin, poised thrust/sweep) ---
-    "titan_07": _spec("SOVEREIGN_DUELIST", -0.028, -2.4, -22.0, -5.0, 0.96, 0.17,  3.8,  0.0, [-0.19, -0.14, 0.33], [ 0.10, 0.92, 0.38], [ 0.44, -0.38, 0.81], [0.26, -0.16, 0.27], breath_dur=3.10, walk_dur=1.34, walk_stride=0.23, walk_bounce=0.012, walk_sway=0.010, torsion_scale=1.02, heavy_style="sovereign"),
-    "titan_08": _spec("SOVEREIGN_DUELIST", -0.040, -1.0, -25.0, -6.0, 1.02, 0.20,  2.6,  1.2, [-0.21, -0.15, 0.34], [ 0.18, 0.88, 0.44], [ 0.46, -0.44, 0.77], [0.26, -0.15, 0.29], breath_dur=2.85, walk_dur=1.24, walk_stride=0.25, walk_bounce=0.015, walk_sway=0.012, torsion_scale=1.05, heavy_style="sovereign"),
-    "titan_17": _spec("SOVEREIGN_DUELIST", -0.034, -1.5, -19.0, -4.0, 1.06, 0.18,  2.2, -1.0, [-0.22, -0.16, 0.32], [ 0.08, 0.90, 0.43], [ 0.48, -0.40, 0.78], [0.28, -0.15, 0.28], breath_dur=3.20, walk_dur=1.38, walk_stride=0.22, walk_bounce=0.011, walk_sway=0.010, torsion_scale=0.96, heavy_style="sovereign"),
-    "titan_18": _spec("SOVEREIGN_DUELIST", -0.030, -2.8, -21.0, -4.5, 1.04, 0.17,  4.2,  0.8, [-0.20, -0.14, 0.33], [ 0.14, 0.93, 0.34], [ 0.42, -0.36, 0.83], [0.27, -0.16, 0.27], breath_dur=3.30, walk_dur=1.40, walk_stride=0.22, walk_bounce=0.010, walk_sway=0.009, torsion_scale=0.98, heavy_style="sovereign"),
+    "foe_07": _spec("SOVEREIGN_DUELIST", -0.028, -2.4, -22.0, -5.0, 0.96, 0.17,  3.8,  0.0, [-0.19, -0.14, 0.33], [ 0.10, 0.92, 0.38], [ 0.44, -0.38, 0.81], [0.26, -0.16, 0.27], breath_dur=3.10, walk_dur=1.34, walk_stride=0.23, walk_bounce=0.012, walk_sway=0.010, torsion_scale=1.02, heavy_style="sovereign"),
+    "foe_08": _spec("SOVEREIGN_DUELIST", -0.040, -1.0, -25.0, -6.0, 1.02, 0.20,  2.6,  1.2, [-0.21, -0.15, 0.34], [ 0.18, 0.88, 0.44], [ 0.46, -0.44, 0.77], [0.26, -0.15, 0.29], breath_dur=2.85, walk_dur=1.24, walk_stride=0.25, walk_bounce=0.015, walk_sway=0.012, torsion_scale=1.05, heavy_style="sovereign"),
+    "foe_17": _spec("SOVEREIGN_DUELIST", -0.034, -1.5, -19.0, -4.0, 1.06, 0.18,  2.2, -1.0, [-0.22, -0.16, 0.32], [ 0.08, 0.90, 0.43], [ 0.48, -0.40, 0.78], [0.28, -0.15, 0.28], breath_dur=3.20, walk_dur=1.38, walk_stride=0.22, walk_bounce=0.011, walk_sway=0.010, torsion_scale=0.96, heavy_style="sovereign"),
+    "foe_18": _spec("SOVEREIGN_DUELIST", -0.030, -2.8, -21.0, -4.5, 1.04, 0.17,  4.2,  0.8, [-0.20, -0.14, 0.33], [ 0.14, 0.93, 0.34], [ 0.42, -0.36, 0.83], [0.27, -0.16, 0.27], breath_dur=3.30, walk_dur=1.40, walk_stride=0.22, walk_bounce=0.010, walk_sway=0.009, torsion_scale=0.98, heavy_style="sovereign"),
 
     # --- 2. SILENT BLADEMASTERS (Coiled iaijutsu/chudan centerline poise, gliding suriashi footwork) ---
-    "titan_21": _spec("SILENT_BLADEMASTER", -0.088,  3.5, -35.0, -11.0, 1.14, 0.26, -1.5,  1.8, [-0.12, -0.19, 0.34], [ 0.06, 0.56, 0.82], [ 0.32, -0.78, 0.54], [0.22, -0.18, 0.30], is_dual=True, off_rel=[0.18, -0.20, 0.28], y_off=[-0.08, 0.52, 0.85], x_off=[-0.30, -0.80, 0.52], breath_dur=2.90, walk_dur=1.16, walk_stride=0.26, walk_bounce=0.006, walk_sway=0.008, torsion_scale=1.08, heavy_style="blademaster"),
-    "titan_04": _spec("SILENT_BLADEMASTER", -0.076,  2.4, -32.0, -10.0, 1.08, 0.24, -0.8,  0.0, [-0.13, -0.18, 0.33], [ 0.08, 0.62, 0.78], [ 0.36, -0.72, 0.59], [0.24, -0.15, 0.31], breath_dur=2.80, walk_dur=1.18, walk_stride=0.25, walk_bounce=0.007, walk_sway=0.009, torsion_scale=1.06, heavy_style="blademaster"),
-    "titan_12": _spec("SILENT_BLADEMASTER", -0.068,  1.6, -29.5,  -9.0, 1.05, 0.23,  0.5, -1.2, [-0.14, -0.17, 0.33], [ 0.10, 0.66, 0.74], [ 0.38, -0.68, 0.62], [0.25, -0.14, 0.31], breath_dur=3.00, walk_dur=1.22, walk_stride=0.24, walk_bounce=0.007, walk_sway=0.008, torsion_scale=1.04, heavy_style="blademaster"),
+    "foe_21": _spec("SILENT_BLADEMASTER", -0.088,  3.5, -35.0, -11.0, 1.14, 0.26, -1.5,  1.8, [-0.12, -0.19, 0.34], [ 0.06, 0.56, 0.82], [ 0.32, -0.78, 0.54], [0.22, -0.18, 0.30], is_dual=True, off_rel=[0.18, -0.20, 0.28], y_off=[-0.08, 0.52, 0.85], x_off=[-0.30, -0.80, 0.52], breath_dur=2.90, walk_dur=1.16, walk_stride=0.26, walk_bounce=0.006, walk_sway=0.008, torsion_scale=1.08, heavy_style="blademaster"),
+    "foe_04": _spec("SILENT_BLADEMASTER", -0.076,  2.4, -32.0, -10.0, 1.08, 0.24, -0.8,  0.0, [-0.13, -0.18, 0.33], [ 0.08, 0.62, 0.78], [ 0.36, -0.72, 0.59], [0.24, -0.15, 0.31], breath_dur=2.80, walk_dur=1.18, walk_stride=0.25, walk_bounce=0.007, walk_sway=0.009, torsion_scale=1.06, heavy_style="blademaster"),
+    "foe_12": _spec("SILENT_BLADEMASTER", -0.068,  1.6, -29.5,  -9.0, 1.05, 0.23,  0.5, -1.2, [-0.14, -0.17, 0.33], [ 0.10, 0.66, 0.74], [ 0.38, -0.68, 0.62], [0.25, -0.14, 0.31], breath_dur=3.00, walk_dur=1.22, walk_stride=0.24, walk_bounce=0.007, walk_sway=0.008, torsion_scale=1.04, heavy_style="blademaster"),
 
     # --- 3. CROUCHED PREDATORY STALKERS & DUAL-WIELDERS (Deep crouch, wide knees, cocked head, twin-claw ambush) ---
-    "titan_02": _spec("PREDATORY_STALKER", -0.125, 13.5, -34.0, -12.0, 1.18, 0.27, -4.5,  5.5, [-0.28, -0.18, 0.25], [-0.42, 0.58, 0.70], [ 0.30, -0.64, 0.71], [0.27, -0.14, 0.31], is_dual=False, breath_dur=1.95, walk_dur=0.98, walk_stride=0.28, walk_bounce=0.032, walk_sway=0.036, torsion_scale=1.12, heavy_style="stalker"),
-    "titan_15": _spec("PREDATORY_STALKER", -0.138, 16.2, -28.0,  -9.5, 1.24, 0.26, -6.0, -7.8, [-0.31, -0.20, 0.24], [-0.48, 0.52, 0.71], [ 0.28, -0.66, 0.70], [0.29, -0.16, 0.28], is_dual=False, breath_dur=1.85, walk_dur=0.96, walk_stride=0.29, walk_bounce=0.036, walk_sway=0.042, torsion_scale=1.10, heavy_style="stalker"),
-    "titan_19": _spec("PREDATORY_STALKER", -0.132, 14.5, -36.0, -13.0, 1.22, 0.28, -3.5,  9.2, [-0.30, -0.17, 0.26], [-0.46, 0.64, 0.61], [ 0.26, -0.58, 0.77], [0.30, -0.16, 0.27], is_dual=True, off_rel=[0.30, -0.15, 0.28], y_off=[0.46, 0.66, 0.59], x_off=[-0.26, -0.56, 0.78], breath_dur=1.80, walk_dur=0.94, walk_stride=0.30, walk_bounce=0.038, walk_sway=0.045, torsion_scale=1.14, heavy_style="stalker"),
-    "titan_20": _spec("PREDATORY_STALKER", -0.142, 17.2, -31.0, -10.5, 1.26, 0.27, -6.5, -6.5, [-0.32, -0.19, 0.25], [-0.44, 0.55, 0.71], [ 0.28, -0.65, 0.71], [0.31, -0.17, 0.27], is_dual=True, off_rel=[0.31, -0.18, 0.27], y_off=[0.44, 0.56, 0.70], x_off=[-0.28, -0.64, 0.71], breath_dur=2.05, walk_dur=1.02, walk_stride=0.29, walk_bounce=0.034, walk_sway=0.040, torsion_scale=1.10, heavy_style="stalker"),
+    "foe_02": _spec("PREDATORY_STALKER", -0.125, 13.5, -34.0, -12.0, 1.18, 0.27, -4.5,  5.5, [-0.28, -0.18, 0.25], [-0.42, 0.58, 0.70], [ 0.30, -0.64, 0.71], [0.27, -0.14, 0.31], is_dual=False, breath_dur=1.95, walk_dur=0.98, walk_stride=0.28, walk_bounce=0.032, walk_sway=0.036, torsion_scale=1.12, heavy_style="stalker"),
+    "foe_15": _spec("PREDATORY_STALKER", -0.138, 16.2, -28.0,  -9.5, 1.24, 0.26, -6.0, -7.8, [-0.31, -0.20, 0.24], [-0.48, 0.52, 0.71], [ 0.28, -0.66, 0.70], [0.29, -0.16, 0.28], is_dual=False, breath_dur=1.85, walk_dur=0.96, walk_stride=0.29, walk_bounce=0.036, walk_sway=0.042, torsion_scale=1.10, heavy_style="stalker"),
+    "foe_19": _spec("PREDATORY_STALKER", -0.132, 14.5, -36.0, -13.0, 1.22, 0.28, -3.5,  9.2, [-0.30, -0.17, 0.26], [-0.46, 0.64, 0.61], [ 0.26, -0.58, 0.77], [0.30, -0.16, 0.27], is_dual=True, off_rel=[0.30, -0.15, 0.28], y_off=[0.46, 0.66, 0.59], x_off=[-0.26, -0.56, 0.78], breath_dur=1.80, walk_dur=0.94, walk_stride=0.30, walk_bounce=0.038, walk_sway=0.045, torsion_scale=1.14, heavy_style="stalker"),
+    "foe_20": _spec("PREDATORY_STALKER", -0.142, 17.2, -31.0, -10.5, 1.26, 0.27, -6.5, -6.5, [-0.32, -0.19, 0.25], [-0.44, 0.55, 0.71], [ 0.28, -0.65, 0.71], [0.31, -0.17, 0.27], is_dual=True, off_rel=[0.31, -0.18, 0.27], y_off=[0.44, 0.56, 0.70], x_off=[-0.28, -0.64, 0.71], breath_dur=2.05, walk_dur=1.02, walk_stride=0.29, walk_bounce=0.034, walk_sway=0.040, torsion_scale=1.10, heavy_style="stalker"),
 
     # --- 4. ARMORED BASTIONS, VANGUARDS & EXECUTIONERS (Per-build phalanx wall vs reaver vs headsman) ---
-    "titan_01": _spec("BASTION_EXECUTIONER", -0.062, 4.6, -26.0, -6.0, 1.04, 0.19,  0.8,  0.0, [-0.24, -0.18, 0.27], [ 0.24, 0.85, 0.47], [ 0.46, -0.48, 0.75], [0.24, -0.13, 0.33], breath_dur=2.65, walk_dur=1.22, walk_stride=0.24, walk_bounce=0.020, torsion_scale=1.00, heavy_style="bastion"),
-    "titan_03": _spec("BASTION_EXECUTIONER", -0.052, 3.0, -20.0, -4.5, 1.10, 0.21,  1.8, -1.0, [-0.28, -0.17, 0.25], [-0.18, 0.88, 0.44], [ 0.44, -0.38, 0.81], [0.27, -0.15, 0.30], breath_dur=2.75, walk_dur=1.26, walk_stride=0.25, walk_bounce=0.019, torsion_scale=1.03, heavy_style="executioner"),
-    "titan_05": _spec("BASTION_EXECUTIONER", -0.068, 5.6, -24.0, -5.5, 1.08, 0.18,  0.0,  0.8, [-0.25, -0.19, 0.25], [ 0.20, 0.82, 0.54], [ 0.48, -0.52, 0.71], [0.22, -0.12, 0.35], allow_spin_360=False, breath_dur=2.85, walk_dur=1.30, walk_stride=0.22, walk_bounce=0.017, torsion_scale=0.92, heavy_style="bastion"),
-    "titan_06": _spec("BASTION_EXECUTIONER", -0.094, 8.5, -30.0, -8.5, 1.14, 0.23, -2.0,  3.2, [-0.27, -0.19, 0.26], [ 0.32, 0.76, 0.56], [ 0.42, -0.58, 0.70], [0.28, -0.16, 0.28], breath_dur=2.25, walk_dur=1.08, walk_stride=0.26, walk_bounce=0.028, walk_sway=0.028, torsion_scale=1.06, heavy_style="cleave"),
-    "titan_10": _spec("BASTION_EXECUTIONER", -0.064, 4.0, -22.0, -5.0, 1.12, 0.18,  0.6,  0.0, [-0.25, -0.18, 0.26], [ 0.18, 0.86, 0.48], [ 0.46, -0.48, 0.75], [0.22, -0.12, 0.35], allow_spin_360=False, breath_dur=2.90, walk_dur=1.32, walk_stride=0.22, walk_bounce=0.016, torsion_scale=0.90, heavy_style="bastion"),
-    "titan_11": _spec("BASTION_EXECUTIONER", -0.076, 7.2, -18.0, -4.0, 1.16, 0.22, -2.2, -2.0, [-0.30, -0.19, 0.24], [-0.28, 0.80, 0.53], [ 0.38, -0.46, 0.80], [0.28, -0.15, 0.30], allow_spin_360=False, breath_dur=2.55, walk_dur=1.24, walk_stride=0.25, walk_bounce=0.022, torsion_scale=0.95, heavy_style="executioner"),
-    "titan_13": _spec("BASTION_EXECUTIONER", -0.072, 5.8, -21.0, -4.8, 1.15, 0.17,  0.2,  1.0, [-0.26, -0.19, 0.25], [ 0.16, 0.84, 0.52], [ 0.46, -0.50, 0.73], [0.21, -0.12, 0.36], allow_spin_360=False, breath_dur=3.05, walk_dur=1.36, walk_stride=0.21, walk_bounce=0.015, torsion_scale=0.88, heavy_style="bastion"),
-    "titan_16": _spec("BASTION_EXECUTIONER", -0.082, 8.2, -15.0, -3.5, 1.18, 0.21, -3.0, -3.5, [-0.32, -0.20, 0.22], [-0.36, 0.76, 0.54], [ 0.34, -0.48, 0.81], [0.29, -0.16, 0.29], allow_spin_360=False, breath_dur=2.95, walk_dur=1.34, walk_stride=0.23, walk_bounce=0.020, walk_sway=0.026, torsion_scale=0.90, heavy_style="executioner"),
+    "foe_01": _spec("BASTION_EXECUTIONER", -0.062, 4.6, -26.0, -6.0, 1.04, 0.19,  0.8,  0.0, [-0.24, -0.18, 0.27], [ 0.24, 0.85, 0.47], [ 0.46, -0.48, 0.75], [0.24, -0.13, 0.33], breath_dur=2.65, walk_dur=1.22, walk_stride=0.24, walk_bounce=0.020, torsion_scale=1.00, heavy_style="bastion"),
+    "foe_03": _spec("BASTION_EXECUTIONER", -0.052, 3.0, -20.0, -4.5, 1.10, 0.21,  1.8, -1.0, [-0.28, -0.17, 0.25], [-0.18, 0.88, 0.44], [ 0.44, -0.38, 0.81], [0.27, -0.15, 0.30], breath_dur=2.75, walk_dur=1.26, walk_stride=0.25, walk_bounce=0.019, torsion_scale=1.03, heavy_style="executioner"),
+    "foe_05": _spec("BASTION_EXECUTIONER", -0.068, 5.6, -24.0, -5.5, 1.08, 0.18,  0.0,  0.8, [-0.25, -0.19, 0.25], [ 0.20, 0.82, 0.54], [ 0.48, -0.52, 0.71], [0.22, -0.12, 0.35], allow_spin_360=False, breath_dur=2.85, walk_dur=1.30, walk_stride=0.22, walk_bounce=0.017, torsion_scale=0.92, heavy_style="bastion"),
+    "foe_06": _spec("BASTION_EXECUTIONER", -0.094, 8.5, -30.0, -8.5, 1.14, 0.23, -2.0,  3.2, [-0.27, -0.19, 0.26], [ 0.32, 0.76, 0.56], [ 0.42, -0.58, 0.70], [0.28, -0.16, 0.28], breath_dur=2.25, walk_dur=1.08, walk_stride=0.26, walk_bounce=0.028, walk_sway=0.028, torsion_scale=1.06, heavy_style="cleave"),
+    "foe_10": _spec("BASTION_EXECUTIONER", -0.064, 4.0, -22.0, -5.0, 1.12, 0.18,  0.6,  0.0, [-0.25, -0.18, 0.26], [ 0.18, 0.86, 0.48], [ 0.46, -0.48, 0.75], [0.22, -0.12, 0.35], allow_spin_360=False, breath_dur=2.90, walk_dur=1.32, walk_stride=0.22, walk_bounce=0.016, torsion_scale=0.90, heavy_style="bastion"),
+    "foe_11": _spec("BASTION_EXECUTIONER", -0.076, 7.2, -18.0, -4.0, 1.16, 0.22, -2.2, -2.0, [-0.30, -0.19, 0.24], [-0.28, 0.80, 0.53], [ 0.38, -0.46, 0.80], [0.28, -0.15, 0.30], allow_spin_360=False, breath_dur=2.55, walk_dur=1.24, walk_stride=0.25, walk_bounce=0.022, torsion_scale=0.95, heavy_style="executioner"),
+    "foe_13": _spec("BASTION_EXECUTIONER", -0.072, 5.8, -21.0, -4.8, 1.15, 0.17,  0.2,  1.0, [-0.26, -0.19, 0.25], [ 0.16, 0.84, 0.52], [ 0.46, -0.50, 0.73], [0.21, -0.12, 0.36], allow_spin_360=False, breath_dur=3.05, walk_dur=1.36, walk_stride=0.21, walk_bounce=0.015, torsion_scale=0.88, heavy_style="bastion"),
+    "foe_16": _spec("BASTION_EXECUTIONER", -0.082, 8.2, -15.0, -3.5, 1.18, 0.21, -3.0, -3.5, [-0.32, -0.20, 0.22], [-0.36, 0.76, 0.54], [ 0.34, -0.48, 0.81], [0.29, -0.16, 0.29], allow_spin_360=False, breath_dur=2.95, walk_dur=1.34, walk_stride=0.23, walk_bounce=0.020, walk_sway=0.026, torsion_scale=0.90, heavy_style="executioner"),
 
     # --- 5. HULKING BRUTES & JAILERS (Wide-planted brawler base, low maul poise, ZERO 360° spins) ---
-    "titan_09": _spec("HULKING_BRUTE_JAILER", -0.086,  9.5, -16.0, -4.0, 1.25, 0.20, -3.8,  1.5, [-0.32, -0.21, 0.23], [-0.34, 0.68, 0.65], [ 0.36, -0.58, 0.73], [0.28, -0.15, 0.31], allow_spin_360=False, breath_dur=3.35, walk_dur=1.44, walk_stride=0.23, walk_bounce=0.026, walk_sway=0.034, torsion_scale=0.82, heavy_style="brute_maul"),
-    "titan_14": _spec("HULKING_BRUTE_JAILER", -0.104, 11.8, -14.0, -3.5, 1.30, 0.22, -4.8, -2.5, [-0.34, -0.22, 0.21], [-0.40, 0.60, 0.69], [ 0.34, -0.62, 0.71], [0.30, -0.16, 0.29], allow_spin_360=False, breath_dur=3.20, walk_dur=1.40, walk_stride=0.24, walk_bounce=0.029, walk_sway=0.038, torsion_scale=0.84, heavy_style="brute_maul"),
-    "titan_24": _spec("HULKING_BRUTE_JAILER", -0.108, 11.2, -15.0, -3.8, 1.28, 0.21, -4.5,  3.8, [-0.34, -0.23, 0.21], [-0.38, 0.56, 0.74], [ 0.34, -0.66, 0.67], [0.31, -0.18, 0.27], allow_spin_360=False, breath_dur=3.50, walk_dur=1.52, walk_stride=0.22, walk_bounce=0.027, walk_sway=0.036, torsion_scale=0.78, heavy_style="brute_maul"),
+    "foe_09": _spec("HULKING_BRUTE_JAILER", -0.086,  9.5, -16.0, -4.0, 1.25, 0.20, -3.8,  1.5, [-0.32, -0.21, 0.23], [-0.34, 0.68, 0.65], [ 0.36, -0.58, 0.73], [0.28, -0.15, 0.31], allow_spin_360=False, breath_dur=3.35, walk_dur=1.44, walk_stride=0.23, walk_bounce=0.026, walk_sway=0.034, torsion_scale=0.82, heavy_style="brute_maul"),
+    "foe_14": _spec("HULKING_BRUTE_JAILER", -0.104, 11.8, -14.0, -3.5, 1.30, 0.22, -4.8, -2.5, [-0.34, -0.22, 0.21], [-0.40, 0.60, 0.69], [ 0.34, -0.62, 0.71], [0.30, -0.16, 0.29], allow_spin_360=False, breath_dur=3.20, walk_dur=1.40, walk_stride=0.24, walk_bounce=0.029, walk_sway=0.038, torsion_scale=0.84, heavy_style="brute_maul"),
+    "foe_24": _spec("HULKING_BRUTE_JAILER", -0.108, 11.2, -15.0, -3.8, 1.28, 0.21, -4.5,  3.8, [-0.34, -0.23, 0.21], [-0.38, 0.56, 0.74], [ 0.34, -0.66, 0.67], [0.31, -0.18, 0.27], allow_spin_360=False, breath_dur=3.50, walk_dur=1.52, walk_stride=0.22, walk_bounce=0.027, walk_sway=0.036, torsion_scale=0.78, heavy_style="brute_maul"),
 
     # --- 6. PRIMAL MONSTERS (Hunched +15.5°..+19.5° simian monster posture, wide base, ZERO 360° spins) ---
-    "titan_22": _spec("PRIMAL_MONSTER", -0.118, 18.2, -12.0, -3.0, 1.34, 0.23, -6.5,  4.5, [-0.36, -0.24, 0.21], [-0.42, 0.50, 0.76], [ 0.32, -0.68, 0.66], [0.33, -0.20, 0.26], allow_spin_360=False, breath_dur=3.10, walk_dur=1.46, walk_stride=0.26, walk_bounce=0.034, walk_sway=0.046, torsion_scale=0.76, heavy_style="monster_smash"),
-    "titan_23": _spec("PRIMAL_MONSTER", -0.108, 15.5, -14.0, -3.5, 1.30, 0.22, -5.5, -3.5, [-0.35, -0.23, 0.22], [-0.38, 0.54, 0.75], [ 0.34, -0.66, 0.67], [0.32, -0.19, 0.27], allow_spin_360=False, breath_dur=3.30, walk_dur=1.50, walk_stride=0.25, walk_bounce=0.031, walk_sway=0.042, torsion_scale=0.76, heavy_style="monster_smash"),
-    "titan_25": _spec("PRIMAL_MONSTER", -0.124, 19.2, -11.0, -2.8, 1.36, 0.24, -7.0, -5.0, [-0.37, -0.25, 0.20], [-0.44, 0.48, 0.76], [ 0.30, -0.70, 0.65], [0.34, -0.21, 0.25], allow_spin_360=False, breath_dur=3.45, walk_dur=1.56, walk_stride=0.26, walk_bounce=0.035, walk_sway=0.048, torsion_scale=0.75, heavy_style="monster_smash"),
+    "foe_22": _spec("PRIMAL_MONSTER", -0.118, 18.2, -12.0, -3.0, 1.34, 0.23, -6.5,  4.5, [-0.36, -0.24, 0.21], [-0.42, 0.50, 0.76], [ 0.32, -0.68, 0.66], [0.33, -0.20, 0.26], allow_spin_360=False, breath_dur=3.10, walk_dur=1.46, walk_stride=0.26, walk_bounce=0.034, walk_sway=0.046, torsion_scale=0.76, heavy_style="monster_smash"),
+    "foe_23": _spec("PRIMAL_MONSTER", -0.108, 15.5, -14.0, -3.5, 1.30, 0.22, -5.5, -3.5, [-0.35, -0.23, 0.22], [-0.38, 0.54, 0.75], [ 0.34, -0.66, 0.67], [0.32, -0.19, 0.27], allow_spin_360=False, breath_dur=3.30, walk_dur=1.50, walk_stride=0.25, walk_bounce=0.031, walk_sway=0.042, torsion_scale=0.76, heavy_style="monster_smash"),
+    "foe_25": _spec("PRIMAL_MONSTER", -0.124, 19.2, -11.0, -2.8, 1.36, 0.24, -7.0, -5.0, [-0.37, -0.25, 0.20], [-0.44, 0.48, 0.76], [ 0.30, -0.70, 0.65], [0.34, -0.21, 0.25], allow_spin_360=False, breath_dur=3.45, walk_dur=1.56, walk_stride=0.26, walk_bounce=0.035, walk_sway=0.048, torsion_scale=0.75, heavy_style="monster_smash"),
 
     # --- 7. MONOLITHIC CONSTRUCTS (Ponderous high-inertia stone/iron colossus, piston steps, ZERO spins) ---
-    "titan_26": _spec("MONOLITHIC_CONSTRUCT", -0.056, 4.4, -10.0, -2.5, 1.28, 0.16, -1.0,  0.0, [-0.31, -0.19, 0.26], [-0.16, 0.78, 0.60], [ 0.42, -0.52, 0.74], [0.30, -0.16, 0.30], allow_spin_360=False, breath_dur=4.10, walk_dur=1.68, walk_stride=0.20, walk_bounce=0.014, walk_sway=0.012, torsion_scale=0.72, heavy_style="construct_anvil"),
-    "titan_27": _spec("MONOLITHIC_CONSTRUCT", -0.050, 3.2,  -9.0, -2.0, 1.30, 0.15, -0.5,  0.0, [-0.32, -0.18, 0.27], [-0.12, 0.82, 0.56], [ 0.42, -0.48, 0.77], [0.31, -0.15, 0.30], allow_spin_360=False, breath_dur=4.25, walk_dur=1.72, walk_stride=0.20, walk_bounce=0.012, walk_sway=0.010, torsion_scale=0.70, heavy_style="construct_anvil"),
+    "foe_26": _spec("MONOLITHIC_CONSTRUCT", -0.056, 4.4, -10.0, -2.5, 1.28, 0.16, -1.0,  0.0, [-0.31, -0.19, 0.26], [-0.16, 0.78, 0.60], [ 0.42, -0.52, 0.74], [0.30, -0.16, 0.30], allow_spin_360=False, breath_dur=4.10, walk_dur=1.68, walk_stride=0.20, walk_bounce=0.014, walk_sway=0.012, torsion_scale=0.72, heavy_style="construct_anvil"),
+    "foe_27": _spec("MONOLITHIC_CONSTRUCT", -0.050, 3.2,  -9.0, -2.0, 1.30, 0.15, -0.5,  0.0, [-0.32, -0.18, 0.27], [-0.12, 0.82, 0.56], [ 0.42, -0.48, 0.77], [0.31, -0.15, 0.30], allow_spin_360=False, breath_dur=4.25, walk_dur=1.72, walk_stride=0.20, walk_bounce=0.012, walk_sway=0.010, torsion_scale=0.70, heavy_style="construct_anvil"),
 
     # --- 8. HYDRAULIC CYBERNETIC MECHA (Servo-locked spine_01==spine_02 chassis, quantized actuators, ZERO spins) ---
-    "titan_28": _spec("CYBERNETIC_MECHA", -0.046, 2.0,  -8.0, -2.0, 1.26, 0.16,  0.0,  0.0, [-0.29, -0.17, 0.29], [ 0.00, 0.78, 0.63], [ 0.44, -0.56, 0.70], [0.29, -0.15, 0.30], allow_spin_360=False, servo_lock=True, breath_dur=3.60, walk_dur=1.54, walk_stride=0.22, walk_bounce=0.010, walk_sway=0.006, torsion_scale=0.74, heavy_style="mecha_hydraulic"),
+    "foe_28": _spec("CYBERNETIC_MECHA", -0.046, 2.0,  -8.0, -2.0, 1.26, 0.16,  0.0,  0.0, [-0.29, -0.17, 0.29], [ 0.00, 0.78, 0.63], [ 0.44, -0.56, 0.70], [0.29, -0.15, 0.30], allow_spin_360=False, servo_lock=True, breath_dur=3.60, walk_dur=1.54, walk_stride=0.22, walk_bounce=0.010, walk_sway=0.006, torsion_scale=0.74, heavy_style="mecha_hydraulic"),
 }
 
 
 def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
     """
     Returns the exhaustive 100% native embedded clip dictionary (`IB_Clip_Name -> bespoke_stem`)
-    for `char_id` (`arm_01..09` or `titan_01..28`). Every clip in gameplay, store, exploration,
+    for `char_id` (`arm_01..09` or `foe_01..28`). Every clip in gameplay, store, exploration,
     and cinema cutscenes resolves natively inside the character's own `.glb` (`0` shared fallbacks).
     """
     is_hero = char_id.startswith("arm_")
@@ -301,7 +301,7 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
         })
 
     # Native Dual-Wield suite embedded on ALL Renn armors (`combat_fsm.js:168` dual weapons!) AND Dual/Stalker/Cantor Wreckers
-    if is_hero or rig_class == "RIG_C_DUAL" or char_id in ("titan_02", "titan_08", "titan_15"):
+    if is_hero or rig_class == "RIG_C_DUAL" or char_id in ("foe_02", "foe_08", "foe_15"):
         m["Dual_Cross_Scissor"] = "v5_dual_cross_scissor"
         m["Dual_Whirlwind"] = "v5_dual_whirlwind" if spec["allow_spin_360"] else "v5_bespoke_grounded_whirlwind"
         m["Dual_Flurry_L2R"] = "v5_dual_flurry_l2r"
@@ -325,7 +325,7 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
             m["Mech_Jet_Leap_Slam"] = "v5_mech_jet_leap_slam"
             m["Bellman_Hydraulic_Slam"] = "v5_bellman_hydraulic_slam"
 
-        if char_id == "titan_07":  # The Keeper of the False Light
+        if char_id == "foe_07":  # The Keeper of the False Light
             m["Keeper_Lens_Flurry"] = "v5_keeper_helio_tempest"
             m["Keeper_Helio_Tempest"] = "v5_keeper_helio_tempest"
             m["Keeper_Blade_Skyward"] = "v5_keeper_blade_skyward"
@@ -339,33 +339,33 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
             m["Cutscene_Execute_Impale"] = "v5_cutscene_execute_impale"
             m["Cutscene_Impaled_Collapse"] = "v5_cutscene_impaled_collapse"
             m["Cutscene_Offer_Hand"] = "v5_cutscene_offer_hand"
-        elif char_id == "titan_08":  # the Cantor
+        elif char_id == "foe_08":  # the Cantor
             m["Cantor_Mirror_Fury"] = "v5_cantor_mirror_fury"
             m["Cutscene_Pod_Awaken"] = "v5_cutscene_pod_awaken"
             m["Cutscene_Kneel_Wounded"] = "v5_cutscene_kneel_wounded"
             m["Cutscene_Impaled_Collapse"] = "v5_cutscene_impaled_collapse"
             m["Cutscene_March_Challenge"] = "v5_cutscene_march_challenge"
-        elif char_id == "titan_17":  # The Shingle Reeve (Prologue Champion)
+        elif char_id == "foe_17":  # The Shingle Reeve (Prologue Champion)
             m["Cutscene_Champion_Step_Down"] = "v5_cutscene_champion_step_down"
             m["Cutscene_Impaled_Collapse"] = "v5_cutscene_impaled_collapse"
-        elif char_id == "titan_18":  # the Briner
+        elif char_id == "foe_18":  # the Briner
             m["Intro_Taunt_Briner"] = "v5_intro_taunt_briner"
             m["Boss_Intro_Briner"] = "v5_intro_taunt_briner"
             m["Intro_Taunt"] = "v5_intro_taunt_briner"
             m["Cutscene_Throne_Command"] = "v5_cutscene_throne_command"
             m["Cutscene_Champion_Step_Down"] = "v5_cutscene_champion_step_down"
             m["Cutscene_Offer_Hand"] = "v5_cutscene_offer_hand"
-        elif char_id == "titan_21":  # the Tallywife
+        elif char_id == "foe_21":  # the Tallywife
             m["Intro_Taunt_Tallywife"] = "v5_intro_taunt_tallywife"
             m["Boss_Intro_Tallywife"] = "v5_intro_taunt_tallywife"
             m["Intro_Taunt"] = "v5_intro_taunt_tallywife"
             m["Cutscene_Break_Chains_Roar"] = "v5_cutscene_break_chains_roar"
-        elif char_id == "titan_25":  # the Windlass
+        elif char_id == "foe_25":  # the Windlass
             m["Intro_Taunt_Windlass"] = "v5_intro_taunt_windlass"
             m["Boss_Intro_Windlass"] = "v5_intro_taunt_windlass"
             m["Intro_Taunt"] = "v5_intro_taunt_windlass"
             m["Cutscene_Break_Chains_Roar"] = "v5_cutscene_break_chains_roar"
-        elif char_id == "titan_28":  # Bellman
+        elif char_id == "foe_28":  # Bellman
             m["Intro_Taunt_Bellman"] = "v5_intro_taunt_bellman"
             m["Boss_Intro_Bellman"] = "v5_intro_taunt_bellman"
             m["Intro_Taunt"] = "v5_intro_taunt_bellman"
@@ -399,7 +399,7 @@ def synthesize_bespoke_character_clips(
 ) -> Dict[str, Dict]:
     """
     Synthesizes & tailors the complete native clip bank directly on `dst_bind` + `gltf_nodes`
-    for `char_id` (`arm_01..09` or `titan_01..28`).
+    for `char_id` (`arm_01..09` or `foe_01..28`).
     """
     spec = BESPOKE_CHARACTER_SPECS[char_id]
     is_hero = char_id.startswith("arm_")
@@ -474,7 +474,7 @@ def synthesize_bespoke_character_clips(
         """
         Builds a strictly collinear sagittal spine posture (`pelvis -> spine_01..03 -> neck_01 -> head`)
         so even deep `+19°` monster hunches or `-3°` regal leans maintain `< 0.008*hs` kyphosis bow!
-        On `servo_lock` (`titan_28` Bellman), `spine_01` and `spine_02` share identical orientation (`0.0°` flex).
+        On `servo_lock` (`foe_28` Bellman), `spine_01` and `spine_02` share identical orientation (`0.0°` flex).
         """
         dR = {bn: np.eye(3, dtype=np.float64) for bn in all_bnames}
         dy = chest_yaw - pel_yaw
@@ -2171,7 +2171,7 @@ def synthesize_bespoke_character_clips(
     # 7. Re-anchor & Tailor Existing Wrecker Combat Clips onto Bespoke `Idle_Combat`
     #    - Zero transition pop (`t=0` and `t=T` match `dR_cmb0, dp_cmb0`)
     #    - Preserves 100% of mid-swing `[0.22s..0.70s]` 2D octant parry vectors & boss drops!
-    #    - Applies `servo_lock` (`spine_01 == spine_02`) on `titan_28` Bellman across ALL clips!
+    #    - Applies `servo_lock` (`spine_01 == spine_02`) on `foe_28` Bellman across ALL clips!
     # --------------------------------------------------------------------------
     if not is_hero:
         skip_reanchor = {

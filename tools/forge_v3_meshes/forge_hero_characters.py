@@ -4,11 +4,11 @@ v47 Next-Gen Neural High-Poly Character Sculptor, Raycast Cage Baker & HY-Motion
 (`tools/forge_v3_meshes/forge_hero_characters.py`)
 
 Rebuilds the 5 Prologue + River Bridge Vertical Slice Hero Characters:
-  - `public/assets/models/equipment/siris_arm_01.glb` (Renn River Bridge Gunmetal-Silver Gothic Knight)
-  - `public/assets/models/equipment/siris_arm_05.glb` (Renn Prologue Riveted Silver-Iron & Bronze Adamant Plate)
-  - `public/assets/models/characters/titan_07.glb`    (The Keeper of the False Light — Ivory-Gold Sovereign Plate, 7-Spire Solar Crown & Royal Crimson Mantle)
-  - `public/assets/models/characters/titan_17.glb`    (the Shingle Reeve — Blackened-Obsidian Engraved Gothic Plate & Ribbed Demon Horns, 0 plastic cones!)
-  - `public/assets/models/characters/titan_09.glb`    (Figurehead-Bearer — Weathered Cast-Iron Siege Brute, T-Visor War-Helm & Curved Ram Horns, 0 sci-fi pods!)
+  - `public/assets/models/equipment/hero_arm_01.glb` (Renn River Bridge Gunmetal-Silver Gothic Knight)
+  - `public/assets/models/equipment/hero_arm_05.glb` (Renn Prologue Riveted Silver-Iron & Bronze Adamant Plate)
+  - `public/assets/models/characters/foe_07.glb`    (The Keeper of the False Light — Ivory-Gold Sovereign Plate, 7-Spire Solar Crown & Royal Crimson Mantle)
+  - `public/assets/models/characters/foe_17.glb`    (the Shingle Reeve — Blackened-Obsidian Engraved Gothic Plate & Ribbed Demon Horns, 0 plastic cones!)
+  - `public/assets/models/characters/foe_09.glb`    (Figurehead-Bearer — Weathered Cast-Iron Siege Brute, T-Visor War-Helm & Curved Ram Horns, 0 sci-fi pods!)
 
 Preserves 100% of calibrated 59-joint `Make-It-Animatable` + `SOMA-X` skeletons, `inverseBindMatrices`,
 exact `WeaponMountR` / `ShieldMountL` / `OffhandMountL` / `HeadMount` / `ChestMount` sockets, and native
@@ -77,8 +77,8 @@ def project_character_3d_from_neural_plate(
     ys_fg, _ = np.nonzero(fg)
     r_top_raw, r_bot_raw = int(ys_fg.min()), int(ys_fg.max())
 
-    # On siris_arm_05_rgba.png, FLUX rendered a bare head above the gorget (~top 17% of foreground);
-    # crop `r_top` down to the gorget collar so headless `siris_arm_05.glb` maps 100% pure knight armor!
+    # On hero_arm_05_rgba.png, FLUX rendered a bare head above the gorget (~top 17% of foreground);
+    # crop `r_top` down to the gorget collar so headless `hero_arm_05.glb` maps 100% pure knight armor!
     if crop_top_head_on_plate:
         r_top = int(r_top_raw + 0.175 * (r_bot_raw - r_top_raw))
     else:
@@ -277,7 +277,7 @@ def _sculpt_curved_horn_pair(
     uv_rect: Tuple[float, float, float, float],
     hd_slot: int,
 ) -> Dict[str, np.ndarray]:
-    """Sculpts smooth, ribbed, high-detail organic Demon (`titan_17`) or Ram (`titan_09`) horns with real UVs."""
+    """Sculpts smooth, ribbed, high-detail organic Demon (`foe_17`) or Ram (`foe_09`) horns with real UVs."""
     u0, v0, u1, v1 = uv_rect
     verts, uvs, joints, weights, tris = [], [], [], [], []
     n_seg, n_cs = 18, 16
@@ -293,7 +293,7 @@ def _sculpt_curved_horn_pair(
                 pz = head_center[2] + 0.012 + 0.032 * math.sin(t * math.pi * 0.55)
                 rad = 0.025 * ((1.0 - 0.88 * t) ** 0.80) * (1.0 + 0.065 * math.sin(t * 38.0))
             else:
-                # Bold outward-swept medieval Ram/Minotaur siege horns for titan_09 Figurehead-Bearer!
+                # Bold outward-swept medieval Ram/Minotaur siege horns for foe_09 Figurehead-Bearer!
                 ang_curl = t * 1.65
                 px = head_center[0] + sx * (rx_h * 0.88 + 0.105 * math.sin(ang_curl * 0.92))
                 py = hy_top - 0.055 + 0.075 * math.sin(ang_curl * 0.95) - 0.025 * (t ** 2)
@@ -373,7 +373,7 @@ def _sculpt_horned_guardian_medieval_helm(
 ) -> Dict[str, np.ndarray]:
     """
     Welds ribbed medieval Ram/Minotaur Siege War-Horns + temple boss collars directly onto
-    `titan_09`'s `1024^3 TRELLIS.2` Great-Helm/Barbute (`armored_paladin` base with cheek-plates,
+    `foe_09`'s `1024^3 TRELLIS.2` Great-Helm/Barbute (`armored_paladin` base with cheek-plates,
     armored gorget, layered plate pauldrons, cuirass, and waist tassets), inheriting exact `cKDTree`
     temple skinning weights (`J_body, W_body`) so skinning is 100% artifact-free!
     """
@@ -663,11 +663,11 @@ def apply_hy_motion_natural_weight_transfer(
 
     # Character-specific mass inertia (heavier armor -> deeper slow breathing & weightier follow-through)
     inertia_deg = {
-        "siris_arm_01": 0.85,
-        "siris_arm_05": 1.05,
-        "titan_07": 0.95,
-        "titan_17": 1.15,
-        "titan_09": 1.35,
+        "hero_arm_01": 0.85,
+        "hero_arm_05": 1.05,
+        "foe_07": 0.95,
+        "foe_17": 1.15,
+        "foe_09": 1.35,
     }.get(char_id, 1.0)
 
     updates: Dict[int, np.ndarray] = {}
@@ -728,9 +728,9 @@ def apply_hy_motion_natural_weight_transfer(
 
 HERO_CHAR_CONFIGS = [
     {
-        "char_id": "siris_arm_01",
-        "glb_path": WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_01.glb",
-        "plate_id": "siris_arm_01",
+        "char_id": "hero_arm_01",
+        "glb_path": WORKSPACE / "public" / "assets" / "models" / "equipment" / "hero_arm_01.glb",
+        "plate_id": "hero_arm_01",
         "is_headless": True,
         "crop_top_head": False,
         "strip_verts_from": None,
@@ -738,9 +738,9 @@ HERO_CHAR_CONFIGS = [
         "emi_mode": None,
     },
     {
-        "char_id": "siris_arm_05",
-        "glb_path": WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_05.glb",
-        "plate_id": "siris_arm_05",
+        "char_id": "hero_arm_05",
+        "glb_path": WORKSPACE / "public" / "assets" / "models" / "equipment" / "hero_arm_05.glb",
+        "plate_id": "hero_arm_05",
         "is_headless": True,
         "crop_top_head": True,
         "strip_verts_from": None,
@@ -748,9 +748,9 @@ HERO_CHAR_CONFIGS = [
         "emi_mode": None,
     },
     {
-        "char_id": "titan_07",
-        "glb_path": WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_07.glb",
-        "plate_id": "titan_07",
+        "char_id": "foe_07",
+        "glb_path": WORKSPACE / "public" / "assets" / "models" / "characters" / "foe_07.glb",
+        "plate_id": "foe_07",
         "is_headless": False,
         "crop_top_head": False,
         "strip_verts_from": None,
@@ -758,9 +758,9 @@ HERO_CHAR_CONFIGS = [
         "emi_mode": None,
     },
     {
-        "char_id": "titan_17",
-        "glb_path": WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_17.glb",
-        "plate_id": "titan_17",
+        "char_id": "foe_17",
+        "glb_path": WORKSPACE / "public" / "assets" / "models" / "characters" / "foe_17.glb",
+        "plate_id": "foe_17",
         "is_headless": False,
         "crop_top_head": False,
         "strip_verts_from": 23024,  # Strip 100% of old bolted-on plastic cones & box pauldrons!
@@ -779,9 +779,9 @@ HERO_CHAR_CONFIGS = [
         "emi_mode": "reeve_visor",
     },
     {
-        "char_id": "titan_09",
-        "glb_path": WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_09.glb",
-        "plate_id": "titan_09",
+        "char_id": "foe_09",
+        "glb_path": WORKSPACE / "public" / "assets" / "models" / "characters" / "foe_09.glb",
+        "plate_id": "foe_09",
         "is_headless": False,
         "crop_top_head": False,
         "strip_verts_from": 17528,  # Keep pure `armored_paladin + ut_geo` Barbute/gorget/pauldron/cuirass/tasset sculpt!
@@ -859,9 +859,9 @@ def rebuild_single_hero_character(cfg: Dict) -> Dict:
     hd_slot = sk_joints.index(n2i["head"]) if ("head" in n2i and n2i["head"] in sk_joints) else 0
     nk_slot = sk_joints.index(n2i["neck_01"]) if ("neck_01" in n2i and n2i["neck_01"] in sk_joints) else hd_slot
 
-    # 2. Weld sculpted UV-mapped medieval silhouette accents (`titan_07` crown + crimson royal tabard, `titan_17` horns, `titan_09` helm+horns)
+    # 2. Weld sculpted UV-mapped medieval silhouette accents (`foe_07` crown + crimson royal tabard, `foe_17` horns, `foe_09` helm+horns)
     custom_override_fn = None
-    if cid == "titan_07":
+    if cid == "foe_07":
         # Upgrade the Keeper's 7-spire solar crown vertices (`17950:`) to real non-overlapping filigree UVs
         if V.shape[0] > 17950:
             rect_c = _allocate_uv_rect(uv_occ, 160, 160)
@@ -896,12 +896,12 @@ def rebuild_single_hero_character(cfg: Dict) -> Dict:
 
         custom_override_fn = keeper_crimson_and_gold_override
 
-    elif cid == "titan_17":
+    elif cid == "foe_17":
         # `hollow_warden` ALREADY has its native `TRELLIS.2` twin swept Gothic knight horns!
         # Stripping `strip_verts_from=23024` removes the ugly duplicate bolted-on cones & box pauldrons cleanly.
         pass
 
-    elif cid == "titan_09":
+    elif cid == "foe_09":
         rect_helm = _allocate_uv_rect(uv_occ, 192, 192)
         rect_horns = _allocate_uv_rect(uv_occ, 160, 160)
         hg_kit = _sculpt_horned_guardian_medieval_helm(V, J, W, hd_slot, nk_slot, rect_helm, rect_horns)
@@ -927,8 +927,8 @@ def rebuild_single_hero_character(cfg: Dict) -> Dict:
     plate = extract_neural_relief_from_rgba_plate(
         TURNAROUNDS_DIR / f"{cfg['plate_id']}_rgba.png",
         size=1024,
-        default_metal=0.88 if cid != "titan_09" else 0.84,
-        default_rough=0.40 if cid == "titan_17" else (0.46 if cid == "titan_09" else (0.28 if cid == "titan_07" else 0.31)),
+        default_metal=0.88 if cid != "foe_09" else 0.84,
+        default_rough=0.40 if cid == "foe_17" else (0.46 if cid == "foe_09" else (0.28 if cid == "foe_07" else 0.31)),
     )
 
     baked = bake_character_from_high_poly_sculpt(

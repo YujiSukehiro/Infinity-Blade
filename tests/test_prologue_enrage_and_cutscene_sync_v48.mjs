@@ -365,7 +365,7 @@ test('1. Landing 2 real parry counter-hits in NODE_00 triggers Playable Shingle 
   assert.equal(game._lastPrologueEnrageBanner, 'THE REEVE IS ROUSED — UNSTOPPABLE FURY!');
   assert.ok(game._groundShockwavesTriggered > shockwavesBeforeEnrage, 'Enrage roar must spawn a ground shockwave');
   assert.ok(vocalLog.includes('FOE_ENRAGE'), 'Enrage roar must fire FOE_ENRAGE vocal');
-  assert.ok(sfxLog.includes('titan_swing_colossus'), 'Enrage roar must fire titan_swing_colossus SFX');
+  assert.ok(sfxLog.includes('foe_swing_colossus'), 'Enrage roar must fire foe_swing_colossus SFX');
 
   // Verify Shingle Reeve is unkillable & stagger-immune during Enrage Overdrive
   game.combatFSM._applyDamageToFoe(999_999, { source: 'SLASH' });

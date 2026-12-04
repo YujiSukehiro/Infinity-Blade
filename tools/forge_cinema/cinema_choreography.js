@@ -156,7 +156,7 @@ export const LIGHTING_PRESETS = {
   },
 
   TIDE_DOOR_CYAN: {
-    panorama: "/assets/textures/sky_rebirth_cavern.webp",
+    panorama: "/assets/textures/sky_root_cavern.webp",
     bgColor: 0x07121e,
     bgIntensity: 1.50,
     exposure: 1.12,
@@ -192,7 +192,7 @@ export const LIGHTING_PRESETS = {
   },
 
   THROAT_VAULT_LAMPFIRE: {
-    panorama: "/assets/textures/sky_rebirth_cavern.webp",
+    panorama: "/assets/textures/sky_root_cavern.webp",
     bgColor: 0x163840,
     bgIntensity: 2.15,
     exposure: 1.48,
@@ -231,7 +231,7 @@ export const LIGHTING_PRESETS = {
   },
 
   SOUL_BRINER_GOLD: {
-    panorama: "/assets/textures/sky_rebirth_cavern.webp",
+    panorama: "/assets/textures/sky_root_cavern.webp",
     bgColor: 0x181a2b,
     bgIntensity: 1.65,
     exposure: 1.22,
@@ -268,7 +268,7 @@ export const LIGHTING_PRESETS = {
   },
 
   ROOT_VAULT_MECH_ALERT: {
-    panorama: "/assets/textures/sky_rebirth_cavern.webp",
+    panorama: "/assets/textures/sky_root_cavern.webp",
     bgColor: 0x120b14,
     bgIntensity: 1.50,
     exposure: 1.12,
@@ -304,7 +304,7 @@ export const LIGHTING_PRESETS = {
   },
 
   ROOT_VAULT_CRYO: {
-    panorama: "/assets/textures/sky_rebirth_cavern.webp",
+    panorama: "/assets/textures/sky_root_cavern.webp",
     bgColor: 0x091422,
     bgIntensity: 1.50,
     exposure: 1.10,
@@ -341,7 +341,7 @@ export const LIGHTING_PRESETS = {
   },
 
   ROOT_VAULT_AWAKENING: {
-    panorama: "/assets/textures/sky_rebirth_cavern.webp",
+    panorama: "/assets/textures/sky_root_cavern.webp",
     bgColor: 0x081320,
     bgIntensity: 1.50,
     exposure: 1.10,
@@ -379,7 +379,7 @@ export const LIGHTING_PRESETS = {
 
 const WREN_GEAR = {
   id: "wren",
-  body: "/assets/models/equipment/siris_arm_05.glb",
+  body: "/assets/models/equipment/hero_arm_05.glb",
   helm: "/assets/models/equipment/hlm_22.glb",
   wpn: "/assets/models/equipment/wpn_22.glb",
   shd: "/assets/models/equipment/shd_18.glb",
@@ -387,7 +387,7 @@ const WREN_GEAR = {
 
 const HERO_STARTER = {
   id: "hero",
-  body: "/assets/models/equipment/siris_arm_01.glb",
+  body: "/assets/models/equipment/hero_arm_01.glb",
   helm: "/assets/models/equipment/hlm_01.glb",
   wpn: "/assets/models/equipment/wpn_01.glb",
   shd: "/assets/models/equipment/shd_01.glb",
@@ -395,7 +395,7 @@ const HERO_STARTER = {
 
 const HERO_MIDCASTLE = {
   id: "hero",
-  body: "/assets/models/equipment/siris_arm_03.glb",
+  body: "/assets/models/equipment/hero_arm_03.glb",
   helm: "/assets/models/equipment/hlm_06.glb",
   wpn: "/assets/models/equipment/wpn_06.glb",
   shd: "/assets/models/equipment/shd_04.glb",
@@ -403,7 +403,7 @@ const HERO_MIDCASTLE = {
 
 const HERO_THRONE = {
   id: "hero",
-  body: "/assets/models/equipment/siris_arm_04.glb",
+  body: "/assets/models/equipment/hero_arm_04.glb",
   helm: "/assets/models/equipment/hlm_18.glb",
   wpn: "/assets/models/equipment/wpn_10.glb",
   shd: "/assets/models/equipment/shd_09.glb",
@@ -411,7 +411,7 @@ const HERO_THRONE = {
 
 const HERO_REBORN = {
   id: "hero",
-  body: "/assets/models/equipment/siris_arm_05.glb",
+  body: "/assets/models/equipment/hero_arm_05.glb",
   helm: "/assets/models/equipment/hlm_22.glb",
   wpn: "/assets/models/equipment/wpn_43.glb",
   shd: "/assets/models/equipment/shd_18.glb",
@@ -419,7 +419,7 @@ const HERO_REBORN = {
 
 const HERO_AEGIS = {
   id: "hero",
-  body: "/assets/models/equipment/siris_arm_06.glb",
+  body: "/assets/models/equipment/hero_arm_06.glb",
   helm: "/assets/models/equipment/hlm_23.glb",
   wpn: "/assets/models/equipment/wpn_43.glb",
   shd: "/assets/models/equipment/shd_25.glb",
@@ -427,7 +427,7 @@ const HERO_AEGIS = {
 
 const KEEPER_ACTOR = {
   id: "keeper",
-  body: "/assets/models/characters/titan_07.glb",
+  body: "/assets/models/characters/foe_07.glb",
   wpn: "/assets/models/equipment/wpn_43.glb",
   shd: "/assets/models/equipment/shd_12.glb",
   relicGlow: true,
@@ -435,7 +435,7 @@ const KEEPER_ACTOR = {
 
 const REEVE_ACTOR = {
   id: "reeve",
-  body: "/assets/models/characters/titan_17.glb",
+  body: "/assets/models/characters/foe_17.glb",
   wpn: "/assets/models/equipment/wpn_32.glb",
   shd: "/assets/models/equipment/shd_04.glb",
 };
@@ -832,7 +832,7 @@ export const SCENE_CHOREOGRAPHY = {
       { ...HERO_MIDCASTLE, wpn: null },
       {
         id: "foe",
-        body: "/assets/models/characters/titan_15.glb",
+        body: "/assets/models/characters/foe_15.glb",
         wpn: "/assets/models/equipment/wpn_15.glb",
         shd: "/assets/models/equipment/shd_05.glb",
       },
@@ -1605,7 +1605,7 @@ export const SCENE_CHOREOGRAPHY = {
   // 12. SCENE_07A_TIDE_DOOR — Renn Plunges Ebbsworn Into Tide Door, Igniting Beam & Floor Conduits!
   // =========================================================================
   SCENE_07A_TIDE_DOOR: {
-    arena: "/assets/models/arenas/node_14a_obelisk_rotunda.glb",
+    arena: "/assets/models/arenas/node_14a_tide_door.glb",
     lighting: "TIDE_DOOR_CYAN",
     tailHoldSec: 1.65,
     actors: [{ ...HERO_AEGIS, relicGlow: true }],
@@ -1677,14 +1677,14 @@ export const SCENE_CHOREOGRAPHY = {
   // 13. SCENE_07B_TALLYWIFE — the Tallywife Shatters LAMPFIRE Seal & Draws Twin Blades!
   // =========================================================================
   SCENE_07B_TALLYWIFE: {
-    arena: "/assets/models/arenas/node_15_soul_cell_kuero.glb",
+    arena: "/assets/models/arenas/node_15_counting_vault.glb",
     lighting: "THROAT_VAULT_LAMPFIRE",
     tailHoldSec: 1.65,
     actors: [
       { ...HERO_AEGIS, relicGlow: true },
       {
         id: "tallywife",
-        body: "/assets/models/characters/titan_21.glb",
+        body: "/assets/models/characters/foe_21.glb",
         wpn: "/assets/models/equipment/wpn_05.glb",
         off: "/assets/models/equipment/wpn_45.glb",
       },
@@ -1764,14 +1764,14 @@ export const SCENE_CHOREOGRAPHY = {
   // 14. SCENE_07C_WINDLASS — Colossal the Windlass Snaps Glowing LAMPFIRE Shackle Chains & Slams the Floor!
   // =========================================================================
   SCENE_07C_WINDLASS: {
-    arena: "/assets/models/arenas/node_16_soul_cell_gortoel.glb",
+    arena: "/assets/models/arenas/node_16_windlass_pit.glb",
     lighting: "THROAT_VAULT_LAMPFIRE",
     tailHoldSec: 1.65,
     actors: [
       { ...HERO_AEGIS, relicGlow: true },
       {
         id: "windlass",
-        body: "/assets/models/characters/titan_25.glb",
+        body: "/assets/models/characters/foe_25.glb",
       },
     ],
     props: [
@@ -1864,14 +1864,14 @@ export const SCENE_CHOREOGRAPHY = {
   // 15. SCENE_07D_BRINER — the Briner Steps From Golden Seal Recognizing Renn; Renn Recoils!
   // =========================================================================
   SCENE_07D_BRINER: {
-    arena: "/assets/models/arenas/node_17_soul_cell_ealoseum.glb",
+    arena: "/assets/models/arenas/node_17_brine_cistern.glb",
     lighting: "SOUL_BRINER_GOLD",
     tailHoldSec: 1.65,
     actors: [
       { ...HERO_AEGIS, relicGlow: true },
       {
         id: "briner",
-        body: "/assets/models/characters/titan_18.glb",
+        body: "/assets/models/characters/foe_18.glb",
         wpn: "/assets/models/equipment/wpn_47.glb",
         shd: "/assets/models/equipment/shd_27.glb",
       },
@@ -1980,14 +1980,14 @@ export const SCENE_CHOREOGRAPHY = {
   // 16. SCENE_08A_BELLMAN — Bellman Powers Up in Crimson Security Lights!
   // =========================================================================
   SCENE_08A_BELLMAN: {
-    arena: "/assets/models/arenas/node_18_rebirth_chamber.glb",
+    arena: "/assets/models/arenas/node_18_root.glb",
     lighting: "ROOT_VAULT_MECH_ALERT",
     tailHoldSec: 1.65,
     actors: [
       { ...HERO_AEGIS, relicGlow: true },
       {
         id: "bellman",
-        body: "/assets/models/characters/titan_28.glb",
+        body: "/assets/models/characters/foe_28.glb",
         wpn: "/assets/models/equipment/wpn_53.glb",
         shd: "/assets/models/equipment/shd_28.glb",
       },
@@ -2070,20 +2070,20 @@ export const SCENE_CHOREOGRAPHY = {
   // 17. SCENE_08B_THE_ROOT — the Cantor Awakens From Cryo-Stasis Pod & Reveals the Cloning Vault!
   // =========================================================================
   SCENE_08B_THE_ROOT: {
-    arena: "/assets/models/arenas/node_18_rebirth_chamber.glb",
+    arena: "/assets/models/arenas/node_18_root.glb",
     lighting: "ROOT_VAULT_CRYO",
     tailHoldSec: 1.65,
     actors: [
       { ...HERO_AEGIS, relicGlow: true },
       {
         id: "cantor",
-        body: "/assets/models/characters/titan_08.glb",
+        body: "/assets/models/characters/foe_08.glb",
         wpn: "/assets/models/equipment/wpn_10.glb",
         shd: "/assets/models/equipment/shd_28.glb",
       },
       {
         id: "bellman_wreck",
-        body: "/assets/models/characters/titan_28.glb",
+        body: "/assets/models/characters/foe_28.glb",
       },
     ],
     props: [
@@ -2427,14 +2427,14 @@ export const SCENE_CHOREOGRAPHY = {
   // 18. SCENE_08C_DAWN_CAUSEWAY — the Cantor Defeated & Renn Gazes in Awe at the far coast light!
   // =========================================================================
   SCENE_08C_DAWN_CAUSEWAY: {
-    arena: "/assets/models/arenas/node_18_rebirth_chamber.glb",
+    arena: "/assets/models/arenas/node_18_root.glb",
     lighting: "ROOT_VAULT_AWAKENING",
     tailHoldSec: 1.65,
     actors: [
       { ...HERO_AEGIS, relicGlow: true },
       {
         id: "cantor",
-        body: "/assets/models/characters/titan_08.glb",
+        body: "/assets/models/characters/foe_08.glb",
       },
     ],
     props: [

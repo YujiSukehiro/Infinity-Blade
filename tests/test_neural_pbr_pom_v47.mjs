@@ -116,7 +116,7 @@ test("2. v47 WebGL2 6-Step Parallax Occlusion Mapping (POM), Cavity Self-Shadowi
 
   const armorMat = upgradeToPhysicalMaterial(
     new THREE.MeshStandardMaterial({ name: "mat_forged_steel", metalness: 0.9, roughness: 0.3 }),
-    "assets/models/equipment/siris_arm_05.glb"
+    "assets/models/equipment/hero_arm_05.glb"
   );
   assert.equal(armorMat.userData.ibCurvatureArmorWear, true);
   assert.equal(armorMat.userData.ibMaxFresnelRimLinear, MAX_FRESNEL_RIM_LINEAR);

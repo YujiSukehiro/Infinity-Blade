@@ -291,17 +291,17 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
   assert.equal(game._prewarmedPrologueFoe, null, '_prewarmedPrologueFoe must remain null');
   assert.equal(game._prologueThroneObserver, null, '_prologueThroneObserver must remain null');
   assert.equal(
-    loadedUrls.some((u) => u.includes('titan_07') || u.includes('wpn_43')),
+    loadedUrls.some((u) => u.includes('foe_07') || u.includes('wpn_43')),
     false,
-    `NODE_00 entry must NOT fetch titan_07.glb or wpn_43.glb (got: ${loadedUrls.join(', ')})`
+    `NODE_00 entry must NOT fetch foe_07.glb or wpn_43.glb (got: ${loadedUrls.join(', ')})`
   );
 
   const introReeve = game.sceneActors.foe;
-  assert.ok(introReeve, 'The Shingle Reeve (titan_17) must be staged cleanly');
-  assert.match(String(introReeve.url || introReeve._assetRef?.url || ''), /titan_17/);
+  assert.ok(introReeve, 'The Shingle Reeve (foe_17) must be staged cleanly');
+  assert.match(String(introReeve.url || introReeve._assetRef?.url || ''), /foe_17/);
 
   const foeInstancesDuringIntro = [...game.renderer.instances].filter((inst) =>
-    /titan_\d+/.test(String(inst.url || inst._assetRef?.url || ''))
+    /foe_\d+/.test(String(inst.url || inst._assetRef?.url || ''))
   );
   assert.equal(foeInstancesDuringIntro.length, 1, 'Strictly 1 Wrecker instance may exist in NODE_00');
 
@@ -314,9 +314,9 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
   assert.equal(game._prologueThroneObserver, null, 'the Keeper floor observer must NOT stand behind Shingle Reeve in NODE_00 combat');
 
   const foeInstancesDuringCombat = [...game.renderer.instances].filter((inst) =>
-    /titan_\d+/.test(String(inst.url || inst._assetRef?.url || ''))
+    /foe_\d+/.test(String(inst.url || inst._assetRef?.url || ''))
   );
-  assert.equal(foeInstancesDuringCombat.length, 1, 'NODE_00 combat must render strictly 1 Foe (titan_17)');
+  assert.equal(foeInstancesDuringCombat.length, 1, 'NODE_00 combat must render strictly 1 Foe (foe_17)');
 
   // Verify clear diegetic champion callout + persistent boss role subtitle in CombatHUD!
   assert.equal(game._lastPrologueChampionCallout, "THE SHINGLE REEVE — BOARDING MASTER");

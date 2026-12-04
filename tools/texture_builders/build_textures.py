@@ -9,7 +9,7 @@ into `public/assets/textures/`:
     flagstones!) & Metallic maps (`_orm.webp`)
   - Extracted glowing `#00E5FF` Aegis rune & bioluminescent vat emissive maps (`_emissive.webp`)
   - Seamless `2048x1024` 2:1 Equirectangular Skybox & IBL Panoramas (`sky_storm_cliffs.webp`,
-    `sky_throne_golden.webp`, `sky_rebirth_cavern.webp`) with cosine horizontal seam blending &
+    `sky_throne_golden.webp`, `sky_root_cavern.webp`) with cosine horizontal seam blending &
     polar convergence for `Three.js` `EquirectangularReflectionMapping` + `PMREMGenerator`!
 """
 from __future__ import annotations
@@ -627,7 +627,7 @@ def process_ai_skybox_panoramas(manifest: dict) -> None:
     specs = [
         ("game_skybox_storm_cliffs.jpg", "sky_storm_cliffs", 701),
         ("throne_golden_sky_panorama.jpg", "sky_throne_golden", 702),
-        ("scifi_root_vault_lab_panorama.jpg", "sky_rebirth_cavern", 703),
+        ("scifi_root_vault_lab_panorama.jpg", "sky_root_cavern", 703),
     ]
     panoramas_meta = {}
 

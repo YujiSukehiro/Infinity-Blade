@@ -304,7 +304,7 @@ V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
 
 V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
     {
-        "id": "vox_taunt_raidriar_01",
+        "id": "vox_taunt_keeper_01",
         "role": "KEEPER_VOICE",
         "script": "Eyes to the Light!",
         "eq_profile": "keeper_roar",
@@ -321,7 +321,7 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
         ],
     },
     {
-        "id": "vox_taunt_raidriar_02",
+        "id": "vox_taunt_keeper_02",
         "role": "KEEPER_VOICE",
         "script": "The flood takes you here!",
         "eq_profile": "keeper_roar",
@@ -338,7 +338,7 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
         ],
     },
     {
-        "id": "vox_taunt_raidriar_03",
+        "id": "vox_taunt_keeper_03",
         "role": "KEEPER_VOICE",
         "script": "Predictable, pilot!",
         "eq_profile": "keeper_roar",
@@ -356,7 +356,7 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
         ],
     },
     {
-        "id": "vox_taunt_raidriar_04",
+        "id": "vox_taunt_keeper_04",
         "role": "KEEPER_VOICE",
         "script": "Face Ebbsworn!",
         "eq_profile": "keeper_roar",

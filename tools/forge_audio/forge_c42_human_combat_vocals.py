@@ -123,10 +123,10 @@ from tools.forge_audio.voice_forge import (
 # ============================================================================
 
 PRESERVED_CLEAN_TAUNTS_7: Tuple[str, ...] = (
-    "vox_taunt_raidriar_01",
-    "vox_taunt_raidriar_02",
-    "vox_taunt_raidriar_03",
-    "vox_taunt_raidriar_04",
+    "vox_taunt_keeper_01",
+    "vox_taunt_keeper_02",
+    "vox_taunt_keeper_03",
+    "vox_taunt_keeper_04",
     "vox_taunt_knight_01",
     "vox_taunt_knight_02",
     "vox_taunt_knight_03",
@@ -171,7 +171,7 @@ UPGRADED_SPOKEN_TAUNTS_3: List[dict] = [
 HUMAN_COMBAT_VOCALS_34: List[dict] = [
     # --- A. Renn Player Combat & Animation Vocals (10: 4 upgraded + 6 new) ---
     {
-        "id": "vox_siris_atk_01",
+        "id": "vox_hero_atk_01",
         "kind": "grunt",
         "target_dur": 0.38,
         "gen_dur": 2.4,
@@ -180,7 +180,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
         "prompt": "A male boxer grunts sharply with a quick forceful breath exhale",
     },
     {
-        "id": "vox_siris_atk_02",
+        "id": "vox_hero_atk_02",
         "kind": "grunt",
         "target_dur": 0.42,
         "gen_dur": 2.5,
@@ -189,7 +189,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
         "prompt": "A male boxer grunts loudly through his open mouth with a sharp forceful exhale",
     },
     {
-        "id": "vox_siris_atk_03",
+        "id": "vox_hero_atk_03",
         "kind": "grunt",
         "target_dur": 0.40,
         "gen_dur": 2.4,
@@ -198,7 +198,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
         "prompt": "A strong man lets out a brisk tight chest grunt and sharp breath exhale",
     },
     {
-        "id": "vox_siris_heavy_01",
+        "id": "vox_hero_heavy_01",
         "kind": "grunt",
         "target_dur": 0.62,
         "gen_dur": 2.8,
@@ -207,7 +207,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
         "prompt": "A male weightlifter grunts loudly from deep in his chest with intense straining effort",
     },
     {
-        "id": "vox_siris_riposte_01",
+        "id": "vox_hero_riposte_01",
         "kind": "grunt",
         "target_dur": 0.52,
         "gen_dur": 2.6,
@@ -216,7 +216,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
         "prompt": "A male weightlifter grunts sharply with an explosive forceful breath exhale",
     },
     {
-        "id": "vox_siris_dodge_01",
+        "id": "vox_hero_dodge_01",
         "kind": "breath",
         "target_dur": 0.32,
         "gen_dur": 2.3,
@@ -225,7 +225,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
         "prompt": "A male athlete lets out a single quick sharp breath exhale gasp",
     },
     {
-        "id": "vox_siris_dodge_02",
+        "id": "vox_hero_dodge_02",
         "kind": "breath",
         "target_dur": 0.34,
         "gen_dur": 2.3,
@@ -234,7 +234,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
         "prompt": "A man exhales a short fast sharp breath puff through his mouth with quick effort",
     },
     {
-        "id": "vox_siris_hit_01",
+        "id": "vox_hero_hit_01",
         "kind": "grunt",
         "target_dur": 0.44,
         "gen_dur": 2.5,
@@ -243,7 +243,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
         "prompt": "A man grunts sharply in sudden pain with his breath knocked out",
     },
     {
-        "id": "vox_siris_hit_02",
+        "id": "vox_hero_hit_02",
         "kind": "grunt",
         "target_dur": 0.54,
         "gen_dur": 2.6,
@@ -252,7 +252,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
         "prompt": "A man groans and grunts deeply in sudden physical pain",
     },
     {
-        "id": "vox_siris_stagger_01",
+        "id": "vox_hero_stagger_01",
         "kind": "grunt",
         "target_dur": 0.66,
         "gen_dur": 2.8,
@@ -263,7 +263,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
 
     # --- B. the Keeper / Keeper Combat & Heavy Vocals (3: 2 upgraded + 1 new) ---
     {
-        "id": "vox_raidriar_atk_01",
+        "id": "vox_keeper_atk_01",
         "kind": "grunt",
         "target_dur": 0.46,
         "gen_dur": 2.5,
@@ -272,7 +272,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
         "prompt": "A deep-voiced male boxer grunts fiercely with a sharp open-throat breath exhale",
     },
     {
-        "id": "vox_raidriar_atk_02",
+        "id": "vox_keeper_atk_02",
         "kind": "grunt",
         "target_dur": 0.56,
         "gen_dur": 2.7,
@@ -281,7 +281,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
         "prompt": "A deep-voiced man grunts and growls fiercely with heavy straining effort",
     },
     {
-        "id": "vox_raidriar_heavy_01",
+        "id": "vox_keeper_heavy_01",
         "kind": "grunt",
         "target_dur": 0.66,
         "gen_dur": 2.9,
@@ -319,7 +319,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
         "prompt": "A strong male weightlifter grunts loudly with a fierce straining exhale",
     },
     {
-        "id": "vox_titan_hit_01",
+        "id": "vox_foe_hit_01",
         "kind": "grunt",
         "target_dur": 0.45,
         "gen_dur": 2.5,
@@ -328,7 +328,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
         "prompt": "A man groans and grunts sharply in sudden stomach pain with breath knocked out",
     },
     {
-        "id": "vox_titan_hit_02",
+        "id": "vox_foe_hit_02",
         "kind": "grunt",
         "target_dur": 0.50,
         "gen_dur": 2.6,
@@ -337,7 +337,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
         "prompt": "A deep-voiced man groans sharply in sudden stomach pain",
     },
     {
-        "id": "vox_titan_hit_03",
+        "id": "vox_foe_hit_03",
         "kind": "grunt",
         "target_dur": 0.52,
         "gen_dur": 2.6,
@@ -346,7 +346,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
         "prompt": "A strong man snarls and grunts deeply in sudden pain",
     },
     {
-        "id": "vox_titan_stagger_01",
+        "id": "vox_foe_stagger_01",
         "kind": "grunt",
         "target_dur": 0.70,
         "gen_dur": 2.9,

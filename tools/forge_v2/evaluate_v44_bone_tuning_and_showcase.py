@@ -36,8 +36,8 @@ from forge_v2.rig_and_mocap_adapter import get_option2_adapter_suite_status  # n
 
 
 def evaluate_all_37_glbs_metrics() -> Dict:
-    all_glbs = sorted((WORKSPACE / "public/assets/models/equipment").glob("siris_arm_*.glb")) + sorted(
-        (WORKSPACE / "public/assets/models/characters").glob("titan_*.glb")
+    all_glbs = sorted((WORKSPACE / "public/assets/models/equipment").glob("hero_arm_*.glb")) + sorted(
+        (WORKSPACE / "public/assets/models/characters").glob("foe_*.glb")
     )
     pivot_all: List[float] = []
     pivot_by_joint: Dict[str, List[float]] = {}
@@ -177,7 +177,7 @@ def evaluate_all_37_glbs_metrics() -> Dict:
     spike_fail_54 = 0
 
     for arm_id, _, _, _, _ in ARMOR_LOADOUTS:
-        asc = rgp.load_scene_from_path_or_bytes(equip_dir / f"siris_{arm_id}.glb")
+        asc = rgp.load_scene_from_path_or_bytes(equip_dir / f"hero_{arm_id}.glb")
         rdcs8, _, _ = asc.collect_posed_drawcalls(None, 0.0)
         f8 = rdcs8[0]["faces"]
         rv8 = rdcs8[0]["v_world"]
@@ -245,7 +245,7 @@ def evaluate_all_37_glbs_metrics() -> Dict:
     max_stow_renderer_cm = 0.0
     by_armor_scab = {}
     for arm_id, _, _, _, _ in ARMOR_LOADOUTS:
-        asc = rgp.load_scene_from_path_or_bytes(equip_dir / f"siris_{arm_id}.glb")
+        asc = rgp.load_scene_from_path_or_bytes(equip_dir / f"hero_{arm_id}.glb")
         wi = fni8(asc, "WeaponMountR")
         ci = fni8(asc, "ChestMount")
         d_dr = min(float(np.linalg.norm(wm[wi][:3, 3] - (wm[ci] @ STOWED_SCABBARD_LOCAL)[:3])) * 100.0 for t_s in np.linspace(0.08, 0.45, 185) for wm in [asc.evaluate_world_nodes("Draw_Unsheathe", float(t_s))])
@@ -412,10 +412,10 @@ def render_before_after_showcase(
 
     b_plates = np.load(before_npz_path) if (before_npz_path and before_npz_path.is_file()) else {}
     subjects = [
-        ("siris_arm_05_block", "Renn Silver Plate - Heavy Block Brace (0.65s)", WORKSPACE / "public/assets/models/equipment/siris_arm_05.glb", "Block_Impact", 0.650, -24.0, 10.0, ("hlm_22", "wpn_45", "shd_18")),
-        ("siris_arm_01_coil", "Renn Gunmetal Plate - 150deg Elden Coil (0.17s)", WORKSPACE / "public/assets/models/equipment/siris_arm_01.glb", "Slash_L2R", 0.170, -20.0, 9.0, ("hlm_01", "wpn_01", "shd_01")),
-        ("titan_22_dodge", "Wrecker 22 Orc Brute - Low Evade Split (0.44s)", WORKSPACE / "public/assets/models/characters/titan_22.glb", "Dodge_Left", 0.440, -18.0, 10.0, (None, "wpn_31", None)),
-        ("titan_07_tempest", "Wrecker 07 the Keeper - Skybreaker Tempest (0.62s)", WORKSPACE / "public/assets/models/characters/titan_07.glb", "Keeper_Helio_Tempest", 0.620, -18.0, 8.0, (None, "wpn_43", "shd_12")),
+        ("hero_arm_05_block", "Renn Silver Plate - Heavy Block Brace (0.65s)", WORKSPACE / "public/assets/models/equipment/hero_arm_05.glb", "Block_Impact", 0.650, -24.0, 10.0, ("hlm_22", "wpn_45", "shd_18")),
+        ("hero_arm_01_coil", "Renn Gunmetal Plate - 150deg Elden Coil (0.17s)", WORKSPACE / "public/assets/models/equipment/hero_arm_01.glb", "Slash_L2R", 0.170, -20.0, 9.0, ("hlm_01", "wpn_01", "shd_01")),
+        ("foe_22_dodge", "Wrecker 22 Orc Brute - Low Evade Split (0.44s)", WORKSPACE / "public/assets/models/characters/foe_22.glb", "Dodge_Left", 0.440, -18.0, 10.0, (None, "wpn_31", None)),
+        ("foe_07_tempest", "Wrecker 07 the Keeper - Skybreaker Tempest (0.62s)", WORKSPACE / "public/assets/models/characters/foe_07.glb", "Keeper_Helio_Tempest", 0.620, -18.0, 8.0, (None, "wpn_43", "shd_12")),
     ]
 
     CELL_W, CELL_H = 540, 490
@@ -589,14 +589,14 @@ def render_overhead_and_spin_anatomy_sheet(out_png: Path) -> None:
     )
 
     panels = [
-        ("1. the Keeper Helio_Tempest @ 0.47s (Spin Launch -120d)", WORKSPACE / "public/assets/models/characters/titan_07.glb", "Keeper_Helio_Tempest", 0.470, -18.0, 8.0, (None, "wpn_43", "shd_12")),
-        ("2. the Keeper Helio_Tempest @ 0.62s (EXACT USER CAM!)", WORKSPACE / "public/assets/models/characters/titan_07.glb", "Keeper_Helio_Tempest", 0.620, -18.0, 8.0, (None, "wpn_43", "shd_12")),
-        ("3. the Keeper Helio_Tempest @ 0.85s (Sky-Hang Apex)", WORKSPACE / "public/assets/models/characters/titan_07.glb", "Keeper_Helio_Tempest", 0.850, -18.0, 8.0, (None, "wpn_43", "shd_12")),
-        ("4. the Keeper Helio_Tempest @ 1.08s (Meteor Slam)", WORKSPACE / "public/assets/models/characters/titan_07.glb", "Keeper_Helio_Tempest", 1.080, -18.0, 8.0, (None, "wpn_43", "shd_12")),
-        ("5. Renn Combo_Finish_Mega @ 0.64s (360d Tornado)", WORKSPACE / "public/assets/models/equipment/siris_arm_06.glb", "Combo_Finish_Mega", 0.640, -18.0, 8.0, ("hlm_26", "wpn_43", "shd_25")),
-        ("6. Renn Combo_Finish_Ultra @ 0.62s (Skybreaker Leap)", WORKSPACE / "public/assets/models/equipment/siris_arm_05.glb", "Combo_Finish_Ultra", 0.620, -20.0, 8.0, ("hlm_22", "wpn_45", "shd_18")),
-        ("7. Renn Super_Strike @ 1.13s (Vortex Launch)", WORKSPACE / "public/assets/models/equipment/siris_arm_06.glb", "Super_Strike", 1.130, -18.0, 8.0, ("hlm_26", "wpn_43", "shd_25")),
-        ("8. Foe_01 Unblockable_Sky_Cleave @ 0.63s (Sky Hang)", WORKSPACE / "public/assets/models/characters/titan_01.glb", "Foe_Unblockable_Sky_Cleave", 0.630, -20.0, 8.0, (None, "wpn_09", "shd_10")),
+        ("1. the Keeper Helio_Tempest @ 0.47s (Spin Launch -120d)", WORKSPACE / "public/assets/models/characters/foe_07.glb", "Keeper_Helio_Tempest", 0.470, -18.0, 8.0, (None, "wpn_43", "shd_12")),
+        ("2. the Keeper Helio_Tempest @ 0.62s (EXACT USER CAM!)", WORKSPACE / "public/assets/models/characters/foe_07.glb", "Keeper_Helio_Tempest", 0.620, -18.0, 8.0, (None, "wpn_43", "shd_12")),
+        ("3. the Keeper Helio_Tempest @ 0.85s (Sky-Hang Apex)", WORKSPACE / "public/assets/models/characters/foe_07.glb", "Keeper_Helio_Tempest", 0.850, -18.0, 8.0, (None, "wpn_43", "shd_12")),
+        ("4. the Keeper Helio_Tempest @ 1.08s (Meteor Slam)", WORKSPACE / "public/assets/models/characters/foe_07.glb", "Keeper_Helio_Tempest", 1.080, -18.0, 8.0, (None, "wpn_43", "shd_12")),
+        ("5. Renn Combo_Finish_Mega @ 0.64s (360d Tornado)", WORKSPACE / "public/assets/models/equipment/hero_arm_06.glb", "Combo_Finish_Mega", 0.640, -18.0, 8.0, ("hlm_26", "wpn_43", "shd_25")),
+        ("6. Renn Combo_Finish_Ultra @ 0.62s (Skybreaker Leap)", WORKSPACE / "public/assets/models/equipment/hero_arm_05.glb", "Combo_Finish_Ultra", 0.620, -20.0, 8.0, ("hlm_22", "wpn_45", "shd_18")),
+        ("7. Renn Super_Strike @ 1.13s (Vortex Launch)", WORKSPACE / "public/assets/models/equipment/hero_arm_06.glb", "Super_Strike", 1.130, -18.0, 8.0, ("hlm_26", "wpn_43", "shd_25")),
+        ("8. Foe_01 Unblockable_Sky_Cleave @ 0.63s (Sky Hang)", WORKSPACE / "public/assets/models/characters/foe_01.glb", "Foe_Unblockable_Sky_Cleave", 0.630, -20.0, 8.0, (None, "wpn_09", "shd_10")),
     ]
 
     CELL_W, CELL_H = 550, 558

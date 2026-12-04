@@ -350,7 +350,7 @@
       }
     },
     {
-      "file": "infinity_blade_swing.m4a",
+      "file": "relic_blade_swing.m4a",
       "sizeBytes": 12624,
       "pcmDurationSec": 0.4815,
       "postAacMaxAbsSample": 0.725918,
@@ -785,7 +785,7 @@
       }
     },
     {
-      "file": "titan_hit_colossus.m4a",
+      "file": "foe_hit_colossus.m4a",
       "sizeBytes": 28364,
       "pcmDurationSec": 1.1639,
       "postAacMaxAbsSample": 0.739787,
@@ -800,7 +800,7 @@
       }
     },
     {
-      "file": "titan_hit_mech.m4a",
+      "file": "foe_hit_mech.m4a",
       "sizeBytes": 16883,
       "pcmDurationSec": 0.64,
       "postAacMaxAbsSample": 0.751317,
@@ -815,7 +815,7 @@
       }
     },
     {
-      "file": "titan_swing_assassin.m4a",
+      "file": "foe_swing_assassin.m4a",
       "sizeBytes": 6544,
       "pcmDurationSec": 0.34,
       "postAacMaxAbsSample": 0.74099,
@@ -830,7 +830,7 @@
       }
     },
     {
-      "file": "titan_swing_colossus.m4a",
+      "file": "foe_swing_colossus.m4a",
       "sizeBytes": 24376,
       "pcmDurationSec": 0.9412,
       "postAacMaxAbsSample": 0.756517,
@@ -845,7 +845,7 @@
       }
     },
     {
-      "file": "titan_swing_mech.m4a",
+      "file": "foe_swing_mech.m4a",
       "sizeBytes": 15190,
       "pcmDurationSec": 0.58,
       "postAacMaxAbsSample": 0.729906,
@@ -860,7 +860,7 @@
       }
     },
     {
-      "file": "titan_whoosh_heavy.m4a",
+      "file": "foe_whoosh_heavy.m4a",
       "sizeBytes": 20602,
       "pcmDurationSec": 0.8108,
       "postAacMaxAbsSample": 0.725555,
@@ -875,7 +875,7 @@
       }
     },
     {
-      "file": "titan_whoosh_light.m4a",
+      "file": "foe_whoosh_light.m4a",
       "sizeBytes": 13462,
       "pcmDurationSec": 0.5,
       "postAacMaxAbsSample": 0.74627,
@@ -1383,7 +1383,7 @@
       }
     },
     {
-      "file": "vox_raidriar_atk_01.m4a",
+      "file": "vox_keeper_atk_01.m4a",
       "sizeBytes": 14730,
       "pcmDurationSec": 0.6,
       "postAacMaxAbsSample": 0.754266,
@@ -1398,7 +1398,7 @@
       }
     },
     {
-      "file": "vox_raidriar_atk_02.m4a",
+      "file": "vox_keeper_atk_02.m4a",
       "sizeBytes": 14642,
       "pcmDurationSec": 0.6,
       "postAacMaxAbsSample": 0.599202,
@@ -1413,7 +1413,7 @@
       }
     },
     {
-      "file": "vox_raidriar_heavy_01.m4a",
+      "file": "vox_keeper_heavy_01.m4a",
       "sizeBytes": 28118,
       "pcmDurationSec": 1.12,
       "postAacMaxAbsSample": 0.740805,
@@ -1428,7 +1428,7 @@
       }
     },
     {
-      "file": "vox_siris_atk_01.m4a",
+      "file": "vox_hero_atk_01.m4a",
       "sizeBytes": 34902,
       "pcmDurationSec": 1.4,
       "postAacMaxAbsSample": 0.737928,
@@ -1443,7 +1443,7 @@
       }
     },
     {
-      "file": "vox_siris_atk_02.m4a",
+      "file": "vox_hero_atk_02.m4a",
       "sizeBytes": 10786,
       "pcmDurationSec": 0.6,
       "postAacMaxAbsSample": 0.573192,
@@ -1458,7 +1458,7 @@
       }
     },
     {
-      "file": "vox_siris_atk_03.m4a",
+      "file": "vox_hero_atk_03.m4a",
       "sizeBytes": 30068,
       "pcmDurationSec": 1.225,
       "postAacMaxAbsSample": 0.735536,
@@ -1473,7 +1473,7 @@
       }
     },
     {
-      "file": "vox_siris_dodge_01.m4a",
+      "file": "vox_hero_dodge_01.m4a",
       "sizeBytes": 14860,
       "pcmDurationSec": 0.6,
       "postAacMaxAbsSample": 0.614065,
@@ -1488,7 +1488,7 @@
       }
     },
     {
-      "file": "vox_siris_dodge_02.m4a",
+      "file": "vox_hero_dodge_02.m4a",
       "sizeBytes": 10774,
       "pcmDurationSec": 0.6,
       "postAacMaxAbsSample": 0.677904,
@@ -1503,7 +1503,7 @@
       }
     },
     {
-      "file": "vox_siris_heavy_01.m4a",
+      "file": "vox_hero_heavy_01.m4a",
       "sizeBytes": 25921,
       "pcmDurationSec": 1.04,
       "postAacMaxAbsSample": 0.587645,
@@ -1518,7 +1518,7 @@
       }
     },
     {
-      "file": "vox_siris_hit_01.m4a",
+      "file": "vox_hero_hit_01.m4a",
       "sizeBytes": 12962,
       "pcmDurationSec": 0.6,
       "postAacMaxAbsSample": 0.642678,
@@ -1533,7 +1533,7 @@
       }
     },
     {
-      "file": "vox_siris_hit_02.m4a",
+      "file": "vox_hero_hit_02.m4a",
       "sizeBytes": 13426,
       "pcmDurationSec": 0.6,
       "postAacMaxAbsSample": 0.766317,
@@ -1548,7 +1548,7 @@
       }
     },
     {
-      "file": "vox_siris_riposte_01.m4a",
+      "file": "vox_hero_riposte_01.m4a",
       "sizeBytes": 27771,
       "pcmDurationSec": 1.115,
       "postAacMaxAbsSample": 0.649657,
@@ -1563,7 +1563,7 @@
       }
     },
     {
-      "file": "vox_siris_stagger_01.m4a",
+      "file": "vox_hero_stagger_01.m4a",
       "sizeBytes": 60130,
       "pcmDurationSec": 2.45,
       "postAacMaxAbsSample": 0.739662,
@@ -1668,7 +1668,7 @@
       }
     },
     {
-      "file": "vox_taunt_raidriar_01.m4a",
+      "file": "vox_taunt_keeper_01.m4a",
       "sizeBytes": 75820,
       "pcmDurationSec": 3.1,
       "postAacMaxAbsSample": 0.765638,
@@ -1683,7 +1683,7 @@
       }
     },
     {
-      "file": "vox_taunt_raidriar_02.m4a",
+      "file": "vox_taunt_keeper_02.m4a",
       "sizeBytes": 74718,
       "pcmDurationSec": 3.03,
       "postAacMaxAbsSample": 0.746889,
@@ -1698,7 +1698,7 @@
       }
     },
     {
-      "file": "vox_taunt_raidriar_03.m4a",
+      "file": "vox_taunt_keeper_03.m4a",
       "sizeBytes": 51742,
       "pcmDurationSec": 2.1,
       "postAacMaxAbsSample": 0.739996,
@@ -1713,7 +1713,7 @@
       }
     },
     {
-      "file": "vox_taunt_raidriar_04.m4a",
+      "file": "vox_taunt_keeper_04.m4a",
       "sizeBytes": 58879,
       "pcmDurationSec": 2.39,
       "postAacMaxAbsSample": 0.745679,
@@ -1728,7 +1728,7 @@
       }
     },
     {
-      "file": "vox_titan_hit_01.m4a",
+      "file": "vox_foe_hit_01.m4a",
       "sizeBytes": 12418,
       "pcmDurationSec": 0.45,
       "postAacMaxAbsSample": 0.773555,
@@ -1743,7 +1743,7 @@
       }
     },
     {
-      "file": "vox_titan_hit_02.m4a",
+      "file": "vox_foe_hit_02.m4a",
       "sizeBytes": 13431,
       "pcmDurationSec": 0.5,
       "postAacMaxAbsSample": 0.742998,
@@ -1758,7 +1758,7 @@
       }
     },
     {
-      "file": "vox_titan_hit_03.m4a",
+      "file": "vox_foe_hit_03.m4a",
       "sizeBytes": 13595,
       "pcmDurationSec": 0.52,
       "postAacMaxAbsSample": 0.771653,
@@ -1773,7 +1773,7 @@
       }
     },
     {
-      "file": "vox_titan_stagger_01.m4a",
+      "file": "vox_foe_stagger_01.m4a",
       "sizeBytes": 17959,
       "pcmDurationSec": 0.7,
       "postAacMaxAbsSample": 0.776926,

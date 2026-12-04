@@ -81,7 +81,7 @@ function dist3(a, b) {
 }
 
 test('1. Elden Ring Delayed Coil, Deep Knee Drop & Full-Body Torsion Across Renn & Lamp Court Wreckers', () => {
-  const hero = loadGLBInstance('assets/models/equipment/siris_arm_01.glb');
+  const hero = loadGLBInstance('assets/models/equipment/hero_arm_01.glb');
   const pelIdx = findNodeByExactName(hero, 'pelvis');
   const sp3Idx = findNodeByExactName(hero, 'spine_03');
   const wpnIdx = findNodeByExactName(hero, 'WeaponMountR');
@@ -142,11 +142,11 @@ test('1. Elden Ring Delayed Coil, Deep Knee Drop & Full-Body Torsion Across Renn
 
   // Verify Wrecker signature strikes (the Keeper, Bellman, the Cantor, Shield-Bash Kick, Sky Cleave)
   const foeChecks = [
-    ['assets/models/characters/titan_07.glb', 'Keeper_Helio_Tempest', 1.68, -0.20],
-    ['assets/models/characters/titan_28.glb', 'Bellman_Hydraulic_Slam', 1.82, -0.18],
-    ['assets/models/characters/titan_08.glb', 'Cantor_Mirror_Fury', 1.62, -0.18],
-    ['assets/models/characters/titan_01.glb', 'Foe_Shield_Bash_Kick', 1.38, -0.14],
-    ['assets/models/characters/titan_01.glb', 'Foe_Unblockable_Sky_Cleave', 1.62, -0.22],
+    ['assets/models/characters/foe_07.glb', 'Keeper_Helio_Tempest', 1.68, -0.20],
+    ['assets/models/characters/foe_28.glb', 'Bellman_Hydraulic_Slam', 1.82, -0.18],
+    ['assets/models/characters/foe_08.glb', 'Cantor_Mirror_Fury', 1.62, -0.18],
+    ['assets/models/characters/foe_01.glb', 'Foe_Shield_Bash_Kick', 1.38, -0.14],
+    ['assets/models/characters/foe_01.glb', 'Foe_Unblockable_Sky_Cleave', 1.62, -0.22],
   ];
   for (const [glbPath, clip, dur, reqDrop] of foeChecks) {
     const foe = loadGLBInstance(glbPath);
@@ -176,7 +176,7 @@ test('1. Elden Ring Delayed Coil, Deep Knee Drop & Full-Body Torsion Across Renn
 });
 
 test('2. Lost Ark Explosive S-Curve Whip, Bold Cross-Body Overshoot & Heroic Pose-Hold Follow-Through', () => {
-  const hero = loadGLBInstance('assets/models/equipment/siris_arm_06.glb');
+  const hero = loadGLBInstance('assets/models/equipment/hero_arm_06.glb');
   const wpnIdx = findNodeByExactName(hero, 'WeaponMountR');
   const pelIdx = findNodeByExactName(hero, 'pelvis');
 
@@ -259,7 +259,7 @@ test('2. Lost Ark Explosive S-Curve Whip, Bold Cross-Body Overshoot & Heroic Pos
 });
 
 test('3. Visceral Defensive Parries, Low-Slung Athletic Dodges, Whiplash Hit-Reacts & Theatrical Deaths/Intros', () => {
-  const hero = loadGLBInstance('assets/models/equipment/siris_arm_04.glb');
+  const hero = loadGLBInstance('assets/models/equipment/hero_arm_04.glb');
   const pelIdx = findNodeByExactName(hero, 'pelvis');
   const sp3Idx = findNodeByExactName(hero, 'spine_03');
   const wpnIdx = findNodeByExactName(hero, 'WeaponMountR');
@@ -305,17 +305,17 @@ test('3. Visceral Defensive Parries, Low-Slung Athletic Dodges, Whiplash Hit-Rea
   assert.ok(pelHH[1] - pel0[1] <= -0.18, `Hit_React_Heavy knee buckle (${(pelHH[1] - pel0[1]).toFixed(3)}m) <= -0.18m`);
 
   // Boss Intro & Death_Collapse presence
-  assert.equal(resolveBossIntroTauntCandidates('titan_07')[0], 'Intro_Taunt_Keeper');
+  assert.equal(resolveBossIntroTauntCandidates('foe_07')[0], 'Intro_Taunt_Keeper');
   assert.equal(resolveRigDeathCollapseCandidates('RIG_D_GIANT')[0], 'Death_Collapse_Giant');
 });
 
 test('4. SOMA-X Clavicle Guardrail, 180° Parry Mirror Accuracy & FSM Lost Ark / Elden Ring Kinetic Curves', () => {
   // 1) SOMA-X natural dropped clavicles (`minUpperArmDownDot >= 0.79`)
   for (const rel of [
-    'assets/models/equipment/siris_arm_01.glb',
-    'assets/models/equipment/siris_arm_08.glb',
-    'assets/models/characters/titan_07.glb',
-    'assets/models/characters/titan_28.glb',
+    'assets/models/equipment/hero_arm_01.glb',
+    'assets/models/equipment/hero_arm_08.glb',
+    'assets/models/characters/foe_07.glb',
+    'assets/models/characters/foe_28.glb',
   ]) {
     const inst = loadGLBInstance(rel);
     const uaL = findNodeByExactName(inst, 'upperarm_l');
@@ -341,8 +341,8 @@ test('4. SOMA-X Clavicle Guardrail, 180° Parry Mirror Accuracy & FSM Lost Ark /
   cam.setCombatAnchors(playerPos, foePos);
   cam.setState(CAMERA_STATES.COMBAT_LOCK, { snap: true });
   cam.update(0.016);
-  const foe = loadGLBInstance('assets/models/characters/titan_07.glb', foePos, 0);
-  const foeDb = getFoeById('titan_07');
+  const foe = loadGLBInstance('assets/models/characters/foe_07.glb', foePos, 0);
+  const foeDb = getFoeById('foe_07');
   const wpnIdx = findNodeByExactName(foe, 'WeaponMountR');
 
   const projTip = (clip, tSec) => {
@@ -409,7 +409,7 @@ test('4. SOMA-X Clavicle Guardrail, 180° Parry Mirror Accuracy & FSM Lost Ark /
   const events = [];
   const fsm = new CombatFSM({
     ebbIndex: 3,
-    foe: getFoeById('titan_07'),
+    foe: getFoeById('foe_07'),
     onEvent: (evt) => events.push(evt),
   });
   fsm._enterBreakWindow('PARRY_BREAK', 2.35, 5, { armPerfectParryRiposte: true, parryDir: DIR.R, windowPhase: 'ACTIVE_SWING' });
@@ -518,9 +518,9 @@ test('5. Coherent 360° Whole-Body Spin, Scapulohumeral Elevation & Hard Anatomi
   };
 
   const subjects = [
-    ['assets/models/characters/titan_07.glb', ['Keeper_Helio_Tempest', 'Foe_Unblockable_Sky_Cleave', 'Cantor_Mirror_Fury', 'Slash_L2R', 'Slash_UL2DR']],
-    ['assets/models/equipment/siris_arm_06.glb', ['Combo_Finish_Mega', 'Combo_Finish_Ultra', 'Super_Strike', 'Slash_L2R', 'Dodge_Left', 'Parry_Counter_Slash']],
-    ['assets/models/characters/titan_28.glb', ['Bellman_Hydraulic_Slam', 'Mech_Turret_Spin', 'Foe_Unblockable_Sky_Cleave']],
+    ['assets/models/characters/foe_07.glb', ['Keeper_Helio_Tempest', 'Foe_Unblockable_Sky_Cleave', 'Cantor_Mirror_Fury', 'Slash_L2R', 'Slash_UL2DR']],
+    ['assets/models/equipment/hero_arm_06.glb', ['Combo_Finish_Mega', 'Combo_Finish_Ultra', 'Super_Strike', 'Slash_L2R', 'Dodge_Left', 'Parry_Counter_Slash']],
+    ['assets/models/characters/foe_28.glb', ['Bellman_Hydraulic_Slam', 'Mech_Turret_Spin', 'Foe_Unblockable_Sky_Cleave']],
   ];
 
   for (const [rel, clips] of subjects) {

@@ -360,7 +360,7 @@ test('Directional Dodge Matrix, Zero Stamina, Shield Bleed/Break/Repair & Parry 
       ring: { id: 'rng_06', name: 'Lee Hitch', baseCooldownSec: 30, spells: [{ id: 'shield', tier: 1 }] },
     },
     foeSpec: {
-      id: 'titan_18',
+      id: 'foe_18',
       name: 'The Briner',
       level: 10,
       maxHP: 1000,
@@ -439,7 +439,7 @@ test('Scratch chip hit, Multi-Parry chain, Giant 1st & 2nd Weapon Disarm, Clash 
       totalShieldStat: 30,
     },
     foeSpec: {
-      id: 'titan_22',
+      id: 'foe_22',
       name: 'Tide-Ox',
       rig: 'RIG_D_GIANT',
       level: 15,
@@ -579,7 +579,7 @@ test('the Keeper 33% Throne Choice & Lv100+ Immunity, 1.75s Finishing Bonus, 1/N
       ],
     },
     foeSpec: {
-      id: 'titan_07',
+      id: 'foe_07',
       name: 'the Keeper',
       isKeeper: true,
       isFirstKeeperKillRun: true,
@@ -628,7 +628,7 @@ test('the Keeper 33% Throne Choice & Lv100+ Immunity, 1.75s Finishing Bonus, 1/N
   bossFsm.player.shieldHP = 11;
   bossFsm.initBattle(
     { maxHP: 1800, totalAttackStat: 250, totalShieldStat: 40 },
-    { id: 'titan_08', name: 'Mistress Evenlode, the Cantor', isCantor: true },
+    { id: 'foe_08', name: 'Mistress Evenlode, the Cantor', isCantor: true },
     { preserveAllState: true, autoEngage: true, skipIntro: true }
   );
   assert.equal(bossFsm.player.hp, 420); // Zero post-fight heal!
@@ -674,7 +674,7 @@ test('Direct interoperability with enemy_ai.js ATTACK_CHAINS (Stepback + Hit 1 a
   const fsm = new CombatFSM({
     rng: () => 0.99,
     playerSpec: { maxHP: 600, totalAttackStat: 25, totalShieldStat: 19 },
-    foeSpec: { id: 'titan_08', name: 'Mistress Evenlode, the Cantor', level: 150, maxHP: 12000, slashDamage: 950, parriesRequiredToBreak: 3 },
+    foeSpec: { id: 'foe_08', name: 'Mistress Evenlode, the Cantor', level: 150, maxHP: 12000, slashDamage: 950, parriesRequiredToBreak: 3 },
   });
   fsm.engageCombat(true);
   fsm.startFoeChain(ATTACK_CHAINS.A3);
@@ -705,7 +705,7 @@ test('V4 CombatFSM emits Dodge/Block lifecycle, Directional Parry clips & Guard-
     onEvent: (evt) => events.push(evt),
     playerSpec: { maxHP: 800, totalAttackStat: 40, totalShieldStat: 20 },
     foeSpec: {
-      id: 'titan_09',
+      id: 'foe_09',
       name: 'Warden',
       level: 8,
       maxHP: 400,
@@ -803,7 +803,7 @@ test('V4 CombatFSM emits Dodge/Block lifecycle, Directional Parry clips & Guard-
     rng: () => 0.99,
     onEvent: (evt) => v41Events.push(evt),
     playerSpec: { maxHP: 800, totalAttackStat: 40, totalShieldStat: 20 },
-    foeSpec: { id: 'titan_09', name: 'Warden', level: 8, maxHP: 400, slashDamage: 60, parriesRequiredToBreak: 1 },
+    foeSpec: { id: 'foe_09', name: 'Warden', level: 8, maxHP: 400, slashDamage: 60, parriesRequiredToBreak: 1 },
   });
   v41Fsm.engageCombat(true);
   v41Fsm.startFoeChain([
@@ -854,13 +854,13 @@ test('Cycle 01 Human-Speed Floors across all 16 ATTACK_CHAINS × 28 Wreckers, <=
           maxHP: 1000,
           slashDamage: 100,
           speedScalar: foe.combatProfile?.baseSpeedScalar ?? 1.25,
-          isKeeper: foe.id === 'titan_07',
+          isKeeper: foe.id === 'foe_07',
           parriesRequiredToBreak: 2,
         },
       });
       fsm.engageCombat(true);
       fsm.foe.hp = 200; // <= 35% HP Enraged!
-      if (foe.id === 'titan_07') fsm.foe.keeperPhase2 = true;
+      if (foe.id === 'foe_07') fsm.foe.keeperPhase2 = true;
 
       fsm.startFoeChain(chain);
       if (fsm.state === DUEL_STATES.FOE_STEPBACK) {
@@ -890,7 +890,7 @@ test('Cycle 01 Human-Speed Floors across all 16 ATTACK_CHAINS × 28 Wreckers, <=
   const clashFsm = new CombatFSM({
     rng: () => 0.01,
     playerSpec: { maxHP: 2000, totalAttackStat: 100, totalShieldStat: 30 },
-    foeSpec: { id: 'titan_28', name: 'Fathom Nine, the Bellman', level: 200, maxHP: 50000, slashDamage: 500 },
+    foeSpec: { id: 'foe_28', name: 'Fathom Nine, the Bellman', level: 200, maxHP: 50000, slashDamage: 500 },
   });
   clashFsm.engageCombat(true);
   clashFsm.startFoeChain([
@@ -931,7 +931,7 @@ test('Cycle 01 Human-Speed Floors across all 16 ATTACK_CHAINS × 28 Wreckers, <=
       if (e.type === 'PLAYER_SLASH_HIT' && e.finisherSpec) finEvents.push(e.finisherSpec);
     },
     playerSpec: { maxHP: 1000, totalAttackStat: 20, totalShieldStat: 20 },
-    foeSpec: { id: 'titan_01', name: 'Knight', level: 10, maxHP: 9999, slashDamage: 30 },
+    foeSpec: { id: 'foe_01', name: 'Knight', level: 10, maxHP: 9999, slashDamage: 30 },
   });
   finFsm.engageCombat(true);
   for (const seq of [
@@ -996,7 +996,7 @@ test('Cycle 03 Weapon-Weight Feel (42ms/58ms/78ms Hitstop, Ribbon Span, SFX Pitc
         if (e.type === 'PLAYER_SLASH_HIT' && e.finisherSpec) hugeHs = e.finisherSpec.hitstopSec;
       },
       playerSpec: { maxHP: 1000, totalAttackStat: 25, totalShieldStat: 20, weapon: wpn },
-      foeSpec: { id: 'titan_01', name: 'Knight', level: 5, maxHP: 5000, slashDamage: 25 },
+      foeSpec: { id: 'foe_01', name: 'Knight', level: 5, maxHP: 5000, slashDamage: 25 },
     });
     fsm.engageCombat(true);
     fsm._enterBreakWindow('PARRY_BREAK', 3.5, 5);
@@ -1008,11 +1008,11 @@ test('Cycle 03 Weapon-Weight Feel (42ms/58ms/78ms Hitstop, Ribbon Span, SFX Pitc
     assert.equal(hugeHs, expectedHs, `${wpn.name} HUGE finisher hitstop must be ${expectedHs}s`);
   }
 
-  // 2) Dual-Blade `RIG_C_DUAL` (`the Tallywife` `titan_21`) emits BOTH `foe_sword` AND `foe_offhand` 120Hz ribbons!
+  // 2) Dual-Blade `RIG_C_DUAL` (`the Tallywife` `foe_21`) emits BOTH `foe_sword` AND `foe_offhand` 120Hz ribbons!
   const dualGame = new EbbGame({ rng: () => 0.5 });
   await dualGame.boot({ searchParams: '?autostart=root_vault' });
   await dualGame.enterNode('NODE_15', { autoEngage: true, skipIntro: true });
-  assert.equal(dualGame.combatFSM.foe.id, 'titan_21');
+  assert.equal(dualGame.combatFSM.foe.id, 'foe_21');
   assert.equal(dualGame.sceneActors.foe.attachments.has('offhand'), true);
   dualGame.combatFSM.startFoeChain([
     {
@@ -1164,15 +1164,15 @@ test('Cycle 04 First-Class Mac Keyboard + Right-Mouse Controls, spawnLootFountai
     triggersBlockBreakOnFinal: true,
   };
   assert.equal(
-    resolveFoeSwingAnimAndSpeed(heavyFinisher, getFoeById('titan_07'), null).candidates[0],
+    resolveFoeSwingAnimAndSpeed(heavyFinisher, getFoeById('foe_07'), null).candidates[0],
     'Keeper_Helio_Tempest'
   );
   assert.equal(
-    resolveFoeSwingAnimAndSpeed(heavyFinisher, getFoeById('titan_28'), null).candidates[0],
+    resolveFoeSwingAnimAndSpeed(heavyFinisher, getFoeById('foe_28'), null).candidates[0],
     'Bellman_Hydraulic_Slam'
   );
   assert.equal(
-    resolveFoeSwingAnimAndSpeed(heavyFinisher, getFoeById('titan_08'), null).candidates[0],
+    resolveFoeSwingAnimAndSpeed(heavyFinisher, getFoeById('foe_08'), null).candidates[0],
     'Cantor_Mirror_Fury'
   );
 });
@@ -1220,9 +1220,9 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
     ],
   };
   for (const [foeId, expectedClip, expectedApexFrac] of [
-    ['titan_07', 'Keeper_Helio_Tempest', 0.655],
-    ['titan_28', 'Bellman_Hydraulic_Slam', 0.605],
-    ['titan_08', 'Cantor_Mirror_Fury', 0.680],
+    ['foe_07', 'Keeper_Helio_Tempest', 0.655],
+    ['foe_28', 'Bellman_Hydraulic_Slam', 0.605],
+    ['foe_08', 'Cantor_Mirror_Fury', 0.680],
   ]) {
     const sw = {
       attackCategory: 'WEAPON_HEAVY',
@@ -1541,14 +1541,14 @@ test('Cycle 07 Musical 5-Hit Combo Crescendo Tempo/Pitch & Dramatic Giant Weapon
   assert.equal(c5.animSpeedMult, 1.00);
   assert.deepEqual([c1.pitchMult, c2.pitchMult, c3.pitchMult, c4.pitchMult, c5.pitchMult], [1.00, 1.04, 1.08, 1.12, 1.16]);
 
-  // 2) Live `EbbGame` 5-hit ULTRA chain (`L, R, U, D, L`) + Giant 1st & 2nd Weapon Disarm (`titan_24` Pillar -> Bare-Handed)!
+  // 2) Live `EbbGame` 5-hit ULTRA chain (`L, R, U, D, L`) + Giant 1st & 2nd Weapon Disarm (`foe_24` Pillar -> Bare-Handed)!
   const game = new EbbGame({ rng: () => 0.5 });
   await game.boot({ searchParams: '?autostart=combat' });
   const fsm = game.combatFSM;
   fsm.foe.maxHP = 99999;
   fsm.foe.hp = 99999;
 
-  const SWING_CUES = new Set(['slash_whoosh', 'wpn_swing_light', 'wpn_swing_heavy', 'infinity_blade_swing']);
+  const SWING_CUES = new Set(['slash_whoosh', 'wpn_swing_light', 'wpn_swing_heavy', 'relic_blade_swing']);
   const whooshPitches = [];
   const origPlaySfx = game.audio.playSFX.bind(game.audio);
   game.audio.playSFX = (id, opts = {}) => {
@@ -1582,8 +1582,8 @@ test('Cycle 07 Musical 5-Hit Combo Crescendo Tempo/Pitch & Dramatic Giant Weapon
   }
   assert.equal(fsm.worldTimeScale, 0.20, '5th ULTRA finisher must drop into weighty 0.20x slow-mo slam');
 
-  // 3) Giant 1st & 2nd Weapon Disarm Spectacle (`titan_24` Moss Golem -> Stage 1 Uprooted Pillar -> Stage 2 Bare-Handed)!
-  fsm.foe.id = 'titan_24';
+  // 3) Giant 1st & 2nd Weapon Disarm Spectacle (`foe_24` Moss Golem -> Stage 1 Uprooted Pillar -> Stage 2 Bare-Handed)!
+  fsm.foe.id = 'foe_24';
   fsm.foe.rig = 'RIG_D_GIANT';
   fsm.foe.undisarmable = false;
   fsm.foe.disarmStage = 0;
@@ -1617,7 +1617,7 @@ test('Cycle 07 Musical 5-Hit Combo Crescendo Tempo/Pitch & Dramatic Giant Weapon
   assert.ok(cameraPunches >= 1, 'Giant disarm must trigger camera impact punch');
   assert.ok(
     subAlerts.some((a) => a.text.includes('WEAPON DISARMED!') && a.text.includes('UPROOTED PILLAR!')),
-    `Stage 1 titan_24 disarm must emit UPROOTED PILLAR! sub-alert, got: ${JSON.stringify(subAlerts)}`
+    `Stage 1 foe_24 disarm must emit UPROOTED PILLAR! sub-alert, got: ${JSON.stringify(subAlerts)}`
   );
 
   // Trigger Stage 2 Disarm (`1 -> 2`: Bare-Handed Rage!)
@@ -1639,10 +1639,10 @@ test('Cycle 08 6-Foe Playable 1v1 PvP Roster (`MP_PLAYABLE_FOES`) & Escalating T
   const { MP_PLAYABLE_FOES, MultiplayerArenaMatch } = await import('../public/js/game/bloodlines.js');
   const { createFreshSaveSlot } = await import('../public/js/game/save_system.js');
 
-  // 1) Verify `MP_PLAYABLE_FOES` has all 6 iconic Wreckers with `titan_01` (*Shingle-Picker*) first (`unlockGold: 0`)!
+  // 1) Verify `MP_PLAYABLE_FOES` has all 6 iconic Wreckers with `foe_01` (*Shingle-Picker*) first (`unlockGold: 0`)!
   assert.deepEqual(
     MP_PLAYABLE_FOES.map((t) => t.foeId),
-    ['titan_01', 'titan_09', 'titan_11', 'titan_14', 'titan_17', 'titan_26']
+    ['foe_01', 'foe_09', 'foe_11', 'foe_14', 'foe_17', 'foe_26']
   );
   assert.equal(MP_PLAYABLE_FOES[0].unlockGold, 0);
 
@@ -1992,14 +1992,14 @@ test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) 
 
   // 1) Canonical 5 Bespoke Boss Entrance Routings + Graceful `Intro_Taunt` Fallback
   const expectedBossIntros = [
-    ['titan_07', 'Intro_Taunt_Keeper', 'NODE_11'],
-    ['titan_28', 'Intro_Taunt_Bellman', 'NODE_18'],
-    ['titan_25', 'Intro_Taunt_Windlass', 'NODE_16'],
-    ['titan_21', 'Intro_Taunt_Tallywife', 'NODE_15'],
-    ['titan_18', 'Intro_Taunt_Briner', 'NODE_17'],
+    ['foe_07', 'Intro_Taunt_Keeper', 'NODE_11'],
+    ['foe_28', 'Intro_Taunt_Bellman', 'NODE_18'],
+    ['foe_25', 'Intro_Taunt_Windlass', 'NODE_16'],
+    ['foe_21', 'Intro_Taunt_Tallywife', 'NODE_15'],
+    ['foe_18', 'Intro_Taunt_Briner', 'NODE_17'],
   ];
   assert.equal(Object.keys(BOSS_INTRO_TAUNT_BY_FOE_ID).length, 5);
-  assert.deepEqual(resolveBossIntroTauntCandidates('titan_09'), ['Intro_Taunt', 'Idle_Combat']);
+  assert.deepEqual(resolveBossIntroTauntCandidates('foe_09'), ['Intro_Taunt', 'Idle_Combat']);
 
   const game = new EbbGame({ rng: () => 0.5 });
   await game.boot({ searchParams: '?autostart=combat' });
@@ -2070,14 +2070,14 @@ test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) 
             maxHP: stats.maxHp,
             slashDamage: stats.slashDmg,
             speedScalar: stats.speedScalar,
-            isKeeper: foe.id === 'titan_07',
+            isKeeper: foe.id === 'foe_07',
             parriesRequiredToBreak: stats.parriesRequired,
           },
         });
         fsm.engageCombat(true);
         // Stress worst-case speed stacking: <35% HP Enrage + the Keeper Phase 2!
         fsm.foe.hp = Math.max(1, Math.floor(fsm.foe.maxHP * 0.25));
-        if (foe.id === 'titan_07') fsm.foe.keeperPhase2 = true;
+        if (foe.id === 'foe_07') fsm.foe.keeperPhase2 = true;
 
         fsm.startFoeChain(chain);
         while (fsm.state === DUEL_STATES.FOE_STEPBACK) {
@@ -2451,11 +2451,11 @@ test('Cycle 12 Perfect-Parry `1.35x` `RIPOSTE!` Counter-Slash (`Parry_Counter_Sl
   );
 
   // 3) Rig-Timed Death Shockwaves + Heavy Camera Thud (`RIG_D_GIANT`: `0.58s` knee-drop + `1.18s` final crash; `RIG_E_MECH`: `1.12s` reactor crash)
-  // 3a) `RIG_D_GIANT` (`titan_22` Tide-Ox)
-  await game.spawnFoeActor('titan_22', [0, 0, -1.375], 0, [0, 0, 1.375]);
+  // 3a) `RIG_D_GIANT` (`foe_22` Tide-Ox)
+  await game.spawnFoeActor('foe_22', [0, 0, -1.375], 0, [0, 0, 1.375]);
   game.currentEncounterSpec = {
     nodeId: 'NODE_01',
-    foeId: 'titan_22',
+    foeId: 'foe_22',
     level: 15,
     maxHP: 500,
     slashDamage: 45,
@@ -2505,11 +2505,11 @@ test('Cycle 12 Perfect-Parry `1.35x` `RIPOSTE!` Counter-Slash (`Parry_Counter_Sl
   assert.ok(game._deathShockwavesFired[1].punchStrength >= 1.0);
   assert.equal(cameraPunches.some((p) => p.kind === 'GIANT_FINAL_CRASH'), true);
 
-  // 3b) `RIG_E_MECH` (`titan_26` Lamp-Engine): single reactor shutdown crash at `1.12s`!
-  await game.spawnFoeActor('titan_26', [0, 0, -1.375], 0, [0, 0, 1.375]);
+  // 3b) `RIG_E_MECH` (`foe_26` Lamp-Engine): single reactor shutdown crash at `1.12s`!
+  await game.spawnFoeActor('foe_26', [0, 0, -1.375], 0, [0, 0, 1.375]);
   game.currentEncounterSpec = {
     nodeId: 'NODE_01',
-    foeId: 'titan_26',
+    foeId: 'foe_26',
     level: 25,
     maxHP: 500,
     slashDamage: 60,
@@ -3176,22 +3176,22 @@ test('Cycle 15 Foe_Shield_Bash_Kick & Foe_Unblockable_Sky_Cleave Routing (Gracef
       scaledWindupSec: 0.68,
       activeWindowSec: 0.12,
     };
-    const cands = resolveFoeBigMoveCandidates(sw, getFoeById('titan_09'));
+    const cands = resolveFoeBigMoveCandidates(sw, getFoeById('foe_09'));
     assert.equal(cands?.[0], 'Foe_Shield_Bash_Kick');
-    const primaryRes = resolveFoeSwingAnimAndSpeed(sw, getFoeById('titan_09'), mockWithBigMoves);
+    const primaryRes = resolveFoeSwingAnimAndSpeed(sw, getFoeById('foe_09'), mockWithBigMoves);
     assert.equal(primaryRes.matchedClipName, 'Foe_Shield_Bash_Kick');
     assert.equal(primaryRes.apexFrac, 0.580);
-    const fbRes = resolveFoeSwingAnimAndSpeed(sw, getFoeById('titan_09'), mockFallbackOnly);
+    const fbRes = resolveFoeSwingAnimAndSpeed(sw, getFoeById('foe_09'), mockFallbackOnly);
     assert.equal(fbRes.matchedClipName, expectedFallback);
   }
 
   // (b) Climactic `GUARD_CRUSH_UNBLOCKABLE` Overhead Heavies across all 5 Rig families -> `Foe_Unblockable_Sky_Cleave` + rig fallback!
   for (const [foeId, expectedRigFallback] of [
-    ['titan_01', 'Combo_Finish_Heavy'],   // RIG_A_KNIGHT
-    ['titan_09', 'Combo_Finish_Heavy'],   // RIG_B_BRUTE
-    ['titan_21', 'Dual_Cross_Scissor'],   // RIG_C_DUAL
-    ['titan_22', 'Giant_Overhead_Smash'], // RIG_D_GIANT
-    ['titan_26', 'Bellman_Hydraulic_Slam'], // RIG_E_MECH (Lamp-Engine)
+    ['foe_01', 'Combo_Finish_Heavy'],   // RIG_A_KNIGHT
+    ['foe_09', 'Combo_Finish_Heavy'],   // RIG_B_BRUTE
+    ['foe_21', 'Dual_Cross_Scissor'],   // RIG_C_DUAL
+    ['foe_22', 'Giant_Overhead_Smash'], // RIG_D_GIANT
+    ['foe_26', 'Bellman_Hydraulic_Slam'], // RIG_E_MECH (Lamp-Engine)
   ]) {
     const sw = {
       moveName: 'Climactic Unblockable Sky Cleave',
@@ -3224,7 +3224,7 @@ test('Cycle 15 Foe_Shield_Bash_Kick & Foe_Unblockable_Sky_Cleave Routing (Gracef
     const floorFsm = new CombatFSM({
       ebbIndex: bl,
       survivorWave: wave,
-      foeSpec: { id: 'titan_21', name: 'Isaude Pell, the Tallywife', rig: 'RIG_C_DUAL', level: 200, maxHP: 9000, speedScalar: 1.55 },
+      foeSpec: { id: 'foe_21', name: 'Isaude Pell, the Tallywife', rig: 'RIG_C_DUAL', level: 200, maxHP: 9000, speedScalar: 1.55 },
     });
     floorFsm.engageCombat(true);
     floorFsm.foe.hp = Math.floor(floorFsm.foe.maxHP * 0.25); // <35% rage speed-up active!
@@ -3579,27 +3579,27 @@ test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura
   // 1) Pure mathematical verification of `resolveBossEnrageAuraState` & `COMBO_ESCALATION_SPARK_COUNTS`
   assert.deepEqual(COMBO_ESCALATION_SPARK_COUNTS, [24, 38, 54, 70]);
   assert.deepEqual(
-    resolveBossEnrageAuraState({ id: 'titan_09', hp: 400, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF),
+    resolveBossEnrageAuraState({ id: 'foe_09', hp: 400, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF),
     { intensity: 0.0, palette: null }
   );
   assert.equal(
-    resolveBossEnrageAuraState({ id: 'titan_09', hp: 300, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF).palette,
+    resolveBossEnrageAuraState({ id: 'foe_09', hp: 300, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF).palette,
     BOSS_ENRAGE_AURA_PALETTES.RAGE_CRIMSON
   );
   assert.equal(
-    resolveBossEnrageAuraState({ id: 'titan_07', isKeeper: true, keeperPhase2: true, hp: 320, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF).palette,
+    resolveBossEnrageAuraState({ id: 'foe_07', isKeeper: true, keeperPhase2: true, hp: 320, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF).palette,
     BOSS_ENRAGE_AURA_PALETTES.HELIO_AEGIS
   );
   assert.equal(
-    resolveBossEnrageAuraState({ id: 'titan_28', hp: 450, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF).palette,
+    resolveBossEnrageAuraState({ id: 'foe_28', hp: 450, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF).palette,
     BOSS_ENRAGE_AURA_PALETTES.MECH_ARC
   );
   assert.equal(
-    resolveBossEnrageAuraState({ id: 'titan_08', isCantor: true, hp: 450, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF).palette,
+    resolveBossEnrageAuraState({ id: 'foe_08', isCantor: true, hp: 450, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF).palette,
     BOSS_ENRAGE_AURA_PALETTES.VOID_VIOLET
   );
   assert.equal(
-    resolveBossEnrageAuraState({ id: 'titan_07', isKeeper: true, keeperPhase2: true, hp: 300, maxHP: 1000 }, DUEL_STATES.FINISHING_BONUS_PHASE).intensity,
+    resolveBossEnrageAuraState({ id: 'foe_07', isKeeper: true, keeperPhase2: true, hp: 300, maxHP: 1000 }, DUEL_STATES.FINISHING_BONUS_PHASE).intensity,
     0.0
   );
 
@@ -3645,7 +3645,7 @@ test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura
   fsm.foe.maxHP = 1000;
 
   // (a) Standard Wrecker >= 35% HP -> `0.0` -> drops `< 35%` HP -> `'RAGE_CRIMSON'`!
-  fsm.foe.id = 'titan_09';
+  fsm.foe.id = 'foe_09';
   fsm.foe.isKeeper = false;
   fsm.foe.hp = 500;
   game.stepFrame(FIXED_DT);
@@ -3656,22 +3656,22 @@ test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura
   assert.equal(auraCalls.at(-1)?.palette, 'RAGE_CRIMSON');
   assert.ok((auraCalls.at(-1)?.intensity ?? 0) > 0.62);
 
-  // (b) `titan_28` Bellman `< 50%` HP -> `'MECH_ARC'`!
-  fsm.foe.id = 'titan_28';
+  // (b) `foe_28` Bellman `< 50%` HP -> `'MECH_ARC'`!
+  fsm.foe.id = 'foe_28';
   fsm.foe.hp = 420; // 42% < 50%
   game.stepFrame(FIXED_DT);
   assert.equal(auraCalls.at(-1)?.palette, 'MECH_ARC');
   assert.ok((auraCalls.at(-1)?.intensity ?? 0) > 0.68);
 
-  // (c) `titan_08` the Cantor `< 50%` HP -> `'VOID_VIOLET'`!
-  fsm.foe.id = 'titan_08';
+  // (c) `foe_08` the Cantor `< 50%` HP -> `'VOID_VIOLET'`!
+  fsm.foe.id = 'foe_08';
   fsm.foe.hp = 400; // 40% < 50%
   game.stepFrame(FIXED_DT);
   assert.equal(auraCalls.at(-1)?.palette, 'VOID_VIOLET');
   assert.ok((auraCalls.at(-1)?.intensity ?? 0) > 0.68);
 
-  // (d) `titan_07` the Keeper Phase 2 -> `'HELIO_AEGIS'`!
-  fsm.foe.id = 'titan_07';
+  // (d) `foe_07` the Keeper Phase 2 -> `'HELIO_AEGIS'`!
+  fsm.foe.id = 'foe_07';
   fsm.foe.isKeeper = true;
   fsm.foe.keeperPhase2 = true;
   fsm.foe.hp = 300;
@@ -3696,7 +3696,7 @@ test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura
   game.combatFSM.foe.hp = 200;
   game.stepFrame(FIXED_DT);
   assert.equal(auraCalls.at(-1)?.palette, 'RAGE_CRIMSON');
-  game.combatFSM._emit('FOE_DEFEATED', { foeId: 'titan_09', rigClass: 'RIG_B_BRUTE' });
+  game.combatFSM._emit('FOE_DEFEATED', { foeId: 'foe_09', rigClass: 'RIG_B_BRUTE' });
   assert.equal(auraCalls.at(-1)?.intensity, 0.0, 'Wrecker defeat / victory must reset boss enrage aura to 0.0');
 
   // 3) 5-Hit `ULTRA` Combo Escalation (`L -> R -> U -> D -> L`) & 3-Hit `BIG`/`HUGE` + 4-Hit `MEGA` Escalation!
@@ -4451,7 +4451,7 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
   assert.equal(getGiantWeaponStage(0), 'CLUB');
   assert.equal(getGiantWeaponStage(1), 'PILLAR');
   assert.equal(getGiantWeaponStage(2), 'UNARMED');
-  assert.equal(getGiantWeaponStage({ id: 'titan_25', disarmStage: 2, undisarmable: true }), 'CLUB');
+  assert.equal(getGiantWeaponStage({ id: 'foe_25', disarmStage: 2, undisarmable: true }), 'CLUB');
   assert.equal(DUAL_WIELD_RHYTHM_FAIRNESS_SPEC.INITIAL_WINDUP_MIN_SEC, 0.42);
   assert.equal(DUAL_WIELD_RHYTHM_FAIRNESS_SPEC.INTER_BLADE_MIN_SEC, 0.36);
 
@@ -4465,12 +4465,12 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
   await game.boot({ searchParams: '?autostart=combat&fresh=1' });
 
   // =========================================================================
-  // 1) Live `RIG_D_GIANT` (`titan_24` Warden) 2-Stage Disarm: `CLUB -> PILLAR -> UNARMED`
+  // 1) Live `RIG_D_GIANT` (`foe_24` Warden) 2-Stage Disarm: `CLUB -> PILLAR -> UNARMED`
   // =========================================================================
   rendererStageCalls.length = 0;
   game.currentEncounterSpec = {
     nodeId: 'NODE_04',
-    foeId: 'titan_24',
+    foeId: 'foe_24',
     level: 25,
     maxHP: 3000,
     slashDamage: 85,
@@ -4478,7 +4478,7 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
     animRate: 1.0,
     isBoss: false,
   };
-  await game.spawnFoeActor('titan_24', [0, 0, -2.2], 0);
+  await game.spawnFoeActor('foe_24', [0, 0, -2.2], 0);
   await game.engageCurrentEncounter({ skipIntro: true });
 
   const fsm = game.combatFSM;
@@ -4510,7 +4510,7 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
   );
   assert.ok(
     game.sceneActors.foe.attachments.get('weapon')?.instance?.parsed?.label?.includes('wpn_giant_pillar'),
-    'Stage 1 PILLAR must attach wpn_giant_pillar.glb on titan_24'
+    'Stage 1 PILLAR must attach wpn_giant_pillar.glb on foe_24'
   );
   assert.equal(fsm._buildDefaultFoeChain().id, 'D2', 'Stage 1 PILLAR must select D2 chain');
 
@@ -4546,7 +4546,7 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
         ebbIndex: 50,
         survivorWave: 25,
         foeSpec: {
-          id: 'titan_22',
+          id: 'foe_22',
           rig: 'RIG_D_GIANT',
           level: 150,
           maxHP: 10000,
@@ -4585,10 +4585,10 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
     }
   }
 
-  // Verify the Windlass (`titan_25`, `undisarmable: true`) never disarms even at `<= 20%` HP!
+  // Verify the Windlass (`foe_25`, `undisarmable: true`) never disarms even at `<= 20%` HP!
   const windlassFsm = new CombatFSM({
     rng: () => 0.5,
-    foeSpec: { id: 'titan_25', rig: 'RIG_D_GIANT', maxHP: 5000, currentHP: 900, undisarmable: true },
+    foeSpec: { id: 'foe_25', rig: 'RIG_D_GIANT', maxHP: 5000, currentHP: 900, undisarmable: true },
   });
   windlassFsm.engageCombat(true);
   windlassFsm._enterBreakWindow('PARRY_BREAK', 2.95, 7);
@@ -4622,7 +4622,7 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
       survivorWave: 25,
       playerSpec: { maxHP: 1000 },
       foeSpec: {
-        id: 'titan_21', // Tallywife (`RIG_C_DUAL`)
+        id: 'foe_21', // Tallywife (`RIG_C_DUAL`)
         rig: 'RIG_C_DUAL',
         level: 120,
         maxHP: 8000,
@@ -4689,7 +4689,7 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
       survivorWave: 25,
       playerSpec: { maxHP: 1000 },
       foeSpec: {
-        id: 'titan_19', // Rigger (`RIG_C_DUAL`)
+        id: 'foe_19', // Rigger (`RIG_C_DUAL`)
         rig: 'RIG_C_DUAL',
         level: 120,
         maxHP: 8000,
@@ -5559,7 +5559,7 @@ test('Cycle 24 Post-Duel Combat Craft Telemetry & Rank Evaluator (S+ Flawless / 
       ring: { id: 'rng_01', spells: [{ spellId: 'fire', tier: 1 }] },
     },
     foeSpec: {
-      id: 'titan_01',
+      id: 'foe_01',
       name: 'Craft Audit Knight',
       level: 5,
       maxHP: 900,
@@ -5986,7 +5986,7 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
       autoEngage: true,
       skipIntro: true,
       playerSpec: { weapon: wpn },
-      foeSpec: { id: 'titan_07', level: 100, speedScalar: 1.35 },
+      foeSpec: { id: 'foe_07', level: 100, speedScalar: 1.35 },
     });
     for (const strike of [
       { attackCategory: 'WEAPON_LIGHT', trajectory: 'L -> R', windupDurationSec: 0.20, parryable: true },
@@ -6826,7 +6826,7 @@ test('Cycle 27 1,000-Step Seeded Multi-Device Adversarial / Boundary-Frame Chaos
       // Boundary Gate 3: `GIANT_DISARM_STAGE_1` (`<= 66%` HP) & `GIANT_DISARM_STAGE_2` (`<= 33%` HP) + `dt = 0.0001s`
       await game.enterNode('NODE_05', { autoEngage: true, skipIntro: true });
       game.combatFSM.foe.rig = 'RIG_D_GIANT';
-      game.combatFSM.foe.id = 'titan_24';
+      game.combatFSM.foe.id = 'foe_24';
       game.combatFSM.foe.undisarmable = false;
       game.combatFSM.foe.disarmStage = stepIdx === 360 ? 0 : 1;
       game.combatFSM.foe.maxHP = 1000;

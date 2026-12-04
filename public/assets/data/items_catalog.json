@@ -2918,7 +2918,7 @@
         "type": "boss_kill_store",
         "purchasableInStore": true,
         "minNgPlus": 0,
-        "bossId": "titan_07",
+        "bossId": "foe_07",
         "requiresSpringTide10": false,
         "description": "Unlocked for purchase in the Store (514,900 Gold) after defeating The Keeper of the False Light; opens the NODE_14A Tide Door."
       },
@@ -2991,7 +2991,7 @@
         "type": "boss_drop_free",
         "purchasableInStore": false,
         "minNgPlus": 0,
-        "bossId": "titan_18",
+        "bossId": "foe_18",
         "requiresSpringTide10": false,
         "description": "Guaranteed free drop upon defeating the Briner in the Brine Cistern (NODE_17)."
       },
@@ -3471,7 +3471,7 @@
         "type": "ng_plus",
         "purchasableInStore": true,
         "minNgPlus": 1,
-        "bossId": "titan_28",
+        "bossId": "foe_28",
         "requiresSpringTide10": false,
         "description": "Unlocked in Store upon entering the Next Moon after defeating the Bellman & the Cantor."
       },
@@ -3609,7 +3609,7 @@
         "type": "ng_plus",
         "purchasableInStore": true,
         "minNgPlus": 1,
-        "bossId": "titan_28",
+        "bossId": "foe_28",
         "requiresSpringTide10": false,
         "description": "Unlocked in Store upon entering the Next Moon after defeating the Bellman."
       },
@@ -5060,7 +5060,7 @@
         "type": "boss_drop_free",
         "purchasableInStore": false,
         "minNgPlus": 0,
-        "bossId": "titan_25",
+        "bossId": "foe_25",
         "requiresSpringTide10": false,
         "description": "Guaranteed free drop upon defeating the Windlass in the Windlass Pit (NODE_16)."
       },
@@ -5224,7 +5224,7 @@
         "type": "ng_plus",
         "purchasableInStore": true,
         "minNgPlus": 1,
-        "bossId": "titan_28",
+        "bossId": "foe_28",
         "requiresSpringTide10": false,
         "description": "Unlocked in Store upon entering the Next Moon after defeating the Bellman."
       },
@@ -7210,7 +7210,7 @@
         "type": "ng_plus",
         "purchasableInStore": true,
         "minNgPlus": 1,
-        "bossId": "titan_28",
+        "bossId": "foe_28",
         "requiresSpringTide10": false,
         "description": "Unlocked in Store upon entering NewGame+ (pairs with Fathom Nine Dress)."
       },
@@ -7616,7 +7616,7 @@
       },
       "equivalentHPBonus": 360,
       "enchantment": null,
-      "modelPath": "assets/models/equipment/siris_arm_01.glb",
+      "modelPath": "assets/models/equipment/hero_arm_01.glb",
       "iconPath": "assets/ui/icons/arm_01.webp",
       "description": "A knee-length tar-black oilskin over a cork vest. What a pilot wears.",
       "visualRecipe": {
@@ -7665,7 +7665,7 @@
       },
       "equivalentHPBonus": 600,
       "enchantment": null,
-      "modelPath": "assets/models/equipment/siris_arm_02.glb",
+      "modelPath": "assets/models/equipment/hero_arm_02.glb",
       "iconPath": "assets/ui/icons/arm_02.webp",
       "description": "Layered canvas with cork blocks laced across the chest and shoulders.",
       "visualRecipe": {
@@ -7718,7 +7718,7 @@
         "tier": 1,
         "label": "XPGain+"
       },
-      "modelPath": "assets/models/equipment/siris_arm_03.glb",
+      "modelPath": "assets/models/equipment/hero_arm_03.glb",
       "iconPath": "assets/ui/icons/arm_03.webp",
       "description": "Lengths of anchor chain laced over oilskin. Heavy, plain, and dependable.",
       "visualRecipe": {
@@ -7767,7 +7767,7 @@
       },
       "equivalentHPBonus": 1260,
       "enchantment": null,
-      "modelPath": "assets/models/equipment/siris_arm_04.glb",
+      "modelPath": "assets/models/equipment/hero_arm_04.glb",
       "iconPath": "assets/ui/icons/arm_04.webp",
       "description": "Hull copper cut into plates and laced on in rows, as the Cantor wears beneath her flags.",
       "visualRecipe": {
@@ -7816,7 +7816,7 @@
       },
       "equivalentHPBonus": 1680,
       "enchantment": null,
-      "modelPath": "assets/models/equipment/siris_arm_05.glb",
+      "modelPath": "assets/models/equipment/hero_arm_05.glb",
       "iconPath": "assets/ui/icons/arm_05.webp",
       "description": "Scales of Stack basalt on a rope harness, grey-green and immovable.",
       "visualRecipe": {
@@ -7865,7 +7865,7 @@
       },
       "equivalentHPBonus": 2040,
       "enchantment": null,
-      "modelPath": "assets/models/equipment/siris_arm_06.glb",
+      "modelPath": "assets/models/equipment/hero_arm_06.glb",
       "iconPath": "assets/ui/icons/arm_06.webp",
       "description": "The Keeper's burn-gold oilskin mantle, scorched at the hem, over asbestos-white cloth.",
       "visualRecipe": {
@@ -7914,7 +7914,7 @@
       },
       "equivalentHPBonus": 3120,
       "enchantment": null,
-      "modelPath": "assets/models/equipment/siris_arm_07.glb",
+      "modelPath": "assets/models/equipment/hero_arm_07.glb",
       "iconPath": "assets/ui/icons/arm_07.webp",
       "description": "An Iron Guard rig in matt black, with a blue shuttered glow at the seams.",
       "visualRecipe": {
@@ -7951,7 +7951,7 @@
         "type": "ng_plus",
         "purchasableInStore": true,
         "minNgPlus": 1,
-        "bossId": "titan_28",
+        "bossId": "foe_28",
         "requiresSpringTide10": false,
         "description": "Unlocked in Store upon entering the Next Moon after defeating the Bellman."
       },
@@ -7967,7 +7967,7 @@
         "tier": 3,
         "label": "XPGain+++"
       },
-      "modelPath": "assets/models/equipment/siris_arm_08.glb",
+      "modelPath": "assets/models/equipment/hero_arm_08.glb",
       "iconPath": "assets/ui/icons/arm_08.webp",
       "description": "The clockwork diving dress itself: riveted copper, lead soles, bellows on the back. Nothing protects better.",
       "visualRecipe": {
@@ -8020,7 +8020,7 @@
         "tier": 3,
         "label": "XPGain+++"
       },
-      "modelPath": "assets/models/equipment/siris_arm_09.glb",
+      "modelPath": "assets/models/equipment/hero_arm_09.glb",
       "iconPath": "assets/ui/icons/arm_09.webp",
       "description": "The same dress after a season on the seabed. It hits back.",
       "visualRecipe": {
@@ -8975,7 +8975,7 @@
         "type": "boss_drop_free",
         "purchasableInStore": false,
         "minNgPlus": 0,
-        "bossId": "titan_21",
+        "bossId": "foe_21",
         "requiresSpringTide10": false,
         "description": "Guaranteed free drop upon defeating the Tallywife in the Counting Vault (NODE_15)."
       },
@@ -9207,7 +9207,7 @@
         "type": "ng_plus",
         "purchasableInStore": true,
         "minNgPlus": 1,
-        "bossId": "titan_28",
+        "bossId": "foe_28",
         "requiresSpringTide10": false,
         "description": "Unlocked in Store upon entering NewGame+."
       },

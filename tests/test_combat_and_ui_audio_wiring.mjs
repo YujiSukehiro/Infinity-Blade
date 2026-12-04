@@ -116,7 +116,7 @@ test("2. Distinct Weapon Classes, Elemental Overlays & Wrecker Archetypes resolv
 
   assert.equal(stdSword.swingCue, "slash_whoosh");
   assert.equal(stdSword.hitCue, "hit_flesh_armor");
-  assert.equal(infBlade.swingCue, "infinity_blade_swing");
+  assert.equal(infBlade.swingCue, "relic_blade_swing");
   assert.equal(infBlade.hitCue, "wpn_hit_heavy_crush");
   assert.equal(lightWpn.swingCue, "wpn_swing_light");
   assert.equal(lightWpn.hitCue, "wpn_hit_slash_light");
@@ -138,20 +138,20 @@ test("2. Distinct Weapon Classes, Elemental Overlays & Wrecker Archetypes resolv
   assert.ok(observedClasses.has("KEY_RELIC"));
 
   // Verify Wrecker archetypes resolve to distinct swings, player-hit impacts & vocal archetypes
-  const keeper = resolveFoeActionAudio("titan_07", { isHeavy: true });
-  const colossus = resolveFoeActionAudio("titan_22", { isHeavy: true });
-  const assassin = resolveFoeActionAudio("titan_19", { isHeavy: false });
-  const mech = resolveFoeActionAudio("titan_28", { isHeavy: true });
-  const knight = resolveFoeActionAudio("titan_01", { isHeavy: false });
+  const keeper = resolveFoeActionAudio("foe_07", { isHeavy: true });
+  const colossus = resolveFoeActionAudio("foe_22", { isHeavy: true });
+  const assassin = resolveFoeActionAudio("foe_19", { isHeavy: false });
+  const mech = resolveFoeActionAudio("foe_28", { isHeavy: true });
+  const knight = resolveFoeActionAudio("foe_01", { isHeavy: false });
 
-  assert.equal(keeper.swingCue, "infinity_blade_swing");
-  assert.equal(colossus.swingCue, "titan_swing_colossus");
-  assert.equal(colossus.hitPlayerCue, "titan_hit_colossus");
-  assert.equal(assassin.swingCue, "titan_swing_assassin");
+  assert.equal(keeper.swingCue, "relic_blade_swing");
+  assert.equal(colossus.swingCue, "foe_swing_colossus");
+  assert.equal(colossus.hitPlayerCue, "foe_hit_colossus");
+  assert.equal(assassin.swingCue, "foe_swing_assassin");
   assert.equal(assassin.vocalArchetype, FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN);
-  assert.equal(mech.swingCue, "titan_swing_mech");
-  assert.equal(mech.hitPlayerCue, "titan_hit_mech");
-  assert.equal(knight.swingCue, "titan_whoosh_light");
+  assert.equal(mech.swingCue, "foe_swing_mech");
+  assert.equal(mech.hitPlayerCue, "foe_hit_mech");
+  assert.equal(knight.swingCue, "foe_whoosh_light");
   assert.equal(resolveFoeVocalArchetype({ rigClass: "RIG_C_DUAL" }), FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN);
   assert.ok(FOES_DB.length >= 28);
 });
@@ -186,14 +186,14 @@ test("3. main.js & 9 UI screens wire playWeaponSwing, playWeaponHit, playFoeSwin
 
   await mixer.playWeaponSwing({ id: "wpn_test_rapier", weaponArchetype: "rapier" });
   await mixer.playWeaponHit({ id: "wpn_test_fire_axe", weaponArchetype: "axe", element: { type: "fire", amount: 50 } });
-  await mixer.playFoeSwing("titan_22", { isHeavy: true });
-  await mixer.playFoeHitPlayer("titan_28", { isHeavy: true });
+  await mixer.playFoeSwing("foe_22", { isHeavy: true });
+  await mixer.playFoeHitPlayer("foe_28", { isHeavy: true });
 
   assert.deepEqual(playedCues, [
     "wpn_swing_light",
     "wpn_hit_heavy_crush",
     "wpn_elem_fire",
-    "titan_swing_colossus",
-    "titan_hit_mech",
+    "foe_swing_colossus",
+    "foe_hit_mech",
   ]);
 });

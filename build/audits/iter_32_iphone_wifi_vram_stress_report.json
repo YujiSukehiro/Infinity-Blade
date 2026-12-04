@@ -119,7 +119,7 @@
     "hasPlayerRibbon": true,
     "clippedWhitePixelRatio": 0,
     "combatVocalPlayed": true,
-    "combatVocalCueId": "vox_taunt_raidriar_01",
+    "combatVocalCueId": "vox_taunt_keeper_01",
     "mixerV2TopologyOk": true,
     "zoneConvolverIsNull": true,
     "parryPerfectRingDecoded": true,

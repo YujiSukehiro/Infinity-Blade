@@ -3,7 +3,7 @@
 **Author:** `@enemies-bosses`  
 **Phase:** Cycle 01 — Phase 1A (Read-Only Quantitative Audit & Phase 1B Engineering Specification)  
 **Free Disk Verified (`df -h .`):** `159 GiB` available (`99 GiB` above the `60 GiB` floor)  
-**Target Files for Phase 1B:** `tools/mesh_builders/build_characters.py`, `public/assets/models/characters/forge_shared_clips.glb`, `public/assets/models/equipment/siris_arm_01..09.glb`, `public/assets/models/characters/titan_01..28.glb`
+**Target Files for Phase 1B:** `tools/mesh_builders/build_characters.py`, `public/assets/models/characters/forge_shared_clips.glb`, `public/assets/models/equipment/hero_arm_01..09.glb`, `public/assets/models/characters/foe_01..28.glb`
 
 ---
 
@@ -31,7 +31,7 @@ Scanning all 84 raw `Kimodo` clips revealed **major high-energy acrobatic & heav
 
 ## 2. Quantitative Biomechanical Audit of Current 46 Embedded Character Clips
 
-Measured directly from `public/assets/models/equipment/siris_arm_01.glb` (`WeaponMountR` blade tip at `+0.95m`) and `titan_07.glb` / `titan_22.glb` / `titan_28.glb`:
+Measured directly from `public/assets/models/equipment/hero_arm_01.glb` (`WeaponMountR` blade tip at `+0.95m`) and `foe_07.glb` / `foe_22.glb` / `foe_28.glb`:
 
 | Clip Name | Dur (s) | Pelvis ΔY | Pelvis ΔX | Pelvis ΔZ | Spine Twist | Spine Lean | Max Knee Δ | Tip Arc | Peak Tip Speed | Audit Verdict |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -49,15 +49,15 @@ Measured directly from `public/assets/models/equipment/siris_arm_01.glb` (`Weapo
 | `Block_Impact` / `_Light` | 0.90–1.30 | **0.6–8.9 cm** | 0.0 cm | **0.0 cm** | 3–14° | 5–34° | **6.0–44°** | 1.21 m | 3.0 m/s | `Block_Impact_Light` has `0.6cm` drop & `0cm` `-Z` slide! |
 | `Parry_Deflect` / `L` / `R` | 0.90 | **0.8–5.2 cm** | 0.0 cm | **0.0 cm** | **5.5–8.5°** | 5.8–16° | **7.4–26°** | 1.06–4.4m | **2.8–16m/s**| `Parry_Left` (`2.8 m/s`!) lacks explosive counter-torque! |
 | `Shield_Break_Stagger` | 2.00 | **0.6 cm** | 0.0 cm | **0.0 cm** | **3.2°** | 10.4° | **4.3°** | 2.69 m | 4.2 m/s | **STATIC STATUE** — needs heavy reel & `-18cm` knee buckle! |
-| `Dizzy_Stun_Open` (Non-Sov) | 2.00 | **0.6 cm** | 0.0 cm | **0.0 cm** | **3.2°** | 10.4° | **4.3°** | 2.69 m | 4.2 m/s | **STATIC** (`titan_22` Troll `1.0cm` vs the Keeper `60.3cm`!) |
+| `Dizzy_Stun_Open` (Non-Sov) | 2.00 | **0.6 cm** | 0.0 cm | **0.0 cm** | **3.2°** | 10.4° | **4.3°** | 2.69 m | 4.2 m/s | **STATIC** (`foe_22` Troll `1.0cm` vs the Keeper `60.3cm`!) |
 | `Super_Activation` | 3.20 | **3.4 cm** | 0.0 cm | **0.0 cm** | 19.9° | 52.3° | **22.5°** | 7.91 m | 10.3 m/s | **LACKS HEROIC SPECTACLE** — `3.4cm` hip motion over `3.2s`! |
 | `Magic_Cast_Rune` | 2.00 | 21.5 cm | 0.0 cm | **0.0 cm** | 25.5° | 33.3° | 71.4° | 12.21 m | 22.0 m/s | Needs left-hand arcane palm projection + recoil blast! |
 | `Attack_Punch_Backhand` | 1.20 | **0.2 cm** | 0.0 cm | **0.0 cm** | **7.9°** | **0.8°** | **2.6°** | 2.12 m | 6.3 m/s | **STATIC** — needs full hip/shoulder whip! |
 
-### Additional Sovereign Boss Findings (`titan_07` the Keeper, `titan_22` Troll, `titan_28` Bellman)
-- **`titan_07.glb` (`the Keeper`)**: `Dizzy_Stun_Open` (`60.3 cm` kneel) and `Death_Collapse` (`71.0 cm`) have great drop, **but `Slash_L2R` (`0.7 cm`), `Combo_Finish_Heavy` (`2.6 cm`), and `Attack_Shield_Bash` (`1.3 cm`) have nearly frozen pelvis height**! Adding grounded lower-body knee-drive + forward hip surge makes the Keeper's strikes feel terrifyingly heavy.
-- **`titan_28.glb` (`Bellman`)**: `Combo_Finish_Heavy` (`1.2 cm`) and `Super_Activation` (`2.8 cm`) lack heavy hydraulic mech stomp/crouch weight transfer.
-- **`titan_22.glb` (`Troll` / Non-Sovereign Giants & Knights)**: `Dizzy_Stun_Open` (`1.0 cm`) and `Intro_Taunt` (`0.5 cm`) use generic upright clips instead of deep staggered exhaustion (`-28 cm` slumped sway) and roaring chest-beating intimidation!
+### Additional Sovereign Boss Findings (`foe_07` the Keeper, `foe_22` Troll, `foe_28` Bellman)
+- **`foe_07.glb` (`the Keeper`)**: `Dizzy_Stun_Open` (`60.3 cm` kneel) and `Death_Collapse` (`71.0 cm`) have great drop, **but `Slash_L2R` (`0.7 cm`), `Combo_Finish_Heavy` (`2.6 cm`), and `Attack_Shield_Bash` (`1.3 cm`) have nearly frozen pelvis height**! Adding grounded lower-body knee-drive + forward hip surge makes the Keeper's strikes feel terrifyingly heavy.
+- **`foe_28.glb` (`Bellman`)**: `Combo_Finish_Heavy` (`1.2 cm`) and `Super_Activation` (`2.8 cm`) lack heavy hydraulic mech stomp/crouch weight transfer.
+- **`foe_22.glb` (`Troll` / Non-Sovereign Giants & Knights)**: `Dizzy_Stun_Open` (`1.0 cm`) and `Intro_Taunt` (`0.5 cm`) use generic upright clips instead of deep staggered exhaustion (`-28 cm` slumped sway) and roaring chest-beating intimidation!
 
 ---
 
@@ -93,7 +93,7 @@ Measured directly from `public/assets/models/equipment/siris_arm_01.glb` (`Weapo
   - Compresses sluggish `2.40s–2.50s` raw clips (`Slash_R2L`, `Slash_U2D`, `Slash_UR2DL`) to crisp, punchy **`1.25s–1.45s`** durations while **preserving 100% of windup readability** in the first `45%` of the clip and doubling blade whip velocity (`22–32 m/s`) through impact!
 - Replace weak `Slash_DR2UL` (`clv_light_2`, `0.2cm` drop) with full-torque **`sab_roll_attack`** / rising diagonal cleave (`> 18 cm` drop, `> 35°` torso twist), and replace `Slash_UR2DL` (`1.2cm` drop) with **`clv_roll_attack`** (`20.3 cm` drop, `24.8°` twist)!
 
-### 4.3 Big-Move Spectacle & Pizzazz Suite (New + Upgraded Heroic Clips in `siris_arm_01..09.glb`, `titan_01..28.glb` & `forge_shared_clips.glb`)
+### 4.3 Big-Move Spectacle & Pizzazz Suite (New + Upgraded Heroic Clips in `hero_arm_01..09.glb`, `foe_01..28.glb` & `forge_shared_clips.glb`)
 1. **`Combo_Finish_Huge` (`1.25s`, also aliased to `Combo_Finish_Heavy`)**: Deep `-20 cm` torque-loaded two-handed windup coil (`hlb_heavy` + spine counter-twist `-32° -> +42°`) -> whip-fast horizontal/diagonal executioner cleave + heavy blade overshoot settle!
 2. **`Combo_Finish_Mega` (`1.35s`)**: Full **360° spinning tornado cleave** (`sns_roll_attack` / `sab_roll_attack` core + `-24 cm` crouch -> `+18 cm` hop-spin -> crushing cross-slash) with `> 50°` axial torque!
 3. **`Combo_Finish_Ultra` (`1.55s`)**: **2010 Ebbsworn Signature Airborne Skybreaker Slam** (`-26 cm` deep coil -> `+34 cm` heroic vertical leap with overhead two-handed raise -> whip-fast downward meteor cleave into `-28 cm` crater landing crouch)!

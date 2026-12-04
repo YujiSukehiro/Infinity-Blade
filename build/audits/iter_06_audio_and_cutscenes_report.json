@@ -1811,7 +1811,7 @@
         "valid": true
       },
       {
-        "file": "infinity_blade_swing.m4a",
+        "file": "relic_blade_swing.m4a",
         "category": "sfx",
         "sizeBytes": 12624,
         "codec": "AAC-LC",
@@ -2594,7 +2594,7 @@
         "valid": true
       },
       {
-        "file": "titan_hit_colossus.m4a",
+        "file": "foe_hit_colossus.m4a",
         "category": "sfx",
         "sizeBytes": 28364,
         "codec": "AAC-LC",
@@ -2621,7 +2621,7 @@
         "valid": true
       },
       {
-        "file": "titan_hit_mech.m4a",
+        "file": "foe_hit_mech.m4a",
         "category": "sfx",
         "sizeBytes": 16883,
         "codec": "AAC-LC",
@@ -2648,7 +2648,7 @@
         "valid": true
       },
       {
-        "file": "titan_swing_assassin.m4a",
+        "file": "foe_swing_assassin.m4a",
         "category": "sfx",
         "sizeBytes": 6544,
         "codec": "AAC-LC",
@@ -2675,7 +2675,7 @@
         "valid": true
       },
       {
-        "file": "titan_swing_colossus.m4a",
+        "file": "foe_swing_colossus.m4a",
         "category": "sfx",
         "sizeBytes": 24376,
         "codec": "AAC-LC",
@@ -2702,7 +2702,7 @@
         "valid": true
       },
       {
-        "file": "titan_swing_mech.m4a",
+        "file": "foe_swing_mech.m4a",
         "category": "sfx",
         "sizeBytes": 15190,
         "codec": "AAC-LC",
@@ -2729,7 +2729,7 @@
         "valid": true
       },
       {
-        "file": "titan_whoosh_heavy.m4a",
+        "file": "foe_whoosh_heavy.m4a",
         "category": "sfx",
         "sizeBytes": 20602,
         "codec": "AAC-LC",
@@ -2756,7 +2756,7 @@
         "valid": true
       },
       {
-        "file": "titan_whoosh_light.m4a",
+        "file": "foe_whoosh_light.m4a",
         "category": "sfx",
         "sizeBytes": 13462,
         "codec": "AAC-LC",
@@ -3674,7 +3674,7 @@
         "valid": true
       },
       {
-        "file": "vox_raidriar_atk_01.m4a",
+        "file": "vox_keeper_atk_01.m4a",
         "category": "sfx",
         "sizeBytes": 14730,
         "codec": "AAC-LC",
@@ -3701,7 +3701,7 @@
         "valid": true
       },
       {
-        "file": "vox_raidriar_atk_02.m4a",
+        "file": "vox_keeper_atk_02.m4a",
         "category": "sfx",
         "sizeBytes": 14642,
         "codec": "AAC-LC",
@@ -3728,7 +3728,7 @@
         "valid": true
       },
       {
-        "file": "vox_raidriar_heavy_01.m4a",
+        "file": "vox_keeper_heavy_01.m4a",
         "category": "sfx",
         "sizeBytes": 28118,
         "codec": "AAC-LC",
@@ -3755,7 +3755,7 @@
         "valid": true
       },
       {
-        "file": "vox_siris_atk_01.m4a",
+        "file": "vox_hero_atk_01.m4a",
         "category": "sfx",
         "sizeBytes": 34902,
         "codec": "AAC-LC",
@@ -3782,7 +3782,7 @@
         "valid": true
       },
       {
-        "file": "vox_siris_atk_02.m4a",
+        "file": "vox_hero_atk_02.m4a",
         "category": "sfx",
         "sizeBytes": 10786,
         "codec": "AAC-LC",
@@ -3809,7 +3809,7 @@
         "valid": true
       },
       {
-        "file": "vox_siris_atk_03.m4a",
+        "file": "vox_hero_atk_03.m4a",
         "category": "sfx",
         "sizeBytes": 30068,
         "codec": "AAC-LC",
@@ -3836,7 +3836,7 @@
         "valid": true
       },
       {
-        "file": "vox_siris_dodge_01.m4a",
+        "file": "vox_hero_dodge_01.m4a",
         "category": "sfx",
         "sizeBytes": 14860,
         "codec": "AAC-LC",
@@ -3863,7 +3863,7 @@
         "valid": true
       },
       {
-        "file": "vox_siris_dodge_02.m4a",
+        "file": "vox_hero_dodge_02.m4a",
         "category": "sfx",
         "sizeBytes": 10774,
         "codec": "AAC-LC",
@@ -3890,7 +3890,7 @@
         "valid": true
       },
       {
-        "file": "vox_siris_heavy_01.m4a",
+        "file": "vox_hero_heavy_01.m4a",
         "category": "sfx",
         "sizeBytes": 25921,
         "codec": "AAC-LC",
@@ -3917,7 +3917,7 @@
         "valid": true
       },
       {
-        "file": "vox_siris_hit_01.m4a",
+        "file": "vox_hero_hit_01.m4a",
         "category": "sfx",
         "sizeBytes": 12962,
         "codec": "AAC-LC",
@@ -3944,7 +3944,7 @@
         "valid": true
       },
       {
-        "file": "vox_siris_hit_02.m4a",
+        "file": "vox_hero_hit_02.m4a",
         "category": "sfx",
         "sizeBytes": 13426,
         "codec": "AAC-LC",
@@ -3971,7 +3971,7 @@
         "valid": true
       },
       {
-        "file": "vox_siris_riposte_01.m4a",
+        "file": "vox_hero_riposte_01.m4a",
         "category": "sfx",
         "sizeBytes": 27771,
         "codec": "AAC-LC",
@@ -3998,7 +3998,7 @@
         "valid": true
       },
       {
-        "file": "vox_siris_stagger_01.m4a",
+        "file": "vox_hero_stagger_01.m4a",
         "category": "sfx",
         "sizeBytes": 60130,
         "codec": "AAC-LC",
@@ -4187,7 +4187,7 @@
         "valid": true
       },
       {
-        "file": "vox_taunt_raidriar_01.m4a",
+        "file": "vox_taunt_keeper_01.m4a",
         "category": "sfx",
         "sizeBytes": 75820,
         "codec": "AAC-LC",
@@ -4214,7 +4214,7 @@
         "valid": true
       },
       {
-        "file": "vox_taunt_raidriar_02.m4a",
+        "file": "vox_taunt_keeper_02.m4a",
         "category": "sfx",
         "sizeBytes": 74718,
         "codec": "AAC-LC",
@@ -4241,7 +4241,7 @@
         "valid": true
       },
       {
-        "file": "vox_taunt_raidriar_03.m4a",
+        "file": "vox_taunt_keeper_03.m4a",
         "category": "sfx",
         "sizeBytes": 51742,
         "codec": "AAC-LC",
@@ -4268,7 +4268,7 @@
         "valid": true
       },
       {
-        "file": "vox_taunt_raidriar_04.m4a",
+        "file": "vox_taunt_keeper_04.m4a",
         "category": "sfx",
         "sizeBytes": 58879,
         "codec": "AAC-LC",
@@ -4295,7 +4295,7 @@
         "valid": true
       },
       {
-        "file": "vox_titan_hit_01.m4a",
+        "file": "vox_foe_hit_01.m4a",
         "category": "sfx",
         "sizeBytes": 12418,
         "codec": "AAC-LC",
@@ -4322,7 +4322,7 @@
         "valid": true
       },
       {
-        "file": "vox_titan_hit_02.m4a",
+        "file": "vox_foe_hit_02.m4a",
         "category": "sfx",
         "sizeBytes": 13431,
         "codec": "AAC-LC",
@@ -4349,7 +4349,7 @@
         "valid": true
       },
       {
-        "file": "vox_titan_hit_03.m4a",
+        "file": "vox_foe_hit_03.m4a",
         "category": "sfx",
         "sizeBytes": 13595,
         "codec": "AAC-LC",
@@ -4376,7 +4376,7 @@
         "valid": true
       },
       {
-        "file": "vox_titan_stagger_01.m4a",
+        "file": "vox_foe_stagger_01.m4a",
         "category": "sfx",
         "sizeBytes": 17959,
         "codec": "AAC-LC",

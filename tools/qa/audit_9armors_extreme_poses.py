@@ -3,7 +3,7 @@
 Cycle 08 Extreme-Pose 9x6 Armor Deformation & Socket Clearance Auditor
 (`tools/qa/audit_9armors_extreme_poses.py`)
 
-Evaluates all 9 Renn Armors (`siris_arm_01..09.glb`), each equipped with representative
+Evaluates all 9 Renn Armors (`hero_arm_01..09.glb`), each equipped with representative
 helmets, blades, and shields across 6 extreme dynamic combat poses (`9 x 6 = 54` cells):
   1. `Combo_Finish_Huge`  — Deep split lunge (`t = 0.312s`)
   2. `Combo_Finish_Ultra` — Airborne leap slam (`t = 0.620s`)
@@ -153,7 +153,7 @@ def main() -> None:
     )
 
     for arm_id, arm_name, hid, wid, sid in ARMOR_LOADOUTS:
-        asc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"siris_{arm_id}.glb")
+        asc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"hero_{arm_id}.glb")
         rest_dcs, _, _ = asc.collect_posed_drawcalls(None, 0.0)
 
         head_idx = find_node_index(asc, "HeadMount")

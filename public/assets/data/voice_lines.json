@@ -7182,7 +7182,7 @@
         },
         {
           "kind": "gesture",
-          "actor": "titan_07",
+          "actor": "foe_07",
           "anim": "Reeve_GrapnelOverRail",
           "durationSec": 1.2,
           "eyeFrom": [
@@ -7738,7 +7738,7 @@
           "choices": [
             {
               "id": "CHOICE_TEND_LIGHT",
-              "targetActor": "titan_07",
+              "targetActor": "foe_07",
               "worldAnchor": [
                 0,
                 1.55,

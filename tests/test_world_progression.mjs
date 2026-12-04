@@ -116,7 +116,7 @@ test('1. Stack Node Graph & castle_nodes.json 1:1 structural & canonical ID inte
     'track_06', 'track_07', 'track_08', 'track_09', 'track_10', 'track_11'
   ]);
   const validFoes = new Set(
-    Array.from({ length: 28 }, (_, i) => `titan_${String(i + 1).padStart(2, '0')}`)
+    Array.from({ length: 28 }, (_, i) => `foe_${String(i + 1).padStart(2, '0')}`)
   );
 
   let chestCount = 0;
@@ -220,7 +220,7 @@ test('4. Prologue -> Ebb 1 starter stats, forks, and Elevator infinite grind loo
   assert.equal(slot.currentNodeId, 'NODE_00');
 
   const prologueSpec = computeNodeEncounterSpec('NODE_00', slot);
-  assert.equal(prologueSpec.foeId, 'titan_17');
+  assert.equal(prologueSpec.foeId, 'foe_17');
   assert.equal(prologueSpec.isTutorial, true);
 
   const res = completePrologueNormal(slot);
@@ -233,9 +233,9 @@ test('4. Prologue -> Ebb 1 starter stats, forks, and Elevator infinite grind loo
   assert.ok(slot.unlockedAchievements.ach_first_ebb);
   assert.equal(res.generationalCard.headline, '20 TIDES UNDER');
 
-  // Ebb 1 Fight #1 on NODE_01 MUST be Level 1 Figurehead-Bearer (titan_09)
+  // Ebb 1 Fight #1 on NODE_01 MUST be Level 1 Figurehead-Bearer (foe_09)
   const e1Spec = computeNodeEncounterSpec('NODE_01', slot);
-  assert.equal(e1Spec.foeId, 'titan_09');
+  assert.equal(e1Spec.foeId, 'foe_09');
   assert.equal(e1Spec.level, 1);
 
   // Fork A on Ebb 1: Stone Well (NODE_12) MUST be locked; only NODE_03A available
@@ -477,7 +477,7 @@ test('7. Throat Tide Door, Throat vaults (Leviathan Drops), Zero-Heal the Cantor
   // Now NODE_18 (The Root) blast door is open!
   advanceToCastleNode(slot, 'NODE_18');
   const bellmanSpec = computeNodeEncounterSpec('NODE_18', slot, { phase: 1 });
-  assert.equal(bellmanSpec.foeId, 'titan_28');
+  assert.equal(bellmanSpec.foeId, 'foe_28');
   assert.equal(bellmanSpec.level, 200);
   assert.equal(bellmanSpec.zeroHealTransition, true);
 
@@ -486,7 +486,7 @@ test('7. Throat Tide Door, Throat vaults (Leviathan Drops), Zero-Heal the Cantor
     playerMaxHP: 15600,
     playerBaseSlashDmg: 1000
   });
-  assert.equal(cantorSpec.foeId, 'titan_08');
+  assert.equal(cantorSpec.foeId, 'foe_08');
   assert.equal(cantorSpec.maxHP, 15600, 'the Cantor must mirror 100% of Player MaxHP');
   assert.equal(cantorSpec.slashDamage, 1150, 'the Cantor deals 1.15x Player BaseSlashDmg');
   assert.equal(cantorSpec.zeroHealTransition, true);
@@ -755,7 +755,7 @@ test('11. 3D Arena Prop Grounding, Wall/Column Clearance & 15%-85% Safe Viewport
     'assets/models/props/prop_chest_ornate.glb',
     'assets/models/props/prop_gold_bag.glb',
     'assets/models/props/prop_potion_vial.glb',
-    'assets/models/props/prop_obelisk.glb'
+    'assets/models/props/prop_tide_lock.glb'
   ]) {
     const buf = fs.readFileSync(path.join(ROOT_DIR, 'public', propFile));
     const parsed = parseGLB(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
@@ -1716,11 +1716,11 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
   assert.equal(MP_PLAYABLE_FOES.length, 6, '1v1 Multiplayer must expose all 6 iconic playable Wreckers');
   assert.deepEqual(
     MP_PLAYABLE_FOES.map((t) => t.foeId),
-    ['titan_01', 'titan_09', 'titan_11', 'titan_14', 'titan_17', 'titan_26'],
+    ['foe_01', 'foe_09', 'foe_11', 'foe_14', 'foe_17', 'foe_26'],
     'MP_PLAYABLE_FOES must expose Shingle-Picker, Figurehead-Bearer, Flare Brute, Brute, the Shingle Reeve, and Lamp-Engine'
   );
   assert.deepEqual(MP_PLAYABLE_FOES.map((t) => t.tier), [1, 2, 3, 4, 5, 6], 'Playable Wrecker tiers must be 1..6');
-  assert.equal(MP_PLAYABLE_FOES[0].unlockGold, 0, 'Tier 1 Shingle-Picker (titan_01) must be unlocked free (0 Gold)');
+  assert.equal(MP_PLAYABLE_FOES[0].unlockGold, 0, 'Tier 1 Shingle-Picker (foe_01) must be unlocked free (0 Gold)');
 
   // 2) Boot Multiplayer Lobby & test selecting + spawning ALL 6 Playable Wreckers!
   await mpGame.startMultiplayerMode();
@@ -1731,7 +1731,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
   assert.equal(lobbyButtons.length, 6, 'MP_LOBBY must render all 6 [data-pick-foe] cards');
   assert.deepEqual(
     lobbyButtons.map((b) => b.getAttribute('data-pick-foe')),
-    ['titan_01', 'titan_09', 'titan_11', 'titan_14', 'titan_17', 'titan_26']
+    ['foe_01', 'foe_09', 'foe_11', 'foe_14', 'foe_17', 'foe_26']
   );
 
   mpGame.mpMatch.foeGold = 50000;
@@ -2566,7 +2566,7 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
   // Stage A: Prologue Death (`0` counter-hits) -> Spring Tide `-1` (Drowned Bellman loanout) -> Ebb `-10` permanent unlock!
   triggerSpringTideFromPrologue(slot, { counterHitsLanded: 0 });
   assert.equal(slot.ebb, -1);
-  assert.equal(slot.equipped.armor, DROWNED_BELLMAN_LOADOUT_IDS.armor); // `arm_09` (`siris_arm_09.glb`)
+  assert.equal(slot.equipped.armor, DROWNED_BELLMAN_LOADOUT_IDS.armor); // `arm_09` (`hero_arm_09.glb`)
   assert.equal(slot.equipped.helmet, DROWNED_BELLMAN_LOADOUT_IDS.helmet); // `hlm_31`
   assert.equal(slot.equipped.weapon, DROWNED_BELLMAN_LOADOUT_IDS.weapon); // `wpn_54`
   assert.equal(slot.equipped.shield, DROWNED_BELLMAN_LOADOUT_IDS.shield); // `shd_29`

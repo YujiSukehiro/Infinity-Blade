@@ -264,7 +264,7 @@ const RAW_WEAPONS = [
     { bladeProfile: 'faceted_angular_alloy', length: 1.03, width: 0.076, guardStyle: 'counterweight_angled', primaryHex: '#CFD8DC', secondaryHex: '#607D8B', trimHex: '#FFD54F', roughness: 0.20 },
     'A flat basalt blade, balanced for everything and best at nothing.'],
   [43, 'Dead Reckoning', 'v1.0', 514900, 200, null, null, null, 15000,
-    { type: 'boss_kill_store', bossId: 'titan_07', purchasableInStore: true, description: 'Unlocked for purchase in the Store (514,900 Gold) after defeating The Keeper of the False Light; opens the NODE_14A Tide Door.' },
+    { type: 'boss_kill_store', bossId: 'foe_07', purchasableInStore: true, description: 'Unlocked for purchase in the Store (514,900 Gold) after defeating The Keeper of the False Light; opens the NODE_14A Tide Door.' },
     'relic_blade',
     {
       bladeProfile: 'relic_split_taper',
@@ -292,7 +292,7 @@ const RAW_WEAPONS = [
     },
     'A prism splintered from the great lens and bound to a grip. It fits the Tide Door, and it cuts what the Light has touched.'],
   [44, 'Leviathan Tooth', 'v1.2', 620000, 160, ['fire', 100], null, null, 27500,
-    { type: 'boss_drop_free', bossId: 'titan_18', purchasableInStore: false, description: 'Guaranteed free drop upon defeating the Briner in the Brine Cistern (NODE_17).' },
+    { type: 'boss_drop_free', bossId: 'foe_18', purchasableInStore: false, description: 'Guaranteed free drop upon defeating the Briner in the Brine Cistern (NODE_17).' },
     'blade_heavy',
     { bladeProfile: 'draconic_scalloped_wing', length: 1.10, width: 0.088, curvature: 0.09, serrationCount: 7, guardStyle: 'dragon_wings', primaryHex: '#2B2121', secondaryHex: '#8E2424', trimHex: '#D4AF37', roughness: 0.26, emissiveHex: '#FF3D00', emissiveIntensity: 2.5 },
     'Left in the Brine Cistern by the Briner. A tooth as long as an arm, and warm.'],
@@ -315,7 +315,7 @@ const RAW_WEAPONS = [
     { bladeProfile: 'power_sword_symmetrical', length: 1.09, width: 0.086, guardStyle: 'stepped_twin_forks', guardWidth: 0.26, primaryHex: '#ECEFF1', secondaryHex: '#90A4AE', trimHex: '#FFD54F', roughness: 0.15 },
     'Broad plain steel off the Iron Margaret. No element, no tricks, a great deal of iron.'],
   [51, 'Basalt Splinter', 'v1.2', 1338000, 180, ['shock', 170], null, null, 45000,
-    { type: 'ng_plus', minNgPlus: 1, bossId: 'titan_28', purchasableInStore: true, description: 'Unlocked in Store upon entering the Next Moon after defeating the Bellman & the Cantor.' },
+    { type: 'ng_plus', minNgPlus: 1, bossId: 'foe_28', purchasableInStore: true, description: 'Unlocked in Store upon entering the Next Moon after defeating the Bellman & the Cantor.' },
     'blade_heavy',
     { bladeProfile: 'hooked_volcanic_glass', length: 1.07, width: 0.084, serrationCount: 8, guardStyle: 'jagged_obsidian_hooks', primaryHex: '#141419', secondaryHex: '#2B1B3D', trimHex: '#7C4DFF', metallic: 0.45, roughness: 0.08, emissiveHex: '#00E5FF', emissiveIntensity: 2.35 },
     'A six-sided splinter of the Stack itself, alive with corposant.'],
@@ -325,7 +325,7 @@ const RAW_WEAPONS = [
     { bladeProfile: 'crystal_illuminatus_splinter', length: 1.06, width: 0.070, serrationCount: 5, guardStyle: 'minimal_emitter_collar', primaryHex: '#B2EBF2', secondaryHex: '#7E57C2', trimHex: '#ECEFF1', metallic: 0.35, roughness: 0.08, emissiveHex: '#00E5FF', emissiveIntensity: 2.6 },
     'A sliver of lamp glass from the lantern room. Light goes in one side and lightning comes out the other.'],
   [53, 'Bellman\'s Clapper', 'v1.2', 2490000, 195, ['drain', 250], null, null, 65100,
-    { type: 'ng_plus', minNgPlus: 1, bossId: 'titan_28', purchasableInStore: true, description: 'Unlocked in Store upon entering the Next Moon after defeating the Bellman.' },
+    { type: 'ng_plus', minNgPlus: 1, bossId: 'foe_28', purchasableInStore: true, description: 'Unlocked in Store upon entering the Next Moon after defeating the Bellman.' },
     'blade_heavy',
     { bladeProfile: 'scifi_ceramic_panel', length: 1.12, width: 0.088, splitCore: true, guardStyle: 'angular_mech_handguard', primaryHex: '#F5F7FA', secondaryHex: '#546E7A', trimHex: '#00E5FF', roughness: 0.18, emissiveHex: '#FF1744', emissiveIntensity: 2.5 },
     'Fathom Nine\'s bell clapper. Every stroke takes something away.'],
@@ -463,7 +463,7 @@ const RAW_SHIELDS = [
     { shieldShape: 'hexagon_matrix', width: 0.66, height: 0.78, reliefMotif: 'honeycomb_energy_cells', primaryHex: '#CFD8DC', secondaryHex: '#455A64', trimHex: '#FFF59D', roughness: 0.18, emissiveHex: '#FFF59D', emissiveIntensity: 1.3 },
     'One six-sided column cap from the Stack, faced with lamp glass.'],
   [25, 'Leviathan Scale', 'v1.2', 610000, 65, 0, ['fire', 'shock', 'drain'], null, 21500,
-    { type: 'boss_drop_free', bossId: 'titan_25', purchasableInStore: false, description: 'Guaranteed free drop upon defeating the Windlass in the Windlass Pit (NODE_16).' },
+    { type: 'boss_drop_free', bossId: 'foe_25', purchasableInStore: false, description: 'Guaranteed free drop upon defeating the Windlass in the Windlass Pit (NODE_16).' },
     { shieldShape: 'dragon_skull_crest', width: 0.68, height: 0.90, spikeCount: 8, reliefMotif: 'horned_dragon_cranium', primaryHex: '#3E2723', secondaryHex: '#D7CCC8', trimHex: '#FF6F00', metallic: 0.35, roughness: 0.45, emissiveHex: '#FF3D00', emissiveIntensity: 1.2 },
     'Left in the Windlass Pit by Hob Capstan. A single scale, broad as a door.'],
   [26, 'Boiler Door', 'v1.3', 750000, 70, 20, [], null, 36000, null,
@@ -473,7 +473,7 @@ const RAW_SHIELDS = [
     { shieldShape: 'volcanic_kite', width: 0.66, height: 0.92, reliefMotif: 'magma_fissure_gold', primaryHex: '#D4AF37', secondaryHex: '#211D1D', trimHex: '#FFAB00', roughness: 0.22, emissiveHex: '#FF6D00', emissiveIntensity: 1.5 },
     'The Briner\'s own grate: black iron with fire behind it.'],
   [28, 'Bellman\'s Porthole', 'v1.2', 1420600, 80, 0, ['shock', 'light', 'drain'], null, 10100,
-    { type: 'ng_plus', minNgPlus: 1, bossId: 'titan_28', purchasableInStore: true, description: 'Unlocked in Store upon entering the Next Moon after defeating the Bellman.' },
+    { type: 'ng_plus', minNgPlus: 1, bossId: 'foe_28', purchasableInStore: true, description: 'Unlocked in Store upon entering the Next Moon after defeating the Bellman.' },
     { shieldShape: 'scifi_riot_panel', width: 0.68, height: 0.94, cutoutCount: 4, reliefMotif: 'reactive_armor_chevrons', primaryHex: '#F5F7FA', secondaryHex: '#546E7A', trimHex: '#00E5FF', roughness: 0.18, emissiveHex: '#00E5FF', emissiveIntensity: 1.7 },
     'The third porthole of Fathom Nine\'s helmet. The strongest shield on the Stack.'],
   [29, 'Drowned Porthole', 'v1.2', 1450600, 25, 25, [], null, 25000,
@@ -636,7 +636,7 @@ const RAW_HELMETS = [
     { helmArchetype: 'warlord_hussar', visorStyle: 'fierce_t_visor', hornStyle: 'swept_cheek_wings', wingScale: 1.15, primaryHex: '#454D57', secondaryHex: '#23282E', trimHex: '#FFD54F', roughness: 0.22 },
     'A Prize-Master\'s tricorn of tarred canvas over steel, wide at the cheek.'],
   [30, 'Bellman\'s Dome', 'v1.2', 980750, { health: 6, shield: 15 }, ['itemDrop', 4], 54000,
-    { type: 'ng_plus', minNgPlus: 1, bossId: 'titan_28', purchasableInStore: true, description: 'Unlocked in Store upon entering NewGame+ (pairs with Fathom Nine Dress).' },
+    { type: 'ng_plus', minNgPlus: 1, bossId: 'foe_28', purchasableInStore: true, description: 'Unlocked in Store upon entering NewGame+ (pairs with Fathom Nine Dress).' },
     { helmArchetype: 'scifi_exo_helm', visorStyle: 'sealed_hud_optics', faceless: true, primaryHex: '#F5F7FA', secondaryHex: '#455A64', trimHex: '#00E5FF', roughness: 0.16, emissiveHex: '#00E5FF', emissiveIntensity: 1.85 },
     'Fathom Nine\'s riveted copper helmet: three portholes, one lit.'],
   [31, 'Drowned Dome', 'v1.2', 1075000, { attack: 25 }, ['lifeDrop', 2], 75000,
@@ -672,7 +672,7 @@ function buildArmorEntry([
     },
     equivalentHPBonus: healthStat * 60,
     enchantment: makeEnchantment(enchSpec),
-    modelPath: `assets/models/equipment/siris_${id}.glb`,
+    modelPath: `assets/models/equipment/hero_${id}.glb`,
     iconPath: `assets/ui/icons/${id}.webp`,
     description,
     visualRecipe: {
@@ -718,7 +718,7 @@ const RAW_ARMORS = [
     { armorArchetype: 'stealth_lamp_court', plateDensity: 0.90, pauldronStyle: 'razor_shadow_wings', chestMotif: 'overlapping_obsidian_lames', clothTabard: false, primaryHex: '#1C222B', secondaryHex: '#0F1318', trimHex: '#4FC3F7', roughness: 0.22, emissiveHex: '#00E5FF', emissiveIntensity: 0.9 },
     'An Iron Guard rig in matt black, with a blue shuttered glow at the seams.'],
   [8, 'Fathom Nine Dress', 'v1.2', 1250600, 60, 0, ['xpGain', 3], 96000,
-    { type: 'ng_plus', minNgPlus: 1, bossId: 'titan_28', purchasableInStore: true, description: 'Unlocked in Store upon entering the Next Moon after defeating the Bellman.' },
+    { type: 'ng_plus', minNgPlus: 1, bossId: 'foe_28', purchasableInStore: true, description: 'Unlocked in Store upon entering the Next Moon after defeating the Bellman.' },
     { armorArchetype: 'scifi_exoskeleton', plateDensity: 0.96, pauldronStyle: 'hydraulic_mech_servos', chestMotif: 'reactor_ceramic_rig', clothTabard: false, primaryHex: '#F5F7FA', secondaryHex: '#455A64', trimHex: '#00E5FF', roughness: 0.16, emissiveHex: '#00E5FF', emissiveIntensity: 1.85 },
     'The clockwork diving dress itself: riveted copper, lead soles, bellows on the back. Nothing protects better.'],
   [9, 'Drowned Fathom Dress', 'v1.2', 1350600, 50, 50, ['xpGain', 3], 150000,
@@ -827,7 +827,7 @@ const RAW_RINGS = [
     { bandProfile: 'spectral_obsidian', bezelStyle: 'void_eye', gemCount: 3, primaryHex: '#1A1624', gemHex: '#AA00FF' },
     'A black knot nobody admits to having tied.'],
   [17, 'Leviathan Barb', 'v1.2', 405000, 16, null, [['heal', 4], ['fire', 4]], 38, 24350,
-    { type: 'boss_drop_free', bossId: 'titan_21', purchasableInStore: false, description: 'Guaranteed free drop upon defeating the Tallywife in the Counting Vault (NODE_15).' },
+    { type: 'boss_drop_free', bossId: 'foe_21', purchasableInStore: false, description: 'Guaranteed free drop upon defeating the Tallywife in the Counting Vault (NODE_15).' },
     { bandProfile: 'armored_dragon_scale', bezelStyle: 'ember_scale_crest', primaryHex: '#4E1A1A', secondaryHex: '#D4AF37', gemHex: '#FF3D00' },
     'Left in the Counting Vault by the Tallywife. A barb from something entered in no ledger.'],
   [18, 'Monkey\'s Fist', 'v1.2', 640000, 20, null, [['heal', 5]], 40, 25200, null,
@@ -840,7 +840,7 @@ const RAW_RINGS = [
     { bandProfile: 'arcane_pyramid_band', bezelStyle: 'all_seeing_triangle', gemShape: 'triangle', primaryHex: '#E6D2A2', secondaryHex: '#90A4AE', gemHex: '#E0F7FA', emissiveIntensity: 2.0 },
     'A three-cornered hitch with an eye in the middle. It watches the Light for you.'],
   [21, 'Escapement Ring', 'v1.2', 1200000, 2, null, [['light', 5]], 40, 54100,
-    { type: 'ng_plus', minNgPlus: 1, bossId: 'titan_28', purchasableInStore: true, description: 'Unlocked in Store upon entering NewGame+.' },
+    { type: 'ng_plus', minNgPlus: 1, bossId: 'foe_28', purchasableInStore: true, description: 'Unlocked in Store upon entering NewGame+.' },
     { bandProfile: 'industrial_gear_teeth', bezelStyle: 'cogwheel_core', primaryHex: '#546E7A', secondaryHex: '#CFD8DC', gemHex: '#FFF59D', emissiveIntensity: 2.3 },
     'A gear ring from a lens-turning clockwork, still ticking with Beacon.'],
   [22, 'Urchin Spine', 'v1.4', 1454000, 1, null, [['heal', 5], ['shock', 6], ['dark', 6]], 45, 68350,
@@ -965,7 +965,7 @@ export function isItemUnlockedInStore(itemOrId, unlockState = {}) {
   const ngPlus = unlockState?.ngPlusCycle ?? 0;
   if (ngPlus < (rule.minNgPlus ?? 0)) return false;
 
-  if (rule.type === 'boss_kill_store' && rule.bossId === 'titan_07') {
+  if (rule.type === 'boss_kill_store' && rule.bossId === 'foe_07') {
     return Boolean(
       unlockState?.defeatedKeeper ||
         uf.defeatedKeeper ||
@@ -982,7 +982,7 @@ export function isItemUnlockedInStore(itemOrId, unlockState = {}) {
         (typeof unlockState?.ebb === 'number' && unlockState.ebb <= -10)
     );
   }
-  if (rule.bossId === 'titan_28' && !unlockState?.defeatedBellman && !uf.defeatedBellman && ngPlus < 1) {
+  if (rule.bossId === 'foe_28' && !unlockState?.defeatedBellman && !uf.defeatedBellman && ngPlus < 1) {
     return false;
   }
   return true;

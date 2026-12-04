@@ -325,43 +325,43 @@ function mkProf(archetype, stanceStyle, posturePitchDeg, stanceYawDeg, stanceWid
 }
 
 export const BESPOKE_FOE_PROFILES = Object.freeze({
-  titan_01: mkProf('BASTION_EXECUTIONER', 'phalanx_heater_guard', 4.5, -26, 1.04, 0.062, 'Combo_Finish_Heavy'),
-  titan_02: mkProf('PREDATORY_STALKER', 'viper_low_ambush', 13.5, -34, 1.18, 0.135, 'Dual_Cross_Scissor'),
-  titan_03: mkProf('BASTION_EXECUTIONER', 'gilded_vanguard_cleaver', 3.0, -20, 1.10, 0.052, 'Combo_Finish_Huge'),
-  titan_04: mkProf('SILENT_BLADEMASTER', 'chudan_centerline_poise', 2.2, -32, 1.08, 0.078, 'Combo_Finish_Mega'),
-  titan_05: mkProf('BASTION_EXECUTIONER', 'garrow_watch_wall', 5.5, -24, 1.08, 0.068, 'Foe_Shield_Bash_Kick', false),
-  titan_06: mkProf('BASTION_EXECUTIONER', 'skirmisher_loose_brawler', 8.5, -30, 1.14, 0.095, 'Combo_Finish_Heavy'),
-  titan_07: mkProf('SOVEREIGN_DUELIST', 'keeper_regal_high_point', -2.5, -22, 0.98, 0.032, 'Keeper_Helio_Tempest'),
-  titan_08: mkProf('SOVEREIGN_DUELIST', 'scion_mirror_fencer', -1.0, -25, 1.02, 0.044, 'Cantor_Mirror_Fury'),
-  titan_09: mkProf('HULKING_BRUTE_JAILER', 'horned_ram_bulwark', 9.5, -16, 1.26, 0.088, 'Foe_Unblockable_Sky_Cleave', false),
-  titan_10: mkProf('BASTION_EXECUTIONER', 'cerulean_tower_phalanx', 4.0, -22, 1.12, 0.064, 'Foe_Shield_Bash_Kick', false),
-  titan_11: mkProf('BASTION_EXECUTIONER', 'crimson_reaver_wrath', 7.2, -18, 1.16, 0.076, 'Foe_Unblockable_Sky_Cleave', false),
-  titan_12: mkProf('SILENT_BLADEMASTER', 'glacial_zanshin_ward', 1.5, -29, 1.05, 0.066, 'Combo_Finish_Huge'),
-  titan_13: mkProf('BASTION_EXECUTIONER', 'verdant_oak_bastion', 5.8, -21, 1.15, 0.074, 'Foe_Shield_Bash_Kick', false),
-  titan_14: mkProf('HULKING_BRUTE_JAILER', 'pit_brawler_haymaker', 12.0, -14, 1.30, 0.108, 'Combo_Finish_Heavy', false),
-  titan_15: mkProf('PREDATORY_STALKER', 'ossuary_feral_hunch', 16.5, -28, 1.24, 0.148, 'Dual_Flurry_L2R'),
-  titan_16: mkProf('BASTION_EXECUTIONER', 'necrotic_headsman_heft', 8.0, -15, 1.18, 0.082, 'Foe_Unblockable_Sky_Cleave', false),
-  titan_17: mkProf('SOVEREIGN_DUELIST', 'obsidian_dread_sentinel', -1.5, -19, 1.06, 0.038, 'Foe_Unblockable_Sky_Cleave'),
-  titan_18: mkProf('SOVEREIGN_DUELIST', 'lamp_court_imperial_command', -3.0, -21, 1.04, 0.035, 'Foe_Unblockable_Sky_Cleave'),
-  titan_19: mkProf('PREDATORY_STALKER', 'acrobatic_jester_cocked', 14.5, -36, 1.22, 0.142, 'Jester_Owl_Spin_Flip'),
-  titan_20: mkProf('PREDATORY_STALKER', 'reptilian_coiled_raptor', 17.5, -31, 1.26, 0.155, 'Dual_Cross_Scissor'),
-  titan_21: mkProf('SILENT_BLADEMASTER', 'tallywife_iaijutsu_coil', 3.5, -35, 1.14, 0.092, 'Dual_Cross_Scissor'),
-  titan_22: mkProf('PRIMAL_MONSTER', 'feral_troll_ape_hunch', 18.5, -12, 1.34, 0.145, 'Giant_Overhead_Smash', false),
-  titan_23: mkProf('PRIMAL_MONSTER', 'colossal_butcher_slouch', 15.5, -14, 1.30, 0.128, 'Giant_Pillar_Sweep', false),
-  titan_24: mkProf('HULKING_BRUTE_JAILER', 'chained_jailer_drag', 11.5, -15, 1.28, 0.112, 'Giant_Overhead_Smash', false),
-  titan_25: mkProf('PRIMAL_MONSTER', 'windlass_abyssal_behemoth', 19.5, -11, 1.36, 0.152, 'Giant_Overhead_Smash', false),
-  titan_26: mkProf('MONOLITHIC_CONSTRUCT', 'iron_monolith_sentinel', 4.5, -10, 1.28, 0.058, 'Mech_Jet_Leap_Slam', false),
-  titan_27: mkProf('MONOLITHIC_CONSTRUCT', 'gilded_colossus_anvil', 3.2, -9, 1.30, 0.052, 'Mech_Jet_Leap_Slam', false),
-  titan_28: mkProf('CYBERNETIC_MECHA', 'bellman_servo_turret', 2.0, -8, 1.26, 0.048, 'Bellman_Hydraulic_Slam', false),
+  foe_01: mkProf('BASTION_EXECUTIONER', 'phalanx_heater_guard', 4.5, -26, 1.04, 0.062, 'Combo_Finish_Heavy'),
+  foe_02: mkProf('PREDATORY_STALKER', 'viper_low_ambush', 13.5, -34, 1.18, 0.135, 'Dual_Cross_Scissor'),
+  foe_03: mkProf('BASTION_EXECUTIONER', 'gilded_vanguard_cleaver', 3.0, -20, 1.10, 0.052, 'Combo_Finish_Huge'),
+  foe_04: mkProf('SILENT_BLADEMASTER', 'chudan_centerline_poise', 2.2, -32, 1.08, 0.078, 'Combo_Finish_Mega'),
+  foe_05: mkProf('BASTION_EXECUTIONER', 'garrow_watch_wall', 5.5, -24, 1.08, 0.068, 'Foe_Shield_Bash_Kick', false),
+  foe_06: mkProf('BASTION_EXECUTIONER', 'skirmisher_loose_brawler', 8.5, -30, 1.14, 0.095, 'Combo_Finish_Heavy'),
+  foe_07: mkProf('SOVEREIGN_DUELIST', 'keeper_regal_high_point', -2.5, -22, 0.98, 0.032, 'Keeper_Helio_Tempest'),
+  foe_08: mkProf('SOVEREIGN_DUELIST', 'scion_mirror_fencer', -1.0, -25, 1.02, 0.044, 'Cantor_Mirror_Fury'),
+  foe_09: mkProf('HULKING_BRUTE_JAILER', 'horned_ram_bulwark', 9.5, -16, 1.26, 0.088, 'Foe_Unblockable_Sky_Cleave', false),
+  foe_10: mkProf('BASTION_EXECUTIONER', 'cerulean_tower_phalanx', 4.0, -22, 1.12, 0.064, 'Foe_Shield_Bash_Kick', false),
+  foe_11: mkProf('BASTION_EXECUTIONER', 'crimson_reaver_wrath', 7.2, -18, 1.16, 0.076, 'Foe_Unblockable_Sky_Cleave', false),
+  foe_12: mkProf('SILENT_BLADEMASTER', 'glacial_zanshin_ward', 1.5, -29, 1.05, 0.066, 'Combo_Finish_Huge'),
+  foe_13: mkProf('BASTION_EXECUTIONER', 'verdant_oak_bastion', 5.8, -21, 1.15, 0.074, 'Foe_Shield_Bash_Kick', false),
+  foe_14: mkProf('HULKING_BRUTE_JAILER', 'pit_brawler_haymaker', 12.0, -14, 1.30, 0.108, 'Combo_Finish_Heavy', false),
+  foe_15: mkProf('PREDATORY_STALKER', 'ossuary_feral_hunch', 16.5, -28, 1.24, 0.148, 'Dual_Flurry_L2R'),
+  foe_16: mkProf('BASTION_EXECUTIONER', 'necrotic_headsman_heft', 8.0, -15, 1.18, 0.082, 'Foe_Unblockable_Sky_Cleave', false),
+  foe_17: mkProf('SOVEREIGN_DUELIST', 'obsidian_dread_sentinel', -1.5, -19, 1.06, 0.038, 'Foe_Unblockable_Sky_Cleave'),
+  foe_18: mkProf('SOVEREIGN_DUELIST', 'lamp_court_imperial_command', -3.0, -21, 1.04, 0.035, 'Foe_Unblockable_Sky_Cleave'),
+  foe_19: mkProf('PREDATORY_STALKER', 'acrobatic_jester_cocked', 14.5, -36, 1.22, 0.142, 'Jester_Owl_Spin_Flip'),
+  foe_20: mkProf('PREDATORY_STALKER', 'reptilian_coiled_raptor', 17.5, -31, 1.26, 0.155, 'Dual_Cross_Scissor'),
+  foe_21: mkProf('SILENT_BLADEMASTER', 'tallywife_iaijutsu_coil', 3.5, -35, 1.14, 0.092, 'Dual_Cross_Scissor'),
+  foe_22: mkProf('PRIMAL_MONSTER', 'feral_troll_ape_hunch', 18.5, -12, 1.34, 0.145, 'Giant_Overhead_Smash', false),
+  foe_23: mkProf('PRIMAL_MONSTER', 'colossal_butcher_slouch', 15.5, -14, 1.30, 0.128, 'Giant_Pillar_Sweep', false),
+  foe_24: mkProf('HULKING_BRUTE_JAILER', 'chained_jailer_drag', 11.5, -15, 1.28, 0.112, 'Giant_Overhead_Smash', false),
+  foe_25: mkProf('PRIMAL_MONSTER', 'windlass_abyssal_behemoth', 19.5, -11, 1.36, 0.152, 'Giant_Overhead_Smash', false),
+  foe_26: mkProf('MONOLITHIC_CONSTRUCT', 'iron_monolith_sentinel', 4.5, -10, 1.28, 0.058, 'Mech_Jet_Leap_Slam', false),
+  foe_27: mkProf('MONOLITHIC_CONSTRUCT', 'gilded_colossus_anvil', 3.2, -9, 1.30, 0.052, 'Mech_Jet_Leap_Slam', false),
+  foe_28: mkProf('CYBERNETIC_MECHA', 'bellman_servo_turret', 2.0, -8, 1.26, 0.048, 'Bellman_Hydraulic_Slam', false),
 });
 
 /**
- * Complete 28-entry Canonical Ebbsworn Bestiary (`titan_01` .. `titan_28`)
+ * Complete 28-entry Canonical Ebbsworn Bestiary (`foe_01` .. `foe_28`)
  */
 export const FOES_DB = Object.freeze([
   // ==================== CLASS A: RIG_A_KNIGHT (8) ====================
   {
-    id: 'titan_01',
+    id: 'foe_01',
     index: 1,
     name: 'Shingle-Picker',
     patch: 'v1.0',
@@ -369,7 +369,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.00,
     isBoss: false,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_01.glb',
+    modelPath: 'assets/models/characters/foe_01.glb',
     equipment: {
       weaponId: 'wpn_09',
       altWeaponIds: ['wpn_01', 'wpn_04'],
@@ -409,7 +409,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_02',
+    id: 'foe_02',
     index: 2,
     name: 'Gaffman',
     patch: 'v1.0',
@@ -417,7 +417,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.00,
     isBoss: false,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_02.glb',
+    modelPath: 'assets/models/characters/foe_02.glb',
     equipment: {
       weaponId: 'wpn_08',
       altWeaponIds: ['wpn_09', 'wpn_02'],
@@ -457,7 +457,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_03',
+    id: 'foe_03',
     index: 3,
     name: 'Prize-Master',
     patch: 'v1.2',
@@ -465,7 +465,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.02,
     isBoss: false,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_03.glb',
+    modelPath: 'assets/models/characters/foe_03.glb',
     equipment: {
       weaponId: 'wpn_05',
       altWeaponIds: ['wpn_37'],
@@ -505,7 +505,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_04',
+    id: 'foe_04',
     index: 4,
     name: 'Chainwarden',
     patch: 'v1.2',
@@ -513,7 +513,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.04,
     isBoss: false,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_04.glb',
+    modelPath: 'assets/models/characters/foe_04.glb',
     equipment: {
       weaponId: 'wpn_52',
       altWeaponIds: ['wpn_27'],
@@ -553,7 +553,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_05',
+    id: 'foe_05',
     index: 5,
     name: 'Lantern-Jack',
     patch: 'v1.2',
@@ -561,7 +561,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.02,
     isBoss: false,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_05.glb',
+    modelPath: 'assets/models/characters/foe_05.glb',
     equipment: {
       weaponId: 'wpn_21',
       altWeaponIds: ['wpn_09'],
@@ -601,7 +601,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_06',
+    id: 'foe_06',
     index: 6,
     name: 'Pressed Hand',
     patch: 'v1.2',
@@ -609,7 +609,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.00,
     isBoss: false,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_06.glb',
+    modelPath: 'assets/models/characters/foe_06.glb',
     equipment: {
       weaponId: 'wpn_24',
       altWeaponIds: ['wpn_25'],
@@ -649,7 +649,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_07',
+    id: 'foe_07',
     index: 7,
     name: 'The Keeper of the False Light',
     patch: 'v1.0',
@@ -657,7 +657,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.08,
     isBoss: true,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_07.glb',
+    modelPath: 'assets/models/characters/foe_07.glb',
     equipment: {
       weaponId: 'wpn_43',
       altWeaponIds: ['wpn_34'],
@@ -705,7 +705,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_08',
+    id: 'foe_08',
     index: 8,
     name: 'Mistress Evenlode, the Cantor',
     patch: 'v1.2',
@@ -713,7 +713,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.00,
     isBoss: true,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_08.glb',
+    modelPath: 'assets/models/characters/foe_08.glb',
     equipment: {
       weaponId: 'wpn_10',
       altWeaponIds: [],
@@ -759,7 +759,7 @@ export const FOES_DB = Object.freeze([
 
   // ==================== CLASS B: RIG_B_BRUTE (10) ====================
   {
-    id: 'titan_09',
+    id: 'foe_09',
     index: 9,
     name: 'Figurehead-Bearer',
     patch: 'v1.0',
@@ -767,7 +767,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.30,
     isBoss: false,
     isMiniBoss: true,
-    modelPath: 'assets/models/characters/titan_09.glb',
+    modelPath: 'assets/models/characters/foe_09.glb',
     equipment: {
       weaponId: 'wpn_22',
       altWeaponIds: [],
@@ -807,7 +807,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_10',
+    id: 'foe_10',
     index: 10,
     name: 'Corposant Brute',
     patch: 'v1.0',
@@ -815,7 +815,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.32,
     isBoss: false,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_10.glb',
+    modelPath: 'assets/models/characters/foe_10.glb',
     equipment: {
       weaponId: 'wpn_07',
       altWeaponIds: [],
@@ -855,7 +855,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_11',
+    id: 'foe_11',
     index: 11,
     name: 'Flare Brute',
     patch: 'v1.0',
@@ -863,7 +863,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.32,
     isBoss: false,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_11.glb',
+    modelPath: 'assets/models/characters/foe_11.glb',
     equipment: {
       weaponId: 'wpn_18',
       altWeaponIds: ['wpn_29'],
@@ -903,7 +903,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_12',
+    id: 'foe_12',
     index: 12,
     name: 'Rime Brute',
     patch: 'v1.0',
@@ -911,7 +911,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.32,
     isBoss: false,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_12.glb',
+    modelPath: 'assets/models/characters/foe_12.glb',
     equipment: {
       weaponId: 'wpn_17',
       altWeaponIds: ['wpn_33'],
@@ -951,7 +951,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_13',
+    id: 'foe_13',
     index: 13,
     name: 'Verdigris Brute',
     patch: 'v1.0',
@@ -959,7 +959,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.32,
     isBoss: false,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_13.glb',
+    modelPath: 'assets/models/characters/foe_13.glb',
     equipment: {
       weaponId: 'wpn_25',
       altWeaponIds: [],
@@ -999,7 +999,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_14',
+    id: 'foe_14',
     index: 14,
     name: 'Stevedore',
     patch: 'v1.0',
@@ -1007,7 +1007,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.35,
     isBoss: false,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_14.glb',
+    modelPath: 'assets/models/characters/foe_14.glb',
     equipment: {
       weaponId: 'wpn_11',
       altWeaponIds: [],
@@ -1047,7 +1047,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_15',
+    id: 'foe_15',
     index: 15,
     name: 'Ballast-Bearer',
     patch: 'v1.1',
@@ -1055,7 +1055,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.34,
     isBoss: false,
     isMiniBoss: true,
-    modelPath: 'assets/models/characters/titan_15.glb',
+    modelPath: 'assets/models/characters/foe_15.glb',
     equipment: {
       weaponId: 'wpn_15',
       altWeaponIds: [],
@@ -1095,7 +1095,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_16',
+    id: 'foe_16',
     index: 16,
     name: 'Hatchwarden',
     patch: 'v1.4',
@@ -1103,7 +1103,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.36,
     isBoss: false,
     isMiniBoss: true,
-    modelPath: 'assets/models/characters/titan_16.glb',
+    modelPath: 'assets/models/characters/foe_16.glb',
     equipment: {
       weaponId: 'wpn_37',
       altWeaponIds: ['wpn_42'],
@@ -1143,7 +1143,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_17',
+    id: 'foe_17',
     index: 17,
     name: 'Brannoch Tole, the Shingle Reeve',
     patch: 'v1.0',
@@ -1151,7 +1151,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.38,
     isBoss: true,
     isMiniBoss: true,
-    modelPath: 'assets/models/characters/titan_17.glb',
+    modelPath: 'assets/models/characters/foe_17.glb',
     equipment: {
       weaponId: 'wpn_32',
       altWeaponIds: [],
@@ -1192,7 +1192,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_18',
+    id: 'foe_18',
     index: 18,
     name: 'The Briner',
     patch: 'v1.2',
@@ -1200,7 +1200,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.40,
     isBoss: true,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_18.glb',
+    modelPath: 'assets/models/characters/foe_18.glb',
     equipment: {
       weaponId: 'wpn_47',
       altWeaponIds: [],
@@ -1247,7 +1247,7 @@ export const FOES_DB = Object.freeze([
 
   // ==================== CLASS C: RIG_C_DUAL (3) ====================
   {
-    id: 'titan_19',
+    id: 'foe_19',
     index: 19,
     name: 'Rigger',
     patch: 'v1.2',
@@ -1255,7 +1255,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.22,
     isBoss: false,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_19.glb',
+    modelPath: 'assets/models/characters/foe_19.glb',
     equipment: {
       weaponId: 'wpn_26',
       altWeaponIds: ['wpn_05'],
@@ -1295,7 +1295,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_20',
+    id: 'foe_20',
     index: 20,
     name: 'Flenser',
     patch: 'v1.2',
@@ -1303,7 +1303,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.26,
     isBoss: false,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_20.glb',
+    modelPath: 'assets/models/characters/foe_20.glb',
     equipment: {
       weaponId: 'wpn_46',
       altWeaponIds: [],
@@ -1343,7 +1343,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_21',
+    id: 'foe_21',
     index: 21,
     name: 'Isaude Pell, the Tallywife',
     patch: 'v1.2',
@@ -1351,7 +1351,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.12,
     isBoss: true,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_21.glb',
+    modelPath: 'assets/models/characters/foe_21.glb',
     equipment: {
       weaponId: 'wpn_05',
       altWeaponIds: ['wpn_45'],
@@ -1396,7 +1396,7 @@ export const FOES_DB = Object.freeze([
 
   // ==================== CLASS D: RIG_D_GIANT (4) ====================
   {
-    id: 'titan_22',
+    id: 'foe_22',
     index: 22,
     name: 'Tide-Ox',
     patch: 'v1.0',
@@ -1404,7 +1404,7 @@ export const FOES_DB = Object.freeze([
     scale: 2.05,
     isBoss: false,
     isMiniBoss: true,
-    modelPath: 'assets/models/characters/titan_22.glb',
+    modelPath: 'assets/models/characters/foe_22.glb',
     equipment: {
       weaponId: 'wpn_31',
       altWeaponIds: [],
@@ -1445,7 +1445,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_23',
+    id: 'foe_23',
     index: 23,
     name: 'Mastbreaker',
     patch: 'v1.0',
@@ -1453,7 +1453,7 @@ export const FOES_DB = Object.freeze([
     scale: 2.00,
     isBoss: false,
     isMiniBoss: true,
-    modelPath: 'assets/models/characters/titan_23.glb',
+    modelPath: 'assets/models/characters/foe_23.glb',
     equipment: {
       weaponId: 'wpn_05',
       altWeaponIds: [],
@@ -1499,7 +1499,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_24',
+    id: 'foe_24',
     index: 24,
     name: 'Dredger',
     patch: 'v1.2',
@@ -1507,7 +1507,7 @@ export const FOES_DB = Object.freeze([
     scale: 2.10,
     isBoss: false,
     isMiniBoss: true,
-    modelPath: 'assets/models/characters/titan_24.glb',
+    modelPath: 'assets/models/characters/foe_24.glb',
     equipment: {
       weaponId: 'wpn_36',
       altWeaponIds: [],
@@ -1549,7 +1549,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_25',
+    id: 'foe_25',
     index: 25,
     name: 'Hob Capstan, the Windlass',
     patch: 'v1.2',
@@ -1557,7 +1557,7 @@ export const FOES_DB = Object.freeze([
     scale: 2.20,
     isBoss: true,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_25.glb',
+    modelPath: 'assets/models/characters/foe_25.glb',
     equipment: {
       weaponId: 'prop_skeleton_pillar',
       altWeaponIds: [],
@@ -1604,7 +1604,7 @@ export const FOES_DB = Object.freeze([
 
   // ==================== CLASS E: RIG_E_MECH (3) ====================
   {
-    id: 'titan_26',
+    id: 'foe_26',
     index: 26,
     name: 'Lamp-Engine',
     patch: 'v1.0',
@@ -1612,7 +1612,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.90,
     isBoss: false,
     isMiniBoss: true,
-    modelPath: 'assets/models/characters/titan_26.glb',
+    modelPath: 'assets/models/characters/foe_26.glb',
     equipment: {
       weaponId: 'wpn_28',
       altWeaponIds: [],
@@ -1657,7 +1657,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_27',
+    id: 'foe_27',
     index: 27,
     name: 'Buoy-Walker',
     patch: 'v1.0',
@@ -1665,7 +1665,7 @@ export const FOES_DB = Object.freeze([
     scale: 1.95,
     isBoss: false,
     isMiniBoss: true,
-    modelPath: 'assets/models/characters/titan_27.glb',
+    modelPath: 'assets/models/characters/foe_27.glb',
     equipment: {
       weaponId: 'wpn_14',
       altWeaponIds: [],
@@ -1709,7 +1709,7 @@ export const FOES_DB = Object.freeze([
     },
   },
   {
-    id: 'titan_28',
+    id: 'foe_28',
     index: 28,
     name: 'Fathom Nine, the Bellman',
     patch: 'v1.2',
@@ -1717,7 +1717,7 @@ export const FOES_DB = Object.freeze([
     scale: 2.15,
     isBoss: true,
     isMiniBoss: false,
-    modelPath: 'assets/models/characters/titan_28.glb',
+    modelPath: 'assets/models/characters/foe_28.glb',
     equipment: {
       weaponId: 'wpn_53',
       altWeaponIds: ['wpn_54'],
@@ -1761,7 +1761,7 @@ export const FOES_DB = Object.freeze([
       baseBossLevel: 200,
       baseBossHp: 52000,
       ngPlusLevelStep: 100,
-      zeroPostFightHealIntoId: 'titan_08',
+      zeroPostFightHealIntoId: 'foe_08',
       guaranteedDropItemId: null,
       unlocksStoreItemIds: ['wpn_51', 'wpn_53', 'shd_28', 'hlm_30', 'arm_08', 'rng_21', 'rng_22'],
       voiceProfile: 'bellman_synthesized_pa',
@@ -1783,7 +1783,7 @@ export const FOES_BY_ID = Object.freeze(
 export const ARENA_MULTIPLAYER_FOES = Object.freeze([
   {
     tier: 1,
-    foeId: 'titan_09',
+    foeId: 'foe_09',
     name: 'Figurehead-Bearer',
     rigClass: 'RIG_B_BRUTE',
     unlockCostGold: 0,
@@ -1798,7 +1798,7 @@ export const ARENA_MULTIPLAYER_FOES = Object.freeze([
   },
   {
     tier: 2,
-    foeId: 'titan_22',
+    foeId: 'foe_22',
     name: 'Tide-Ox',
     rigClass: 'RIG_D_GIANT',
     unlockCostGold: 5000,
@@ -1813,7 +1813,7 @@ export const ARENA_MULTIPLAYER_FOES = Object.freeze([
   },
   {
     tier: 3,
-    foeId: 'titan_26',
+    foeId: 'foe_26',
     name: 'Lamp-Engine',
     rigClass: 'RIG_E_MECH',
     unlockCostGold: 15000,
@@ -1828,7 +1828,7 @@ export const ARENA_MULTIPLAYER_FOES = Object.freeze([
   },
   {
     tier: 4,
-    foeId: 'titan_02',
+    foeId: 'foe_02',
     name: 'Gaffman',
     rigClass: 'RIG_A_KNIGHT',
     unlockCostGold: 35000,
@@ -1843,7 +1843,7 @@ export const ARENA_MULTIPLAYER_FOES = Object.freeze([
   },
   {
     tier: 5,
-    foeId: 'titan_04',
+    foeId: 'foe_04',
     name: 'Chainwarden',
     rigClass: 'RIG_A_KNIGHT',
     unlockCostGold: 75000,
@@ -1858,7 +1858,7 @@ export const ARENA_MULTIPLAYER_FOES = Object.freeze([
   },
   {
     tier: 6,
-    foeId: 'titan_07',
+    foeId: 'foe_07',
     name: 'The Keeper',
     rigClass: 'RIG_A_KNIGHT',
     unlockCostGold: 150000,
@@ -1946,16 +1946,16 @@ export function generateFoeDisplayName(foeOrId, { seed = 1, ebb = 1, nodeId = 'N
  * Returns the canonical Ebbsworn enemy spawn pool for a given Garrow Stack node.
  */
 export function getSpawnPoolForNode(nodeId, { ebb = 1, ngPlusCycle = 0 } = {}) {
-  if (nodeId === 'NODE_00') return [FOES_BY_ID.titan_17];
+  if (nodeId === 'NODE_00') return [FOES_BY_ID.foe_17];
   if (nodeId === 'NODE_01' && ebb === 1 && ngPlusCycle === 0) {
-    return [FOES_BY_ID.titan_09]; // Fixed Level 1 Figurehead-Bearer on BL1 Bridge
+    return [FOES_BY_ID.foe_09]; // Fixed Level 1 Figurehead-Bearer on BL1 Bridge
   }
-  if (nodeId === 'NODE_10') return [FOES_BY_ID.titan_17]; // Pre-Throne Shingle Reeve
-  if (nodeId === 'NODE_11') return [FOES_BY_ID.titan_07]; // The Keeper of the False Light
-  if (nodeId === 'NODE_15') return [FOES_BY_ID.titan_21]; // the Tallywife
-  if (nodeId === 'NODE_16') return [FOES_BY_ID.titan_25]; // the Windlass
-  if (nodeId === 'NODE_17') return [FOES_BY_ID.titan_18]; // the Briner
-  if (nodeId === 'NODE_18') return [FOES_BY_ID.titan_28, FOES_BY_ID.titan_08]; // Bellman -> the Cantor
+  if (nodeId === 'NODE_10') return [FOES_BY_ID.foe_17]; // Pre-Throne Shingle Reeve
+  if (nodeId === 'NODE_11') return [FOES_BY_ID.foe_07]; // The Keeper of the False Light
+  if (nodeId === 'NODE_15') return [FOES_BY_ID.foe_21]; // the Tallywife
+  if (nodeId === 'NODE_16') return [FOES_BY_ID.foe_25]; // the Windlass
+  if (nodeId === 'NODE_17') return [FOES_BY_ID.foe_18]; // the Briner
+  if (nodeId === 'NODE_18') return [FOES_BY_ID.foe_28, FOES_BY_ID.foe_08]; // Bellman -> the Cantor
   if (nodeId === 'NODE_03A' || nodeId === 'NODE_14A') return []; // Hub inspection nodes
 
   const matching = FOES_DB.filter(
@@ -2026,7 +2026,7 @@ export function computeEnemyStats(foeOrId, {
   const paletteTier = getPaletteTierForEbb(ebb, ngPlusCycle);
 
   // 1. Prologue Shingle Reeve Tutorial Override (`NODE_00`)
-  if (foe.id === 'titan_17' && isPrologueTutorial) {
+  if (foe.id === 'foe_17' && isPrologueTutorial) {
     return {
       foeId: foe.id,
       name: foe.name,
@@ -2055,8 +2055,8 @@ export function computeEnemyStats(foeOrId, {
     };
   }
 
-  // 2. The Keeper of the False Light (`titan_07`) Milestone Scaling
-  if (foe.id === 'titan_07') {
+  // 2. The Keeper of the False Light (`foe_07`) Milestone Scaling
+  if (foe.id === 'foe_07') {
     const killMilestone = Math.max(1, (keeperKills || 0) + 1 + (ngPlusCycle || 0));
     const gkLevel = level ?? (50 * killMilestone);
     const k = gkLevel / 50;
@@ -2098,8 +2098,8 @@ export function computeEnemyStats(foeOrId, {
     };
   }
 
-  // 3. the Cantor (`titan_08`) Dynamic 1:1 Player Mirror-Stat Formula
-  if (foe.id === 'titan_08') {
+  // 3. the Cantor (`foe_08`) Dynamic 1:1 Player Mirror-Stat Formula
+  if (foe.id === 'foe_08') {
     const pMaxHp = playerStats?.maxHp ?? 12000;
     const pSlash = playerStats?.baseSlashDmg ?? 850;
     const pLevel = playerStats?.level ?? 150;
@@ -2137,7 +2137,7 @@ export function computeEnemyStats(foeOrId, {
     };
   }
 
-  // 4. Throat Throat officers & Bellman (`titan_21`, `titan_25`, `titan_18`, `titan_28`)
+  // 4. Throat Throat officers & Bellman (`foe_21`, `foe_25`, `foe_18`, `foe_28`)
   if (foe.combatProfile.baseBossLevel) {
     const ngStep = (foe.combatProfile.ngPlusLevelStep || 100) * Math.max(0, ngPlusCycle);
     const bossLv = level ?? (foe.combatProfile.baseBossLevel + ngStep);
@@ -2181,10 +2181,10 @@ export function computeEnemyStats(foeOrId, {
     };
   }
 
-  // 5. Standard Regular Wreckers, Mini-Bosses & Gatekeeper Shingle Reeve (`titan_17`)
+  // 5. Standard Regular Wreckers, Mini-Bosses & Gatekeeper Shingle Reeve (`foe_17`)
   let resolvedLevel = level;
   if (resolvedLevel == null) {
-    if (foe.id === 'titan_17') {
+    if (foe.id === 'foe_17') {
       const keeperCap = 50 + 50 * Math.max(0, keeperKills) + 50 * Math.max(0, ngPlusCycle);
       resolvedLevel = ebb === 1 && keeperKills === 0 && ngPlusCycle === 0
         ? 12
@@ -2203,7 +2203,7 @@ export function computeEnemyStats(foeOrId, {
     }
   }
 
-  const bossStatBoost = foe.id === 'titan_17' ? 1.15 : 1.00;
+  const bossStatBoost = foe.id === 'foe_17' ? 1.15 : 1.00;
   const maxHp = Math.round(
     bossStatBoost * rig.hpMult * (220 + 68 * resolvedLevel + 0.85 * resolvedLevel * resolvedLevel)
   );
@@ -2364,12 +2364,12 @@ export function computeSurvivalWaveEnemy(waveNumber = 1, playerLevel = 10, seed 
   }
 
   const isMilestoneBossWave = w % 5 === 0;
-  const earlyPool = ['titan_01', 'titan_06', 'titan_09', 'titan_14', 'titan_02', 'titan_03', 'titan_05'];
+  const earlyPool = ['foe_01', 'foe_06', 'foe_09', 'foe_14', 'foe_02', 'foe_03', 'foe_05'];
   const milestonePool = [
-    'titan_10', 'titan_11', 'titan_12', 'titan_13',
-    'titan_15', 'titan_16', 'titan_19', 'titan_20',
-    'titan_22', 'titan_23', 'titan_24', 'titan_26', 'titan_27',
-    'titan_17', 'titan_21', 'titan_25', 'titan_18',
+    'foe_10', 'foe_11', 'foe_12', 'foe_13',
+    'foe_15', 'foe_16', 'foe_19', 'foe_20',
+    'foe_22', 'foe_23', 'foe_24', 'foe_26', 'foe_27',
+    'foe_17', 'foe_21', 'foe_25', 'foe_18',
   ];
 
   const pool = isMilestoneBossWave ? milestonePool : earlyPool;

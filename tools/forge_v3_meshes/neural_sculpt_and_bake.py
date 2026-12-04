@@ -5,7 +5,7 @@ v47 Master Neural 3D High-Poly Sculpt -> Cage-Baking Orchestrator & 1920x1080 Ar
 
 Orchestrates:
   1. `forge_hero_gear.py`:       8 Hero Blades, Shields & Helms (`wpn_43`, `wpn_22`, `wpn_01`, `shd_01`, `shd_12`, `shd_18`, `hlm_01`, `hlm_22`)
-  2. `forge_hero_characters.py`: 5 Hero Characters (`siris_arm_01`, `siris_arm_05`, `titan_07`, `titan_17`, `titan_09`) + `HY-Motion-1.0` weight transfer
+  2. `forge_hero_characters.py`: 5 Hero Characters (`hero_arm_01`, `hero_arm_05`, `foe_07`, `foe_17`, `foe_09`) + `HY-Motion-1.0` weight transfer
   3. `forge_hero_arenas.py`:     2 Hero Arenas (`node_00_prologue_throne.glb`, `node_01_river_bridge.glb`) + modular neural kits
   4. Renders a `1920x1080` 6-panel Art-Director Macro Showcase (`v47_neural_3d_slice_showcase.png`)
      and writes `build/audits/v47_neural_3d_slice_report.json`.
@@ -102,7 +102,7 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
             player_pos=[0.0, 0.0, 1.85],
             foe_pos=[0.0, 0.0, -2.15],
             hero_spec={
-                "body": "assets/models/equipment/siris_arm_05.glb",
+                "body": "assets/models/equipment/hero_arm_05.glb",
                 "helm": "assets/models/equipment/hlm_22.glb",
                 "weapon": "assets/models/equipment/wpn_22.glb",
                 "shield": "assets/models/equipment/shd_18.glb",
@@ -110,7 +110,7 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
                 "time": 0.0,
             },
             foe_spec={
-                "body": "assets/models/characters/titan_17.glb",
+                "body": "assets/models/characters/foe_17.glb",
                 "weapon": "assets/models/equipment/wpn_22.glb",
                 "shield": "assets/models/equipment/shd_18.glb",
                 "anim": "Idle_Combat",
@@ -133,7 +133,7 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
             player_pos=[0.0, 0.0, 2.85],
             foe_pos=[0.0, 0.0, -1.85],
             hero_spec={
-                "body": "assets/models/equipment/siris_arm_01.glb",
+                "body": "assets/models/equipment/hero_arm_01.glb",
                 "helm": "assets/models/equipment/hlm_01.glb",
                 "weapon": "assets/models/equipment/wpn_01.glb",
                 "shield": "assets/models/equipment/shd_01.glb",
@@ -141,7 +141,7 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
                 "time": 0.0,
             },
             foe_spec={
-                "body": "assets/models/characters/titan_09.glb",
+                "body": "assets/models/characters/foe_09.glb",
                 "weapon": "assets/models/equipment/wpn_01.glb",
                 "shield": None,
                 "anim": "Idle_Combat",
@@ -161,34 +161,34 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
     finally:
         rsc._apply_damascus_two_tone_calibration = orig_calib
 
-    # Panel 2: Macro Upper-Torso Close-Up of the Keeper (`titan_07`) + `wpn_43` Dead Reckoning + `shd_12` Sunstorm
+    # Panel 2: Macro Upper-Torso Close-Up of the Keeper (`foe_07`) + `wpn_43` Dead Reckoning + `shd_12` Sunstorm
     p2 = _render_char_closeup(
-        "characters/titan_07.glb", "Idle_Combat", 0.0,
+        "characters/foe_07.glb", "Idle_Combat", 0.0,
         "wpn_43.glb", "shd_12.glb", None,
         PW, PH, [-0.68, 0.55, -0.58], [0.68, 2.52, 0.62], yaw=-16.0, pitch=5.0, zoom=1.14,
     )
 
-    # Panel 3: Dual Macro Close-Up of The Shingle Reeve (`titan_17`) & Figurehead-Bearer (`titan_09`)
+    # Panel 3: Dual Macro Close-Up of The Shingle Reeve (`foe_17`) & Figurehead-Bearer (`foe_09`)
     p3_left = _render_char_closeup(
-        "characters/titan_17.glb", "Idle_Combat", 0.0,
+        "characters/foe_17.glb", "Idle_Combat", 0.0,
         "wpn_22.glb", "shd_18.glb", None,
         PW // 2, PH, [-0.56, 0.58, -0.48], [0.56, 2.34, 0.55], yaw=-16.0, pitch=5.0, zoom=1.14,
     )
     p3_right = _render_char_closeup(
-        "characters/titan_09.glb", "Idle_Combat", 0.0,
+        "characters/foe_09.glb", "Idle_Combat", 0.0,
         "wpn_01.glb", None, None,
         PW // 2, PH, [-0.68, 0.62, -0.55], [0.68, 2.45, 0.58], yaw=-14.0, pitch=5.0, zoom=1.14,
     )
     p3 = np.hstack([p3_left, p3_right])
 
-    # Panel 5: Dual Macro Close-Up of Renn (`siris_arm_05 + hlm_22 + shd_18`) & Renn (`siris_arm_01 + hlm_01 + shd_01`)
+    # Panel 5: Dual Macro Close-Up of Renn (`hero_arm_05 + hlm_22 + shd_18`) & Renn (`hero_arm_01 + hlm_01 + shd_01`)
     p5_left = _render_char_closeup(
-        "equipment/siris_arm_05.glb", "Idle_Store_Portrait", 0.0,
+        "equipment/hero_arm_05.glb", "Idle_Store_Portrait", 0.0,
         "wpn_22.glb", "shd_18.glb", "hlm_22.glb",
         PW // 2, PH, [-0.48, 0.52, -0.42], [0.48, 1.92, 0.48], yaw=20.0, pitch=5.0, zoom=1.20,
     )
     p5_right = _render_char_closeup(
-        "equipment/siris_arm_01.glb", "Idle_Store_Portrait", 0.0,
+        "equipment/hero_arm_01.glb", "Idle_Store_Portrait", 0.0,
         "wpn_01.glb", "shd_01.glb", "hlm_01.glb",
         PW // 2, PH, [-0.48, 0.52, -0.42], [0.48, 1.92, 0.48], yaw=20.0, pitch=5.0, zoom=1.20,
     )
@@ -219,10 +219,10 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
 
     labels = [
         ((12, 10), "1. NODE_00 Prologue Throne Room (Cleaved Obsidian, Gothic Tracery & Braziers - <45k tris)"),
-        ((652, 10), "2. Keeper (titan_07) + wpn_43 Dead Reckoning (2K Normal/Cavity/ORM + Crimson Mantle)"),
-        ((1292, 10), "3. Shingle Reeve (titan_17) & Figurehead-Bearer (titan_09 Barbute, Gorget & Ram-Horns)"),
+        ((652, 10), "2. Keeper (foe_07) + wpn_43 Dead Reckoning (2K Normal/Cavity/ORM + Crimson Mantle)"),
+        ((1292, 10), "3. Shingle Reeve (foe_17) & Figurehead-Bearer (foe_09 Barbute, Gorget & Ram-Horns)"),
         ((12, 550), "4. NODE_01 River Bridge (Iron Portcullis Vault & Multi-Spire Stack Keep - <45k tris)"),
-        ((652, 550), "5. Wren (siris_arm_05 + Crab Shell) & Hero (siris_arm_01 + Watch Cap & Oak Targe)"),
+        ((652, 550), "5. Wren (hero_arm_05 + Crab Shell) & Hero (hero_arm_01 + Watch Cap & Oak Targe)"),
         ((1292, 550), "6. Macro Neural Relief Gear (266k->16k Ebbsworn, Sunstorm, Patriot, Crab Shell)"),
     ]
     for (lx, ly), text in labels:

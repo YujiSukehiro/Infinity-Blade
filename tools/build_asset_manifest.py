@@ -46,16 +46,16 @@ def classify_priority(rel_path: str) -> int:
             "node_01_",
             "SCENE_01_",
             "SCENE_02_",
-            "siris_arm_01",
-            "siris_arm_06",
+            "hero_arm_01",
+            "hero_arm_06",
             "hlm_01",
             "hlm_23",
             "wpn_01",
             "wpn_43",
             "shd_01",
             "shd_25",
-            "titan_01",
-            "titan_07",
+            "foe_01",
+            "foe_07",
         )
     ):
         return 0

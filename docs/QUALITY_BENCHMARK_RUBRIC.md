@@ -44,7 +44,7 @@
 - **Individual Props & 156 Gear Meshes**: Distinct silhouettes, metallic/roughness contrast between polished blade edges, fuller grooves, engraved crossguards, leather-wrapped grips,宝石/emissive runes, chests, potions, keys, and gold bags.
 
 ### Pillar D — 100% Modular Armor & Socket Integrity (Zero Overlay / Clipping Glitches)
-- Every one of Renn's **9 modular headless armors (`siris_arm_01..09.glb`)** paired across all **41 helmets (`hlm_01..41.glb`)**, **54 weapons (`wpn_01..54.glb`)**, and **29 shields (`shd_01..29.glb`)** must:
+- Every one of Renn's **9 modular headless armors (`hero_arm_01..09.glb`)** paired across all **41 helmets (`hlm_01..41.glb`)**, **54 weapons (`wpn_01..54.glb`)**, and **29 shields (`shd_01..29.glb`)** must:
   - Swap cleanly in-place with **zero double-armor or double-helmet rendering**,
   - Seat `HeadMount` flush into the dark-maille gorget collar (`0` floating neck gap, `0` chin/cheek penetration),
   - Grip `WeaponMountR` inside closed curled fingers behind the crossguard (`0` blade-in-forearm),

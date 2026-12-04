@@ -375,7 +375,7 @@ def load_character_clip_catalog() -> set[str]:
     char_dir = WORKSPACE / "public" / "assets" / "models" / "characters"
     equip_dir = WORKSPACE / "public" / "assets" / "models" / "equipment"
     names: set[str] = set()
-    for p in sorted(equip_dir.glob("siris_arm_*.glb")) + sorted(char_dir.glob("titan_*.glb")):
+    for p in sorted(equip_dir.glob("hero_arm_*.glb")) + sorted(char_dir.glob("foe_*.glb")):
         names |= load_glb_clip_names(p)
     if SHARED_CLIPS_GLB.is_file():
         names |= load_glb_clip_names(SHARED_CLIPS_GLB)

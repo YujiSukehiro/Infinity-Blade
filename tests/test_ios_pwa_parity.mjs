@@ -156,8 +156,8 @@ test('3. sw.js CORE_SHELL_ASSETS & Full public/ Tree Coverage (156 Icons, 22 Are
   // Verify full offline-cacheable `public/assets/` counts match canonical Ebbsworn inventory
   const shopIcons = walkFiles(path.join(PUBLIC_DIR, 'assets/ui/icons'), (n) => n.endsWith('.webp'));
   const arenas = walkFiles(path.join(PUBLIC_DIR, 'assets/models/arenas'), (n) => n.endsWith('.glb'));
-  const foes = walkFiles(path.join(PUBLIC_DIR, 'assets/models/characters'), (n) => /^titan_\d+\.glb$/.test(n));
-  const heroArmors = walkFiles(path.join(PUBLIC_DIR, 'assets/models/equipment'), (n) => /^siris_arm_\d+\.glb$/.test(n));
+  const foes = walkFiles(path.join(PUBLIC_DIR, 'assets/models/characters'), (n) => /^foe_\d+\.glb$/.test(n));
+  const heroArmors = walkFiles(path.join(PUBLIC_DIR, 'assets/models/equipment'), (n) => /^hero_arm_\d+\.glb$/.test(n));
   const audioTracks = walkFiles(path.join(PUBLIC_DIR, 'assets/audio'), (n) => n.endsWith('.m4a'));
 
   assert.equal(shopIcons.length, 156, 'Expected all 156 .webp shop icons');
@@ -956,7 +956,7 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   const activeWeapon = makeMockAsset(11);
   mobileRenderer.assetCache.set('./assets/models/arenas/node_01_river_bridge.glb', activeArena);
   mobileRenderer.assetCache.set('./assets/models/arenas/node_00_prologue_throne.glb', oldArena1);
-  mobileRenderer.assetCache.set('./assets/models/characters/titan_07.glb', oldFoe1);
+  mobileRenderer.assetCache.set('./assets/models/characters/foe_07.glb', oldFoe1);
   mobileRenderer.assetCache.set('./assets/models/equipment/wpn_01.glb', activeWeapon);
 
   // Mark activeArena & attached activeWeapon as live in-scene instances
@@ -973,7 +973,7 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   assert.equal(mobileRenderer.assetCache.has('./assets/models/arenas/node_01_river_bridge.glb'), true);
   assert.equal(mobileRenderer.assetCache.has('./assets/models/equipment/wpn_01.glb'), true);
   assert.equal(mobileRenderer.assetCache.has('./assets/models/arenas/node_00_prologue_throne.glb'), false);
-  assert.equal(mobileRenderer.assetCache.has('./assets/models/characters/titan_07.glb'), false);
+  assert.equal(mobileRenderer.assetCache.has('./assets/models/characters/foe_07.glb'), false);
 
   // 3) Verify 382.4 MiB on-device asset_manifest.json + DeviceAssetStore + warmSceneGPU + HTTP/1.1 ETag & /__ib_telemetry
   const { normalizeAssetPath } = await import('../public/js/engine/device_asset_store.js');
@@ -1744,8 +1744,8 @@ test('11. Cycle 34 End-to-End Integration: PBRTexturePool Deduplication, <=135 M
 
     const throneTpl = await loadRealGlb('assets/models/arenas/node_11_throne_room.glb');
     const bridgeTpl = await loadRealGlb('assets/models/arenas/node_01_river_bridge.glb');
-    const heroTpl = await loadRealGlb('assets/models/equipment/siris_arm_01.glb');
-    const keeperTpl = await loadRealGlb('assets/models/characters/titan_07.glb');
+    const heroTpl = await loadRealGlb('assets/models/equipment/hero_arm_01.glb');
+    const keeperTpl = await loadRealGlb('assets/models/characters/foe_07.glb');
     assert.ok(throneTpl.pooledTextureKeys.size > 0, 'Arena GLB must track pooledTextureKeys');
     assert.ok(bridgeTpl.pooledTextureKeys.size > 0, 'Second Arena GLB must track pooledTextureKeys');
     assert.ok(heroTpl.pooledTextureKeys.size > 0, 'Renn armor GLB must track pooledTextureKeys');

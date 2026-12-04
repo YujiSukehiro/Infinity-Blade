@@ -16,7 +16,7 @@
   "failures": [],
   "perCharacter": [
     {
-      "id": "siris_arm_01",
+      "id": "hero_arm_01",
       "hScale": 1.0731,
       "bindSpineYMeters": [
         0.9872,
@@ -38,7 +38,7 @@
       }
     },
     {
-      "id": "siris_arm_02",
+      "id": "hero_arm_02",
       "hScale": 1.0731,
       "bindSpineYMeters": [
         0.9872,
@@ -60,7 +60,7 @@
       }
     },
     {
-      "id": "siris_arm_03",
+      "id": "hero_arm_03",
       "hScale": 1.0731,
       "bindSpineYMeters": [
         0.9872,
@@ -82,7 +82,7 @@
       }
     },
     {
-      "id": "siris_arm_04",
+      "id": "hero_arm_04",
       "hScale": 1.0731,
       "bindSpineYMeters": [
         0.9872,
@@ -104,7 +104,7 @@
       }
     },
     {
-      "id": "siris_arm_05",
+      "id": "hero_arm_05",
       "hScale": 1.0037,
       "bindSpineYMeters": [
         0.9234,
@@ -126,7 +126,7 @@
       }
     },
     {
-      "id": "siris_arm_06",
+      "id": "hero_arm_06",
       "hScale": 1.0037,
       "bindSpineYMeters": [
         0.9234,
@@ -148,7 +148,7 @@
       }
     },
     {
-      "id": "siris_arm_07",
+      "id": "hero_arm_07",
       "hScale": 1.0037,
       "bindSpineYMeters": [
         0.9234,
@@ -170,7 +170,7 @@
       }
     },
     {
-      "id": "siris_arm_08",
+      "id": "hero_arm_08",
       "hScale": 1.0037,
       "bindSpineYMeters": [
         0.9234,
@@ -192,7 +192,7 @@
       }
     },
     {
-      "id": "siris_arm_09",
+      "id": "hero_arm_09",
       "hScale": 1.0037,
       "bindSpineYMeters": [
         0.9234,
@@ -214,7 +214,7 @@
       }
     },
     {
-      "id": "titan_01",
+      "id": "foe_01",
       "hScale": 1.0266,
       "bindSpineYMeters": [
         0.9445,
@@ -236,7 +236,7 @@
       }
     },
     {
-      "id": "titan_02",
+      "id": "foe_02",
       "hScale": 1.077,
       "bindSpineYMeters": [
         0.9908,
@@ -258,7 +258,7 @@
       }
     },
     {
-      "id": "titan_03",
+      "id": "foe_03",
       "hScale": 1.116,
       "bindSpineYMeters": [
         1.0267,
@@ -280,7 +280,7 @@
       }
     },
     {
-      "id": "titan_04",
+      "id": "foe_04",
       "hScale": 1.116,
       "bindSpineYMeters": [
         1.0267,
@@ -302,7 +302,7 @@
       }
     },
     {
-      "id": "titan_05",
+      "id": "foe_05",
       "hScale": 1.0544,
       "bindSpineYMeters": [
         0.97,
@@ -324,7 +324,7 @@
       }
     },
     {
-      "id": "titan_06",
+      "id": "foe_06",
       "hScale": 1.061,
       "bindSpineYMeters": [
         0.9761,
@@ -346,7 +346,7 @@
       }
     },
     {
-      "id": "titan_07",
+      "id": "foe_07",
       "hScale": 1.1291,
       "bindSpineYMeters": [
         1.0388,
@@ -368,7 +368,7 @@
       }
     },
     {
-      "id": "titan_08",
+      "id": "foe_08",
       "hScale": 0.9167,
       "bindSpineYMeters": [
         0.8433,
@@ -390,7 +390,7 @@
       }
     },
     {
-      "id": "titan_09",
+      "id": "foe_09",
       "hScale": 1.2285,
       "bindSpineYMeters": [
         1.1302,
@@ -412,7 +412,7 @@
       }
     },
     {
-      "id": "titan_10",
+      "id": "foe_10",
       "hScale": 1.3249,
       "bindSpineYMeters": [
         1.2189,
@@ -434,7 +434,7 @@
       }
     },
     {
-      "id": "titan_11",
+      "id": "foe_11",
       "hScale": 1.3249,
       "bindSpineYMeters": [
         1.2189,
@@ -456,7 +456,7 @@
       }
     },
     {
-      "id": "titan_12",
+      "id": "foe_12",
       "hScale": 1.3249,
       "bindSpineYMeters": [
         1.2189,
@@ -478,7 +478,7 @@
       }
     },
     {
-      "id": "titan_13",
+      "id": "foe_13",
       "hScale": 1.3249,
       "bindSpineYMeters": [
         1.2189,
@@ -500,7 +500,7 @@
       }
     },
     {
-      "id": "titan_14",
+      "id": "foe_14",
       "hScale": 1.342,
       "bindSpineYMeters": [
         1.2346,
@@ -522,7 +522,7 @@
       }
     },
     {
-      "id": "titan_15",
+      "id": "foe_15",
       "hScale": 1.2549,
       "bindSpineYMeters": [
         1.1545,
@@ -544,7 +544,7 @@
       }
     },
     {
-      "id": "titan_16",
+      "id": "foe_16",
       "hScale": 1.527,
       "bindSpineYMeters": [
         1.4049,
@@ -566,7 +566,7 @@
       }
     },
     {
-      "id": "titan_17",
+      "id": "foe_17",
       "hScale": 1.265,
       "bindSpineYMeters": [
         1.1638,
@@ -588,7 +588,7 @@
       }
     },
     {
-      "id": "titan_18",
+      "id": "foe_18",
       "hScale": 1.4334,
       "bindSpineYMeters": [
         1.3187,
@@ -610,7 +610,7 @@
       }
     },
     {
-      "id": "titan_19",
+      "id": "foe_19",
       "hScale": 1.346,
       "bindSpineYMeters": [
         1.2383,
@@ -632,7 +632,7 @@
       }
     },
     {
-      "id": "titan_20",
+      "id": "foe_20",
       "hScale": 1.4417,
       "bindSpineYMeters": [
         1.3263,
@@ -654,7 +654,7 @@
       }
     },
     {
-      "id": "titan_21",
+      "id": "foe_21",
       "hScale": 1.179,
       "bindSpineYMeters": [
         1.0847,
@@ -676,7 +676,7 @@
       }
     },
     {
-      "id": "titan_22",
+      "id": "foe_22",
       "hScale": 1.9456,
       "bindSpineYMeters": [
         1.79,
@@ -698,7 +698,7 @@
       }
     },
     {
-      "id": "titan_23",
+      "id": "foe_23",
       "hScale": 2.0477,
       "bindSpineYMeters": [
         1.8839,
@@ -720,7 +720,7 @@
       }
     },
     {
-      "id": "titan_24",
+      "id": "foe_24",
       "hScale": 2.4098,
       "bindSpineYMeters": [
         2.217,
@@ -742,7 +742,7 @@
       }
     },
     {
-      "id": "titan_25",
+      "id": "foe_25",
       "hScale": 2.0602,
       "bindSpineYMeters": [
         1.8954,
@@ -764,7 +764,7 @@
       }
     },
     {
-      "id": "titan_26",
+      "id": "foe_26",
       "hScale": 1.9169,
       "bindSpineYMeters": [
         1.7636,
@@ -786,7 +786,7 @@
       }
     },
     {
-      "id": "titan_27",
+      "id": "foe_27",
       "hScale": 1.9674,
       "bindSpineYMeters": [
         1.81,
@@ -808,7 +808,7 @@
       }
     },
     {
-      "id": "titan_28",
+      "id": "foe_28",
       "hScale": 2.1319,
       "bindSpineYMeters": [
         1.9613,

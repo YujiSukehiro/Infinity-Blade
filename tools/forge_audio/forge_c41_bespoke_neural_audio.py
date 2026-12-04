@@ -139,16 +139,16 @@ from tools.forge_audio.voice_forge import ChatterboxZeroShotBackend, MODEL_SR
 # ============================================================================
 
 C39_RESTORED_VOX_28: Tuple[str, ...] = (
-    "vox_taunt_raidriar_01", "vox_taunt_raidriar_02", "vox_taunt_raidriar_03", "vox_taunt_raidriar_04",
+    "vox_taunt_keeper_01", "vox_taunt_keeper_02", "vox_taunt_keeper_03", "vox_taunt_keeper_04",
     "vox_taunt_knight_01", "vox_taunt_knight_02", "vox_taunt_knight_03", "vox_taunt_knight_04",
     "vox_taunt_brute_01", "vox_taunt_brute_02",
     "vox_knight_atk_01", "vox_knight_atk_02", "vox_knight_atk_03",
-    "vox_raidriar_atk_01", "vox_raidriar_atk_02",
+    "vox_keeper_atk_01", "vox_keeper_atk_02",
     "vox_monster_roar_01", "vox_monster_roar_02",
     "vox_mech_atk_01",
-    "vox_titan_hit_01", "vox_titan_hit_02", "vox_titan_hit_03", "vox_titan_stagger_01",
+    "vox_foe_hit_01", "vox_foe_hit_02", "vox_foe_hit_03", "vox_foe_stagger_01",
     "vox_monster_hit_01", "vox_monster_hit_02",
-    "vox_siris_atk_01", "vox_siris_atk_02", "vox_siris_hit_01", "vox_siris_hit_02",
+    "vox_hero_atk_01", "vox_hero_atk_02", "vox_hero_hit_01", "vox_hero_hit_02",
 )
 
 NEW_ARCHETYPE_VOX_3: List[dict] = [
@@ -247,15 +247,15 @@ TANGOFLUX_68_FOLEY_SPECS: Dict[str, Tuple[float, float, float, str]] = {
         0.66, 3.8, 0.78,
         "Two-handed iron greatsword swinging forcefully through air with a deep powerful blade whoosh, clean dry studio foley recording",
     ),
-    "infinity_blade_swing": (
+    "relic_blade_swing": (
         0.54, 3.8, 0.78,
         "Sharp resonant forged steel sword swinging fast through air with a shimmering metallic blade ring and crisp swish, clean dry studio foley recording",
     ),
-    "titan_whoosh_light": (
+    "foe_whoosh_light": (
         0.50, 3.5, 0.76,
         "Armored knight swinging a steel broadsword through air with subtle steel gauntlet movement, clean dry studio foley recording",
     ),
-    "titan_whoosh_heavy": (
+    "foe_whoosh_heavy": (
         0.74, 4.0, 0.78,
         "Large armored warrior swinging a giant iron cleaver overhead with a forceful deep air whoosh, clean dry studio foley recording",
     ),
@@ -277,23 +277,23 @@ TANGOFLUX_68_FOLEY_SPECS: Dict[str, Tuple[float, float, float, str]] = {
     ),
 
     # --- D. Bespoke Wrecker Archetype Swings & Hits (5) ---
-    "titan_swing_colossus": (
+    "foe_swing_colossus": (
         0.84, 4.0, 0.78,
         "Giant colossus swinging a massive heavy wooden tree-trunk club through air with a deep rushing wind whoosh, clean dry studio foley recording",
     ),
-    "titan_hit_colossus": (
+    "foe_hit_colossus": (
         0.96, 4.0, 0.80,
         "Colossal stone warhammer smashing onto a solid stone floor with a deep impact thud and scattering rock pebbles, clean dry studio foley recording",
     ),
-    "titan_swing_assassin": (
+    "foe_swing_assassin": (
         0.34, 3.5, 0.76,
         "Two sharp curved steel daggers slicing rapidly through air in a fast twin-blade swish, clean dry studio foley recording",
     ),
-    "titan_swing_mech": (
+    "foe_swing_mech": (
         0.58, 3.8, 0.78,
         "Armored mechanical golem swinging a powered hydraulic iron arm with pneumatic piston hiss and metal swish, clean dry studio foley recording",
     ),
-    "titan_hit_mech": (
+    "foe_hit_mech": (
         0.64, 3.8, 0.78,
         "Pneumatic iron mech fist slamming into steel plate armor with crisp metallic impact crunch, clean dry studio foley recording",
     ),
@@ -1229,14 +1229,14 @@ def export_ear_verification_wavs() -> List[str]:
     samples = [
         VO_OUT_DIR / "vo_01_mate_chart_shows_nothing.m4a",
         VO_OUT_DIR / "vo_08_keeper_youre_early.m4a",
-        SFX_OUT_DIR / "vox_taunt_raidriar_01.m4a",
+        SFX_OUT_DIR / "vox_taunt_keeper_01.m4a",
         SFX_OUT_DIR / "vox_assassin_atk_01.m4a",
         SFX_OUT_DIR / "vox_mech_hit_01.m4a",
         SFX_OUT_DIR / "parry_clang.m4a",
         SFX_OUT_DIR / "parry_perfect_ring.m4a",
         SFX_OUT_DIR / "wpn_swing_light.m4a",
         SFX_OUT_DIR / "wpn_swing_heavy.m4a",
-        SFX_OUT_DIR / "titan_hit_colossus.m4a",
+        SFX_OUT_DIR / "foe_hit_colossus.m4a",
         SFX_OUT_DIR / "ui_tap.m4a",
         SFX_OUT_DIR / "ui_equip_weapon.m4a",
         SFX_OUT_DIR / "ui_purchase_gold.m4a",

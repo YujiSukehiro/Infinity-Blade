@@ -850,7 +850,7 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     await new Promise((r) => setTimeout(r, 25));
     if (game.ui.activeScreen === UI_SCREENS.CUTSCENE) game.ui.emit("CUTSCENE_COMPLETE");
     await new Promise((r) => setTimeout(r, 25));
-    assert.equal(game.combatFSM.foe.id, "titan_08", "Bellman defeat must immediately spawn the Cantor");
+    assert.equal(game.combatFSM.foe.id, "foe_08", "Bellman defeat must immediately spawn the Cantor");
 
     // Slay the Cantor -> Ending: The Root `COAST_LIGHT` hologram!
     game.combatFSM._enterBreakWindow("PARRY_BREAK", 4.0, 5);

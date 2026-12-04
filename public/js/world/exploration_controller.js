@@ -284,7 +284,7 @@ for(const b of branches){branchSummary.push({sourceNodeId:id,targetNodeId:b.targ
 }
 return{totalNodes:nodeIds.length,campaignNodes:CANONICAL_NODE_IDS.filter((id)=>id!=='ARENA_DRY_DOCK').length,woodenChestCount:woodenChestIds.length,ornateChestCount:ornateChestIds.length,totalChests:woodenChestIds.length+ornateChestIds.length,woodenChestIds,ornateChestIds,totalPickupAnchors:pickupAnchorIds.length,pickupAnchorIds,tideDoorCount,vantagePointCount,totalOutgoingLinks:branchSummary.length,branches:branchSummary,};
 }
-const THROAT_VAULT_DROP_BY_BOSS_ID=Object.freeze({titan_21:Object.freeze({nodeId:'NODE_15',throatVaultKey:'tallywife',itemId:'rng_17',bossName:'Isaude Pell, the Tallywife'}),titan_25:Object.freeze({nodeId:'NODE_16',throatVaultKey:'windlass',itemId:'shd_25',bossName:'Hob Capstan, the Windlass'}),titan_18:Object.freeze({nodeId:'NODE_17',throatVaultKey:'briner',itemId:'wpn_44',bossName:'The Briner'}),});
+const THROAT_VAULT_DROP_BY_BOSS_ID=Object.freeze({foe_21:Object.freeze({nodeId:'NODE_15',throatVaultKey:'tallywife',itemId:'rng_17',bossName:'Isaude Pell, the Tallywife'}),foe_25:Object.freeze({nodeId:'NODE_16',throatVaultKey:'windlass',itemId:'shd_25',bossName:'Hob Capstan, the Windlass'}),foe_18:Object.freeze({nodeId:'NODE_17',throatVaultKey:'briner',itemId:'wpn_44',bossName:'The Briner'}),});
 export function resolveItemObtainabilityDescriptor(itemOrId,slot=null){const item=typeof itemOrId==='string'?ITEMS_BY_ID[itemOrId]:itemOrId;
 if(!item)return null;
 const rule=item.unlockRule||{};
@@ -304,7 +304,7 @@ if(item.price<=350_000)secondaryPaths.push('ORNATE_CHEST_DROP');
 requiredMilestone='Ebb 1+ Standard Store';
 }else if(type==='boss_kill_store'){primaryPath='KEEPER_BOSS_STORE_UNLOCK';
 sourceNodeId='NODE_11';
-requiredMilestone='Defeat the Keeper (titan_07) in NODE_11 -> Store (514,900 Gold)';
+requiredMilestone='Defeat the Keeper (foe_07) in NODE_11 -> Store (514,900 Gold)';
 }else if(type==='boss_drop_free'){const cellMeta=THROAT_VAULT_DROP_BY_BOSS_ID[rule.bossId]||null;
 primaryPath='THROAT_VAULT_BOSS_FREE_DROP';
 sourceNodeId=cellMeta?.nodeId||null;

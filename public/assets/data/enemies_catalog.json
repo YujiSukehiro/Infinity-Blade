@@ -424,7 +424,7 @@
   ],
   "foes": [
     {
-      "id": "titan_01",
+      "id": "foe_01",
       "index": 1,
       "name": "Shingle-Picker",
       "patch": "v1.0",
@@ -432,7 +432,7 @@
       "scale": 1,
       "isBoss": false,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_01.glb",
+      "modelPath": "assets/models/characters/foe_01.glb",
       "equipment": {
         "weaponId": "wpn_09",
         "altWeaponIds": [
@@ -504,7 +504,7 @@
       }
     },
     {
-      "id": "titan_02",
+      "id": "foe_02",
       "index": 2,
       "name": "Gaffman",
       "patch": "v1.0",
@@ -512,7 +512,7 @@
       "scale": 1,
       "isBoss": false,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_02.glb",
+      "modelPath": "assets/models/characters/foe_02.glb",
       "equipment": {
         "weaponId": "wpn_08",
         "altWeaponIds": [
@@ -586,7 +586,7 @@
       }
     },
     {
-      "id": "titan_03",
+      "id": "foe_03",
       "index": 3,
       "name": "Prize-Master",
       "patch": "v1.2",
@@ -594,7 +594,7 @@
       "scale": 1.02,
       "isBoss": false,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_03.glb",
+      "modelPath": "assets/models/characters/foe_03.glb",
       "equipment": {
         "weaponId": "wpn_05",
         "altWeaponIds": [
@@ -666,7 +666,7 @@
       }
     },
     {
-      "id": "titan_04",
+      "id": "foe_04",
       "index": 4,
       "name": "Chainwarden",
       "patch": "v1.2",
@@ -674,7 +674,7 @@
       "scale": 1.04,
       "isBoss": false,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_04.glb",
+      "modelPath": "assets/models/characters/foe_04.glb",
       "equipment": {
         "weaponId": "wpn_52",
         "altWeaponIds": [
@@ -749,7 +749,7 @@
       }
     },
     {
-      "id": "titan_05",
+      "id": "foe_05",
       "index": 5,
       "name": "Lantern-Jack",
       "patch": "v1.2",
@@ -757,7 +757,7 @@
       "scale": 1.02,
       "isBoss": false,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_05.glb",
+      "modelPath": "assets/models/characters/foe_05.glb",
       "equipment": {
         "weaponId": "wpn_21",
         "altWeaponIds": [
@@ -831,7 +831,7 @@
       }
     },
     {
-      "id": "titan_06",
+      "id": "foe_06",
       "index": 6,
       "name": "Pressed Hand",
       "patch": "v1.2",
@@ -839,7 +839,7 @@
       "scale": 1,
       "isBoss": false,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_06.glb",
+      "modelPath": "assets/models/characters/foe_06.glb",
       "equipment": {
         "weaponId": "wpn_24",
         "altWeaponIds": [
@@ -912,7 +912,7 @@
       }
     },
     {
-      "id": "titan_07",
+      "id": "foe_07",
       "index": 7,
       "name": "The Keeper of the False Light",
       "patch": "v1.0",
@@ -920,7 +920,7 @@
       "scale": 1.08,
       "isBoss": true,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_07.glb",
+      "modelPath": "assets/models/characters/foe_07.glb",
       "equipment": {
         "weaponId": "wpn_43",
         "altWeaponIds": [
@@ -994,7 +994,7 @@
       }
     },
     {
-      "id": "titan_08",
+      "id": "foe_08",
       "index": 8,
       "name": "Mistress Evenlode, the Cantor",
       "patch": "v1.2",
@@ -1002,7 +1002,7 @@
       "scale": 1,
       "isBoss": true,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_08.glb",
+      "modelPath": "assets/models/characters/foe_08.glb",
       "equipment": {
         "weaponId": "wpn_10",
         "altWeaponIds": [],
@@ -1078,7 +1078,7 @@
       }
     },
     {
-      "id": "titan_09",
+      "id": "foe_09",
       "index": 9,
       "name": "Figurehead-Bearer",
       "patch": "v1.0",
@@ -1086,7 +1086,7 @@
       "scale": 1.3,
       "isBoss": false,
       "isMiniBoss": true,
-      "modelPath": "assets/models/characters/titan_09.glb",
+      "modelPath": "assets/models/characters/foe_09.glb",
       "equipment": {
         "weaponId": "wpn_22",
         "altWeaponIds": [],
@@ -1151,7 +1151,7 @@
       }
     },
     {
-      "id": "titan_10",
+      "id": "foe_10",
       "index": 10,
       "name": "Corposant Brute",
       "patch": "v1.0",
@@ -1159,7 +1159,7 @@
       "scale": 1.32,
       "isBoss": false,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_10.glb",
+      "modelPath": "assets/models/characters/foe_10.glb",
       "equipment": {
         "weaponId": "wpn_07",
         "altWeaponIds": [],
@@ -1230,7 +1230,7 @@
       }
     },
     {
-      "id": "titan_11",
+      "id": "foe_11",
       "index": 11,
       "name": "Flare Brute",
       "patch": "v1.0",
@@ -1238,7 +1238,7 @@
       "scale": 1.32,
       "isBoss": false,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_11.glb",
+      "modelPath": "assets/models/characters/foe_11.glb",
       "equipment": {
         "weaponId": "wpn_18",
         "altWeaponIds": [
@@ -1311,7 +1311,7 @@
       }
     },
     {
-      "id": "titan_12",
+      "id": "foe_12",
       "index": 12,
       "name": "Rime Brute",
       "patch": "v1.0",
@@ -1319,7 +1319,7 @@
       "scale": 1.32,
       "isBoss": false,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_12.glb",
+      "modelPath": "assets/models/characters/foe_12.glb",
       "equipment": {
         "weaponId": "wpn_17",
         "altWeaponIds": [
@@ -1394,7 +1394,7 @@
       }
     },
     {
-      "id": "titan_13",
+      "id": "foe_13",
       "index": 13,
       "name": "Verdigris Brute",
       "patch": "v1.0",
@@ -1402,7 +1402,7 @@
       "scale": 1.32,
       "isBoss": false,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_13.glb",
+      "modelPath": "assets/models/characters/foe_13.glb",
       "equipment": {
         "weaponId": "wpn_25",
         "altWeaponIds": [],
@@ -1475,7 +1475,7 @@
       }
     },
     {
-      "id": "titan_14",
+      "id": "foe_14",
       "index": 14,
       "name": "Stevedore",
       "patch": "v1.0",
@@ -1483,7 +1483,7 @@
       "scale": 1.35,
       "isBoss": false,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_14.glb",
+      "modelPath": "assets/models/characters/foe_14.glb",
       "equipment": {
         "weaponId": "wpn_11",
         "altWeaponIds": [],
@@ -1551,7 +1551,7 @@
       }
     },
     {
-      "id": "titan_15",
+      "id": "foe_15",
       "index": 15,
       "name": "Ballast-Bearer",
       "patch": "v1.1",
@@ -1559,7 +1559,7 @@
       "scale": 1.34,
       "isBoss": false,
       "isMiniBoss": true,
-      "modelPath": "assets/models/characters/titan_15.glb",
+      "modelPath": "assets/models/characters/foe_15.glb",
       "equipment": {
         "weaponId": "wpn_15",
         "altWeaponIds": [],
@@ -1629,7 +1629,7 @@
       }
     },
     {
-      "id": "titan_16",
+      "id": "foe_16",
       "index": 16,
       "name": "Hatchwarden",
       "patch": "v1.4",
@@ -1637,7 +1637,7 @@
       "scale": 1.36,
       "isBoss": false,
       "isMiniBoss": true,
-      "modelPath": "assets/models/characters/titan_16.glb",
+      "modelPath": "assets/models/characters/foe_16.glb",
       "equipment": {
         "weaponId": "wpn_37",
         "altWeaponIds": [
@@ -1707,7 +1707,7 @@
       }
     },
     {
-      "id": "titan_17",
+      "id": "foe_17",
       "index": 17,
       "name": "Brannoch Tole, the Shingle Reeve",
       "patch": "v1.0",
@@ -1715,7 +1715,7 @@
       "scale": 1.38,
       "isBoss": true,
       "isMiniBoss": true,
-      "modelPath": "assets/models/characters/titan_17.glb",
+      "modelPath": "assets/models/characters/foe_17.glb",
       "equipment": {
         "weaponId": "wpn_32",
         "altWeaponIds": [],
@@ -1786,7 +1786,7 @@
       }
     },
     {
-      "id": "titan_18",
+      "id": "foe_18",
       "index": 18,
       "name": "The Briner",
       "patch": "v1.2",
@@ -1794,7 +1794,7 @@
       "scale": 1.4,
       "isBoss": true,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_18.glb",
+      "modelPath": "assets/models/characters/foe_18.glb",
       "equipment": {
         "weaponId": "wpn_47",
         "altWeaponIds": [],
@@ -1872,7 +1872,7 @@
       }
     },
     {
-      "id": "titan_19",
+      "id": "foe_19",
       "index": 19,
       "name": "Rigger",
       "patch": "v1.2",
@@ -1880,7 +1880,7 @@
       "scale": 1.22,
       "isBoss": false,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_19.glb",
+      "modelPath": "assets/models/characters/foe_19.glb",
       "equipment": {
         "weaponId": "wpn_26",
         "altWeaponIds": [
@@ -1951,7 +1951,7 @@
       }
     },
     {
-      "id": "titan_20",
+      "id": "foe_20",
       "index": 20,
       "name": "Flenser",
       "patch": "v1.2",
@@ -1959,7 +1959,7 @@
       "scale": 1.26,
       "isBoss": false,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_20.glb",
+      "modelPath": "assets/models/characters/foe_20.glb",
       "equipment": {
         "weaponId": "wpn_46",
         "altWeaponIds": [],
@@ -2029,7 +2029,7 @@
       }
     },
     {
-      "id": "titan_21",
+      "id": "foe_21",
       "index": 21,
       "name": "Isaude Pell, the Tallywife",
       "patch": "v1.2",
@@ -2037,7 +2037,7 @@
       "scale": 1.12,
       "isBoss": true,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_21.glb",
+      "modelPath": "assets/models/characters/foe_21.glb",
       "equipment": {
         "weaponId": "wpn_05",
         "altWeaponIds": [
@@ -2111,7 +2111,7 @@
       }
     },
     {
-      "id": "titan_22",
+      "id": "foe_22",
       "index": 22,
       "name": "Tide-Ox",
       "patch": "v1.0",
@@ -2119,7 +2119,7 @@
       "scale": 2.05,
       "isBoss": false,
       "isMiniBoss": true,
-      "modelPath": "assets/models/characters/titan_22.glb",
+      "modelPath": "assets/models/characters/foe_22.glb",
       "equipment": {
         "weaponId": "wpn_31",
         "altWeaponIds": [],
@@ -2190,7 +2190,7 @@
       }
     },
     {
-      "id": "titan_23",
+      "id": "foe_23",
       "index": 23,
       "name": "Mastbreaker",
       "patch": "v1.0",
@@ -2198,7 +2198,7 @@
       "scale": 2,
       "isBoss": false,
       "isMiniBoss": true,
-      "modelPath": "assets/models/characters/titan_23.glb",
+      "modelPath": "assets/models/characters/foe_23.glb",
       "equipment": {
         "weaponId": "wpn_05",
         "altWeaponIds": [],
@@ -2272,7 +2272,7 @@
       }
     },
     {
-      "id": "titan_24",
+      "id": "foe_24",
       "index": 24,
       "name": "Dredger",
       "patch": "v1.2",
@@ -2280,7 +2280,7 @@
       "scale": 2.1,
       "isBoss": false,
       "isMiniBoss": true,
-      "modelPath": "assets/models/characters/titan_24.glb",
+      "modelPath": "assets/models/characters/foe_24.glb",
       "equipment": {
         "weaponId": "wpn_36",
         "altWeaponIds": [],
@@ -2356,7 +2356,7 @@
       }
     },
     {
-      "id": "titan_25",
+      "id": "foe_25",
       "index": 25,
       "name": "Hob Capstan, the Windlass",
       "patch": "v1.2",
@@ -2364,7 +2364,7 @@
       "scale": 2.2,
       "isBoss": true,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_25.glb",
+      "modelPath": "assets/models/characters/foe_25.glb",
       "equipment": {
         "weaponId": "prop_skeleton_pillar",
         "altWeaponIds": [],
@@ -2437,7 +2437,7 @@
       }
     },
     {
-      "id": "titan_26",
+      "id": "foe_26",
       "index": 26,
       "name": "Lamp-Engine",
       "patch": "v1.0",
@@ -2445,7 +2445,7 @@
       "scale": 1.9,
       "isBoss": false,
       "isMiniBoss": true,
-      "modelPath": "assets/models/characters/titan_26.glb",
+      "modelPath": "assets/models/characters/foe_26.glb",
       "equipment": {
         "weaponId": "wpn_28",
         "altWeaponIds": [],
@@ -2517,7 +2517,7 @@
       }
     },
     {
-      "id": "titan_27",
+      "id": "foe_27",
       "index": 27,
       "name": "Buoy-Walker",
       "patch": "v1.0",
@@ -2525,7 +2525,7 @@
       "scale": 1.95,
       "isBoss": false,
       "isMiniBoss": true,
-      "modelPath": "assets/models/characters/titan_27.glb",
+      "modelPath": "assets/models/characters/foe_27.glb",
       "equipment": {
         "weaponId": "wpn_14",
         "altWeaponIds": [],
@@ -2595,7 +2595,7 @@
       }
     },
     {
-      "id": "titan_28",
+      "id": "foe_28",
       "index": 28,
       "name": "Fathom Nine, the Bellman",
       "patch": "v1.2",
@@ -2603,7 +2603,7 @@
       "scale": 2.15,
       "isBoss": true,
       "isMiniBoss": false,
-      "modelPath": "assets/models/characters/titan_28.glb",
+      "modelPath": "assets/models/characters/foe_28.glb",
       "equipment": {
         "weaponId": "wpn_53",
         "altWeaponIds": [
@@ -2667,7 +2667,7 @@
         "baseBossLevel": 200,
         "baseBossHp": 52000,
         "ngPlusLevelStep": 100,
-        "zeroPostFightHealIntoId": "titan_08",
+        "zeroPostFightHealIntoId": "foe_08",
         "guaranteedDropItemId": null,
         "unlocksStoreItemIds": [
           "wpn_51",
@@ -5112,7 +5112,7 @@
   "arenaMultiplayerFoes": [
     {
       "tier": 1,
-      "foeId": "titan_09",
+      "foeId": "foe_09",
       "name": "Figurehead-Bearer",
       "rigClass": "RIG_B_BRUTE",
       "unlockCostGold": 0,
@@ -5127,7 +5127,7 @@
     },
     {
       "tier": 2,
-      "foeId": "titan_22",
+      "foeId": "foe_22",
       "name": "Tide-Ox",
       "rigClass": "RIG_D_GIANT",
       "unlockCostGold": 5000,
@@ -5142,7 +5142,7 @@
     },
     {
       "tier": 3,
-      "foeId": "titan_26",
+      "foeId": "foe_26",
       "name": "Lamp-Engine",
       "rigClass": "RIG_E_MECH",
       "unlockCostGold": 15000,
@@ -5157,7 +5157,7 @@
     },
     {
       "tier": 4,
-      "foeId": "titan_02",
+      "foeId": "foe_02",
       "name": "Gaffman",
       "rigClass": "RIG_A_KNIGHT",
       "unlockCostGold": 35000,
@@ -5172,7 +5172,7 @@
     },
     {
       "tier": 5,
-      "foeId": "titan_04",
+      "foeId": "foe_04",
       "name": "Chainwarden",
       "rigClass": "RIG_A_KNIGHT",
       "unlockCostGold": 75000,
@@ -5187,7 +5187,7 @@
     },
     {
       "tier": 6,
-      "foeId": "titan_07",
+      "foeId": "foe_07",
       "name": "The Keeper",
       "rigClass": "RIG_A_KNIGHT",
       "unlockCostGold": 150000,

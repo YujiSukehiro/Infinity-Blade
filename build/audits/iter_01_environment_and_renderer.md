@@ -13,7 +13,7 @@
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `sky_storm_cliffs.webp` | `2048 × 1024` | `164.7 KB` | `0.250` | `0.650` | `0.999` | **`0.0640` (Visible wrap seam)** | `267 px` (`3.49×` upscale on `932px` width) |
 | `sky_throne_golden.webp` | `2048 × 1024` | `107.3 KB` | `0.233` | `0.637` | `0.984` | **`0.0368` (Moderate seam)** | `267 px` (`3.49×` upscale — looks blurry in `NODE_11`) |
-| `sky_rebirth_cavern.webp` | `2048 × 1024` | `289.8 KB` | `0.151` | `0.383` | `0.997` | `0.0194` | `296 px` (`52°` Giant FOV) |
+| `sky_root_cavern.webp` | `2048 × 1024` | `289.8 KB` | `0.151` | `0.383` | `0.997` | `0.0194` | `296 px` (`52°` Giant FOV) |
 
 **Root Causes Identified (`tools/texture_builders/build_textures.py:460–491`)**:
 1. At `2048 × 1024`, a `47°` combat camera spans only `267` horizontal sky texels across a `932–1864 px` Retina viewport (`final_scene_01_throne_duel.png` shows soft painterly orange banding behind the Keeper).

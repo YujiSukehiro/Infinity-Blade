@@ -158,11 +158,11 @@ def _apply_micro_relief_conditioning(
 
 def evaluate_motion_octant_alignment_and_whip() -> Dict:
     """
-    Evaluates all 8 `Slash_*` and all 8 `Parry_*` clips in `siris_arm_01.glb` / `forge_shared_clips.glb`,
+    Evaluates all 8 `Slash_*` and all 8 `Parry_*` clips in `hero_arm_01.glb` / `forge_shared_clips.glb`,
     computing Before (Cycle 36) vs After (Cycle 37) 2D screen-space sword excursion in both meters and
     `932x430` `COMBAT_LOCK` viewport pixels (`fov=46°`, Foe/Hero combat distance `~2.45m` -> `~198.4 px/m`).
     """
-    hero_path = WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_01.glb"
+    hero_path = WORKSPACE / "public" / "assets" / "models" / "equipment" / "hero_arm_01.glb"
     sc = rgp.load_scene_from_path_or_bytes(hero_path)
     n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
     wpn_idx = n2i["WeaponMountR"]
@@ -329,20 +329,20 @@ def evaluate_motion_octant_alignment_and_whip() -> Dict:
 def evaluate_visual_detail_weight_benchmark() -> Dict:
     """
     Evaluates Before (Cycle 36) vs After (Cycle 37) `DINOv2-Large` patch feature realism + embedded
-    normal/roughness Shannon entropy across 6 representative character GLBs (`siris_arm_01`,
-    `siris_arm_04`, `titan_01`, `titan_09`, `titan_17`, `titan_28`), plus 4-candidate micro-relief
+    normal/roughness Shannon entropy across 6 representative character GLBs (`hero_arm_01`,
+    `hero_arm_04`, `foe_01`, `foe_09`, `foe_17`, `foe_28`), plus 4-candidate micro-relief
     conditioning (`C0_untuned_flat`..`C3_detailgen_trellis_prior_tuned`).
     """
     vis_priors = extract_detailgen_trellis_visual_priors()
     dino_eval = DinoV2LargeFeatureEvaluator()
 
     subjects = [
-        ("siris_arm_01", WORKSPACE / "public/assets/models/equipment/siris_arm_01.glb", "Idle_Store_Portrait", 20.0, 2.05),
-        ("siris_arm_04", WORKSPACE / "public/assets/models/equipment/siris_arm_04.glb", "Idle_Store_Portrait", 18.0, 2.05),
-        ("titan_01", WORKSPACE / "public/assets/models/characters/titan_01.glb", "Idle_Combat", 20.0, 2.30),
-        ("titan_09", WORKSPACE / "public/assets/models/characters/titan_09.glb", "Idle_Combat", 18.0, 2.45),
-        ("titan_17", WORKSPACE / "public/assets/models/characters/titan_17.glb", "Idle_Combat", 22.0, 2.35),
-        ("titan_28", WORKSPACE / "public/assets/models/characters/titan_28.glb", "Idle_Combat", 24.0, 4.15),
+        ("hero_arm_01", WORKSPACE / "public/assets/models/equipment/hero_arm_01.glb", "Idle_Store_Portrait", 20.0, 2.05),
+        ("hero_arm_04", WORKSPACE / "public/assets/models/equipment/hero_arm_04.glb", "Idle_Store_Portrait", 18.0, 2.05),
+        ("foe_01", WORKSPACE / "public/assets/models/characters/foe_01.glb", "Idle_Combat", 20.0, 2.30),
+        ("foe_09", WORKSPACE / "public/assets/models/characters/foe_09.glb", "Idle_Combat", 18.0, 2.45),
+        ("foe_17", WORKSPACE / "public/assets/models/characters/foe_17.glb", "Idle_Combat", 22.0, 2.35),
+        ("foe_28", WORKSPACE / "public/assets/models/characters/foe_28.glb", "Idle_Combat", 24.0, 4.15),
     ]
 
     base_plates: Dict[str, np.ndarray] = {}
@@ -418,7 +418,7 @@ def evaluate_visual_detail_weight_benchmark() -> Dict:
                     cavity_ao_weight=weights["cavityAoWeight"],
                 )
             m = compute_cell_perceptual_metrics(
-                conditioned, f"{cid}::{sid}", allow_emissive_vfx_core=(sid == "titan_28")
+                conditioned, f"{cid}::{sid}", allow_emissive_vfx_core=(sid == "foe_28")
             )
             per_subj.append(m)
 
@@ -461,10 +461,10 @@ def evaluate_human_posture_and_adapters() -> Dict:
     from forge_v2.kimodo_diffusion_engine import load_cached_kimodo_diffused_priors
     from forge_v2.rig_and_mocap_adapter import get_option2_adapter_suite_status
 
-    all_glbs = sorted((WORKSPACE / "public/assets/models/equipment").glob("siris_arm_*.glb")) + sorted(
-        (WORKSPACE / "public/assets/models/characters").glob("titan_*.glb")
+    all_glbs = sorted((WORKSPACE / "public/assets/models/equipment").glob("hero_arm_*.glb")) + sorted(
+        (WORKSPACE / "public/assets/models/characters").glob("foe_*.glb")
     )
-    sample_stems = {"siris_arm_01", "siris_arm_08", "titan_01", "titan_07", "titan_09", "titan_17", "titan_21", "titan_28"}
+    sample_stems = {"hero_arm_01", "hero_arm_08", "foe_01", "foe_07", "foe_09", "foe_17", "foe_21", "foe_28"}
 
     min_down_dot = 999.0
     max_helm_to_shoulder = 0.0
@@ -531,8 +531,8 @@ def evaluate_human_posture_and_adapters() -> Dict:
                 "calfWidthFracH": round(cf_w / h_tot, 4),
             }
 
-    # Measure Martial-Arts Hip-Lead + Thoracic Spine Torsion & Knee Power-Drop on Renn (`siris_arm_01.glb`)
-    hero_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public/assets/models/equipment/siris_arm_01.glb")
+    # Measure Martial-Arts Hip-Lead + Thoracic Spine Torsion & Knee Power-Drop on Renn (`hero_arm_01.glb`)
+    hero_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public/assets/models/equipment/hero_arm_01.glb")
     sn2i = {nd.name: i for i, nd in enumerate(hero_sc.gltf.nodes or []) if nd.name}
     sp3_i, pel_i = sn2i["spine_03"], sn2i["pelvis"]
 

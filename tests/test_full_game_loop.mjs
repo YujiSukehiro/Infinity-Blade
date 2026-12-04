@@ -459,10 +459,10 @@ test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant
   assert.equal(potRes.ok, true);
   assert.equal(game.slot.currentHP, game.slot.maxHP);
 
-  // Test Giant (`titan_22` Tide-Ox) 1st & 2nd Weapon Disarm `.glb` attachment swap + `relic` sword trail!
+  // Test Giant (`foe_22` Tide-Ox) 1st & 2nd Weapon Disarm `.glb` attachment swap + `relic` sword trail!
   game.currentEncounterSpec = {
     nodeId: 'NODE_04',
-    foeId: 'titan_22',
+    foeId: 'foe_22',
     level: 15,
     maxHP: 9000,
     slashDamage: 90,
@@ -470,7 +470,7 @@ test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant
     animRate: 1.0,
     isBoss: false,
   };
-  await game.spawnFoeActor('titan_22', [0, 0, -2.2], 0);
+  await game.spawnFoeActor('foe_22', [0, 0, -2.2], 0);
   assert.equal(game.sceneActors.foe.attachments.has('weapon'), true);
   await game.engageCurrentEncounter({ skipIntro: true });
 
@@ -533,7 +533,7 @@ test('the Keeper Ending: Break (BEACONS Hologram), Throat vaults, Bellman -> the
   // 3) Root (`NODE_18`): Bellman -> Zero-Heal Mirror-Stat the Cantor -> Ending: The Root (`COAST_LIGHT`)!
   const gameRootVault = new EbbGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
   await gameRootVault.boot({ searchParams: '?autostart=root_vault' });
-  assert.equal(gameRootVault.combatFSM.foe.id, 'titan_28'); // Phase 1: Bellman
+  assert.equal(gameRootVault.combatFSM.foe.id, 'foe_28'); // Phase 1: Bellman
   assert.deepEqual([...gameRootVault.sceneActors.foe.scale], [1, 1, 1]); // Baked .glb scale must not double-scale!
   assert.equal(gameRootVault.renderer.camera.isGiantRig, true); // Camera still widens FOV to 50° for Giants/Mechs!
 
@@ -547,7 +547,7 @@ test('the Keeper Ending: Break (BEACONS Hologram), Throat vaults, Bellman -> the
   await new Promise((r) => setTimeout(r, 15));
 
   assert.equal(gameRootVault.rootVaultPhase, 2);
-  assert.equal(gameRootVault.combatFSM.foe.id, 'titan_08'); // Phase 2: the Cantor
+  assert.equal(gameRootVault.combatFSM.foe.id, 'foe_08'); // Phase 2: the Cantor
   assert.equal(gameRootVault.combatFSM.player.hp, 777); // Zero post-fight heal!
   assert.equal(gameRootVault.combatFSM.player.shieldHP, 5); // Zero shield refill!
   assert.equal(
@@ -643,7 +643,7 @@ test('Full UIManager DOM mounting (`index.html` IDs), Magic Rune Y-inversion, St
   proGame.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
   await new Promise((r) => setTimeout(r, 15));
   assert.equal(proGame.phase, 'COMBAT');
-  assert.equal(proGame.combatFSM.foe.id, 'titan_17');
+  assert.equal(proGame.combatFSM.foe.id, 'foe_17');
   // Land 2 counter-hits -> the Keeper Execution Cutscene -> `"The First Ebb"` Card -> `"Two hundred and twelve. Start again."` -> `NODE_01`!
   proGame.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 5);
   proGame.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
@@ -874,7 +874,7 @@ test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips
   assert.ok(stabProj);
   assert.ok(game.combatFSM.stabManager.activeReticle.hitboxRadius >= 48);
 
-  // 7) Dual-Wield `RIG_C_DUAL` (`titan_21` the Tallywife) attaches BOTH `'weapon'` AND `'offhand'` (`OffhandMountL`)!
+  // 7) Dual-Wield `RIG_C_DUAL` (`foe_21` the Tallywife) attaches BOTH `'weapon'` AND `'offhand'` (`OffhandMountL`)!
   await game.enterNode('NODE_15', { autoEngage: true, skipIntro: true });
   assert.equal(game.sceneActors.foe.attachments.has('weapon'), true);
   assert.equal(
@@ -1621,7 +1621,7 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
   game.destroy();
 });
 
-test('8. Cycle 45 1v1 Shingle Reeve Prologue (titan_17 Champion Staging), English Ebb Vow -> NODE_01 Continuity & Live Wrecker Windup Blade-Glint', async () => {
+test('8. Cycle 45 1v1 Shingle Reeve Prologue (foe_17 Champion Staging), English Ebb Vow -> NODE_01 Continuity & Live Wrecker Windup Blade-Glint', async () => {
   const { canvas, uiRoot } = createMockDOM();
   const game = new EbbGame({
     canvas,
@@ -1632,7 +1632,7 @@ test('8. Cycle 45 1v1 Shingle Reeve Prologue (titan_17 Champion Staging), Englis
   await game.boot({ searchParams: '?skip_splash=1' });
   assert.equal(game.phase, 'TITLE');
 
-  // 1) Start Campaign -> Prologue Intro (`SCENE_01_FALSE_LIGHT`) stages strictly 1 Wrecker (`titan_17` Shingle Reeve) with zero dual-boss floor observer!
+  // 1) Start Campaign -> Prologue Intro (`SCENE_01_FALSE_LIGHT`) stages strictly 1 Wrecker (`foe_17` Shingle Reeve) with zero dual-boss floor observer!
   game.ui.emit('START_CAMPAIGN', {});
   await new Promise((r) => setTimeout(r, 40));
   assert.equal(game.phase, 'CUTSCENE');
@@ -1644,7 +1644,7 @@ test('8. Cycle 45 1v1 Shingle Reeve Prologue (titan_17 Champion Staging), Englis
   assert.equal(game._prewarmedPrologueFoe, null, 'Dual-boss _prewarmedPrologueFoe floor staging must be null');
   assert.equal(game._prologueThroneObserver, null, 'Dual-boss _prologueThroneObserver floor staging must be null');
   assert.equal(reeveIntro.visible, true, 'Shingle Reeve champion must be visible from frame 1');
-  assert.match(String(reeveIntro._assetRef?.url || reeveIntro.url || ''), /titan_17/);
+  assert.match(String(reeveIntro._assetRef?.url || reeveIntro.url || ''), /foe_17/);
 
   // 2) Complete `SCENE_01_FALSE_LIGHT` -> Shingle Reeve enters 1v1 combat (EXACT same instance) with clear champion callout!
   game.ui.emit('CUTSCENE_COMPLETE', {});

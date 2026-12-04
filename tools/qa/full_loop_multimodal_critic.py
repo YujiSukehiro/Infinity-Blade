@@ -6,7 +6,7 @@ Closes the Generate -> Multimodal VLM/ViT/Audio Critique -> Weight-Update loop s
 all three Ebbsworn asset & runtime domains (`$0.00` offline, `< 8s` CI-safe execution):
 
   1. **Domain (a) — 3D Bone & Silhouette Articulation Critic**:
-     - Audits all `37` rigged character/armor `.glb`s (`siris_arm_01..09` + `titan_01..28`) for twist-joint
+     - Audits all `37` rigged character/armor `.glb`s (`hero_arm_01..09` + `foe_01..28`) for twist-joint
        skinning isolation (`maxTwistWeight <= 1e-5`), `52..128` joint bounds, and 5-socket calibration.
      - Evaluates posed Linear-Blend Skinning across all `9` Renn armors + `6` representative Wreckers across
        extreme combat clips (`Combo_Finish_Huge`, `Combo_Finish_Ultra`, `Dodge_Left`, `Dodge_Right`,
@@ -497,8 +497,8 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
     t0 = time.perf_counter()
     errors: list[str] = []
 
-    armor_paths = [EQUIP_DIR / f"siris_arm_{i:02d}.glb" for i in range(1, 10)]
-    foe_paths = [CHAR_DIR / f"titan_{i:02d}.glb" for i in range(1, 29)]
+    armor_paths = [EQUIP_DIR / f"hero_arm_{i:02d}.glb" for i in range(1, 10)]
+    foe_paths = [CHAR_DIR / f"foe_{i:02d}.glb" for i in range(1, 29)]
     all_37_paths = armor_paths + foe_paths
     required_sockets = ("WeaponMountR", "ShieldMountL", "OffhandMountL", "HeadMount", "ChestMount")
 
@@ -542,13 +542,13 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
             errors.append(f"{ri['model']}: missing calibrated sockets {ri['missingSockets']}")
 
     # 2) Deep posed biomechanical cross-section pinch, rigid-plate stretch & 3D clearance on all 9 Renn armors + 6 representative Wreckers
-    featured_models = {f"siris_arm_{i:02d}.glb" for i in range(1, 10)} | {
-        "titan_01.glb",
-        "titan_07.glb",
-        "titan_09.glb",
-        "titan_11.glb",
-        "titan_14.glb",
-        "titan_19.glb",
+    featured_models = {f"hero_arm_{i:02d}.glb" for i in range(1, 10)} | {
+        "foe_01.glb",
+        "foe_07.glb",
+        "foe_09.glb",
+        "foe_11.glb",
+        "foe_14.glb",
+        "foe_19.glb",
     }
     pose_probes = [
         ("Combo_Finish_Huge", ["Combo_Finish_Huge", "Combo_Finish_Heavy", "Slash_U2D"], 0.312),
@@ -573,7 +573,7 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
         if ri["model"] not in featured_models:
             continue
         sc: FastGLBSkinScene = ri["scene"]
-        is_hero = ri["model"].startswith("siris_arm_")
+        is_hero = ri["model"].startswith("hero_arm_")
         rest_w = sc.evaluate_world_matrices(None, 0.0)
         rest_v_list = sc.skin_primitives(rest_w)
         rest_all_v = np.vstack(rest_v_list)

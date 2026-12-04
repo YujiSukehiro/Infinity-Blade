@@ -488,7 +488,7 @@
         "globalMaxSingleEdgeStretch": 17.7536,
         "top8WorstActorPoses": [
           {
-            "actor": "titan_28",
+            "actor": "foe_28",
             "pose": "Dodge_Left@0.405s",
             "meanPlateArapDev": 0.0197,
             "p99PlateStretch": 1.0802,
@@ -496,7 +496,7 @@
             "maxEdgeStretch": 17.7536
           },
           {
-            "actor": "titan_09",
+            "actor": "foe_09",
             "pose": "Combo_Finish_Huge@0.312s",
             "meanPlateArapDev": 0.1338,
             "p99PlateStretch": 1.9347,
@@ -504,7 +504,7 @@
             "maxEdgeStretch": 16.9496
           },
           {
-            "actor": "titan_28",
+            "actor": "foe_28",
             "pose": "Combo_Finish_Huge@0.312s",
             "meanPlateArapDev": 0.0202,
             "p99PlateStretch": 1.1018,
@@ -512,7 +512,7 @@
             "maxEdgeStretch": 16.9491
           },
           {
-            "actor": "titan_09",
+            "actor": "foe_09",
             "pose": "Slash_L2R@0.17s",
             "meanPlateArapDev": 0.1186,
             "p99PlateStretch": 1.8157,
@@ -520,7 +520,7 @@
             "maxEdgeStretch": 16.7536
           },
           {
-            "actor": "titan_28",
+            "actor": "foe_28",
             "pose": "Slash_L2R@0.17s",
             "meanPlateArapDev": 0.0157,
             "p99PlateStretch": 1.1018,
@@ -528,7 +528,7 @@
             "maxEdgeStretch": 16.753
           },
           {
-            "actor": "titan_09",
+            "actor": "foe_09",
             "pose": "Dodge_Left@0.405s",
             "meanPlateArapDev": 0.1284,
             "p99PlateStretch": 1.8142,
@@ -536,7 +536,7 @@
             "maxEdgeStretch": 15.8034
           },
           {
-            "actor": "titan_26",
+            "actor": "foe_26",
             "pose": "Slash_L2R@0.45s",
             "meanPlateArapDev": 0.0241,
             "p99PlateStretch": 1.2273,
@@ -544,7 +544,7 @@
             "maxEdgeStretch": 15.543
           },
           {
-            "actor": "titan_27",
+            "actor": "foe_27",
             "pose": "Slash_L2R@0.45s",
             "meanPlateArapDev": 0.0242,
             "p99PlateStretch": 1.2273,
@@ -602,7 +602,7 @@
         "globalMaxSingleEdgeStretch": 13.2785,
         "top8WorstActorPoses": [
           {
-            "actor": "titan_01",
+            "actor": "foe_01",
             "pose": "Dodge_Left@0.405s",
             "meanPlateArapDev": 0.0853,
             "p99PlateStretch": 1.6409,
@@ -610,7 +610,7 @@
             "maxEdgeStretch": 13.2785
           },
           {
-            "actor": "titan_03",
+            "actor": "foe_03",
             "pose": "Dodge_Left@0.405s",
             "meanPlateArapDev": 0.0841,
             "p99PlateStretch": 1.6168,
@@ -618,7 +618,7 @@
             "maxEdgeStretch": 13.2774
           },
           {
-            "actor": "titan_04",
+            "actor": "foe_04",
             "pose": "Dodge_Left@0.405s",
             "meanPlateArapDev": 0.0843,
             "p99PlateStretch": 1.6103,
@@ -626,7 +626,7 @@
             "maxEdgeStretch": 13.226
           },
           {
-            "actor": "titan_01",
+            "actor": "foe_01",
             "pose": "Combo_Finish_Huge@0.312s",
             "meanPlateArapDev": 0.0705,
             "p99PlateStretch": 1.4817,
@@ -634,7 +634,7 @@
             "maxEdgeStretch": 11.5358
           },
           {
-            "actor": "titan_03",
+            "actor": "foe_03",
             "pose": "Combo_Finish_Huge@0.312s",
             "meanPlateArapDev": 0.0698,
             "p99PlateStretch": 1.4816,
@@ -642,7 +642,7 @@
             "maxEdgeStretch": 11.535
           },
           {
-            "actor": "titan_04",
+            "actor": "foe_04",
             "pose": "Combo_Finish_Huge@0.312s",
             "meanPlateArapDev": 0.07,
             "p99PlateStretch": 1.4834,
@@ -650,7 +650,7 @@
             "maxEdgeStretch": 11.4927
           },
           {
-            "actor": "siris_arm_01",
+            "actor": "hero_arm_01",
             "pose": "Dodge_Left@0.405s",
             "meanPlateArapDev": 0.0783,
             "p99PlateStretch": 1.458,
@@ -658,7 +658,7 @@
             "maxEdgeStretch": 11.2008
           },
           {
-            "actor": "siris_arm_02",
+            "actor": "hero_arm_02",
             "pose": "Dodge_Left@0.405s",
             "meanPlateArapDev": 0.0789,
             "p99PlateStretch": 1.457,

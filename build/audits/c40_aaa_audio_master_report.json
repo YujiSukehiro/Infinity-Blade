@@ -178,7 +178,7 @@
       "postAacMaxAbsSample": 0.64331
     },
     {
-      "id": "infinity_blade_swing",
+      "id": "relic_blade_swing",
       "group": "combat_foley",
       "durationSec": 0.5,
       "overallRmsDbfs": -20.49,
@@ -671,7 +671,7 @@
       "postAacMaxAbsSample": 0.596
     },
     {
-      "id": "titan_whoosh_heavy",
+      "id": "foe_whoosh_heavy",
       "group": "combat_foley",
       "durationSec": 0.74,
       "overallRmsDbfs": -19.58,
@@ -688,7 +688,7 @@
       "postAacMaxAbsSample": 0.77033
     },
     {
-      "id": "titan_whoosh_light",
+      "id": "foe_whoosh_light",
       "group": "combat_foley",
       "durationSec": 0.5,
       "overallRmsDbfs": -20.15,
@@ -1869,7 +1869,7 @@
       "postAacMaxAbsSample": 0.85456
     },
     {
-      "id": "vox_raidriar_atk_01",
+      "id": "vox_keeper_atk_01",
       "group": "combat_vocal",
       "durationSec": 0.46,
       "overallRmsDbfs": -15.24,
@@ -1886,7 +1886,7 @@
       "postAacMaxAbsSample": 0.83643
     },
     {
-      "id": "vox_raidriar_atk_02",
+      "id": "vox_keeper_atk_02",
       "group": "combat_vocal",
       "durationSec": 0.58,
       "overallRmsDbfs": -15.27,
@@ -1903,7 +1903,7 @@
       "postAacMaxAbsSample": 0.85064
     },
     {
-      "id": "vox_siris_atk_01",
+      "id": "vox_hero_atk_01",
       "group": "combat_vocal",
       "durationSec": 0.42,
       "overallRmsDbfs": -15.3,
@@ -1920,7 +1920,7 @@
       "postAacMaxAbsSample": 0.87235
     },
     {
-      "id": "vox_siris_atk_02",
+      "id": "vox_hero_atk_02",
       "group": "combat_vocal",
       "durationSec": 0.5,
       "overallRmsDbfs": -15.29,
@@ -1937,7 +1937,7 @@
       "postAacMaxAbsSample": 0.79529
     },
     {
-      "id": "vox_siris_hit_01",
+      "id": "vox_hero_hit_01",
       "group": "combat_vocal",
       "durationSec": 0.45,
       "overallRmsDbfs": -15.41,
@@ -1954,7 +1954,7 @@
       "postAacMaxAbsSample": 0.7261
     },
     {
-      "id": "vox_siris_hit_02",
+      "id": "vox_hero_hit_02",
       "group": "combat_vocal",
       "durationSec": 0.56,
       "overallRmsDbfs": -15.37,
@@ -2073,7 +2073,7 @@
       "postAacMaxAbsSample": 0.84645
     },
     {
-      "id": "vox_taunt_raidriar_01",
+      "id": "vox_taunt_keeper_01",
       "group": "combat_vocal",
       "durationSec": 1.672,
       "overallRmsDbfs": -15.26,
@@ -2090,7 +2090,7 @@
       "postAacMaxAbsSample": 0.84468
     },
     {
-      "id": "vox_taunt_raidriar_02",
+      "id": "vox_taunt_keeper_02",
       "group": "combat_vocal",
       "durationSec": 1.76,
       "overallRmsDbfs": -15.45,
@@ -2107,7 +2107,7 @@
       "postAacMaxAbsSample": 0.76645
     },
     {
-      "id": "vox_taunt_raidriar_03",
+      "id": "vox_taunt_keeper_03",
       "group": "combat_vocal",
       "durationSec": 1.631,
       "overallRmsDbfs": -15.52,
@@ -2124,7 +2124,7 @@
       "postAacMaxAbsSample": 0.8099
     },
     {
-      "id": "vox_taunt_raidriar_04",
+      "id": "vox_taunt_keeper_04",
       "group": "combat_vocal",
       "durationSec": 2.001,
       "overallRmsDbfs": -15.47,
@@ -2141,7 +2141,7 @@
       "postAacMaxAbsSample": 0.81258
     },
     {
-      "id": "vox_titan_hit_01",
+      "id": "vox_foe_hit_01",
       "group": "combat_vocal",
       "durationSec": 0.46,
       "overallRmsDbfs": -15.48,
@@ -2158,7 +2158,7 @@
       "postAacMaxAbsSample": 0.83571
     },
     {
-      "id": "vox_titan_hit_02",
+      "id": "vox_foe_hit_02",
       "group": "combat_vocal",
       "durationSec": 0.5,
       "overallRmsDbfs": -16.26,
@@ -2175,7 +2175,7 @@
       "postAacMaxAbsSample": 0.81281
     },
     {
-      "id": "vox_titan_hit_03",
+      "id": "vox_foe_hit_03",
       "group": "combat_vocal",
       "durationSec": 0.52,
       "overallRmsDbfs": -15.29,
@@ -2192,7 +2192,7 @@
       "postAacMaxAbsSample": 0.8278
     },
     {
-      "id": "vox_titan_stagger_01",
+      "id": "vox_foe_stagger_01",
       "group": "combat_vocal",
       "durationSec": 0.74,
       "overallRmsDbfs": -15.28,

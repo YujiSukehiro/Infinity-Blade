@@ -28,24 +28,24 @@ import {
  * Canonical 6 Playable Multiplayer Arena Wrecker Tiers (04_enemies_and_bosses.md Sec 7.2)
  */
 export const ARENA_PLAYABLE_FOES = Object.freeze([
-  { tier: 1, foeId: 'titan_09', name: 'Figurehead-Bearer', rig: 'RIG_B_BRUTE', unlockGold: 0, attackBonus: 25, maxChainDots: 3, speedScalar: 1.00, chopElement: null },
-  { tier: 2, foeId: 'titan_22', name: 'Tide-Ox', rig: 'RIG_D_GIANT', unlockGold: 650, attackBonus: 35, maxChainDots: 3, speedScalar: 0.95, chopElement: 'unblockable_stomp' },
-  { tier: 3, foeId: 'titan_26', name: 'Lamp-Engine', rig: 'RIG_E_MECH', unlockGold: 1350, attackBonus: 50, maxChainDots: 4, speedScalar: 1.00, chopElement: 'unblockable_ram' },
-  { tier: 4, foeId: 'titan_02', name: 'Assassin', rig: 'RIG_A_KNIGHT', unlockGold: 2100, attackBonus: 40, maxChainDots: 4, speedScalar: 1.20, chopElement: 'shock_5' },
-  { tier: 5, foeId: 'titan_04', name: 'Iron Guard', rig: 'RIG_A_KNIGHT', unlockGold: 3000, attackBonus: 50, maxChainDots: 5, speedScalar: 1.30, chopElement: 'shock_10' },
-  { tier: 6, foeId: 'titan_07', name: 'The Keeper', rig: 'RIG_A_KNIGHT', unlockGold: 4200, attackBonus: 60, maxChainDots: 6, speedScalar: 1.40, chopElement: 'shock_15_flurry' }
+  { tier: 1, foeId: 'foe_09', name: 'Figurehead-Bearer', rig: 'RIG_B_BRUTE', unlockGold: 0, attackBonus: 25, maxChainDots: 3, speedScalar: 1.00, chopElement: null },
+  { tier: 2, foeId: 'foe_22', name: 'Tide-Ox', rig: 'RIG_D_GIANT', unlockGold: 650, attackBonus: 35, maxChainDots: 3, speedScalar: 0.95, chopElement: 'unblockable_stomp' },
+  { tier: 3, foeId: 'foe_26', name: 'Lamp-Engine', rig: 'RIG_E_MECH', unlockGold: 1350, attackBonus: 50, maxChainDots: 4, speedScalar: 1.00, chopElement: 'unblockable_ram' },
+  { tier: 4, foeId: 'foe_02', name: 'Assassin', rig: 'RIG_A_KNIGHT', unlockGold: 2100, attackBonus: 40, maxChainDots: 4, speedScalar: 1.20, chopElement: 'shock_5' },
+  { tier: 5, foeId: 'foe_04', name: 'Iron Guard', rig: 'RIG_A_KNIGHT', unlockGold: 3000, attackBonus: 50, maxChainDots: 5, speedScalar: 1.30, chopElement: 'shock_10' },
+  { tier: 6, foeId: 'foe_07', name: 'The Keeper', rig: 'RIG_A_KNIGHT', unlockGold: 4200, attackBonus: 60, maxChainDots: 6, speedScalar: 1.40, chopElement: 'shock_15_flurry' }
 ]);
 
 /**
  * Cycle 08 6-Foe Playable 1v1 Multiplayer Lobby Roster (`MP_PLAYABLE_FOES`):
- * Keeps `titan_01` (*Shingle-Picker*) first (`unlockGold: 0`) for 100% `[data-pick-foe="titan_01"]`
+ * Keeps `foe_01` (*Shingle-Picker*) first (`unlockGold: 0`) for 100% `[data-pick-foe="foe_01"]`
  * `HumanPlaytestBot` compatibility, followed by *Figurehead-Bearer*, *Flare Brute*, *Brute*,
  * *the Shingle Reeve*, and *Lamp-Engine* — each spawning its authentic `.glb` + canonical `FOES_DB` gear!
  */
 export const MP_PLAYABLE_FOES = Object.freeze([
   Object.freeze({
     tier: 1,
-    foeId: 'titan_01',
+    foeId: 'foe_01',
     name: 'Shingle-Picker',
     rig: 'RIG_A_KNIGHT',
     archetype: 'Knight',
@@ -59,7 +59,7 @@ export const MP_PLAYABLE_FOES = Object.freeze([
   }),
   Object.freeze({
     tier: 2,
-    foeId: 'titan_09',
+    foeId: 'foe_09',
     name: 'Figurehead-Bearer',
     rig: 'RIG_B_BRUTE',
     archetype: 'Brute',
@@ -73,7 +73,7 @@ export const MP_PLAYABLE_FOES = Object.freeze([
   }),
   Object.freeze({
     tier: 3,
-    foeId: 'titan_11',
+    foeId: 'foe_11',
     name: 'Flare Brute',
     rig: 'RIG_B_BRUTE',
     archetype: 'Paladin',
@@ -87,7 +87,7 @@ export const MP_PLAYABLE_FOES = Object.freeze([
   }),
   Object.freeze({
     tier: 4,
-    foeId: 'titan_14',
+    foeId: 'foe_14',
     name: 'Brute',
     rig: 'RIG_B_BRUTE',
     archetype: 'Berserker',
@@ -101,7 +101,7 @@ export const MP_PLAYABLE_FOES = Object.freeze([
   }),
   Object.freeze({
     tier: 5,
-    foeId: 'titan_17',
+    foeId: 'foe_17',
     name: 'Brannoch Tole, the Shingle Reeve',
     rig: 'RIG_A_KNIGHT',
     archetype: 'Lamp Court',
@@ -115,7 +115,7 @@ export const MP_PLAYABLE_FOES = Object.freeze([
   }),
   Object.freeze({
     tier: 6,
-    foeId: 'titan_26',
+    foeId: 'foe_26',
     name: 'Lamp-Engine',
     rig: 'RIG_E_MECH',
     archetype: 'Construct',
@@ -264,7 +264,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
   if (nodeId === 'NODE_00') {
     return {
       nodeId,
-      foeId: 'titan_17',
+      foeId: 'foe_17',
       level: 20,
       maxHP: 900,
       slashDamage: 15,
@@ -288,7 +288,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
 
     return {
       nodeId,
-      foeId: 'titan_07',
+      foeId: 'foe_07',
       level,
       maxHP,
       slashDamage,
@@ -333,7 +333,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
       return {
         nodeId,
         phase: 2,
-        foeId: 'titan_08', // the Cantor
+        foeId: 'foe_08', // the Cantor
         level,
         maxHP: Math.max(12000, Math.round(1.00 * playerMaxHP)),
         slashDamage: Math.max(950, Math.round(1.15 * playerBaseSlashDmg)),
@@ -349,7 +349,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
     return {
       nodeId,
       phase: 1,
-      foeId: 'titan_28', // Bellman
+      foeId: 'foe_28', // Bellman
       level,
       maxHP: Math.round(52000 * (1 + 0.80 * C)),
       slashDamage: Math.round(24 + 5.5 * level),
@@ -378,11 +378,11 @@ export function computeNodeEncounterSpec(nodeId, slot, {
     foeId = enc.fixedFoeIdBL1; // Figurehead-Bearer fixed on Ebb 1 Fight #1
   }
   if (!foeId) {
-    const pool = enc.foePool.filter((id) => id !== 'titan_16' || B >= 3 || C >= 1); // Hatchwarden appears BL3+
+    const pool = enc.foePool.filter((id) => id !== 'foe_16' || B >= 3 || C >= 1); // Hatchwarden appears BL3+
     foeId = pool[Math.floor(randomFn() * pool.length)] || enc.foePool[0];
   }
 
-  const isGiantOrGolem = ['titan_22', 'titan_23', 'titan_24', 'titan_26', 'titan_27'].includes(foeId);
+  const isGiantOrGolem = ['foe_22', 'foe_23', 'foe_24', 'foe_26', 'foe_27'].includes(foeId);
   const hpArchetypeMult = nodeId === 'NODE_10' ? 1.45 : (isGiantOrGolem ? 1.35 : 1.0);
   const atkArchetypeMult = isGiantOrGolem ? 1.25 : 1.0;
 
@@ -879,7 +879,7 @@ export class MultiplayerArenaMatch {
     this.knightGold = 500;
     this.foeGold = 500;
     this.selectedFoeTier = 1;
-    this.selectedFoeId = MP_PLAYABLE_FOES[0].foeId; // 'titan_01' (Shingle-Picker)
+    this.selectedFoeId = MP_PLAYABLE_FOES[0].foeId; // 'foe_01' (Shingle-Picker)
     this.unlockedFoeIds = new Set([MP_PLAYABLE_FOES[0].foeId]);
     this._activeFoeSpec = MP_PLAYABLE_FOES[0];
     this.shopDurationSec = 15;

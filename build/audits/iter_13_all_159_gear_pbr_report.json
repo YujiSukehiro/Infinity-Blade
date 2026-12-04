@@ -1669,8 +1669,8 @@
       ]
     },
     {
-      "id": "siris_arm_01",
-      "name": "siris_arm_01",
+      "id": "hero_arm_01",
+      "name": "hero_arm_01",
       "class": "armor",
       "vertices": 20483,
       "triangles": 22869,
@@ -1686,8 +1686,8 @@
       ]
     },
     {
-      "id": "siris_arm_02",
-      "name": "siris_arm_02",
+      "id": "hero_arm_02",
+      "name": "hero_arm_02",
       "class": "armor",
       "vertices": 20483,
       "triangles": 22869,
@@ -1703,8 +1703,8 @@
       ]
     },
     {
-      "id": "siris_arm_03",
-      "name": "siris_arm_03",
+      "id": "hero_arm_03",
+      "name": "hero_arm_03",
       "class": "armor",
       "vertices": 20483,
       "triangles": 22869,
@@ -1720,8 +1720,8 @@
       ]
     },
     {
-      "id": "siris_arm_04",
-      "name": "siris_arm_04",
+      "id": "hero_arm_04",
+      "name": "hero_arm_04",
       "class": "armor",
       "vertices": 20483,
       "triangles": 22869,
@@ -1737,8 +1737,8 @@
       ]
     },
     {
-      "id": "siris_arm_05",
-      "name": "siris_arm_05",
+      "id": "hero_arm_05",
+      "name": "hero_arm_05",
       "class": "armor",
       "vertices": 15976,
       "triangles": 22057,
@@ -1754,8 +1754,8 @@
       ]
     },
     {
-      "id": "siris_arm_06",
-      "name": "siris_arm_06",
+      "id": "hero_arm_06",
+      "name": "hero_arm_06",
       "class": "armor",
       "vertices": 15976,
       "triangles": 22057,
@@ -1771,8 +1771,8 @@
       ]
     },
     {
-      "id": "siris_arm_07",
-      "name": "siris_arm_07",
+      "id": "hero_arm_07",
+      "name": "hero_arm_07",
       "class": "armor",
       "vertices": 15976,
       "triangles": 22057,
@@ -1788,8 +1788,8 @@
       ]
     },
     {
-      "id": "siris_arm_08",
-      "name": "siris_arm_08",
+      "id": "hero_arm_08",
+      "name": "hero_arm_08",
       "class": "armor",
       "vertices": 15976,
       "triangles": 22057,
@@ -1805,8 +1805,8 @@
       ]
     },
     {
-      "id": "siris_arm_09",
-      "name": "siris_arm_09",
+      "id": "hero_arm_09",
+      "name": "hero_arm_09",
       "class": "armor",
       "vertices": 15976,
       "triangles": 22057,

@@ -65,9 +65,9 @@ test("1. Next-Gen v44 pipeline metadata, 9 curated actor voice directories, and 
     assert.ok(fs.statSync(voxFile).size >= 4000, `Combat vocal file unexpectedly small: ${cid}.m4a`);
   }
 
-  const prof = resolveCharacterVocalProfile({ foeId: "titan_07" });
+  const prof = resolveCharacterVocalProfile({ foeId: "foe_07" });
   assert.equal(prof.archetype, "KEEPER");
-  assert.ok(getCombatVocalPreloadCueIds({ foeId: "titan_07" }).includes("vox_taunt_raidriar_03"));
+  assert.ok(getCombatVocalPreloadCueIds({ foeId: "foe_07" }).includes("vox_taunt_keeper_03"));
 });
 
 test("2. Genuine PyTorch neural weight checkpoints (.safetensors) and zero-oscillator optimizer source audit", () => {

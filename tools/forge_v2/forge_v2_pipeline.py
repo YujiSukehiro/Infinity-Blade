@@ -364,7 +364,7 @@ CYCLE_36_BASELINE_EXCURSIONS = {
         "Parry_DR": 0.451,
     },
     "visualRealismBaseline": {
-        "siris_arm_01": {
+        "hero_arm_01": {
             "dinoPatchFilterRms": 0.0829,
             "dinoTokenChannelStd": 0.2747,
             "dinoSpectralEffectiveRank": 1.55,
@@ -372,7 +372,7 @@ CYCLE_36_BASELINE_EXCURSIONS = {
             "normalSlopeEntropyBits": 3.797,
             "meanNormalSlopeMag": 0.1725,
         },
-        "siris_arm_04": {
+        "hero_arm_04": {
             "dinoPatchFilterRms": 0.0829,
             "dinoTokenChannelStd": 0.2781,
             "dinoSpectralEffectiveRank": 1.54,
@@ -380,7 +380,7 @@ CYCLE_36_BASELINE_EXCURSIONS = {
             "normalSlopeEntropyBits": 3.797,
             "meanNormalSlopeMag": 0.1725,
         },
-        "titan_01": {
+        "foe_01": {
             "dinoPatchFilterRms": 0.0768,
             "dinoTokenChannelStd": 0.2432,
             "dinoSpectralEffectiveRank": 1.85,
@@ -388,7 +388,7 @@ CYCLE_36_BASELINE_EXCURSIONS = {
             "normalSlopeEntropyBits": 4.069,
             "meanNormalSlopeMag": 0.2011,
         },
-        "titan_09": {
+        "foe_09": {
             "dinoPatchFilterRms": 0.0906,
             "dinoTokenChannelStd": 0.3155,
             "dinoSpectralEffectiveRank": 1.49,
@@ -396,7 +396,7 @@ CYCLE_36_BASELINE_EXCURSIONS = {
             "normalSlopeEntropyBits": 3.948,
             "meanNormalSlopeMag": 0.1920,
         },
-        "titan_17": {
+        "foe_17": {
             "dinoPatchFilterRms": 0.0885,
             "dinoTokenChannelStd": 0.3047,
             "dinoSpectralEffectiveRank": 1.57,

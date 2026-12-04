@@ -66,8 +66,8 @@ new Set([
 );
 export const GAME_SFX_MANIFEST = Object.freeze({
 slash_whoosh: { pitchVar: 0.03, priority: 0.85, kind: "whoosh", bus: "combat", sidechainDb: 0 },
-titan_whoosh_light: { pitchVar: 0.03, priority: 0.88, kind: "whoosh_light", bus: "combat", sidechainDb: 0 },
-titan_whoosh_heavy: { pitchVar: 0.03, priority: 0.90, kind: "whoosh_heavy", bus: "combat", sidechainDb: 0 },
+foe_whoosh_light: { pitchVar: 0.03, priority: 0.88, kind: "whoosh_light", bus: "combat", sidechainDb: 0 },
+foe_whoosh_heavy: { pitchVar: 0.03, priority: 0.90, kind: "whoosh_heavy", bus: "combat", sidechainDb: 0 },
 parry_clang: { pitchVar: 0.03, priority: 1.00, kind: "parry", bus: "combat", sidechainDb: 0 },
 parry_perfect_ring: { pitchVar: 0.025, priority: 1.00, kind: "parry", bus: "combat", sidechainDb: -2.2 },
 parry_break_chord: { pitchVar: 0.02, priority: 1.00, kind: "break_chord", bus: "combat", sidechainDb: -2.2 },
@@ -95,7 +95,7 @@ magic_cast_dark: { pitchVar: 0.025, priority: 0.98, kind: "cast_dark", bus: "com
 magic_cast_heal: { pitchVar: 0.025, priority: 0.98, kind: "cast_heal", bus: "combat", sidechainDb: 0 },
 magic_cast_shield: { pitchVar: 0.025, priority: 0.98, kind: "cast_shield", bus: "combat", sidechainDb: 0 },
 magic_fizzle: { pitchVar: 0.00, priority: 0.75, kind: "fizzle", bus: "combat", sidechainDb: 0 },
-infinity_blade_swing: { pitchVar: 0.03, priority: 0.90, kind: "ib_plasma", bus: "combat", sidechainDb: 0 },
+relic_blade_swing: { pitchVar: 0.03, priority: 0.90, kind: "ib_plasma", bus: "combat", sidechainDb: 0 },
 balloon_of_war_squeak: { pitchVar: 0.03, priority: 0.88, kind: "balloon", bus: "combat", sidechainDb: 0 },
 lady_finger_clack: { pitchVar: 0.03, priority: 0.88, kind: "bone_clack", bus: "combat", sidechainDb: 0 },
 touch_of_death_chime: { pitchVar: 0.03, priority: 0.88, kind: "dark_whisper", bus: "combat", sidechainDb: 0 },
@@ -155,17 +155,17 @@ if (screen === "TITLE" || screen === "EBB_CARD") return "track_02";
 if (screen === "PROLOGUE_VOW") return "track_01";
 if (screen === "CREDITS") return "track_11";
 if (screen === "COMBAT" || screen === "ARENA_PVP") {
-if (foeId === "titan_07" || foeId === "titan_08") return "track_11";
-if (foeId === "titan_17" || nodeId === "NODE_00" || nodeId === "NODE_10") return "track_10";
+if (foeId === "foe_07" || foeId === "foe_08") return "track_11";
+if (foeId === "foe_17" || nodeId === "NODE_00" || nodeId === "NODE_10") return "track_10";
 if (
 isMiniboss ||
 rigClass === "RIG_D_GIANT" ||
 rigClass === "RIG_E_MECH" ||
-["titan_18", "titan_21", "titan_22", "titan_23", "titan_24", "titan_25", "titan_28"].includes(foeId)
+["foe_18", "foe_21", "foe_22", "foe_23", "foe_24", "foe_25", "foe_28"].includes(foeId)
 ) {
 return "track_08";
 }
-if (rigClass === "RIG_C_DUAL" || ["titan_02", "titan_19", "titan_20"].includes(foeId) || screen === "ARENA_PVP") {
+if (rigClass === "RIG_C_DUAL" || ["foe_02", "foe_19", "foe_20"].includes(foeId) || screen === "ARENA_PVP") {
 return "track_06";
 }
 if (nodeId === "NODE_01") return "track_03";
@@ -833,7 +833,7 @@ this._retireCurrentMusicForCrossfade(fadeSec);
 async playSFX(cueId, opts = {}) {
 let resolvedCue = cueId;
 if (cueId === "slash_whoosh" || cueId === "hit_flesh_armor") {
-if (opts.weaponId === "wpn_43") resolvedCue = "infinity_blade_swing";
+if (opts.weaponId === "wpn_43") resolvedCue = "relic_blade_swing";
 else if (opts.weaponId === "wpn_30") resolvedCue = "balloon_of_war_squeak";
 else if (opts.weaponId === "wpn_20") resolvedCue = "lady_finger_clack";
 else if (opts.weaponId === "wpn_35") resolvedCue = "touch_of_death_chime";

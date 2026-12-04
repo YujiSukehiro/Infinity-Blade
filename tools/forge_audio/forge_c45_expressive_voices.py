@@ -449,19 +449,19 @@ DRAMATIC_VO_33_SPECS: Dict[str, dict] = {
 # All 10 spoken combat taunts (`public/assets/audio/sfx/vox_taunt_*.m4a`):
 DRAMATIC_TAUNT_10_SPECS: List[dict] = [
     {
-        "id": "vox_taunt_raidriar_01", "role": "KEEPER_VOICE", "emotion": "WRATHFUL_THUNDER",
+        "id": "vox_taunt_keeper_01", "role": "KEEPER_VOICE", "emotion": "WRATHFUL_THUNDER",
         "script": "Eyes to the Light!", "f0_hz": 92.0, "speed": 0.89, "contour_gain": 1.62, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.58,
     },
     {
-        "id": "vox_taunt_raidriar_02", "role": "KEEPER_VOICE", "emotion": "WRATHFUL_THUNDER",
+        "id": "vox_taunt_keeper_02", "role": "KEEPER_VOICE", "emotion": "WRATHFUL_THUNDER",
         "script": "The flood takes you here!", "f0_hz": 94.0, "speed": 0.90, "contour_gain": 1.62, "climax_pos": 0.64, "end_lift_st": 0.0, "chest_drive": 0.58,
     },
     {
-        "id": "vox_taunt_raidriar_03", "role": "KEEPER_VOICE", "emotion": "SOVEREIGN_DISDAIN",
+        "id": "vox_taunt_keeper_03", "role": "KEEPER_VOICE", "emotion": "SOVEREIGN_DISDAIN",
         "script": "Predictable, pilot!", "f0_hz": 90.0, "speed": 0.89, "contour_gain": 1.60, "climax_pos": 0.38, "end_lift_st": 0.0, "chest_drive": 0.48,
     },
     {
-        "id": "vox_taunt_raidriar_04", "role": "KEEPER_VOICE", "emotion": "WRATHFUL_THUNDER",
+        "id": "vox_taunt_keeper_04", "role": "KEEPER_VOICE", "emotion": "WRATHFUL_THUNDER",
         "script": "Face Ebbsworn!", "f0_hz": 93.0, "speed": 0.89, "contour_gain": 1.64, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.60,
     },
     {

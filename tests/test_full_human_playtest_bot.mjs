@@ -15,7 +15,7 @@
  *      29 shields, 41 helms, 9 headless modular Renn armors, 23 rings) equipped & animated at 60 Hz through
  *      `Equip_*`, `Draw_Unsheathe`, and `Sheathe_Stow`, asserting `< 12cm` (`0.12m`) per-frame smooth world-space
  *      socket transfer continuity, `0` arm/shoulder clipping, and flush single-helmet gorget seating.
- *   3. All 28 Wreckers (`titan_01..28.glb`) stepped at 60 Hz through every strike of their canonical `ATTACK_CHAINS`
+ *   3. All 28 Wreckers (`foe_01..28.glb`) stepped at 60 Hz through every strike of their canonical `ATTACK_CHAINS`
  *      in real `Three.js 0.187.0`, asserting `0` missing clips, `0` truncated swings, and `0` NaN matrices.
  */
 
@@ -535,7 +535,7 @@ function resolveFoeSwingCandidates(swing, dbFoe) {
       swing?.triggersBlockBreakOnFinal || swing?.isHeavyOvercommit || swing?.isChop
     );
     if (isFinisher) {
-      if (dbFoe?.id === 'titan_07') candidates.push('Keeper_Lens_Flurry', 'Combo_Finish_Heavy');
+      if (dbFoe?.id === 'foe_07') candidates.push('Keeper_Lens_Flurry', 'Combo_Finish_Heavy');
       else if (rig === 'RIG_D_GIANT') candidates.push('Giant_Pillar_Sweep', 'Combo_Finish_Heavy');
       else if (rig === 'RIG_C_DUAL') candidates.push('Dual_Cross_Scissor', 'Combo_Finish_Heavy');
       else if (travel === 'D' || travel === 'CENTER') candidates.push('Combo_Finish_Heavy');
@@ -677,11 +677,11 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
     delete bossGame.slot.itemProgress.wpn_44;
     syncSaveSlotState(bossGame.slot);
 
-    // 1) Giant 1st & 2nd Weapon Disarm (`titan_22` Tide-Ox @ 60 Hz)
+    // 1) Giant 1st & 2nd Weapon Disarm (`foe_22` Tide-Ox @ 60 Hz)
     await bossGame.enterNode('NODE_04', { autoEngage: false, skipWalk: true });
     bossGame.currentEncounterSpec = {
       nodeId: 'NODE_04',
-      foeId: 'titan_22',
+      foeId: 'foe_22',
       level: 15,
       maxHP: 9000,
       slashDamage: 90,
@@ -689,7 +689,7 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
       animRate: 1.0,
       isBoss: false,
     };
-    await bossGame.spawnFoeActor('titan_22', [0, 0, -2.2], 0);
+    await bossGame.spawnFoeActor('foe_22', [0, 0, -2.2], 0);
     await bossGame.engageCurrentEncounter({ skipIntro: false });
     for (let f = 0; f < 65; f += 1) bossGame.stepFrame(DT_60HZ);
     assert.equal(bossGame.sceneActors.hero._gearStowedOnBack, false);
@@ -737,7 +737,7 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
       await new Promise((r) => setTimeout(r, 15));
     }
     for (let f = 0; f < 62; f += 1) bossGame.stepFrame(DT_60HZ);
-    assert.equal(bossGame.combatFSM.foe.id, 'titan_28');
+    assert.equal(bossGame.combatFSM.foe.id, 'foe_28');
     bossGame.combatFSM.player.hp = 650;
     bossGame.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
     bossGame.combatFSM.foe.hp = 5;
@@ -748,7 +748,7 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
       bossGame.ui.emit('CUTSCENE_COMPLETE', {});
       await new Promise((r) => setTimeout(r, 15));
     }
-    assert.equal(bossGame.combatFSM.foe.id, 'titan_08', 'Bellman defeat must spawn the Cantor');
+    assert.equal(bossGame.combatFSM.foe.id, 'foe_08', 'Bellman defeat must spawn the Cantor');
     assert.equal(bossGame.combatFSM.player.hp, 650, 'Zero heal allowed between Bellman and the Cantor');
 
     bossGame.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
@@ -1124,7 +1124,7 @@ test('2. All 146 Items (+10 Holiday Helms = 156 Gear .glb Models) Animated at 60
 /* Test 3: All 28 Wreckers Stepped @ 60 Hz Through All Canonical ATTACK_CHAINS  */
 /* -------------------------------------------------------------------------- */
 
-test('3. All 28 Wreckers (titan_01..28.glb) Stepped at 60 Hz Through All Canonical ATTACK_CHAINS in Real Three.js 0.187.0 (0 Missing/Truncated/NaN)', async () => {
+test('3. All 28 Wreckers (foe_01..28.glb) Stepped at 60 Hz Through All Canonical ATTACK_CHAINS in Real Three.js 0.187.0 (0 Missing/Truncated/NaN)', async () => {
   assert.equal(FOES_DB.length, 28);
   const sharedParsed = getCachedParsedGLB('assets/models/characters/forge_shared_clips.glb');
 
@@ -1284,7 +1284,7 @@ test('3. All 28 Wreckers (titan_01..28.glb) Stepped at 60 Hz Through All Canonic
 test('4. V5.2 THREE.AnimationMixer Faded-Out LoopOnce Crossfade Guard (Equip_Weapon_Flourish -> Equip_Shield_Brace) & ?fresh=1 + NG+ Bot Climb', async () => {
   // Part A: Verify crossfading two `LoopOnce` clips on a real `THREE.AnimationMixer` via `renderer_pbr` hook
   // NEVER yanks `activeAnim` back to `Idle_Store_Portrait` when the first faded-out clip's duration expires!
-  const heroRel = 'assets/models/equipment/siris_arm_06.glb';
+  const heroRel = 'assets/models/equipment/hero_arm_06.glb';
   const heroBuf = readPublicBuffer(heroRel);
   const heroParsed = getCachedParsedGLB(heroRel);
   const heroThree = await buildThreeAssetFromGLBBuffer(heroBuf, '', heroRel);

@@ -3,7 +3,7 @@
 Cycle 26 Remastered Full 28-Foe Equipped Roster Visual Auditor (`tools/qa/render_all_28_titans_roster.py`)
 
 Renders a 7x4 (2688x1536, 384x384 per cell @ 2x2 SSAA) labeled 3D portrait contact sheet of ALL 28
-Foes (`titan_01..28.glb`) in `Idle_Combat` wearing their canonical weapons, shields, and offhand
+Foes (`foe_01..28.glb`) in `Idle_Combat` wearing their canonical weapons, shields, and offhand
 twin blades from `public/assets/data/enemies_catalog.json` (`FOES_DB`), showcasing Cycle 08-25
 upgrades (3-octave hammered patina, medieval sabatons, LAMPFIRE shackles, twin daggers, Bellman chassis),
 and writes `build/audits/iter_26_all_28_titans_roster_report.json`.
@@ -185,7 +185,7 @@ def main() -> None:
         )
         cells.append(img)
         boss_tag = " [BOSS]" if foe.get("isBoss") else (" [MINI]" if foe.get("isMiniBoss") else "")
-        labels.append(f"{tid.replace('titan_', '#')}: {tname}{boss_tag}")
+        labels.append(f"{tid.replace('foe_', '#')}: {tname}{boss_tag}")
         gear_parts = [x for x in (wpn_id, off_id, shd_id if (shd_id and shd_id.startswith("shd_")) else None) if x]
         sublabels.append(f"{rig.replace('RIG_', '')} | {'+'.join(gear_parts) if gear_parts else 'unarmed'} | H={float(body_ys.max()):.2f}m")
 

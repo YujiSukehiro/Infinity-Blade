@@ -47,7 +47,7 @@ test('1. Legacy and current identity token lists stay parallel', () => {
   for (let i = 0; i < LEGACY_IDENTITY_TOKENS.length; i++) {
     assert.equal(translateLegacyIdentityToken(LEGACY_IDENTITY_TOKENS[i]), CURRENT_IDENTITY_TOKENS[i]);
   }
-  assert.equal(translateLegacyIdentityToken(OLD_FOE_ID), 'titan_07');
+  assert.equal(translateLegacyIdentityToken(OLD_FOE_ID), 'foe_07');
   assert.equal(translateLegacyIdentityToken('NODE_05'), 'NODE_05');
   assert.equal(translateLegacyIdentityToken('wpn_43'), 'wpn_43');
 });

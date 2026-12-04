@@ -15,12 +15,12 @@
     ],
     "uri": "assets/textures/sky_throne_golden.webp"
   },
-  "sky_rebirth_cavern": {
+  "sky_root_cavern": {
     "source": "ai/scifi_root_vault_lab_panorama.jpg",
     "resolution": [
       4096,
       2048
     ],
-    "uri": "assets/textures/sky_rebirth_cavern.webp"
+    "uri": "assets/textures/sky_root_cavern.webp"
   }
 }

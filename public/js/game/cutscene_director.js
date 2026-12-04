@@ -10,7 +10,7 @@
  *        sightline corridor between Renn and the Keeper.
  *      - `SCENE_06`: Throne Console *Dead Reckoning* (`wpn_43.glb`) + Translucent Sapphire/Continent Holographic Globe
  *        with Latitude/Longitude Meridians & **8 Crimson-Gold Lamp Court Stack Beacon Pins** (`FLOOR_GLOW`).
- *      - `SCENE_07A` (*Tide Door Unlock*): Plunged *Dead Reckoning* (`wpn_43.glb`) in `prop_obelisk.glb` + glowing cyan/gold
+ *      - `SCENE_07A` (*Tide Door Unlock*): Plunged *Dead Reckoning* (`wpn_43.glb`) in `prop_tide_lock.glb` + glowing cyan/gold
  *        activation beam column & radial floor veins in `NODE_14A`.
  *      - `SCENE_08C` (*Ending: The Root — The True Awakening*): Iconic 2010 Ebbsworn **Translucent Sapphire Ocean (`opacity: 0.24`) +
  *        Raised `#40F4FF` 3D Continents (Americas, Eurasia, Africa, Australia) + Glowing Meridian Wireframe Rings +
@@ -219,7 +219,7 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
     if (vl) {
       speakerActor = HERO_SPEAKER_PROFILES.has(vl.speakerProfileId) ? 'hero' : 'foe';
     } else if (
-      beat.actor === 'titan_07' ||
+      beat.actor === 'foe_07' ||
       String(beat.anim || '').startsWith('Keeper_') ||
       String(beat.anim || '').startsWith('Tallywife_') ||
       String(beat.anim || '').startsWith('Windlass_') ||
@@ -821,7 +821,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
     Object.freeze({
       propId: 'prop_scene07a_dungeon_tide_door',
       kind: 'TIDE_DOOR_PEDESTAL',
-      modelPath: 'assets/models/props/prop_obelisk.glb',
+      modelPath: 'assets/models/props/prop_tide_lock.glb',
       position: Object.freeze([0.0, 0.22, -1.50]),
       rotationEuler: Object.freeze([0.0, 0.0, 0.0]),
       scale: 1.0,
@@ -1083,21 +1083,21 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
     }
 
     let heroGear = {
-      armorModel: 'assets/models/equipment/siris_arm_01.glb',
+      armorModel: 'assets/models/equipment/hero_arm_01.glb',
       helmModel: 'assets/models/equipment/hlm_01.glb',
       weaponModel: 'assets/models/equipment/wpn_01.glb',
       shieldModel: 'assets/models/equipment/shd_01.glb',
     };
     if (!cs.usesPlayerEquippedGear) {
       heroGear = {
-        armorModel: 'assets/models/equipment/siris_arm_05.glb',
+        armorModel: 'assets/models/equipment/hero_arm_05.glb',
         helmModel: 'assets/models/equipment/hlm_22.glb',
         weaponModel: 'assets/models/equipment/wpn_22.glb',
         shieldModel: 'assets/models/equipment/shd_18.glb',
       };
     } else if (sceneId.startsWith('SCENE_04') || sceneId.startsWith('SCENE_05') || sceneId.startsWith('SCENE_06')) {
       heroGear = {
-        armorModel: 'assets/models/equipment/siris_arm_04.glb',
+        armorModel: 'assets/models/equipment/hero_arm_04.glb',
         helmModel: 'assets/models/equipment/hlm_18.glb',
         weaponModel:
           sceneId === 'SCENE_06_ENDING_BREAK'
@@ -1107,7 +1107,7 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
       };
     } else if (sceneId.startsWith('SCENE_07') || sceneId.startsWith('SCENE_08')) {
       heroGear = {
-        armorModel: 'assets/models/equipment/siris_arm_06.glb',
+        armorModel: 'assets/models/equipment/hero_arm_06.glb',
         helmModel: 'assets/models/equipment/hlm_23.glb',
         weaponModel: 'assets/models/equipment/wpn_43.glb',
         shieldModel: 'assets/models/equipment/shd_25.glb',
@@ -1123,8 +1123,8 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
       sceneId === 'SCENE_06_ENDING_BREAK'
     ) {
       foeActor = {
-        foeId: 'titan_07',
-        bodyModel: 'assets/models/characters/titan_07.glb',
+        foeId: 'foe_07',
+        bodyModel: 'assets/models/characters/foe_07.glb',
         weaponModel: 'assets/models/equipment/wpn_43.glb',
         shieldModel: 'assets/models/equipment/shd_12.glb',
         offhandModel: null,
@@ -1132,8 +1132,8 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
       };
     } else if (sceneId === 'SCENE_03_THE_FLOOD') {
       foeActor = {
-        foeId: 'titan_15',
-        bodyModel: 'assets/models/characters/titan_15.glb',
+        foeId: 'foe_15',
+        bodyModel: 'assets/models/characters/foe_15.glb',
         weaponModel: 'assets/models/equipment/wpn_15.glb',
         shieldModel: 'assets/models/equipment/shd_05.glb',
         offhandModel: null,
@@ -1141,8 +1141,8 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
       };
     } else if (sceneId === 'SCENE_07B_TALLYWIFE') {
       foeActor = {
-        foeId: 'titan_21',
-        bodyModel: 'assets/models/characters/titan_21.glb',
+        foeId: 'foe_21',
+        bodyModel: 'assets/models/characters/foe_21.glb',
         weaponModel: 'assets/models/equipment/wpn_36.glb',
         shieldModel: null,
         offhandModel: 'assets/models/equipment/wpn_36.glb',
@@ -1150,8 +1150,8 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
       };
     } else if (sceneId === 'SCENE_07C_WINDLASS') {
       foeActor = {
-        foeId: 'titan_25',
-        bodyModel: 'assets/models/characters/titan_25.glb',
+        foeId: 'foe_25',
+        bodyModel: 'assets/models/characters/foe_25.glb',
         weaponModel: 'assets/models/equipment/wpn_48.glb',
         shieldModel: null,
         offhandModel: null,
@@ -1159,8 +1159,8 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
       };
     } else if (sceneId === 'SCENE_07D_BRINER') {
       foeActor = {
-        foeId: 'titan_18',
-        bodyModel: 'assets/models/characters/titan_18.glb',
+        foeId: 'foe_18',
+        bodyModel: 'assets/models/characters/foe_18.glb',
         weaponModel: 'assets/models/equipment/wpn_44.glb',
         shieldModel: null,
         offhandModel: 'assets/models/equipment/wpn_39.glb',
@@ -1168,8 +1168,8 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
       };
     } else if (sceneId === 'SCENE_08A_BELLMAN') {
       foeActor = {
-        foeId: 'titan_28',
-        bodyModel: 'assets/models/characters/titan_28.glb',
+        foeId: 'foe_28',
+        bodyModel: 'assets/models/characters/foe_28.glb',
         weaponModel: 'assets/models/equipment/wpn_53.glb',
         shieldModel: 'assets/models/equipment/shd_28.glb',
         offhandModel: null,
@@ -1177,8 +1177,8 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
       };
     } else if (sceneId === 'SCENE_08B_THE_ROOT' || sceneId === 'SCENE_08C_DAWN_CAUSEWAY') {
       foeActor = {
-        foeId: 'titan_08',
-        bodyModel: 'assets/models/characters/titan_08.glb',
+        foeId: 'foe_08',
+        bodyModel: 'assets/models/characters/foe_08.glb',
         weaponModel: 'assets/models/equipment/wpn_41.glb',
         shieldModel: null,
         offhandModel: 'assets/models/equipment/wpn_42.glb',
@@ -1865,7 +1865,7 @@ export class CutsceneDirector {
     }
 
     for (const prop of this.activeProps) {
-      // 1) Native WebGL2 / Headless GLTFInstance spawning (`wpn_43.glb`, `prop_obelisk.glb`)
+      // 1) Native WebGL2 / Headless GLTFInstance spawning (`wpn_43.glb`, `prop_tide_lock.glb`)
       if (prop.modelPath && this.renderer && typeof this.renderer.spawnInstance === 'function') {
         let asset = null;
         const loader =

@@ -532,7 +532,7 @@ class SOMAXAutoRigAdapter:
                         proposed[ua_n] = wbm[n2i[ua_n], :3, 3] + avg_d
                         proposed[la_n] = wbm[n2i[la_n], :3, 3] + avg_d
 
-        # On oversized Giants (`hs > 1.45`, e.g. 3.61m `titan_22..25`), lock leg-column Z to `pelvis` Z so 2-bone
+        # On oversized Giants (`hs > 1.45`, e.g. 3.61m `foe_22..25`), lock leg-column Z to `pelvis` Z so 2-bone
         # split-lunge IK keeps `min_foot_y >= -0.015m`; on standard humanoids (`hs <= 1.45`), center `thigh`, `calf`,
         # and `foot` onto their true medial centroids while capping sagittal segment-angle delta to <= 1.8° and
         # co-translating `ball_{side}` identically with `foot_{side}`!
@@ -660,7 +660,7 @@ class SOMAXAutoRigAdapter:
             dense_slots[:, ts] = 0.0
 
         # Map between `MIA52_BONE_NAMES` (`52`) and `sk_joints` slots while preserving 100% of
-        # auxiliary creature/tail/cape bones (`tail_01..05` on `titan_20` lizardman!)
+        # auxiliary creature/tail/cape bones (`tail_01..05` on `foe_20` lizardman!)
         mia_to_slot = np.array(
             [sk_joints.index(name_to_idx[nm]) if (nm in name_to_idx and name_to_idx[nm] in sk_joints) else -1 for nm in MIA52_BONE_NAMES],
             dtype=np.int32,

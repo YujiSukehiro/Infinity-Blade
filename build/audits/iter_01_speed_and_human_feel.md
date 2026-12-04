@@ -41,7 +41,7 @@ To guarantee every Wrecker duel is genuinely readable by skill rather than rote 
 ### 2.1 Speed Scalar Compounding Problem (`enemies_db.js` × `combat_fsm.js`)
 
 In [combat_fsm.js](file:///Users/connor/Coding/Personal/Games/Infinity%20Blade/public/js/combat/combat_fsm.js#L1021-L1035), `scaledWindupSec` divides `strike.windupDurationSec` by `speedScalar`, where `speedScalar` multiplies:
-1. `foe.speed` from [enemies_db.js](file:///Users/connor/Coding/Personal/Games/Infinity%20Blade/public/js/data/enemies_db.js): up to **`1.38x`** (`titan_08` the Cantor), **`1.35x`** (`titan_18` the Briner), **`1.25x`** (`titan_21` the Tallywife), **`1.22x`** (`titan_04` Iron Guard), **`1.20x`** (`titan_20` Plated Sorok, `titan_28` Bellman), **`1.18x`** (`titan_07` the Keeper, `titan_19` Wood Jester).
+1. `foe.speed` from [enemies_db.js](file:///Users/connor/Coding/Personal/Games/Infinity%20Blade/public/js/data/enemies_db.js): up to **`1.38x`** (`foe_08` the Cantor), **`1.35x`** (`foe_18` the Briner), **`1.25x`** (`foe_21` the Tallywife), **`1.22x`** (`foe_04` Iron Guard), **`1.20x`** (`foe_20` Plated Sorok, `foe_28` Bellman), **`1.18x`** (`foe_07` the Keeper, `foe_19` Wood Jester).
 2. Ebb / NG+ speed scaling (`+2%` per Root up to `+16%`).
 3. Low-HP `< 35%` Enrage multiplier (`1.15x` in `enemy_ai.js`).
 

@@ -5,14 +5,14 @@ Character, Socket & Shared Animation Builder (`tools/mesh_builders/build_charact
 Exclusive Owner: @enemies-bosses
 
 V3.1 Live Browser QA Polish (`#88` Item 2 — Zero Blender CLI, 100% Pure Python):
-  - `siris_arm_01` (*Original Armor*) built on medieval `ashen_knight` (forged gunmetal-iron + aged bronze,
-    zero modern leather jacket!) and `siris_arm_02` (*Bone Armor*) built on `skeletal_warrior` (calcified bone).
+  - `hero_arm_01` (*Original Armor*) built on medieval `ashen_knight` (forged gunmetal-iron + aged bronze,
+    zero modern leather jacket!) and `hero_arm_02` (*Bone Armor*) built on `skeletal_warrior` (calcified bone).
   - Position-welded area-weighted smooth vertex normals (`0.1mm` weld tolerance -> zero faceted triangles
     on Hero/Foe backplates!) + Lengyel/MikkTSpace `TANGENT` (`VEC4`) attributes on every primitive.
   - Rasterized UV-island mask (`2px` interior erosion + white-gutter rejection) + `scipy.ndimage.distance_transform_edt`
     nearest-neighbor gutter dilation across `baseColor`, `ORM`, and `normal` maps -> zero white UV seam fringes!
   - Strict in-place `pelvis` X/Z lock (`x = x0, z = z0`), proud upright `Idle_Store_Portrait` clip embedded in
-    all `siris_arm_01..09.glb` & `forge_shared_clips.glb`, untwisted natural finger phalanges, and `titan_28`
+    all `hero_arm_01..09.glb` & `forge_shared_clips.glb`, untwisted natural finger phalanges, and `foe_28`
     (`Bellman` / `sentinel_prime`) native `idle_menace` mech stance + sculpted ivory-ceramic & `#00E5FF`
     cyan-core sci-fi armored torso plastron covering `sentinel_prime`'s mid-torso recess!
 """
@@ -357,7 +357,7 @@ def compute_welded_smooth_normals_and_tangents(
 
 
 # ==============================================================================
-# Bellman (`titan_28`) Sci-Fi Ivory-Ceramic + Cyan-Core Armored Torso Plastron
+# Bellman (`foe_28`) Sci-Fi Ivory-Ceramic + Cyan-Core Armored Torso Plastron
 # ==============================================================================
 
 def build_bellman_chest_plastron(
@@ -482,8 +482,8 @@ def build_bellman_chest_plastron(
 
 # ==============================================================================
 # Cycle 05 `#184` Item 1.1 & 1.2:
-#   A) the Keeper (`titan_07`) Towering 7-Spire Champagne-Gold Helio Sun-Crown Helm
-#   B) Bellman (`titan_28`) & Drowned Bellman (`titan_09`) Cybernetic Exo-Helm,
+#   A) the Keeper (`foe_07`) Towering 7-Spire Champagne-Gold Helio Sun-Crown Helm
+#   B) Bellman (`foe_28`) & Drowned Bellman (`foe_09`) Cybernetic Exo-Helm,
 #      Twin Shoulder Capacitor / Vent Pods & Segmented Hydraulic Sabaton Boots
 # ==============================================================================
 
@@ -617,7 +617,7 @@ def build_keeper_helio_sun_crown(
     uv_aegis: Optional[List[float]] = None,
 ) -> Dict:
     """
-    Sculpts & skins the Keeper's (`titan_07.glb`) unmistakable **7-Spire Champagne-Gold
+    Sculpts & skins the Keeper's (`foe_07.glb`) unmistakable **7-Spire Champagne-Gold
     Helio Sun-Crown Visor Helm** (`spec_05` / `gold_04`) onto `head` (`100%` weight) with Cycle 39
     sleek `1:7.8` heroic sovereign proportions (`visor rx <= 0.085m`, `shoulder_w >= 2.4 * helm_w`):
       1. Tucks raw `armored_paladin` head vertices cleanly inside the sleek royal Sun-King helm shell.
@@ -857,14 +857,14 @@ def build_mech_exo_armor_kit(
     uv_glow: Optional[List[float]] = None,
 ) -> Dict:
     """
-    Sculpts & skins the full Lamp Court Cybernetic Exo-Armor Suite onto *Bellman* (`titan_28.glb`,
-    silver-white + `#00E5FF` cyan Aegis glow) and *Figurehead-Bearer / Drowned Bellman* (`titan_09.glb`, forged obsidian +
+    Sculpts & skins the full Lamp Court Cybernetic Exo-Armor Suite onto *Bellman* (`foe_28.glb`,
+    silver-white + `#00E5FF` cyan Aegis glow) and *Figurehead-Bearer / Drowned Bellman* (`foe_09.glb`, forged obsidian +
     `#FF1744` crimson Aegis glow) per `#184` & Cycle 39 `#91`:
       1. Tucks raw exposed human nose, ears, and bare 5-toed feet cleanly inside the armor shells.
       2. **Angular Lamp Court Cybernetic Exo-Visor Helm** (`head` bone) w/ glowing cyan/crimson T-optics & sagittal reactor crest.
       3. **Twin Armored Shoulder Capacitor / Vent Pods** (`upperarm_l` & `upperarm_r` bones) w/ 3 glowing plasma louvers.
       4. **Heavy Segmented Hydraulic Mech Sabaton Boots** (`foot_l/r`, `ball_l/r` & lower `calf_l/r` bones) completely encasing bare toes!
-      5. On `is_drowned_bellman` (`titan_09`), also welds a matching Obsidian + Crimson Hexagonal Chest Reactor Core (`spine_02`).
+      5. On `is_drowned_bellman` (`foe_09`), also welds a matching Obsidian + Crimson Hexagonal Chest Reactor Core (`spine_02`).
     """
     n2i = dst_bind["name_to_idx"]
     wbm = dst_bind["world_bind_m"]
@@ -897,7 +897,7 @@ def build_mech_exo_armor_kit(
     w_hd = np.sum(W * (J == hd_slot), axis=1)
     w_nk = np.sum(W * (J == nk_slot), axis=1)
     hd_only = w_hd > 0.25
-    # On `goblin_warrior` (`titan_09`), ears/crown may also carry `neck_01` weight above `y > 1.80m`
+    # On `goblin_warrior` (`foe_09`), ears/crown may also carry `neck_01` weight above `y > 1.80m`
     hd_tuck = (w_hd + 0.65 * w_nk > 0.30) & (V[:, 1] > float(wbm[n2i.get("neck_01", n2i["head"]), 1, 3]) - 0.12 * hs)
     if np.any(hd_only):
         vh = V[hd_only].astype(np.float64)
@@ -1216,7 +1216,7 @@ def build_mech_exo_armor_kit(
             )
 
     # ------------------------------------------------------------------
-    # D) Drowned Bellman (`titan_09`) Matching Obsidian + Crimson Chest Reactor Core
+    # D) Drowned Bellman (`foe_09`) Matching Obsidian + Crimson Chest Reactor Core
     # ------------------------------------------------------------------
     if is_drowned_bellman and "spine_02" in n2i:
         p_sp2 = wbm[n2i["spine_02"], :3, 3]
@@ -1250,31 +1250,31 @@ def build_mech_exo_armor_kit(
 
 BOSS_KIT_SWATCHES: Dict[str, Dict] = {
     # Cycle 07 `#199`: Four Medieval Regular Knights + Cycle 10 `#226` `#02 Assassin` (`emi_hex=None` -> 0 sci-fi glow!)
-    "titan_01": dict(plate=[0.30, 0.31, 0.35], plate_mr=[0.94, 0.36, 0.84], metal=[0.46, 0.35, 0.19], metal_mr=[0.90, 0.40, 0.80], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
-    "titan_02": dict(plate=[0.11, 0.12, 0.15], plate_mr=[0.94, 0.36, 0.86], metal=[0.44, 0.32, 0.18], metal_mr=[0.88, 0.58, 0.28], glow=[0.66, 0.70, 0.76], glow_mr=[0.96, 0.22, 0.90], emi_hex=None),
-    "titan_03": dict(plate=[0.62, 0.48, 0.22], plate_mr=[0.96, 0.24, 0.88], metal=[0.07, 0.08, 0.10], metal_mr=[0.92, 0.36, 0.82], glow=[0.58, 0.09, 0.11], glow_mr=[0.88, 0.80, 0.04], emi_hex=None),
-    "titan_05": dict(plate=[0.38, 0.40, 0.44], plate_mr=[0.96, 0.30, 0.86], metal=[0.64, 0.50, 0.20], metal_mr=[0.94, 0.26, 0.88], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
-    "titan_06": dict(plate=[0.15, 0.16, 0.20], plate_mr=[0.92, 0.38, 0.82], metal=[0.24, 0.17, 0.12], metal_mr=[0.86, 0.78, 0.08], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
-    # Cycle 07 `#199` Critical Lore Fix: `titan_09` = Level 1 Medieval Minotaur-Figurehead-Bearer (`emi_hex=None` -> 0 sci-fi glow!)
-    "titan_09": dict(plate=[0.24, 0.23, 0.22], plate_mr=[0.94, 0.42, 0.84], metal=[0.48, 0.38, 0.22], metal_mr=[0.90, 0.44, 0.52], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
+    "foe_01": dict(plate=[0.30, 0.31, 0.35], plate_mr=[0.94, 0.36, 0.84], metal=[0.46, 0.35, 0.19], metal_mr=[0.90, 0.40, 0.80], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
+    "foe_02": dict(plate=[0.11, 0.12, 0.15], plate_mr=[0.94, 0.36, 0.86], metal=[0.44, 0.32, 0.18], metal_mr=[0.88, 0.58, 0.28], glow=[0.66, 0.70, 0.76], glow_mr=[0.96, 0.22, 0.90], emi_hex=None),
+    "foe_03": dict(plate=[0.62, 0.48, 0.22], plate_mr=[0.96, 0.24, 0.88], metal=[0.07, 0.08, 0.10], metal_mr=[0.92, 0.36, 0.82], glow=[0.58, 0.09, 0.11], glow_mr=[0.88, 0.80, 0.04], emi_hex=None),
+    "foe_05": dict(plate=[0.38, 0.40, 0.44], plate_mr=[0.96, 0.30, 0.86], metal=[0.64, 0.50, 0.20], metal_mr=[0.94, 0.26, 0.88], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
+    "foe_06": dict(plate=[0.15, 0.16, 0.20], plate_mr=[0.92, 0.38, 0.82], metal=[0.24, 0.17, 0.12], metal_mr=[0.86, 0.78, 0.08], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
+    # Cycle 07 `#199` Critical Lore Fix: `foe_09` = Level 1 Medieval Minotaur-Figurehead-Bearer (`emi_hex=None` -> 0 sci-fi glow!)
+    "foe_09": dict(plate=[0.24, 0.23, 0.22], plate_mr=[0.94, 0.42, 0.84], metal=[0.48, 0.38, 0.22], metal_mr=[0.90, 0.44, 0.52], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
     # Cycle 09 & 10 `#217`/`#226`: Monster & Mini-Boss Signature Sculpts (`#14..16`, `#19..20`, `#22`, `#24`)
-    "titan_14": dict(plate=[0.22, 0.23, 0.26], plate_mr=[0.94, 0.38, 0.86], metal=[0.54, 0.41, 0.21], metal_mr=[0.90, 0.36, 0.82], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
-    "titan_15": dict(plate=[0.74, 0.68, 0.56], plate_mr=[0.94, 0.44, 0.18], metal=[0.24, 0.17, 0.12], metal_mr=[0.88, 0.62, 0.22], glow=[0.54, 0.46, 0.35], glow_mr=[0.90, 0.52, 0.16], emi_hex=None),
-    "titan_16": dict(plate=[0.14, 0.15, 0.18], plate_mr=[0.94, 0.36, 0.86], metal=[0.48, 0.11, 0.13], metal_mr=[0.88, 0.62, 0.22], glow=[0.18, 1.00, 0.52], glow_mr=[1.00, 0.20, 0.10], emi_hex="#22FF88"),
-    "titan_19": dict(plate=[0.74, 0.66, 0.50], plate_mr=[0.92, 0.46, 0.12], metal=[0.72, 0.56, 0.18], metal_mr=[0.96, 0.24, 0.88], glow=[0.62, 0.10, 0.14], glow_mr=[0.88, 0.56, 0.08], emi_hex=None),
-    "titan_20": dict(plate=[0.62, 0.47, 0.21], plate_mr=[0.96, 0.26, 0.88], metal=[0.18, 0.26, 0.17], metal_mr=[0.90, 0.42, 0.76], glow=[0.78, 0.64, 0.28], glow_mr=[0.96, 0.22, 0.88], emi_hex=None),
-    "titan_22": dict(plate=[0.18, 0.19, 0.22], plate_mr=[0.94, 0.42, 0.86], metal=[0.76, 0.70, 0.54], metal_mr=[0.92, 0.44, 0.16], glow=[0.28, 0.22, 0.18], glow_mr=[0.88, 0.58, 0.74], emi_hex=None),
-    "titan_24": dict(plate=[0.16, 0.17, 0.20], plate_mr=[0.94, 0.40, 0.86], metal=[0.36, 0.26, 0.16], metal_mr=[0.90, 0.42, 0.82], glow=[1.00, 0.34, 0.06], glow_mr=[1.00, 0.22, 0.10], emi_hex="#FF5722"),
-    # Named Throat officers & Story Bosses (`titan_25` the Windlass upgraded w/ `#00E5FF` Cyan LAMPFIRE Containment Seals!)
-    "titan_08": dict(plate=[0.54, 0.60, 0.70], plate_mr=[0.98, 0.25, 0.86], metal=[0.12, 0.14, 0.18], metal_mr=[0.90, 0.34, 0.80], glow=[0.68, 0.34, 1.00], emi_hex="#A259FF"),
-    "titan_17": dict(plate=[0.055, 0.060, 0.080], plate_mr=[0.96, 0.28, 0.82], metal=[0.035, 0.038, 0.050], metal_mr=[0.88, 0.40, 0.80], glow=[1.00, 0.10, 0.22], emi_hex="#FF1744"),
-    "titan_18": dict(plate=[0.64, 0.48, 0.20], plate_mr=[0.98, 0.24, 0.88], metal=[0.18, 0.13, 0.09], metal_mr=[0.90, 0.36, 0.78], glow=[1.00, 0.36, 0.08], emi_hex="#FF5722"),
-    "titan_21": dict(plate=[0.66, 0.54, 0.24], plate_mr=[0.98, 0.24, 0.88], metal=[0.08, 0.06, 0.11], metal_mr=[0.92, 0.32, 0.72], glow=[0.06, 0.88, 1.00], emi_hex="#00E5FF"),
-    "titan_23": dict(plate=[0.18, 0.19, 0.23], plate_mr=[0.94, 0.34, 0.84], metal=[0.07, 0.075, 0.09], metal_mr=[0.88, 0.42, 0.80], glow=[1.00, 0.28, 0.05], emi_hex="#FF3D00"),
-    "titan_25": dict(plate=[0.58, 0.52, 0.42], plate_mr=[0.94, 0.44, 0.20], metal=[0.16, 0.18, 0.22], metal_mr=[0.92, 0.38, 0.86], glow=[0.08, 0.90, 1.00], glow_mr=[1.00, 0.18, 0.10], emi_hex="#00E5FF"),
-    # Cycle 07 `#199`: Ancient Rune-Forged Stack Constructs (distinct from sci-fi `titan_28` Bellman!)
-    "titan_26": dict(plate=[0.18, 0.19, 0.22], plate_mr=[0.94, 0.38, 0.86], metal=[0.38, 0.27, 0.15], metal_mr=[0.90, 0.40, 0.82], glow=[1.00, 0.42, 0.06], glow_mr=[1.00, 0.22, 0.10], emi_hex="#FF6D00"),
-    "titan_27": dict(plate=[0.58, 0.46, 0.22], plate_mr=[0.96, 0.28, 0.88], metal=[0.20, 0.18, 0.16], metal_mr=[0.90, 0.40, 0.84], glow=[0.12, 0.84, 1.00], glow_mr=[1.00, 0.22, 0.10], emi_hex="#00C8FF"),
+    "foe_14": dict(plate=[0.22, 0.23, 0.26], plate_mr=[0.94, 0.38, 0.86], metal=[0.54, 0.41, 0.21], metal_mr=[0.90, 0.36, 0.82], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
+    "foe_15": dict(plate=[0.74, 0.68, 0.56], plate_mr=[0.94, 0.44, 0.18], metal=[0.24, 0.17, 0.12], metal_mr=[0.88, 0.62, 0.22], glow=[0.54, 0.46, 0.35], glow_mr=[0.90, 0.52, 0.16], emi_hex=None),
+    "foe_16": dict(plate=[0.14, 0.15, 0.18], plate_mr=[0.94, 0.36, 0.86], metal=[0.48, 0.11, 0.13], metal_mr=[0.88, 0.62, 0.22], glow=[0.18, 1.00, 0.52], glow_mr=[1.00, 0.20, 0.10], emi_hex="#22FF88"),
+    "foe_19": dict(plate=[0.74, 0.66, 0.50], plate_mr=[0.92, 0.46, 0.12], metal=[0.72, 0.56, 0.18], metal_mr=[0.96, 0.24, 0.88], glow=[0.62, 0.10, 0.14], glow_mr=[0.88, 0.56, 0.08], emi_hex=None),
+    "foe_20": dict(plate=[0.62, 0.47, 0.21], plate_mr=[0.96, 0.26, 0.88], metal=[0.18, 0.26, 0.17], metal_mr=[0.90, 0.42, 0.76], glow=[0.78, 0.64, 0.28], glow_mr=[0.96, 0.22, 0.88], emi_hex=None),
+    "foe_22": dict(plate=[0.18, 0.19, 0.22], plate_mr=[0.94, 0.42, 0.86], metal=[0.76, 0.70, 0.54], metal_mr=[0.92, 0.44, 0.16], glow=[0.28, 0.22, 0.18], glow_mr=[0.88, 0.58, 0.74], emi_hex=None),
+    "foe_24": dict(plate=[0.16, 0.17, 0.20], plate_mr=[0.94, 0.40, 0.86], metal=[0.36, 0.26, 0.16], metal_mr=[0.90, 0.42, 0.82], glow=[1.00, 0.34, 0.06], glow_mr=[1.00, 0.22, 0.10], emi_hex="#FF5722"),
+    # Named Throat officers & Story Bosses (`foe_25` the Windlass upgraded w/ `#00E5FF` Cyan LAMPFIRE Containment Seals!)
+    "foe_08": dict(plate=[0.54, 0.60, 0.70], plate_mr=[0.98, 0.25, 0.86], metal=[0.12, 0.14, 0.18], metal_mr=[0.90, 0.34, 0.80], glow=[0.68, 0.34, 1.00], emi_hex="#A259FF"),
+    "foe_17": dict(plate=[0.055, 0.060, 0.080], plate_mr=[0.96, 0.28, 0.82], metal=[0.035, 0.038, 0.050], metal_mr=[0.88, 0.40, 0.80], glow=[1.00, 0.10, 0.22], emi_hex="#FF1744"),
+    "foe_18": dict(plate=[0.64, 0.48, 0.20], plate_mr=[0.98, 0.24, 0.88], metal=[0.18, 0.13, 0.09], metal_mr=[0.90, 0.36, 0.78], glow=[1.00, 0.36, 0.08], emi_hex="#FF5722"),
+    "foe_21": dict(plate=[0.66, 0.54, 0.24], plate_mr=[0.98, 0.24, 0.88], metal=[0.08, 0.06, 0.11], metal_mr=[0.92, 0.32, 0.72], glow=[0.06, 0.88, 1.00], emi_hex="#00E5FF"),
+    "foe_23": dict(plate=[0.18, 0.19, 0.23], plate_mr=[0.94, 0.34, 0.84], metal=[0.07, 0.075, 0.09], metal_mr=[0.88, 0.42, 0.80], glow=[1.00, 0.28, 0.05], emi_hex="#FF3D00"),
+    "foe_25": dict(plate=[0.58, 0.52, 0.42], plate_mr=[0.94, 0.44, 0.20], metal=[0.16, 0.18, 0.22], metal_mr=[0.92, 0.38, 0.86], glow=[0.08, 0.90, 1.00], glow_mr=[1.00, 0.18, 0.10], emi_hex="#00E5FF"),
+    # Cycle 07 `#199`: Ancient Rune-Forged Stack Constructs (distinct from sci-fi `foe_28` Bellman!)
+    "foe_26": dict(plate=[0.18, 0.19, 0.22], plate_mr=[0.94, 0.38, 0.86], metal=[0.38, 0.27, 0.15], metal_mr=[0.90, 0.40, 0.82], glow=[1.00, 0.42, 0.06], glow_mr=[1.00, 0.22, 0.10], emi_hex="#FF6D00"),
+    "foe_27": dict(plate=[0.58, 0.46, 0.22], plate_mr=[0.96, 0.28, 0.88], metal=[0.20, 0.18, 0.16], metal_mr=[0.90, 0.40, 0.84], glow=[0.12, 0.84, 1.00], glow_mr=[1.00, 0.22, 0.10], emi_hex="#00C8FF"),
 }
 
 
@@ -1348,7 +1348,7 @@ def build_boss_silhouette_kit(
     w_nk = np.sum(W * (J == nk_slot), axis=1) if nk_slot != hd_slot else np.zeros_like(w_hd)
 
     # Cycle 37: Measure sculpted `25,000`-triangle `TRELLIS.2` head bounds READ-ONLY — NEVER crush or clip `V[hd_mask]`!
-    if foe_id == "titan_09":
+    if foe_id == "foe_09":
         skull_mask = ((w_hd + 0.65 * w_nk) > 0.25) & (V[:, 1] > full_h * 0.72)
         vh = V[skull_mask].astype(np.float64)
         hx = float(np.median(vh[:, 0]))
@@ -1357,7 +1357,7 @@ def build_boss_silhouette_kit(
         hy1 = float(full_h * 0.968)
         rx_h = 0.148 * hs
         rz_h = 0.158 * hs
-    elif foe_id == "titan_14":
+    elif foe_id == "foe_14":
         skull_mask = ((w_hd + 0.65 * w_nk) > 0.25) & (V[:, 1] > full_h * 0.81)
         vh = V[skull_mask].astype(np.float64)
         hx = float(np.median(vh[:, 0]))
@@ -1366,7 +1366,7 @@ def build_boss_silhouette_kit(
         hy1 = float(full_h * 0.992)
         rx_h = 0.122 * hs
         rz_h = 0.136 * hs
-    elif foe_id == "titan_24":
+    elif foe_id == "foe_24":
         p_hd = wbm[n2i["head"], :3, 3]
         skull_mask = (w_hd > 0.30) & (V[:, 1] > float(p_hd[1] - 0.08 * hs))
         if np.any(skull_mask):
@@ -1381,14 +1381,14 @@ def build_boss_silhouette_kit(
             hx, hy0, hy1, hz = float(p_hd[0]), float(p_hd[1] - 0.06 * hs), float(p_hd[1] + 0.19 * hs), float(p_hd[2])
             rx_h, rz_h = 0.108 * hs, 0.118 * hs
     else:
-        hd_mask = ((w_hd + 0.65 * w_nk) > 0.26) & (V[:, 1] > full_h * 0.81) if foe_id in ("titan_01", "titan_03", "titan_05", "titan_06", "titan_21") else (w_hd > 0.25)
+        hd_mask = ((w_hd + 0.65 * w_nk) > 0.26) & (V[:, 1] > full_h * 0.81) if foe_id in ("foe_01", "foe_03", "foe_05", "foe_06", "foe_21") else (w_hd > 0.25)
         if np.any(hd_mask):
             vh = V[hd_mask].astype(np.float64)
             hx = float(np.median(vh[:, 0]))
             hz = float(0.5 * (np.percentile(vh[:, 2], 15) + np.percentile(vh[:, 2], 85)))
             hy1 = float(vh[:, 1].max())
             hy0 = float(max(vh[:, 1].min(), hy1 - 0.32 * hs))
-            if foe_id in ("titan_01", "titan_03", "titan_05", "titan_06", "titan_21"):
+            if foe_id in ("foe_01", "foe_03", "foe_05", "foe_06", "foe_21"):
                 hy0 = float(min(hy0, hy1 - 0.285 * hs))
             rx_h = float(np.clip(0.5 * (np.percentile(vh[:, 0], 85) - np.percentile(vh[:, 0], 15)) * 1.04, 0.100 * hs, 0.145 * hs))
             rz_h = float(np.clip(0.5 * (np.percentile(vh[:, 2], 88) - np.percentile(vh[:, 2], 12)) * 1.04, 0.110 * hs, 0.155 * hs))
@@ -1508,7 +1508,7 @@ def build_boss_silhouette_kit(
     def add_medieval_war_sabatons(plate_uv: List[float], trim_uv: List[float]) -> None:
         """
         Cycle 08 `#207` Item 1.1: Contoured medieval articulated iron sabatons (*sollerets*), shin greaves &
-        riveted knee poleyns (`0` wide rectangular hover-plate soles — reserved strictly for sci-fi `titan_28`!).
+        riveted knee poleyns (`0` wide rectangular hover-plate soles — reserved strictly for sci-fi `foe_28`!).
         """
         for side in ("l", "r"):
             ft_nm, bl_nm, cf_nm = f"foot_{side}", f"ball_{side}", f"calf_{side}"
@@ -1618,7 +1618,7 @@ def build_boss_silhouette_kit(
                 trim_uv, j_cf, w_cf_top,
             )
 
-    if foe_id == "titan_01":
+    if foe_id == "foe_01":
         # Shingle-Picker: Real sculpted `ashen_knight` medieval barbute helm accented with twin upward-swept iron temple horns!
         for sx in (-1.0, 1.0):
             p_hb = np.array([hx + sx * rx_h * 0.72, hy0 + 0.70 * hh, hz + 0.01 * hs], dtype=np.float64)
@@ -1630,7 +1630,7 @@ def build_boss_silhouette_kit(
                 horn_uv=uv_metal,
             )
 
-    elif foe_id == "titan_02":
+    elif foe_id == "foe_02":
         # Assassin: Real sculpted `hooded_archer` ranger hood + 3-Dagger Chest Bandolier + Bladed Forearm Bracers!
         sp3_s = get_slot("spine_03", sp2_slot)
         j_bd, w_bd = [sp3_s, sp2_slot, 0, 0], [0.60, 0.40, 0.0, 0.0]
@@ -1691,7 +1691,7 @@ def build_boss_silhouette_kit(
                 uv_glow, j_la, w_la1,
             )
 
-    elif foe_id == "titan_03":
+    elif foe_id == "foe_03":
         # Cavalier: Real sculpted `ashen_knight` helm + gilded sagittal comb & sweeping crimson Cavalier plume!
         _append_lofted_rings(
             verts, uvs, j_arr, w_arr, faces,
@@ -1710,7 +1710,7 @@ def build_boss_silhouette_kit(
             horn_uv=uv_glow,
         )
 
-    elif foe_id == "titan_05":
+    elif foe_id == "foe_05":
         # Lantern-Jack: Real sculpted `armored_paladin` Crusader helm + gilded crown diadem circlet!
         crn_rings = [
             np.array([[hx + ct * rx_h * 1.04, hy0 + yf_t * hh, hz + st * rz_h * 1.04] for ct, st in oct12], dtype=np.float64)
@@ -1718,11 +1718,11 @@ def build_boss_silhouette_kit(
         ]
         _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, crn_rings, uv_metal, j_hd, w_hd1, cap_bottom=False, cap_top=False)
 
-    elif foe_id == "titan_06":
+    elif foe_id == "foe_06":
         # Pressed Hand: Real sculpted `bandit_scout` masked hood + sleek blackened spaulders!
         add_shoulder_pauldrons(uv_plate, spike_uv=None)
 
-    elif foe_id == "titan_09":
+    elif foe_id == "foe_09":
         # Figurehead-Bearer [MINI]: Real sculpted `goblin_warrior` fierce head + Massive 12-gon Curved Minotaur Bull Great-Horns!
         for sx in (-1.0, 1.0):
             p_socket = np.array([hx + sx * rx_h * 0.78, hy0 + 0.74 * hh, hz + 0.01 * hs], dtype=np.float64)
@@ -1752,7 +1752,7 @@ def build_boss_silhouette_kit(
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
         add_medieval_war_sabatons(uv_plate, uv_metal)
 
-    elif foe_id == "titan_08":
+    elif foe_id == "foe_08":
         # the Cantor: Real `hollow_warden` horned Lamp Court knight helm + 5-Blade Royal Sagittal Crest!
         for idx_c, (zf_c, h_c, tilt_z) in enumerate(((0.48, 0.15, 0.22), (0.20, 0.20, 0.04), (-0.10, 0.22, -0.18), (-0.40, 0.18, -0.36), (-0.68, 0.13, -0.52))):
             u_cr = np.array([0.0, 1.0, tilt_z], dtype=np.float64)
@@ -1766,7 +1766,7 @@ def build_boss_silhouette_kit(
                 uv_plate if idx_c % 2 == 0 else uv_metal, j_hd, w_hd1,
             )
 
-    elif foe_id == "titan_14":
+    elif foe_id == "foe_14":
         # Brute: Real sculpted `bandit_brute` head + riveted iron brow circlet studs & spiked pauldrons!
         b_rings_14 = [
             np.array([[hx + ct * rx_h * 1.03, hy0 + yf_b * hh, hz + st * rz_h * 1.03] for ct, st in oct12], dtype=np.float64)
@@ -1788,7 +1788,7 @@ def build_boss_silhouette_kit(
             )
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
 
-    elif foe_id == "titan_15":
+    elif foe_id == "foe_15":
         # Ballast-Bearer [MINI]: Real stag-horned `thornfolk_warchief` + Wyvern-Skull Trophy Pauldrons & Ossified Rib Harness!
         sp3_s = get_slot("spine_03", sp2_slot)
         for side, sx in (("l", 1.0), ("r", -1.0)):
@@ -1847,7 +1847,7 @@ def build_boss_silhouette_kit(
                     uv_plate, j_rb, w_rb,
                 )
 
-    elif foe_id == "titan_16":
+    elif foe_id == "foe_16":
         # Hatchwarden [MINI]: Real `skeletal_warrior` skull + Jagged 7-Spike Necrotic Iron Crown + Pauldrons + Tassets!
         crn_prof = [
             (0.58, 1.06, 1.04, 1.08),
@@ -1905,7 +1905,7 @@ def build_boss_silhouette_kit(
                     uv_metal, j_pl, w_pl1,
                 )
 
-    elif foe_id == "titan_19":
+    elif foe_id == "foe_19":
         # Rigger: Real `raider_queen` sculpted face + Twin 12-gon Swept Jester Crest Horns w/ Flush Brass Bells + Dagged Collar!
         for sx in (-1.0, 1.0):
             p_jb = np.array([hx + sx * rx_h * 0.50, hy0 + 0.84 * hh, hz], dtype=np.float64)
@@ -1940,7 +1940,7 @@ def build_boss_silhouette_kit(
                 uv_metal, j_nk, w_nk1,
             )
 
-    elif foe_id == "titan_20":
+    elif foe_id == "foe_20":
         # Flenser: Real `lizardman_warrior` head + Serrated Bronze-Scale Dorsal Crest + Spiked Forearm Plates!
         for idx_sc, (zf_s, h_s, tilt_s) in enumerate(((0.45, 0.16, 0.25), (0.05, 0.22, -0.10), (-0.38, 0.20, -0.45), (-0.75, 0.15, -0.72))):
             u_sc = np.array([0.0, 1.0, tilt_s], dtype=np.float64)
@@ -1997,7 +1997,7 @@ def build_boss_silhouette_kit(
                     uv_glow, j_la, w_la1,
                 )
 
-    elif foe_id == "titan_22":
+    elif foe_id == "foe_22":
         # Tide-Ox [MINI]: Real `orc_warrior` head + 12-gon Boar Tusks + Broken Iron Wrist Manacles/Chains + Pauldrons!
         for sx in (-1.0, 1.0):
             p_bt = np.array([hx + sx * rx_h * 0.64, hy0 + 0.16 * hh, hz + rz_h * 0.76], dtype=np.float64)
@@ -2044,7 +2044,7 @@ def build_boss_silhouette_kit(
                 )
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_plate)
 
-    elif foe_id == "titan_24":
+    elif foe_id == "foe_24":
         # Warden [MINI]: Real `salt_encrusted_ghoul` head inside open-barred Throat Jailer Iron Cage + Spiked Rack!
         for yf_cg in (0.04, 0.56, 1.06):
             cg_rings = []
@@ -2065,12 +2065,12 @@ def build_boss_silhouette_kit(
             )
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
 
-    elif foe_id == "titan_17":
+    elif foe_id == "foe_17":
         # v47 Cleanup: Removed obsolete bolted-on `add_shoulder_pauldrons` & duplicate box-cones (`hollow_warden`
         # carries native `TRELLIS.2` Gothic pauldrons & swept horns, baked via `forge_v3_meshes.forge_hero_characters`).
         pass
 
-    elif foe_id == "titan_18":
+    elif foe_id == "foe_18":
         # the Briner: Real sculpted `the_foreman` Lamp Court warlord head + Gilded Winged-Crown Diadem + Pauldrons + Core!
         crn_18 = [
             np.array([[hx + ct * rx_h * 1.04, hy0 + yf_e * hh, hz + st * rz_h * 1.04] for ct, st in oct12], dtype=np.float64)
@@ -2092,7 +2092,7 @@ def build_boss_silhouette_kit(
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
         add_chest_core(uv_plate, uv_metal)
 
-    elif foe_id == "titan_21":
+    elif foe_id == "foe_21":
         # the Tallywife: Real `bandit_scout` masked shadow-assassin head + Towering Golden V-Kuwagata Samurai Horns + Bladed Spaulders!
         for sx in (-1.0, 1.0):
             u_kw = np.array([sx * 0.48, 0.86, 0.16], dtype=np.float64)
@@ -2107,7 +2107,7 @@ def build_boss_silhouette_kit(
             )
         add_shoulder_pauldrons(uv_metal, spike_uv=uv_plate)
 
-    elif foe_id == "titan_23":
+    elif foe_id == "foe_23":
         # Executioner: Real `the_foreman` head + 5-Spike Dark-Iron Executioner Crown Circlet + Spiked Iron Pauldrons!
         crn_23 = [
             np.array([[hx + ct * rx_h * 1.04, hy0 + yf_x * hh, hz + st * rz_h * 1.04] for ct, st in oct12], dtype=np.float64)
@@ -2128,7 +2128,7 @@ def build_boss_silhouette_kit(
             )
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
 
-    elif foe_id == "titan_25":
+    elif foe_id == "foe_25":
         # the Windlass: Real horned `thornfolk_warchief` + 5-Spire Ossuary Crown + Mammoth Tusks + Shattered LAMPFIRE Shackle Chains!
         for deg_g, len_g in ((-38.0, 0.16), (-19.0, 0.21), (0.0, 0.26), (19.0, 0.21), (38.0, 0.16)):
             rad_g = math.radians(deg_g)
@@ -2193,8 +2193,8 @@ def build_boss_silhouette_kit(
                     uv_glow if lk_g == 2 else uv_metal, j_chg, w_chg1,
                 )
 
-    elif foe_id in ("titan_26", "titan_27"):
-        # Lamp-Engine (`titan_26`) & Buoy-Walker (`titan_27`): Real `stone_sentinel` rune-golem head + Crown Battlements + Furnace Core!
+    elif foe_id in ("foe_26", "foe_27"):
+        # Lamp-Engine (`foe_26`) & Buoy-Walker (`foe_27`): Real `stone_sentinel` rune-golem head + Crown Battlements + Furnace Core!
         crn_26 = [
             np.array([[hx + ct * rx_h * 1.04, hy0 + yf_g * hh, hz + st * rz_h * 1.04] for ct, st in oct12], dtype=np.float64)
             for yf_g in (0.76, 0.88)
@@ -2212,7 +2212,7 @@ def build_boss_silhouette_kit(
                     np.array([0.0, 1.0, 0.0]), f_mer, -r_mer,
                     h_len=0.14 * hh, rx0=0.030 * hs, rz0=0.022 * hs, rx1=0.026 * hs, rz1=0.018 * hs, chamfer=0.22,
                 ),
-                uv_metal if foe_id == "titan_26" else uv_plate, j_hd, w_hd1,
+                uv_metal if foe_id == "foe_26" else uv_plate, j_hd, w_hd1,
             )
         add_shoulder_pauldrons(uv_plate, spike_uv=None)
         add_chest_core(uv_plate, uv_metal, grate_bars=3)
@@ -2325,7 +2325,7 @@ def _dekyphose_raw_clip_delta_r(delta_world_r: Dict[str, np.ndarray], stem_low: 
 def normalize_spine_bind_pose(dst_bind: Dict, nodes: Optional[List[pygltflib.Node]] = None) -> None:
     """
     Cycle 29 Heroic Bind-Pose Spine Monotonicity & Sagittal Collinearity Normalizer:
-      1. Fixes all 7 inverted/dislocated ForgeV2 skeletons (`titan_07, 09, 14, 21, 26, 27, 28`) so
+      1. Fixes all 7 inverted/dislocated ForgeV2 skeletons (`foe_07, 09, 14, 21, 26, 27, 28`) so
          `pelvis.y < spine_01.y < spine_02.y < spine_03.y < neck_01.y < head.y` with
          `neck_01.y - spine_03.y >= +0.062m * h_scale` and `head.y - neck_01.y >= +0.072m * h_scale`.
       2. Aligns `spine_01..neck_01` Z collinearly along the upright `pelvis -> head` chord (`bowBind == 0.000m`)
@@ -2346,7 +2346,7 @@ def normalize_spine_bind_pose(dst_bind: Dict, nodes: Optional[List[pygltflib.Nod
 
     if bad_y:
         raw_top = max(ys[4], ys[5], y_pel + 0.64 * hs)
-        # When `head` was inverted below `neck_01` (`titan_09, 14, 21`), place `head` cleanly above collar
+        # When `head` was inverted below `neck_01` (`foe_09, 14, 21`), place `head` cleanly above collar
         if ys[5] < ys[4]:
             y_top = raw_top + 0.045 * hs
         else:
@@ -3267,7 +3267,7 @@ def retarget_clip_to_character(
                 if bname not in ("Armature", "body") and not (relax_fingers and any(fs in bname for fs in FINGER_SUBSTRS)):
                     animated_set.add(i)
 
-    # Fix aberrant deep-ribcage `neck_01` lever arm (`salt_king` / `titan_07` has `||head - neck_01|| = 0.52m`!),
+    # Fix aberrant deep-ribcage `neck_01` lever arm (`salt_king` / `foe_07` has `||head - neck_01|| = 0.52m`!),
     # keeping `neck_01` locked to `spine_03` so `head` pivots cleanly atop the collar without swinging off-shoulder!
     sp3_chk = n2i.get("spine_03", n2i.get("spine_02", -1))
     nk_chk = n2i.get("neck_01", -1)
@@ -3561,7 +3561,7 @@ def get_clip_mapping_for_rig(
     foe_id: Optional[str] = None,
 ) -> Dict[str, Tuple[str, str]]:
     # Cycle 19 `#301` Section 2: Precision 8-Octant Directional Sword-Slash Suite (`0°, 45°, 90°, 135°, 180°, 225°, 270°, 315°`)
-    # shared uniformly across Renn (`siris_arm_01..09.glb`), `forge_shared_clips.glb`, and all 28 Wreckers (`titan_01..28.glb`)
+    # shared uniformly across Renn (`hero_arm_01..09.glb`), `forge_shared_clips.glb`, and all 28 Wreckers (`foe_01..28.glb`)
     # while preserving each rig's dedicated signature clips (`Dual_*`, `Giant_*`, `Combo_Finish_Heavy`)!
     s_l2r = "v5_slash_l2r"
     s_r2l = "v5_slash_r2l"
@@ -3657,7 +3657,7 @@ def get_clip_mapping_for_rig(
         "Use_Potion_Drink": ("shared", "v5_use_potion_drink"),
     }
 
-    if rig_class == "RIG_C_DUAL" or foe_id == "titan_02":
+    if rig_class == "RIG_C_DUAL" or foe_id == "foe_02":
         m["Dual_Cross_Scissor"] = ("shared", "v5_dual_cross_scissor")
         m["Dual_Whirlwind"] = ("shared", "v5_dual_whirlwind")
         m["Dual_Flurry_L2R"] = ("shared", "v5_dual_flurry_l2r")
@@ -3695,7 +3695,7 @@ def get_clip_mapping_for_rig(
         m["Boss_Intro_Briner"] = ("shared", "v5_intro_taunt_briner")
 
     # Note: Legacy raw `local_clips_dir` Sovereign mocap files contained inverted humerus/thigh bone rolls
-    # (`7.35x-12.25x` mesh stretch on `titan_15/17/18/23/25/28`). All Wreckers now use our per-slug anatomically
+    # (`7.35x-12.25x` mesh stretch on `foe_15/17/18/23/25/28`). All Wreckers now use our per-slug anatomically
     # solved `v5_*` and twist-clamped `humanoid_ue5` shared choreographies!
 
     # Cycle 12 `#243` Item 2.1: Bind each rig's canonical `Death_Collapse` AND named `Death_Collapse_<Rig>`!
@@ -3713,11 +3713,11 @@ def get_clip_mapping_for_rig(
 
     # Cycle 11 `#234` Item 2.1: Bind bespoke `Intro_Taunt_*` directly to `Intro_Taunt` on each of the 5 named bosses too!
     boss_intro_map = {
-        "titan_07": "v5_intro_taunt_keeper",
-        "titan_18": "v5_intro_taunt_briner",
-        "titan_21": "v5_intro_taunt_tallywife",
-        "titan_25": "v5_intro_taunt_windlass",
-        "titan_28": "v5_intro_taunt_bellman",
+        "foe_07": "v5_intro_taunt_keeper",
+        "foe_18": "v5_intro_taunt_briner",
+        "foe_21": "v5_intro_taunt_tallywife",
+        "foe_25": "v5_intro_taunt_windlass",
+        "foe_28": "v5_intro_taunt_bellman",
     }
     if foe_id in boss_intro_map:
         m["Intro_Taunt"] = ("shared", boss_intro_map[foe_id])
@@ -3883,7 +3883,7 @@ def strip_hero_head_and_weld_neck_plug(
     sf: float,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
-    Makes `siris_arm_01..09.glb` true modular neck-down armor suits (`#114` Bug 1):
+    Makes `hero_arm_01..09.glb` true modular neck-down armor suits (`#114` Bug 1):
       1. Removes baked-in `TRELLIS.2` head/helmet triangles above the gorget collar (`y > p_neck_y + 0.014*sf`
          with dominant `head`/`neck_01` weight), keeping 100% of the gorget/shoulder collar intact.
       2. Welds a dark-iron/chainmail cylindrical neck plug (`UV -> [0.050, 0.980]`) inside the gorget collar
@@ -4419,7 +4419,7 @@ def get_dilated_slug_maps(
 
     # Per `#125` Item 3 & Cycle 03 `#167` Item 1.2: Widen front-tabard smooth-plate inpaint threshold
     # (`luma < 0.44` before white-platinum tinting) across `armored_paladin`'s front groin tabard UV footprint
-    # so `siris_arm_08` (*Omega Armor*) has a 100% spotless porcelain-platinum forged tabard!
+    # so `hero_arm_08` (*Omega Armor*) has a 100% spotless porcelain-platinum forged tabard!
     if slug == "armored_paladin":
         raw_pos = read_acc(raw_gltf, raw_blob, raw_gltf.meshes[0].primitives[0].attributes.POSITION).astype(np.float32)
         sf_p = 1.85 / max(0.2, float(raw_pos[:, 1].max() - raw_pos[:, 1].min()))
@@ -8432,13 +8432,13 @@ HERO_FORGE_MAPPING: Dict[str, Dict] = {
 }
 
 FOE_FORGE_MAPPING: Dict[str, Dict] = {
-    "titan_01": dict(slug="ashen_knight",         tint="#8C423A", strength=0.34, desat=0.16, ceramic=False, bright=1.04, contrast=1.10, metal=0.68, rough=0.82),
-    "titan_02": dict(slug="hooded_archer",        tint="#3A424E", strength=0.32, desat=0.18, ceramic=False, bright=0.96, contrast=1.10, metal=0.26, rough=0.88),
-    "titan_03": dict(slug="ashen_knight",         tint="#BA8B4A", strength=0.40, desat=0.18, ceramic=False, bright=1.06, contrast=1.10, metal=0.72, rough=0.78),
-    "titan_04": dict(slug="ashen_knight",         tint="#2A3850", strength=0.38, desat=0.18, ceramic=False, bright=0.96, contrast=1.12, metal=0.68, rough=0.80),
-    "titan_05": dict(slug="armored_paladin",      tint="#9A886E", strength=0.34, desat=0.16, ceramic=False, bright=1.00, contrast=1.08, metal=0.74, rough=0.80),
-    "titan_06": dict(slug="bandit_scout",         tint="#785E42", strength=0.28, desat=0.12, ceramic=False, bright=1.00, contrast=1.08, metal=0.28, rough=0.86),
-    "titan_07": dict(
+    "foe_01": dict(slug="ashen_knight",         tint="#8C423A", strength=0.34, desat=0.16, ceramic=False, bright=1.04, contrast=1.10, metal=0.68, rough=0.82),
+    "foe_02": dict(slug="hooded_archer",        tint="#3A424E", strength=0.32, desat=0.18, ceramic=False, bright=0.96, contrast=1.10, metal=0.26, rough=0.88),
+    "foe_03": dict(slug="ashen_knight",         tint="#BA8B4A", strength=0.40, desat=0.18, ceramic=False, bright=1.06, contrast=1.10, metal=0.72, rough=0.78),
+    "foe_04": dict(slug="ashen_knight",         tint="#2A3850", strength=0.38, desat=0.18, ceramic=False, bright=0.96, contrast=1.12, metal=0.68, rough=0.80),
+    "foe_05": dict(slug="armored_paladin",      tint="#9A886E", strength=0.34, desat=0.16, ceramic=False, bright=1.00, contrast=1.08, metal=0.74, rough=0.80),
+    "foe_06": dict(slug="bandit_scout",         tint="#785E42", strength=0.28, desat=0.12, ceramic=False, bright=1.00, contrast=1.08, metal=0.28, rough=0.86),
+    "foe_07": dict(
         slug="armored_paladin", tint="#DFCCA0", strength=0.40, desat=0.16, ceramic=False,
         two_tone_spec=dict(
             base_rgb=[0.56, 0.54, 0.50], crown_rgb=[0.74, 0.71, 0.65], trim_rgb=[0.76, 0.60, 0.28],
@@ -8447,8 +8447,8 @@ FOE_FORGE_MAPPING: Dict[str, Dict] = {
         ),
         bright=1.00, contrast=1.08, metal=0.88, rough=0.30,
     ),
-    "titan_08": dict(slug="hollow_warden",        tint="#7C92B0", strength=0.38, desat=0.20, ceramic=False, bright=1.02, contrast=1.10, metal=0.72, rough=0.78),
-    "titan_09": dict(
+    "foe_08": dict(slug="hollow_warden",        tint="#7C92B0", strength=0.38, desat=0.20, ceramic=False, bright=1.02, contrast=1.10, metal=0.72, rough=0.78),
+    "foe_09": dict(
         slug="armored_paladin", tint="#3A3532", strength=0.38, desat=0.20, ceramic=False,
         two_tone_spec=dict(
             base_rgb=[0.16, 0.16, 0.17], crown_rgb=[0.28, 0.28, 0.30], trim_rgb=[0.48, 0.38, 0.24],
@@ -8457,25 +8457,25 @@ FOE_FORGE_MAPPING: Dict[str, Dict] = {
         ),
         bright=0.98, contrast=1.10, metal=0.84, rough=0.46,
     ),
-    "titan_10": dict(slug="armored_paladin",      tint="#386CB8", strength=0.42, desat=0.22, ceramic=False, bright=0.98, contrast=1.10, metal=0.72, rough=0.80),
-    "titan_11": dict(slug="armored_paladin",      tint="#A63426", strength=0.42, desat=0.22, ceramic=False, bright=0.96, contrast=1.10, metal=0.72, rough=0.80),
-    "titan_12": dict(slug="armored_paladin",      tint="#9AD0E8", strength=0.40, desat=0.22, ceramic=False, bright=1.00, contrast=1.08, metal=0.70, rough=0.78),
-    "titan_13": dict(slug="armored_paladin",      tint="#587640", strength=0.42, desat=0.22, ceramic=False, bright=0.96, contrast=1.10, metal=0.68, rough=0.82),
-    "titan_14": dict(slug="bandit_brute",         tint="#9E8A7A", strength=0.26, desat=0.14, ceramic=False, bright=1.00, contrast=1.08, metal=0.24, rough=0.88),
-    "titan_15": dict(slug="thornfolk_warchief",   tint="#C8BA9E", strength=0.30, desat=0.18, ceramic=False, bright=1.02, contrast=1.10, metal=0.24, rough=0.86),
-    "titan_16": dict(slug="skeletal_warrior",     tint="#A88464", strength=0.30, desat=0.16, ceramic=False, bright=1.00, contrast=1.10, metal=0.32, rough=0.84),
-    "titan_17": dict(slug="hollow_warden",        tint="#282C3C", strength=0.40, desat=0.22, ceramic=False, bright=0.88, contrast=1.14, metal=0.76, rough=0.76),
-    "titan_18": dict(slug="the_foreman",          tint="#D4A448", strength=0.40, desat=0.22, ceramic=False, bright=0.98, contrast=1.10, metal=0.52, rough=0.80),
-    "titan_19": dict(slug="raider_queen",         tint="#C04838", strength=0.32, desat=0.14, ceramic=False, bright=1.00, contrast=1.10, metal=0.32, rough=0.82),
-    "titan_20": dict(slug="lizardman_warrior",    tint="#547E5E", strength=0.28, desat=0.12, ceramic=False, bright=1.00, contrast=1.08, metal=0.34, rough=0.80),
-    "titan_21": dict(slug="bandit_scout",         tint="#3E2E48", strength=0.38, desat=0.18, ceramic=False, bright=0.96, contrast=1.12, metal=0.42, rough=0.82),
-    "titan_22": dict(slug="orc_warrior",          tint="#A48872", strength=0.30, desat=0.18, ceramic=False, bright=1.00, contrast=1.08, metal=0.18, rough=0.88),
-    "titan_23": dict(slug="the_foreman",          tint="#7E7874", strength=0.34, desat=0.20, ceramic=False, bright=0.94, contrast=1.10, metal=0.36, rough=0.84),
-    "titan_24": dict(slug="salt_encrusted_ghoul", tint="#7C7064", strength=0.30, desat=0.18, ceramic=False, bright=0.96, contrast=1.10, metal=0.28, rough=0.86),
-    "titan_25": dict(slug="thornfolk_warchief",   tint="#96806C", strength=0.34, desat=0.20, ceramic=False, bright=0.98, contrast=1.10, metal=0.28, rough=0.86),
-    "titan_26": dict(slug="stone_sentinel",       tint="#565E6A", strength=0.36, desat=0.20, ceramic=False, bright=0.96, contrast=1.12, metal=0.56, rough=0.80),
-    "titan_27": dict(slug="stone_sentinel",       tint="#DCB65E", strength=0.42, desat=0.22, ceramic=False, bright=1.02, contrast=1.10, metal=0.62, rough=0.76),
-    "titan_28": dict(slug="sentinel_prime",       tint="#EAE6D8", strength=0.42, desat=0.24, ceramic=True,  bright=1.00, contrast=1.05, metal=0.24, rough=1.00),
+    "foe_10": dict(slug="armored_paladin",      tint="#386CB8", strength=0.42, desat=0.22, ceramic=False, bright=0.98, contrast=1.10, metal=0.72, rough=0.80),
+    "foe_11": dict(slug="armored_paladin",      tint="#A63426", strength=0.42, desat=0.22, ceramic=False, bright=0.96, contrast=1.10, metal=0.72, rough=0.80),
+    "foe_12": dict(slug="armored_paladin",      tint="#9AD0E8", strength=0.40, desat=0.22, ceramic=False, bright=1.00, contrast=1.08, metal=0.70, rough=0.78),
+    "foe_13": dict(slug="armored_paladin",      tint="#587640", strength=0.42, desat=0.22, ceramic=False, bright=0.96, contrast=1.10, metal=0.68, rough=0.82),
+    "foe_14": dict(slug="bandit_brute",         tint="#9E8A7A", strength=0.26, desat=0.14, ceramic=False, bright=1.00, contrast=1.08, metal=0.24, rough=0.88),
+    "foe_15": dict(slug="thornfolk_warchief",   tint="#C8BA9E", strength=0.30, desat=0.18, ceramic=False, bright=1.02, contrast=1.10, metal=0.24, rough=0.86),
+    "foe_16": dict(slug="skeletal_warrior",     tint="#A88464", strength=0.30, desat=0.16, ceramic=False, bright=1.00, contrast=1.10, metal=0.32, rough=0.84),
+    "foe_17": dict(slug="hollow_warden",        tint="#282C3C", strength=0.40, desat=0.22, ceramic=False, bright=0.88, contrast=1.14, metal=0.76, rough=0.76),
+    "foe_18": dict(slug="the_foreman",          tint="#D4A448", strength=0.40, desat=0.22, ceramic=False, bright=0.98, contrast=1.10, metal=0.52, rough=0.80),
+    "foe_19": dict(slug="raider_queen",         tint="#C04838", strength=0.32, desat=0.14, ceramic=False, bright=1.00, contrast=1.10, metal=0.32, rough=0.82),
+    "foe_20": dict(slug="lizardman_warrior",    tint="#547E5E", strength=0.28, desat=0.12, ceramic=False, bright=1.00, contrast=1.08, metal=0.34, rough=0.80),
+    "foe_21": dict(slug="bandit_scout",         tint="#3E2E48", strength=0.38, desat=0.18, ceramic=False, bright=0.96, contrast=1.12, metal=0.42, rough=0.82),
+    "foe_22": dict(slug="orc_warrior",          tint="#A48872", strength=0.30, desat=0.18, ceramic=False, bright=1.00, contrast=1.08, metal=0.18, rough=0.88),
+    "foe_23": dict(slug="the_foreman",          tint="#7E7874", strength=0.34, desat=0.20, ceramic=False, bright=0.94, contrast=1.10, metal=0.36, rough=0.84),
+    "foe_24": dict(slug="salt_encrusted_ghoul", tint="#7C7064", strength=0.30, desat=0.18, ceramic=False, bright=0.96, contrast=1.10, metal=0.28, rough=0.86),
+    "foe_25": dict(slug="thornfolk_warchief",   tint="#96806C", strength=0.34, desat=0.20, ceramic=False, bright=0.98, contrast=1.10, metal=0.28, rough=0.86),
+    "foe_26": dict(slug="stone_sentinel",       tint="#565E6A", strength=0.36, desat=0.20, ceramic=False, bright=0.96, contrast=1.12, metal=0.56, rough=0.80),
+    "foe_27": dict(slug="stone_sentinel",       tint="#DCB65E", strength=0.42, desat=0.22, ceramic=False, bright=1.02, contrast=1.10, metal=0.62, rough=0.76),
+    "foe_28": dict(slug="sentinel_prime",       tint="#EAE6D8", strength=0.42, desat=0.24, ceramic=True,  bright=1.00, contrast=1.05, metal=0.24, rough=1.00),
 }
 
 
@@ -8558,7 +8558,7 @@ def build_single_forge_character_glb(
     )
 
     n2i_b = dst_bind["name_to_idx"]
-    # Cycle 29 `#378` Section 1: Stand baked-hunch `salt_encrusted_ghoul` (`titan_24` Warden) mesh + skeleton upright!
+    # Cycle 29 `#378` Section 1: Stand baked-hunch `salt_encrusted_ghoul` (`foe_24` Warden) mesh + skeleton upright!
     if slug == "salt_encrusted_ghoul" and "pelvis" in n2i_b:
         p_pel_w = dst_bind["world_bind_m"][n2i_b["pelvis"], :3, 3].copy()
         idx_to_nm_w = {ni: nm for nm, ni in n2i_b.items()}
@@ -8597,7 +8597,7 @@ def build_single_forge_character_glb(
                 dst_bind["world_bind_m"][ni, :3, :3] = _orthonormal_rot(rm_w @ dst_bind["world_bind_m"][ni, :3, :3])
             dst_bind["world_bind_m"][ni, 1, 3] += y_fix_w
 
-    # Preserve exact `siris_arm_01..09` `HeadMount` world collar coordinates (`0.000mm` shift across 369 helm pairings!)
+    # Preserve exact `hero_arm_01..09` `HeadMount` world collar coordinates (`0.000mm` shift across 369 helm pairings!)
     hero_orig_head_p = dst_bind["world_bind_m"][n2i_b["head"], :3, 3].copy() if (is_hero_armor and "head" in n2i_b) else None
     hero_orig_neck_p = dst_bind["world_bind_m"][n2i_b["neck_01"], :3, 3].copy() if (is_hero_armor and "neck_01" in n2i_b) else None
     hero_orig_sp3_p = dst_bind["world_bind_m"][n2i_b["spine_03"], :3, 3].copy() if (is_hero_armor and "spine_03" in n2i_b) else None
@@ -8738,12 +8738,12 @@ def build_single_forge_character_glb(
         F = np.concatenate([F, ut_geo["F"] + np.uint32(v_off)], axis=0)
 
     # Per `#88` Item 2C & `#184` Item 1.1/1.2:
-    #   - `titan_07` (the Keeper): Towering 7-Spire Champagne-Gold Helio Sun-Crown Visor Helm!
-    #   - `titan_28` (Bellman, silver-white + cyan Aegis) & `titan_09` (Drowned Bellman, obsidian + crimson Aegis):
+    #   - `foe_07` (the Keeper): Towering 7-Spire Champagne-Gold Helio Sun-Crown Visor Helm!
+    #   - `foe_28` (Bellman, silver-white + cyan Aegis) & `foe_09` (Drowned Bellman, obsidian + crimson Aegis):
     #     Cybernetic Exo-Visor Helm, Twin Shoulder Capacitor/Vent Pods & Segmented Hydraulic Sabaton Boots!
-    is_keeper = (foe_id == "titan_07" and "head" in dst_bind["name_to_idx"])
-    is_bellman = (foe_id == "titan_28" and "spine_01" in dst_bind["name_to_idx"])
-    # v47 Cleanup: Disabled obsolete sci-fi `is_drowned_bellman` (`build_mech_exo_armor_kit`) on medieval `titan_09` Figurehead-Bearer!
+    is_keeper = (foe_id == "foe_07" and "head" in dst_bind["name_to_idx"])
+    is_bellman = (foe_id == "foe_28" and "spine_01" in dst_bind["name_to_idx"])
+    # v47 Cleanup: Disabled obsolete sci-fi `is_drowned_bellman` (`build_mech_exo_armor_kit`) on medieval `foe_09` Figurehead-Bearer!
     is_drowned_bellman = False
     custom_boss_swatch: Optional[Tuple[int, int, Dict]] = None
     swatch_64_rc: Optional[Tuple[int, int]] = None
@@ -8779,7 +8779,7 @@ def build_single_forge_character_glb(
         extra_kits.append(build_mech_exo_armor_kit(
             V, J, W, sk_joints, dst_bind, is_drowned_bellman=True, uv_plate_64=uv_plate_64, uv_metal=uv_met_d, uv_glow=uv_glw_d
         ))
-    elif foe_id in BOSS_KIT_SWATCHES and foe_id not in ("titan_09", "titan_17") and "head" in dst_bind["name_to_idx"]:
+    elif foe_id in BOSS_KIT_SWATCHES and foe_id not in ("foe_09", "foe_17") and "head" in dst_bind["name_to_idx"]:
         b_cfg = BOSS_KIT_SWATCHES[foe_id]
         br0, bc0, uvp, uvm, uvg = find_empty_uv_swatch_block(uv_occ_kits)
         custom_boss_swatch = (br0, bc0, b_cfg)
@@ -8836,7 +8836,7 @@ def build_single_forge_character_glb(
     has_trim_mask = bool(grade_cfg.get("bronze_trimmed_gunmetal", False)) or (grade_cfg.get("two_tone_spec") is not None)
     if has_trim_mask:
         # Rasterize 1024x1024 UV border trim mask dynamically normalized to each armor's pauldron & cuirass bounds
-        # (`siris_arm_03` #C6D0DC silver-steel, `siris_arm_04` #C89B54 bronze-gold, `siris_arm_05` #D8BE74 champagne-gold)!
+        # (`hero_arm_03` #C6D0DC silver-steel, `hero_arm_04` #C89B54 bronze-gold, `hero_arm_05` #D8BE74 champagne-gold)!
         j_names_arr = [nodes[ji].name or "" for ji in sk_joints]
         dom_slot = J[np.arange(len(V)), np.argmax(W, axis=1)]
         dom_bn = [j_names_arr[int(s)] if int(s) < len(j_names_arr) else "" for s in dom_slot]
@@ -9032,7 +9032,7 @@ def build_single_forge_character_glb(
     )
 
     char_id = foe_id if foe_id is not None else out_path.stem.replace("hero_", "")
-    dst_bind["_servo_chassis_lock"] = (char_id == "titan_28")
+    dst_bind["_servo_chassis_lock"] = (char_id == "foe_28")
 
     slug_prefix = f"v5_slug::{slug}::"
     base_slug_clips: Dict[str, Dict] = {}
@@ -9222,7 +9222,7 @@ def render_armor_shop_icons() -> None:
     renderer_script = WORKSPACE / "tools" / "render_glb_preview.py"
     for idx in range(1, 10):
         aid = f"arm_{idx:02d}"
-        glb_path = WORKSPACE / "public" / "assets" / "models" / "equipment" / f"siris_{aid}.glb"
+        glb_path = WORKSPACE / "public" / "assets" / "models" / "equipment" / f"hero_{aid}.glb"
         icon_path = WORKSPACE / "public" / "assets" / "ui" / "icons" / f"{aid}.webp"
         subprocess.run(
             [
@@ -9359,7 +9359,7 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
                 tw_sum = float(np.sum(w_arr * (j_arr == slot_i)))
                 assert tw_sum < 1e-6, f"{gp.name} still has weight {tw_sum} on twist bone {nm}!"
 
-        is_hero = gp.name.startswith("siris_arm_")
+        is_hero = gp.name.startswith("hero_arm_")
         if is_hero:
             pos0 = rgp.read_accessor(sc.gltf, sc.blob, prim0.attributes.POSITION).astype(np.float32)
             assert float(pos0[:, 1].max()) < 1.62, f"{gp.name} still has unstripped baked head mesh (ymax={pos0[:,1].max():.3f}m)!"
@@ -9456,12 +9456,12 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         f"min_finisher_pel_dy={min_finisher_pel_dy:.3f}m (>=0.14m)"
     )
 
-    # Load `siris_arm_01` (Starter Loadout `hlm_01 + shd_01 + wpn_01` matching `final_step_419.png`!)
-    # AND `siris_arm_06` (Hero Loadout `hlm_08 + shd_17 + wpn_43` Dead Reckoning!)
-    hero_a01_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_01.glb")
-    hero_pal_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_06.glb")
-    hero_knt_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_04.glb")
-    troll_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_22.glb")
+    # Load `hero_arm_01` (Starter Loadout `hlm_01 + shd_01 + wpn_01` matching `final_step_419.png`!)
+    # AND `hero_arm_06` (Hero Loadout `hlm_08 + shd_17 + wpn_43` Dead Reckoning!)
+    hero_a01_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "hero_arm_01.glb")
+    hero_pal_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "hero_arm_06.glb")
+    hero_knt_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "hero_arm_04.glb")
+    troll_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "foe_22.glb")
     hlm_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "hlm_08.glb")
     shd_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "shd_17.glb")
     wpn_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "wpn_43.glb")
@@ -9480,28 +9480,28 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     shd_cam_target = np.array([0.45, 0.0, 0.893], dtype=np.float64)
     shd_cam_target /= np.linalg.norm(shd_cam_target)
     for idx_a in range(1, 10):
-        asc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"siris_arm_{idx_a:02d}.glb")
+        asc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"hero_arm_{idx_a:02d}.glb")
         an2i = {nd.name: i for i, nd in enumerate(asc.gltf.nodes or []) if nd.name}
         wm_st0 = asc.evaluate_world_nodes("Idle_Store_Portrait", 0.0)
         z_shd_st = wm_st0[an2i["ShieldMountL"]][:3, 2]
         dot_cam = float(np.dot(z_shd_st, shd_cam_target))
-        assert dot_cam > 0.78, f"siris_arm_{idx_a:02d} Idle_Store_Portrait shield +Z dot={dot_cam:.3f} <= 0.78 ({z_shd_st})"
+        assert dot_cam > 0.78, f"hero_arm_{idx_a:02d} Idle_Store_Portrait shield +Z dot={dot_cam:.3f} <= 0.78 ({z_shd_st})"
         for fin_anim, fin_t in (("Combo_Finish_Huge", 0.58), ("Combo_Finish_Ultra", 0.86)):
             wm_fn = asc.evaluate_world_nodes(fin_anim, fin_t)
             p_fl = wm_fn[an2i["foot_l"]][:3, 3]
             p_fr = wm_fn[an2i["foot_r"]][:3, 3]
             assert float(p_fl[2]) > 0.34 and float(p_fr[2]) < -0.28, (
-                f"siris_arm_{idx_a:02d} {fin_anim}@{fin_t}s missing split footwork: foot_l={p_fl}, foot_r={p_fr}"
+                f"hero_arm_{idx_a:02d} {fin_anim}@{fin_t}s missing split footwork: foot_l={p_fl}, foot_r={p_fr}"
             )
             assert float(p_fl[1]) < 0.19 and float(p_fr[1]) < 0.19, (
-                f"siris_arm_{idx_a:02d} {fin_anim}@{fin_t}s curled mid-air foot: foot_l={p_fl}, foot_r={p_fr}"
+                f"hero_arm_{idx_a:02d} {fin_anim}@{fin_t}s curled mid-air foot: foot_l={p_fl}, foot_r={p_fr}"
             )
     print("[build_characters Iter02] ALL 9 HERO ARMORS PASSED STORE SHIELD +Z (>0.78) & SPLIT-STANCE FOOTWORK (+0.42m / -0.36m) GATES!")
 
     # Cycle 03 `#167` Strict Assertions:
-    # 1) `titan_22.glb` (`RIG_D_GIANT`) `Giant_Overhead_Smash` exhibits >=18cm knee coil anticipation AND an exact
+    # 1) `foe_22.glb` (`RIG_D_GIANT`) `Giant_Overhead_Smash` exhibits >=18cm knee coil anticipation AND an exact
     #    `0.16s` weapon-buried-in-stone pause (`t=0.80s..0.96s`: `||WeaponMountR(0.96) - WeaponMountR(0.80)|| < 0.02m`).
-    # 2) `titan_21.glb` (`RIG_C_DUAL`) `Dual_Cross_Scissor` drives BOTH `WeaponMountR` and `OffhandMountL` across >=0.70m opposing X-arcs.
+    # 2) `foe_21.glb` (`RIG_C_DUAL`) `Dual_Cross_Scissor` drives BOTH `WeaponMountR` and `OffhandMountL` across >=0.70m opposing X-arcs.
     t22_n2i = {nd.name: i for i, nd in enumerate(troll_sc.gltf.nodes or []) if nd.name}
     wm_g0 = troll_sc.evaluate_world_nodes("Giant_Overhead_Smash", 0.0)
     wm_g_coil = troll_sc.evaluate_world_nodes("Giant_Overhead_Smash", 0.56)
@@ -9509,17 +9509,17 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     wm_g_imp1 = troll_sc.evaluate_world_nodes("Giant_Overhead_Smash", 0.96)
     giant_coil_dy = float(wm_g_coil[t22_n2i["pelvis"]][1, 3] - wm_g0[t22_n2i["pelvis"]][1, 3])
     giant_pause_drift = float(np.linalg.norm(wm_g_imp1[t22_n2i["WeaponMountR"]][:3, 3] - wm_g_imp0[t22_n2i["WeaponMountR"]][:3, 3]))
-    assert giant_coil_dy <= -0.15, f"titan_22 Giant_Overhead_Smash coil too shallow: dY={giant_coil_dy:.3f}m > -0.15m"
-    assert giant_pause_drift < 0.025, f"titan_22 Giant_Overhead_Smash 0.16s buried-in-stone pause drifted {giant_pause_drift:.4f}m >= 0.025m"
+    assert giant_coil_dy <= -0.15, f"foe_22 Giant_Overhead_Smash coil too shallow: dY={giant_coil_dy:.3f}m > -0.15m"
+    assert giant_pause_drift < 0.025, f"foe_22 Giant_Overhead_Smash 0.16s buried-in-stone pause drifted {giant_pause_drift:.4f}m >= 0.025m"
 
-    tallywife_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_21.glb")
+    tallywife_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "foe_21.glb")
     t21_n2i = {nd.name: i for i, nd in enumerate(tallywife_sc.gltf.nodes or []) if nd.name}
     pts_wr = np.array([tallywife_sc.evaluate_world_nodes("Dual_Cross_Scissor", t_q)[t21_n2i["WeaponMountR"]][:3, 3] for t_q in np.linspace(0.0, 1.38, 16)])
     pts_ol = np.array([tallywife_sc.evaluate_world_nodes("Dual_Cross_Scissor", t_q)[t21_n2i["OffhandMountL"]][:3, 3] for t_q in np.linspace(0.0, 1.38, 16)])
     span_wr = float(np.max(np.linalg.norm(pts_wr - pts_wr[0], axis=1)))
     span_ol = float(np.max(np.linalg.norm(pts_ol - pts_ol[0], axis=1)))
     assert span_wr >= 0.55 and span_ol >= 0.55, (
-        f"titan_21 Dual_Cross_Scissor dual-blade span too small: WeaponMountR={span_wr:.3f}m, OffhandMountL={span_ol:.3f}m"
+        f"foe_21 Dual_Cross_Scissor dual-blade span too small: WeaponMountR={span_wr:.3f}m, OffhandMountL={span_ol:.3f}m"
     )
     print(
         f"[build_characters Iter03] PASSED GIANT & DUAL GATES: "
@@ -9527,8 +9527,8 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         f"dual_span_R={span_wr:.3f}m, dual_span_L={span_ol:.3f}m"
     )
 
-    hero_a02_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_02.glb")
-    hero_a08_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_08.glb")
+    hero_a02_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "hero_arm_02.glb")
+    hero_a08_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "hero_arm_08.glb")
     hlm02_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "hlm_02.glb").collect_posed_drawcalls(None, 0.0)
     shd02_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "shd_02.glb").collect_posed_drawcalls(None, 0.0)
     wpn04_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "wpn_04.glb").collect_posed_drawcalls(None, 0.0)
@@ -9600,15 +9600,15 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         return np.asarray(canvas, dtype=np.uint8)
 
     # Sheet E (Cycle 04 Primary Deliverable): `iter04_omega_tabard_and_boss_signatures.png` (3x2 grid:
-    # 1. `siris_arm_08` Omega Groin-Tabard Close-Up (0 Dark Slit — 100% Solid Porcelain-Platinum Plate!)
-    # 2. `siris_arm_08` Omega Full Equipped Portrait (`hlm_30` Fusion + `wpn_28` Kraken + `shd_28` Tempest)
-    # 3. `titan_07` the Keeper `Keeper_Helio_Tempest` @ t=0.82s (360° Helio Spin -> Airborne Sky-Apex!)
-    # 4. `titan_07` the Keeper `Keeper_Helio_Tempest` @ t=1.06s (Planted Overhead Ebbsworn Slam!)
-    # 5. `titan_28` Bellman `Bellman_Hydraulic_Slam` @ t=0.98s (Servo-Stomp -> Twin-Piston Hydraulic Crush!)
-    # 6. `titan_08` the Cantor `Cantor_Mirror_Fury` @ t=0.64s (Blazing 3-Beat Descendant Mirror Cross-Flurry!))
-    keeper_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_07.glb")
-    cantor_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_08.glb")
-    bellman_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_28.glb")
+    # 1. `hero_arm_08` Omega Groin-Tabard Close-Up (0 Dark Slit — 100% Solid Porcelain-Platinum Plate!)
+    # 2. `hero_arm_08` Omega Full Equipped Portrait (`hlm_30` Fusion + `wpn_28` Kraken + `shd_28` Tempest)
+    # 3. `foe_07` the Keeper `Keeper_Helio_Tempest` @ t=0.82s (360° Helio Spin -> Airborne Sky-Apex!)
+    # 4. `foe_07` the Keeper `Keeper_Helio_Tempest` @ t=1.06s (Planted Overhead Ebbsworn Slam!)
+    # 5. `foe_28` Bellman `Bellman_Hydraulic_Slam` @ t=0.98s (Servo-Stomp -> Twin-Piston Hydraulic Crush!)
+    # 6. `foe_08` the Cantor `Cantor_Mirror_Fury` @ t=0.64s (Blazing 3-Beat Descendant Mirror Cross-Flurry!))
+    keeper_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "foe_07.glb")
+    cantor_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "foe_08.glb")
+    bellman_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "foe_28.glb")
     hlm30_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "hlm_30.glb").collect_posed_drawcalls(None, 0.0)
     shd28_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "shd_28.glb").collect_posed_drawcalls(None, 0.0)
     wpn28_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "wpn_28.glb").collect_posed_drawcalls(None, 0.0)
@@ -9649,11 +9649,11 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         np.array([0.26, 1.08, 0.28], dtype=np.float32),
         512, 512, yaw_deg=8.0, pitch_deg=4.0, zoom=1.22, ssaa=2,
     )
-    # Assert zero black slit pixels (`luma < 95`) on the sculpted `siris_arm_08` groin tabard face (`x: 224..288, y: 150..308`)!
+    # Assert zero black slit pixels (`luma < 95`) on the sculpted `hero_arm_08` groin tabard face (`x: 224..288, y: 150..308`)!
     tab_center_crop = i4_p1[150:308, 224:288]
     tab_center_lum = 0.299 * tab_center_crop[:, :, 0] + 0.587 * tab_center_crop[:, :, 1] + 0.114 * tab_center_crop[:, :, 2]
     dark_slit_px = int(np.sum(tab_center_lum < 95.0))
-    assert dark_slit_px == 0, f"siris_arm_08 groin tabard center crop still has {dark_slit_px} dark slit pixels (min_lum={tab_center_lum.min():.1f})!"
+    assert dark_slit_px == 0, f"hero_arm_08 groin tabard center crop still has {dark_slit_px} dark slit pixels (min_lum={tab_center_lum.min():.1f})!"
     print(f"[build_characters Iter04] PASSED OMEGA TABARD SLIT GATE (0 dark px, min_center_lum={tab_center_lum.min():.1f}) & BOSS SIGNATURE GATES!")
 
     i4_p2 = render_equipped_panel(
@@ -9675,8 +9675,8 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         draw_i4.line([(x_div, 0), (x_div, 1024)], fill=(65, 92, 120), width=2)
     draw_i4.line([(0, 512), (1536, 512)], fill=(65, 92, 120), width=2)
     for (lx, ly), lbl in [
-        ((12, 10), "1. siris_arm_08 Omega Tabard Close-Up (0 Dark Slit, Solid Porcelain)"),
-        ((524, 10), "2. siris_arm_08 Omega + Fusion + Kraken + Tempest Portrait"),
+        ((12, 10), "1. hero_arm_08 Omega Tabard Close-Up (0 Dark Slit, Solid Porcelain)"),
+        ((524, 10), "2. hero_arm_08 Omega + Fusion + Kraken + Tempest Portrait"),
         ((1036, 10), "3. Keeper_Helio_Tempest @0.82s (360° Spin -> Airborne Apex)"),
         ((12, 522), "4. Keeper_Helio_Tempest @1.06s (Planted Ebbsworn Slam)"),
         ((524, 522), "5. Bellman_Hydraulic_Slam @0.98s (Servo-Stomp & Piston Crush)"),
@@ -9689,12 +9689,12 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     pil_i4.save(i4_out, format="PNG")
 
     # Sheet D (Cycle 03 Primary Deliverable): `iter03_arm02_arm08_giant_dual_sheet.png` (3x2 grid:
-    # 1. `siris_arm_02` Bronze / Osseous Ivory-Bronze Knight Plate (Full Living Knight, 0 Skeleton Ribs!)
-    # 2. `siris_arm_08` Omega Armor (100% Spotless Porcelain-Platinum Front Groin Tabard!)
-    # 3. `titan_22` Giant `Giant_Overhead_Smash` @ t=0.88s (0.16s Weapon-Buried-in-Stone Impact Pause!)
-    # 4. `titan_22` Giant `Giant_Foot_Stomp` @ t=0.44s (+52cm Colossal Boot Hoist -> Seismic Stomp!)
-    # 5. `titan_21` Dual-Blade `Dual_Cross_Scissor` @ t=0.34s (Twin Overhead X-Cross: WeaponMountR + OffhandMountL!)
-    # 6. `titan_21` Dual-Blade `Dual_Cross_Scissor` @ t=0.62s (Opposing Twin X-Scissor Shear & Crouch Lunge!))
+    # 1. `hero_arm_02` Bronze / Osseous Ivory-Bronze Knight Plate (Full Living Knight, 0 Skeleton Ribs!)
+    # 2. `hero_arm_08` Omega Armor (100% Spotless Porcelain-Platinum Front Groin Tabard!)
+    # 3. `foe_22` Giant `Giant_Overhead_Smash` @ t=0.88s (0.16s Weapon-Buried-in-Stone Impact Pause!)
+    # 4. `foe_22` Giant `Giant_Foot_Stomp` @ t=0.44s (+52cm Colossal Boot Hoist -> Seismic Stomp!)
+    # 5. `foe_21` Dual-Blade `Dual_Cross_Scissor` @ t=0.34s (Twin Overhead X-Cross: WeaponMountR + OffhandMountL!)
+    # 6. `foe_21` Dual-Blade `Dual_Cross_Scissor` @ t=0.62s (Opposing Twin X-Scissor Shear & Crouch Lunge!))
     i3_p1 = render_equipped_panel(
         hero_a02_sc, "Idle_Store_Portrait", 0.0, yaw=18.0, pitch=6.0, zoom=1.12,
         portrait_closeup=False, custom_gear=(hlm02_dcs, shd02_dcs, wpn04_dcs)
@@ -9729,8 +9729,8 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         draw_i3.line([(x_div, 0), (x_div, 1024)], fill=(65, 92, 120), width=2)
     draw_i3.line([(0, 512), (1536, 512)], fill=(65, 92, 120), width=2)
     for (lx, ly), lbl in [
-        ((12, 10), "1. siris_arm_02 Ivory-Bronze Knight Plate (0 Bare Skeleton Ribs)"),
-        ((524, 10), "2. siris_arm_08 Omega Spotless Porcelain-Platinum Tabard"),
+        ((12, 10), "1. hero_arm_02 Ivory-Bronze Knight Plate (0 Bare Skeleton Ribs)"),
+        ((524, 10), "2. hero_arm_08 Omega Spotless Porcelain-Platinum Tabard"),
         ((1036, 10), "3. RIG_D_GIANT Giant_Overhead_Smash (0.16s Buried-in-Stone Pause)"),
         ((12, 522), "4. RIG_D_GIANT Giant_Foot_Stomp (+52cm Colossal Boot Hoist)"),
         ((524, 522), "5. RIG_C_DUAL Dual_Cross_Scissor @0.34s (Twin Overhead X-Cross)"),
@@ -9743,12 +9743,12 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     pil_i3.save(i3_out, format="PNG")
 
     # Sheet C (Cycle 02 Primary Deliverable): `iter02_store_and_footwork_sheet.png` (3x2 grid:
-    # 1. `siris_arm_01` Lifted Gunmetal Steel + Outer `+Z` Spiked Shield @ Store Yaw +22° (`storePortraitYawDeg=-22°`)
-    # 2. `siris_arm_06` Store Portrait @ Store Yaw +22° (100% Outer Shield Face + Softened 0.42 Chainmail Gorget)
+    # 1. `hero_arm_01` Lifted Gunmetal Steel + Outer `+Z` Spiked Shield @ Store Yaw +22° (`storePortraitYawDeg=-22°`)
+    # 2. `hero_arm_06` Store Portrait @ Store Yaw +22° (100% Outer Shield Face + Softened 0.42 Chainmail Gorget)
     # 3. `Combo_Finish_Huge` Side View (+0.42m Lead Step / -0.36m Straight Rear Leg, 0 Curled Shins!)
     # 4. `Combo_Finish_Huge` OTS `gold_01` View (0.78m Split Stance & Wide Cleave)
     # 5. `Combo_Finish_Ultra` Crater Landing Side View (+0.44m / -0.36m Planted Split Stance!)
-    # 6. `Death_Collapse` Stage 2 Knee-Drop (`t=1.00s` on `titan_22` Troll -> Weighty Multi-Stage Collapse!))
+    # 6. `Death_Collapse` Stage 2 Knee-Drop (`t=1.00s` on `foe_22` Troll -> Weighty Multi-Stage Collapse!))
     i2_p1 = render_equipped_panel(hero_a01_sc, "Idle_Store_Portrait", 0.0, yaw=22.0, pitch=5.0, zoom=1.18, portrait_closeup=True, starter_gear=True)
     i2_p2 = render_equipped_panel(hero_pal_sc, "Idle_Store_Portrait", 0.0, yaw=22.0, pitch=5.0, zoom=1.18, portrait_closeup=True)
     i2_p3 = render_equipped_panel(hero_pal_sc, "Combo_Finish_Huge", 0.58, yaw=76.0, pitch=10.0, zoom=1.12, wide_action=True)
@@ -9765,8 +9765,8 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         draw_i2.line([(x_div, 0), (x_div, 1024)], fill=(65, 92, 120), width=2)
     draw_i2.line([(0, 512), (1536, 512)], fill=(65, 92, 120), width=2)
     for (lx, ly), lbl in [
-        ((12, 10), "1. siris_arm_01 Gunmetal Steel (Luma 0.24) + Outer +Z Shield"),
-        ((524, 10), "2. siris_arm_06 Store Portrait @ Yaw -22° (Outer Shield + 0.42 Maille)"),
+        ((12, 10), "1. hero_arm_01 Gunmetal Steel (Luma 0.24) + Outer +Z Shield"),
+        ((524, 10), "2. hero_arm_06 Store Portrait @ Yaw -22° (Outer Shield + 0.42 Maille)"),
         ((1036, 10), "3. Combo_Finish_Huge Side (+0.42m Lead / -0.36m Straight Rear Leg)"),
         ((12, 522), "4. Combo_Finish_Huge OTS View (gold_01 Split-Footwork Cleave)"),
         ((524, 522), "5. Combo_Finish_Ultra Crater Landing (+0.44m / -0.36m Split Stance)"),
@@ -9802,7 +9802,7 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build v46 Compact TRELLIS.2 Characters + Story-Acting & Exaggerated Combat Animations")
     parser.add_argument("--icons", action="store_true", help="Also render 256x256 arm_01..09.webp shop icons")
-    parser.add_argument("--only-ids", type=str, default="", help="Optional comma-separated subset of arm_XX/titan_XX IDs to rebuild")
+    parser.add_argument("--only-ids", type=str, default="", help="Optional comma-separated subset of arm_XX/foe_XX IDs to rebuild")
     args = parser.parse_args()
     only_set = {s.strip() for s in args.only_ids.split(",") if s.strip()}
 
@@ -9813,7 +9813,7 @@ def main() -> None:
 
     # Upgrade v47 Prologue + River Bridge hero characters with high-poly neural sculpt raycast baking & HY-Motion weight transfer!
     from forge_v3_meshes.forge_hero_characters import HERO_CHAR_CONFIGS, rebuild_single_hero_character
-    v47_map = {"arm_01": "siris_arm_01", "arm_05": "siris_arm_05", "titan_07": "titan_07", "titan_09": "titan_09", "titan_17": "titan_17"}
+    v47_map = {"arm_01": "hero_arm_01", "arm_05": "hero_arm_05", "foe_07": "foe_07", "foe_09": "foe_09", "foe_17": "foe_17"}
     target_cids = {v47_map[k] for k in (only_set or v47_map.keys()) if k in v47_map}
     for hcfg in HERO_CHAR_CONFIGS:
         if hcfg["char_id"] in target_cids:

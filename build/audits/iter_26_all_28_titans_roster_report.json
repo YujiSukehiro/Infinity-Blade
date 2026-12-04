@@ -22,7 +22,7 @@
   "elapsedSec": 27.81,
   "foes": [
     {
-      "id": "titan_01",
+      "id": "foe_01",
       "name": "Hedge Knight",
       "rigClass": "RIG_A_KNIGHT",
       "isBoss": false,
@@ -42,7 +42,7 @@
       }
     },
     {
-      "id": "titan_02",
+      "id": "foe_02",
       "name": "Assassin",
       "rigClass": "RIG_A_KNIGHT",
       "isBoss": false,
@@ -62,7 +62,7 @@
       }
     },
     {
-      "id": "titan_03",
+      "id": "foe_03",
       "name": "Cavalier",
       "rigClass": "RIG_A_KNIGHT",
       "isBoss": false,
@@ -82,7 +82,7 @@
       }
     },
     {
-      "id": "titan_04",
+      "id": "foe_04",
       "name": "Iron Guard",
       "rigClass": "RIG_A_KNIGHT",
       "isBoss": false,
@@ -102,7 +102,7 @@
       }
     },
     {
-      "id": "titan_05",
+      "id": "foe_05",
       "name": "Knight Templar",
       "rigClass": "RIG_A_KNIGHT",
       "isBoss": false,
@@ -122,7 +122,7 @@
       }
     },
     {
-      "id": "titan_06",
+      "id": "foe_06",
       "name": "Rogue Knight",
       "rigClass": "RIG_A_KNIGHT",
       "isBoss": false,
@@ -142,7 +142,7 @@
       }
     },
     {
-      "id": "titan_07",
+      "id": "foe_07",
       "name": "the Keeper",
       "rigClass": "RIG_A_KNIGHT",
       "isBoss": true,
@@ -162,7 +162,7 @@
       }
     },
     {
-      "id": "titan_08",
+      "id": "foe_08",
       "name": "the Cantor",
       "rigClass": "RIG_A_KNIGHT",
       "isBoss": true,
@@ -182,7 +182,7 @@
       }
     },
     {
-      "id": "titan_09",
+      "id": "foe_09",
       "name": "Horned Guardian",
       "rigClass": "RIG_B_BRUTE",
       "isBoss": false,
@@ -202,7 +202,7 @@
       }
     },
     {
-      "id": "titan_10",
+      "id": "foe_10",
       "name": "Storm Paladin",
       "rigClass": "RIG_B_BRUTE",
       "isBoss": false,
@@ -222,7 +222,7 @@
       }
     },
     {
-      "id": "titan_11",
+      "id": "foe_11",
       "name": "Inferno Paladin",
       "rigClass": "RIG_B_BRUTE",
       "isBoss": false,
@@ -242,7 +242,7 @@
       }
     },
     {
-      "id": "titan_12",
+      "id": "foe_12",
       "name": "Frozen Paladin",
       "rigClass": "RIG_B_BRUTE",
       "isBoss": false,
@@ -262,7 +262,7 @@
       }
     },
     {
-      "id": "titan_13",
+      "id": "foe_13",
       "name": "Venom Paladin",
       "rigClass": "RIG_B_BRUTE",
       "isBoss": false,
@@ -282,7 +282,7 @@
       }
     },
     {
-      "id": "titan_14",
+      "id": "foe_14",
       "name": "Brute",
       "rigClass": "RIG_B_BRUTE",
       "isBoss": false,
@@ -302,7 +302,7 @@
       }
     },
     {
-      "id": "titan_15",
+      "id": "foe_15",
       "name": "Marrow Fiend",
       "rigClass": "RIG_B_BRUTE",
       "isBoss": false,
@@ -322,7 +322,7 @@
       }
     },
     {
-      "id": "titan_16",
+      "id": "foe_16",
       "name": "Rookbane",
       "rigClass": "RIG_B_BRUTE",
       "isBoss": false,
@@ -342,7 +342,7 @@
       }
     },
     {
-      "id": "titan_17",
+      "id": "foe_17",
       "name": "the Shingle Reeve",
       "rigClass": "RIG_B_BRUTE",
       "isBoss": true,
@@ -362,7 +362,7 @@
       }
     },
     {
-      "id": "titan_18",
+      "id": "foe_18",
       "name": "the Briner",
       "rigClass": "RIG_B_BRUTE",
       "isBoss": true,
@@ -382,7 +382,7 @@
       }
     },
     {
-      "id": "titan_19",
+      "id": "foe_19",
       "name": "Wood Jester",
       "rigClass": "RIG_C_DUAL",
       "isBoss": false,
@@ -402,7 +402,7 @@
       }
     },
     {
-      "id": "titan_20",
+      "id": "foe_20",
       "name": "Plated Sorok",
       "rigClass": "RIG_C_DUAL",
       "isBoss": false,
@@ -422,7 +422,7 @@
       }
     },
     {
-      "id": "titan_21",
+      "id": "foe_21",
       "name": "the Tallywife",
       "rigClass": "RIG_C_DUAL",
       "isBoss": true,
@@ -442,7 +442,7 @@
       }
     },
     {
-      "id": "titan_22",
+      "id": "foe_22",
       "name": "Feral Troll",
       "rigClass": "RIG_D_GIANT",
       "isBoss": false,
@@ -462,7 +462,7 @@
       }
     },
     {
-      "id": "titan_23",
+      "id": "foe_23",
       "name": "Executioner",
       "rigClass": "RIG_D_GIANT",
       "isBoss": false,
@@ -482,7 +482,7 @@
       }
     },
     {
-      "id": "titan_24",
+      "id": "foe_24",
       "name": "Warden",
       "rigClass": "RIG_D_GIANT",
       "isBoss": false,
@@ -502,7 +502,7 @@
       }
     },
     {
-      "id": "titan_25",
+      "id": "foe_25",
       "name": "the Windlass",
       "rigClass": "RIG_D_GIANT",
       "isBoss": true,
@@ -522,7 +522,7 @@
       }
     },
     {
-      "id": "titan_26",
+      "id": "foe_26",
       "name": "Iron Golem",
       "rigClass": "RIG_E_MECH",
       "isBoss": false,
@@ -542,7 +542,7 @@
       }
     },
     {
-      "id": "titan_27",
+      "id": "foe_27",
       "name": "Plated Golem",
       "rigClass": "RIG_E_MECH",
       "isBoss": false,
@@ -562,7 +562,7 @@
       }
     },
     {
-      "id": "titan_28",
+      "id": "foe_28",
       "name": "Bellman",
       "rigClass": "RIG_E_MECH",
       "isBoss": true,

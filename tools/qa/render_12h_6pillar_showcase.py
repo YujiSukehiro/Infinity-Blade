@@ -9,7 +9,7 @@ live verified 3D renders and quantitative audit telemetry across all 6 pillars:
   1. Pillar 1 — Biomechanical Combat Physics & Big-Move Flourish (`NODE_05` Skybreaker Finisher + `12` Signature Actions)
   2. Pillar 2 — Human Speed & Reaction Fairness (`250ms` Latency) (`8`-Way Octant Slashes + Giant 3-Stage Disarm)
   3. Pillar 3 — AAA Exterior Sky, Sunset Colonnade & Mirror Puddles (`NODE_03B` `99.23/100` + `4`-Ebb Skies)
-  4. Pillar 4 — `1,116`-Pairing Modular Two-Tone Armors & `0.01cm` Scabbard (`ZONE_STORE_STORM` `siris_arm_04` + Panoply)
+  4. Pillar 4 — `1,116`-Pairing Modular Two-Tone Armors & `0.01cm` Scabbard (`ZONE_STORE_STORM` `hero_arm_04` + Panoply)
   5. Pillar 5 — `70/70` `5`-Viewport Zero-Overlap UI, Gamepad & Accessibility (`23` Rings + `8` Spells + `156` Icons + `S+`)
   6. Pillar 6 — `100%` Playable Story, `18` 3D Cutscenes & `33` Skerrant VOs (`SCENE_08C` coast-light Hologram + Throne OTS)
 """

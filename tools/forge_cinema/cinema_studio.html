@@ -98,7 +98,7 @@
         (nameLower.includes("characters/") ||
           nameLower.includes("equipment/") ||
           nameLower.includes("hero") ||
-          nameLower.includes("titan_") ||
+          nameLower.includes("foe_") ||
           isWeapon ||
           nameLower.includes("shd_") ||
           nameLower.includes("hlm_"));
@@ -141,8 +141,8 @@
         sheenColor: isWovenBanner ? new THREE.Color(0.42, 0.16, 0.16) : new THREE.Color(0.24, 0.19, 0.15),
       });
 
-      // Preserve two-tone Damascus steel + bronze trim on siris_arm_04 without any fresnel halo
-      if (nameLower.includes("siris_arm_04") || nameLower.includes("ashen_knight")) {
+      // Preserve two-tone Damascus steel + bronze trim on hero_arm_04 without any fresnel halo
+      if (nameLower.includes("hero_arm_04") || nameLower.includes("ashen_knight")) {
         phys.customProgramCacheKey = () => "cinema_damascus_steel_v46";
         phys.onBeforeCompile = (shader) => {
           shader.vertexShader = shader.vertexShader
@@ -996,7 +996,7 @@
         } else if (propSpec.kind === "TIDE_DOOR_RIG_3D") {
           const grp = new THREE.Group();
           grp.position.set(propSpec.pos[0], propSpec.pos[1], propSpec.pos[2]);
-          const obAsset = await this._loadGLTF("/assets/models/props/prop_obelisk.glb", true);
+          const obAsset = await this._loadGLTF("/assets/models/props/prop_tide_lock.glb", true);
           const obMesh = obAsset.scene.clone(true);
           grp.add(obMesh);
 
@@ -1391,7 +1391,7 @@
             actor.mixer.setTime(evalClipSec);
 
             // Subtle natural head/chest speaking cadence (skip on cybernetic Bellman)
-            const isMech = actor.spec.body.includes("titan_28");
+            const isMech = actor.spec.body.includes("foe_28");
             if (!isMech && trk.isSpeaking) {
               const nod = Math.sin(tSec * 8.2) * 0.042 + Math.sin(tSec * 12.7) * 0.022;
               const turn = Math.sin(tSec * 4.5 + 0.8) * 0.032;

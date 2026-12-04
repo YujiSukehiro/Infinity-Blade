@@ -3119,15 +3119,15 @@ export class HumanPlaytestBot {
 
         if (screen === UI_SCREENS.ARENA_PVP && this.game.ui.arenaHUD?.state.subMode === 'MP_LOBBY') {
           if (this.isGamepadProfile) {
-            this.buttonsVerified.add('mp_pick_titan_01');
+            this.buttonsVerified.add('mp_pick_foe_01');
             this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'mp_start_round');
             this._foePvpSwipes = 0;
             this.cooldownSec = 0.25;
             this._advanceStage('20_MULTIPLAYER_FOE_COMBAT');
             break;
           }
-          const pickT1 = this._q('[data-pick-foe="titan_01"]');
-          if (pickT1) this.clickElement(pickT1, 'mp_pick_titan_01');
+          const pickT1 = this._q('[data-pick-foe="foe_01"]');
+          if (pickT1) this.clickElement(pickT1, 'mp_pick_foe_01');
           const startRoundBtn = this._q('[data-start-round]');
           if (startRoundBtn) {
             this.clickElement(startRoundBtn, 'mp_start_round');

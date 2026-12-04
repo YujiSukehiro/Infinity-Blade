@@ -555,7 +555,7 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'gesture',
-        actor: 'titan_07',
+        actor: 'foe_07',
         anim: 'Reeve_GrapnelOverRail',
         durationSec: 1.2,
         eyeFrom: [-0.62, 1.24, -0.15],
@@ -852,7 +852,7 @@ export const CUTSCENES = Object.freeze({
       {
         kind: 'diegetic_3d_choice',
         choices: [
-          { id: 'CHOICE_TEND_LIGHT', targetActor: 'titan_07', worldAnchor: [0.0, 1.55, -2.8], outcome: 'ENDING_TEND' },
+          { id: 'CHOICE_TEND_LIGHT', targetActor: 'foe_07', worldAnchor: [0.0, 1.55, -2.8], outcome: 'ENDING_TEND' },
           { id: 'CHOICE_BREAK_LENS', targetActor: 'fallen_player_sword', worldAnchor: [0.65, 0.12, 0.45], outcome: 'BREAK_PHASE_2' }
         ]
       }

@@ -554,7 +554,7 @@ test('3. Diegetic 3D Loot Props: Upgraded GLBs Grounded at yMin=0, 3D Glint Halo
     ['assets/models/props/prop_key_skeleton.glb', 80],
     ['assets/models/props/prop_chest_wooden.glb', 150],
     ['assets/models/props/prop_chest_ornate.glb', 200],
-    ['assets/models/props/prop_obelisk.glb', 120],
+    ['assets/models/props/prop_tide_lock.glb', 120],
   ];
   for (const [rel, minTris] of propSpecs) {
     const { totalTris, allTris } = await parseGLBScene(rel);
@@ -703,11 +703,11 @@ test('4. Cold-Boot App Shell Stays Comfortably < 2.0 MiB (< 1.985 MiB) & Cycle 3
 test('5. Spawned Renn & Wrecker GLBs Play Native Embedded Animations Exclusively (sharedRetargetFallbackCount === 0, zero forge_shared_clips auto-load)', async () => {
   const renderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
   const sampleModels = [
-    'assets/models/equipment/siris_arm_01.glb',
-    'assets/models/characters/titan_07.glb',
-    'assets/models/characters/titan_09.glb',
-    'assets/models/characters/titan_25.glb',
-    'assets/models/characters/titan_28.glb',
+    'assets/models/equipment/hero_arm_01.glb',
+    'assets/models/characters/foe_07.glb',
+    'assets/models/characters/foe_09.glb',
+    'assets/models/characters/foe_25.glb',
+    'assets/models/characters/foe_28.glb',
   ];
   for (const rel of sampleModels) {
     const buf = fs.readFileSync(path.join(PUBLIC_DIR, rel));

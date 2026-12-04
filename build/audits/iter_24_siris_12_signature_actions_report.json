@@ -25,7 +25,7 @@
   "failureCount": 0,
   "perArmor": [
     {
-      "armorId": "siris_arm_01",
+      "armorId": "hero_arm_01",
       "drawTransferErrCm": 0.0151,
       "stowTransferErrCm": 0.0618,
       "stabSplitMeters": 0.8398,
@@ -34,7 +34,7 @@
       "superSpinSweepDeg": 921.98
     },
     {
-      "armorId": "siris_arm_02",
+      "armorId": "hero_arm_02",
       "drawTransferErrCm": 0.0151,
       "stowTransferErrCm": 0.0618,
       "stabSplitMeters": 0.8398,
@@ -43,7 +43,7 @@
       "superSpinSweepDeg": 921.98
     },
     {
-      "armorId": "siris_arm_03",
+      "armorId": "hero_arm_03",
       "drawTransferErrCm": 0.0151,
       "stowTransferErrCm": 0.0618,
       "stabSplitMeters": 0.8398,
@@ -52,7 +52,7 @@
       "superSpinSweepDeg": 921.98
     },
     {
-      "armorId": "siris_arm_04",
+      "armorId": "hero_arm_04",
       "drawTransferErrCm": 0.0151,
       "stowTransferErrCm": 0.0618,
       "stabSplitMeters": 0.8398,
@@ -61,7 +61,7 @@
       "superSpinSweepDeg": 921.98
     },
     {
-      "armorId": "siris_arm_05",
+      "armorId": "hero_arm_05",
       "drawTransferErrCm": 0.0131,
       "stowTransferErrCm": 0.3694,
       "stabSplitMeters": 0.8293,
@@ -70,7 +70,7 @@
       "superSpinSweepDeg": 932.87
     },
     {
-      "armorId": "siris_arm_06",
+      "armorId": "hero_arm_06",
       "drawTransferErrCm": 0.0131,
       "stowTransferErrCm": 0.3694,
       "stabSplitMeters": 0.8293,
@@ -79,7 +79,7 @@
       "superSpinSweepDeg": 932.87
     },
     {
-      "armorId": "siris_arm_07",
+      "armorId": "hero_arm_07",
       "drawTransferErrCm": 0.0131,
       "stowTransferErrCm": 0.3694,
       "stabSplitMeters": 0.8293,
@@ -88,7 +88,7 @@
       "superSpinSweepDeg": 932.87
     },
     {
-      "armorId": "siris_arm_08",
+      "armorId": "hero_arm_08",
       "drawTransferErrCm": 0.0131,
       "stowTransferErrCm": 0.3694,
       "stabSplitMeters": 0.8293,
@@ -97,7 +97,7 @@
       "superSpinSweepDeg": 932.87
     },
     {
-      "armorId": "siris_arm_09",
+      "armorId": "hero_arm_09",
       "drawTransferErrCm": 0.0131,
       "stowTransferErrCm": 0.3694,
       "stabSplitMeters": 0.8293,

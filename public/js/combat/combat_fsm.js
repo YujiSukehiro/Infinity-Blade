@@ -145,7 +145,7 @@ export const GIANT_DISARM_EVENTS = Object.freeze({
 
 export function getGiantWeaponStage(disarmStageOrFoe = 0) {
   if (disarmStageOrFoe && typeof disarmStageOrFoe === 'object') {
-    if (disarmStageOrFoe.undisarmable || disarmStageOrFoe.id === 'titan_25') {
+    if (disarmStageOrFoe.undisarmable || disarmStageOrFoe.id === 'foe_25') {
       return GIANT_WEAPON_STAGES.CLUB;
     }
     const st = Number(disarmStageOrFoe.disarmStage ?? 0);
@@ -346,12 +346,12 @@ export const BREAK_SPECS = Object.freeze({
 });
 
 export const ARENA_FOE_TIERS = Object.freeze([
-  Object.freeze({ tier: 1, id: 'titan_09', name: 'Figurehead-Bearer', rig: 'RIG_B_BRUTE', attackBonus: 25, chopElement: null, chopElemBonus: 0, maxPips: 3, speedScalar: 1.00 }),
-  Object.freeze({ tier: 2, id: 'titan_22', name: 'Tide-Ox', rig: 'RIG_D_GIANT', attackBonus: 35, chopElement: null, chopElemBonus: 0, unblockableFinisher: true, maxPips: 3, speedScalar: 0.95 }),
-  Object.freeze({ tier: 3, id: 'titan_26', name: 'Lamp-Engine', rig: 'RIG_E_MECH', attackBonus: 50, chopElement: null, chopElemBonus: 0, unblockableRam: true, maxPips: 4, speedScalar: 1.00 }),
-  Object.freeze({ tier: 4, id: 'titan_02', name: 'Assassin', rig: 'RIG_A_KNIGHT', attackBonus: 40, chopElement: 'shock', chopElemBonus: 5, maxPips: 4, speedScalar: 1.20 }),
-  Object.freeze({ tier: 5, id: 'titan_04', name: 'Iron Guard', rig: 'RIG_A_KNIGHT', attackBonus: 50, chopElement: 'shock', chopElemBonus: 10, maxPips: 5, speedScalar: 1.30 }),
-  Object.freeze({ tier: 6, id: 'titan_07', name: 'The Keeper', rig: 'RIG_A_KNIGHT', attackBonus: 60, chopElement: 'shock', chopElemBonus: 15, maxPips: 6, speedScalar: 1.40 }),
+  Object.freeze({ tier: 1, id: 'foe_09', name: 'Figurehead-Bearer', rig: 'RIG_B_BRUTE', attackBonus: 25, chopElement: null, chopElemBonus: 0, maxPips: 3, speedScalar: 1.00 }),
+  Object.freeze({ tier: 2, id: 'foe_22', name: 'Tide-Ox', rig: 'RIG_D_GIANT', attackBonus: 35, chopElement: null, chopElemBonus: 0, unblockableFinisher: true, maxPips: 3, speedScalar: 0.95 }),
+  Object.freeze({ tier: 3, id: 'foe_26', name: 'Lamp-Engine', rig: 'RIG_E_MECH', attackBonus: 50, chopElement: null, chopElemBonus: 0, unblockableRam: true, maxPips: 4, speedScalar: 1.00 }),
+  Object.freeze({ tier: 4, id: 'foe_02', name: 'Assassin', rig: 'RIG_A_KNIGHT', attackBonus: 40, chopElement: 'shock', chopElemBonus: 5, maxPips: 4, speedScalar: 1.20 }),
+  Object.freeze({ tier: 5, id: 'foe_04', name: 'Iron Guard', rig: 'RIG_A_KNIGHT', attackBonus: 50, chopElement: 'shock', chopElemBonus: 10, maxPips: 5, speedScalar: 1.30 }),
+  Object.freeze({ tier: 6, id: 'foe_07', name: 'The Keeper', rig: 'RIG_A_KNIGHT', attackBonus: 60, chopElement: 'shock', chopElemBonus: 15, maxPips: 6, speedScalar: 1.40 }),
 ]);
 
 /**
@@ -633,7 +633,7 @@ export const STRIKE_CLIP_APEX_SPECS = Object.freeze({
   Super_Strike: Object.freeze({ apexFrac: 0.167, altApexFrac: 0.850, leadFrac: 0.055, overshootHoldFrac: 0.890, hitstopScale: 0.72 }),
   Magic_Cast_Rune: Object.freeze({ apexFrac: 0.320, leadFrac: 0.140, overshootHoldFrac: 0.620, hitstopScale: 0.0 }),
 
-  // Lamp Court Boss Signature Finisher Clips & Wrecker Attacks (`titan_01..28.glb`)
+  // Lamp Court Boss Signature Finisher Clips & Wrecker Attacks (`foe_01..28.glb`)
   Foe_Shield_Bash_Kick: Object.freeze({ apexFrac: 0.580, leadFrac: 0.406, overshootHoldFrac: 0.725, hitstopScale: 0.95 }),
   Foe_Unblockable_Sky_Cleave: Object.freeze({ apexFrac: 0.642, leadFrac: 0.420, overshootHoldFrac: 0.790, hitstopScale: 1.35 }),
   Keeper_Helio_Tempest: Object.freeze({ apexFrac: 0.655, leadFrac: 0.480, overshootHoldFrac: 0.785, hitstopScale: 1.25 }),
@@ -870,9 +870,9 @@ export function computeComboEscalationProfile(
 
 /**
  * Cycle 17 3D Boss `<35%` Rage / Phase-2 Lamp Court Enrage Aura Resolver (`setBossEnrageAura`):
- *   - `titan_07` Phase 2 -> `'HELIO_AEGIS'`
- *   - `titan_28` `<50%` HP -> `'MECH_ARC'`
- *   - `titan_08` `<50%` HP -> `'VOID_VIOLET'`
+ *   - `foe_07` Phase 2 -> `'HELIO_AEGIS'`
+ *   - `foe_28` `<50%` HP -> `'MECH_ARC'`
+ *   - `foe_08` `<50%` HP -> `'VOID_VIOLET'`
  *   - Any Wrecker `<35%` HP -> `'RAGE_CRIMSON'`
  *   - Otherwise (or defeated / post-KO / victory / defeat) -> `{ intensity: 0.0, palette: null }`
  */
@@ -964,7 +964,7 @@ export function resolveBossEnrageAuraState(foe = {}, fsmState = null) {
   const hpRatio = Math.max(0, Math.min(1, foe.hp / foe.maxHP));
   const foeId = String(foe.id || '').trim();
 
-  if ((foeId === 'titan_07' || foe.isKeeper) && foe.keeperPhase2) {
+  if ((foeId === 'foe_07' || foe.isKeeper) && foe.keeperPhase2) {
     const t = 1.0 - Math.min(1.0, hpRatio / 0.35);
     return Object.freeze({
       intensity: +Math.min(1.0, Math.max(0.78, 0.78 + 0.22 * t)).toFixed(4),
@@ -972,7 +972,7 @@ export function resolveBossEnrageAuraState(foe = {}, fsmState = null) {
     });
   }
 
-  if (foeId === 'titan_28' && hpRatio < 0.50) {
+  if (foeId === 'foe_28' && hpRatio < 0.50) {
     const t = (0.50 - hpRatio) / 0.50;
     return Object.freeze({
       intensity: +Math.min(1.0, Math.max(0.68, 0.68 + 0.32 * t)).toFixed(4),
@@ -980,7 +980,7 @@ export function resolveBossEnrageAuraState(foe = {}, fsmState = null) {
     });
   }
 
-  if ((foeId === 'titan_08' || foe.isCantor) && hpRatio < 0.50) {
+  if ((foeId === 'foe_08' || foe.isCantor) && hpRatio < 0.50) {
     const t = (0.50 - hpRatio) / 0.50;
     return Object.freeze({
       intensity: +Math.min(1.0, Math.max(0.68, 0.68 + 0.32 * t)).toFixed(4),
@@ -2088,7 +2088,7 @@ export class CombatFSM {
     };
 
     // the Cantor mirror-stat support (`04` Sec 6.6)
-    const isCantor = Boolean(foeSpec.isCantor || foeSpec.id === 'titan_08');
+    const isCantor = Boolean(foeSpec.isCantor || foeSpec.id === 'foe_08');
     const foeMaxHP = isCantor
       ? Math.max(12000, this.player.maxHP)
       : foeSpec.maxHP ?? 360;
@@ -2097,7 +2097,7 @@ export class CombatFSM {
       : foeSpec.slashDamage ?? 35;
 
     this.foe = {
-      id: foeSpec.id ?? 'titan_09',
+      id: foeSpec.id ?? 'foe_09',
       name: foeSpec.name ?? 'Figurehead-Bearer',
       level: foeSpec.level ?? 1,
       rig: foeSpec.rig ?? 'RIG_B_BRUTE',
@@ -2111,7 +2111,7 @@ export class CombatFSM {
       resistances: foeSpec.resistances ?? [],
       weaknesses: foeSpec.weaknesses ?? [],
       weaknessMultipliers: foeSpec.weaknessMultipliers ?? null,
-      isKeeper: Boolean(foeSpec.isKeeper || foeSpec.id === 'titan_07'),
+      isKeeper: Boolean(foeSpec.isKeeper || foeSpec.id === 'foe_07'),
       isFirstKeeperKillRun: Boolean(foeSpec.isFirstKeeperKillRun),
       keeperChoiceTriggered: false,
       keeperPhase2: false,
@@ -2119,18 +2119,18 @@ export class CombatFSM {
       isFastBoss: Boolean(foeSpec.isFastBoss || foeSpec.rig === 'RIG_C_DUAL'),
       parriesRequiredToBreak: foeSpec.parriesRequiredToBreak ?? 1,
       disarmStage: foeSpec.disarmStage ?? 0, // For RIG_D_GIANT: 0=CLUB, 1=PILLAR, 2=UNARMED
-      undisarmable: Boolean(foeSpec.undisarmable || foeSpec.id === 'titan_25'), // the Windlass
+      undisarmable: Boolean(foeSpec.undisarmable || foeSpec.id === 'foe_25'), // the Windlass
       hpGatedDisarmOnly: Boolean(foeSpec.hpGatedDisarmOnly),
       weaponStage: getGiantWeaponStage({
-        id: foeSpec.id ?? 'titan_09',
+        id: foeSpec.id ?? 'foe_09',
         disarmStage: foeSpec.disarmStage ?? 0,
-        undisarmable: Boolean(foeSpec.undisarmable || foeSpec.id === 'titan_25'),
+        undisarmable: Boolean(foeSpec.undisarmable || foeSpec.id === 'foe_25'),
       }),
       speedScalar: foeSpec.speedScalar ?? 1.0,
       minHP: foeSpec.minHP ?? 0,
       prologueEnrageOverdrive: false,
       chains: foeSpec.chains ?? null,
-      introTauntCandidates: resolveBossIntroTauntCandidates(foeSpec.id ?? 'titan_09'),
+      introTauntCandidates: resolveBossIntroTauntCandidates(foeSpec.id ?? 'foe_09'),
     };
     this.prologueEnrageActive = false;
     this.prologueEnrageElapsedSec = 0;
@@ -2466,7 +2466,7 @@ export class CombatFSM {
     this.foe.weaponStage = weaponStage;
     const backupWeaponKind =
       targetStage === 1
-        ? (this.foe.id === 'titan_24' ? 'UPROOTED_PILLAR' : 'UPROOTED_TRUNK')
+        ? (this.foe.id === 'foe_24' ? 'UPROOTED_PILLAR' : 'UPROOTED_TRUNK')
         : 'BARE_HANDS';
     const stageEvent =
       targetStage === 1 ? GIANT_DISARM_EVENTS.STAGE_1 : GIANT_DISARM_EVENTS.STAGE_2;
@@ -3105,7 +3105,7 @@ export class CombatFSM {
 
     // Enemy LifeDrain (Shingle Reeve `50%`, the Briner / Bellman `100%` of Drain portion)
     if (String(elemType).toLowerCase() === 'drain' && finalElemDmg > 0 && this.foe.hp > 0) {
-      const drainScale = this.foe.id === 'titan_17' ? 0.5 : 1.0;
+      const drainScale = this.foe.id === 'foe_17' ? 0.5 : 1.0;
       const healAmt = Math.floor(finalElemDmg * drainScale);
       this.foe.hp = Math.min(this.foe.maxHP, this.foe.hp + healAmt);
       this._emit('FOE_DRAIN_HEAL', { amount: healAmt, foeHP: this.foe.hp });
@@ -3307,7 +3307,7 @@ export class CombatFSM {
         this.metrics.damageTakenHP += elemBleed;
         this.metrics.damageTaken += elemBleed;
         if (String(elemType).toLowerCase() === 'drain') {
-          const drainScale = this.foe.id === 'titan_17' ? 0.5 : 1.0;
+          const drainScale = this.foe.id === 'foe_17' ? 0.5 : 1.0;
           this.foe.hp = Math.min(this.foe.maxHP, this.foe.hp + Math.floor(elemBleed * drainScale));
         }
         this._emit('ELEMENTAL_SHIELD_BLEED', {

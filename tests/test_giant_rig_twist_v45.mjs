@@ -134,8 +134,8 @@ function parentHingeSwingRef3(vFrom, vNow, mPerpIn, r0) {
 test('1. Runtime retargetSharedClipToParsed eliminates recursive qTmp1 aliasing & bounds limb twist on big Wreckers', () => {
   const sharedParsed = loadParsed('assets/models/characters/forge_shared_clips.glb');
   const bigFoes = [
-    'titan_07', 'titan_09', 'titan_14', 'titan_20',
-    'titan_22', 'titan_24', 'titan_25', 'titan_26', 'titan_27', 'titan_28',
+    'foe_07', 'foe_09', 'foe_14', 'foe_20',
+    'foe_22', 'foe_24', 'foe_25', 'foe_26', 'foe_27', 'foe_28',
   ];
   const sharedClipNames = ['Slash_L2R', 'Hit_React_Heavy', 'Giant_Overhead_Smash', 'Mech_Turret_Spin', 'Death_Collapse_Giant'];
 
@@ -265,7 +265,7 @@ test('2. All 28 Wreckers have 0 contralateral limb skin leaks, 0 ribcage leg lea
 test('3. Heavy Brute, Colossal Giant & Mech Wreckers satisfy strict forearm, knee, humerus & waist twist bounds across combat clips', () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/assets/data/enemies_catalog.json'), 'utf8'));
   const targetFoes = catalog.foes.filter(
-    (t) => ['RIG_B_BRUTE', 'RIG_D_GIANT', 'RIG_E_MECH'].includes(t.rigClass) || ['titan_07', 'titan_20', 'titan_21'].includes(t.id),
+    (t) => ['RIG_B_BRUTE', 'RIG_D_GIANT', 'RIG_E_MECH'].includes(t.rigClass) || ['foe_07', 'foe_20', 'foe_21'].includes(t.id),
   );
 
   for (const t of targetFoes) {

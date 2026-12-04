@@ -6,7 +6,7 @@ Ebbsworn — 3D Shields (29), Helmets (31 + 10 Holiday Skins = 41), & Magic Ring
 Strictly respects ownership boundaries (`docs/CONTRACTS.md` & Coordinator #44):
   - Outputs `public/assets/models/equipment/{shd_01..29,hlm_01..31,hlm_09_a..j,rng_01..23}.glb` (93 .glb files)
   - Outputs `public/assets/ui/icons/{shd_*,hlm_*,rng_*}.webp` (93 256x256 RGBA .webp shop icons)
-  - Does NOT touch `siris_arm_*` or `arm_*.webp` (owned by `@enemies-bosses`).
+  - Does NOT touch `hero_arm_*` or `arm_*.webp` (owned by `@enemies-bosses`).
 """
 from __future__ import annotations
 
@@ -3953,7 +3953,7 @@ def render_shr_icons_and_sheets(
                 return out
 
             def _render_equipped(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, title: str) -> np.ndarray:
-                asc = rprev.load_scene_from_path_or_bytes(EQUIP_OUT_DIR / f"siris_{arm_id}.glb")
+                asc = rprev.load_scene_from_path_or_bytes(EQUIP_OUT_DIR / f"hero_{arm_id}.glb")
                 wmats = asc.evaluate_world_nodes("Idle_Store_Portrait", 0.0)
                 base_dcs, _, _ = asc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
                 node_map = {nd.name: idx for idx, nd in enumerate(asc.gltf.nodes or []) if nd.name}

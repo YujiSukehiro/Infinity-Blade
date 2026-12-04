@@ -79,14 +79,14 @@ def main() -> None:
         return equip_cache[mapped_id]
 
     specs = [
-        ("titan_09", True,  16.0, 6.0, 1.22, "1. #09 Figurehead-Bearer [MINI] — Minotaur Greathelm Close-Up"),
-        ("titan_09", False, 16.0, 7.0, 1.14, "2. #09 Figurehead-Bearer [MINI] — Full Medieval Drawbridge Boss"),
-        ("titan_03", True,  20.0, 6.0, 1.24, "3. #03 Cavalier — Gilded Plumed Morion / Bascinet Helm"),
-        ("titan_01", True,  16.0, 6.0, 1.24, "4. #01 Shingle-Picker — Steel Kettle-Barbute Visor Helm"),
-        ("titan_05", True,  14.0, 6.0, 1.24, "5. #05 Lantern-Jack — Crusader Greathelm w/ Brass Cross"),
-        ("titan_06", True,  18.0, 6.0, 1.24, "6. #06 Pressed Hand — Blackened Houndskull & Leather Cowl"),
-        ("titan_26", False, 16.0, 7.0, 1.14, "7. #26 Lamp-Engine — Wrought-Iron Furnace-Grate & Sabatons"),
-        ("titan_27", False, 16.0, 7.0, 1.14, "8. #27 Buoy-Walker — Electrum Rune-Grate & Sabatons"),
+        ("foe_09", True,  16.0, 6.0, 1.22, "1. #09 Figurehead-Bearer [MINI] — Minotaur Greathelm Close-Up"),
+        ("foe_09", False, 16.0, 7.0, 1.14, "2. #09 Figurehead-Bearer [MINI] — Full Medieval Drawbridge Boss"),
+        ("foe_03", True,  20.0, 6.0, 1.24, "3. #03 Cavalier — Gilded Plumed Morion / Bascinet Helm"),
+        ("foe_01", True,  16.0, 6.0, 1.24, "4. #01 Shingle-Picker — Steel Kettle-Barbute Visor Helm"),
+        ("foe_05", True,  14.0, 6.0, 1.24, "5. #05 Lantern-Jack — Crusader Greathelm w/ Brass Cross"),
+        ("foe_06", True,  18.0, 6.0, 1.24, "6. #06 Pressed Hand — Blackened Houndskull & Leather Cowl"),
+        ("foe_26", False, 16.0, 7.0, 1.14, "7. #26 Lamp-Engine — Wrought-Iron Furnace-Grate & Sabatons"),
+        ("foe_27", False, 16.0, 7.0, 1.14, "8. #27 Buoy-Walker — Electrum Rune-Grate & Sabatons"),
     ]
 
     cells = []

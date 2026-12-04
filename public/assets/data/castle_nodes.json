@@ -239,9 +239,9 @@
         "encounterIndex": 0,
         "isTutorial": true,
         "isBoss": true,
-        "fixedFoeId": "titan_17",
+        "fixedFoeId": "foe_17",
         "foePool": [
-          "titan_17"
+          "foe_17"
         ],
         "baseLevelBL1": 20,
         "playerCombatPos": [
@@ -381,12 +381,12 @@
         "encounterIndex": 1,
         "isTutorial": false,
         "isBoss": false,
-        "fixedFoeIdBL1": "titan_09",
+        "fixedFoeIdBL1": "foe_09",
         "fixedFoeId": null,
         "foePool": [
-          "titan_09",
-          "titan_01",
-          "titan_06"
+          "foe_09",
+          "foe_01",
+          "foe_06"
         ],
         "baseLevelBL1": 1,
         "playerCombatPos": [
@@ -574,10 +574,10 @@
         "isBoss": false,
         "fixedFoeId": null,
         "foePool": [
-          "titan_01",
-          "titan_14",
-          "titan_19",
-          "titan_16"
+          "foe_01",
+          "foe_14",
+          "foe_19",
+          "foe_16"
         ],
         "baseLevelBL1": 2,
         "playerCombatPos": [
@@ -945,9 +945,9 @@
         "isBoss": false,
         "fixedFoeId": null,
         "foePool": [
-          "titan_02",
-          "titan_03",
-          "titan_01"
+          "foe_02",
+          "foe_03",
+          "foe_01"
         ],
         "baseLevelBL1": 3,
         "playerCombatPos": [
@@ -1135,10 +1135,10 @@
         "isBoss": false,
         "fixedFoeId": null,
         "foePool": [
-          "titan_10",
-          "titan_11",
-          "titan_05",
-          "titan_22"
+          "foe_10",
+          "foe_11",
+          "foe_05",
+          "foe_22"
         ],
         "baseLevelBL1": 3,
         "playerCombatPos": [
@@ -1346,10 +1346,10 @@
         "isBoss": false,
         "fixedFoeId": null,
         "foePool": [
-          "titan_20",
-          "titan_15",
-          "titan_11",
-          "titan_13"
+          "foe_20",
+          "foe_15",
+          "foe_11",
+          "foe_13"
         ],
         "baseLevelBL1": 4,
         "playerCombatPos": [
@@ -1549,9 +1549,9 @@
         "isBoss": false,
         "fixedFoeId": null,
         "foePool": [
-          "titan_22",
-          "titan_24",
-          "titan_26"
+          "foe_22",
+          "foe_24",
+          "foe_26"
         ],
         "baseLevelBL1": 5,
         "playerCombatPos": [
@@ -1750,9 +1750,9 @@
         "isBoss": false,
         "fixedFoeId": null,
         "foePool": [
-          "titan_09",
-          "titan_04",
-          "titan_15"
+          "foe_09",
+          "foe_04",
+          "foe_15"
         ],
         "baseLevelBL1": 6,
         "playerCombatPos": [
@@ -1929,11 +1929,11 @@
         "isBoss": false,
         "fixedFoeId": null,
         "foePool": [
-          "titan_12",
-          "titan_10",
-          "titan_04",
-          "titan_23",
-          "titan_16"
+          "foe_12",
+          "foe_10",
+          "foe_04",
+          "foe_23",
+          "foe_16"
         ],
         "baseLevelBL1": 7,
         "playerCombatPos": [
@@ -2120,10 +2120,10 @@
         "isBoss": false,
         "fixedFoeId": null,
         "foePool": [
-          "titan_26",
-          "titan_27",
-          "titan_24",
-          "titan_22"
+          "foe_26",
+          "foe_27",
+          "foe_24",
+          "foe_22"
         ],
         "baseLevelBL1": 8,
         "playerCombatPos": [
@@ -2331,9 +2331,9 @@
         "encounterIndex": 10,
         "isTutorial": false,
         "isBoss": true,
-        "fixedFoeId": "titan_17",
+        "fixedFoeId": "foe_17",
         "foePool": [
-          "titan_17"
+          "foe_17"
         ],
         "baseLevelBL1": 12,
         "playerCombatPos": [
@@ -2519,9 +2519,9 @@
         "encounterIndex": 11,
         "isTutorial": false,
         "isBoss": true,
-        "fixedFoeId": "titan_07",
+        "fixedFoeId": "foe_07",
         "foePool": [
-          "titan_07"
+          "foe_07"
         ],
         "baseLevelBL1": 50,
         "midFightChoiceThresholdHP": 0.33,
@@ -2706,9 +2706,9 @@
         "isBoss": false,
         "fixedFoeId": null,
         "foePool": [
-          "titan_26",
-          "titan_23",
-          "titan_24"
+          "foe_26",
+          "foe_23",
+          "foe_24"
         ],
         "baseLevelBL1": 6,
         "playerCombatPos": [
@@ -2885,8 +2885,8 @@
         "isBoss": false,
         "fixedFoeId": null,
         "foePool": [
-          "titan_19",
-          "titan_20"
+          "foe_19",
+          "foe_20"
         ],
         "baseLevelBL1": 8,
         "playerCombatPos": [
@@ -3006,7 +3006,7 @@
       "id": "NODE_14A",
       "name": "The Tide Door",
       "zone": "ZONE_D_DUNGEON_SCIFI",
-      "modelPath": "assets/models/arenas/node_14a_obelisk_rotunda.glb",
+      "modelPath": "assets/models/arenas/node_14a_tide_door.glb",
       "musicExplorationTrack": "track_07",
       "musicCombatTrack": "track_08",
       "arenaGeometryRecipe": {
@@ -3287,9 +3287,9 @@
         "isBoss": false,
         "fixedFoeId": null,
         "foePool": [
-          "titan_23",
-          "titan_13",
-          "titan_05"
+          "foe_23",
+          "foe_13",
+          "foe_05"
         ],
         "baseLevelBL1": 9,
         "playerCombatPos": [
@@ -3388,7 +3388,7 @@
       "id": "NODE_15",
       "name": "The Counting Vault",
       "zone": "ZONE_D_DUNGEON_SCIFI",
-      "modelPath": "assets/models/arenas/node_15_soul_cell_kuero.glb",
+      "modelPath": "assets/models/arenas/node_15_counting_vault.glb",
       "musicExplorationTrack": "track_07",
       "musicCombatTrack": "track_08",
       "arenaGeometryRecipe": {
@@ -3454,9 +3454,9 @@
         "isTutorial": false,
         "isBoss": true,
         "throatVaultKey": "tallywife",
-        "fixedFoeId": "titan_21",
+        "fixedFoeId": "foe_21",
         "foePool": [
-          "titan_21"
+          "foe_21"
         ],
         "baseLevelBL1": 50,
         "preFightCutsceneId": "SCENE_07B_TALLYWIFE",
@@ -3557,7 +3557,7 @@
       "id": "NODE_16",
       "name": "The Windlass Pit",
       "zone": "ZONE_D_DUNGEON_SCIFI",
-      "modelPath": "assets/models/arenas/node_16_soul_cell_gortoel.glb",
+      "modelPath": "assets/models/arenas/node_16_windlass_pit.glb",
       "musicExplorationTrack": "track_07",
       "musicCombatTrack": "track_08",
       "arenaGeometryRecipe": {
@@ -3623,9 +3623,9 @@
         "isTutorial": false,
         "isBoss": true,
         "throatVaultKey": "windlass",
-        "fixedFoeId": "titan_25",
+        "fixedFoeId": "foe_25",
         "foePool": [
-          "titan_25"
+          "foe_25"
         ],
         "baseLevelBL1": 100,
         "preFightCutsceneId": "SCENE_07C_WINDLASS",
@@ -3726,7 +3726,7 @@
       "id": "NODE_17",
       "name": "The Brine Cistern",
       "zone": "ZONE_D_DUNGEON_SCIFI",
-      "modelPath": "assets/models/arenas/node_17_soul_cell_ealoseum.glb",
+      "modelPath": "assets/models/arenas/node_17_brine_cistern.glb",
       "musicExplorationTrack": "track_07",
       "musicCombatTrack": "track_08",
       "arenaGeometryRecipe": {
@@ -3792,9 +3792,9 @@
         "isTutorial": false,
         "isBoss": true,
         "throatVaultKey": "briner",
-        "fixedFoeId": "titan_18",
+        "fixedFoeId": "foe_18",
         "foePool": [
-          "titan_18"
+          "foe_18"
         ],
         "baseLevelBL1": 150,
         "preFightCutsceneId": "SCENE_07D_BRINER",
@@ -3895,7 +3895,7 @@
       "id": "NODE_18",
       "name": "The Root",
       "zone": "ZONE_D_DUNGEON_SCIFI",
-      "modelPath": "assets/models/arenas/node_18_rebirth_chamber.glb",
+      "modelPath": "assets/models/arenas/node_18_root.glb",
       "musicExplorationTrack": "track_07",
       "musicCombatTrack": "track_08",
       "musicPhase2Track": "track_11",
@@ -3974,14 +3974,14 @@
         "encounterIndex": 18,
         "isTutorial": false,
         "isBoss": true,
-        "fixedFoeId": "titan_28",
-        "phase2FoeId": "titan_08",
+        "fixedFoeId": "foe_28",
+        "phase2FoeId": "foe_08",
         "zeroHealTransition": true,
         "preFightCutsceneId": "SCENE_08A_BELLMAN",
         "phase2CutsceneId": "SCENE_08B_THE_ROOT",
         "victoryCutsceneId": "SCENE_08C_DAWN_CAUSEWAY",
         "foePool": [
-          "titan_28"
+          "foe_28"
         ],
         "baseLevelBL1": 200,
         "playerCombatPos": [
@@ -4056,7 +4056,7 @@
       "id": "ARENA_DRY_DOCK",
       "name": "The Dry Dock (Survivor & 1v1 Versus)",
       "zone": "ZONE_A_EXTERIOR",
-      "modelPath": "assets/models/arenas/arena_coliseum.glb",
+      "modelPath": "assets/models/arenas/arena_dry_dock.glb",
       "musicExplorationTrack": "track_02",
       "musicCombatTrack": "track_04",
       "arenaGeometryRecipe": {
@@ -4125,37 +4125,37 @@
         "isArenaMode": true,
         "fixedFoeId": null,
         "foePool": [
-          "titan_01",
-          "titan_06",
-          "titan_09",
-          "titan_14",
-          "titan_02",
-          "titan_03",
-          "titan_04",
-          "titan_05",
-          "titan_10",
-          "titan_11",
-          "titan_12",
-          "titan_13",
-          "titan_15",
-          "titan_16",
-          "titan_19",
-          "titan_20",
-          "titan_22",
-          "titan_23",
-          "titan_24",
-          "titan_26",
-          "titan_27"
+          "foe_01",
+          "foe_06",
+          "foe_09",
+          "foe_14",
+          "foe_02",
+          "foe_03",
+          "foe_04",
+          "foe_05",
+          "foe_10",
+          "foe_11",
+          "foe_12",
+          "foe_13",
+          "foe_15",
+          "foe_16",
+          "foe_19",
+          "foe_20",
+          "foe_22",
+          "foe_23",
+          "foe_24",
+          "foe_26",
+          "foe_27"
         ],
         "milestoneBossPool": [
-          "titan_10",
-          "titan_26",
-          "titan_19",
-          "titan_17",
-          "titan_21",
-          "titan_25",
-          "titan_18",
-          "titan_07"
+          "foe_10",
+          "foe_26",
+          "foe_19",
+          "foe_17",
+          "foe_21",
+          "foe_25",
+          "foe_18",
+          "foe_07"
         ],
         "baseLevelBL1": 1,
         "playerCombatPos": [

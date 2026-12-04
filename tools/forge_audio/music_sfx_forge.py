@@ -178,7 +178,7 @@ TRACK_SPECS = [
 ]
 
 ALL_37_CUES = [
-    "slash_whoosh", "titan_whoosh_light", "titan_whoosh_heavy",
+    "slash_whoosh", "foe_whoosh_light", "foe_whoosh_heavy",
     "parry_clang", "parry_break_chord", "clash_lock_tick",
     "shield_block_thud", "shield_shatter", "dodge_evade",
     "hit_flesh_armor", "hit_huge", "hit_mega", "hit_ultra",
@@ -186,7 +186,7 @@ ALL_37_CUES = [
     "magic_ready", "magic_canvas_hum",
     "magic_cast_fire", "magic_cast_ice", "magic_cast_shock", "magic_cast_poison",
     "magic_cast_light", "magic_cast_dark", "magic_cast_heal", "magic_cast_shield",
-    "magic_fizzle", "infinity_blade_swing", "balloon_of_war_squeak",
+    "magic_fizzle", "relic_blade_swing", "balloon_of_war_squeak",
     "lady_finger_clack", "touch_of_death_chime",
     "loot_gold", "loot_chest", "loot_potion",
     "ui_tap", "ui_equip", "ui_mastered",
@@ -195,8 +195,8 @@ ALL_37_CUES = [
 # (target_dur_sec, room_preset, transient_snap_gain, foley_prompt)
 SFX_SPECS: Dict[str, Tuple[float, str, float, str]] = {
     "slash_whoosh": (0.32, "tight", 0.14, "close-mic foley recording of a sharp steel broadsword swinging fast through air, crisp aerodynamic blade whoosh"),
-    "titan_whoosh_light": (0.36, "courtyard", 0.14, "heavy medieval steel sword fast swing air whoosh foley, clean studio sound effect"),
-    "titan_whoosh_heavy": (0.58, "courtyard", 0.18, "massive iron greatsword deep heavy air swing whoosh with subtle metal armor movement foley"),
+    "foe_whoosh_light": (0.36, "courtyard", 0.14, "heavy medieval steel sword fast swing air whoosh foley, clean studio sound effect"),
+    "foe_whoosh_heavy": (0.58, "courtyard", 0.18, "massive iron greatsword deep heavy air swing whoosh with subtle metal armor movement foley"),
     "parry_clang": (0.72, "courtyard", 0.24, "two forged medieval steel longswords clashing sharply together, bright natural metallic parry ring foley"),
     "parry_break_chord": (1.20, "cathedral", 0.26, "heavy forged steel sword parry impact with deep blacksmith anvil resonance, cinematic melee foley"),
     "clash_lock_tick": (0.44, "tight", 0.20, "steel sword blades scraping and locking together, crisp metallic friction grind foley"),
@@ -221,7 +221,7 @@ SFX_SPECS: Dict[str, Tuple[float, str, float, str]] = {
     "magic_cast_heal": (0.98, "cathedral", 0.05, "warm acoustic concert harp glissando and gentle crystal wind chime"),
     "magic_cast_shield": (0.98, "cathedral", 0.18, "heavy forged iron vault door locking with deep bronze gong hum foley"),
     "magic_fizzle": (0.42, "tight", 0.10, "wet gunpowder fuse sizzle and soft ash puff extinguishing foley"),
-    "infinity_blade_swing": (0.48, "courtyard", 0.16, "heavy resonant Damascus steel greatsword swing with singing harmonic blade ring whoosh"),
+    "relic_blade_swing": (0.48, "courtyard", 0.16, "heavy resonant Damascus steel greatsword swing with singing harmonic blade ring whoosh"),
     "balloon_of_war_squeak": (0.32, "tight", 0.12, "inflated rubber balloon bounce and funny squeaky rubber rub foley"),
     "lady_finger_clack": (0.28, "tight", 0.18, "dry hollow animal bones knocking sharply together, crisp bone clack foley"),
     "touch_of_death_chime": (0.72, "cathedral", 0.10, "dark antique iron church bell tolling once with cold wind breath"),

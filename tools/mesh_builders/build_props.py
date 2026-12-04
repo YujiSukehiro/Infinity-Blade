@@ -14,7 +14,7 @@ strictly grounded at `yMin = 0.000m` (`Test 11` & `test_asset_integrity.mjs` & `
                                studs + winged Skerrant Sun-Lockplate, Aegis keyhole & clawed golden feet!
   5. `prop_key_skeleton.glb` — Pierced 4-lobe Gothic Quatrefoil & Lamp Court Keyhole bow, spiral-fluted shaft,
                                5-tooth skeleton ward bit & glowing cyan Aegis core!
-  6. `prop_obelisk.glb`      — OpenCASCADE B-Rep tapered Root monolith + stepped dais + 16 discrete etched
+  6. `prop_tide_lock.glb`      — OpenCASCADE B-Rep tapered Root monolith + stepped dais + 16 discrete etched
                                Skerrant rune strokes across all 4 faces + sword-slot iris & golden pyramidion!
 """
 from __future__ import annotations
@@ -264,7 +264,7 @@ def build_upgraded_key_skeleton() -> ba.MultiMaterialSceneBuilder:
 
 
 def build_upgraded_tide_door() -> ba.MultiMaterialSceneBuilder:
-    b = ba.build_prop_obelisk()
+    b = ba.build_prop_tide_lock()
     # Inlay 20 Discrete Angular Skerrant Aegis Rune Chevrons & Cross-Ticks along +Z / -Z monolith faces!
     rune_parts = []
     for sz_sgn in (-1.0, 1.0):
@@ -297,7 +297,7 @@ def main() -> None:
         ("prop_key_skeleton.glb", build_upgraded_key_skeleton),
         ("prop_gold_bag.glb",     build_upgraded_gold_bag),
         ("prop_potion_vial.glb",  build_upgraded_potion_vial),
-        ("prop_obelisk.glb",      build_upgraded_tide_door),
+        ("prop_tide_lock.glb",      build_upgraded_tide_door),
     ]
     ba.PROPS_OUT_DIR.mkdir(parents=True, exist_ok=True)
     summary = []

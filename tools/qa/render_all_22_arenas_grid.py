@@ -5,7 +5,7 @@ Cycle 06 Full 22-Arena Architectural Contact Sheet Auditor (`tools/qa/render_all
 Renders a `6 × 4` labeled 3D widescreen contact sheet (`build/previews/iter06_all_22_arenas_grid.png`)
 across ALL 22 canonical `.glb` arenas (`NODE_00..NODE_18` + `ARENA_DRY_DOCK`, plus 2 close-up architectural
 detail cells) from their canonical duel/arrival cameras in `public/assets/data/castle_nodes.json`, with:
-  - Equirectangular zone skybox panoramas (`sky_storm_cliffs`, `sky_throne_golden`, `sky_rebirth_cavern`)
+  - Equirectangular zone skybox panoramas (`sky_storm_cliffs`, `sky_throne_golden`, `sky_root_cavern`)
   - GGX PBR Metallic-Roughness + Tangent-Space Normal Maps + ORM Ambient Occlusion
   - Multi-Point Brazier / Aegis Point-Light Illumination matching `renderer_pbr.js`
   - HDR Emissive + Gaussian Bloom + ACES Filmic Tonemapping (2x2 SSAA)
@@ -99,7 +99,7 @@ ZONE_PROFILES = {
         "rim_col": np.array([0.52, 0.98, 1.24], dtype=np.float32),
         "fog_col": np.array([0.060, 0.116, 0.178], dtype=np.float32),
         "fog_density": 0.0110,
-        "panorama": "assets/textures/sky_rebirth_cavern.webp",
+        "panorama": "assets/textures/sky_root_cavern.webp",
         "sky_exposure": 0.96,
         "point_lights": np.array(
             [
@@ -602,7 +602,7 @@ def main() -> None:
         ("potion", "assets/models/props/prop_potion_vial.glb"),
         ("wooden", "assets/models/props/prop_chest_wooden.glb"),
         ("ornate", "assets/models/props/prop_chest_ornate.glb"),
-        ("tide_door", "assets/models/props/prop_obelisk.glb"),
+        ("tide_door", "assets/models/props/prop_tide_lock.glb"),
     ]:
         pscene = load_scene_from_path_or_bytes(WORKSPACE / "public" / prel)
         pdcs, _, _ = pscene.collect_posed_drawcalls(None, 0.0)

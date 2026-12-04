@@ -47,11 +47,11 @@ test('1. All 6 Photorealistic 16:9 FLUX.2 Concept/Veo-3.1 Ingredient Plates & 15
   }
 
   const expectedTurnarounds = [
-    'siris_arm_01_rgba.png',
-    'siris_arm_05_rgba.png',
-    'titan_07_rgba.png',
-    'titan_09_rgba.png',
-    'titan_17_rgba.png',
+    'hero_arm_01_rgba.png',
+    'hero_arm_05_rgba.png',
+    'foe_07_rgba.png',
+    'foe_09_rgba.png',
+    'foe_17_rgba.png',
     'wpn_43_rgba.png',
     'wpn_22_rgba.png',
     'wpn_01_rgba.png',
@@ -116,11 +116,11 @@ test('2. All 8 Rebuilt Hero Blades, Shields & Helms Carry Full Raycast-Baked PBR
 
 test('3. All 5 Rebuilt Hero Characters Carry High-to-Low Baked Normal/Cavity/ORM Maps, Calibrated Sockets, Native Animations & HY-Motion Weight Transfer', () => {
   const charSpecs = [
-    { rel: 'assets/models/equipment/siris_arm_01.glb', minAnims: 85, headless: true },
-    { rel: 'assets/models/equipment/siris_arm_05.glb', minAnims: 85, headless: true },
-    { rel: 'assets/models/characters/titan_07.glb', minAnims: 65, headless: false },
-    { rel: 'assets/models/characters/titan_09.glb', minAnims: 55, headless: false },
-    { rel: 'assets/models/characters/titan_17.glb', minAnims: 58, headless: false },
+    { rel: 'assets/models/equipment/hero_arm_01.glb', minAnims: 85, headless: true },
+    { rel: 'assets/models/equipment/hero_arm_05.glb', minAnims: 85, headless: true },
+    { rel: 'assets/models/characters/foe_07.glb', minAnims: 65, headless: false },
+    { rel: 'assets/models/characters/foe_09.glb', minAnims: 55, headless: false },
+    { rel: 'assets/models/characters/foe_17.glb', minAnims: 58, headless: false },
   ];
   const reqSockets = ['WeaponMountR', 'ShieldMountL', 'OffhandMountL', 'HeadMount', 'ChestMount'];
 
