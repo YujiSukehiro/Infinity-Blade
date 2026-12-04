@@ -381,7 +381,7 @@
         "firstEbbTuning": {
           "hpScale": 0.8,
           "damageScale": 0.5,
-          "animRateScale": 0.85
+          "animRateScale": 1
         },
         "encounterIndex": 1,
         "isTutorial": false,
