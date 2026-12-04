@@ -10,12 +10,12 @@ strictly grounded at `yMin = 0.000m` (`Test 11` & `test_asset_integrity.mjs` & `
                                drawstring + knotted tassels, and 22 embossed 24k gold coins spilling out!
   3. `prop_chest_wooden.glb` — `1024^3` TRELLIS oak chest + 4 wrought-iron arch straps + 36 domed iron rivets +
                                corner iron brackets + pierced keyhole escutcheon & heavy iron padlock!
-  4. `prop_chest_ornate.glb` — `1024^3` TRELLIS Deathless reliquary chest + iron/gold vault ribs + 36 golden
-                               studs + winged Pangean Sun-Lockplate, Aegis keyhole & clawed golden feet!
-  5. `prop_key_skeleton.glb` — Pierced 4-lobe Gothic Quatrefoil & Deathless Keyhole bow, spiral-fluted shaft,
+  4. `prop_chest_ornate.glb` — `1024^3` TRELLIS Lamp Court reliquary chest + iron/gold vault ribs + 36 golden
+                               studs + winged Skerrant Sun-Lockplate, Aegis keyhole & clawed golden feet!
+  5. `prop_key_skeleton.glb` — Pierced 4-lobe Gothic Quatrefoil & Lamp Court Keyhole bow, spiral-fluted shaft,
                                5-tooth skeleton ward bit & glowing cyan Aegis core!
   6. `prop_obelisk.glb`      — OpenCASCADE B-Rep tapered Rebirth monolith + stepped dais + 16 discrete etched
-                               Pangean rune strokes across all 4 faces + sword-slot iris & golden pyramidion!
+                               Skerrant rune strokes across all 4 faces + sword-slot iris & golden pyramidion!
 """
 from __future__ import annotations
 
@@ -198,7 +198,7 @@ def build_upgraded_chest_ornate() -> ba.MultiMaterialSceneBuilder:
     b = ba.build_prop_chest_ornate()
     sc = [1.84, 1.44, 1.58]
     y_off = 0.048
-    # Add 36 Domed 24k Gold Rib Studs + Winged Pangean Sun-Crest Flanking the Aegis Keyhole!
+    # Add 36 Domed 24k Gold Rib Studs + Winged Skerrant Sun-Crest Flanking the Aegis Keyhole!
     stud_parts = []
     for bx in (-0.36, -0.13, 0.13, 0.36):
         pts = ba._sample_forge_chest_arch_strap(sc, y_off, bx, outset=0.020, n_angles=9)
@@ -238,7 +238,7 @@ def build_upgraded_key_skeleton() -> ba.MultiMaterialSceneBuilder:
         ba.cyl_part(0.036, 0.034, 14, [0.0, 0.0, -0.22], axis="y"),
         ba.cyl_part(0.021, 0.43, 14, [0.0, 0.0, 0.115], axis="z"),
         ba.cone_part(0.021, 0.045, 10, [0.0, 0.0, 0.33], rot_x=math.pi * 0.5),
-        # Stepped 5-Tooth Deathless Skeleton Ward Bit Web (`+X` side, single connected assembly!)
+        # Stepped 5-Tooth Lamp Court Skeleton Ward Bit Web (`+X` side, single connected assembly!)
         ba.box_part([0.098, 0.018, 0.118], [0.056, 0.0, 0.235]),
         ba.box_part([0.028, 0.024, 0.124], [0.110, 0.0, 0.235]),
         ba.box_part([0.054, 0.022, 0.016], [0.080, 0.0, 0.183]),
@@ -265,7 +265,7 @@ def build_upgraded_key_skeleton() -> ba.MultiMaterialSceneBuilder:
 
 def build_upgraded_obelisk() -> ba.MultiMaterialSceneBuilder:
     b = ba.build_prop_obelisk()
-    # Inlay 20 Discrete Angular Pangean Aegis Rune Chevrons & Cross-Ticks along +Z / -Z monolith faces!
+    # Inlay 20 Discrete Angular Skerrant Aegis Rune Chevrons & Cross-Ticks along +Z / -Z monolith faces!
     rune_parts = []
     for sz_sgn in (-1.0, 1.0):
         for ri, ry in enumerate((0.46, 0.62, 0.78, 1.18, 1.30)):

@@ -1,5 +1,5 @@
 /**
- * Cycle 45 — Cohesive Castle Architecture, Zero Wall-Clipping Paths, 42 Landmark Vantages
+ * Cycle 45 — Cohesive Stack Architecture, Zero Wall-Clipping Paths, 42 Landmark Vantages
  * & Diegetic 3D Map Loot Discovery Verification Suite (`tests/test_cohesive_map_and_3d_loot_v45.mjs`)
  */
 
@@ -700,7 +700,7 @@ test('4. Cold-Boot App Shell Stays Comfortably < 2.0 MiB (< 1.985 MiB) & Cycle 3
 /* 5. Native Embedded Character Clips Only (sharedRetargetFallbackCount === 0)*/
 /* -------------------------------------------------------------------------- */
 
-test('5. Spawned Siris & Titan GLBs Play Native Embedded Animations Exclusively (sharedRetargetFallbackCount === 0, zero forge_shared_clips auto-load)', async () => {
+test('5. Spawned Renn & Wrecker GLBs Play Native Embedded Animations Exclusively (sharedRetargetFallbackCount === 0, zero forge_shared_clips auto-load)', async () => {
   const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
   const sampleModels = [
     'assets/models/equipment/siris_arm_01.glb',

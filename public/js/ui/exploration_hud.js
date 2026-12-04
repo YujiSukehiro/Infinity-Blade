@@ -416,7 +416,7 @@ if(loot.kind==="chest"){if(isOrnateChest){badgeText=isKeyLocked
 }else if(loot.kind==="potion"){badgeText=`✦ ${loot.label || "HEALTH VIAL"}`;
 }else if(loot.kind==="obelisk"){badgeText=this.state.ownsInfinityBlade
 ?"⛩️ INSERT DEAD RECKONING"
-:"⛩️ ANCIENT OBELISK SLOT";
+:"⛩️ TIDE DOOR KEYWAY";
 }else{badgeText=`✦ ${loot.label || "GOLD BAG"}`;
 }
 const contentSig=`${loot.kind || "loot"}|${loot.id || ""}|${isOrnateChest ? 1 : 0}|${isKeyLocked ? 1 : 0}|${isDiegeticPickup ? 1 : 0}|${isDiegeticChest ? 1 : 0}|${badgeText}|${isLootGuidedDest ? 1 : 0}`;
@@ -527,7 +527,7 @@ entry.el.className=`ib-world-node${isEngageGuidedDest ? " is-guided-destination"
 entry.el.setAttribute("data-world-poi","DUEL");
 entry.el.setAttribute("data-hotspot-id",String(tp.id||"titan"));
 entry.el.setAttribute("aria-label",`Challenge ${tp.name} Level ${tp.level}`);
-entry.el.innerHTML=`<div class="ib-engage-reticle" title="Engage Titan"><svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="16" stroke="rgba(255,214,132,0.55)" stroke-width="1.2" stroke-dasharray="5 4" /><line x1="10" y1="30" x2="30" y2="10" stroke="#fff6ec" stroke-width="2.8" /><line x1="11" y1="23" x2="17" y2="29" stroke="#ffd27d" stroke-width="2.4" /><line x1="30" y1="30" x2="10" y2="10" stroke="#fff6ec" stroke-width="2.8" /><line x1="29" y1="23" x2="23" y2="29" stroke="#ffd27d" stroke-width="2.4" /></svg></div><div class="ib-engage-plate">${escapeHtml(tp.name)} • LVL ${tp.level}</div>`;
+entry.el.innerHTML=`<div class="ib-engage-reticle" title="Engage Wrecker"><svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="16" stroke="rgba(255,214,132,0.55)" stroke-width="1.2" stroke-dasharray="5 4" /><line x1="10" y1="30" x2="30" y2="10" stroke="#fff6ec" stroke-width="2.8" /><line x1="11" y1="23" x2="17" y2="29" stroke="#ffd27d" stroke-width="2.4" /><line x1="30" y1="30" x2="10" y2="10" stroke="#fff6ec" stroke-width="2.8" /><line x1="29" y1="23" x2="23" y2="29" stroke="#ffd27d" stroke-width="2.4" /></svg></div><div class="ib-engage-plate">${escapeHtml(tp.name)} • LVL ${tp.level}</div>`;
 }
 const leftCss=`${tx}%`;
 const topCss=`${ty}%`;

@@ -4,10 +4,10 @@ v47 Next-Gen Neural High-Poly Character Sculptor, Raycast Cage Baker & HY-Motion
 (`tools/forge_v3_meshes/forge_hero_characters.py`)
 
 Rebuilds the 5 Prologue + River Bridge Vertical Slice Hero Characters:
-  - `public/assets/models/equipment/siris_arm_01.glb` (Siris River Bridge Gunmetal-Silver Gothic Knight)
-  - `public/assets/models/equipment/siris_arm_05.glb` (Ausar Prologue Riveted Silver-Iron & Bronze Adamant Plate)
+  - `public/assets/models/equipment/siris_arm_01.glb` (Renn River Bridge Gunmetal-Silver Gothic Knight)
+  - `public/assets/models/equipment/siris_arm_05.glb` (Renn Prologue Riveted Silver-Iron & Bronze Adamant Plate)
   - `public/assets/models/characters/titan_07.glb`    (The Keeper of the False Light — Ivory-Gold Sovereign Plate, 7-Spire Solar Crown & Royal Crimson Mantle)
-  - `public/assets/models/characters/titan_17.glb`    (The Dark Knight — Blackened-Obsidian Engraved Gothic Plate & Ribbed Demon Horns, 0 plastic cones!)
+  - `public/assets/models/characters/titan_17.glb`    (the Shingle Reeve — Blackened-Obsidian Engraved Gothic Plate & Ribbed Demon Horns, 0 plastic cones!)
   - `public/assets/models/characters/titan_09.glb`    (Figurehead-Bearer — Weathered Cast-Iron Siege Brute, T-Visor War-Helm & Curved Ram Horns, 0 sci-fi pods!)
 
 Preserves 100% of calibrated 59-joint `Make-It-Animatable` + `SOMA-X` skeletons, `inverseBindMatrices`,
@@ -210,7 +210,7 @@ def project_character_3d_from_neural_plate(
     met_v = bsample(plate["metallic"])
     cav_v = bsample(plate["cavity"])
 
-    # On back-facing head vertices (`t_y > 0.82` and `z < -0.01` on full-body Titans), soften facial visor slits
+    # On back-facing head vertices (`t_y > 0.82` and `z < -0.01` on full-body Wreckers), soften facial visor slits
     # into smooth brushed rear helmet cranium metal!
     if not is_headless_armor:
         back_head = (t_y > 0.83) & (N[:, 2] < -0.15)
@@ -409,7 +409,7 @@ def _remap_raidriar_crown_uvs_into_rect(
     V_crown: np.ndarray,
     uv_rect: Tuple[float, float, float, float],
 ) -> np.ndarray:
-    """Replaces 1x1 flat swatch UVs on Raidriar's 7-spire solar crown with real planar filigree UVs!"""
+    """Replaces 1x1 flat swatch UVs on the Keeper's 7-spire solar crown with real planar filigree UVs!"""
     u0, v0, u1, v1 = uv_rect
     xmin, xmax = float(V_crown[:, 0].min()), float(V_crown[:, 0].max())
     ymin, ymax = float(V_crown[:, 1].min()), float(V_crown[:, 1].max())
@@ -862,12 +862,12 @@ def rebuild_single_hero_character(cfg: Dict) -> Dict:
     # 2. Weld sculpted UV-mapped medieval silhouette accents (`titan_07` crown + crimson royal tabard, `titan_17` horns, `titan_09` helm+horns)
     custom_override_fn = None
     if cid == "titan_07":
-        # Upgrade Raidriar's 7-spire solar crown vertices (`17950:`) to real non-overlapping filigree UVs
+        # Upgrade the Keeper's 7-spire solar crown vertices (`17950:`) to real non-overlapping filigree UVs
         if V.shape[0] > 17950:
             rect_c = _allocate_uv_rect(uv_occ, 160, 160)
             UV[17950:] = _remap_raidriar_crown_uvs_into_rect(UV[17950:], V[17950:], rect_c)
 
-        # Match `final_step_135.png`: Raidriar's deep royal crimson loin-tabard & left shoulder sovereign mantle!
+        # Match `final_step_135.png`: the Keeper's deep royal crimson loin-tabard & left shoulder sovereign mantle!
         ymax_r = float(V[:, 1].max())
         def raidriar_crimson_and_gold_override(Vh, Nh, alb, hgt, rgh, met):
             # Front/back central loin-tabard (`|x| < 0.115`, `y ∈ [0.34*H .. 0.52*H]`) + left shoulder drape (`x > 0.14`, `y ∈ [0.68*H .. 0.80*H]`, `z < 0.06`)

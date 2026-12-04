@@ -53,8 +53,8 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORKSPACE_ROOT = path.resolve(__dirname, '..');
 
-test('1. Complete 28-Titan IB1 Bestiary, 5 Rigs, 24-Bone Contract & JSON Catalog Sync', () => {
-  assert.equal(TITANS_DB.length, 28, 'Must contain all 28 canonical IB1 Titans & Bosses');
+test('1. Complete 28-Titan Ebbsworn Bestiary, 5 Rigs, 24-Bone Contract & JSON Catalog Sync', () => {
+  assert.equal(TITANS_DB.length, 28, 'Must contain all 28 canonical Ebbsworn Wreckers & Bosses');
 
   // Verify exact IDs titan_01 .. titan_28 and canonical spot-checks from #31
   for (let i = 1; i <= 28; i += 1) {
@@ -106,8 +106,8 @@ test('1. Complete 28-Titan IB1 Bestiary, 5 Rigs, 24-Bone Contract & JSON Catalog
   assert.deepEqual(parsed.boneIndices['15'], 'WeaponMount.R');
 });
 
-test('2. Procedural Pangean Naming, Castle Node Spawn Pools, Scaling & 5-Modifier XP / 1-over-N Split', () => {
-  // Story bosses keep exact names; regular Titans generate deterministic Pangean titles
+test('2. Procedural Skerrant Naming, Stack Node Spawn Pools, Scaling & 5-Modifier XP / 1-over-N Split', () => {
+  // Story bosses keep exact names; regular Wreckers generate deterministic Skerrant titles
   assert.equal(generateTitanDisplayName('titan_07', { seed: 42 }), 'The Keeper of the False Light');
   assert.equal(generateTitanDisplayName('titan_18', { seed: 42 }), 'The Briner');
   const regName1 = generateTitanDisplayName('titan_01', { seed: 42, bloodline: 2, nodeId: 'NODE_02' });
@@ -140,7 +140,7 @@ test('2. Procedural Pangean Naming, Castle Node Spawn Pools, Scaling & 5-Modifie
   assert.equal(lv1Hg.slashDmg, 29);
   assert.equal(lv1Hg.chopDmg, 58);
 
-  // Arena 6-tier playable Titan progression (`Figurehead-Bearer` +25 -> `The God King` +60)
+  // Arena 6-tier playable Wrecker progression (`Figurehead-Bearer` +25 -> `the Keeper` +60)
   assert.equal(ARENA_MULTIPLAYER_TITANS.length, 6);
   assert.equal(ARENA_MULTIPLAYER_TITANS[0].titanId, 'titan_09');
   assert.equal(ARENA_MULTIPLAYER_TITANS[0].statAttackBonus, 25);
@@ -197,7 +197,7 @@ test('3. All 16 Attack Chains, Parry Dot-Product Math, Rising-Scoop Dodges & Und
   // Verify Parry Vector Math (`|dot| >= cos(45°)`)
   const lrSwing = ATTACK_CHAINS.A3.strikes[0]; // L->R (`enemyVector2D = [+1, 0]`)
   assert.equal(isParryAngleValid(lrSwing, DIR_VECTORS.L, { strictOpposingOnly: true }), true);
-  assert.equal(isParryAngleValid(lrSwing, DIR_VECTORS.R, { strictOpposingOnly: false }), true); // Authentic IB1 colinear parry
+  assert.equal(isParryAngleValid(lrSwing, DIR_VECTORS.R, { strictOpposingOnly: false }), true); // Authentic Ebbsworn colinear parry
   assert.equal(isParryAngleValid(lrSwing, DIR_VECTORS.R, { strictOpposingOnly: true }), false); // Disabled in strict mode
   assert.equal(isParryAngleValid(lrSwing, DIR_VECTORS.U), false); // Perpendicular 90° fails!
 
@@ -218,7 +218,7 @@ test('3. All 16 Attack Chains, Parry Dot-Product Math, Rising-Scoop Dodges & Und
 });
 
 test('4. Stepback Whiff, Hit-1 Flurry Abort, Scratch! & 1st/2nd RIG_D_GIANT Weapon Disarms', () => {
-  // Archarin / Assassin A3 Stepback: slashing during retreat whiffs "Missed!", parrying Hit 1 aborts flurry!
+  // the Cantor / Assassin A3 Stepback: slashing during retreat whiffs "Missed!", parrying Hit 1 aborts flurry!
   const assassinAi = new EnemyAIController('titan_02', { level: 25, seed: 10 });
   assassinAi.activeChain = ATTACK_CHAINS.A3;
   assassinAi.state = AI_STATES.STEPBACK_RETREAT;
@@ -250,7 +250,7 @@ test('4. Stepback Whiff, Hit-1 Flurry Abort, Scratch! & 1st/2nd RIG_D_GIANT Weap
   assert.equal(knightAi.hp, hpBefore - 40);
   assert.equal(knightAi.state, AI_STATES.WINDUP_TELEGRAPH, 'Scratch must NOT interrupt enemy windup');
 
-  // Test Tide-Ox (`titan_22`) 1st & 2nd Weapon Disarm (`D1 -> D2 -> D3`), while Gortoel (`titan_25`) is undisarmable
+  // Test Tide-Ox (`titan_22`) 1st & 2nd Weapon Disarm (`D1 -> D2 -> D3`), while the Windlass (`titan_25`) is undisarmable
   const trollAi = new EnemyAIController('titan_22', { level: 15, seed: 5 });
   assert.equal(trollAi.currentWeaponId, 'wpn_31'); // Brunt
   trollAi.activeChain = ATTACK_CHAINS.D1;
@@ -268,18 +268,18 @@ test('4. Stepback Whiff, Hit-1 Flurry Abort, Scratch! & 1st/2nd RIG_D_GIANT Weap
   assert.equal(trollAi.currentWeaponId, 'bare_fists');
   assert.deepEqual(trollAi.normalChains, ['D3']);
 
-  // Gortoel (`titan_25`) never disarms his skeleton-bound pillar
+  // the Windlass (`titan_25`) never disarms his skeleton-bound pillar
   const gortoelAi = new EnemyAIController('titan_25', { ngPlusCycle: 0, seed: 8 });
   const gSuper = gortoelAi.activatePlayerSuper();
   assert.equal(gSuper.giantDisarm, null);
   assert.equal(gortoelAi.currentWeaponId, 'prop_skeleton_pillar');
-  // Gortoel takes 1.5x Fire damage
+  // the Windlass takes 1.5x Fire damage
   const gFire = gortoelAi.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: 'Fire', weaponElemDmg: 100, isSuperSlash: true });
   assert.equal(gFire.elementalDamage, 150);
 });
 
-test('5. Prologue Dark Knight, Raidriar Lv 50 vs Lv 100+ Immunity & 33% HP Disarm Choice', () => {
-  // Prologue Dark Knight triggers Raidriar execution cutscene on 2nd landed hit
+test('5. Prologue Shingle Reeve, the Keeper Lv 50 vs Lv 100+ Immunity & 33% HP Disarm Choice', () => {
+  // Prologue Shingle Reeve triggers the Keeper execution cutscene on 2nd landed hit
   const prologueDk = new EnemyAIController('titan_17', { isPrologueTutorial: true, seed: 1 });
   assert.equal(prologueDk.stats.slashDmg, 15);
   prologueDk.update(0.7); // Enter Neutral Guard (0.45s opening window)
@@ -289,7 +289,7 @@ test('5. Prologue Dark Knight, Raidriar Lv 50 vs Lv 100+ Immunity & 33% HP Disar
   assert.equal(hit2.outcome, 'PROLOGUE_RAIDRIAR_INTERVENTION');
   assert.equal(hit2.triggersCutscene, 'SCENE_01_SACRIFICE_EXECUTION');
 
-  // Raidriar Level 50 (First Kill): takes Magic/Elemental damage & triggers 33% HP "Join Me" Disarm Choice
+  // the Keeper Level 50 (First Kill): takes Magic/Elemental damage & triggers 33% HP TEND Disarm Choice
   const gk50 = new EnemyAIController('titan_07', { godKingKills: 0, ngPlusCycle: 0, seed: 2 });
   assert.equal(gk50.stats.level, 50);
   assert.equal(gk50.stats.maxHp, 6500);
@@ -299,18 +299,18 @@ test('5. Prologue Dark Knight, Raidriar Lv 50 vs Lv 100+ Immunity & 33% HP Disar
   assert.equal(magic50.outcome, 'MAGIC_HIT_STUN');
   assert.equal(magic50.damageDealt, 500);
 
-  // Drop Raidriar below 33% HP (<= 2145 HP) -> triggers MID_FIGHT_DISARM_CHOICE
+  // Drop the Keeper below 33% HP (<= 2145 HP) -> triggers MID_FIGHT_DISARM_CHOICE
   const pushToChoice = gk50.applyPlayerAttack({ rawPhysDmg: 4000 });
   assert.equal(pushToChoice.outcome, 'RAIDRIAR_MID_FIGHT_DISARM');
   assert.equal(gk50.state, AI_STATES.MID_FIGHT_DISARM_CHOICE);
 
   // Player taps Fallen Sword -> enters Phase 2 Enraged Fury!
-  const reclaim = gk50.chooseReclaimSword();
+  const reclaim = gk50.chooseBreakLens();
   assert.equal(reclaim.accepted, true);
   assert.equal(reclaim.phase, 2);
   assert.equal(gk50.raidriarPhase, 2);
 
-  // Raidriar Level 100 (Post-1st Kill): 100% IMMUNE to ALL Magic & Elemental Damage!
+  // the Keeper Level 100 (Post-1st Kill): 100% IMMUNE to ALL Magic & Elemental Damage!
   const gk100 = new EnemyAIController('titan_07', { godKingKills: 1, ngPlusCycle: 0, seed: 2 });
   assert.equal(gk100.stats.level, 100);
   assert.equal(gk100.stats.maxHp, 19500);
@@ -328,8 +328,8 @@ test('5. Prologue Dark Knight, Raidriar Lv 50 vs Lv 100+ Immunity & 33% HP Disar
   assert.equal(elemHit100.elementBanner, 'IMMUNE!');
 });
 
-test('6. Ealoseum Dual Fire+Drain Shield-Bleed & NODE_18 Zero Mech -> Archarin Zero-Heal Mirror Duel', () => {
-  // Ealoseum (`titan_18`, Lv 150, +100/NG+) bleeds Fire+Drain through unresisted shields & heals himself!
+test('6. the Briner Dual Fire+Drain Shield-Bleed & NODE_18 Bellman -> the Cantor Zero-Heal Mirror Duel', () => {
+  // the Briner (`titan_18`, Lv 150, +100/NG+) bleeds Fire+Drain through unresisted shields & heals himself!
   const ealoseum = new EnemyAIController('titan_18', { ngPlusCycle: 0, seed: 9 });
   assert.equal(ealoseum.stats.level, 150);
   assert.equal(ealoseum.stats.maxHp, 42000);
@@ -337,7 +337,7 @@ test('6. Ealoseum Dual Fire+Drain Shield-Bleed & NODE_18 Zero Mech -> Archarin Z
   ealoseum.activeChain = ATTACK_CHAINS.B2;
   ealoseum._beginStrikeWindup(0);
 
-  // Block WITHOUT Fire or Drain resistance -> bleeds elemental damage & heals Ealoseum!
+  // Block WITHOUT Fire or Drain resistance -> bleeds elemental damage & heals the Briner!
   const unresistedBlock = ealoseum.resolvePlayerBlock({
     playerShieldHp: 50,
     shieldResistances: ['Ice'],
@@ -346,7 +346,7 @@ test('6. Ealoseum Dual Fire+Drain Shield-Bleed & NODE_18 Zero Mech -> Archarin Z
   assert.equal(unresistedBlock.outcome, 'BLOCKED_CONTINUE');
   assert.equal(unresistedBlock.physicalDamage, 0);
   assert.ok(unresistedBlock.elementalBleedDamage > 0, 'Unresisted Fire+Drain must bleed through shield');
-  assert.ok(unresistedBlock.enemyHealed > 0, 'Unresisted Drain must heal Ealoseum');
+  assert.ok(unresistedBlock.enemyHealed > 0, 'Unresisted Drain must heal the Briner');
   assert.equal(ealoseum.hp, 30000 + unresistedBlock.enemyHealed);
   assert.equal(ealoseum.ealoseumDetectedShieldTurtle, true);
 
@@ -359,11 +359,11 @@ test('6. Ealoseum Dual Fire+Drain Shield-Bleed & NODE_18 Zero Mech -> Archarin Z
   assert.equal(dragoorBlock.elementalBleedDamage, 0);
   assert.equal(dragoorBlock.enemyHealed, 0);
 
-  // NG+1 Ealoseum scales +100 levels -> Lv 250
+  // NG+1 the Briner scales +100 levels -> Lv 250
   const ealoseumNg1 = computeEnemyStats('titan_18', { ngPlusCycle: 1 });
   assert.equal(ealoseumNg1.level, 250);
 
-  // NODE_18 Rebirth Chamber: Zero Mech (Lv 200, 52,000 HP) -> Zero-Heal Transition -> Archarin Mirror Duel
+  // NODE_18 Root: Bellman (Lv 200, 52,000 HP) -> Zero-Heal Transition -> the Cantor Mirror Duel
   const rebirth = new RebirthChamberSequenceController({
     ngPlusCycle: 0,
     playerState: {
@@ -383,7 +383,7 @@ test('6. Ealoseum Dual Fire+Drain Shield-Bleed & NODE_18 Zero Mech -> Archarin Z
   assert.equal(rebirth.activeController.stats.level, 200);
   assert.equal(rebirth.activeController.stats.maxHp, 52000);
 
-  // Defeat Zero Mech while player drops to 4,120 HP and 12 Shield HP
+  // Defeat Bellman while player drops to 4,120 HP and 12 Shield HP
   rebirth.activeController.activatePlayerSuper();
   const killMech = rebirth.activeController.applyPlayerAttack({ rawPhysDmg: 60000, isSuperSlash: true });
   assert.equal(killMech.outcome, 'BOSS_CINEMATIC_KO');
@@ -402,8 +402,8 @@ test('6. Ealoseum Dual Fire+Drain Shield-Bleed & NODE_18 Zero Mech -> Archarin Z
   assert.equal(transition.potionsAllowed, false);
   assert.equal(transition.preservedPlayerState.hp, 4120);
   assert.equal(transition.preservedPlayerState.shieldHp, 12);
-  assert.equal(transition.archarinStats.maxHp, 15600, 'Archarin must mirror 100% of Player MaxHP');
-  assert.equal(transition.archarinStats.slashDmg, 1150, 'Archarin slash = 1.15x Player BaseSlashDmg');
+  assert.equal(transition.archarinStats.maxHp, 15600, 'the Cantor must mirror 100% of Player MaxHP');
+  assert.equal(transition.archarinStats.slashDmg, 1150, 'the Cantor slash = 1.15x Player BaseSlashDmg');
   assert.deepEqual(transition.archarinStats.attackElements, ['Dark']);
 });
 
@@ -429,7 +429,7 @@ test('7. Low-HP <35% Rage Speed-Up, Ballast-Bearer <40% Rage, Dodge/Block Breaks
   assert.equal(dodgeBreak.breakDurationSec, 2.15);
   assert.equal(dodgeBreak.maxBreakHits, 5);
 
-  // Deplete regular Titan HP -> enters 1.75s FINISHING_BONUS state allowing rapid overkill hits
+  // Deplete regular Wrecker HP -> enters 1.75s FINISHING_BONUS state allowing rapid overkill hits
   const killHit = knight.applyPlayerAttack({ rawPhysDmg: 99999 });
   assert.equal(killHit.outcome, 'ENTER_FINISHING_BONUS');
   assert.equal(knight.state, AI_STATES.FINISHING_BONUS);
@@ -441,7 +441,7 @@ test('7. Low-HP <35% Rage Speed-Up, Ballast-Bearer <40% Rage, Dodge/Block Breaks
 });
 
 test('8. Case-Insensitive Lowercase <-> TitleCase Element Interop (`items_db` / `spells_db` / `combat_fsm`)', () => {
-  // Lowercase 'fire' weaponElement against Gortoel (`titan_25`) triggers 1.5x Fire vulnerability
+  // Lowercase 'fire' weaponElement against the Windlass (`titan_25`) triggers 1.5x Fire vulnerability
   const gortoel = new EnemyAIController('titan_25', { ngPlusCycle: 0, seed: 11 });
   gortoel.activatePlayerSuper();
   const lcFire = gortoel.applyPlayerAttack({
@@ -450,9 +450,9 @@ test('8. Case-Insensitive Lowercase <-> TitleCase Element Interop (`items_db` / 
     weaponElemDmg: 100,
     isSuperSlash: true,
   });
-  assert.equal(lcFire.elementalDamage, 150, "Lowercase 'fire' must match Gortoel's 1.5x Fire weakness");
+  assert.equal(lcFire.elementalDamage, 150, "Lowercase 'fire' must match the Windlass's 1.5x Fire weakness");
 
-  // Lowercase shieldResistances `['fire', 'shock', 'drain']` from `items_db.js` blocks Ealoseum bleed & heal
+  // Lowercase shieldResistances `['fire', 'shock', 'drain']` from `items_db.js` blocks the Briner bleed & heal
   const ealoseum = new EnemyAIController('titan_18', { ngPlusCycle: 0, seed: 11 });
   ealoseum.hp = 30000;
   ealoseum.activeChain = ATTACK_CHAINS.B2;
@@ -466,7 +466,7 @@ test('8. Case-Insensitive Lowercase <-> TitleCase Element Interop (`items_db` / 
   assert.equal(lcShieldBlock.enemyHealed, 0);
   assert.equal(ealoseum.ealoseumDetectedShieldTurtle, false);
 
-  // Lowercase 'ice' spell against Kuero (`titan_21`, Ice immune) -> IMMUNE!; lowercase 'fire' -> 2.0x!
+  // Lowercase 'ice' spell against the Tallywife (`titan_21`, Ice immune) -> IMMUNE!; lowercase 'fire' -> 2.0x!
   const kuero = new EnemyAIController('titan_21', { ngPlusCycle: 0, seed: 11 });
   const lcIceSpell = kuero.applyPlayerMagic({ spellElement: 'ice', spellDamage: 200 });
   assert.equal(lcIceSpell.outcome, 'MAGIC_IMMUNE');
@@ -484,7 +484,7 @@ test('8. Case-Insensitive Lowercase <-> TitleCase Element Interop (`items_db` / 
 });
 
 test('9. Cycle 20 RIG_C_DUAL Twin-Hit Timing & RIG_D_GIANT 3-Stage (CLUB -> PILLAR -> UNARMED) AI Attack Tables', () => {
-  // 1. RIG_C_DUAL (`titan_19` Rigger, `titan_20` Flenser, `titan_21` Kuero) Twin-Blade & C1/C2 Timing Audit
+  // 1. RIG_C_DUAL (`titan_19` Rigger, `titan_20` Flenser, `titan_21` the Tallywife) Twin-Blade & C1/C2 Timing Audit
   const dualTitans = getTitansByRig('RIG_C_DUAL');
   assert.deepEqual(dualTitans.map((t) => t.id), ['titan_19', 'titan_20', 'titan_21']);
   for (const dt of dualTitans) {
@@ -534,7 +534,7 @@ test('9. Cycle 20 RIG_C_DUAL Twin-Hit Timing & RIG_D_GIANT 3-Stage (CLUB -> PILL
     }
   }
 
-  // Live C1 twin-hit parry sequence on Kuero (`titan_21`, `parriesRequiredBase = 3`)
+  // Live C1 twin-hit parry sequence on the Tallywife (`titan_21`, `parriesRequiredBase = 3`)
   const kueroDual = new EnemyAIController('titan_21', { ngPlusCycle: 0, seed: 20 });
   kueroDual.activeChain = ATTACK_CHAINS.C1;
   kueroDual._beginStrikeWindup(0); // Hit 1 UL->DR (opposing parry UL = [-0.707, +0.707])
@@ -600,7 +600,7 @@ test('9. Cycle 20 RIG_C_DUAL Twin-Hit Timing & RIG_D_GIANT 3-Stage (CLUB -> PILL
     assert.equal(gai.currentWeaponId, wStage2);
   }
 
-  // Verify Gortoel (`titan_25`) permanently locks into Stage 1 Skeleton Pillar (`D2`, undisarmable)
+  // Verify the Windlass (`titan_25`) permanently locks into Stage 1 Skeleton Pillar (`D2`, undisarmable)
   const gortoel = new EnemyAIController('titan_25', { ngPlusCycle: 0, seed: 20 });
   assert.equal(gortoel.currentWeaponId, 'prop_skeleton_pillar');
   assert.deepEqual(gortoel.normalChains, ['D2']);
@@ -608,7 +608,7 @@ test('9. Cycle 20 RIG_C_DUAL Twin-Hit Timing & RIG_D_GIANT 3-Stage (CLUB -> PILL
 });
 
 test('10. Cycle 21 RIG_E_MECH (E1/E2 Chains, >=620ms Heavy Laser/Leap Floors, <50% HP Overdrive & Elemental Matrix)', () => {
-  // 1. RIG_E_MECH Bestiary & Rig Contract (`titan_26` Lamp-Engine, `titan_27` Buoy-Walker, `titan_28` Zero Mech)
+  // 1. RIG_E_MECH Bestiary & Rig Contract (`titan_26` Lamp-Engine, `titan_27` Buoy-Walker, `titan_28` Bellman)
   const mechTitans = getTitansByRig('RIG_E_MECH');
   assert.deepEqual(mechTitans.map((t) => t.id), ['titan_26', 'titan_27', 'titan_28']);
   assert.equal(RIG_CLASSES.RIG_E_MECH.disarmable, false);
@@ -616,7 +616,7 @@ test('10. Cycle 21 RIG_E_MECH (E1/E2 Chains, >=620ms Heavy Laser/Leap Floors, <5
   assert.ok(RIG_CLASSES.RIG_E_MECH.specialRigFlags.includes('SPINE_360_TURRET_YAW'));
   assert.ok(RIG_CLASSES.RIG_E_MECH.specialRigFlags.includes('INTEGRATED_FOREARM_SHIELD'));
 
-  // 2. E1 (`Dynamo Overload Sequence`, 4 strikes) & E2 (`Zero-Mech Servo Overdrive`, 5 strikes) >= 620ms Windup Floors
+  // 2. E1 (`Dynamo Overload Sequence`, 4 strikes) & E2 (`Bellman Double-Tempo`, 5 strikes) >= 620ms Windup Floors
   const e1 = ATTACK_CHAINS.E1;
   const e2 = ATTACK_CHAINS.E2;
   assert.equal(e1.rigClass, 'RIG_E_MECH');
@@ -637,7 +637,7 @@ test('10. Cycle 21 RIG_E_MECH (E1/E2 Chains, >=620ms Heavy Laser/Leap Floors, <5
   for (const mch of [e1, e2]) {
     mch.strikes.forEach((s, idx) => {
       assert.ok(s.windupMs >= 620, `${mch.id}#${s.hitIndex} raw windup ${s.windupMs}ms < 620ms`);
-      // Even at Bloodline 50 + Overdrive (1.55x cap), heavy/unblockable laser & leap slams retain >= 620ms (0.68s..0.82s)
+      // Even at Ebb 50 + Overdrive (1.55x cap), heavy/unblockable laser & leap slams retain >= 620ms (0.68s..0.82s)
       if (s.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE' || s.windupMs >= 640) {
         const fairSec = computeHumanFairWindupSec(s, 1.55, idx === 0);
         assert.ok(fairSec >= 0.62, `${mch.id}#${s.hitIndex} compressed windup ${fairSec.toFixed(3)}s < 0.620s`);
@@ -645,14 +645,14 @@ test('10. Cycle 21 RIG_E_MECH (E1/E2 Chains, >=620ms Heavy Laser/Leap Floors, <5
     });
   }
 
-  // 3. Zero Mech (`titan_28`) `<50%` HP (`lowHpRageThreshold === 0.50`) Servo Overdrive Transition
+  // 3. Bellman (`titan_28`) `<50%` HP (`lowHpRageThreshold === 0.50`) Servo Overdrive Transition
   const zeroMech = new EnemyAIController('titan_28', { ngPlusCycle: 0, bloodline: 5, seed: 21 });
   assert.equal(zeroMech.lowHpRageThreshold, 0.50);
   assert.equal(zeroMech.isEnraged, false);
   assert.equal(zeroMech.isMechOverdrive, false);
   const baseSpeed = zeroMech.getEffectiveSpeedScalar();
 
-  // At 51% HP (26,520 / 52,000), Zero Mech is NOT yet in Servo Overdrive
+  // At 51% HP (26,520 / 52,000), Bellman is NOT yet in Servo Overdrive
   zeroMech.activatePlayerSuper();
   zeroMech.applyPlayerAttack({ rawPhysDmg: Math.floor(zeroMech.maxHp * 0.49), isSuperSlash: true });
   assert.equal(zeroMech.isEnraged, false);
@@ -664,28 +664,28 @@ test('10. Cycle 21 RIG_E_MECH (E1/E2 Chains, >=620ms Heavy Laser/Leap Floors, <5
   assert.equal(zeroMech.isEnraged, true);
   assert.equal(zeroMech.isMechOverdrive, true);
   assert.ok(zeroMech.getEffectiveSpeedScalar() > baseSpeed);
-  assert.equal(zeroMech.activatePlayerSuper().giantDisarm, null, 'Zero Mech must never disarm');
+  assert.equal(zeroMech.activatePlayerSuper().giantDisarm, null, 'Bellman must never disarm');
 
   let e2Selected = 0;
   for (let i = 0; i < 40; i += 1) {
     if (zeroMech.selectNextChain().id === 'E2') e2Selected += 1;
   }
-  assert.ok(e2Selected >= 24, `Overdrive Zero Mech must favor E2 (>=60% observed, got ${e2Selected}/40)`);
+  assert.ok(e2Selected >= 24, `Overdrive Bellman must favor E2 (>=60% observed, got ${e2Selected}/40)`);
 
-  // 4. Elemental Weaknesses & Immunities across Zero Mech (`titan_28`) & Golems (`titan_26`, `titan_27`)
-  // Zero Mech: Immune to Poison, Ice, Shock; 0.5x Resistant to Fire; 2.0x Vulnerable to Light & Dark!
+  // 4. Elemental Weaknesses & Immunities across Bellman (`titan_28`) & Golems (`titan_26`, `titan_27`)
+  // Bellman: Immune to Poison, Ice, Shock; 0.5x Resistant to Fire; 2.0x Vulnerable to Light & Dark!
   for (const immElem of ['Poison', 'Ice', 'Shock']) {
     const mRes = zeroMech.applyPlayerMagic({ spellElement: immElem, spellDamage: 500 });
-    assert.equal(mRes.outcome, 'MAGIC_IMMUNE', `Zero Mech must be immune to ${immElem} magic`);
+    assert.equal(mRes.outcome, 'MAGIC_IMMUNE', `Bellman must be immune to ${immElem} magic`);
     const wRes = zeroMech.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: immElem, weaponElemDmg: 200, isSuperSlash: true });
-    assert.equal(wRes.elementalDamage, 0, `Zero Mech must take 0 ${immElem} weapon damage`);
+    assert.equal(wRes.elementalDamage, 0, `Bellman must take 0 ${immElem} weapon damage`);
   }
   const fireRes = zeroMech.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: 'Fire', weaponElemDmg: 200, isSuperSlash: true });
-  assert.equal(fireRes.elementalDamage, 100, 'Zero Mech must resist Fire by 0.5x');
+  assert.equal(fireRes.elementalDamage, 100, 'Bellman must resist Fire by 0.5x');
 
   for (const vulnElem of ['Light', 'Dark']) {
     const vAtk = zeroMech.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: vulnElem, weaponElemDmg: 200, isSuperSlash: true });
-    assert.equal(vAtk.elementalDamage, 400, `Zero Mech must take 2.0x ${vulnElem} weapon damage`);
+    assert.equal(vAtk.elementalDamage, 400, `Bellman must take 2.0x ${vulnElem} weapon damage`);
   }
 
   // Lamp-Engine (`titan_26`) & Buoy-Walker (`titan_27`): Immune to Poison & Drain; Shock innate resistance
@@ -714,21 +714,21 @@ test('11. Cycle 22 All-16-Attack-Chains (`A1..GK-3`) x All-28-Titans Zero-Fallba
   }
 
   const allChainIds = Object.keys(ATTACK_CHAINS);
-  assert.equal(allChainIds.length, 16, 'Must audit all 16 canonical IB1 attack chains (A1..GK-3)');
+  assert.equal(allChainIds.length, 16, 'Must audit all 16 canonical Ebbsworn attack chains (A1..GK-3)');
   const coveredChains = new Set();
   let auditedStrikePairs = 0;
 
   for (const titan of TITANS_DB) {
     const glbPath = path.join(WORKSPACE_ROOT, 'public', titan.modelPath);
-    assert.ok(fs.existsSync(glbPath), `Missing Titan GLB: ${glbPath}`);
+    assert.ok(fs.existsSync(glbPath), `Missing Wrecker GLB: ${glbPath}`);
     const { names: glbAnimSet, animArray } = readGlbAnimations(glbPath);
 
-    // Every Titan GLB must also carry core combat state clips (`Idle_Combat`, `Intro_Taunt`, `Dizzy_Stun_Open`, `Death_Collapse`)
+    // Every Wrecker GLB must also carry core combat state clips (`Idle_Combat`, `Intro_Taunt`, `Dizzy_Stun_Open`, `Death_Collapse`)
     for (const coreClip of ['Idle_Combat', 'Intro_Taunt', 'Dizzy_Stun_Open', 'Death_Collapse', 'Clash_Strain_Loop']) {
       assert.ok(glbAnimSet.has(coreClip), `${titan.id}.glb missing core combat clip ${coreClip}`);
     }
 
-    // Collect every chain this Titan can execute across Phase 1, Phase 2 / Fury, and Giant Disarm Stages 0..2
+    // Collect every chain this Wrecker can execute across Phase 1, Phase 2 / Fury, and Giant Disarm Stages 0..2
     const assignedChains = new Set([
       ...titan.combatProfile.normalChains,
       ...titan.combatProfile.furyChains,
@@ -742,7 +742,7 @@ test('11. Cycle 22 All-16-Attack-Chains (`A1..GK-3`) x All-28-Titans Zero-Fallba
       assert.ok(chain, `Unknown chain ${chainId} on ${titan.id}`);
       coveredChains.add(chainId);
 
-      // Stepback chains must also have `Stepback_Retreat` inside the Titan GLB
+      // Stepback chains must also have `Stepback_Retreat` inside the Wrecker GLB
       if (chain.isFuryStepback) {
         assert.ok(glbAnimSet.has('Stepback_Retreat'), `${titan.id}.glb missing Stepback_Retreat for ${chainId}`);
       }
@@ -779,7 +779,7 @@ test('11. Cycle 22 All-16-Attack-Chains (`A1..GK-3`) x All-28-Titans Zero-Fallba
 
   // Every single one of the 16 canonical chains (`A1..GK-3`) must be covered across the 28-Titan roster!
   assert.deepEqual([...coveredChains].sort(), [...allChainIds].sort());
-  assert.ok(auditedStrikePairs >= 300, `Expected >= 300 strike x Titan pairings, audited ${auditedStrikePairs}`);
+  assert.ok(auditedStrikePairs >= 300, `Expected >= 300 strike x Wrecker pairings, audited ${auditedStrikePairs}`);
 });
 
 test('12. Cycle 23 Zero-Regression Lock: 2,680-Animation Physics Gate & 9x6=54 Extreme-Pose Armor Deformation (<=1.85x)', () => {
@@ -788,7 +788,7 @@ test('12. Cycle 23 Zero-Regression Lock: 2,680-Animation Physics Gate & 9x6=54 E
   assert.ok(fs.existsSync(physJsonPath), `Missing physics report: ${physJsonPath}`);
   const physRep = JSON.parse(fs.readFileSync(physJsonPath, 'utf8'));
 
-  assert.equal(physRep.characterGlbCount, 37, 'Must audit all 37 character GLBs (9 Siris armors + 28 Titans)');
+  assert.equal(physRep.characterGlbCount, 37, 'Must audit all 37 character GLBs (9 Renn armors + 28 Wreckers)');
   assert.ok(physRep.sharedClipCount >= 176, `Expected >= 176 shared clips, got ${physRep.sharedClipCount}`);
   assert.ok(
     physRep.totalAnimationsAudited >= 2680,
@@ -801,7 +801,7 @@ test('12. Cycle 23 Zero-Regression Lock: 2,680-Animation Physics Gate & 9x6=54 E
   assert.ok(physRep.globalWorstOmegaRadS <= 32.0, `Omega velocity violation: ${physRep.globalWorstOmegaRadS} rad/s`);
   assert.ok(physRep.globalMinHeavyTorqueDeg >= 16.0, `Heavy spine torque violation: ${physRep.globalMinHeavyTorqueDeg} deg`);
 
-  // 2. Verify All 9 x 6 = 54 Extreme-Pose Two-Tone Siris Armor Deformation Invariants (`<= 1.85x`)
+  // 2. Verify All 9 x 6 = 54 Extreme-Pose Two-Tone Renn Armor Deformation Invariants (`<= 1.85x`)
   const deformJsonPath = path.join(WORKSPACE_ROOT, 'build/audits/iter_08_9armors_extreme_poses_report.json');
   assert.ok(fs.existsSync(deformJsonPath), `Missing extreme-pose deformation report: ${deformJsonPath}`);
   const deformRep = JSON.parse(fs.readFileSync(deformJsonPath, 'utf8'));
@@ -852,7 +852,7 @@ test('12. Cycle 23 Zero-Regression Lock: 2,680-Animation Physics Gate & 9x6=54 E
   assert.ok(fs.statSync(sheetPngPath).size > 200000, 'Rendered 9x6 sheet PNG must be non-trivial');
 });
 
-test('13. Cycle 24 Siris 12-Signature-Actions Across All 9 Armors (`siris_arm_01..09.glb`) Grounded & Socket Invariants', () => {
+test('13. Cycle 24 Renn 12-Signature-Actions Across All 9 Armors (`siris_arm_01..09.glb`) Grounded & Socket Invariants', () => {
   const REQUIRED_12_SIGNATURE_CLIPS = [
     'Draw_Unsheathe',
     'Sheathe_Stow',
@@ -960,7 +960,7 @@ test('13. Cycle 24 Siris 12-Signature-Actions Across All 9 Armors (`siris_arm_01
   assert.ok(fs.statSync(sheet24Path).size > 200000, 'Cycle 24 4x3 sheet PNG must be non-trivial');
 });
 
-test('14. Cycle 25 Remastered 9x3=27 Two-Tone Siris Armor Panoply Turntable (`0 / 35 / 180 deg`) Verification Lock', () => {
+test('14. Cycle 25 Remastered 9x3=27 Two-Tone Renn Armor Panoply Turntable (`0 / 35 / 180 deg`) Verification Lock', () => {
   const repPath = path.join(WORKSPACE_ROOT, 'build/audits/iter_09_siris_9armors_turntable_report.json');
   assert.ok(fs.existsSync(repPath), `Missing turntable report: ${repPath}`);
   const rep = JSON.parse(fs.readFileSync(repPath, 'utf8'));
@@ -1001,7 +1001,7 @@ test('14. Cycle 25 Remastered 9x3=27 Two-Tone Siris Armor Panoply Turntable (`0 
   }
 });
 
-test('15. Cycle 26 Remastered 7x4=28 Equipped Titans Roster (`iter06_all_28_titans_roster.png`) & Blind Critic >= 97.1 / 100 Lock', () => {
+test('15. Cycle 26 Remastered 7x4=28 Equipped Wreckers Roster (`iter06_all_28_titans_roster.png`) & Blind Critic >= 97.1 / 100 Lock', () => {
   const rosterRepPath = path.join(WORKSPACE_ROOT, 'build/audits/iter_26_all_28_titans_roster_report.json');
   assert.ok(fs.existsSync(rosterRepPath), `Missing Cycle 26 28-Titan roster report: ${rosterRepPath}`);
   const rosterRep = JSON.parse(fs.readFileSync(rosterRepPath, 'utf8'));
@@ -1012,9 +1012,9 @@ test('15. Cycle 26 Remastered 7x4=28 Equipped Titans Roster (`iter06_all_28_tita
   assert.deepEqual(rosterRep.sheetResolution, [2688, 1536]);
   assert.equal(rosterRep.ssaa, 2);
   assert.deepEqual(rosterRep.failures, []);
-  assert.ok(rosterRep.minFootYMeters >= -0.025, `Subterranean Titan foot yMin=${rosterRep.minFootYMeters}m < -0.025m`);
-  assert.ok(rosterRep.minPbrTextureCount >= 3, `Every Titan must embed >=3 PBR textures, min=${rosterRep.minPbrTextureCount}`);
-  assert.equal(rosterRep.weaponEquippedCount, 28, 'All 28 Titans must equip primary weapons/pillars');
+  assert.ok(rosterRep.minFootYMeters >= -0.025, `Subterranean Wrecker foot yMin=${rosterRep.minFootYMeters}m < -0.025m`);
+  assert.ok(rosterRep.minPbrTextureCount >= 3, `Every Wrecker must embed >=3 PBR textures, min=${rosterRep.minPbrTextureCount}`);
+  assert.equal(rosterRep.weaponEquippedCount, 28, 'All 28 Wreckers must equip primary weapons/pillars');
   assert.equal(rosterRep.dualWieldEquippedCount, 3, 'All 3 RIG_C_DUAL Titans (#19, #20, #21) must equip offhand blades');
   assert.equal(rosterRep.titans.length, 28);
 
@@ -1067,7 +1067,7 @@ test('15. Cycle 26 Remastered 7x4=28 Equipped Titans Roster (`iter06_all_28_tita
   }
 });
 
-test('16. Cycle 27 Exhaustive >2,000-Strike (28 Titans x 16 Chains x BL 1..50 x Survivor Wave 1..25 x Enrage) Human-Fairness & Stat-Sanity Proof', () => {
+test('16. Cycle 27 Exhaustive >2,000-Strike (28 Wreckers x 16 Chains x BL 1..50 x Survivor Wave 1..25 x Enrage) Human-Fairness & Stat-Sanity Proof', () => {
   const HUMAN_CHOICE_LATENCY_MS = 250.0;
   const MIN_HUMAN_EXECUTION_WINDOW_MS = 170.0; // 420ms - 250ms = 170ms physical swipe/tap budget
   const FLOOR_LIGHT_MS = 420.0;
@@ -1080,7 +1080,7 @@ test('16. Cycle 27 Exhaustive >2,000-Strike (28 Titans x 16 Chains x BL 1..50 x 
       ...(titan.combatProfile.normalChains || []),
       ...(titan.combatProfile.furyChains || []),
     ]);
-    // Disarmable RIG_D_GIANT Titans (#22, #23, #24) also unlock Stage-1 D2 & Stage-2 D3 mid-duel
+    // Disarmable RIG_D_GIANT Wreckers (#22, #23, #24) also unlock Stage-1 D2 & Stage-2 D3 mid-duel
     if (titan.combatProfile.disarmable) {
       chainSet.add('D2');
       chainSet.add('D3');
@@ -1182,7 +1182,7 @@ test('16. Cycle 27 Exhaustive >2,000-Strike (28 Titans x 16 Chains x BL 1..50 x 
     }
   };
 
-  // Part A: All 28 Titans x All Reachable Chains (16/16 chains covered) x BL [1, 10, 25, 50, -1, -10] x [Normal, Enraged/Overdrive/Phase-2]
+  // Part A: All 28 Wreckers x All Reachable Chains (16/16 chains covered) x BL [1, 10, 25, 50, -1, -10] x [Normal, Enraged/Overdrive/Phase-2]
   const bloodlinesToAudit = [1, 10, 25, 50, -1, -10];
   for (const titan of TITANS_DB) {
     const chainIds = collectReachableChainIds(titan);
@@ -1283,7 +1283,7 @@ test('16. Cycle 27 Exhaustive >2,000-Strike (28 Titans x 16 Chains x BL 1..50 x 
   assert.ok(globalMinUnblockableWindupMs >= FLOOR_UNBLOCKABLE_HEAVY_MS);
   assert.ok(globalMinExecutionWindowMs >= MIN_HUMAN_EXECUTION_WINDOW_MS);
 
-  // Part C: Exhaustive 28 Titans x BL [1, 10, 25, 50, -1, -10] x NG+ [0..5] Stat & Reward Finite/Positive Matrix
+  // Part C: Exhaustive 28 Wreckers x BL [1, 10, 25, 50, -1, -10] x NG+ [0..5] Stat & Reward Finite/Positive Matrix
   let statProfilesVerified = 0;
   for (const titan of TITANS_DB) {
     for (let ng = 0; ng <= 5; ng += 1) {
@@ -1366,19 +1366,19 @@ test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCK
     NODE_18: ['titan_28', 'titan_08'],
   };
 
-  // Part A: Prove 28/28 Bestiary Reachability (0 dead/unreachable Titans) + Zero Boss Leaks into Regular Courtyard Nodes
+  // Part A: Prove 28/28 Bestiary Reachability (0 dead/unreachable Wreckers) + Zero Boss Leaks into Regular Courtyard Nodes
   const campaignReachedIds = new Set();
   const negBloodlineReachedIds = new Set();
   const survivorReachedIds = new Set();
   const pvpPlayableIds = new Set(ARENA_MULTIPLAYER_TITANS.map((entry) => entry.titanId));
 
-  // Verify hub nodes never spawn enemies across any Bloodline / NG+
+  // Verify hub nodes never spawn enemies across any Ebb / NG+
   for (const hubNode of HUB_NON_COMBAT_NODES) {
     for (const bl of [1, 3, 10, -1, -10]) {
       assert.deepEqual(
         getSpawnPoolForNode(hubNode, { bloodline: bl, ngPlusCycle: 0 }),
         [],
-        `Hub node ${hubNode} must never spawn Titans`
+        `Hub node ${hubNode} must never spawn Wreckers`
       );
     }
   }
@@ -1405,7 +1405,7 @@ test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCK
       for (const bl of [1, 2, 5, 15, -1, -10]) {
         const poolA = getSpawnPoolForNode(regNode, { bloodline: bl, ngPlusCycle: ng });
         const poolB = getSpawnPoolForNode(regNode, { bloodline: bl, ngPlusCycle: ng });
-        assert.ok(poolA.length >= 1, `Regular combat node ${regNode} [BL=${bl},NG+${ng}] must have >=1 Titan`);
+        assert.ok(poolA.length >= 1, `Regular combat node ${regNode} [BL=${bl},NG+${ng}] must have >=1 Wrecker`);
         assert.deepEqual(
           poolA.map((t) => t.id),
           poolB.map((t) => t.id),
@@ -1436,14 +1436,14 @@ test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCK
           const fullPool = getSpawnPoolForNode(regNode, { bloodline: 2, ngPlusCycle: 0 });
           if (fullPool.some((x) => x.patch === 'v1.0')) {
             for (const t of poolA) {
-              assert.equal(t.patch, 'v1.0', `BL1 NG+0 node ${regNode} must prefer v1.0 base Titans, got ${t.id} (${t.patch})`);
+              assert.equal(t.patch, 'v1.0', `BL1 NG+0 node ${regNode} must prefer v1.0 base Wreckers, got ${t.id} (${t.patch})`);
             }
           }
         }
       }
     }
 
-    // Verify deterministic level progression across Bloodlines & NG+ on seeded node spawns
+    // Verify deterministic level progression across Ebbs & NG+ on seeded node spawns
     const poolBl2 = getSpawnPoolForNode(regNode, { bloodline: 2, ngPlusCycle: 0 });
     const sampleTitan = poolBl2[0];
     const s1 = computeEnemyStats(sampleTitan.id, { bloodline: 1, encounterIndex: 2, ngPlusCycle: 0, seed: 42 });
@@ -1471,9 +1471,9 @@ test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCK
     ...survivorReachedIds,
     ...pvpPlayableIds,
   ]);
-  assert.equal(campaignReachedIds.size, 28, `All 28/28 Titans must be reachable via Campaign Castle Nodes, got ${campaignReachedIds.size}`);
-  assert.equal(allReachedUnion.size, 28, 'Union of Campaign, Negative BL, Survivor & PvP must cover all 28/28 Titans');
-  assert.equal(pvpPlayableIds.size, 6, 'All 6 Arena PvP Play-as-Titan archetypes must map to distinct canonical Titans');
+  assert.equal(campaignReachedIds.size, 28, `All 28/28 Wreckers must be reachable via Campaign Stack Nodes, got ${campaignReachedIds.size}`);
+  assert.equal(allReachedUnion.size, 28, 'Union of Campaign, Negative BL, Survivor & PvP must cover all 28/28 Wreckers');
+  assert.equal(pvpPlayableIds.size, 6, 'All 6 Arena PvP Play-as-Titan archetypes must map to distinct canonical Wreckers');
   for (const t of TITANS_DB) {
     assert.ok(campaignReachedIds.has(t.id), `Unreachable/dead bestiary entry: ${t.id} (${t.name})`);
   }
@@ -1502,7 +1502,7 @@ test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCK
 
   for (const titan of TITANS_DB) {
     const glbPath = path.join(WORKSPACE_ROOT, 'public', titan.modelPath);
-    assert.ok(fs.existsSync(glbPath), `Missing Titan GLB: ${glbPath}`);
+    assert.ok(fs.existsSync(glbPath), `Missing Wrecker GLB: ${glbPath}`);
     const fileBuf = fs.readFileSync(glbPath);
     assert.equal(fileBuf.readUInt32LE(0), 0x46546c67, `${titan.id}.glb invalid glTF magic`);
 
@@ -1603,7 +1603,7 @@ test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCK
     );
   }
 
-  assert.equal(totalStabPairingsVerified, 28 * 6); // 168 Titan x StabSocket 3D joint pairings
+  assert.equal(totalStabPairingsVerified, 28 * 6); // 168 Wrecker x StabSocket 3D joint pairings
   assert.equal(ALL_CASTLE_NODES.length, 21);
 });
 
@@ -1732,7 +1732,7 @@ test('18. Cycle 29 Upright Spine Monotonicity & Sagittal De-Kyphosis Lock Across
   assert.ok(fs.statSync(sheet29Path).size > 200000, 'Cycle 29 4x3 side-profile sheet PNG must be non-trivial');
 });
 
-test('19. Cycle 36 Screen-Space 8-Octant Titan-Swing-to-Parry 3D Camera Projection Alignment, 8-Octant Siris Parry & Forge V2 Weight Tuning', () => {
+test('19. Cycle 36 Screen-Space 8-Octant Wrecker-Swing-to-Parry 3D Camera Projection Alignment, 8-Octant Renn Parry & Forge V2 Weight Tuning', () => {
   const cam = new CameraChoreographer(932 / 430);
   const playerPos = [0, 0, 1.16];
   const titanPos = [0, 0, -1.16];
@@ -1774,7 +1774,7 @@ test('19. Cycle 36 Screen-Space 8-Octant Titan-Swing-to-Parry 3D Camera Projecti
     return [dx / len, dy / len];
   };
 
-  // 1) Verify all 8 screen-space trajectories on a 180°-facing Titan project into the EXACT matching 2D screen octant!
+  // 1) Verify all 8 screen-space trajectories on a 180°-facing Wrecker project into the EXACT matching 2D screen octant!
   const titan01Inst = loadActor('assets/models/characters/titan_01.glb', titanPos, playerPos);
   const titan01Db = getTitanById('titan_01');
   const eightTrajectories = [
@@ -1801,18 +1801,18 @@ test('19. Cycle 36 Screen-Space 8-Octant Titan-Swing-to-Parry 3D Camera Projecti
     assert.equal(
       res.matchedClipName,
       expectedClip,
-      `Trajectory ${traj} on 180°-facing Titan must play ${expectedClip}, got ${res.matchedClipName}`
+      `Trajectory ${traj} on 180°-facing Wrecker must play ${expectedClip}, got ${res.matchedClipName}`
     );
     const projVec = sampleProjectedBladeScreenVec(titan01Inst, res.matchedClipName, 0.256, 0.580);
     const dotTravel = projVec[0] * expectedEnemyVec[0] + projVec[1] * expectedEnemyVec[1];
     const dotParry = projVec[0] * expectedParryVec[0] + projVec[1] * expectedParryVec[1];
     assert.ok(
       dotTravel >= 0.88,
-      `Titan ${traj} (${res.matchedClipName}) 2D screen travel [${projVec[0].toFixed(3)}, ${projVec[1].toFixed(3)}] misaligned with [${expectedEnemyVec[0].toFixed(3)}, ${expectedEnemyVec[1].toFixed(3)}] (dot=${dotTravel.toFixed(3)})`
+      `Wrecker ${traj} (${res.matchedClipName}) 2D screen travel [${projVec[0].toFixed(3)}, ${projVec[1].toFixed(3)}] misaligned with [${expectedEnemyVec[0].toFixed(3)}, ${expectedEnemyVec[1].toFixed(3)}] (dot=${dotTravel.toFixed(3)})`
     );
     assert.ok(
       dotParry <= -0.88,
-      `Titan ${traj} (${res.matchedClipName}) must oppose canonical parry vector (dot=${dotParry.toFixed(3)})`
+      `Wrecker ${traj} (${res.matchedClipName}) must oppose canonical parry vector (dot=${dotParry.toFixed(3)})`
     );
   }
 
@@ -1863,7 +1863,7 @@ test('19. Cycle 36 Screen-Space 8-Octant Titan-Swing-to-Parry 3D Camera Projecti
   }
   assert.ok(verifiedChainStrikes >= 30, `Expected >= 30 directional parryable chain strikes, verified ${verifiedChainStrikes}`);
 
-  // 3) Verify all 8 Siris directional Parry clips (`Parry_R`..`Parry_DR`) sweep along the player's exact 2D swipe octant!
+  // 3) Verify all 8 Renn directional Parry clips (`Parry_R`..`Parry_DR`) sweep along the player's exact 2D swipe octant!
   const sirisInst = loadActor('assets/models/equipment/siris_arm_01.glb', playerPos, titanPos);
   const octantCodes = ['R', 'UR', 'U', 'UL', 'L', 'DL', 'D', 'DR'];
   for (let dir = 0; dir < 8; dir += 1) {
@@ -1874,7 +1874,7 @@ test('19. Cycle 36 Screen-Space 8-Octant Titan-Swing-to-Parry 3D Camera Projecti
     const dotSiris = projSiris[0] * parryVec2D[0] + projSiris[1] * parryVec2D[1];
     assert.ok(
       dotSiris >= 0.80,
-      `Siris ${cands[0]} (dir=${octantCodes[dir]}) projected 2D sweep [${projSiris[0].toFixed(3)}, ${projSiris[1].toFixed(3)}] misaligned (dot=${dotSiris.toFixed(3)})`
+      `Renn ${cands[0]} (dir=${octantCodes[dir]}) projected 2D sweep [${projSiris[0].toFixed(3)}, ${projSiris[1].toFixed(3)}] misaligned (dot=${dotSiris.toFixed(3)})`
     );
   }
 
@@ -1969,7 +1969,7 @@ test('20. Cycle 37 Chamber-Preserving Windup Pacing (<=1.38x Speed Cap) & Forged
   }
 });
 
-test('21. Cycle 39 Tight Over-The-Right-Shoulder Combat Framing (Siris Edge <=0.14, Hips Below Frustum, Titan Center [0.48..0.55] & >8% Clearance)', () => {
+test('21. Cycle 39 Tight Over-The-Right-Shoulder Combat Framing (Renn Edge <=0.14, Hips Below Frustum, Wrecker Center [0.48..0.55] & >8% Clearance)', () => {
   const cam = new CameraChoreographer(932 / 430);
   const playerPos = [0, 0, 1.16];
   const titanPos = [0, 0, -1.16];
@@ -2001,11 +2001,11 @@ test('21. Cycle 39 Tight Over-The-Right-Shoulder Combat Framing (Siris Edge <=0.
   const tNx = tTorso.x / 932;
   const crownNy = tCrown.y / 430;
   const bootsNy = tBoots.y / 430;
-  assert.ok(sNx <= 0.14, `Siris must sit at far left over-the-shoulder edge <= 0.14, got ${sNx.toFixed(3)}`);
-  assert.ok(sPelvis.y / 430 > 1.0 && sPelvis.visible === false, `Siris pelvis/hips/legs must stay 100% below frustum, got ny=${(sPelvis.y / 430).toFixed(3)}`);
-  assert.ok(tNx >= 0.48 && tNx <= 0.55, `Titan must command center stage [0.48..0.55], got ${tNx.toFixed(3)}`);
-  assert.ok(crownNy >= 0.14 && crownNy <= 0.28, `Titan crown must sit in [0.14..0.28], got ${crownNy.toFixed(3)}`);
-  assert.ok(bootsNy >= 0.84 && bootsNy <= 0.92, `Titan boots must sit grounded in [0.84..0.92], got ${bootsNy.toFixed(3)}`);
+  assert.ok(sNx <= 0.14, `Renn must sit at far left over-the-shoulder edge <= 0.14, got ${sNx.toFixed(3)}`);
+  assert.ok(sPelvis.y / 430 > 1.0 && sPelvis.visible === false, `Renn pelvis/hips/legs must stay 100% below frustum, got ny=${(sPelvis.y / 430).toFixed(3)}`);
+  assert.ok(tNx >= 0.48 && tNx <= 0.55, `Wrecker must command center stage [0.48..0.55], got ${tNx.toFixed(3)}`);
+  assert.ok(crownNy >= 0.14 && crownNy <= 0.28, `Wrecker crown must sit in [0.14..0.28], got ${crownNy.toFixed(3)}`);
+  assert.ok(bootsNy >= 0.84 && bootsNy <= 0.92, `Wrecker boots must sit grounded in [0.84..0.92], got ${bootsNy.toFixed(3)}`);
 
   const projectBodySpanX = (inst) => {
     let minX = 9;
@@ -2025,7 +2025,7 @@ test('21. Cycle 39 Tight Over-The-Right-Shoulder Combat Framing (Siris Edge <=0.
   const tSpan = projectBodySpanX(titan);
   assert.ok(
     sSpan.maxX < tSpan.minX - 0.08,
-    `Siris silhouette maxX (${sSpan.maxX.toFixed(3)}) must stay < Titan minX - 0.08 (${(tSpan.minX - 0.08).toFixed(3)})`
+    `Renn silhouette maxX (${sSpan.maxX.toFixed(3)}) must stay < Wrecker minX - 0.08 (${(tSpan.minX - 0.08).toFixed(3)})`
   );
 });
 

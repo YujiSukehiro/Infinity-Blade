@@ -88,7 +88,7 @@ test("2. Pre-Horizon Relative-Anchor Relay extracts sharp anchor_next.png, gold_
         "from tools.forge_cinema.coherence_horizon_pipeline import snap_cut_to_phrase_valley, build_relative_next_shot_conditioning",
         "from pathlib import Path",
         "cut = snap_cut_to_phrase_valley(4.60, [2.10, 3.88, 4.75], [[1.20, 2.05], [2.40, 3.82], [4.10, 4.90]])",
-        "cond = build_relative_next_shot_conditioning(Path('anchor.png'), scene_id='SCENE_01_PROLOGUE_INTRO', shot_index=0, azimuth_delta_deg=45, elevation_delta_deg=-12, distance_scale=0.75, next_beat_action='Raise broadsword')",
+        "cond = build_relative_next_shot_conditioning(Path('anchor.png'), scene_id='SCENE_01_FALSE_LIGHT', shot_index=0, azimuth_delta_deg=45, elevation_delta_deg=-12, distance_scale=0.75, next_beat_action='Raise broadsword')",
         "print(json.dumps({'cut': cut, 'prompt': cond['qwenMultipleAnglesLoRA']['prompt']}))",
       ].join("\n"),
     ],

@@ -164,13 +164,13 @@
       },
       {
         "priority": 2,
-        "target": "Dark Dungeon / Soul-Cell Midtone Fill (`NODE_13`, `NODE_15..17`)",
+        "target": "Dark Throat / Soul-Cell Midtone Fill (`NODE_13`, `NODE_15..17`)",
         "evidence": "Lowest-luminance arena cells show elevated crushedShadowPct up to 1.2% in deep vaults",
         "recommendation": "Lift subtle cyan/amber point-light bounce in deep dungeon vaults by +8-12% to preserve chiseled stone micro-relief readability on mobile OLED displays at 50% brightness."
       },
       {
         "priority": 3,
-        "target": "Endgame Sci-Fi Two-Tone Chamfer Contrast (`siris_arm_08` Omega & `siris_arm_09` Dark Mech)",
+        "target": "Endgame Sci-Fi Two-Tone Chamfer Contrast (`siris_arm_08` Omega & `siris_arm_09` Drowned Bellman)",
         "evidence": "Turntable meanQualityScore100=98.5 (maxSurfaceHighlightClipPct=0.0130% < 1.2%)",
         "recommendation": "Add brushed titanium-silver (#9ABED4) and gunmetal-crimson (#A82842) bevel borders on Sets 08 & 09 to match Sets 01-07's crisp silhouette edge density."
       }
@@ -276,9 +276,9 @@
       ],
       "campaignVoBottom6": [
         {
-          "id": "vo_04_titan_taunt_lamb",
+          "id": "vo_04_wrecker_bark_wreck_taker",
           "group": "vo",
-          "archetypeOrSpeaker": "TITAN_KNIGHT_TAUNT",
+          "archetypeOrSpeaker": "WRECKER_BARK",
           "currentScore100": 65.28,
           "f1Hz": 440.0,
           "f2Hz": 1535.0,
@@ -292,9 +292,9 @@
           }
         },
         {
-          "id": "vo_25_archarin_bloodline_strong",
+          "id": "vo_25_cantor_true_eye",
           "group": "vo",
-          "archetypeOrSpeaker": "ARCHARIN_BLOOD_SLAVE",
+          "archetypeOrSpeaker": "CANTOR_VOICE",
           "currentScore100": 65.47,
           "f1Hz": 350.0,
           "f2Hz": 1650.0,
@@ -308,9 +308,9 @@
           }
         },
         {
-          "id": "vo_27_archarin_our_kin_served",
+          "id": "vo_27_cantor_where_its_feeding",
           "group": "vo",
-          "archetypeOrSpeaker": "ARCHARIN_BLOOD_SLAVE",
+          "archetypeOrSpeaker": "CANTOR_VOICE",
           "currentScore100": 65.49,
           "f1Hz": 350.0,
           "f2Hz": 1580.0,
@@ -324,9 +324,9 @@
           }
         },
         {
-          "id": "vo_33_siris_ill_be_waiting",
+          "id": "vo_33_renn_then_ill_walk",
           "group": "vo",
-          "archetypeOrSpeaker": "SIRIS_DESCENDANT",
+          "archetypeOrSpeaker": "HERO_PILOT",
           "currentScore100": 65.55,
           "f1Hz": 400.0,
           "f2Hz": 1770.0,
@@ -340,9 +340,9 @@
           }
         },
         {
-          "id": "vo_13_raidriar_ancestors_end",
+          "id": "vo_13_keeper_not_one_ship",
           "group": "vo",
-          "archetypeOrSpeaker": "RAIDRIAR_GOD_KING",
+          "archetypeOrSpeaker": "KEEPER_VOICE",
           "currentScore100": 65.57,
           "f1Hz": 335.0,
           "f2Hz": 1620.0,
@@ -356,9 +356,9 @@
           }
         },
         {
-          "id": "vo_29_archarin_chose_to_serve",
+          "id": "vo_29_cantor_sing_the_bearing",
           "group": "vo",
-          "archetypeOrSpeaker": "ARCHARIN_BLOOD_SLAVE",
+          "archetypeOrSpeaker": "CANTOR_VOICE",
           "currentScore100": 65.65,
           "f1Hz": 360.0,
           "f2Hz": 1465.0,
@@ -938,13 +938,13 @@
         },
         {
           "priority": 2,
-          "target": "Dark Dungeon / Soul-Cell Midtone Fill (`NODE_13`, `NODE_15..17`)",
+          "target": "Dark Throat / Soul-Cell Midtone Fill (`NODE_13`, `NODE_15..17`)",
           "evidence": "Lowest-luminance arena cells show elevated crushedShadowPct up to 1.2% in deep vaults",
           "recommendation": "Lift subtle cyan/amber point-light bounce in deep dungeon vaults by +8-12% to preserve chiseled stone micro-relief readability on mobile OLED displays at 50% brightness."
         },
         {
           "priority": 3,
-          "target": "Endgame Sci-Fi Two-Tone Chamfer Contrast (`siris_arm_08` Omega & `siris_arm_09` Dark Mech)",
+          "target": "Endgame Sci-Fi Two-Tone Chamfer Contrast (`siris_arm_08` Omega & `siris_arm_09` Drowned Bellman)",
           "evidence": "Turntable meanQualityScore100=98.5 (maxSurfaceHighlightClipPct=0.0130% < 1.2%)",
           "recommendation": "Add brushed titanium-silver (#9ABED4) and gunmetal-crimson (#A82842) bevel borders on Sets 08 & 09 to match Sets 01-07's crisp silhouette edge density."
         },
@@ -1086,9 +1086,9 @@
         ],
         "campaignVoBottom6": [
           {
-            "id": "vo_04_titan_taunt_lamb",
+            "id": "vo_04_wrecker_bark_wreck_taker",
             "group": "vo",
-            "archetypeOrSpeaker": "TITAN_KNIGHT_TAUNT",
+            "archetypeOrSpeaker": "WRECKER_BARK",
             "currentScore100": 65.28,
             "f1Hz": 440.0,
             "f2Hz": 1535.0,
@@ -1102,9 +1102,9 @@
             }
           },
           {
-            "id": "vo_25_archarin_bloodline_strong",
+            "id": "vo_25_cantor_true_eye",
             "group": "vo",
-            "archetypeOrSpeaker": "ARCHARIN_BLOOD_SLAVE",
+            "archetypeOrSpeaker": "CANTOR_VOICE",
             "currentScore100": 65.47,
             "f1Hz": 350.0,
             "f2Hz": 1650.0,
@@ -1118,9 +1118,9 @@
             }
           },
           {
-            "id": "vo_27_archarin_our_kin_served",
+            "id": "vo_27_cantor_where_its_feeding",
             "group": "vo",
-            "archetypeOrSpeaker": "ARCHARIN_BLOOD_SLAVE",
+            "archetypeOrSpeaker": "CANTOR_VOICE",
             "currentScore100": 65.49,
             "f1Hz": 350.0,
             "f2Hz": 1580.0,
@@ -1134,9 +1134,9 @@
             }
           },
           {
-            "id": "vo_33_siris_ill_be_waiting",
+            "id": "vo_33_renn_then_ill_walk",
             "group": "vo",
-            "archetypeOrSpeaker": "SIRIS_DESCENDANT",
+            "archetypeOrSpeaker": "HERO_PILOT",
             "currentScore100": 65.55,
             "f1Hz": 400.0,
             "f2Hz": 1770.0,
@@ -1150,9 +1150,9 @@
             }
           },
           {
-            "id": "vo_13_raidriar_ancestors_end",
+            "id": "vo_13_keeper_not_one_ship",
             "group": "vo",
-            "archetypeOrSpeaker": "RAIDRIAR_GOD_KING",
+            "archetypeOrSpeaker": "KEEPER_VOICE",
             "currentScore100": 65.57,
             "f1Hz": 335.0,
             "f2Hz": 1620.0,
@@ -1166,9 +1166,9 @@
             }
           },
           {
-            "id": "vo_29_archarin_chose_to_serve",
+            "id": "vo_29_cantor_sing_the_bearing",
             "group": "vo",
-            "archetypeOrSpeaker": "ARCHARIN_BLOOD_SLAVE",
+            "archetypeOrSpeaker": "CANTOR_VOICE",
             "currentScore100": 65.65,
             "f1Hz": 360.0,
             "f2Hz": 1465.0,
@@ -2463,9 +2463,9 @@
       ],
       "campaignVoMetrics": [
         {
-          "id": "vo_01_prologue_challenge",
+          "id": "vo_01_mate_chart_shows_nothing",
           "group": "vo",
-          "speakerProfileId": "PROLOGUE_ANCESTOR",
+          "speakerProfileId": "WREN_MATE",
           "targetF0Hz": 116.0,
           "durationSec": 2.216,
           "rmsDbfs": -15.82,
@@ -2492,9 +2492,9 @@
           "valid": true
         },
         {
-          "id": "vo_02_prologue_sacrifice_whisper",
+          "id": "vo_02_reeve_sea_collects",
           "group": "vo",
-          "speakerProfileId": "RAIDRIAR_GOD_KING",
+          "speakerProfileId": "KEEPER_VOICE",
           "targetF0Hz": 94.0,
           "durationSec": 2.732,
           "rmsDbfs": -16.21,
@@ -2521,9 +2521,9 @@
           "valid": true
         },
         {
-          "id": "vo_03_cliff_avenge_vow",
+          "id": "vo_03_renn_two_hundred_twelve",
           "group": "vo",
-          "speakerProfileId": "SIRIS_DESCENDANT",
+          "speakerProfileId": "HERO_PILOT",
           "targetF0Hz": 122.0,
           "durationSec": 1.967,
           "rmsDbfs": -16.19,
@@ -2550,9 +2550,9 @@
           "valid": true
         },
         {
-          "id": "vo_04_titan_taunt_lamb",
+          "id": "vo_04_wrecker_bark_wreck_taker",
           "group": "vo",
-          "speakerProfileId": "TITAN_KNIGHT_TAUNT",
+          "speakerProfileId": "WRECKER_BARK",
           "targetF0Hz": 86.0,
           "durationSec": 1.793,
           "rmsDbfs": -15.95,
@@ -2579,9 +2579,9 @@
           "valid": true
         },
         {
-          "id": "vo_05_titan_taunt_stones",
+          "id": "vo_05_wrecker_bark_flood_coming",
           "group": "vo",
-          "speakerProfileId": "TITAN_KNIGHT_TAUNT",
+          "speakerProfileId": "WRECKER_BARK",
           "targetF0Hz": 86.0,
           "durationSec": 2.053,
           "rmsDbfs": -15.95,
@@ -2608,9 +2608,9 @@
           "valid": true
         },
         {
-          "id": "vo_06_titan_taunt_mortal",
+          "id": "vo_06_wrecker_bark_no_name",
           "group": "vo",
-          "speakerProfileId": "TITAN_KNIGHT_TAUNT",
+          "speakerProfileId": "WRECKER_BARK",
           "targetF0Hz": 86.0,
           "durationSec": 1.984,
           "rmsDbfs": -16.16,
@@ -2637,9 +2637,9 @@
           "valid": true
         },
         {
-          "id": "vo_07_titan_taunt_die",
+          "id": "vo_07_wrecker_bark_come_drowned",
           "group": "vo",
-          "speakerProfileId": "TITAN_KNIGHT_TAUNT",
+          "speakerProfileId": "WRECKER_BARK",
           "targetF0Hz": 86.0,
           "durationSec": 2.092,
           "rmsDbfs": -16.32,
@@ -2666,9 +2666,9 @@
           "valid": true
         },
         {
-          "id": "vo_08_raidriar_cycle",
+          "id": "vo_08_keeper_youre_early",
           "group": "vo",
-          "speakerProfileId": "RAIDRIAR_GOD_KING",
+          "speakerProfileId": "KEEPER_VOICE",
           "targetF0Hz": 94.0,
           "durationSec": 5.743,
           "rmsDbfs": -15.94,
@@ -2695,9 +2695,9 @@
           "valid": true
         },
         {
-          "id": "vo_09_siris_reign_ends",
+          "id": "vo_09_renn_steering_at_you",
           "group": "vo",
-          "speakerProfileId": "SIRIS_DESCENDANT",
+          "speakerProfileId": "HERO_PILOT",
           "targetF0Hz": 122.0,
           "durationSec": 2.529,
           "rmsDbfs": -16.02,
@@ -2724,9 +2724,9 @@
           "valid": true
         },
         {
-          "id": "vo_10_raidriar_kill_a_god",
+          "id": "vo_10_keeper_choose_where",
           "group": "vo",
-          "speakerProfileId": "RAIDRIAR_GOD_KING",
+          "speakerProfileId": "KEEPER_VOICE",
           "targetF0Hz": 94.0,
           "durationSec": 3.153,
           "rmsDbfs": -16.03,
@@ -2753,9 +2753,9 @@
           "valid": true
         },
         {
-          "id": "vo_11_siris_how_killed_you",
+          "id": "vo_11_renn_marl_is_dead",
           "group": "vo",
-          "speakerProfileId": "SIRIS_DESCENDANT",
+          "speakerProfileId": "HERO_PILOT",
           "targetF0Hz": 122.0,
           "durationSec": 2.48,
           "rmsDbfs": -16.08,
@@ -2782,9 +2782,9 @@
           "valid": true
         },
         {
-          "id": "vo_12_raidriar_death_cannot_hold",
+          "id": "vo_12_keeper_light_isnt",
           "group": "vo",
-          "speakerProfileId": "RAIDRIAR_GOD_KING",
+          "speakerProfileId": "KEEPER_VOICE",
           "targetF0Hz": 94.0,
           "durationSec": 4.578,
           "rmsDbfs": -15.89,
@@ -2811,9 +2811,9 @@
           "valid": true
         },
         {
-          "id": "vo_13_raidriar_ancestors_end",
+          "id": "vo_13_keeper_not_one_ship",
           "group": "vo",
-          "speakerProfileId": "RAIDRIAR_GOD_KING",
+          "speakerProfileId": "KEEPER_VOICE",
           "targetF0Hz": 94.0,
           "durationSec": 5.464,
           "rmsDbfs": -15.85,
@@ -2840,9 +2840,9 @@
           "valid": true
         },
         {
-          "id": "vo_14_raidriar_join_me_offer",
+          "id": "vo_14_keeper_want_trimming",
           "group": "vo",
-          "speakerProfileId": "RAIDRIAR_GOD_KING",
+          "speakerProfileId": "KEEPER_VOICE",
           "targetF0Hz": 94.0,
           "durationSec": 3.648,
           "rmsDbfs": -15.94,
@@ -2869,9 +2869,9 @@
           "valid": true
         },
         {
-          "id": "vo_15_raidriar_ending_a_champion",
+          "id": "vo_15_keeper_false_light_true_light",
           "group": "vo",
-          "speakerProfileId": "RAIDRIAR_GOD_KING",
+          "speakerProfileId": "KEEPER_VOICE",
           "targetF0Hz": 94.0,
           "durationSec": 7.837,
           "rmsDbfs": -15.77,
@@ -2898,9 +2898,9 @@
           "valid": true
         },
         {
-          "id": "vo_16_siris_refuse_join",
+          "id": "vo_16_renn_its_warm",
           "group": "vo",
-          "speakerProfileId": "SIRIS_DESCENDANT",
+          "speakerProfileId": "HERO_PILOT",
           "targetF0Hz": 122.0,
           "durationSec": 2.112,
           "rmsDbfs": -15.88,
@@ -2927,9 +2927,9 @@
           "valid": true
         },
         {
-          "id": "vo_17_raidriar_then_die",
+          "id": "vo_17_keeper_hands_off_light",
           "group": "vo",
-          "speakerProfileId": "RAIDRIAR_GOD_KING",
+          "speakerProfileId": "KEEPER_VOICE",
           "targetF0Hz": 94.0,
           "durationSec": 2.22,
           "rmsDbfs": -15.93,
@@ -2956,9 +2956,9 @@
           "valid": true
         },
         {
-          "id": "vo_18_raidriar_victor_spoils",
+          "id": "vo_18_keeper_look_down",
           "group": "vo",
-          "speakerProfileId": "RAIDRIAR_GOD_KING",
+          "speakerProfileId": "KEEPER_VOICE",
           "targetF0Hz": 94.0,
           "durationSec": 3.154,
           "rmsDbfs": -16.21,
@@ -2985,9 +2985,9 @@
           "valid": true
         },
         {
-          "id": "vo_19_kuero_warcry",
+          "id": "vo_19_tallywife_lot_213",
           "group": "vo",
-          "speakerProfileId": "KUERO_KING",
+          "speakerProfileId": "TALLYWIFE_VOICE",
           "targetF0Hz": 104.0,
           "durationSec": 1.961,
           "rmsDbfs": -16.59,
@@ -3014,9 +3014,9 @@
           "valid": true
         },
         {
-          "id": "vo_20_gortoel_roar",
+          "id": "vo_20_windlass_ebb_flood",
           "group": "vo",
-          "speakerProfileId": "GORTOEL_GIANT",
+          "speakerProfileId": "WINDLASS_VOICE",
           "targetF0Hz": 58.0,
           "durationSec": 1.552,
           "rmsDbfs": -16.31,
@@ -3043,9 +3043,9 @@
           "valid": true
         },
         {
-          "id": "vo_21_ealoseum_found_a_way",
+          "id": "vo_21_briner_piece_of_it",
           "group": "vo",
-          "speakerProfileId": "EALOSEUM_KING",
+          "speakerProfileId": "BRINER_VOICE",
           "targetF0Hz": 74.0,
           "durationSec": 2.189,
           "rmsDbfs": -15.99,
@@ -3072,9 +3072,9 @@
           "valid": true
         },
         {
-          "id": "vo_22_siris_who_imprisoned",
+          "id": "vo_22_renn_what_is_kept",
           "group": "vo",
-          "speakerProfileId": "SIRIS_DESCENDANT",
+          "speakerProfileId": "HERO_PILOT",
           "targetF0Hz": 122.0,
           "durationSec": 2.389,
           "rmsDbfs": -16.01,
@@ -3101,9 +3101,9 @@
           "valid": true
         },
         {
-          "id": "vo_23_ealoseum_puppet_truly_die",
+          "id": "vo_23_briner_kept_in_salt",
           "group": "vo",
-          "speakerProfileId": "EALOSEUM_KING",
+          "speakerProfileId": "BRINER_VOICE",
           "targetF0Hz": 74.0,
           "durationSec": 7.963,
           "rmsDbfs": -15.76,
@@ -3130,9 +3130,9 @@
           "valid": true
         },
         {
-          "id": "vo_24_zeromech_engage",
+          "id": "vo_24_bellman_nine_bells",
           "group": "vo",
-          "speakerProfileId": "ZERO_MECH_SYNTH",
+          "speakerProfileId": "BELLMAN_VOICE",
           "targetF0Hz": 66.0,
           "durationSec": 3.313,
           "rmsDbfs": -16.21,
@@ -3159,9 +3159,9 @@
           "valid": true
         },
         {
-          "id": "vo_25_archarin_bloodline_strong",
+          "id": "vo_25_cantor_true_eye",
           "group": "vo",
-          "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
+          "speakerProfileId": "CANTOR_VOICE",
           "targetF0Hz": 110.0,
           "durationSec": 4.597,
           "rmsDbfs": -15.89,
@@ -3188,9 +3188,9 @@
           "valid": true
         },
         {
-          "id": "vo_26_siris_wha_who",
+          "id": "vo_26_renn_what_is_it",
           "group": "vo",
-          "speakerProfileId": "SIRIS_DESCENDANT",
+          "speakerProfileId": "HERO_PILOT",
           "targetF0Hz": 122.0,
           "durationSec": 1.548,
           "rmsDbfs": -16.42,
@@ -3217,9 +3217,9 @@
           "valid": true
         },
         {
-          "id": "vo_27_archarin_our_kin_served",
+          "id": "vo_27_cantor_where_its_feeding",
           "group": "vo",
-          "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
+          "speakerProfileId": "CANTOR_VOICE",
           "targetF0Hz": 110.0,
           "durationSec": 7.077,
           "rmsDbfs": -15.98,
@@ -3246,9 +3246,9 @@
           "valid": true
         },
         {
-          "id": "vo_28_siris_who_are_you_shout",
+          "id": "vo_28_renn_name_it",
           "group": "vo",
-          "speakerProfileId": "SIRIS_DESCENDANT",
+          "speakerProfileId": "HERO_PILOT",
           "targetF0Hz": 122.0,
           "durationSec": 1.399,
           "rmsDbfs": -16.5,
@@ -3275,9 +3275,9 @@
           "valid": true
         },
         {
-          "id": "vo_29_archarin_chose_to_serve",
+          "id": "vo_29_cantor_sing_the_bearing",
           "group": "vo",
-          "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
+          "speakerProfileId": "CANTOR_VOICE",
           "targetF0Hz": 110.0,
           "durationSec": 8.092,
           "rmsDbfs": -15.92,
@@ -3304,9 +3304,9 @@
           "valid": true
         },
         {
-          "id": "vo_30_siris_god_king_dead",
+          "id": "vo_30_renn_answer_for_them",
           "group": "vo",
-          "speakerProfileId": "SIRIS_DESCENDANT",
+          "speakerProfileId": "HERO_PILOT",
           "targetF0Hz": 122.0,
           "durationSec": 3.275,
           "rmsDbfs": -16.12,
@@ -3333,9 +3333,9 @@
           "valid": true
         },
         {
-          "id": "vo_31_archarin_blind_fool",
+          "id": "vo_31_cantor_read_the_flags",
           "group": "vo",
-          "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
+          "speakerProfileId": "CANTOR_VOICE",
           "targetF0Hz": 110.0,
           "durationSec": 3.887,
           "rmsDbfs": -16.01,
@@ -3362,9 +3362,9 @@
           "valid": true
         },
         {
-          "id": "vo_32_archarin_master_avenge",
+          "id": "vo_32_cantor_another_light",
           "group": "vo",
-          "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
+          "speakerProfileId": "CANTOR_VOICE",
           "targetF0Hz": 110.0,
           "durationSec": 3.714,
           "rmsDbfs": -16.4,
@@ -3391,9 +3391,9 @@
           "valid": true
         },
         {
-          "id": "vo_33_siris_ill_be_waiting",
+          "id": "vo_33_renn_then_ill_walk",
           "group": "vo",
-          "speakerProfileId": "SIRIS_DESCENDANT",
+          "speakerProfileId": "HERO_PILOT",
           "targetF0Hz": 122.0,
           "durationSec": 1.954,
           "rmsDbfs": -15.9,

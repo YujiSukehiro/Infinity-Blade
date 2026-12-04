@@ -500,7 +500,7 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
     # E. `deathless_gold_platinum_trim.jpg` ->
     #    1) Full Trim Sheet `mat_deathless_gold_platinum` (w/ cyan Aegis `_emissive.webp`)
     #    2) `mat_royal_gold_filigree` (golden acanthus scrollwork + champagne-gold fluting)
-    #    3) `mat_aegis_infinity` (platinum Deathless alloy + glowing `#00E5FF` Aegis runes!)
+    #    3) `mat_aegis_infinity` (platinum Lamp Court alloy + glowing `#00E5FF` Aegis runes!)
     # -------------------------------------------------------------------------
     dth_path = AI_TEX_DIR / "deathless_gold_platinum_trim.jpg"
     if dth_path.exists():
@@ -796,7 +796,7 @@ def process_ambientcg_scans(manifest: dict) -> None:
             rough = np.clip(rough * (1.0 - 0.42 * wet_beam), 0.16, 0.88)
             albedo = np.clip(albedo.astype(np.float32) * (1.0 - 0.18 * wet_beam[..., None]), 0, 255).astype(np.uint8)
         elif out_prefix == "env_vault_plaster":
-            # Cycle 11: Citadel Throne Room Honed Architectural Marble (`NODE_10` / `NODE_11` Throne Dais & Columns)
+            # Cycle 11: Stack Lantern Honed Architectural Marble (`NODE_10` / `NODE_11` Throne Dais & Columns)
             # Two-scale domain-warped Voronoi calcite & imperial gold-ochre veins + staggered 4x4 honed slab chamfers!
             m_cell, vein_major, _ = synthesize_voronoi_stone_and_veins(size, num_cells=11, seed=1151, warp_amp=68.0, vein_sigma_px=3.2)
             _, vein_minor, _ = synthesize_voronoi_stone_and_veins(size, num_cells=28, seed=1163, warp_amp=32.0, vein_sigma_px=1.5)
@@ -1013,7 +1013,7 @@ def build_remaining_hero_materials(manifest: dict) -> None:
         nrm_strength=6.0,
     )
 
-    # 5. `mat_scifi_rebirth_ceramic` — Weathered Warm-Ivory Zero Mech Plating & Dark Seams
+    # 5. `mat_scifi_rebirth_ceramic` — Weathered Warm-Ivory Bellman Plating & Dark Seams
     panel_s = np.ones((S, S), dtype=np.float32)
     seam_s = np.zeros((S, S), dtype=np.float32)
     for g in (0, 256, 512, 768):

@@ -388,7 +388,7 @@ export class MossZetaRealtimeHarness {
     }
 
     let goal = 'EXPLORE_AND_ENGAGE';
-    let instruction = 'Scan room props, collect loot, and engage chamber Titan';
+    let instruction = 'Scan room props, collect loot, and engage chamber Wrecker';
     let preferStoreVisit = false;
 
     if (obs.activeScreen === UI_SCREENS.TITLE || obs.phase === 'TITLE') {
@@ -396,10 +396,10 @@ export class MossZetaRealtimeHarness {
       instruction = 'Dismiss splash and enter Solo Campaign';
     } else if (obs.activeScreen === UI_SCREENS.CUTSCENE || obs.phase === 'CUTSCENE') {
       goal = 'CUTSCENE_OBSERVE_THEN_ADVANCE';
-      instruction = 'Watch real-time Pangean cutscene beat then advance';
-    } else if (obs.activeScreen === UI_SCREENS.THRONE_CHOICE) {
-      goal = 'THRONE_RECLAIM_BLADE';
-      instruction = 'Reject Raidriar offer and reclaim sword to fight';
+      instruction = 'Watch real-time cutscene beat then advance';
+    } else if (obs.activeScreen === UI_SCREENS.LENS_CHOICE) {
+      goal = 'LENS_BREAK_BLADE';
+      instruction = 'Choose BREAK at the lens and fight on';
     } else if (
       obs.activeScreen === UI_SCREENS.VICTORY ||
       obs.activeScreen === UI_SCREENS.DEFEAT ||
@@ -411,7 +411,7 @@ export class MossZetaRealtimeHarness {
       instruction = 'Confirm post-duel modal transition';
     } else if (obs.phase === 'STORE' || obs.activeScreen === UI_SCREENS.CHARACTER_STORE) {
       goal = 'STORE_EQUIP_ALLOCATE_AND_RETURN';
-      instruction = 'Drink potion if hurt, allocate stats, acquire ring, and return to castle';
+      instruction = 'Drink potion if hurt, allocate stats, acquire ring, and return to the climb';
     } else if (obs.phase === 'EXPLORATION') {
       const needsHealOrPoints =
         (obs.hpRatio < 0.72 && obs.potions > 0) ||
@@ -429,15 +429,15 @@ export class MossZetaRealtimeHarness {
         instruction = 'Tap Engage reticle to draw blade at 1.0x real-time';
       } else {
         goal = 'EXPLORE_ASCEND_CITADEL_ROUTE';
-        instruction = 'Select upper Dark Citadel path fork toward Throne Room';
+        instruction = 'Select upper Stack path fork toward the Lantern';
       }
     } else if (obs.phase === 'COMBAT' || obs.phase === 'ARENA_PVP') {
       if (obs.nodeId === 'NODE_00') {
         goal = 'PROLOGUE_PARRY_AND_RIPOSTE';
-        instruction = 'Parry Dark Knight windups after 250ms perceptual read';
+        instruction = 'Parry Shingle Reeve windups after 250ms perceptual read';
       } else if (obs.nodeId === 'NODE_11') {
         goal = 'BOSS_GOD_KING_DUEL';
-        instruction = 'Counter Raidriar chains, cast ring magic, and unleash combos';
+        instruction = 'Counter the Keeper chains, cast knot signals, and unleash combos';
       } else if (obs.hpRatio < 0.35) {
         goal = 'DUEL_DEFENSIVE_SURVIVAL';
         instruction = 'Prioritize clean dodges, parries, and Super stun recovery';
@@ -579,15 +579,15 @@ export class MossZetaRealtimeHarness {
       hasAchievementsModal: Boolean(this._q('[data-achievements-modal]')),
       hasTapStart: Boolean(this._q('.ib-tap-start-prompt')),
       hasSoloBtn: Boolean(
-        this._findButtonByText('SOLO CAMPAIGN') || this._findButtonByText('CONTINUE BLOODLINE')
+        this._findButtonByText('SOLO CAMPAIGN') || this._findButtonByText('CONTINUE EBB')
       ),
       hasCutsceneSkip: Boolean(this._q('.ib-cutscene-ff-btn')),
       hasBloodlineBegin: Boolean(this._q('[data-begin-bl]')),
       hasVictoryContinue: Boolean(this._q('[data-continue]')),
       hasDefeatRetry: Boolean(
-        this._findButtonByText('RESTART BATTLE') || this._findButtonByText('SAVE & NEXT BLOODLINE')
+        this._findButtonByText('RESTART BATTLE') || this._findButtonByText('SAVE & NEXT EBB')
       ),
-      hasThroneReclaim: Boolean(this._findButtonByText('RECLAIM SWORD')),
+      hasLensBreak: Boolean(this._findButtonByText('BREAK THE LENS')),
       hasEngageOrb: Boolean(this._q('.ib-engage-reticle')),
       hasLootBadge: Boolean(this._q('.ib-loot-target:not(.is-locked-chest)')),
       hasPathFork: Boolean(this._q('.ib-blue-path-ring')),
@@ -708,7 +708,7 @@ export class MossZetaRealtimeHarness {
           kind: 'TAP_TEXT',
           category: 'UI',
           label: 'START_SOLO_CAMPAIGN',
-          payload: { texts: ['SOLO CAMPAIGN', 'CONTINUE BLOODLINE'] },
+          payload: { texts: ['SOLO CAMPAIGN', 'CONTINUE EBB'] },
         };
       }
     }
@@ -726,12 +726,12 @@ export class MossZetaRealtimeHarness {
       return { kind: 'WAIT', category: 'IDLE', label: 'WATCH_CUTSCENE_1X', payload: {} };
     }
 
-    if (obs.activeScreen === UI_SCREENS.THRONE_CHOICE || obs.combatState === DUEL_STATES.RAIDRIAR_THRONE_CHOICE) {
+    if (obs.activeScreen === UI_SCREENS.LENS_CHOICE || obs.combatState === DUEL_STATES.KEEPER_LENS_CHOICE) {
       return {
         kind: 'TAP_TEXT',
         category: 'UI',
         label: 'RECLAIM_SWORD',
-        payload: { texts: ['RECLAIM SWORD'] },
+        payload: { texts: ['BREAK THE LENS'] },
       };
     }
     if (obs.activeScreen === UI_SCREENS.VICTORY && obs.hasVictoryContinue) {
@@ -755,7 +755,7 @@ export class MossZetaRealtimeHarness {
         kind: 'TAP_TEXT',
         category: 'UI',
         label: 'RECOVER_DEFEAT',
-        payload: { texts: ['RESTART BATTLE', 'SAVE & NEXT BLOODLINE'] },
+        payload: { texts: ['RESTART BATTLE', 'SAVE & NEXT EBB'] },
       };
     }
     if (obs.activeScreen === UI_SCREENS.CREDITS) {
@@ -829,7 +829,7 @@ export class MossZetaRealtimeHarness {
       };
     }
 
-    // 4) Castle Exploration (`1.0x` walk, 3D loot raycast, pan, store notch, engage, path fork)
+    // 4) Stack Exploration (`1.0x` walk, 3D loot raycast, pan, store notch, engage, path fork)
     if (obs.phase === 'EXPLORATION') {
       if (obs.isWalkingRail) {
         return { kind: 'WAIT', category: 'EXPLORE', label: 'SPLINE_WALK_1X', payload: {} };
@@ -1251,7 +1251,7 @@ export class MossZetaRealtimeHarness {
         if (pathBadges.length > 0) {
           const preferred =
             pathBadges.find((n) =>
-              /GOD KING|THRONE ROOM|MASSIVE CENTRAL GATE|CHALLENGE COURTYARD|MAIN COURTYARD|ATRIUM|INNER HALL/i.test(
+              /GOD KING|LANTERN|MASSIVE CENTRAL GATE|CHALLENGE COURTYARD|MAIN COURTYARD|ATRIUM|INNER HALL/i.test(
                 String(n.textContent || '')
               )
             ) || pathBadges[0];

@@ -8,7 +8,7 @@ all three Ebbsworn asset & runtime domains (`$0.00` offline, `< 8s` CI-safe exec
   1. **Domain (a) — 3D Bone & Silhouette Articulation Critic**:
      - Audits all `37` rigged character/armor `.glb`s (`siris_arm_01..09` + `titan_01..28`) for twist-joint
        skinning isolation (`maxTwistWeight <= 1e-5`), `52..128` joint bounds, and 5-socket calibration.
-     - Evaluates posed Linear-Blend Skinning across all `9` Siris armors + `6` representative Titans across
+     - Evaluates posed Linear-Blend Skinning across all `9` Renn armors + `6` representative Wreckers across
        extreme combat clips (`Combo_Finish_Huge`, `Combo_Finish_Ultra`, `Dodge_Left`, `Dodge_Right`,
        `Block_Impact`, `Slash_L2R`, `Slash_U2D`) for shoulder/elbow/knee cross-section pinch retention,
        rigid-plate ARAP stretch (`<= 1.85x`), and 3D blade-to-torso / shield-to-shoulder clearance.
@@ -541,7 +541,7 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
         if ri["missingSockets"]:
             errors.append(f"{ri['model']}: missing calibrated sockets {ri['missingSockets']}")
 
-    # 2) Deep posed biomechanical cross-section pinch, rigid-plate stretch & 3D clearance on all 9 Siris armors + 6 representative Titans
+    # 2) Deep posed biomechanical cross-section pinch, rigid-plate stretch & 3D clearance on all 9 Renn armors + 6 representative Wreckers
     featured_models = {f"siris_arm_{i:02d}.glb" for i in range(1, 10)} | {
         "titan_01.glb",
         "titan_07.glb",
@@ -654,7 +654,7 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
                 joint_pinch_accum[jn].append(retention)
                 model_worst_pinch = min(model_worst_pinch, retention)
 
-            # 3D Weapon-to-Torso & Shield-to-Shoulder clearance on Siris armors
+            # 3D Weapon-to-Torso & Shield-to-Shoulder clearance on Renn armors
             if is_siris:
                 wpn_m = posed_w[sc.node_by_name["WeaponMountR"]]
                 shd_m = posed_w[sc.node_by_name["ShieldMountL"]]
@@ -1232,7 +1232,7 @@ def evaluate_human_vocal_domain() -> tuple[dict[str, Any], list[str]]:
                 }
             else:
                 vmeta = vo_catalog.get(stem, {})
-                prof_id = vmeta.get("speakerProfileId", "SIRIS_DESCENDANT")
+                prof_id = vmeta.get("speakerProfileId", "HERO_PILOT")
                 prof = voice_profiles.get(prof_id, {})
                 target_f0 = float(prof.get("f0BaseHz", 105.0))
                 open_ok = open_throat_ratio >= 0.16 and 250.0 <= formants["f1MedianHz"] <= 980.0

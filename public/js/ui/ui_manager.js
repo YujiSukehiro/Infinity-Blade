@@ -198,7 +198,7 @@ export const UI_SCREENS = Object.freeze({
  VICTORY: "VICTORY",
  DEFEAT: "DEFEAT",
  BLOODLINE_CARD: "BLOODLINE_CARD",
- THRONE_CHOICE: "THRONE_CHOICE",
+ LENS_CHOICE: "LENS_CHOICE",
  HOLOGRAM_CONSOLE: "HOLOGRAM_CONSOLE",
  CREDITS: "CREDITS",
  ARENA_PVP: "ARENA_PVP",
@@ -272,8 +272,8 @@ export const ALL_14_SCREEN_LAYOUT_IDS = Object.freeze([
  "14_ARENA_PVP_AND_CREDITS",
 ]);
 export const LOADING_TACTICAL_TIPS = Object.freeze([
- "PARRY INCOMING STRIKES BY SWIPING DIRECTLY AGAINST THE TITAN'S BLADE ARC.",
- "PAN ACROSS EVERY CITADEL CHAMBER BEFORE ENGAGING TO CLAIM HIDDEN GOLD & POTIONS.",
+ "PARRY INCOMING STRIKES BY SWIPING DIRECTLY AGAINST THE WRECKER'S BLADE ARC.",
+ "PAN ACROSS EVERY CHAMBER OF THE STACK BEFORE ENGAGING TO CLAIM HIDDEN GOLD & POTIONS.",
  "MASTER EQUIPPED WEAPONS, SHIELDS & RINGS TO EARN PERMANENT SKILL POINTS.",
  "HOLD CENTER SHIELD TO WEATHER HEAVY COMBOS, THEN DODGE ELEMENTAL UNBLOCKABLES.",
  "STRIKE GLOWING STAB RINGS DURING STAGGER WINDOWS FOR MASSIVE CRITICAL DAMAGE.",
@@ -303,7 +303,7 @@ export class UIManager {
   this._loadingScreenState = {
    visible: false,
    fadingOut: false,
-   title: "THE CITADEL — PREPARING DUEL",
+   title: "THE STACK — PREPARING DUEL",
    subtitle: "",
    progressPct: 0,
    tip: LOADING_TACTICAL_TIPS[0],
@@ -377,7 +377,7 @@ export class UIManager {
       </svg>
      </div>
     </div>
-    <div class="ib-portrait-kicker">CITADEL WIDESCREEN PRESENTATION</div>
+    <div class="ib-portrait-kicker">STACK WIDESCREEN PRESENTATION</div>
     <div class="ib-portrait-title">ROTATE DEVICE TO LANDSCAPE</div>
     <div class="ib-portrait-sub">Ebbsworn is made for widescreen landscape. Rotate your phone horizontally to resume.</div>
     <div class="ib-portrait-filigree" aria-hidden="true">
@@ -609,9 +609,9 @@ export class UIManager {
   this._loadingScreenState.visible = true;
   this._loadingScreenState.fadingOut = false;
   if (normalized.title !== undefined && normalized.title !== null) {
-   this._loadingScreenState.title = String(normalized.title).trim() || "THE CITADEL — PREPARING DUEL";
+   this._loadingScreenState.title = String(normalized.title).trim() || "THE STACK — PREPARING DUEL";
   } else if (!wasVisible && !this._loadingScreenState.title) {
-   this._loadingScreenState.title = "THE CITADEL — PREPARING DUEL";
+   this._loadingScreenState.title = "THE STACK — PREPARING DUEL";
   }
   if (normalized.subtitle !== undefined) {
    this._loadingScreenState.subtitle = String(normalized.subtitle || "").trim();
@@ -1035,7 +1035,7 @@ export class UIManager {
     const summaries = this.saveSystem.listSlots().map((sl) => ({
      slot: sl.slotIndex + 1,
      label: sl.exists
-      ? `Slot ${sl.slotIndex + 1} — BL ${sl.bloodline} • LVL ${sl.level}`
+      ? `Slot ${sl.slotIndex + 1} — EBB ${sl.bloodline} • LVL ${sl.level}`
       : `Slot ${sl.slotIndex + 1} — Empty`,
     }));
     this.characterStoreUI?.update?.({ saveSlotsSummary: summaries });
@@ -1128,8 +1128,8 @@ export class UIManager {
    case UI_SCREENS.BLOODLINE_CARD:
     this.modals.showBloodlineTransition(options);
     break;
-   case UI_SCREENS.THRONE_CHOICE:
-    this.combatHUD.show(); // Keep Throne Room duel context visible behind diegetic 3D circles
+   case UI_SCREENS.LENS_CHOICE:
+    this.combatHUD.show(); // Keep Lantern duel context visible behind diegetic 3D circles
     this.modals.showThroneDiegeticChoice(options);
     break;
    case UI_SCREENS.HOLOGRAM_CONSOLE:
@@ -1157,7 +1157,7 @@ export class UIManager {
    optBackdrop.setAttribute("role", "dialog");
    optBackdrop.setAttribute("aria-modal", "true");
    if (!optBackdrop.getAttribute("aria-label")) {
-    optBackdrop.setAttribute("aria-label", "Options and Lineage Settings");
+    optBackdrop.setAttribute("aria-label", "Options and Muster Settings");
    }
   }
   if (this.modals?.el && !this.modals.el.classList.contains("is-hidden")) {
@@ -1184,7 +1184,7 @@ export class UIManager {
    slotsModal.setAttribute("role", "dialog");
    slotsModal.setAttribute("aria-modal", "true");
    if (!slotsModal.getAttribute("aria-label")) {
-    slotsModal.setAttribute("aria-label", "5-Slot Bloodline Save Selector");
+    slotsModal.setAttribute("aria-label", "5-Slot Ebb Save Selector");
    }
   }
   const titanCards = this.arenaHUD?.el?.querySelectorAll?.("[data-pick-titan]") || [];
@@ -1322,7 +1322,7 @@ export class UIManager {
    resolvedSlots = this.saveSystem.listSlots().map((sl) => ({
     slot: sl.slotIndex + 1,
     label: sl.exists
-     ? `Slot ${sl.slotIndex + 1} — BL ${sl.bloodline} • LVL ${sl.level}`
+     ? `Slot ${sl.slotIndex + 1} — EBB ${sl.bloodline} • LVL ${sl.level}`
      : `Slot ${sl.slotIndex + 1} — Empty`,
    }));
   }
@@ -1491,7 +1491,7 @@ export class UIManager {
   copy.className = "ib-ach-copy";
   const kicker = doc.createElement("span");
   kicker.className = "ib-ach-kicker";
-  kicker.textContent = "DEATHLESS RELIQUARY LOCKED";
+  kicker.textContent = "WRECK LOCKER SEALED";
   const headline = doc.createElement("span");
   headline.className = "ib-ach-headline";
   headline.textContent = String(message || "REQUIRES SKELETON KEY").toUpperCase();
@@ -1606,10 +1606,10 @@ export function auditScreenViewportCell(
    ui.showScreen(UI_SCREENS.CUTSCENE, {
     autoMusic: false,
     scene: {
-     id: "SCENE_04A_THRONE_CONFRONTATION_FIRST",
-     chapterTitle: "THE THRONE OF THE GOD KING",
-     chapterSubtitle: "HIGH SANCTUARY OF RAIDRIAR",
-     lines: [{ voiceId: "vo_01", speaker: "Raidriar", pangean: "Anlath!", english: "Your bloodline ends here.", durationSec: 8 }],
+     id: "SCENE_04A_LANTERN_FIRST",
+     chapterTitle: "THE LANTERN",
+     chapterSubtitle: "SABETH MARL, KEEPER OF THE FALSE LIGHT",
+     lines: [{ voiceId: "vo_01", speaker: "the Keeper", pangean: "Anlath!", english: "The flood takes you here.", durationSec: 8 }],
     },
    });
    mountedNodeCount = ui.cutscenePlayer.el.querySelectorAll("button").length;
@@ -1635,7 +1635,7 @@ export function auditScreenViewportCell(
     nodeId: "NODE_14",
     gold: 54000,
     level: 16,
-    pathTargets: [{ id: "NODE_11", label: "THRONE ROOM", screenX: 0.48, screenY: 0.46 }],
+    pathTargets: [{ id: "NODE_11", label: "THE LANTERN", screenX: 0.48, screenY: 0.46 }],
     lootTargets: [{ id: "chest_1", kind: "chest", chestType: "ornate", requiresKey: true, screenX: 0.28, screenY: 0.72 }],
    });
    ui.showScreen(UI_SCREENS.EXPLORATION, { autoMusic: false });
@@ -1901,12 +1901,12 @@ export function auditScreenViewportCell(
    break;
   }
   case "13_THRONE_AND_HOLOGRAM": {
-   ui.showScreen(UI_SCREENS.THRONE_CHOICE, { raidriarScreenX: 0.62, raidriarScreenY: 0.40, swordScreenX: 0.34, swordScreenY: 0.72, autoMusic: false });
+   ui.showScreen(UI_SCREENS.LENS_CHOICE, { raidriarScreenX: 0.62, raidriarScreenY: 0.40, swordScreenX: 0.34, swordScreenY: 0.72, autoMusic: false });
    mountedNodeCount = ui.modals.el.querySelectorAll(".ib-world-node").length;
    namedBoxes = [
     ["throneTopPrompt", rectBox(W * 0.5 - 160, st + 12, 320, 32)],
-    ["joinGodKingCircle", rectBox(W * 0.62 - 68, H * 0.40 - 34, 136, 68)],
-    ["reclaimSwordCircle", rectBox(W * 0.34 - 74, H * 0.72 - 34, 148, 68)],
+    ["tendLightCircle", rectBox(W * 0.62 - 68, H * 0.40 - 34, 136, 68)],
+    ["breakLensCircle", rectBox(W * 0.34 - 74, H * 0.72 - 34, 148, 68)],
    ];
    interactiveIndices = [1, 2];
    break;
@@ -1914,7 +1914,7 @@ export function auditScreenViewportCell(
   case "14_ARENA_PVP_AND_CREDITS": {
    ui.showScreen(UI_SCREENS.ARENA_PVP, { subMode: "MP_LOBBY", arenaGold: 2400, autoMusic: false });
    const pvpCards = ui.arenaHUD.el.querySelectorAll("[data-pick-titan]").length;
-   ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_C", subtitle: "THE TRUE AWAKENING", autoMusic: false });
+   ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_ROOT", subtitle: "THE TRUE AWAKENING", autoMusic: false });
    mountedNodeCount = pvpCards + ui.cutscenePlayer.el.querySelectorAll("button").length;
    const cx = W * 0.5;
    const rollH = isCompact ? Math.min(124, Math.round(H * 0.33)) : Math.min(172, Math.round(H * 0.40));

@@ -8,7 +8,7 @@ Closes every blind spot in real Apple WebKit + Metal (`iPhone 15 Pro Max`, `932x
   - Gate 1: Local HTTPS (`https://127.0.0.1:<https_port>`) WITH `sw.js` (`v35`) ENABLED, `538`-file (`382.4 MiB`)
             install into `ib_device_asset_pack_v1`, and `pinnedBlobCount === 0`.
   - Gate 2: Hard mathematical GPU + Image RAM byte budget (`totalMB <= 135.0` & `totalDecimalMB <= 135.0`) across
-            `Title -> Prologue -> Bloodline Vow (SCENE_02) -> NODE_01 -> Character Store -> NODE_11 -> Combat`,
+            `Title -> Prologue -> Ebb Vow (SCENE_02) -> NODE_01 -> Character Store -> NODE_11 -> Combat`,
             with `cpuImageBitmapBytes === 0` after `warmSceneGPU()`, `shadowMapWidth === 2048`,
             `hasComposer === True`, `hasBloomPass === True`, `msaaSamples === 0`, `maxRenderPixels <= 1_250_000`,
             and global `PBRTexturePool` deduplication (`totalPoolRefs > pooledUniqueTextures`).
@@ -16,7 +16,7 @@ Closes every blind spot in real Apple WebKit + Metal (`iPhone 15 Pro Max`, `932x
             verifying `.ib-portrait-guard` (`"ROTATE DEVICE TO LANDSCAPE"`), paused portrait FBOs, `0` context
             losses, `0` black frames (`nonBlackPixelRatio >= 0.70`), and peak `totalMB <= 135.0`.
   - Gate 4: Forced hardware `WEBGL_lose_context.loseContext()` -> `restoreContext()` mid-Story (`EXPLORATION`
-            `NODE_11`) AND mid-`COMBAT` (`NODE_11` Raidriar duel), recovering in `< 1.5s` with `0` black frames
+            `NODE_11`) AND mid-`COMBAT` (`NODE_11` the Keeper duel), recovering in `< 1.5s` with `0` black frames
             (`nonBlackPixelRatio >= 0.65`, `meanLum > 0.03`) and intact `siris` + `titan` + `arena` + HUD!
   - Gate 5: Hanging `30s` TLS Blackhole Cellular Socket Server on the exact same `<https_port>` after killing
             `serve_https_lan.py` — full cold `page.reload()` -> Title -> Solo Campaign Story transition + `206`
@@ -431,8 +431,8 @@ def main() -> int:
                   const g = window.__IB_GAME__;
                   g.ui.setLoadingScreen({
                     visible: true,
-                    title: 'THE CITADEL — PREPARING DUEL',
-                    subtitle: 'RIVER APPROACH • BLOODLINE 1',
+                    title: 'THE STACK — PREPARING DUEL',
+                    subtitle: 'RIVER APPROACH • EBB 1',
                     progressPct: 68,
                     immediate: true,
                   });
@@ -518,7 +518,7 @@ def main() -> int:
                   // 1. Title
                   checkpoints.push(await recordCheckpoint('1_Title'));
 
-                  // 2. Prologue (NODE_00 Duel) + 1v1 Dark Knight Continuity + Instant Cutscene->Combat (<150ms) + Zero Contact-Flash Shader Recompile
+                  // 2. Prologue (NODE_00 Duel) + 1v1 Shingle Reeve Continuity + Instant Cutscene->Combat (<150ms) + Zero Contact-Flash Shader Recompile
                   g.ui.emit('START_CAMPAIGN', {});
                   await waitUntil(() => !g._transitionLock && g.phase !== 'TITLE', 20000, 'Prologue start');
                   const cutsceneDarkKnightRef = g.sceneActors?.titan || null;
@@ -576,9 +576,9 @@ def main() -> int:
                 not prologue_cont.get("darkKnightMountedInCutscene")
                 or not prologue_cont.get("sameDarkKnightInstance")
                 or not prologue_cont.get("singleTitanInNode00")
-                or "THE DARK KNIGHT" not in prologue_cont.get("championCallout", "")
+                or "THE SHINGLE REEVE" not in prologue_cont.get("championCallout", "")
             ):
-                failures.append(f"Prologue NODE_00 1v1 Dark Knight actor continuity check failed: {prologue_cont}")
+                failures.append(f"Prologue NODE_00 1v1 Shingle Reeve actor continuity check failed: {prologue_cont}")
 
             gate2_vow_and_node01 = page.evaluate(
                 """async () => {
@@ -629,13 +629,13 @@ def main() -> int:
                   };
                   const checkpoints = [];
 
-                  // 3. Bloodline Vow (SCENE_02)
+                  // 3. Ebb Vow (SCENE_02)
                   g._handlePrologueCounterComplete();
                   await waitUntil(() => g.phase === 'CUTSCENE', 15000, 'SCENE_01B');
                   g.ui.emit('CUTSCENE_COMPLETE', {});
                   await fastTick();
                   g.ui.emit('BLOODLINE_CARD_COMPLETE', {});
-                  await waitUntil(() => !g._transitionLock && g.phase === 'CUTSCENE' && Boolean(g.sceneActors.arena), 20000, 'SCENE_02 Bloodline Vow');
+                  await waitUntil(() => !g._transitionLock && g.phase === 'CUTSCENE' && Boolean(g.sceneActors.arena), 20000, 'SCENE_02 Ebb Vow');
                   checkpoints.push(await recordCheckpoint('3_Bloodline_Vow_SCENE_02'));
 
                   // 4. NODE_01 Exploration
@@ -758,7 +758,7 @@ def main() -> int:
                   }, [0, 8.0, 2.0]);
                   checkpoints.push(await recordCheckpoint('5_Character_Store'));
 
-                  // 6. NODE_11 Throne Room Exploration
+                  // 6. NODE_11 Lantern Exploration
                   await g.enterNode('NODE_11', { autoEngage: false, skipWalk: true });
                   checkpoints.push(await recordCheckpoint('6_NODE_11'));
 
@@ -770,7 +770,7 @@ def main() -> int:
             # Capture Timeline Screenshot 1 in NODE_11 Landscape (932x430 @ 3x) Throne PBR + Bloom!
             page.screenshot(path=str(shot_1_throne))
 
-            # Advance to step 7 of Gate 2: Active Combat in NODE_11 (Raidriar Duel)
+            # Advance to step 7 of Gate 2: Active Combat in NODE_11 (the Keeper Duel)
             combat_ckpt = page.evaluate(
                 """async () => {
                   const g = window.__IB_GAME__;
@@ -932,7 +932,7 @@ def main() -> int:
             ):
                 failures.append(f"Cycle 39 tight OTS posture / framing / anti-whiteout gate failed: {posture_and_framing}")
 
-            # Advance Raidriar duel into TITAN_WINDUP (u ~ 0.55) to verify grand chamber hold + 3D & HUD directional parry arc!
+            # Advance the Keeper duel into TITAN_WINDUP (u ~ 0.55) to verify grand chamber hold + 3D & HUD directional parry arc!
             windup_glint_check = page.evaluate(
                 """() => {
                   const g = window.__IB_GAME__;
@@ -1268,7 +1268,7 @@ def main() -> int:
                 }"""
             )
 
-            # 4B: Mid-Combat (`COMBAT` in `NODE_11` Raidriar Duel)
+            # 4B: Mid-Combat (`COMBAT` in `NODE_11` the Keeper Duel)
             loss_combat = page.evaluate(
                 """async () => {
                   const g = window.__IB_GAME__;
@@ -1408,15 +1408,15 @@ def main() -> int:
             blackhole_audio = page.evaluate(
                 """async () => {
                   const g = window.__IB_GAME__;
-                  const rangeResp = await fetch('assets/audio/vo/vo_01_prologue_challenge.m4a', {
+                  const rangeResp = await fetch('assets/audio/vo/vo_01_mate_chart_shows_nothing.m4a', {
                     headers: { Range: 'bytes=0-4095' },
                   });
                   const rangeSliceBytes = (await rangeResp.arrayBuffer()).byteLength;
-                  const mp4RangeResp = await fetch('assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4', {
+                  const mp4RangeResp = await fetch('assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4', {
                     headers: { Range: 'bytes=0-4095' },
                   });
                   const mp4SliceBytes = (await mp4RangeResp.arrayBuffer()).byteLength;
-                  const voBuf = await g.audio._loadBuffer('assets/audio/vo/vo_01_prologue_challenge.m4a');
+                  const voBuf = await g.audio._loadBuffer('assets/audio/vo/vo_01_mate_chart_shows_nothing.m4a');
                   const musBuf = await g.audio._loadBuffer('assets/audio/music/track_11.m4a');
                   return {
                     rangeStatus: rangeResp.status,

@@ -252,7 +252,7 @@ export const ALL_ELEMENTS = Object.freeze(['Fire', 'Ice', 'Shock', 'Poison', 'Li
 export const TITAN_ANIMATION_ARCHETYPES = Object.freeze({
   SOVEREIGN_DUELIST: Object.freeze({
     id: 'SOVEREIGN_DUELIST',
-    name: 'Regal Sovereign Duelist',
+    name: 'Long-Reach Lamp Duelist',
     allowSpin360: true,
     servoChassisLock: false,
     gaitStyle: 'aristocratic_measured_stride',
@@ -356,7 +356,7 @@ export const BESPOKE_TITAN_PROFILES = Object.freeze({
 });
 
 /**
- * Complete 28-entry Canonical IB1 Bestiary (`titan_01` .. `titan_28`)
+ * Complete 28-entry Canonical Ebbsworn Bestiary (`titan_01` .. `titan_28`)
  */
 export const TITANS_DB = Object.freeze([
   // ==================== CLASS A: RIG_A_KNIGHT (8) ====================
@@ -1778,7 +1778,7 @@ export const TITANS_BY_ID = Object.freeze(
 );
 
 /**
- * Update 1.3 Asynchronous / Pass-and-Play Arena Multiplayer Playable Titan Chart (6 Tiers)
+ * Update 1.3 Asynchronous / Pass-and-Play Arena Multiplayer Playable Wrecker Chart (6 Tiers)
  */
 export const ARENA_MULTIPLAYER_TITANS = Object.freeze([
   {
@@ -1869,12 +1869,12 @@ export const ARENA_MULTIPLAYER_TITANS = Object.freeze([
     chainBonus: 5,
     speedBonus: 5,
     speedScalar: 1.40,
-    specialPerk: 'Shock (+15) & Infinity Flurry',
+    specialPerk: 'Shock (+15) & Lens Flurry',
   },
 ]);
 
 /**
- * Deterministic 32-bit Mulberry32 PRNG for reproducible Titan names, elements & drops
+ * Deterministic 32-bit Mulberry32 PRNG for reproducible Wrecker names, elements & drops
  */
 export function createSeededRng(seed = 1) {
   let state = (Number(seed) || 1) >>> 0;
@@ -1899,7 +1899,7 @@ export function hashStringSeed(str) {
 export function getTitanById(titanId) {
   const titan = TITANS_BY_ID[titanId];
   if (!titan) {
-    throw new Error(`Unknown IB1 Titan ID: "${titanId}"`);
+    throw new Error(`Unknown Ebbsworn Wrecker ID: "${titanId}"`);
   }
   return titan;
 }
@@ -1921,7 +1921,7 @@ export function getPaletteTierForBloodline(bloodline = 1, ngPlusCycle = 0) {
 }
 
 /**
- * Generates authentic IB1 Pre-Combat Inspection display name & title.
+ * Generates authentic Ebbsworn Pre-Combat Inspection display name & title.
  * Story bosses always keep their exact canonical names.
  */
 export function generateTitanDisplayName(titanOrId, { seed = 1, bloodline = 1, nodeId = 'NODE_01' } = {}) {
@@ -1929,7 +1929,7 @@ export function generateTitanDisplayName(titanOrId, { seed = 1, bloodline = 1, n
   if (titan.isBoss) {
     return titan.name;
   }
-  // Bloodline 1 Bridge Fight #1 canonically introduces "Figurehead-Bearer" or Pangean name
+  // Ebb 1 Bridge Fight #1 canonically introduces "Figurehead-Bearer" or Skerrant name
   const combinedSeed = hashStringSeed(`${titan.id}:${bloodline}:${nodeId}:${seed}`);
   const rng = createSeededRng(combinedSeed);
   const { personalNames, prefixes, epithets } = PROCEDURAL_TITAN_NAMES;
@@ -1943,19 +1943,19 @@ export function generateTitanDisplayName(titanOrId, { seed = 1, bloodline = 1, n
 }
 
 /**
- * Returns the canonical IB1 enemy spawn pool for a given Dark Citadel node.
+ * Returns the canonical Ebbsworn enemy spawn pool for a given Garrow Stack node.
  */
 export function getSpawnPoolForNode(nodeId, { bloodline = 1, ngPlusCycle = 0 } = {}) {
   if (nodeId === 'NODE_00') return [TITANS_BY_ID.titan_17];
   if (nodeId === 'NODE_01' && bloodline === 1 && ngPlusCycle === 0) {
     return [TITANS_BY_ID.titan_09]; // Fixed Level 1 Figurehead-Bearer on BL1 Bridge
   }
-  if (nodeId === 'NODE_10') return [TITANS_BY_ID.titan_17]; // Pre-Throne Dark Knight
+  if (nodeId === 'NODE_10') return [TITANS_BY_ID.titan_17]; // Pre-Throne Shingle Reeve
   if (nodeId === 'NODE_11') return [TITANS_BY_ID.titan_07]; // The Keeper of the False Light
-  if (nodeId === 'NODE_15') return [TITANS_BY_ID.titan_21]; // Kuero
-  if (nodeId === 'NODE_16') return [TITANS_BY_ID.titan_25]; // Gortoel
-  if (nodeId === 'NODE_17') return [TITANS_BY_ID.titan_18]; // Ealoseum
-  if (nodeId === 'NODE_18') return [TITANS_BY_ID.titan_28, TITANS_BY_ID.titan_08]; // Zero Mech -> Archarin
+  if (nodeId === 'NODE_15') return [TITANS_BY_ID.titan_21]; // the Tallywife
+  if (nodeId === 'NODE_16') return [TITANS_BY_ID.titan_25]; // the Windlass
+  if (nodeId === 'NODE_17') return [TITANS_BY_ID.titan_18]; // the Briner
+  if (nodeId === 'NODE_18') return [TITANS_BY_ID.titan_28, TITANS_BY_ID.titan_08]; // Bellman -> the Cantor
   if (nodeId === 'NODE_03A' || nodeId === 'NODE_14A') return []; // Hub inspection nodes
 
   const matching = TITANS_DB.filter(
@@ -1970,7 +1970,7 @@ export function getSpawnPoolForNode(nodeId, { bloodline = 1, ngPlusCycle = 0 } =
 }
 
 /**
- * Computes canonical regular enemy level per Castle Node, Bloodline, God King Kills & NG+ cycle.
+ * Computes canonical regular enemy level per Stack Node, Ebb, Keeper Kills & NG+ cycle.
  */
 export function computeRegularEnemyLevel({
   bloodline = 1,
@@ -1982,7 +1982,7 @@ export function computeRegularEnemyLevel({
   const n = Math.max(1, Math.min(10, encounterIndex));
   const raidriarCap = 50 + 50 * Math.max(0, godKingKills) + 50 * Math.max(0, ngPlusCycle);
 
-  // Negative Bloodlines (-1 .. -10): All Titans scale starting at Level 50+
+  // Spring Tides (-1 .. -10): All Wreckers scale starting at Level 50+
   if (bloodline < 0) {
     const negDepth = Math.abs(bloodline);
     return Math.round(50 + 5 * (negDepth - 1) + 3 * (n - 1));
@@ -1994,21 +1994,21 @@ export function computeRegularEnemyLevel({
     return Math.round(50 * ngPlusCycle + 1 + 4.5 * (n - 1) + 5 * (effectiveBl - 1));
   }
 
-  // Fresh Bloodline 1 (GodKingKills == 0, NG+ == 0)
+  // Fresh Ebb 1 (GodKingKills == 0, NG+ == 0)
   if (bloodline === 1 && godKingKills === 0) {
     if (n === 1) return 1; // Fight #1 on Cobblestone Bridge is fixed Level 1
     const jitter = rng ? (rng() < 0.5 ? 0 : 1) : 0;
     return Math.round(1 + 1.6 * (n - 1)) + jitter;
   }
 
-  // Subsequent Bloodlines (B >= 2, NG+ == 0)
+  // Subsequent Ebbs (B >= 2, NG+ == 0)
   const rawLevel = Math.round(5 * (bloodline - 1) + 2.2 * n);
   return Math.max(2, Math.min(raidriarCap - 5, rawLevel));
 }
 
 /**
  * Computes complete combat stats, elemental profile, speed scalar, and rewards metadata
- * for any of the 28 IB1 Titans or Bosses.
+ * for any of the 28 Ebbsworn Wreckers or Bosses.
  */
 export function computeEnemyStats(titanOrId, {
   level = null,
@@ -2025,7 +2025,7 @@ export function computeEnemyStats(titanOrId, {
   const rng = createSeededRng(hashStringSeed(`${titan.id}:${bloodline}:${encounterIndex}:${ngPlusCycle}:${seed}`));
   const paletteTier = getPaletteTierForBloodline(bloodline, ngPlusCycle);
 
-  // 1. Prologue Dark Knight Tutorial Override (`NODE_00`)
+  // 1. Prologue Shingle Reeve Tutorial Override (`NODE_00`)
   if (titan.id === 'titan_17' && isPrologueTutorial) {
     return {
       titanId: titan.id,
@@ -2087,7 +2087,7 @@ export function computeEnemyStats(titanOrId, {
       vulnerableElements: [],
       immuneToAllMagicAndElements: immuneAll,
       midFightDisarmThreshold: killMilestone === 1 && !immuneAll ? 0.33 : 0.33,
-      offersJoinChoiceAtDisarm: killMilestone === 1 && !immuneAll,
+      offersLensChoiceAtDisarm: killMilestone === 1 && !immuneAll,
       speedScalar,
       parriesRequired: gkLevel >= 150 ? 4 : 3,
       disarmable: false,
@@ -2098,7 +2098,7 @@ export function computeEnemyStats(titanOrId, {
     };
   }
 
-  // 3. Archarin (`titan_08`) Dynamic 1:1 Player Mirror-Stat Formula
+  // 3. the Cantor (`titan_08`) Dynamic 1:1 Player Mirror-Stat Formula
   if (titan.id === 'titan_08') {
     const pMaxHp = playerStats?.maxHp ?? 12000;
     const pSlash = playerStats?.baseSlashDmg ?? 850;
@@ -2137,7 +2137,7 @@ export function computeEnemyStats(titanOrId, {
     };
   }
 
-  // 4. Dungeon Deathless Kings & Zero Mech (`titan_21`, `titan_25`, `titan_18`, `titan_28`)
+  // 4. Throat Throat officers & Bellman (`titan_21`, `titan_25`, `titan_18`, `titan_28`)
   if (titan.combatProfile.baseBossLevel) {
     const ngStep = (titan.combatProfile.ngPlusLevelStep || 100) * Math.max(0, ngPlusCycle);
     const bossLv = level ?? (titan.combatProfile.baseBossLevel + ngStep);
@@ -2181,7 +2181,7 @@ export function computeEnemyStats(titanOrId, {
     };
   }
 
-  // 5. Standard Regular Titans, Mini-Bosses & Gatekeeper Dark Knight (`titan_17`)
+  // 5. Standard Regular Wreckers, Mini-Bosses & Gatekeeper Shingle Reeve (`titan_17`)
   let resolvedLevel = level;
   if (resolvedLevel == null) {
     if (titan.id === 'titan_17') {
@@ -2211,7 +2211,7 @@ export function computeEnemyStats(titanOrId, {
     bossStatBoost * rig.atkMult * (18 + 7.5 * resolvedLevel + 0.08 * resolvedLevel * resolvedLevel)
   );
 
-  // Elemental Attack & Resistance / Immunity Scaling by Bloodline Tier
+  // Elemental Attack & Resistance / Immunity Scaling by Ebb Tier
   const attackElements = [];
   if (titan.combatProfile.baseElement) {
     attackElements.push(titan.combatProfile.baseElement);
@@ -2281,7 +2281,7 @@ export function computeEnemyStats(titanOrId, {
 }
 
 /**
- * Computes canonical IB1 Post-Battle Victory XP (Base + 5 Performance Modifiers + 1/N Slot Split)
+ * Computes canonical Ebbsworn Post-Battle Victory XP (Base + 5 Performance Modifiers + 1/N Slot Split)
  * and Gold Drop rewards. Synced 1:1 with `01_combat_and_controls.md` Section 7.3.
  */
 export function computeBattleRewards({

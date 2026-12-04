@@ -49,27 +49,27 @@ UV_BIN = Path("/Users/connor/.local/bin/uv")
 UV_CACHE = "/Users/connor/.cache/uv"
 
 PHASE_A_SCENES = [
-    "SCENE_01_PROLOGUE_INTRO",
-    "SCENE_01_EXECUTION",
-    "SCENE_02_BLOODLINE_VOW",
+    "SCENE_01_FALSE_LIGHT",
+    "SCENE_01B_BOARDING",
+    "SCENE_02_FIRST_EBB",
 ]
 
 PHASE_B_SCENES = [
-    "SCENE_03_PLAYER_DEATH_MIDCASTLE",
-    "SCENE_04A_THRONE_CONFRONTATION_FIRST",
-    "SCENE_04B_THRONE_CONFRONTATION_REBORN",
-    "SCENE_04C_THRONE_PLAYER_DEFEAT",
-    "SCENE_05_JOIN_ME_DISARM_PROMPT",
-    "SCENE_05A_ENDING_A_COMPLIANCE",
-    "SCENE_05B_REFUSE_JOIN_PHASE_2",
-    "SCENE_06_ENDING_B_USURPER",
-    "SCENE_07A_OBELISK_ACTIVATE",
-    "SCENE_07B_KUERO_INTRO",
-    "SCENE_07C_GORTOEL_INTRO",
-    "SCENE_07D_EALOSEUM",
-    "SCENE_08A_ZEROMECH_INTRO",
-    "SCENE_08B_ARCHARIN_REVEAL",
-    "SCENE_08C_EARTH_MOON_HOLOGRAM",
+    "SCENE_03_THE_FLOOD",
+    "SCENE_04A_LANTERN_FIRST",
+    "SCENE_04B_LANTERN_NEW_KEEPER",
+    "SCENE_04C_BLEACHED",
+    "SCENE_05_THE_LENS",
+    "SCENE_05A_ENDING_TEND",
+    "SCENE_05B_BREAK_PHASE_2",
+    "SCENE_06_ENDING_BREAK",
+    "SCENE_07A_TIDE_DOOR",
+    "SCENE_07B_TALLYWIFE",
+    "SCENE_07C_WINDLASS",
+    "SCENE_07D_BRINER",
+    "SCENE_08A_BELLMAN",
+    "SCENE_08B_THE_ROOT",
+    "SCENE_08C_DAWN_CAUSEWAY",
 ]
 
 ALL_18_SCENES = PHASE_A_SCENES + PHASE_B_SCENES
@@ -202,7 +202,7 @@ def query_phase_b_timelines() -> dict[str, dict[str, Any]]:
       }
       // Enforce >= +0.30s video tail margin over pure-action UI timeline (`SCENE_07A` 5.00s -> 5.30s = 159f)
       // so `tools/qa/audit_audio_and_cutscenes.py` (`vid_dur + 0.05 >= ui_dur + 0.25`) passes on every scene.
-      const minDurSec = sid === "SCENE_07A_OBELISK_ACTIVATE" ? +(tl.totalDurationSec + 0.30).toFixed(4) : +tl.totalDurationSec.toFixed(4);
+      const minDurSec = sid === "SCENE_07A_TIDE_DOOR" ? +(tl.totalDurationSec + 0.30).toFixed(4) : +tl.totalDurationSec.toFixed(4);
       visualSpans[visualSpans.length - 1].endSec = minDurSec;
       visualSpans[visualSpans.length - 1].durationSec = +(minDurSec - visualSpans[visualSpans.length - 1].startSec).toFixed(4);
       out[sid] = {
@@ -357,8 +357,8 @@ def conform_all_phase_b_videos(scenes: Sequence[str], force: bool = False) -> No
             seg_log.append({"beat": b_i, "srcFrames": [s0, s1], "tgtFrames": [t0_f, t1_f], "stretch": ratio})
 
         assert len(conformed_all) == exp_f, f"{sid}: {len(conformed_all)} != {exp_f}"
-        # Soul Cell III (`SCENE_07D_EALOSEUM`) linear ambient shadow lift so dark armor midpoint frame stays >= 0.068 luma
-        if sid == "SCENE_07D_EALOSEUM":
+        # Throat vault III (`SCENE_07D_BRINER`) linear ambient shadow lift so dark armor midpoint frame stays >= 0.068 luma
+        if sid == "SCENE_07D_BRINER":
             lifted: list[np.ndarray] = []
             for frm in conformed_all:
                 x = frm.astype(np.float32) / 255.0
@@ -536,7 +536,7 @@ def mux_and_verify_all_18(scenes: Sequence[str]) -> dict[str, Any]:
             tot_mib = total_18_cutscenes_mib()
 
     # Full 18/18 verification pass
-    phase_a_exp = {"SCENE_01_PROLOGUE_INTRO": (837, 24), "SCENE_01_EXECUTION": (369, 24), "SCENE_02_BLOODLINE_VOW": (216, 24)}
+    phase_a_exp = {"SCENE_01_FALSE_LIGHT": (837, 24), "SCENE_01B_BOARDING": (369, 24), "SCENE_02_FIRST_EBB": (216, 24)}
     audit_18: dict[str, Any] = {}
     failures: list[str] = []
     for sid in ALL_18_SCENES:

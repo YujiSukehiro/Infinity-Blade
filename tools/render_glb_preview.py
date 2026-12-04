@@ -8,7 +8,7 @@ rigged knights/bosses with animated poses, or modular castle stages) on pure App
 M5 Pro CPU using LLVM-compiled Numba (`@njit`) Z-buffer rasterization with:
   - Perspective-correct UV interpolation & bilinear texture sampling
   - Tangent-space Normal Mapping + glTF ORM (R=AO, G=Roughness, B=Metallic)
-  - Cook-Torrance GGX specular + Analytic Citadel Cubemap + UE3 Fresnel Rim-Light
+  - Cook-Torrance GGX specular + Analytic Stack Cubemap + UE3 Fresnel Rim-Light
   - HDR Emissive + Dual-Scale Gaussian Bloom + ACES Filmic Tonemapping (2x2 SSAA)
   - 24-Bone Linear-Blend Skinning + Quaternion Slerp Animation Keyframe evaluation!
 
@@ -282,7 +282,7 @@ def rasterize_drawcall(
     height, width, _ = fb_hdr.shape
     aspect = float(width) / float(height)
 
-    # Signature IB1 Zone A/C Sun + Teal Shadow + Rim lighting (matches 05 Sec 4.1-4.2)
+    # Signature Ebbsworn Zone A/C Sun + Teal Shadow + Rim lighting (matches 05 Sec 4.1-4.2)
     sun_dir = np.array([-0.48, 0.62, 0.62], dtype=np.float32)
     sun_len = math.sqrt(sun_dir[0]**2 + sun_dir[1]**2 + sun_dir[2]**2)
     sun_dir /= sun_len
@@ -451,7 +451,7 @@ def rasterize_drawcall(
                 spec_g = fg * spec_scale * ndotl * sun_col[1]
                 spec_b = fb * spec_scale * ndotl * sun_col[2]
 
-                # Analytic Citadel Sky/Arch Cubemap Reflection
+                # Analytic Stack Sky/Arch Cubemap Reflection
                 rx = -vx + 2.0 * ndotv * nx
                 ry = -vy + 2.0 * ndotv * ny
                 rz = -vz + 2.0 * ndotv * nz

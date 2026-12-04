@@ -3,11 +3,11 @@
 Cycle 02 Modular Equipment Matrix Auditor & 3x3 Showcase Renderer (`tools/qa/audit_modular_matrix.py`)
 
 Verifies:
-  1. All `9 × 41 = 369` Siris Armor (`siris_arm_01..09`) × Helmet (`hlm_01..31` + `hlm_09_a..j`) pairings
+  1. All `9 × 41 = 369` Renn Armor (`siris_arm_01..09`) × Helmet (`hlm_01..31` + `hlm_09_a..j`) pairings
      attached to `HeadMount` across `Idle_Store_Portrait` and `Idle_Combat`:
-       - Zero neck daylight gap (`helm_base_y_local <= +0.005m` cleanly overlapping Siris's chainmail gorget rim)
+       - Zero neck daylight gap (`helm_base_y_local <= +0.005m` cleanly overlapping Renn's chainmail gorget rim)
        - Zero pauldron / outer-gorget collision (`0` penetrations into `clavicle_l/r` & `upperarm_l/r` armor plates)
-  2. All `9 × 54 = 486` Siris Armor × Weapon pairings (`WeaponMountR`) and `9 × 29 = 261` Siris Armor × Shield
+  2. All `9 × 54 = 486` Renn Armor × Weapon pairings (`WeaponMountR`) and `9 × 29 = 261` Renn Armor × Shield
      pairings (`ShieldMountL`):
        - Flush grip contact at `WeaponMountR` (`y=0`) & blade-to-arm 3D clearance (`> 0.14m`)
        - Flush forearm strap contact at `ShieldMountL` (`z=0`, `zMin <= -0.025m`, `0` strap recess) & shoulder clearance (`>= 0.20m`)
@@ -93,7 +93,7 @@ def main() -> None:
     shields = catalog["shields"]
 
     all_helm_ids = [h["id"] for h in helmets] + [hv["id"] for hv in holiday_variants]
-    assert len(armors) == 9, f"Expected 9 Siris armors, got {len(armors)}"
+    assert len(armors) == 9, f"Expected 9 Renn armors, got {len(armors)}"
     assert len(all_helm_ids) == 41, f"Expected 41 helmets, got {len(all_helm_ids)}"
     assert len(weapons) == 54, f"Expected 54 weapons, got {len(weapons)}"
     assert len(shields) == 29, f"Expected 29 shields, got {len(shields)}"
@@ -158,7 +158,7 @@ def main() -> None:
             m_head = wmats[head_idx]
             head_origin = m_head[:3, 3]
 
-            # Siris outer pauldron crests: vertices near left/right shoulders (`|x - head.x| > 0.145m`)
+            # Renn outer pauldron crests: vertices near left/right shoulders (`|x - head.x| > 0.145m`)
             # above `head_origin.y + 0.025m` that could collide with wide helmet brims/horns during yaw!
             pauldron_mask = (
                 (np.abs(siris_verts[:, 0] - head_origin[0]) > 0.145)
@@ -167,7 +167,7 @@ def main() -> None:
             )
             pauldron_pts = siris_verts[pauldron_mask]
 
-            # 1) Check all 41 helmets on this Siris armor (`9 × 41 = 369` pairings!)
+            # 1) Check all 41 helmets on this Renn armor (`9 × 41 = 369` pairings!)
             for hid in all_helm_ids:
                 _, h_verts = helm_scenes[hid]
                 y_min_local = float(h_verts[:, 1].min())
@@ -287,7 +287,7 @@ def main() -> None:
         ("arm_04", "hlm_26", "wpn_43", "shd_14", "Arm04 Plate + Hlm26 Royal + Wpn43 Infinity + Shd14 Wall"),
         ("arm_05", "hlm_22", "wpn_45", "shd_18", "Arm05 Adamant + Hlm22 Kabuto + Wpn45 Katana + Shd18"),
         ("arm_06", "hlm_23", "wpn_43", "shd_12", "Arm06 Helio + Hlm23 Helio + Wpn43 Infinity + Shd12 Sunstorm"),
-        ("arm_07", "hlm_11", "wpn_44", "shd_05", "Arm07 Night + Hlm11 Dark + Wpn44 Dragoor + Shd05 Osseous"),
+        ("arm_07", "hlm_11", "wpn_44", "shd_05", "Arm07 Night + Hlm11 Dark + Wpn44 Leviathan + Shd05 Osseous"),
         ("arm_08", "hlm_28", "wpn_28", "shd_25", "Arm08 Omega + Hlm28 Fusion + Wpn28 Kraken + Shd25"),
         ("arm_09", "hlm_09_h", "wpn_35", "shd_26", "Arm09 DarkOmega + Hlm09h Hallow + Wpn35 Touch + Shd26"),
     ]

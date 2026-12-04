@@ -13,7 +13,7 @@ V3.1 Live Browser QA Polish (`#88` Item 2 — Zero Blender CLI, 100% Pure Python
     nearest-neighbor gutter dilation across `baseColor`, `ORM`, and `normal` maps -> zero white UV seam fringes!
   - Strict in-place `pelvis` X/Z lock (`x = x0, z = z0`), proud upright `Idle_Store_Portrait` clip embedded in
     all `siris_arm_01..09.glb` & `forge_shared_clips.glb`, untwisted natural finger phalanges, and `titan_28`
-    (`Zero Mech` / `sentinel_prime`) native `idle_menace` mech stance + sculpted ivory-ceramic & `#00E5FF`
+    (`Bellman` / `sentinel_prime`) native `idle_menace` mech stance + sculpted ivory-ceramic & `#00E5FF`
     cyan-core sci-fi armored torso plastron covering `sentinel_prime`'s mid-torso recess!
 """
 from __future__ import annotations
@@ -357,7 +357,7 @@ def compute_welded_smooth_normals_and_tangents(
 
 
 # ==============================================================================
-# Zero Mech (`titan_28`) Sci-Fi Ivory-Ceramic + Cyan-Core Armored Torso Plastron
+# Bellman (`titan_28`) Sci-Fi Ivory-Ceramic + Cyan-Core Armored Torso Plastron
 # ==============================================================================
 
 def build_zeromech_chest_plastron(
@@ -482,8 +482,8 @@ def build_zeromech_chest_plastron(
 
 # ==============================================================================
 # Cycle 05 `#184` Item 1.1 & 1.2:
-#   A) Raidriar (`titan_07`) Towering 7-Spire Champagne-Gold Helio Sun-Crown Helm
-#   B) Zero Mech (`titan_28`) & Dark Mech (`titan_09`) Cybernetic Exo-Helm,
+#   A) the Keeper (`titan_07`) Towering 7-Spire Champagne-Gold Helio Sun-Crown Helm
+#   B) Bellman (`titan_28`) & Drowned Bellman (`titan_09`) Cybernetic Exo-Helm,
 #      Twin Shoulder Capacitor / Vent Pods & Segmented Hydraulic Sabaton Boots
 # ==============================================================================
 
@@ -617,7 +617,7 @@ def build_raidriar_helio_sun_crown(
     uv_aegis: Optional[List[float]] = None,
 ) -> Dict:
     """
-    Sculpts & skins God King Raidriar's (`titan_07.glb`) unmistakable **7-Spire Champagne-Gold
+    Sculpts & skins the Keeper's (`titan_07.glb`) unmistakable **7-Spire Champagne-Gold
     Helio Sun-Crown Visor Helm** (`spec_05` / `gold_04`) onto `head` (`100%` weight) with Cycle 39
     sleek `1:7.8` heroic sovereign proportions (`visor rx <= 0.085m`, `shoulder_w >= 2.4 * helm_w`):
       1. Tucks raw `armored_paladin` head vertices cleanly inside the sleek royal Sun-King helm shell.
@@ -857,11 +857,11 @@ def build_mech_exo_armor_kit(
     uv_glow: Optional[List[float]] = None,
 ) -> Dict:
     """
-    Sculpts & skins the full Deathless Cybernetic Exo-Armor Suite onto *Zero Mech* (`titan_28.glb`,
-    silver-white + `#00E5FF` cyan Aegis glow) and *Figurehead-Bearer / Dark Mech* (`titan_09.glb`, forged obsidian +
+    Sculpts & skins the full Lamp Court Cybernetic Exo-Armor Suite onto *Bellman* (`titan_28.glb`,
+    silver-white + `#00E5FF` cyan Aegis glow) and *Figurehead-Bearer / Drowned Bellman* (`titan_09.glb`, forged obsidian +
     `#FF1744` crimson Aegis glow) per `#184` & Cycle 39 `#91`:
       1. Tucks raw exposed human nose, ears, and bare 5-toed feet cleanly inside the armor shells.
-      2. **Angular Deathless Cybernetic Exo-Visor Helm** (`head` bone) w/ glowing cyan/crimson T-optics & sagittal reactor crest.
+      2. **Angular Lamp Court Cybernetic Exo-Visor Helm** (`head` bone) w/ glowing cyan/crimson T-optics & sagittal reactor crest.
       3. **Twin Armored Shoulder Capacitor / Vent Pods** (`upperarm_l` & `upperarm_r` bones) w/ 3 glowing plasma louvers.
       4. **Heavy Segmented Hydraulic Mech Sabaton Boots** (`foot_l/r`, `ball_l/r` & lower `calf_l/r` bones) completely encasing bare toes!
       5. On `is_dark_mech` (`titan_09`), also welds a matching Obsidian + Crimson Hexagonal Chest Reactor Core (`spine_02`).
@@ -892,7 +892,7 @@ def build_mech_exo_armor_kit(
     hs = full_h / 3.98  # Normalized ~1.0 on Zero Mech (3.98m), ~0.60 on Dark Mech (2.37m)
 
     # ------------------------------------------------------------------
-    # A) Angular Deathless Cybernetic Exo-Visor Helm (`head` bone)
+    # A) Angular Lamp Court Cybernetic Exo-Visor Helm (`head` bone)
     # ------------------------------------------------------------------
     w_hd = np.sum(W * (J == hd_slot), axis=1)
     w_nk = np.sum(W * (J == nk_slot), axis=1)
@@ -1216,7 +1216,7 @@ def build_mech_exo_armor_kit(
             )
 
     # ------------------------------------------------------------------
-    # D) Dark Mech (`titan_09`) Matching Obsidian + Crimson Chest Reactor Core
+    # D) Drowned Bellman (`titan_09`) Matching Obsidian + Crimson Chest Reactor Core
     # ------------------------------------------------------------------
     if is_dark_mech and "spine_02" in n2i:
         p_sp2 = wbm[n2i["spine_02"], :3, 3]
@@ -1245,7 +1245,7 @@ def build_mech_exo_armor_kit(
 
 # ==============================================================================
 # Cycle 06 & Cycle 07 (`#191` / `#199`): Full 28-Titan Roster Bespoke Helms,
-# Medieval Minotaur Figurehead-Bearer, Knight Visors & Ancient Castle Constructs
+# Medieval Minotaur Figurehead-Bearer, Knight Visors & Ancient Stack Constructs
 # ==============================================================================
 
 BOSS_KIT_SWATCHES: Dict[str, Dict] = {
@@ -1265,14 +1265,14 @@ BOSS_KIT_SWATCHES: Dict[str, Dict] = {
     "titan_20": dict(plate=[0.62, 0.47, 0.21], plate_mr=[0.96, 0.26, 0.88], metal=[0.18, 0.26, 0.17], metal_mr=[0.90, 0.42, 0.76], glow=[0.78, 0.64, 0.28], glow_mr=[0.96, 0.22, 0.88], emi_hex=None),
     "titan_22": dict(plate=[0.18, 0.19, 0.22], plate_mr=[0.94, 0.42, 0.86], metal=[0.76, 0.70, 0.54], metal_mr=[0.92, 0.44, 0.16], glow=[0.28, 0.22, 0.18], glow_mr=[0.88, 0.58, 0.74], emi_hex=None),
     "titan_24": dict(plate=[0.16, 0.17, 0.20], plate_mr=[0.94, 0.40, 0.86], metal=[0.36, 0.26, 0.16], metal_mr=[0.90, 0.42, 0.82], glow=[1.00, 0.34, 0.06], glow_mr=[1.00, 0.22, 0.10], emi_hex="#FF5722"),
-    # Named Deathless Kings & Story Bosses (`titan_25` Gortoel upgraded w/ `#00E5FF` Cyan QIP Containment Seals!)
+    # Named Throat officers & Story Bosses (`titan_25` the Windlass upgraded w/ `#00E5FF` Cyan QIP Containment Seals!)
     "titan_08": dict(plate=[0.54, 0.60, 0.70], plate_mr=[0.98, 0.25, 0.86], metal=[0.12, 0.14, 0.18], metal_mr=[0.90, 0.34, 0.80], glow=[0.68, 0.34, 1.00], emi_hex="#A259FF"),
     "titan_17": dict(plate=[0.055, 0.060, 0.080], plate_mr=[0.96, 0.28, 0.82], metal=[0.035, 0.038, 0.050], metal_mr=[0.88, 0.40, 0.80], glow=[1.00, 0.10, 0.22], emi_hex="#FF1744"),
     "titan_18": dict(plate=[0.64, 0.48, 0.20], plate_mr=[0.98, 0.24, 0.88], metal=[0.18, 0.13, 0.09], metal_mr=[0.90, 0.36, 0.78], glow=[1.00, 0.36, 0.08], emi_hex="#FF5722"),
     "titan_21": dict(plate=[0.66, 0.54, 0.24], plate_mr=[0.98, 0.24, 0.88], metal=[0.08, 0.06, 0.11], metal_mr=[0.92, 0.32, 0.72], glow=[0.06, 0.88, 1.00], emi_hex="#00E5FF"),
     "titan_23": dict(plate=[0.18, 0.19, 0.23], plate_mr=[0.94, 0.34, 0.84], metal=[0.07, 0.075, 0.09], metal_mr=[0.88, 0.42, 0.80], glow=[1.00, 0.28, 0.05], emi_hex="#FF3D00"),
     "titan_25": dict(plate=[0.58, 0.52, 0.42], plate_mr=[0.94, 0.44, 0.20], metal=[0.16, 0.18, 0.22], metal_mr=[0.92, 0.38, 0.86], glow=[0.08, 0.90, 1.00], glow_mr=[1.00, 0.18, 0.10], emi_hex="#00E5FF"),
-    # Cycle 07 `#199`: Ancient Rune-Forged Castle Constructs (distinct from sci-fi `titan_28` Zero Mech!)
+    # Cycle 07 `#199`: Ancient Rune-Forged Stack Constructs (distinct from sci-fi `titan_28` Bellman!)
     "titan_26": dict(plate=[0.18, 0.19, 0.22], plate_mr=[0.94, 0.38, 0.86], metal=[0.38, 0.27, 0.15], metal_mr=[0.90, 0.40, 0.82], glow=[1.00, 0.42, 0.06], glow_mr=[1.00, 0.22, 0.10], emi_hex="#FF6D00"),
     "titan_27": dict(plate=[0.58, 0.46, 0.22], plate_mr=[0.96, 0.28, 0.88], metal=[0.20, 0.18, 0.16], metal_mr=[0.90, 0.40, 0.84], glow=[0.12, 0.84, 1.00], glow_mr=[1.00, 0.22, 0.10], emi_hex="#00C8FF"),
 }
@@ -1328,7 +1328,7 @@ def build_boss_silhouette_kit(
 ) -> Dict:
     """
     Sculpts bespoke 3D helmets, crowns, Minotaur horns, knight visors, pauldrons, war-greaves,
-    and ancient furnace-grate constructs across the 28-Titan IB1 roster (`#191` & `#199`).
+    and ancient furnace-grate constructs across the 28-Titan Ebbsworn roster (`#191` & `#199`).
     """
     n2i = dst_bind["name_to_idx"]
     wbm = dst_bind["world_bind_m"]
@@ -1753,7 +1753,7 @@ def build_boss_silhouette_kit(
         add_medieval_war_sabatons(uv_plate, uv_metal)
 
     elif titan_id == "titan_08":
-        # Archarin: Real `hollow_warden` horned Deathless knight helm + 5-Blade Royal Sagittal Crest!
+        # the Cantor: Real `hollow_warden` horned Lamp Court knight helm + 5-Blade Royal Sagittal Crest!
         for idx_c, (zf_c, h_c, tilt_z) in enumerate(((0.48, 0.15, 0.22), (0.20, 0.20, 0.04), (-0.10, 0.22, -0.18), (-0.40, 0.18, -0.36), (-0.68, 0.13, -0.52))):
             u_cr = np.array([0.0, 1.0, tilt_z], dtype=np.float64)
             u_cr /= np.linalg.norm(u_cr)
@@ -2045,7 +2045,7 @@ def build_boss_silhouette_kit(
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_plate)
 
     elif titan_id == "titan_24":
-        # Warden [MINI]: Real `salt_encrusted_ghoul` head inside open-barred Dungeon Jailer Iron Cage + Spiked Rack!
+        # Warden [MINI]: Real `salt_encrusted_ghoul` head inside open-barred Throat Jailer Iron Cage + Spiked Rack!
         for yf_cg in (0.04, 0.56, 1.06):
             cg_rings = []
             for dy_h in (-0.016 * hh, 0.016 * hh):
@@ -2071,7 +2071,7 @@ def build_boss_silhouette_kit(
         pass
 
     elif titan_id == "titan_18":
-        # Ealoseum: Real sculpted `the_foreman` Deathless warlord head + Gilded Winged-Crown Diadem + Pauldrons + Core!
+        # the Briner: Real sculpted `the_foreman` Lamp Court warlord head + Gilded Winged-Crown Diadem + Pauldrons + Core!
         crn_18 = [
             np.array([[hx + ct * rx_h * 1.04, hy0 + yf_e * hh, hz + st * rz_h * 1.04] for ct, st in oct12], dtype=np.float64)
             for yf_e in (0.64, 0.74)
@@ -2093,7 +2093,7 @@ def build_boss_silhouette_kit(
         add_chest_core(uv_plate, uv_metal)
 
     elif titan_id == "titan_21":
-        # Kuero: Real `bandit_scout` masked shadow-assassin head + Towering Golden V-Kuwagata Samurai Horns + Bladed Spaulders!
+        # the Tallywife: Real `bandit_scout` masked shadow-assassin head + Towering Golden V-Kuwagata Samurai Horns + Bladed Spaulders!
         for sx in (-1.0, 1.0):
             u_kw = np.array([sx * 0.48, 0.86, 0.16], dtype=np.float64)
             u_kw /= np.linalg.norm(u_kw)
@@ -2129,7 +2129,7 @@ def build_boss_silhouette_kit(
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
 
     elif titan_id == "titan_25":
-        # Gortoel: Real horned `thornfolk_warchief` + 5-Spire Ossuary Crown + Mammoth Tusks + Shattered QIP Shackle Chains!
+        # the Windlass: Real horned `thornfolk_warchief` + 5-Spire Ossuary Crown + Mammoth Tusks + Shattered QIP Shackle Chains!
         for deg_g, len_g in ((-38.0, 0.16), (-19.0, 0.21), (0.0, 0.26), (19.0, 0.21), (38.0, 0.16)):
             rad_g = math.radians(deg_g)
             u_g = np.array([math.sin(rad_g) * 0.72, math.cos(rad_g), 0.14], dtype=np.float64)
@@ -3144,7 +3144,7 @@ def retarget_clip_to_character(
                     r_bl = Slerp([0.0, 1.0], R.from_matrix(np.stack([np.eye(3), r_arc], axis=0)))([alpha_a]).as_matrix()[0]
                     aligned_bind_r[bi] = r_bl @ wbm_dst[bi, :3, :3]
 
-    # Measure shoulder width ratio to damp excessive mocap spine wringing on massive/broad Titans
+    # Measure shoulder width ratio to damp excessive mocap spine wringing on massive/broad Wreckers
     sh_damp = 1.0
     if "upperarm_l" in n2i and "upperarm_r" in n2i and src_bind_unit:
         dst_sh_w = abs(float(wbm_dst[n2i["upperarm_l"], 0, 3] - wbm_dst[n2i["upperarm_r"], 0, 3]))
@@ -3511,11 +3511,11 @@ def retarget_clip_to_character(
 
 
 # ==============================================================================
-# V4 Canonical IB1 8-Direction Full-Arc Kimodo Clips & Directional Parries (`#100` 1B)
+# V4 Canonical Ebbsworn 8-Direction Full-Arc Kimodo Clips & Directional Parries (`#100` 1B)
 # ==============================================================================
 
 def get_physics_mode_for_ib_clip(ib_name: str, kind: str, stem: str) -> str:
-    """Maps each IB1 animation clip to its Cycle 01 Phase 1B biomechanical physics enhancer profile."""
+    """Maps each Ebbsworn animation clip to its Cycle 01 Phase 1B biomechanical physics enhancer profile."""
     if stem.startswith("v5_"):
         return "synthesized"
     if ib_name == "Dodge_Left":
@@ -3561,7 +3561,7 @@ def get_clip_mapping_for_rig(
     titan_id: Optional[str] = None,
 ) -> Dict[str, Tuple[str, str]]:
     # Cycle 19 `#301` Section 2: Precision 8-Octant Directional Sword-Slash Suite (`0°, 45°, 90°, 135°, 180°, 225°, 270°, 315°`)
-    # shared uniformly across Siris (`siris_arm_01..09.glb`), `forge_shared_clips.glb`, and all 28 Titans (`titan_01..28.glb`)
+    # shared uniformly across Renn (`siris_arm_01..09.glb`), `forge_shared_clips.glb`, and all 28 Wreckers (`titan_01..28.glb`)
     # while preserving each rig's dedicated signature clips (`Dual_*`, `Giant_*`, `Combo_Finish_Heavy`)!
     s_l2r = "v5_slash_l2r"
     s_r2l = "v5_slash_r2l"
@@ -3695,7 +3695,7 @@ def get_clip_mapping_for_rig(
         m["Boss_Intro_Ealoseum"] = ("shared", "v5_intro_taunt_ealoseum")
 
     # Note: Legacy raw `local_clips_dir` Sovereign mocap files contained inverted humerus/thigh bone rolls
-    # (`7.35x-12.25x` mesh stretch on `titan_15/17/18/23/25/28`). All Titans now use our per-slug anatomically
+    # (`7.35x-12.25x` mesh stretch on `titan_15/17/18/23/25/28`). All Wreckers now use our per-slug anatomically
     # solved `v5_*` and twist-clamped `humanoid_ue5` shared choreographies!
 
     # Cycle 12 `#243` Item 2.1: Bind each rig's canonical `Death_Collapse` AND named `Death_Collapse_<Rig>`!
@@ -4278,7 +4278,7 @@ def inject_calibrated_sockets(
         wm_shd[:3, 0], wm_shd[:3, 1], wm_shd[:3, 2], wm_shd[:3, 3] = x_shd, y_shd, z_shd, p_shd
         append_child_node(ll_i, "ShieldMountL", wm_shd)
 
-    # 4. `HeadMount` (child of `head`, dot-free!) — flush gorget collar seating on Siris headless armors (`#114` Bug 1)!
+    # 4. `HeadMount` (child of `head`, dot-free!) — flush gorget collar seating on Renn headless armors (`#114` Bug 1)!
     if "head" in n2i:
         hd_i = n2i["head"]
         p_hd = orig_head_p.copy() if (is_siris_armor and orig_head_p is not None) else wbm[hd_i, :3, 3].copy()
@@ -4690,7 +4690,7 @@ def grade_and_compress_textures(
     ao_est = np.clip((0.32 + 0.98 * lum) * (1.0 + 1.65 * cavity_alb), 0.14, 1.0)
     mr_arr[:, :, 0] = np.minimum(mr_arr[:, :, 0] if mr_arr[:, :, 0].mean() > 0.05 else 1.0, ao_est)
     if (not ceramic_shell) and (not gunmetal_steel) and (not ivory_bronze_plate) and (not bronze_trimmed_gunmetal) and (two_tone_spec is None):
-        # Cycle 39 True Physically-Based 3-Zone PBR Separation across Titans:
+        # Cycle 39 True Physically-Based 3-Zone PBR Separation across Wreckers:
         #   - Forged plate/gold: [0.24..0.38] roughness, [0.86..0.94] metalness + silvered bevel wear
         #   - Oiled leather cuirass/straps: [0.60..0.74] roughness, <= 0.03 metalness
         #   - Matte cloth/skirts/leggings/skin: [0.80..0.94] roughness, <= 0.04 metalness (0 shiny black latex!)
@@ -7164,7 +7164,7 @@ def synthesize_v5_diegetic_clips_for_slug(
     ], preserve_pelvis_xz=True)
 
     # ==========================================================================
-    # Cycle 04 `#175` Item 1.2: Three Bespoke Deathless Boss Signature Moves!
+    # Cycle 04 `#175` Item 1.2: Three Bespoke Lamp Court Boss Signature Moves!
     #   1) `Raidriar_Helio_Tempest` (`1.68s` Sweeping 360° Helio Spin -> Airborne Overhead Cataclysm!)
     #   2) `ZeroMech_Hydraulic_Slam` (`1.82s` Heavy +44cm Servo-Stomp -> Twin-Piston Overhead Crush!)
     #   3) `Archarin_Mirror_Fury` (`1.62s` Blazing 3-Beat Descendant Mirror Cross-Flurry!)
@@ -7608,7 +7608,7 @@ def synthesize_v5_diegetic_clips_for_slug(
 
     # ==========================================================================
     # Cycle 12 `#243` Item 2.1:
-    #   A) Siris Signature `Parry_Counter_Slash` (`0.96s` — Crisp Cross-Blade Deflection Snap ->
+    #   A) Renn Signature `Parry_Counter_Slash` (`0.96s` — Crisp Cross-Blade Deflection Snap ->
     #      Explosive `210°` Reverse-Whip Diagonal Riposte Cleave w/ `+36°+` Hip-Shoulder Torque!)
     #   B) 5 Rig-Family `Death_Collapse` Cinematics (`Knight`, `Brute`, `Dual`, `Giant`, `Mech`)
     #      with exact `0.58s` / `1.18s` Giant & `1.12s` Mech shockwave beats + clean stone floor rest!
@@ -7923,7 +7923,7 @@ def synthesize_v5_diegetic_clips_for_slug(
 
     # ==========================================================================
     # Cycle 14 `#261` Item 1.2: `Raidriar_Blade_Skyward` (`1.80s` Loopable Challenge Hold — `gold_04` Bullseye!)
-    # Raidriar holds the cyan-glowing Dead Reckoning (`wpn_43`) high aloft (`+48.0°` above horizontal,
+    # the Keeper holds the cyan-glowing Dead Reckoning (`wpn_43`) high aloft (`+48.0°` above horizontal,
     # `wpn_rel_sp3_185 = [-0.46, +0.30, +0.16]`) with the broad rune-etched flat turned directly toward `-Z`
     # (`|x_edge · [0,0,1]| = 0.105 < 0.35`, broad face gleaming straight toward the Throne approach camera!).
     # ==========================================================================
@@ -7968,7 +7968,7 @@ def synthesize_v5_diegetic_clips_for_slug(
     ], preserve_pelvis_xz=True)
 
     # ==========================================================================
-    # Cycle 15 `#269` Item 2.2: Titan Heavy Signature Big-Move Flourishes (`Titan_Shield_Bash_Kick` 1.38s
+    # Cycle 15 `#269` Item 2.2: Wrecker Heavy Signature Big-Move Flourishes (`Titan_Shield_Bash_Kick` 1.38s
     # & `Titan_Unblockable_Sky_Cleave` 1.62s across all 5 Rig Families!)
     # ==========================================================================
 
@@ -8738,8 +8738,8 @@ def build_single_forge_character_glb(
         F = np.concatenate([F, ut_geo["F"] + np.uint32(v_off)], axis=0)
 
     # Per `#88` Item 2C & `#184` Item 1.1/1.2:
-    #   - `titan_07` (Raidriar): Towering 7-Spire Champagne-Gold Helio Sun-Crown Visor Helm!
-    #   - `titan_28` (Zero Mech, silver-white + cyan Aegis) & `titan_09` (Dark Mech, obsidian + crimson Aegis):
+    #   - `titan_07` (the Keeper): Towering 7-Spire Champagne-Gold Helio Sun-Crown Visor Helm!
+    #   - `titan_28` (Bellman, silver-white + cyan Aegis) & `titan_09` (Drowned Bellman, obsidian + crimson Aegis):
     #     Cybernetic Exo-Visor Helm, Twin Shoulder Capacitor/Vent Pods & Segmented Hydraulic Sabaton Boots!
     is_raidriar = (titan_id == "titan_07" and "head" in dst_bind["name_to_idx"])
     is_zeromech = (titan_id == "titan_28" and "spine_01" in dst_bind["name_to_idx"])
@@ -8751,7 +8751,7 @@ def build_single_forge_character_glb(
 
     uv_occ_kits = uv_inside.copy()
     if is_siris_armor or is_paladin_slug:
-        uv_occ_kits[964:1024, 20:88] = True  # Protect chainmail swatch on `armored_paladin` / Siris!
+        uv_occ_kits[964:1024, 20:88] = True  # Protect chainmail swatch on `armored_paladin` / Renn!
 
     extra_kits: List[Dict] = []
     if is_raidriar:
@@ -9265,7 +9265,7 @@ def _transform_equip_drawcalls(eq_dcs: List[Dict], mount_mat4: np.ndarray) -> Li
 def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     """
     Cycle 01 Phase 1B Comprehensive Verification & Showcase Renderer:
-      1. Numerically verifies ALL 37 `.glb`s (`0` twist-bone weights, headless Siris neck-down armor + flared
+      1. Numerically verifies ALL 37 `.glb`s (`0` twist-bone weights, headless Renn neck-down armor + flared
          chainmail gorget, `> 0.145m` blade-to-arm clearance across all `frac = [0.0, 0.35, 0.65, 0.90]`
          combat & Cycle 01 Big-Move poses, `ShieldMountL >= 0.20m`, `< 0.04m` scabbard handoff, AND
          `Pel_dY >= 0.12m` grounded biomechanical weight transfer!).
@@ -9473,7 +9473,7 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     wpn_dcs, _, _ = wpn_sc.collect_posed_drawcalls(None, 0.0)
 
     # Cycle 02 `#160` Strict Assertions:
-    # 1) All 9 Siris armors in `Idle_Store_Portrait` keep `dot(shield_+Z_world, [+0.45, 0.0, +0.89]) > 0.78`
+    # 1) All 9 Renn armors in `Idle_Store_Portrait` keep `dot(shield_+Z_world, [+0.45, 0.0, +0.89]) > 0.78`
     #    (so at Store `yaw = -22°`, outer shield `+Z` faces > +0.96 straight into the camera!).
     # 2) `Combo_Finish_Huge@0.58s` & `Combo_Finish_Ultra@0.86s` step `foot_l` forward (`z > +0.35m`) and
     #    `foot_r` backward (`z < -0.28m`) on flat floor (`y < 0.18m`, zero backward-curled shins!).
@@ -9602,10 +9602,10 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     # Sheet E (Cycle 04 Primary Deliverable): `iter04_omega_tabard_and_boss_signatures.png` (3x2 grid:
     # 1. `siris_arm_08` Omega Groin-Tabard Close-Up (0 Dark Slit — 100% Solid Porcelain-Platinum Plate!)
     # 2. `siris_arm_08` Omega Full Equipped Portrait (`hlm_30` Fusion + `wpn_28` Kraken + `shd_28` Tempest)
-    # 3. `titan_07` Raidriar `Raidriar_Helio_Tempest` @ t=0.82s (360° Helio Spin -> Airborne Sky-Apex!)
-    # 4. `titan_07` Raidriar `Raidriar_Helio_Tempest` @ t=1.06s (Planted Overhead Ebbsworn Slam!)
-    # 5. `titan_28` Zero Mech `ZeroMech_Hydraulic_Slam` @ t=0.98s (Servo-Stomp -> Twin-Piston Hydraulic Crush!)
-    # 6. `titan_08` Archarin `Archarin_Mirror_Fury` @ t=0.64s (Blazing 3-Beat Descendant Mirror Cross-Flurry!))
+    # 3. `titan_07` the Keeper `Raidriar_Helio_Tempest` @ t=0.82s (360° Helio Spin -> Airborne Sky-Apex!)
+    # 4. `titan_07` the Keeper `Raidriar_Helio_Tempest` @ t=1.06s (Planted Overhead Ebbsworn Slam!)
+    # 5. `titan_28` Bellman `ZeroMech_Hydraulic_Slam` @ t=0.98s (Servo-Stomp -> Twin-Piston Hydraulic Crush!)
+    # 6. `titan_08` the Cantor `Archarin_Mirror_Fury` @ t=0.64s (Blazing 3-Beat Descendant Mirror Cross-Flurry!))
     raidriar_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_07.glb")
     archarin_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_08.glb")
     zeromech_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_28.glb")

@@ -9,7 +9,7 @@ Cycle 20 Exhaustive `54 / 54` Weapons & `29 / 29` Shields Equipped-on-Siris Mast
      offset and posed sword-hand finger phalanx curl distance),
    - Blade `+Y` forward/upward orientation (`0` backward or inverted `-Y` blades),
    - `0` blade-through-leg / blade-through-chest intersections (`minBladeBodyClearanceM > 0.160m`).
-2. Mounts ALL `29` player shields (`shd_01..29`) onto Siris via `ShieldMountL` in `Block_Idle`
+2. Mounts ALL `29` player shields (`shd_01..29`) onto Renn via `ShieldMountL` in `Block_Idle`
    (`t = 0.30s`) across all `9 x 29 = 261` pairings, asserting:
    - Outward `+Z` face normal alignment (`dot >= 0.85` vs outward chest-to-shield guard vector),
    - Clean forearm strap clearance (`zMin <= -0.025m`) and `0` shield-through-chest clipping
@@ -182,7 +182,7 @@ def main() -> None:
             hdcs, _, _ = hsc.collect_posed_drawcalls(None, 0.0)
             hlm_cache[hid] = hdcs
 
-    # 2. Load all 9 Siris Armors & evaluate BOTH `Idle_Combat @ 0.25s` and `Block_Idle @ 0.30s`!
+    # 2. Load all 9 Renn Armors & evaluate BOTH `Idle_Combat @ 0.25s` and `Block_Idle @ 0.30s`!
     idle_combat_cache: dict[str, tuple[list[dict], dict[str, np.ndarray], list[tuple[np.ndarray, np.ndarray]]]] = {}
     block_idle_cache: dict[str, tuple[list[dict], dict[str, np.ndarray], np.ndarray]] = {}
 
@@ -274,7 +274,7 @@ def main() -> None:
         chest_pts = v_arm_b[chest_mask][::3]  # strided sample for fast exact clearance check
 
         for sid, (_, s_verts, _, _, _) in shd_cache.items():
-            # Sample shield plate (`z_local >= 0.0` exterior/rim hull) in world space vs Siris's chest!
+            # Sample shield plate (`z_local >= 0.0` exterior/rim hull) in world space vs Renn's chest!
             plate_l = s_verts[s_verts[:, 2] >= 0.0][::4]
             vh_s = np.concatenate([plate_l, np.ones((len(plate_l), 1), dtype=np.float32)], axis=-1)
             sw = (vh_s @ m_shd_b.T)[:, :3]

@@ -46,7 +46,7 @@
         "minNgPlus": 0,
         "bossId": null,
         "requiresNegativeBloodline10": false,
-        "description": "Equipped by default at Bloodline 1 start; also purchasable in Store if sold."
+        "description": "Equipped by default at Ebb 1 start; also purchasable in Store if sold."
       },
       "stats": {
         "health": 0,
@@ -59,7 +59,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_01.glb",
       "iconPath": "assets/ui/icons/wpn_01.webp",
-      "description": "Straight double-edged medieval arming sword forged in Torn; brushed medium-grey tempered steel blade with central fuller, downturned iron crossguard, brown leather grip, and iron wheel pommel.",
+      "description": "Issue cutlass from the arms chest of the Patient Wren. Short, plain, and still sharp after the reef.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "arming_fuller",
@@ -125,7 +125,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_02.glb",
       "iconPath": "assets/ui/icons/wpn_02.webp",
-      "description": "Crude forward-curving falchion with a wickedly hooked hawk-bill tip; dark hammered wrought iron with bright bevels and asymmetrical hooked brass knuckle-guard.",
+      "description": "A beachcomber's boathook with the hook ground to an edge. Pulls as well as it cuts.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "curved_hawkbill",
@@ -195,7 +195,7 @@
       "audioProfile": "axe_cleave",
       "modelPath": "assets/models/equipment/wpn_03.glb",
       "iconPath": "assets/ui/icons/wpn_03.webp",
-      "description": "Single-handed bearded battle axe cast from burnished reddish-gold bronze; crescent blade deeply etched with arcane runes on a dark oak haft.",
+      "description": "A shipwright's adze, turned to breaking hulls instead of shaping them.",
       "visualRecipe": {
         "weaponArchetype": "axe",
         "bladeProfile": "bearded_crescent_axe",
@@ -264,7 +264,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_04.glb",
       "iconPath": "assets/ui/icons/wpn_04.webp",
-      "description": "Elegant broadsword with a leaf-tapered gilded steel blade, sweeping sun-ray brass crossguard, and warm amber-orange fiery fuller vein.",
+      "description": "A lamp-trimmer's blade that still holds a little warmth. Carries a first touch of Flare.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "leaf_taper_broadsword",
@@ -333,7 +333,7 @@
       "audioProfile": "axe_cleave",
       "modelPath": "assets/models/equipment/wpn_05.glb",
       "iconPath": "assets/ui/icons/wpn_05.webp",
-      "description": "Brutal jagged frost-cleaver axe wielded at giant scale by the Executioner; pale rime-frosted blue-grey steel head crusted with ice crystals.",
+      "description": "Bored through like old planking and rimed along every hole. Carries Rime.",
       "visualRecipe": {
         "weaponArchetype": "axe",
         "bladeProfile": "jagged_frost_cleaver",
@@ -402,7 +402,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_06.glb",
       "iconPath": "assets/ui/icons/wpn_06.webp",
-      "description": "Cursed twin-pronged tuning-fork broadsword featuring two parallel dark-steel blades separated by a central soul-draining void.",
+      "description": "Two blades on one grip, one for each side of the ship. Takes a little back with every cut.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "twin_parallel_fork",
@@ -471,7 +471,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_07.glb",
       "iconPath": "assets/ui/icons/wpn_07.webp",
-      "description": "Signature blade of the Corposant Brute; angular lightning-stepped cobalt-and-silver steel blade crackling with electric-blue arcs.",
+      "description": "Storm-signal iron carried by the Corposant Brute. Mast-fire crawls along its edge.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "stepped_lightning",
@@ -540,7 +540,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_08.glb",
       "iconPath": "assets/ui/icons/wpn_08.webp",
-      "description": "Agile flamberge kris sword wielded by the Assassin; sinusoidal wave-edged steel blade tinted venomous olive-green with twin coiled-fang quillons.",
+      "description": "A long, wavy eeling knife gone green at the edge. Carries Verdigris.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "flamberge_serpentine",
@@ -610,7 +610,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_09.glb",
       "iconPath": "assets/ui/icons/wpn_09.webp",
-      "description": "Utilitarian knightly longsword wielded by the Shingle-Picker; wide gunmetal-steel blade with squared ricasso and notched straight crossguard.",
+      "description": "The Shingle-Picker's working blade. Every wrecker signs the articles; this is the pen.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "squared_ricasso_longsword",
@@ -676,7 +676,7 @@
       "audioProfile": "blade_heavy",
       "modelPath": "assets/models/equipment/wpn_10.glb",
       "iconPath": "assets/ui/icons/wpn_10.webp",
-      "description": "Iconic franchise logo silhouette sword (also wielded by Archarin); massive heavy broadsword with rectangular spine notches, dark gunmetal core, and bright silver bevels.",
+      "description": "A length of keel timber shod in iron. Heavy enough to stave a boat.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "notched_broadsword",
@@ -749,7 +749,7 @@
       "audioProfile": "blade_heavy",
       "modelPath": "assets/models/equipment/wpn_11.glb",
       "iconPath": "assets/ui/icons/wpn_11.webp",
-      "description": "Savage butcher machete cleaver wielded by the Brute; thick blackened iron blade lined with deep triangular rip-saw spine teeth and green venom stain.",
+      "description": "A plank-saw with half its teeth and all of its rot. The Stevedores favour it.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "serrated_butcher_cleaver",
@@ -818,7 +818,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_12.glb",
       "iconPath": "assets/ui/icons/wpn_12.webp",
-      "description": "Aggressive flame-bladed saber with swept bronze wing-quillons and a glowing molten-orange core channel bordered by heat-blued steel.",
+      "description": "A signal-flare bracket hammered into a sabre. Burns red-lead.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "molten_saber",
@@ -884,7 +884,7 @@
       "audioProfile": "mace_blunt",
       "modelPath": "assets/models/equipment/wpn_13.glb",
       "iconPath": "assets/ui/icons/wpn_13.webp",
-      "description": "Heavy gothic flanged war-mace of subterranean Noc design; octagonal dark-iron striking head crowned with reinforced steel ribs and top spike.",
+      "description": "A counting-house weight on a haft. What it strikes is entered as paid.",
       "visualRecipe": {
         "weaponArchetype": "mace",
         "bladeProfile": "flanged_gothic_mace",
@@ -953,7 +953,7 @@
       "audioProfile": "mace_blunt",
       "modelPath": "assets/models/equipment/wpn_14.glb",
       "iconPath": "assets/ui/icons/wpn_14.webp",
-      "description": "Ornate heavy shock-mace wielded by the Buoy-Walker; chunky rectangular electrum-and-brass head inlaid with glowing cyan capacitor strips.",
+      "description": "The bell-buoy clapper off the Maud Ellory, still ringing with corposant.",
       "visualRecipe": {
         "weaponArchetype": "mace",
         "bladeProfile": "block_capacitor_mace",
@@ -1019,7 +1019,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_15.glb",
       "iconPath": "assets/ui/icons/wpn_15.webp",
-      "description": "Signature organic bone-sword of the Ballast-Bearer; carved from a fused titan spine and sharpened ivory rib-blade stained with dried crimson.",
+      "description": "The Ballast-Bearer's blade: a single whale rib scraped to an edge.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "organic_spine_rib",
@@ -1088,7 +1088,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_16.glb",
       "iconPath": "assets/ui/icons/wpn_16.webp",
-      "description": "Sweeping aquatic cutlass with backwards-raked shark-gill spine barbs in deep sea-blue Damascus steel and crimson Drain trail.",
+      "description": "A cutlass with a raked back-edge that drags as it leaves. It takes more than it gives.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "shark_gill_cutlass",
@@ -1157,7 +1157,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_17.glb",
       "iconPath": "assets/ui/icons/wpn_17.webp",
-      "description": "Demonic frost broadsword wielded by the Rime Brute; angular bat-wing crossguard and dark obsidian fuller encased in glacier-white serrated edges.",
+      "description": "The Rime Brute's blade, cold as the middle watch. Frost follows the cut.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "serrated_glacier_broadsword",
@@ -1226,7 +1226,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_18.glb",
       "iconPath": "assets/ui/icons/wpn_18.webp",
-      "description": "Signature sword of the Flare Brute; split predator-jaw guard clamping a serrated crimson-and-charcoal blade with lava-yellow teeth.",
+      "description": "The Flare Brute's spike, forged long and kept hot.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "predator_jaw_serrated",
@@ -1295,7 +1295,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_19.glb",
       "iconPath": "assets/ui/icons/wpn_19.webp",
-      "description": "Cursed vampire briar-sword; slender dark-iron blade overgrown with vicious metallic rose-thorns pulsing with intense +30 LifeDrain mist.",
+      "description": "A thin dark blade grown over with spines. Whatever it pricks, it keeps.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "briar_rapier",
@@ -1364,7 +1364,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_20.glb",
       "iconPath": "assets/ui/icons/wpn_20.webp",
-      "description": "Slender needle-tapered aristocratic dueling estoc with swept-hilt silver basket guard; spawns rainbow slash ribbons and pink/red heart stab VFX.",
+      "description": "A sailmaker's fid ground to a point. Small holes, patiently made.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "needle_estoc",
@@ -1433,7 +1433,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_21.glb",
       "iconPath": "assets/ui/icons/wpn_21.webp",
-      "description": "Angular industrial lightning-sword wielded by the Lantern-Jack; stepped zig-zag silver-steel silhouette with copper coil collar.",
+      "description": "A lightning rod pulled from a masthead and carried by the Lantern-Jacks.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "zigzag_thunderbolt",
@@ -1499,7 +1499,7 @@
       "audioProfile": "blade_heavy",
       "modelPath": "assets/models/equipment/wpn_22.glb",
       "iconPath": "assets/ui/icons/wpn_22.webp",
-      "description": "Brutal heavy war-blade of the Figurehead-Bearer; thick cast-iron cleaver blade with three forward-hooking beast talons wrapping the ricasso.",
+      "description": "The Figurehead-Bearer's boarding iron. Three flukes, one purpose.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "heavy_war_cleaver",
@@ -1569,7 +1569,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_23.glb",
       "iconPath": "assets/ui/icons/wpn_23.webp",
-      "description": "Fractured, rust-eaten ancient relic broadsword missing chunks of its blade; trades raw Attack (+1) for massive XPGain+++ mastery speed.",
+      "description": "A relic blade eaten by a century of salt. It knows where ships end.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "fractured_relic_broken",
@@ -1635,7 +1635,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_24.glb",
       "iconPath": "assets/ui/icons/wpn_24.webp",
-      "description": "Deceptive asymmetrical saber wielded by the Pressed Hand; mirror-polished curved edge opposed by a wickedly hooked back-cutting spine spur.",
+      "description": "A Pressed Hand's sabre, bent a few degrees off true so it never lands where it points.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "asymmetric_backspur_saber",
@@ -1704,7 +1704,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_25.glb",
       "iconPath": "assets/ui/icons/wpn_25.webp",
-      "description": "Translucent emerald-tinted crystalline prism longsword wielded by the Verdigris Brute; refracts toxic green-gold light.",
+      "description": "Lamp-room shears taken apart and carried long. The Verdigris Brute's green edge.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "faceted_prism_longsword",
@@ -1770,7 +1770,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_26.glb",
       "iconPath": "assets/ui/icons/wpn_26.webp",
-      "description": "Exotic Deathless alloy scimitar twin-wielded by the Rigger; fluid S-curved champagne-silver blade with integrated finger-loop guard.",
+      "description": "Paired officer's steel off the Brightwater, worn by the Riggers. True swords are rare here.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "scimitar_s_curve",
@@ -1840,7 +1840,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_27.glb",
       "iconPath": "assets/ui/icons/wpn_27.webp",
-      "description": "High-tech geometric broadsword with split parallel titanium blade rails bridged by glowing cyan-white hexagonal energy nodes.",
+      "description": "A navigator's cross-staff with both vanes sharpened. It measures the distance exactly.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "split_rail_hex_nodes",
@@ -1909,7 +1909,7 @@
       "audioProfile": "electric_dynamo",
       "modelPath": "assets/models/equipment/wpn_28.glb",
       "iconPath": "assets/ui/icons/wpn_28.webp",
-      "description": "Heavy electro-mechanical club wielded by the Lamp-Engine; houses an exposed spinning copper rotary dynamo core arcing high-voltage lightning.",
+      "description": "The Lamp-Engine's sounding weight on its chain, humming with corposant.",
       "visualRecipe": {
         "weaponArchetype": "club",
         "bladeProfile": "dynamo_cage_bludgeon",
@@ -1978,7 +1978,7 @@
       "audioProfile": "blade_heavy",
       "modelPath": "assets/models/equipment/wpn_29.glb",
       "iconPath": "assets/ui/icons/wpn_29.webp",
-      "description": "Jagged sword forged of frozen hellfire; dark volcanic-slag crust split open by incandescent orange-white magma fissures.",
+      "description": "A length of gunner's slow match cast in iron. It never quite goes out.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "volcanic_slag_fissure",
@@ -2047,7 +2047,7 @@
       "audioProfile": "novelty_balloon",
       "modelPath": "assets/models/equipment/wpn_30.glb",
       "iconPath": "assets/ui/icons/wpn_30.webp",
-      "description": "Twisted glossy red party-balloon sword crafted by an evil clown (+40 Drain); emits squeaky rubber balloon SFX, rainbow slash trails, and heart stabs.",
+      "description": "A red net-float on a stick. It squeaks. It should not hurt this much.",
       "visualRecipe": {
         "weaponArchetype": "novelty",
         "bladeProfile": "twisted_balloon_sword",
@@ -2113,7 +2113,7 @@
       "audioProfile": "axe_cleave",
       "modelPath": "assets/models/equipment/wpn_31.glb",
       "iconPath": "assets/ui/icons/wpn_31.webp",
-      "description": "Colossal salvaged-machinery battle axe wielded by the Tide-Ox; forged from heavy rusted cogwheel teeth and bolted boiler plates.",
+      "description": "A capstan bar the length of a mast stub, as the Tide-Ox carries it.",
       "visualRecipe": {
         "weaponArchetype": "axe",
         "bladeProfile": "salvaged_cogwheel_axe",
@@ -2182,7 +2182,7 @@
       "audioProfile": "blade_heavy",
       "modelPath": "assets/models/equipment/wpn_32.glb",
       "iconPath": "assets/ui/icons/wpn_32.webp",
-      "description": "Signature soul-stealing greatsword of The Dark Knight; towering matte-obsidian gothic blade with hollow blood-channels and violet-crimson Drain aura.",
+      "description": "The Shingle Reeve's own blade. It has stood every watch since the first wreck.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "obsidian_blood_channel",
@@ -2255,7 +2255,7 @@
       "audioProfile": "blade_heavy",
       "modelPath": "assets/models/equipment/wpn_33.glb",
       "iconPath": "assets/ui/icons/wpn_33.webp",
-      "description": "Heavy northern glacier greatsword; jagged monolith of translucent deep-arctic blue ice fused around a silver-steel spine.",
+      "description": "A slab of sea ice that will not melt, bound to a grip with frozen rope.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "arctic_ice_monolith",
@@ -2324,7 +2324,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_34.glb",
       "iconPath": "assets/ui/icons/wpn_34.webp",
-      "description": "Shimmering Deathless alloy blade carried by Raidriar in the 2010 trailer; iridescent chrome-blue steel etched with glowing cyan circuit traces.",
+      "description": "Twin whaler's blades. They open a hull or a coat with the same stroke, and spark where they cross.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "sleek_circuit_alloy",
@@ -2390,7 +2390,7 @@
       "audioProfile": "novelty_slap",
       "modelPath": "assets/models/equipment/wpn_35.glb",
       "iconPath": "assets/ui/icons/wpn_35.webp",
-      "description": "Giant severed grey-skinned pointing index finger of a god-like being mounted on a gilded cuff hilt; plays comical cartoon slap SFX on impact.",
+      "description": "A sounding-lead on a stiffened line. The last depth anyone called aboard the Wren.",
       "visualRecipe": {
         "weaponArchetype": "novelty",
         "bladeProfile": "severed_god_finger",
@@ -2459,7 +2459,7 @@
       "audioProfile": "mace_blunt",
       "modelPath": "assets/models/equipment/wpn_36.glb",
       "iconPath": "assets/ui/icons/wpn_36.webp",
-      "description": "Massive spiked furnace-club wielded by the Warden; blackened cast-iron cage mace with glowing dark-purple interior grates and pyramidal spikes.",
+      "description": "The Hatchwarden's hammer, black from the forge and darker in use.",
       "visualRecipe": {
         "weaponArchetype": "mace",
         "bladeProfile": "spiked_furnace_cage",
@@ -2528,7 +2528,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_37.glb",
       "iconPath": "assets/ui/icons/wpn_37.webp",
-      "description": "Corroded saber recovered from ruined Trataan; pitted bronze-and-gunmetal scimitar weeping glowing chartreuse-green plague vapor.",
+      "description": "A fishing gaff off the Cormorant, green to the socket.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "corroded_plague_scimitar",
@@ -2594,7 +2594,7 @@
       "audioProfile": "mace_blunt",
       "modelPath": "assets/models/equipment/wpn_38.glb",
       "iconPath": "assets/ui/icons/wpn_38.webp",
-      "description": "Spiked island-driftwood war club bound in iron bands, carved with glowing pale-blue spiral acoustic runes and shark-tooth metallic spikes.",
+      "description": "A driftwood club bound in iron. When a horn sounds in fog, this is what answers.",
       "visualRecipe": {
         "weaponArchetype": "club",
         "bladeProfile": "spiked_driftwood_club",
@@ -2663,7 +2663,7 @@
       "audioProfile": "mace_blunt",
       "modelPath": "assets/models/equipment/wpn_39.glb",
       "iconPath": "assets/ui/icons/wpn_39.webp",
-      "description": "Brutal mandible-shaped bone-and-iron cleaver mace lined with jagged metallic molars coated in venomous green slime.",
+      "description": "One fluke of a broken anchor on a short haft, crusted with something that festers.",
       "visualRecipe": {
         "weaponArchetype": "club",
         "bladeProfile": "mandible_molar_cleaver",
@@ -2732,7 +2732,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_40.glb",
       "iconPath": "assets/ui/icons/wpn_40.webp",
-      "description": "Noble warrior broadsword and the ONLY Light-element weapon in IB1; polished platinum-and-gold hilt projecting a blinding white-gold Light energy blade.",
+      "description": "The galley cleaver of the Patient Wren. The only blade on the Stack that carries Beacon.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "radiant_solar_edge",
@@ -2801,7 +2801,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_41.glb",
       "iconPath": "assets/ui/icons/wpn_41.webp",
-      "description": "Pure elemental cryocrystal longsword; needle-sharp shard of glowing cyan-white permafrost ice dealing massive +48 Ice damage.",
+      "description": "A tiller bar frozen white from end to end. It steers straight into Rime.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "cryocrystal_needle",
@@ -2867,7 +2867,7 @@
       "audioProfile": "blade_heavy",
       "modelPath": "assets/models/equipment/wpn_42.glb",
       "iconPath": "assets/ui/icons/wpn_42.webp",
-      "description": "Multi-stat faceted titanium-silver geometric broadsword with polished gold trim and balanced defensive counterweights (+80 Atk, +10 HP, +12 Shd, +20 Mag).",
+      "description": "A flat basalt blade, balanced for everything and best at nothing.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "faceted_angular_alloy",
@@ -2920,7 +2920,7 @@
         "minNgPlus": 0,
         "bossId": "titan_07",
         "requiresNegativeBloodline10": false,
-        "description": "Unlocked for purchase in the Store (514,900 Gold) after defeating The Keeper of the False Light; unlocks the NODE_14A Dungeon Obelisk."
+        "description": "Unlocked for purchase in the Store (514,900 Gold) after defeating The Keeper of the False Light; opens the NODE_14A Tide Door."
       },
       "stats": {
         "health": 0,
@@ -2933,7 +2933,7 @@
       "audioProfile": "infinity_blade",
       "modelPath": "assets/models/equipment/wpn_43.glb",
       "iconPath": "assets/ui/icons/wpn_43.webp",
-      "description": "Flagship QIP-killing Deathless greatsword: circular hollow keyhole hilt ring with four tapered outer points, bronzed circuitry inner channel pierced by 3 graduated base fuller holes + 3 smaller tip holes, and unique electric cyan-blue (#00D8FF) slash hit-arc.",
+      "description": "A prism splintered from the great lens and bound to a grip. It fits the Tide Door, and it cuts what the Light has touched.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "infinity_split_taper",
@@ -2993,7 +2993,7 @@
         "minNgPlus": 0,
         "bossId": "titan_18",
         "requiresNegativeBloodline10": false,
-        "description": "Guaranteed free drop upon defeating Deathless King Ealoseum in Soul Cell Left (NODE_17)."
+        "description": "Guaranteed free drop upon defeating the Briner in the Brine Cistern (NODE_17)."
       },
       "stats": {
         "health": 0,
@@ -3009,7 +3009,7 @@
       "audioProfile": "blade_heavy",
       "modelPath": "assets/models/equipment/wpn_44.glb",
       "iconPath": "assets/ui/icons/wpn_44.webp",
-      "description": "Legendary Dragon-Slayer sword dropped by Deathless King Ealoseum; dark-obsidian draconic blade with scalloped dragon-wing guard and +100 Fire aura.",
+      "description": "Left in the Brine Cistern by the Briner. A tooth as long as an arm, and warm.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "draconic_scalloped_wing",
@@ -3078,7 +3078,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_45.glb",
       "iconPath": "assets/ui/icons/wpn_45.webp",
-      "description": "Personal folded-steel katana of Deathless King Kuero; mirror-silver single-edged curved blade with circular iron tsuba and shadowy +100 Dark trail.",
+      "description": "The Tallywife's own tally hook, bright as a coin. It falls where the dark is.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "folded_katana",
@@ -3147,7 +3147,7 @@
       "audioProfile": "axe_cleave",
       "modelPath": "assets/models/equipment/wpn_46.glb",
       "iconPath": "assets/ui/icons/wpn_46.webp",
-      "description": "Wicked mantis-like hooked war-sickle twin-wielded by Flenser; tarnished bronze-and-chitin reaper blade dripping +160 Poison mist.",
+      "description": "Hooked copper sickles the Flensers carry in pairs, rotted green and sharper for it.",
       "visualRecipe": {
         "weaponArchetype": "scythe",
         "bladeProfile": "mantis_reaper_sickle",
@@ -3216,7 +3216,7 @@
       "audioProfile": "mace_blunt",
       "modelPath": "assets/models/equipment/wpn_47.glb",
       "iconPath": "assets/ui/icons/wpn_47.webp",
-      "description": "Oppressive heavy war-mace cleaver wielded by Ealoseum; blackened-bronze horned ram skull head trimmed in gold and wreathed in +120 Drain energy.",
+      "description": "The Briner's cask hook. It has dragged more people than barrels.",
       "visualRecipe": {
         "weaponArchetype": "mace",
         "bladeProfile": "horned_ram_skull_cleaver",
@@ -3285,7 +3285,7 @@
       "audioProfile": "blade_heavy",
       "modelPath": "assets/models/equipment/wpn_48.glb",
       "iconPath": "assets/ui/icons/wpn_48.webp",
-      "description": "Regal arctic rune-greatsword inlaid with glowing sapphire frost runes, horned ice-crown crossguard, and +230 Ice blizzard trail.",
+      "description": "The great blade off the Halcyon Debt, rimed to the hilt. The debt was never calm.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "arctic_rune_greatsword",
@@ -3354,7 +3354,7 @@
       "audioProfile": "mace_blunt",
       "modelPath": "assets/models/equipment/wpn_49.glb",
       "iconPath": "assets/ui/icons/wpn_49.webp",
-      "description": "Twisted wooden war-club cut from the Wretched Tree of Kataal; charred black-bark roots knotted around a burning +190 Fire molten heartwood core.",
+      "description": "A ship's knee of driftwood that has been burning slowly for years.",
       "visualRecipe": {
         "weaponArchetype": "club",
         "bladeProfile": "knotted_ember_root_club",
@@ -3420,7 +3420,7 @@
       "audioProfile": "blade_heavy",
       "modelPath": "assets/models/equipment/wpn_50.glb",
       "iconPath": "assets/ui/icons/wpn_50.webp",
-      "description": "Heroic barbarian-prince broadsword (Power Sword homage); wide mirror-silver symmetrical blade with stepped twin-forked guard (+190 Atk, +20 HP, +30 Shd, +16 Mag).",
+      "description": "Broad plain steel off the Iron Margaret. No element, no tricks, a great deal of iron.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "power_sword_symmetrical",
@@ -3473,7 +3473,7 @@
         "minNgPlus": 1,
         "bossId": "titan_28",
         "requiresNegativeBloodline10": false,
-        "description": "Unlocked in Store upon entering NewGame+ after defeating Zero Mech & Archarin."
+        "description": "Unlocked in Store upon entering the Next Moon after defeating the Bellman & the Cantor."
       },
       "stats": {
         "health": 0,
@@ -3489,7 +3489,7 @@
       "audioProfile": "blade_heavy",
       "modelPath": "assets/models/equipment/wpn_51.glb",
       "iconPath": "assets/ui/icons/wpn_51.webp",
-      "description": "Jagged hooked volcanic-glass sword infused with dark magic; glossy jet-black conchoidal obsidian pulsing with +170 Shock lightning arcs.",
+      "description": "A six-sided splinter of the Stack itself, alive with corposant.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "hooked_volcanic_glass",
@@ -3558,7 +3558,7 @@
       "audioProfile": "blade_standard",
       "modelPath": "assets/models/equipment/wpn_52.glb",
       "iconPath": "assets/ui/icons/wpn_52.webp",
-      "description": "Pure jagged fragment of the Crystal of Beacon Hitch (also wielded by Iron Guard); translucent cyan-violet quartz crystal crackling with +200 Shock.",
+      "description": "A sliver of lamp glass from the lantern room. Light goes in one side and lightning comes out the other.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "crystal_illuminatus_splinter",
@@ -3611,7 +3611,7 @@
         "minNgPlus": 1,
         "bossId": "titan_28",
         "requiresNegativeBloodline10": false,
-        "description": "Unlocked in Store upon entering NewGame+ after defeating Zero Mech."
+        "description": "Unlocked in Store upon entering the Next Moon after defeating the Bellman."
       },
       "stats": {
         "health": 0,
@@ -3627,7 +3627,7 @@
       "audioProfile": "blade_heavy",
       "modelPath": "assets/models/equipment/wpn_53.glb",
       "iconPath": "assets/ui/icons/wpn_53.webp",
-      "description": "Molecularly-sharp futuristic white ceramic blade wielded by the Zero Mech; geometric tactical paneling with cyan telemetry and +250 Drain laser-edge.",
+      "description": "Fathom Nine's bell clapper. Every stroke takes something away.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "scifi_ceramic_panel",
@@ -3680,7 +3680,7 @@
         "minNgPlus": 0,
         "bossId": null,
         "requiresNegativeBloodline10": true,
-        "description": "Loaned in Negative Bloodlines (-1 to -10); permanently unlocked in Store after reaching Bloodline -10."
+        "description": "Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10."
       },
       "stats": {
         "health": 0,
@@ -3696,7 +3696,7 @@
       "audioProfile": "blade_heavy",
       "modelPath": "assets/models/equipment/wpn_54.glb",
       "iconPath": "assets/ui/icons/wpn_54.webp",
-      "description": "Ultimate highest-DPS weapon in IB1 (+199 Attack, +301 Dark): stealth-black carbon-ceramic Dark Mech blade with crimson/violet circuit seams.",
+      "description": "The same clapper after a season on the seabed, crusted and faintly lit. Nothing on the Stack hits harder.",
       "visualRecipe": {
         "weaponArchetype": "sword",
         "bladeProfile": "scifi_ceramic_panel",
@@ -3750,7 +3750,7 @@
         "minNgPlus": 0,
         "bossId": null,
         "requiresNegativeBloodline10": false,
-        "description": "Equipped by default at Bloodline 1 start; also purchasable in Store if sold."
+        "description": "Equipped by default at Ebb 1 start; also purchasable in Store if sold."
       },
       "stats": {
         "health": 0,
@@ -3762,7 +3762,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_01.glb",
       "iconPath": "assets/ui/icons/shd_01.webp",
-      "description": "Classic round medieval oak-plank targe forged in Torn, bound by a riveted iron rim and central domed iron boss.",
+      "description": "A hatch cover off the Patient Wren with a rope grip. It kept the sea out once.",
       "visualRecipe": {
         "shieldShape": "round_targe",
         "width": 0.62,
@@ -3814,7 +3814,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_02.glb",
       "iconPath": "assets/ui/icons/shd_02.webp",
-      "description": "Heavy heater-shaped battered wrought-iron shield carried by the Brute, reinforced with crossed riveted steel bars.",
+      "description": "A battered iron scuttle plate, as the Chainwardens carry.",
       "visualRecipe": {
         "shieldShape": "heater",
         "width": 0.58,
@@ -3870,7 +3870,7 @@
       },
       "modelPath": "assets/models/equipment/shd_03.glb",
       "iconPath": "assets/ui/icons/shd_03.webp",
-      "description": "Brutalist notched dark cast-iron buckler carried by the Figurehead-Bearer with bolted outer teeth and bronze rune studs.",
+      "description": "The Figurehead-Bearer's buckler: a cask head banded in iron.",
       "visualRecipe": {
         "shieldShape": "notched_buckler",
         "width": 0.6,
@@ -3922,7 +3922,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_04.glb",
       "iconPath": "assets/ui/icons/shd_04.webp",
-      "description": "Sleek, lightweight faceted jet-black obsidian kite shield framed in gunmetal trim, carried by The Dark Knight.",
+      "description": "A tarred lee board cut down to arm size. The Shingle Reeve carries its twin.",
       "visualRecipe": {
         "shieldShape": "sleek_kite",
         "width": 0.56,
@@ -3977,7 +3977,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_05.glb",
       "iconPath": "assets/ui/icons/shd_05.webp",
-      "description": "Macabre skeletal shield carried by the Ballast-Bearer; bleached-ivory ribcage arches radiating around a horned monster skull.",
+      "description": "The Ballast-Bearer's shield: a whale's shoulder blade on a rope strap.",
       "visualRecipe": {
         "shieldShape": "ribcage_oval",
         "width": 0.62,
@@ -4031,7 +4031,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_06.glb",
       "iconPath": "assets/ui/icons/shd_06.webp",
-      "description": "Iconic chamfered tower-kite shield of the elemental Paladins embossed with a thunder-cross relief and copper-gold grounding rim.",
+      "description": "A lantern-room storm shutter carried by the Signal Brutes. Turns weather and signals alike.",
       "visualRecipe": {
         "shieldShape": "tower_kite",
         "width": 0.64,
@@ -4085,7 +4085,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_07.glb",
       "iconPath": "assets/ui/icons/shd_07.webp",
-      "description": "Angular heraldic pewter-steel heater shield of the Pressed Hand with raised vertical ridge and acid-resistant olive-bronze trim.",
+      "description": "A Pressed Hand's shield: an iron deadlight from a cabin window, still hinged.",
       "visualRecipe": {
         "shieldShape": "heraldic_heater",
         "width": 0.58,
@@ -4137,7 +4137,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_08.glb",
       "iconPath": "assets/ui/icons/shd_08.webp",
-      "description": "Masterwork composite teardrop shield assembled from dozens of overlapping articulated steel and cured-leather lames.",
+      "description": "A brass binnacle cover pieced out with copper scraps. The compass under it is long gone.",
       "visualRecipe": {
         "shieldShape": "teardrop_lames",
         "width": 0.58,
@@ -4193,7 +4193,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_09.glb",
       "iconPath": "assets/ui/icons/shd_09.webp",
-      "description": "Premier early 3-element tactical hexagonal brushed-titanium shield inlaid with three glowing status-warding rune nodes.",
+      "description": "A harbourmaster's great seal plate. Turns three signals.",
       "visualRecipe": {
         "shieldShape": "hexagonal_tactical",
         "width": 0.6,
@@ -4248,7 +4248,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_10.glb",
       "iconPath": "assets/ui/icons/shd_10.webp",
-      "description": "Mirror-polished fluted chrome-silver kite shield carried by the Shingle-Picker with ornate thermal-deflecting filigree.",
+      "description": "A polished lamp reflector on a strap. The Cantor wears one behind her head.",
       "visualRecipe": {
         "shieldShape": "fluted_kite",
         "width": 0.58,
@@ -4304,7 +4304,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_11.glb",
       "iconPath": "assets/ui/icons/shd_11.webp",
-      "description": "Regal gold-filigreed teardrop frame housing a large translucent faceted crimson-ruby centerpiece plate.",
+      "description": "The red glass of a port running lamp in a brass frame.",
       "visualRecipe": {
         "shieldShape": "royal_teardrop",
         "width": 0.58,
@@ -4359,7 +4359,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_12.glb",
       "iconPath": "assets/ui/icons/shd_12.webp",
-      "description": "High-tech champagne-gold and platinum Deathless shield carried by The Keeper of the False Light, featuring sunburst cutouts and cyan core.",
+      "description": "The Keeper's hand lens in its brass shutter frame. It answers light with light.",
       "visualRecipe": {
         "shieldShape": "pointed_oval_sunburst",
         "width": 0.6,
@@ -4413,7 +4413,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_13.glb",
       "iconPath": "assets/ui/icons/shd_13.webp",
-      "description": "Thick jagged slab of unmelting arctic glacier ice bound in frost-silver iron clamps, shedding cold mist.",
+      "description": "A slab of unmelting ice hung in rope like a ship's fender.",
       "visualRecipe": {
         "shieldShape": "jagged_glacier_slab",
         "width": 0.64,
@@ -4469,7 +4469,7 @@
       },
       "modelPath": "assets/models/equipment/shd_14.glb",
       "iconPath": "assets/ui/icons/shd_14.webp",
-      "description": "Massive rectangular tower barrier carved from ancient grey-brown petrified Stone Forest wood with heavy iron corner brackets (+50 Shield).",
+      "description": "A section of bulkhead, door-sized and door-thick.",
       "visualRecipe": {
         "shieldShape": "tower_scutum",
         "width": 0.72,
@@ -4524,7 +4524,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_15.glb",
       "iconPath": "assets/ui/icons/shd_15.webp",
-      "description": "Rugged Nordic ironwood-and-steel shield carried by the Lantern-Jack, reinforced with interlocking knotwork bands.",
+      "description": "Half a rudder in oak and iron, carried by the Lantern-Jacks.",
       "visualRecipe": {
         "shieldShape": "nordic_round_kite",
         "width": 0.64,
@@ -4583,7 +4583,7 @@
       },
       "modelPath": "assets/models/equipment/shd_16.glb",
       "iconPath": "assets/ui/icons/shd_16.webp",
-      "description": "Streamlined swept-wing bronze-and-silver shield carried by the Cavalier with glowing amber XPGain+++ conduits.",
+      "description": "The name-board off the stern of the Constant Anne. Her letters still show.",
       "visualRecipe": {
         "shieldShape": "winged_crest",
         "width": 0.6,
@@ -4638,7 +4638,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_17.glb",
       "iconPath": "assets/ui/icons/shd_17.webp",
-      "description": "Gothic coffin-shaped blackened iron shield sculpted with a serene metallic maiden face framed by perimeter spikes.",
+      "description": "The face of a figurehead, split from the rest and blackened with tar.",
       "visualRecipe": {
         "shieldShape": "coffin_pavise",
         "width": 0.58,
@@ -4694,7 +4694,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_18.glb",
       "iconPath": "assets/ui/icons/shd_18.webp",
-      "description": "Circular convex alloy buckler with concentric weathered crimson, silver-white, and cobalt-blue brushed rings around a central star boss.",
+      "description": "A round signal board, its painted rings weathered to rust.",
       "visualRecipe": {
         "shieldShape": "round_convex_disc",
         "width": 0.66,
@@ -4748,7 +4748,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_19.glb",
       "iconPath": "assets/ui/icons/shd_19.webp",
-      "description": "Savage maw-shield with split dark-metal plates lined inward with jagged beast fangs over a glowing toxic-green recess.",
+      "description": "A shark's jaw wired open across an iron plate.",
       "visualRecipe": {
         "shieldShape": "fanged_maw",
         "width": 0.64,
@@ -4804,7 +4804,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_20.glb",
       "iconPath": "assets/ui/icons/shd_20.webp",
-      "description": "Deeply bifurcated twin-prong demon-hoof tower shield in charred crimson and obsidian plates bridged by dark iron.",
+      "description": "Two lengths of a broken keel, charred and bolted side by side.",
       "visualRecipe": {
         "shieldShape": "bifurcated_twin_prong",
         "width": 0.64,
@@ -4860,7 +4860,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_21.glb",
       "iconPath": "assets/ui/icons/shd_21.webp",
-      "description": "Imperial gladiator heavy convex pavise in bronze and gunmetal embossed with eagle-wing laurels.",
+      "description": "A ship's wheel filled in with bronze plate. It steers nothing now.",
       "visualRecipe": {
         "shieldShape": "imperial_pavise",
         "width": 0.68,
@@ -4912,7 +4912,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_22.glb",
       "iconPath": "assets/ui/icons/shd_22.webp",
-      "description": "Heavy domed reptoid-carapace shield tiled with organic hexagonal olive-bronze tortoise scutes (+60 pure physical Shield).",
+      "description": "A sea-turtle shell, old and very hard.",
       "visualRecipe": {
         "shieldShape": "domed_carapace",
         "width": 0.7,
@@ -4968,7 +4968,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_23.glb",
       "iconPath": "assets/ui/icons/shd_23.webp",
-      "description": "Ceremonial rising-phoenix wing shield of the Iron Guard legions in gilded platinum and dark steel; wards Fire, Light, and Dark.",
+      "description": "An Iron Guard signal plate, shaped like a flame that has caught again.",
       "visualRecipe": {
         "shieldShape": "phoenix_wings",
         "width": 0.66,
@@ -5022,7 +5022,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_24.glb",
       "iconPath": "assets/ui/icons/shd_24.webp",
-      "description": "Futuristic 6-sided titanium shield tiled with refractive hexagonal white-gold Light-warding energy cells.",
+      "description": "One six-sided column cap from the Stack, faced with lamp glass.",
       "visualRecipe": {
         "shieldShape": "hexagon_matrix",
         "width": 0.66,
@@ -5062,7 +5062,7 @@
         "minNgPlus": 0,
         "bossId": "titan_25",
         "requiresNegativeBloodline10": false,
-        "description": "Guaranteed free drop upon defeating Deathless King Gortoel in Soul Cell Right (NODE_16)."
+        "description": "Guaranteed free drop upon defeating the Windlass in the Windlass Pit (NODE_16)."
       },
       "stats": {
         "health": 0,
@@ -5078,7 +5078,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_25.glb",
       "iconPath": "assets/ui/icons/shd_25.webp",
-      "description": "Trophy dragon skull-plate shield dropped by Deathless King Gortoel; wards Fire, Shock, and lethal endgame LifeDrain.",
+      "description": "Left in the Windlass Pit by Hob Capstan. A single scale, broad as a door.",
       "visualRecipe": {
         "shieldShape": "dragon_skull_crest",
         "width": 0.68,
@@ -5130,7 +5130,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_26.glb",
       "iconPath": "assets/ui/icons/shd_26.webp",
-      "description": "Heavy industrial smelter-door slab with glowing furnace vents and spiked bashing edges (+70 Shield and +20 Attack).",
+      "description": "A boiler door, the grate still glowing.",
       "visualRecipe": {
         "shieldShape": "smelter_slab",
         "width": 0.68,
@@ -5186,7 +5186,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_27.glb",
       "iconPath": "assets/ui/icons/shd_27.webp",
-      "description": "Signature resplendent molten-gold and volcanic-obsidian shield of Deathless King Ealoseum; wards Shock, Light, and Dark.",
+      "description": "The Briner's own grate: black iron with fire behind it.",
       "visualRecipe": {
         "shieldShape": "volcanic_kite",
         "width": 0.66,
@@ -5226,7 +5226,7 @@
         "minNgPlus": 1,
         "bossId": "titan_28",
         "requiresNegativeBloodline10": false,
-        "description": "Unlocked in Store upon entering NewGame+ after defeating Zero Mech."
+        "description": "Unlocked in Store upon entering the Next Moon after defeating the Bellman."
       },
       "stats": {
         "health": 0,
@@ -5242,7 +5242,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_28.glb",
       "iconPath": "assets/ui/icons/shd_28.webp",
-      "description": "Highest Shield stat (+80) in IB1: futuristic white-ceramic Omega/Zero Mech riot shield warding Shock, Light, and Drain.",
+      "description": "The third porthole of Fathom Nine's helmet. The strongest shield on the Stack.",
       "visualRecipe": {
         "shieldShape": "scifi_riot_panel",
         "width": 0.68,
@@ -5282,7 +5282,7 @@
         "minNgPlus": 0,
         "bossId": null,
         "requiresNegativeBloodline10": true,
-        "description": "Loaned in Negative Bloodlines (-1 to -10); permanently unlocked in Store after reaching Bloodline -10."
+        "description": "Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10."
       },
       "stats": {
         "health": 0,
@@ -5294,7 +5294,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/shd_29.glb",
       "iconPath": "assets/ui/icons/shd_29.webp",
-      "description": "Stealth-black carbon-ceramic Dark Mech shield with crimson LED trim (+25 Shield and +25 Attack).",
+      "description": "The same porthole after a season on the seabed, crusted and faintly lit.",
       "visualRecipe": {
         "shieldShape": "scifi_riot_panel",
         "width": 0.68,
@@ -5336,7 +5336,7 @@
         "minNgPlus": 0,
         "bossId": null,
         "requiresNegativeBloodline10": false,
-        "description": "Equipped by default at Bloodline 1 start; also purchasable in Store if sold."
+        "description": "Equipped by default at Ebb 1 start; also purchasable in Store if sold."
       },
       "stats": {
         "health": 2,
@@ -5353,7 +5353,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_01.glb",
       "iconPath": "assets/ui/icons/hlm_01.webp",
-      "description": "Classic medieval close-helm forged in Torn with hinged T-slit visor, riveted brow band, and flared neck gorget.",
+      "description": "A knitted watch cap from the Wren's slop chest, lined with a steel bowl.",
       "visualRecipe": {
         "helmArchetype": "close_helm",
         "visorStyle": "hinged_t_slit",
@@ -5408,7 +5408,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_02.glb",
       "iconPath": "assets/ui/icons/hlm_02.webp",
-      "description": "Polished burnished-gold barbute helm with fierce Y-shaped ocular cutout and raised sagittal crest.",
+      "description": "A sou'wester beaten out of brass sheet. Sheds rain and blades.",
       "visualRecipe": {
         "helmArchetype": "barbute",
         "visorStyle": "y_slot",
@@ -5463,7 +5463,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_03.glb",
       "iconPath": "assets/ui/icons/hlm_03.webp",
-      "description": "Blackened iron face-mask helmet worn by Hedge Knights, topped by jagged vertical crown-tines.",
+      "description": "A Shingle-Picker's riveted iron hood, with a row of nail heads along the crown.",
       "visualRecipe": {
         "helmArchetype": "crowned_sallet",
         "visorStyle": "narrow_slits",
@@ -5518,7 +5518,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_04.glb",
       "iconPath": "assets/ui/icons/hlm_04.webp",
-      "description": "Grim riveted dark-grey executioner hood-helm with menacing swept cheek-spikes.",
+      "description": "A compass housing worn over the head, with slits cut to see by.",
       "visualRecipe": {
         "helmArchetype": "executioner_cage",
         "visorStyle": "iron_grate",
@@ -5573,7 +5573,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_05.glb",
       "iconPath": "assets/ui/icons/hlm_05.webp",
-      "description": "Iconic helm of the Figurehead-Bearer; skull-like faceplate flanked by two wide outward-sweeping ridged bull horns.",
+      "description": "The Figurehead-Bearer's hood: a brass foghorn worn mouth-forward.",
       "visualRecipe": {
         "helmArchetype": "horned_skull",
         "visorStyle": "skull_sockets",
@@ -5628,7 +5628,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_06.glb",
       "iconPath": "assets/ui/icons/hlm_06.webp",
-      "description": "Worn by Archarin; sleek blued-steel knightly armet with angular hawk-beak visor and silver trim.",
+      "description": "The Cantor's rain bonnet in blued steel, peaked like a gull's beak.",
       "visualRecipe": {
         "helmArchetype": "armet",
         "visorStyle": "hawk_beak",
@@ -5683,7 +5683,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_07.glb",
       "iconPath": "assets/ui/icons/hlm_07.webp",
-      "description": "Heroic bronze-and-gold winged war-helm sporting dramatic upward-sweeping feathered temple wings.",
+      "description": "An iron lantern cage for a helmet, with the wings of its bracket left on.",
       "visualRecipe": {
         "helmArchetype": "winged_war_helm",
         "visorStyle": "open_jaw_nasal",
@@ -5738,7 +5738,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_08.glb",
       "iconPath": "assets/ui/icons/hlm_08.webp",
-      "description": "Heavy cylindrical crusader greathelm in thick riveted grey steel with brass cross-reinforcement.",
+      "description": "A mooring bollard, hollowed out. Nothing shifts it.",
       "visualRecipe": {
         "helmArchetype": "crusader_greathelm",
         "visorStyle": "cross_slits",
@@ -5817,7 +5817,7 @@
           "emissiveHex": "#80D8FF",
           "modelPath": "assets/models/equipment/hlm_09_a.glb",
           "iconPath": "assets/ui/icons/hlm_09_a.webp",
-          "description": "Rime-crusted steel cap crowned with translucent icicles."
+          "description": "A steel cap rimed over and hung with icicles, for the dead of winter."
         },
         {
           "id": "hlm_09_b",
@@ -5845,7 +5845,7 @@
           "emissiveHex": "#FF4081",
           "modelPath": "assets/models/equipment/hlm_09_b.glb",
           "iconPath": "assets/ui/icons/hlm_09_b.webp",
-          "description": "Glossy rose-pink and gold cherub-winged helm with heart visor."
+          "description": "A rose-and-gold hood tied with a true-lover's knot."
         },
         {
           "id": "hlm_09_c",
@@ -5873,7 +5873,7 @@
           "emissiveHex": "#69F0AE",
           "modelPath": "assets/models/equipment/hlm_09_c.glb",
           "iconPath": "assets/ui/icons/hlm_09_c.webp",
-          "description": "Emerald-green shamrock-crested knightly top-hat helm with gold buckle."
+          "description": "A green hood crested with sea-clover and a brass buckle."
         },
         {
           "id": "hlm_09_d",
@@ -5901,7 +5901,7 @@
           "emissiveHex": "#FFF59D",
           "modelPath": "assets/models/equipment/hlm_09_d.glb",
           "iconPath": "assets/ui/icons/hlm_09_d.webp",
-          "description": "Pastel Easter-egg dome helm topped with tall white bunny ears."
+          "description": "A speckled egg-dome hood with two tall white feathers."
         },
         {
           "id": "hlm_09_e",
@@ -5929,7 +5929,7 @@
           "emissiveHex": "#B9F6CA",
           "modelPath": "assets/models/equipment/hlm_09_e.glb",
           "iconPath": "assets/ui/icons/hlm_09_e.webp",
-          "description": "Verdant leaf-plated sylvan helm sprouting spring blossoms."
+          "description": "A hood plated in new leaves and thrift blossom."
         },
         {
           "id": "hlm_09_f",
@@ -5957,7 +5957,7 @@
           "emissiveHex": "#FFD54F",
           "modelPath": "assets/models/equipment/hlm_09_f.glb",
           "iconPath": "assets/ui/icons/hlm_09_f.webp",
-          "description": "Blazing bronze-and-gold solar helm ringed by radiating sunbeams."
+          "description": "A bronze hood ringed with sun rays, for the longest day."
         },
         {
           "id": "hlm_09_g",
@@ -5985,7 +5985,7 @@
           "emissiveHex": "#000000",
           "modelPath": "assets/models/equipment/hlm_09_g.glb",
           "iconPath": "assets/ui/icons/hlm_09_g.webp",
-          "description": "Stitched brown-leather gridiron football helmet with steel knight facemask."
+          "description": "A stitched tarpaulin hood with a steel face-guard, for the autumn games."
         },
         {
           "id": "hlm_09_h",
@@ -6013,7 +6013,7 @@
           "emissiveHex": "#FFEA00",
           "modelPath": "assets/models/equipment/hlm_09_h.glb",
           "iconPath": "assets/ui/icons/hlm_09_h.webp",
-          "description": "Carved orange Jack-o-lantern pumpkin war-helm with glowing fiery eyes."
+          "description": "A carved gourd hood with a candle burning behind the eyes."
         },
         {
           "id": "hlm_09_i",
@@ -6041,7 +6041,7 @@
           "emissiveHex": "#FFB74D",
           "modelPath": "assets/models/equipment/hlm_09_i.glb",
           "iconPath": "assets/ui/icons/hlm_09_i.webp",
-          "description": "Pilgrim buckle-hat and bronze autumn turkey-feather crest helm."
+          "description": "A buckled hat with a crest of autumn feathers, for the harvest landing."
         },
         {
           "id": "hlm_09_j",
@@ -6069,12 +6069,12 @@
           "emissiveHex": "#FFCDD2",
           "modelPath": "assets/models/equipment/hlm_09_j.glb",
           "iconPath": "assets/ui/icons/hlm_09_j.webp",
-          "description": "Festive crimson-velvet and white-fur Santa hat over a polished steel knight visor."
+          "description": "A red wool cap trimmed white over a steel visor, for the Yule lamp-lighting."
         }
       ],
       "modelPath": "assets/models/equipment/hlm_09.glb",
       "iconPath": "assets/ui/icons/hlm_09.webp",
-      "description": "Magical calendar novelty helmet that dynamically transforms across 10 seasonal holiday models and +2 stat bonuses based on device date.",
+      "description": "A hood that changes with the coastal feast days: ten forms across the year, each with its own small blessing.",
       "visualRecipe": {
         "helmArchetype": "holiday_dynamic",
         "visorStyle": "festive_knight",
@@ -6129,7 +6129,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_10.glb",
       "iconPath": "assets/ui/icons/hlm_10.webp",
-      "description": "Opulent solid-gold mask-helm sculpted with stern classical facial features and radiant brow filigree.",
+      "description": "A figurehead's gilded face worn as a mask. Her expression does not change.",
       "visualRecipe": {
         "helmArchetype": "royal_mask",
         "visorStyle": "sculpted_face",
@@ -6184,7 +6184,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_11.glb",
       "iconPath": "assets/ui/icons/hlm_11.webp",
-      "description": "Towering horned matte-black obsidian war-crown of The Dark Knight with twin tall demon-spire horns.",
+      "description": "The Shingle Reeve's cowl of tarred rope, with two marlinspikes thrust up through it.",
       "visualRecipe": {
         "helmArchetype": "obsidian_crown",
         "visorStyle": "glowing_shadow_slits",
@@ -6239,7 +6239,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_12.glb",
       "iconPath": "assets/ui/icons/hlm_12.webp",
-      "description": "Classic Roman murmillo gladiator helm with broad flanged bronze brim, high dorsal crest, and perforated twin-grille visor.",
+      "description": "A bow plate bent round the head, sharp at the brow.",
       "visualRecipe": {
         "helmArchetype": "murmillo_gladiator",
         "visorStyle": "twin_perf_grille",
@@ -6294,7 +6294,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_13.glb",
       "iconPath": "assets/ui/icons/hlm_13.webp",
-      "description": "Elite military centurion plate-helm with transverse metallic crest; prized early Gold+++ farming helmet.",
+      "description": "The plain plate mask every boarding crew is issued. Salvage sticks to whoever wears it.",
       "visualRecipe": {
         "helmArchetype": "centurion_plate",
         "visorStyle": "cheekguard_t",
@@ -6349,7 +6349,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_14.glb",
       "iconPath": "assets/ui/icons/hlm_14.webp",
-      "description": "Grim necromantic helmet forged directly into the likeness of a grinning cast-iron skull.",
+      "description": "A helmet carved like a rigging deadeye: three holes and a grin.",
       "visualRecipe": {
         "helmArchetype": "skull_visage",
         "visorStyle": "hollow_orbits",
@@ -6404,7 +6404,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_15.glb",
       "iconPath": "assets/ui/icons/hlm_15.webp",
-      "description": "Worn by the Brute; ancient Norse dark-iron spectacle helm engraved with knotwork runes and temple wings.",
+      "description": "The Stevedores' spectacle helm, ringed round the eyes like a spyglass.",
       "visualRecipe": {
         "helmArchetype": "norse_spectacle",
         "visorStyle": "spectacle_runes",
@@ -6459,7 +6459,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_16.glb",
       "iconPath": "assets/ui/icons/hlm_16.webp",
-      "description": "Arcane steel-and-electrum circlet helm inlaid with glowing sapphire mana conduits (+6 Magic, ItemDrop+++).",
+      "description": "A circlet of tied wind-knots in steel wire. Good for the lamp-trimmer's eye.",
       "visualRecipe": {
         "helmArchetype": "arcane_circlet",
         "visorStyle": "open_circlet_cheeks",
@@ -6514,7 +6514,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_17.glb",
       "iconPath": "assets/ui/icons/hlm_17.webp",
-      "description": "Reptilian armet plated in overlapping emerald-and-bronze serpent scales with a flared cobra-hood neck guard.",
+      "description": "Overlapping eel-skin scales in green and bronze.",
       "visualRecipe": {
         "helmArchetype": "cobra_armet",
         "visorStyle": "fang_slit",
@@ -6569,7 +6569,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_18.glb",
       "iconPath": "assets/ui/icons/hlm_18.webp",
-      "description": "Ultra-dense dark teal-grey adamantine close-helm with sharp faceted cheek-plates matching Basalt-Scale Rig.",
+      "description": "A cap cut from Stack basalt, grey-green and very heavy.",
       "visualRecipe": {
         "helmArchetype": "dreadnought_close",
         "visorStyle": "angled_slit",
@@ -6624,7 +6624,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_19.glb",
       "iconPath": "assets/ui/icons/hlm_19.webp",
-      "description": "Worn by the Pressed Hand; imperial Roman praetorian helm in polished steel and gold with tall bladed mohawk crest.",
+      "description": "A Pressed Hand's prize: a harbourmaster's steel brim with a tall crest.",
       "visualRecipe": {
         "helmArchetype": "praetorian_crest",
         "visorStyle": "imperial_slit",
@@ -6679,7 +6679,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_20.glb",
       "iconPath": "assets/ui/icons/hlm_20.webp",
-      "description": "Aggressive angular Deathless tactical helm with recessed V-slit visor (+9 Attack, XP+++).",
+      "description": "A narrow-slit helm hung with dried kelp. Whoever wears it learns quickly.",
       "visualRecipe": {
         "helmArchetype": "tactical_angular",
         "visorStyle": "v_visor_glow",
@@ -6734,7 +6734,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_21.glb",
       "iconPath": "assets/ui/icons/hlm_21.webp",
-      "description": "Flamboyant duelist mask-helm with asymmetric baroque silver scrollwork and fencing eye-mesh.",
+      "description": "A half-mask and scarf in silvered mail, worn on one side only.",
       "visualRecipe": {
         "helmArchetype": "duelist_mask",
         "visorStyle": "fencing_mesh",
@@ -6789,7 +6789,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_22.glb",
       "iconPath": "assets/ui/icons/hlm_22.webp",
-      "description": "Feudal samurai kabuto helmet worn by Lantern-Jack with flared shikoro neck-lames, mempo mask, and crescent brow horns.",
+      "description": "A Lantern-Jack's helm built up from crab carapace, with flared neck plates.",
       "visualRecipe": {
         "helmArchetype": "samurai_kabuto",
         "visorStyle": "oni_mempo",
@@ -6844,7 +6844,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_23.glb",
       "iconPath": "assets/ui/icons/hlm_23.webp",
-      "description": "Iconic crown-helm of The Keeper of the False Light: pale champagne-gold cranium rising seamlessly into three sharp crown spires over a completely blank faceless fluted mask and black carbon-mesh neck.",
+      "description": "The Keeper's lens-crown: a ring of prism segments that throws moving bars of light.",
       "visualRecipe": {
         "helmArchetype": "god_king_crown",
         "visorStyle": "faceless_v_fluted",
@@ -6899,7 +6899,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_24.glb",
       "iconPath": "assets/ui/icons/hlm_24.webp",
-      "description": "Worn by the Iron Guard; stealth hood-helm of fine matte-black chainmail mesh and obsidian-blue visor plates.",
+      "description": "An Iron Guard hood in matt black, built like a shuttered lantern.",
       "visualRecipe": {
         "helmArchetype": "stealth_cowl",
         "visorStyle": "obsidian_seam",
@@ -6954,7 +6954,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_25.glb",
       "iconPath": "assets/ui/icons/hlm_25.webp",
-      "description": "Sinister blackened-crimson coronet helm ringed with six upward-curving demon horns (XPGain+++).",
+      "description": "A dark coronet ringed with six upright spines.",
       "visualRecipe": {
         "helmArchetype": "demon_coronet",
         "visorStyle": "ember_slits",
@@ -7009,7 +7009,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_26.glb",
       "iconPath": "assets/ui/icons/hlm_26.webp",
-      "description": "Majestic sovereign white-steel greathelm richly inlaid with raised gold fleur-de-lis filigree and integrated crown.",
+      "description": "A white steel helm with a brass lamp-ring set round the brow.",
       "visualRecipe": {
         "helmArchetype": "sovereign_greathelm",
         "visorStyle": "royal_cross",
@@ -7064,7 +7064,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_27.glb",
       "iconPath": "assets/ui/icons/hlm_27.webp",
-      "description": "Compact aerodynamic futuristic speed-helm with swept back-fins and glowing cyan visor strip.",
+      "description": "A close cap swept back to a point. The bosun was always first up the rigging.",
       "visualRecipe": {
         "helmArchetype": "aero_speed_helm",
         "visorStyle": "horizontal_optic_strip",
@@ -7119,7 +7119,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_28.glb",
       "iconPath": "assets/ui/icons/hlm_28.webp",
-      "description": "Oversized heavily fortified juggernaut war-helm with layered dreadnought brow-plates and tusked jaw-guard (+20 Attack, Gold+++).",
+      "description": "A capstan drum-head worn whole, bar sockets and all.",
       "visualRecipe": {
         "helmArchetype": "juggernaut_dreadnought",
         "visorStyle": "armored_bunker_slit",
@@ -7174,7 +7174,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_29.glb",
       "iconPath": "assets/ui/icons/hlm_29.webp",
-      "description": "Dominant warlord helm featuring wide swept cheek-wings, dark Damascus steel plating, and gold victory laurels.",
+      "description": "A Prize-Master's tricorn of tarred canvas over steel, wide at the cheek.",
       "visualRecipe": {
         "helmArchetype": "warlord_hussar",
         "visorStyle": "fierce_t_visor",
@@ -7229,7 +7229,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_30.glb",
       "iconPath": "assets/ui/icons/hlm_30.webp",
-      "description": "Futuristic powered-armor helmet of the Omega XOS-7 set; white-and-gunmetal sealed sci-fi combat visor with cyan HUD optics (ItemDrop++++).",
+      "description": "Fathom Nine's riveted copper helmet: three portholes, one lit.",
       "visualRecipe": {
         "helmArchetype": "scifi_exo_helm",
         "visorStyle": "sealed_hud_optics",
@@ -7267,7 +7267,7 @@
         "minNgPlus": 0,
         "bossId": null,
         "requiresNegativeBloodline10": true,
-        "description": "Loaned in Negative Bloodlines (-1 to -10); permanently unlocked in Store after reaching Bloodline -10."
+        "description": "Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10."
       },
       "stats": {
         "health": 0,
@@ -7284,7 +7284,7 @@
       "holidayVariants": null,
       "modelPath": "assets/models/equipment/hlm_31.glb",
       "iconPath": "assets/ui/icons/hlm_31.webp",
-      "description": "Stealth-black carbon-composite variant of Bellman's Dome from the Dark Mech set with crimson visor optics (+25 Attack).",
+      "description": "The same dome after a season on the seabed, crusted and faintly lit.",
       "visualRecipe": {
         "helmArchetype": "scifi_exo_helm",
         "visorStyle": "sealed_hud_optics",
@@ -7332,7 +7332,7 @@
       "emissiveHex": "#80D8FF",
       "modelPath": "assets/models/equipment/hlm_09_a.glb",
       "iconPath": "assets/ui/icons/hlm_09_a.webp",
-      "description": "Rime-crusted steel cap crowned with translucent icicles."
+      "description": "A steel cap rimed over and hung with icicles, for the dead of winter."
     },
     {
       "id": "hlm_09_b",
@@ -7360,7 +7360,7 @@
       "emissiveHex": "#FF4081",
       "modelPath": "assets/models/equipment/hlm_09_b.glb",
       "iconPath": "assets/ui/icons/hlm_09_b.webp",
-      "description": "Glossy rose-pink and gold cherub-winged helm with heart visor."
+      "description": "A rose-and-gold hood tied with a true-lover's knot."
     },
     {
       "id": "hlm_09_c",
@@ -7388,7 +7388,7 @@
       "emissiveHex": "#69F0AE",
       "modelPath": "assets/models/equipment/hlm_09_c.glb",
       "iconPath": "assets/ui/icons/hlm_09_c.webp",
-      "description": "Emerald-green shamrock-crested knightly top-hat helm with gold buckle."
+      "description": "A green hood crested with sea-clover and a brass buckle."
     },
     {
       "id": "hlm_09_d",
@@ -7416,7 +7416,7 @@
       "emissiveHex": "#FFF59D",
       "modelPath": "assets/models/equipment/hlm_09_d.glb",
       "iconPath": "assets/ui/icons/hlm_09_d.webp",
-      "description": "Pastel Easter-egg dome helm topped with tall white bunny ears."
+      "description": "A speckled egg-dome hood with two tall white feathers."
     },
     {
       "id": "hlm_09_e",
@@ -7444,7 +7444,7 @@
       "emissiveHex": "#B9F6CA",
       "modelPath": "assets/models/equipment/hlm_09_e.glb",
       "iconPath": "assets/ui/icons/hlm_09_e.webp",
-      "description": "Verdant leaf-plated sylvan helm sprouting spring blossoms."
+      "description": "A hood plated in new leaves and thrift blossom."
     },
     {
       "id": "hlm_09_f",
@@ -7472,7 +7472,7 @@
       "emissiveHex": "#FFD54F",
       "modelPath": "assets/models/equipment/hlm_09_f.glb",
       "iconPath": "assets/ui/icons/hlm_09_f.webp",
-      "description": "Blazing bronze-and-gold solar helm ringed by radiating sunbeams."
+      "description": "A bronze hood ringed with sun rays, for the longest day."
     },
     {
       "id": "hlm_09_g",
@@ -7500,7 +7500,7 @@
       "emissiveHex": "#000000",
       "modelPath": "assets/models/equipment/hlm_09_g.glb",
       "iconPath": "assets/ui/icons/hlm_09_g.webp",
-      "description": "Stitched brown-leather gridiron football helmet with steel knight facemask."
+      "description": "A stitched tarpaulin hood with a steel face-guard, for the autumn games."
     },
     {
       "id": "hlm_09_h",
@@ -7528,7 +7528,7 @@
       "emissiveHex": "#FFEA00",
       "modelPath": "assets/models/equipment/hlm_09_h.glb",
       "iconPath": "assets/ui/icons/hlm_09_h.webp",
-      "description": "Carved orange Jack-o-lantern pumpkin war-helm with glowing fiery eyes."
+      "description": "A carved gourd hood with a candle burning behind the eyes."
     },
     {
       "id": "hlm_09_i",
@@ -7556,7 +7556,7 @@
       "emissiveHex": "#FFB74D",
       "modelPath": "assets/models/equipment/hlm_09_i.glb",
       "iconPath": "assets/ui/icons/hlm_09_i.webp",
-      "description": "Pilgrim buckle-hat and bronze autumn turkey-feather crest helm."
+      "description": "A buckled hat with a crest of autumn feathers, for the harvest landing."
     },
     {
       "id": "hlm_09_j",
@@ -7584,7 +7584,7 @@
       "emissiveHex": "#FFCDD2",
       "modelPath": "assets/models/equipment/hlm_09_j.glb",
       "iconPath": "assets/ui/icons/hlm_09_j.webp",
-      "description": "Festive crimson-velvet and white-fur Santa hat over a polished steel knight visor."
+      "description": "A red wool cap trimmed white over a steel visor, for the Yule lamp-lighting."
     }
   ],
   "armors": [
@@ -7606,7 +7606,7 @@
         "minNgPlus": 0,
         "bossId": null,
         "requiresNegativeBloodline10": false,
-        "description": "Equipped by default at Bloodline 1 start; also purchasable in Store if sold."
+        "description": "Equipped by default at Ebb 1 start; also purchasable in Store if sold."
       },
       "stats": {
         "health": 6,
@@ -7618,7 +7618,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/siris_arm_01.glb",
       "iconPath": "assets/ui/icons/arm_01.webp",
-      "description": "Rugged wasteland brigandine of stitched dark-brown boiled leather, cross-chest straps, asymmetrical studded iron pauldron, and tattered tabard (+360 HP).",
+      "description": "A knee-length tar-black oilskin over a cork vest. What a pilot wears.",
       "visualRecipe": {
         "armorArchetype": "brigandine_leather",
         "plateDensity": 0.35,
@@ -7667,7 +7667,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/siris_arm_02.glb",
       "iconPath": "assets/ui/icons/arm_02.webp",
-      "description": "Burnished reddish-gold bronze cuirass over olive-tan gambeson with tiered Gladiator shoulder lames (+600 HP).",
+      "description": "Layered canvas with cork blocks laced across the chest and shoulders.",
       "visualRecipe": {
         "armorArchetype": "classical_bronze",
         "plateDensity": 0.55,
@@ -7720,7 +7720,7 @@
       },
       "modelPath": "assets/models/equipment/siris_arm_03.glb",
       "iconPath": "assets/ui/icons/arm_03.webp",
-      "description": "Heavy utilitarian hammered dark-grey iron breastplate with riveted spaulders, chainmail voiders, and burgundy waist-skirt (+900 HP, XPGain+).",
+      "description": "Lengths of anchor chain laced over oilskin. Heavy, plain, and dependable.",
       "visualRecipe": {
         "armorArchetype": "heavy_iron_plate",
         "plateDensity": 0.72,
@@ -7769,7 +7769,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/siris_arm_04.glb",
       "iconPath": "assets/ui/icons/arm_04.webp",
-      "description": "Iconic high-medieval Gothic fluted silver-steel full plate worn by The Sacrifice in the Prologue and by Archarin (+1,260 HP).",
+      "description": "Hull copper cut into plates and laced on in rows, as the Cantor wears beneath her flags.",
       "visualRecipe": {
         "armorArchetype": "gothic_full_plate",
         "plateDensity": 0.88,
@@ -7818,7 +7818,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/siris_arm_05.glb",
       "iconPath": "assets/ui/icons/arm_05.webp",
-      "description": "Heavy dreadnought harness forged from dark greenish-teal adamantine alloy with sharp geometric chest plates and spiked pauldrons (+1,680 HP).",
+      "description": "Scales of Stack basalt on a rope harness, grey-green and immovable.",
       "visualRecipe": {
         "armorArchetype": "dreadnought_adamant",
         "plateDensity": 0.94,
@@ -7867,7 +7867,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/siris_arm_06.glb",
       "iconPath": "assets/ui/icons/arm_06.webp",
-      "description": "Signature regal Deathless plate of The Keeper of the False Light; pale champagne-gold chevron cuirass over carbon-weave undersuit (+2,040 HP).",
+      "description": "The Keeper's burn-gold oilskin mantle, scorched at the hem, over asbestos-white cloth.",
       "visualRecipe": {
         "armorArchetype": "deathless_helio",
         "plateDensity": 0.92,
@@ -7916,7 +7916,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/siris_arm_07.glb",
       "iconPath": "assets/ui/icons/arm_07.webp",
-      "description": "Worn by the elite Iron Guard; matte obsidian-black and midnight-blue stealth Deathless plate with glowing ice-blue seam accents (+3,120 HP).",
+      "description": "An Iron Guard rig in matt black, with a blue shuttered glow at the seams.",
       "visualRecipe": {
         "armorArchetype": "stealth_deathless",
         "plateDensity": 0.9,
@@ -7953,7 +7953,7 @@
         "minNgPlus": 1,
         "bossId": "titan_28",
         "requiresNegativeBloodline10": false,
-        "description": "Unlocked in Store upon entering NewGame+ after defeating Zero Mech."
+        "description": "Unlocked in Store upon entering the Next Moon after defeating the Bellman."
       },
       "stats": {
         "health": 60,
@@ -7969,7 +7969,7 @@
       },
       "modelPath": "assets/models/equipment/siris_arm_08.glb",
       "iconPath": "assets/ui/icons/arm_08.webp",
-      "description": "Highest Health armor in IB1 (+60 Health = +3,600 HP, XPGain+++): futuristic white-and-gunmetal powered combat exoskeleton with cyan reactor lines.",
+      "description": "The clockwork diving dress itself: riveted copper, lead soles, bellows on the back. Nothing protects better.",
       "visualRecipe": {
         "armorArchetype": "scifi_exoskeleton",
         "plateDensity": 0.96,
@@ -8006,7 +8006,7 @@
         "minNgPlus": 0,
         "bossId": null,
         "requiresNegativeBloodline10": true,
-        "description": "Loaned in Negative Bloodlines (-1 to -10); permanently unlocked in Store after reaching Bloodline -10."
+        "description": "Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10."
       },
       "stats": {
         "health": 50,
@@ -8022,7 +8022,7 @@
       },
       "modelPath": "assets/models/equipment/siris_arm_09.glb",
       "iconPath": "assets/ui/icons/arm_09.webp",
-      "description": "Spec-ops stealth-black carbon-composite Dark Mech exo-armor with crimson reactor seams; ONLY armor in IB1 granting +50 Attack alongside +50 Health (+3,000 HP).",
+      "description": "The same dress after a season on the seabed. It hits back.",
       "visualRecipe": {
         "armorArchetype": "scifi_exoskeleton",
         "plateDensity": 0.96,
@@ -8079,7 +8079,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_01.glb",
       "iconPath": "assets/ui/icons/rng_01.webp",
-      "description": "Cracked weathered grey-iron signet band pulsing with a faint pale-cyan Ice 1 spark inside the fracture.",
+      "description": "A grey, fraying wind-knot with one weak pull of Slack left in it.",
       "visualRecipe": {
         "bandProfile": "fractured_iron",
         "bezelStyle": "cracked_split",
@@ -8132,7 +8132,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_02.glb",
       "iconPath": "assets/ui/icons/rng_02.webp",
-      "description": "Flame-sculpted bronze-gold band set with a smoldering cabochon fire-opal granting Fire 1.",
+      "description": "A red-lead hitch that ties off a first Flare.",
       "visualRecipe": {
         "bandProfile": "flame_sculpted_gold",
         "bezelStyle": "claw_prong",
@@ -8185,7 +8185,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_03.glb",
       "iconPath": "assets/ui/icons/rng_03.webp",
-      "description": "Smooth brushed conduit band etched with glowing electric-blue circuit rings granting Shock 1.",
+      "description": "A smooth bend that carries a thread of mast-fire.",
       "visualRecipe": {
         "bandProfile": "smooth_conduit_cylinder",
         "bezelStyle": "recessed_circuit",
@@ -8238,7 +8238,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_04.glb",
       "iconPath": "assets/ui/icons/rng_04.webp",
-      "description": "Pitted rust-corroded ancient band from Dakmar granting Heal 1.",
+      "description": "A pitted iron shackle. It still closes wounds.",
       "visualRecipe": {
         "bandProfile": "pitted_rusted_band",
         "bezelStyle": "flush_stone",
@@ -8299,7 +8299,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_05.glb",
       "iconPath": "assets/ui/icons/rng_05.webp",
-      "description": "Cheapest multi-spell ring in IB1; ornate tri-bezel silver band set with ruby, glacier, and electric-cyan gems.",
+      "description": "Three winds tied in one cheap knot, with room for a fourth.",
       "visualRecipe": {
         "bandProfile": "tri_bezel_silver",
         "bezelStyle": "triple_gem",
@@ -8356,7 +8356,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_06.glb",
       "iconPath": "assets/ui/icons/rng_06.webp",
-      "description": "Polished platinum band crowned by a raised luminous silver-blue defensive halo arc.",
+      "description": "A bright hitch that raises a Lee when pulled tight.",
       "visualRecipe": {
         "bandProfile": "floating_halo_arc",
         "bezelStyle": "halo_crown",
@@ -8417,7 +8417,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_07.glb",
       "iconPath": "assets/ui/icons/rng_07.webp",
-      "description": "Coiled tarnished-gunmetal serpent ring clutching a glowing toxic-emerald stone.",
+      "description": "A copper loop gone green, tied round something that seeps.",
       "visualRecipe": {
         "bandProfile": "coiled_serpent",
         "bezelStyle": "fang_clutch",
@@ -8478,7 +8478,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_08.glb",
       "iconPath": "assets/ui/icons/rng_08.webp",
-      "description": "Thick ring carved directly from translucent arctic-blue glacier crystal rimmed in frosted silver.",
+      "description": "A bend of rope frozen stiff and frosted white.",
       "visualRecipe": {
         "bandProfile": "carved_glacier_crystal",
         "bezelStyle": "frost_filigree",
@@ -8535,7 +8535,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_09.glb",
       "iconPath": "assets/ui/icons/rng_09.webp",
-      "description": "Heavy steel signet ring featuring a crisscrossed iron lattice cage over a luminous white-gold Light core.",
+      "description": "A lattice knot over a hard white core of Beacon.",
       "visualRecipe": {
         "bandProfile": "lattice_cage",
         "bezelStyle": "crisscross_grille",
@@ -8596,7 +8596,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_10.glb",
       "iconPath": "assets/ui/icons/rng_10.webp",
-      "description": "High-tech bronze-and-titanium band traced with glowing circuit channels feeding a tri-color prism.",
+      "description": "Copper wire spliced into the rope. It finds the mast-fire quickly.",
       "visualRecipe": {
         "bandProfile": "copper_trace_band",
         "bezelStyle": "tri_prism",
@@ -8653,7 +8653,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_11.glb",
       "iconPath": "assets/ui/icons/rng_11.webp",
-      "description": "Grand electrum-gold band sculpted as twin opposing lightning bolts around a sapphire core.",
+      "description": "Two opposed bights round a blue core. The air around it smells of storms.",
       "visualRecipe": {
         "bandProfile": "twin_lightning_bolts",
         "bezelStyle": "high_voltage_core",
@@ -8710,7 +8710,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_12.glb",
       "iconPath": "assets/ui/icons/rng_12.webp",
-      "description": "Intertwined golden vine-and-leaf filigree band set with a warm glowing emerald-white vitality pearl.",
+      "description": "A soft loop of plaited line that stills the tide gauge.",
       "visualRecipe": {
         "bandProfile": "vine_filigree_gold",
         "bezelStyle": "vitality_pearl",
@@ -8771,7 +8771,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_13.glb",
       "iconPath": "assets/ui/icons/rng_13.webp",
-      "description": "Iconic split-duality ring: frosted silver & sapphire on one half, blackened gold & molten ruby on the other (+30 Magic).",
+      "description": "Half frosted silver, half scorched black, spliced in the middle.",
       "visualRecipe": {
         "bandProfile": "split_duality",
         "bezelStyle": "twin_element_halves",
@@ -8824,7 +8824,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_14.glb",
       "iconPath": "assets/ui/icons/rng_14.webp",
-      "description": "Seamless mirror-smooth ring carved from imperial green jade pulsing with Poison 4 mist.",
+      "description": "A band of green sea-glass worn smooth, breathing Verdigris.",
       "visualRecipe": {
         "bandProfile": "seamless_jade_torus",
         "bezelStyle": "monolithic_jade",
@@ -8881,7 +8881,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_15.glb",
       "iconPath": "assets/ui/icons/rng_15.webp",
-      "description": "Futuristic brushed-chrome Deathless cryo-emitter band shedding freezing blue vapor.",
+      "description": "A loop that sheds freezing vapour and never thaws.",
       "visualRecipe": {
         "bandProfile": "cryo_vent_chrome",
         "bezelStyle": "crystalline_emitter",
@@ -8942,7 +8942,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_16.glb",
       "iconPath": "assets/ui/icons/rng_16.webp",
-      "description": "Void-black obsidian band engraved with spectral reliefs rimmed in violet shadow fire.",
+      "description": "A black knot nobody admits to having tied.",
       "visualRecipe": {
         "bandProfile": "spectral_obsidian",
         "bezelStyle": "void_eye",
@@ -8977,7 +8977,7 @@
         "minNgPlus": 0,
         "bossId": "titan_21",
         "requiresNegativeBloodline10": false,
-        "description": "Guaranteed free drop upon defeating Deathless King Kuero in Soul Cell Center (NODE_15)."
+        "description": "Guaranteed free drop upon defeating the Tallywife in the Counting Vault (NODE_15)."
       },
       "stats": {
         "health": 0,
@@ -8999,7 +8999,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_17.glb",
       "iconPath": "assets/ui/icons/rng_17.webp",
-      "description": "Trophy ring dropped by Deathless King Kuero; fashioned from an iridescent crimson-and-black dragon scale.",
+      "description": "Left in the Counting Vault by the Tallywife. A barb from something entered in no ledger.",
       "visualRecipe": {
         "bandProfile": "armored_dragon_scale",
         "bezelStyle": "ember_scale_crest",
@@ -9052,7 +9052,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_18.glb",
       "iconPath": "assets/ui/icons/rng_18.webp",
-      "description": "Heavy square-bezel gold-and-platinum relic ring housing a radiant Heal 5 sanctuary crystal.",
+      "description": "A heavy monkey's fist with a core of Slack strong enough to matter.",
       "visualRecipe": {
         "bandProfile": "archaic_heavy_gold",
         "bezelStyle": "square_sanctuary",
@@ -9113,7 +9113,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_19.glb",
       "iconPath": "assets/ui/icons/rng_19.webp",
-      "description": "Highest +Magic stat (+40) in IB1; blazing gold-and-obsidian band wreathed in sculpted flames with Tier 6 Fire & Poison.",
+      "description": "A ring of lamp tallow that never melts. The strongest knot for the lamp-trimmer's eye.",
       "visualRecipe": {
         "bandProfile": "halo_of_flames",
         "bezelStyle": "solar_core",
@@ -9174,7 +9174,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_20.glb",
       "iconPath": "assets/ui/icons/rng_20.webp",
-      "description": "Mystical triangular all-seeing-eye ring of an ancient shadow cult granting Tier 5 Fire, Ice, and Shield.",
+      "description": "A three-cornered hitch with an eye in the middle. It watches the Light for you.",
       "visualRecipe": {
         "bandProfile": "arcane_pyramid_band",
         "bezelStyle": "all_seeing_triangle",
@@ -9227,7 +9227,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_21.glb",
       "iconPath": "assets/ui/icons/rng_21.webp",
-      "description": "Precision gunmetal gear-tooth ring taken from an ancient Deathless machine core, glowing with Light 5 energy.",
+      "description": "A gear ring from a lens-turning clockwork, still ticking with Beacon.",
       "visualRecipe": {
         "bandProfile": "industrial_gear_teeth",
         "bezelStyle": "cogwheel_core",
@@ -9288,7 +9288,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_22.glb",
       "iconPath": "assets/ui/icons/rng_22.webp",
-      "description": "Spiked outlaw-warlord iron ring crackling with Heal 5, Shock 6, and Dark 6 arcane power.",
+      "description": "A spiked iron ring crackling with Slack, Corposant and Fathom.",
       "visualRecipe": {
         "bandProfile": "razor_spiked_iron",
         "bezelStyle": "thorn_cluster",
@@ -9323,7 +9323,7 @@
         "minNgPlus": 0,
         "bossId": null,
         "requiresNegativeBloodline10": true,
-        "description": "Loaned in Negative Bloodlines (-1 to -10); permanently unlocked in Store after reaching Bloodline -10."
+        "description": "Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10."
       },
       "stats": {
         "health": 0,
@@ -9336,7 +9336,7 @@
       "enchantment": null,
       "modelPath": "assets/models/equipment/rng_23.glb",
       "iconPath": "assets/ui/icons/rng_23.webp",
-      "description": "Secret Dark Mech tactical ring: grants +50 Attack and +5 Shield instead of active magic spells.",
+      "description": "The Bellman's hitch after a season on the seabed. No signals; it lends the bosun's arm instead.",
       "visualRecipe": {
         "bandProfile": "stealth_carbon_mech",
         "bezelStyle": "crimson_power_cells",

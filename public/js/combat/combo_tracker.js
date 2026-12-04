@@ -85,7 +85,7 @@ function matchCanonicalPatternId(tier, sequence) {
 }
 
 /**
- * Prefix-free IB1 Combo State Machine (`01_combat_and_controls.md` Sec 3.2).
+ * Prefix-free Ebbsworn Combo State Machine (`01_combat_and_controls.md` Sec 3.2).
  */
 export class ComboTracker {
   constructor(options = {}) {

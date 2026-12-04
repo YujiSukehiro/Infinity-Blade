@@ -214,7 +214,7 @@ for ang_deg in (35.0, 145.0, 215.0, 325.0):
     vat_rig = vat_rig.fuse(strut)
 store["cloning_vat_frame_v"], store["cloning_vat_frame_f"] = tessellate(vat_rig, 0.095, 0.38)
 
-# 10. Boolean-Carved Monolithic Deathless Throne (`NODE_00` & `NODE_11`)
+# 10. Boolean-Carved Monolithic Lamp Court Throne (`NODE_00` & `NODE_11`)
 throne = Part.makeBox(2.5, 1.25, 1.8, V(-1.25, 0.0, -0.9))
 throne = throne.cut(Part.makeBox(1.55, 0.58, 1.35, V(-0.775, 0.72, -1.0)))
 back_wires = [
@@ -225,13 +225,13 @@ throne = throne.fuse(Part.makeLoft(back_wires, True, True))
 throne = throne.cut(Part.makeCylinder(0.42, 0.35, V(0.0, 3.85, 0.25), V(0.0, 0.0, 1.0)))
 store["throne_monolith_v"], store["throne_monolith_f"] = tessellate(throne, 0.035, 0.20)
 
-# 11. Boolean-Slotted Tapered Obelisk Monolith (`prop_obelisk.glb` & `NODE_14A`)
+# 11. Boolean-Slotted Tapered Tide Door Monolith (`prop_obelisk.glb` & `NODE_14A`)
 ob_wires = [
     Part.makePolygon([V(-0.35, 0.30, -0.25), V(0.35, 0.30, -0.25), V(0.35, 0.30, 0.25), V(-0.35, 0.30, 0.25), V(-0.35, 0.30, -0.25)]),
     Part.makePolygon([V(-0.26, 1.42, -0.19), V(0.26, 1.42, -0.19), V(0.26, 1.42, 0.19), V(-0.26, 1.42, 0.19), V(-0.26, 1.42, -0.19)]),
 ]
 ob_shaft = Part.makeLoft(ob_wires, True, True)
-# Boolean cut physical sunken top sword slot + front/back Infinity Blade keyhole rings!
+# Boolean cut physical sunken top sword slot + front/back Dead Reckoning keyhole rings!
 ob_shaft = ob_shaft.cut(Part.makeBox(0.24, 0.36, 0.065, V(-0.12, 1.12, -0.0325)))
 for z_s in (-0.26, 0.16):
     ring_cut = Part.makeCylinder(0.155, 0.10, V(0.0, 0.94, z_s), V(0.0, 0.0, 1.0)).cut(

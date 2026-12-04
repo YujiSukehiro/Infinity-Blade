@@ -1,13 +1,13 @@
 /**
- * Ebbsworn - Complete Pangean Screenplay, Cutscene Manifest & Klatt Voice Specs
- * Every character in IB1 speaks Pangean aloud with crisp English lower-third subtitles,
- * rendered in real time wearing Siris's currently equipped Sword, Shield, Helmet, and Armor.
+ * Ebbsworn - Screenplay, Cutscene Manifest & Klatt Voice Specs
+ * Odalie Renn and the drowned speak plainly; the wreckers of the Stack speak Skerrant with
+ * English lower-third subtitles. Scenes render in real time with Renn's equipped gear.
  */
 
 export const VOICE_PROFILES = Object.freeze({
-  SIRIS_DESCENDANT: {
-    id: 'SIRIS_DESCENDANT',
-    characterName: 'Siris / The Sacrifice',
+  HERO_PILOT: {
+    id: 'HERO_PILOT',
+    characterName: 'Odalie Renn, the Pilot',
     f0BaseHz: 122,
     f0RangeHz: [108, 142],
     speechRate: 1.0,
@@ -17,9 +17,9 @@ export const VOICE_PROFILES = Object.freeze({
     ringModHz: 0,
     reverbPreset: 'citadel_stone'
   },
-  PROLOGUE_ANCESTOR: {
-    id: 'PROLOGUE_ANCESTOR',
-    characterName: 'The First Sacrifice (20 Years Earlier)',
+  WREN_MATE: {
+    id: 'WREN_MATE',
+    characterName: 'Mate of the Patient Wren',
     f0BaseHz: 116,
     f0RangeHz: [102, 136],
     speechRate: 0.96,
@@ -29,8 +29,8 @@ export const VOICE_PROFILES = Object.freeze({
     ringModHz: 0,
     reverbPreset: 'throne_sanctuary'
   },
-  RAIDRIAR_GOD_KING: {
-    id: 'RAIDRIAR_GOD_KING',
+  KEEPER_VOICE: {
+    id: 'KEEPER_VOICE',
     characterName: 'The Keeper of the False Light',
     f0BaseHz: 94,
     f0RangeHz: [82, 110],
@@ -41,9 +41,9 @@ export const VOICE_PROFILES = Object.freeze({
     ringModHz: 0,
     reverbPreset: 'throne_sanctuary'
   },
-  EALOSEUM_KING: {
-    id: 'EALOSEUM_KING',
-    characterName: 'Ealoseum, Imprisoned Deathless King',
+  BRINER_VOICE: {
+    id: 'BRINER_VOICE',
+    characterName: 'The Briner',
     f0BaseHz: 74,
     f0RangeHz: [64, 88],
     speechRate: 0.84,
@@ -53,9 +53,9 @@ export const VOICE_PROFILES = Object.freeze({
     ringModHz: 0,
     reverbPreset: 'dungeon_soul_cell'
   },
-  KUERO_KING: {
-    id: 'KUERO_KING',
-    characterName: 'Kuero, Silent Blade of Lantimor',
+  TALLYWIFE_VOICE: {
+    id: 'TALLYWIFE_VOICE',
+    characterName: 'Isaude Pell, the Tallywife',
     f0BaseHz: 104,
     f0RangeHz: [88, 128],
     speechRate: 1.00,
@@ -65,9 +65,9 @@ export const VOICE_PROFILES = Object.freeze({
     ringModHz: 0,
     reverbPreset: 'dungeon_soul_cell'
   },
-  GORTOEL_GIANT: {
-    id: 'GORTOEL_GIANT',
-    characterName: 'Gortoel, Feral Deathless Giant',
+  WINDLASS_VOICE: {
+    id: 'WINDLASS_VOICE',
+    characterName: 'Hob Capstan, the Windlass',
     f0BaseHz: 58,
     f0RangeHz: [48, 72],
     speechRate: 0.82,
@@ -77,9 +77,9 @@ export const VOICE_PROFILES = Object.freeze({
     ringModHz: 0,
     reverbPreset: 'dungeon_soul_cell'
   },
-  ZERO_MECH_SYNTH: {
-    id: 'ZERO_MECH_SYNTH',
-    characterName: 'Zero Mech Tactical Chassis',
+  BELLMAN_VOICE: {
+    id: 'BELLMAN_VOICE',
+    characterName: 'Fathom Nine, the Bellman',
     f0BaseHz: 66,
     f0RangeHz: [55, 84],
     speechRate: 0.92,
@@ -89,9 +89,9 @@ export const VOICE_PROFILES = Object.freeze({
     ringModHz: 0,
     reverbPreset: 'rebirth_lab'
   },
-  ARCHARIN_BLOOD_SLAVE: {
-    id: 'ARCHARIN_BLOOD_SLAVE',
-    characterName: 'Archarin, The Blood Slave',
+  CANTOR_VOICE: {
+    id: 'CANTOR_VOICE',
+    characterName: 'Mistress Evenlode, the Cantor',
     f0BaseHz: 110,
     f0RangeHz: [96, 130],
     speechRate: 0.92,
@@ -101,9 +101,9 @@ export const VOICE_PROFILES = Object.freeze({
     ringModHz: 0,
     reverbPreset: 'rebirth_lab'
   },
-  TITAN_KNIGHT_TAUNT: {
-    id: 'TITAN_KNIGHT_TAUNT',
-    characterName: 'Citadel Titan Sentinel',
+  WRECKER_BARK: {
+    id: 'WRECKER_BARK',
+    characterName: 'Wrecker of the Stack',
     f0BaseHz: 86,
     f0RangeHz: [74, 102],
     speechRate: 0.92,
@@ -118,7 +118,7 @@ export const VOICE_PROFILES = Object.freeze({
 /**
  * Vowel/Consonant -> 4-Formant Klatt Phoneme Target Compiler
  * Produces deterministic formant trajectories [F1, F2, F3, F4] + bandwidths + durationMs
- * so tools/audio_builders/build_pangean_voices.py can synthesize every Pangean phrase directly!
+ * so tools/audio_builders/build_pangean_voices.py can synthesize every Skerrant phrase directly!
  */
 const VOWEL_FORMANTS = Object.freeze({
   a: [730, 1090, 2440, 3400],
@@ -184,11 +184,11 @@ export function buildKlattSyllableCues(pangeanText, baseF0Hz = 110, speechRate =
 }
 
 const ATMOSPHERIC_ENGLISH_SCRIPT = Object.freeze({
-  vo_01_prologue_challenge: 'God King! Your tyranny ends today!',
-  vo_02_prologue_sacrifice_whisper: 'A worthy sacrifice... not yet.',
-  vo_19_kuero_warcry: 'Freedom... bought in blood!',
-  vo_20_gortoel_roar: 'Crush the mortal!',
-  vo_24_zeromech_engage: 'Zero Mech protocol active. Eliminate target.'
+  vo_01_mate_chart_shows_nothing: 'Pilot. The chart shows nothing on that bearing. Nothing at all.',
+  vo_02_reeve_sea_collects: 'Wreck-taker. The sea collects its debt.',
+  vo_19_tallywife_lot_213: 'Lot two-thirteen. One pilot, water-damaged. Do I hear an opening bid?',
+  vo_20_windlass_ebb_flood: 'Ebb... flood... ebb...',
+  vo_24_bellman_nine_bells: 'Nine bells.'
 });
 
 function createVoiceLine(id, speakerProfileId, pangeanText, englishSubtitle, durationSec) {
@@ -208,266 +208,266 @@ function createVoiceLine(id, speakerProfileId, pangeanText, englishSubtitle, dur
 }
 
 /**
- * All 28 Canonical Spoken Pangean Voice Lines across Scenes 1-8 & Titan Pre-Battle Taunts
+ * All 33 spoken voice lines across Scenes 1-8, including the four wrecker barks
  */
 export const VOICE_LINES = Object.freeze({
-  // Scene 1: Opening Prologue ("The Sacrifice" - 20 Years Earlier)
-  vo_01_prologue_challenge: createVoiceLine(
-    'vo_01_prologue_challenge',
-    'PROLOGUE_ANCESTOR',
-    'Dei Rex! Tua tirania finire hodie!',
-    '', // Original v1.0 opening challenge is un-subtitled atmospheric Pangean
+  // Scene 1: A Light Where No Light Should Be (deck of the Patient Wren) and Boarding
+  vo_01_mate_chart_shows_nothing: createVoiceLine(
+    'vo_01_mate_chart_shows_nothing',
+    'WREN_MATE',
+    'Pilot. The chart shows nothing on that bearing. Nothing at all.',
+    '', // The mate at the rail; plain tongue, carried by the gale, no lower-third
     4.95
   ),
-  vo_02_prologue_sacrifice_whisper: createVoiceLine(
-    'vo_02_prologue_sacrifice_whisper',
-    'RAIDRIAR_GOD_KING',
-    'Sacra... nondum...',
-    '', // Raidriar's cold whisper over the fallen ancestor before "20 Years Later"
+  vo_02_reeve_sea_collects: createVoiceLine(
+    'vo_02_reeve_sea_collects',
+    'WRECKER_BARK',
+    'Brask grep. Esk harr korr.',
+    '', // The Shingle Reeve over the rail, un-subtitled Skerrant as she goes under
     4.12
   ),
 
-  // Scene 2: Iconic Generational Cliffside Vow ("Padre, vego vonzé")
-  vo_03_cliff_avenge_vow: createVoiceLine(
-    'vo_03_cliff_avenge_vow',
-    'SIRIS_DESCENDANT',
-    'Padre, vego vonzé.',
-    'Father, I will avenge you.',
+  // Scene 2: First Ebb (the Shingle at slack water)
+  vo_03_renn_two_hundred_twelve: createVoiceLine(
+    'vo_03_renn_two_hundred_twelve',
+    'HERO_PILOT',
+    'Two hundred and twelve. Start again.',
+    'Two hundred and twelve. Start again.',
     4.3
   ),
 
-  // Scene 3: Humanoid Castle Titan Pre-Fight Taunts
-  vo_04_titan_taunt_lamb: createVoiceLine(
-    'vo_04_titan_taunt_lamb',
-    'TITAN_KNIGHT_TAUNT',
-    'Alia viktima pro Domino!',
-    'Another lamb for the Master!',
+  // Scene 3: Wrecker barks before a duel (Skerrant)
+  vo_04_wrecker_bark_wreck_taker: createVoiceLine(
+    'vo_04_wrecker_bark_wreck_taker',
+    'WRECKER_BARK',
+    'Brask grep! Ve, brask grep!',
+    'Wreck-taker! Come on, wreck-taker!',
     4.18
   ),
-  vo_05_titan_taunt_stones: createVoiceLine(
-    'vo_05_titan_taunt_stones',
-    'TITAN_KNIGHT_TAUNT',
-    'Tua sanguis lavare haec petra.',
-    'Your blood will stain these stones.',
+  vo_05_wrecker_bark_flood_coming: createVoiceLine(
+    'vo_05_wrecker_bark_flood_coming',
+    'WRECKER_BARK',
+    'Vask ve! Dreth thu harr.',
+    'Flood\'s coming! The sea sinks you.',
     2.62
   ),
-  vo_06_titan_taunt_mortal: createVoiceLine(
-    'vo_06_titan_taunt_mortal',
-    'TITAN_KNIGHT_TAUNT',
-    'Nulla mortalis transire!',
-    'No mortal passes here!',
+  vo_06_wrecker_bark_no_name: createVoiceLine(
+    'vo_06_wrecker_bark_no_name',
+    'WRECKER_BARK',
+    'Na-nem, na-korr!',
+    'No name, no debt!',
     2.76
   ),
-  vo_07_titan_taunt_die: createVoiceLine(
-    'vo_07_titan_taunt_die',
-    'TITAN_KNIGHT_TAUNT',
-    'Veni, parvus eques — morire!',
-    'Come then, little knight — die!',
+  vo_07_wrecker_bark_come_drowned: createVoiceLine(
+    'vo_07_wrecker_bark_come_drowned',
+    'WRECKER_BARK',
+    'Ve, drenn — esk sal, esk sket, dreth!',
+    'Come, drowned one — give back the salt, give back the blade, and sink!',
     5.62
   ),
 
-  // Scene 4A: Throne Room Confrontation (First God King Kill Run, K == 0)
-  vo_08_raidriar_cycle: createVoiceLine(
-    'vo_08_raidriar_cycle',
-    'RAIDRIAR_GOD_KING',
-    'Ita... circulus manet. Sanguis crevit, sed mortalis es.',
-    'So, the cycle continues. Your bloodline has grown strong... yet you remain mortal.',
+  // Scene 4A: The Lantern (first meeting with Sabeth Marl, keeperKills == 0)
+  vo_08_keeper_youre_early: createVoiceLine(
+    'vo_08_keeper_youre_early',
+    'KEEPER_VOICE',
+    'Ve, drenn. Thu tal hael? Ve thu na-thol. Harr esk korr na-ve.',
+    'Come in, drowned one. Have you counted right? You\'re early. The sea usually takes longer to send the bill.',
     10.02
   ),
-  vo_09_siris_reign_ends: createVoiceLine(
-    'vo_09_siris_reign_ends',
-    'SIRIS_DESCENDANT',
-    'Hodie tua vita finire, Dei Rex!',
-    'Today your reign ends, God King!',
+  vo_09_renn_steering_at_you: createVoiceLine(
+    'vo_09_renn_steering_at_you',
+    'HERO_PILOT',
+    'I steered by you. Now I\'m steering at you.',
+    'I steered by you. Now I\'m steering at you.',
     3.5
   ),
-  vo_10_raidriar_kill_a_god: createVoiceLine(
-    'vo_10_raidriar_kill_a_god',
-    'RAIDRIAR_GOD_KING',
-    'Non est tibi occidere deum. Veni!',
-    'It is not for one such as you to kill a god. Come!',
+  vo_10_keeper_choose_where: createVoiceLine(
+    'vo_10_keeper_choose_where',
+    'KEEPER_VOICE',
+    'Harr grep kesh-en. Mi tal skar. Orn lum!',
+    'The sea was always going to have them. I only choose where. Eyes to the light!',
     6.18
   ),
 
-  // Scene 4B: Throne Room Return Confrontation (Raidriar Reborn, K >= 1)
-  vo_11_siris_how_killed_you: createVoiceLine(
-    'vo_11_siris_how_killed_you',
-    'SIRIS_DESCENDANT',
-    'Quomodo?! Te occidi!',
-    'How?! I killed you with my own hands!',
+  // Scene 4B: A Different Keeper (later ebbs, keeperKills >= 1)
+  vo_11_renn_marl_is_dead: createVoiceLine(
+    'vo_11_renn_marl_is_dead',
+    'HERO_PILOT',
+    'Marl is dead. I put her down myself.',
+    'Marl is dead. I put her down myself.',
     4.19
   ),
-  vo_12_raidriar_death_cannot_hold: createVoiceLine(
-    'vo_12_raidriar_death_cannot_hold',
-    'RAIDRIAR_GOD_KING',
-    'Stulto mortalis. Ego sum Inmortis! Redde mihi Gladiam meam!',
-    'Foolish mortal. Death cannot hold me! Now return what belongs to me!',
+  vo_12_keeper_light_isnt: createVoiceLine(
+    'vo_12_keeper_light_isnt',
+    'KEEPER_VOICE',
+    'Marl dreth. Lum na-dreth. Thu sket lum? Na — thu sket varn. Varn ve, varn ve.',
+    'Marl\'s dead. The Light isn\'t. What did you think you were killing? A keeper. There is always another keeper.',
     8.0
   ),
 
-  // Scene 4C: Player Defeated by Raidriar in Throne Room
-  vo_13_raidriar_ancestors_end: createVoiceLine(
-    'vo_13_raidriar_ancestors_end',
-    'RAIDRIAR_GOD_KING',
-    'Idem finis... sicut patres tui. Proxima generatio fortasse...',
-    'The same end as your ancestors before you. Perhaps the next generation will prove worthy...',
+  // Scene 4C: Bleached (defeat at the top)
+  vo_13_keeper_not_one_ship: createVoiceLine(
+    'vo_13_keeper_not_one_ship',
+    'KEEPER_VOICE',
+    'Na-esk mi kesh. Dreth, drenn. Vask grep thu, thol esk thu.',
+    'Not one ship I didn\'t weep for. Not one I\'d give back. Down you go — the ebb will hand you up again.',
     7.94
   ),
 
-  // Scene 5: Mid-Fight "Join Me" Disarm Choice (<= 33% God King HP) & Ending A ("Not In Kansas")
-  vo_14_raidriar_join_me_offer: createVoiceLine(
-    'vo_14_raidriar_join_me_offer',
-    'RAIDRIAR_GOD_KING',
-    'Mane! Virtutem tuam probasti. Junge me — servi mihi!',
-    'Wait! You have proven your worth. Join me — serve at my side!',
+  // Scene 5: The Lens (the crown rolls free; TEND or BREAK) and Ending: Tend
+  vo_14_keeper_want_trimming: createVoiceLine(
+    'vo_14_keeper_want_trimming',
+    'KEEPER_VOICE',
+    'Lum korr varn. Varn dreth, varn ve. Grep lum — na-grep lum.',
+    'It\'ll want trimming by morning. Somebody will. Tend it, or break it.',
     7.07
   ),
-  vo_15_raidriar_ending_a_champion: createVoiceLine(
-    'vo_15_raidriar_ending_a_champion',
-    'RAIDRIAR_GOD_KING',
-    'Olim mortalis fui, sicut tu. Sed sunt hostes extra... multo pejores quam ego. Ad pugnandum eos, mihi opus est campione forti.',
-    'I was once a mortal, much like you. But there are things out there... worse than me. To fight them, I need a strong champion by my side.',
+  vo_15_keeper_false_light_true_light: createVoiceLine(
+    'vo_15_keeper_false_light_true_light',
+    'KEEPER_VOICE',
+    'Lum valm, lum hael, lum. Grep orn-dol. Kesh ve harr. Tal thu kesh-en, varn. Na-nem thu.',
+    'False light, true light: light. Lift the crown. There — a ship is already altering course toward you. Count them as they come, Keeper. You won\'t need the names any more.',
     15.3
   ),
-  vo_16_siris_refuse_join: createVoiceLine(
-    'vo_16_siris_refuse_join',
-    'SIRIS_DESCENDANT',
-    'Numquam! Pro patre meo!',
-    'Never! I will only see you dead!',
+  vo_16_renn_its_warm: createVoiceLine(
+    'vo_16_renn_its_warm',
+    'HERO_PILOT',
+    'It\'s warm. Of course it\'s warm.',
+    'It\'s warm. Of course it\'s warm.',
     3.46
   ),
-  vo_17_raidriar_then_die: createVoiceLine(
-    'vo_17_raidriar_then_die',
-    'RAIDRIAR_GOD_KING',
-    'Ergo morire sicut ceteri!',
-    'Then die like all the rest!',
+  vo_17_keeper_hands_off_light: createVoiceLine(
+    'vo_17_keeper_hands_off_light',
+    'KEEPER_VOICE',
+    'Na-grep lum! Esk harr, drenn!',
+    'Hands off the Light! Back to the sea, drowned one!',
     3.26
   ),
 
-  // Scene 6: Slaying the God King & Ending B ("Now Stay Down!")
-  vo_18_raidriar_victor_spoils: createVoiceLine(
-    'vo_18_raidriar_victor_spoils',
-    'RAIDRIAR_GOD_KING',
-    'Victori spolia... Nos iterum videbimus...',
-    'To the victor go the spoils. We will meet again.',
+  // Scene 6: Ending: Break (the blade goes into the lens)
+  vo_18_keeper_look_down: createVoiceLine(
+    'vo_18_keeper_look_down',
+    'KEEPER_VOICE',
+    'Sket lum... lum na-dreth. Orn skar, drenn. Orn thol.',
+    'Break the lens... the Light does not sink. Look down, drowned one. Look below.',
     6.49
   ),
 
-  // Scene 7: Dungeon Soul Cells (Kuero, Gortoel, and Verbatim Ealoseum Dialogue)
-  vo_19_kuero_warcry: createVoiceLine(
-    'vo_19_kuero_warcry',
-    'KUERO_KING',
-    'Libertas... per sanguinem!',
-    '', // Kuero's rasping Pangean battle hiss (no conversational subtitle)
+  // Scene 7: The Throat (Tallywife, Windlass, and the Briner at the Brine Cistern)
+  vo_19_tallywife_lot_213: createVoiceLine(
+    'vo_19_tallywife_lot_213',
+    'TALLYWIFE_VOICE',
+    'Tal: drenn varn, harr sal. Korr?',
+    '', // The Tallywife opens the bidding without looking up (no lower-third)
     2.76
   ),
-  vo_20_gortoel_roar: createVoiceLine(
-    'vo_20_gortoel_roar',
-    'GORTOEL_GIANT',
-    'Groaaargh mor-talis!',
-    '', // Gortoel's feral giant roar
+  vo_20_windlass_ebb_flood: createVoiceLine(
+    'vo_20_windlass_ebb_flood',
+    'WINDLASS_VOICE',
+    'Thol... vask... thol...',
+    '', // Hob Capstan counting the winch, to himself
     3.09
   ),
-  vo_21_ealoseum_found_a_way: createVoiceLine(
-    'vo_21_ealoseum_found_a_way',
-    'EALOSEUM_KING',
-    'Ille viam invenit, nonne?',
-    "He's found a way, hasn't he?",
+  vo_21_briner_piece_of_it: createVoiceLine(
+    'vo_21_briner_piece_of_it',
+    'BRINER_VOICE',
+    'Thu grep sket lum, na?',
+    'You\'re carrying a piece of it, aren\'t you?',
     3.18
   ),
-  vo_22_siris_who_imprisoned: createVoiceLine(
-    'vo_22_siris_who_imprisoned',
-    'SIRIS_DESCENDANT',
-    'Quis es tu? Cur hic clausus es?',
-    'Who are you? Why are you imprisoned here?',
+  vo_22_renn_what_is_kept: createVoiceLine(
+    'vo_22_renn_what_is_kept',
+    'HERO_PILOT',
+    'What are you keeping down here?',
+    'What are you keeping down here?',
     3.23
   ),
-  vo_23_ealoseum_puppet_truly_die: createVoiceLine(
-    'vo_23_ealoseum_puppet_truly_die',
-    'EALOSEUM_KING',
-    'Gladia quam tenes — scisne quid significet? Quid possit? Non... video te tantum pupam esse. Veni igitur — tempus est uni nostrum vere morire.',
-    "The blade you hold - do you know what it means? What it's capable of? No - I see you are merely a puppet. Come then — it is time for one of us to truly die.",
+  vo_23_briner_kept_in_salt: createVoiceLine(
+    'vo_23_briner_kept_in_salt',
+    'BRINER_VOICE',
+    'Sal grep drenn-en. Harr na-esk, mi na-esk. Sket lum orn thu — na-tal thu. Ve, drenn — dreth thu, dreth mi.',
+    'What the Court can\'t sell, I keep in salt. The sea doesn\'t give back, and neither do I. That shard has seen you, and you can\'t count what it saw. Come on, then — one of us goes in the cask.',
     8.28
   ),
 
-  // Scene 8: The Root - Zero Mech & Verbatim Archarin Twist Monologue
-  vo_24_zeromech_engage: createVoiceLine(
-    'vo_24_zeromech_engage',
-    'ZERO_MECH_SYNTH',
-    'Systema Zero activum. Exterminare.',
-    '', // Synthesized robotic servo activation tone
+  // Scene 8: The Bell Chamber and the Root (Fathom Nine, then the Cantor)
+  vo_24_bellman_nine_bells: createVoiceLine(
+    'vo_24_bellman_nine_bells',
+    'BELLMAN_VOICE',
+    'Dol dol dol — dol dol dol — dol dol dol.',
+    '', // Fathom Nine strikes nine in the dark; no words
     3.63
   ),
-  vo_25_archarin_bloodline_strong: createVoiceLine(
-    'vo_25_archarin_bloodline_strong',
-    'ARCHARIN_BLOOD_SLAVE',
-    'Heh — sanguis vere fortis crevit. Admirabilis es.',
-    'Heh - the bloodline has indeed grown strong. You are most impressive.',
+  vo_25_cantor_true_eye: createVoiceLine(
+    'vo_25_cantor_true_eye',
+    'CANTOR_VOICE',
+    'Hael orn, varn. Thu ve skar-thol.',
+    'A true eye, pilot. You held your course all the way down.',
     4.95
   ),
-  vo_26_siris_wha_who: createVoiceLine(
-    'vo_26_siris_wha_who',
-    'SIRIS_DESCENDANT',
-    'Quid... Quis es tu?',
-    'Wha... Who are you?',
+  vo_26_renn_what_is_it: createVoiceLine(
+    'vo_26_renn_what_is_it',
+    'HERO_PILOT',
+    'That stalk. What is it?',
+    'That stalk. What is it?',
     2.82
   ),
-  vo_27_archarin_our_kin_served: createVoiceLine(
-    'vo_27_archarin_our_kin_served',
-    'ARCHARIN_BLOOD_SLAVE',
-    'Nostra stirps Domino bene servivit. Gladiam temperavimus, et potestatem ejus probavimus occidendo Inmortes hic clausos.',
-    'Our kin have served the God King well. We have tempered the Blade, and proven its power by killing the Deathless imprisoned here.',
+  vo_27_cantor_where_its_feeding: createVoiceLine(
+    'vo_27_cantor_where_its_feeding',
+    'CANTOR_VOICE',
+    'Na-ve mi kesh-en. Mi tal skar: lum grep. Varn-en kesh skar orn.',
+    'We don\'t lure ships. We only tell you where it\'s feeding. The Court built its house around the mouth.',
     6.01
   ),
-  vo_28_siris_who_are_you_shout: createVoiceLine(
-    'vo_28_siris_who_are_you_shout',
-    'SIRIS_DESCENDANT',
-    'QUIS ES TU!',
-    'WHO ARE YOU!',
+  vo_28_renn_name_it: createVoiceLine(
+    'vo_28_renn_name_it',
+    'HERO_PILOT',
+    'Give it a name.',
+    'Give it a name.',
     1.57
   ),
-  vo_29_archarin_chose_to_serve: createVoiceLine(
-    'vo_29_archarin_chose_to_serve',
-    'ARCHARIN_BLOOD_SLAVE',
-    'Electus fui. Optio data est. Elegi servire — gustare inmortalitatem, aperire potestatem gladiae et reddere Domino nostro.',
-    'I was... chosen. Offered a choice. I chose to serve - to taste immortality, to unlock the power of the sword and return it to our Master.',
+  vo_29_cantor_sing_the_bearing: createVoiceLine(
+    'vo_29_cantor_sing_the_bearing',
+    'CANTOR_VOICE',
+    'Na-nem lum. Lum orn, harr grep. Mi dol lum: mi tal, lum esk. Hael korr.',
+    'It has no name. It is an eye, and the sea is its hand. I sing it the bearing it wants, and it gives the Reach slack water in return. An honest debt.',
     8.39
   ),
-  vo_30_siris_god_king_dead: createVoiceLine(
-    'vo_30_siris_god_king_dead',
-    'SIRIS_DESCENDANT',
-    'Dei Rex mortuus est — occisus hac ipsa gladia!',
-    'The God King is dead - killed by this very blade!',
+  vo_30_renn_answer_for_them: createVoiceLine(
+    'vo_30_renn_answer_for_them',
+    'HERO_PILOT',
+    'Two hundred and twelve went down on your bearing. I answer for them.',
+    'Two hundred and twelve went down on your bearing. I answer for them.',
     4.51
   ),
-  vo_31_archarin_blind_fool: createVoiceLine(
-    'vo_31_archarin_blind_fool',
-    'ARCHARIN_BLOOD_SLAVE',
-    'Hmph. Stultus es, caecus veritati mundi circum te.',
-    'Hmph. You are a fool, blind to the truth of the world around you.',
+  vo_31_cantor_read_the_flags: createVoiceLine(
+    'vo_31_cantor_read_the_flags',
+    'CANTOR_VOICE',
+    'Orn mi grep-en, varn. Hael... valm.',
+    'Then read my flags, pilot. Some of them are true.',
     4.3
   ),
-  vo_32_archarin_master_avenge: createVoiceLine(
-    'vo_32_archarin_master_avenge',
-    'ARCHARIN_BLOOD_SLAVE',
-    'Dominus meus... me vindicabit... Ille jam renatus est...',
-    'My Master... will avenge me... He lives even now...',
+  vo_32_cantor_another_light: createVoiceLine(
+    'vo_32_cantor_another_light',
+    'CANTOR_VOICE',
+    'Sket lum... skar-harr lum ve...',
+    'Cut it, then... there is always another light, further up the coast...',
     4.01
   ),
-  vo_33_siris_ill_be_waiting: createVoiceLine(
-    'vo_33_siris_ill_be_waiting',
-    'SIRIS_DESCENDANT',
-    'Dic illi... ego exspectabo.',
-    "Tell him I'll be waiting.",
+  vo_33_renn_then_ill_walk: createVoiceLine(
+    'vo_33_renn_then_ill_walk',
+    'HERO_PILOT',
+    'Then I\'ll walk.',
+    'Then I\'ll walk.',
     2.45
   )
 });
 
 export const TITAN_TAUNT_VOICE_IDS = Object.freeze([
-  'vo_04_titan_taunt_lamb',
-  'vo_05_titan_taunt_stones',
-  'vo_06_titan_taunt_mortal',
-  'vo_07_titan_taunt_die'
+  'vo_04_wrecker_bark_wreck_taker',
+  'vo_05_wrecker_bark_flood_coming',
+  'vo_06_wrecker_bark_no_name',
+  'vo_07_wrecker_bark_come_drowned'
 ]);
 
 /**
@@ -513,17 +513,17 @@ export const VALID_CUTSCENE_SHARED_CLIPS = Object.freeze([
  * Every playable beat specifies shot/reverse-shot 3D camera rails (`eyeFrom`, `eyeTo`, `lookAt`, `fov`)
  * and verified `forge_shared_clips.glb` animations (`sirisAnim`, `titanAnim`).
  * Note: usesPlayerEquippedGear = true on all post-prologue scenes so cutscenes
- * always render Siris's exact active Sword, Shield, Helmet, and Armor in real time!
+ * always render Renn's exact active Sword, Shield, Helmet, and Armor in real time!
  */
 export const CUTSCENES = Object.freeze({
-  SCENE_01_PROLOGUE_INTRO: {
-    id: 'SCENE_01_PROLOGUE_INTRO',
+  SCENE_01_FALSE_LIGHT: {
+    id: 'SCENE_01_FALSE_LIGHT',
     nodeId: 'NODE_00',
-    titleCard: 'THE DARK CITADEL',
-    chapterTitle: 'PROLOGUE • THE SACRIFICE',
-    chapterSubtitle: 'TWENTY YEARS EARLIER — SANCTUARY OF THE GOD KING',
+    titleCard: 'GARROW STACK',
+    chapterTitle: 'PROLOGUE • A LIGHT WHERE NO LIGHT SHOULD BE',
+    chapterSubtitle: 'THE PATIENT WREN — NIGHT ON THE VENNAR REACH',
     musicTrack: 'track_01',
-    usesPlayerEquippedGear: false, // Uses Prologue Ancestor preset gear
+    usesPlayerEquippedGear: false, // Uses the prologue preset gear (the night of the wreck)
     skippable: true,
     beats: [
       {
@@ -542,8 +542,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_01_prologue_challenge',
-        anim: 'Ancestor_PointSwordChallenge',
+        voiceLineId: 'vo_01_mate_chart_shows_nothing',
+        anim: 'Renn_GiveBearingAtWheel',
         eyeFrom: [0.86, 1.54, -0.35],
         eyeTo: [0.68, 1.50, 0.15],
         lookAt: [-0.25, 1.48, 1.80],
@@ -556,7 +556,7 @@ export const CUTSCENES = Object.freeze({
       {
         kind: 'gesture',
         actor: 'titan_07',
-        anim: 'Raidriar_TwoFingerBeckon',
+        anim: 'Reeve_GrapnelOverRail',
         durationSec: 1.2,
         eyeFrom: [-0.62, 1.24, -0.15],
         eyeTo: [-0.42, 1.30, -0.55],
@@ -570,19 +570,19 @@ export const CUTSCENES = Object.freeze({
     ]
   },
 
-  SCENE_01_EXECUTION: {
-    id: 'SCENE_01_EXECUTION',
+  SCENE_01B_BOARDING: {
+    id: 'SCENE_01B_BOARDING',
     nodeId: 'NODE_00',
     titleCard: null,
-    chapterTitle: 'THE FALL OF AUSAR',
-    chapterSubtitle: 'TEMPERING OF DEAD RECKONING',
+    chapterTitle: 'BOARDING',
+    chapterSubtitle: 'THE SHINGLE REEVE COMES OVER THE RAIL',
     musicTrack: 'track_01',
     usesPlayerEquippedGear: false,
     skippable: true,
     beats: [
       {
         kind: 'action',
-        anim: 'Ancestor_ChargeThrone_DisarmedByRaidriar',
+        anim: 'Renn_ShovedAcrossTiltingDeck',
         durationSec: 1.2,
         eyeFrom: [-1.45, 1.28, 1.65],
         eyeTo: [-1.05, 1.18, 1.05],
@@ -593,8 +593,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'action',
-        anim: 'Raidriar_ImpaleWithInfinityBlade',
-        vfx: 'ib_rings_flare_cyan',
+        anim: 'Reeve_HookPilotOverSide',
+        vfx: 'hook_chain_spark',
         durationSec: 1.2,
         eyeFrom: [1.18, 1.22, 0.65],
         eyeTo: [0.82, 1.28, 0.35],
@@ -605,8 +605,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_02_prologue_sacrifice_whisper',
-        anim: 'Raidriar_WhisperAndRelease',
+        voiceLineId: 'vo_02_reeve_sea_collects',
+        anim: 'Reeve_SpeakOverTheRail',
         eyeFrom: [0.68, 1.38, 0.75],
         eyeTo: [0.48, 1.42, 0.35],
         lookAt: [0.0, 1.46, -1.20],
@@ -618,12 +618,12 @@ export const CUTSCENES = Object.freeze({
     ]
   },
 
-  SCENE_02_BLOODLINE_VOW: {
-    id: 'SCENE_02_BLOODLINE_VOW',
+  SCENE_02_FIRST_EBB: {
+    id: 'SCENE_02_FIRST_EBB',
     nodeId: 'NODE_01',
-    titleCardTemplate: '{YEARS} YEARS LATER\nBLOODLINE {BLOODLINE}',
-    chapterTitle: 'THE BLOODLINE AWAKENS',
-    chapterSubtitle: 'OUTER APPROACH — TEMPLE OF LANTIMOR',
+    titleCardTemplate: '{TIDES} TIDES UNDER\nEBB {EBB}',
+    chapterTitle: 'FIRST EBB',
+    chapterSubtitle: 'THE SHINGLE — SLACK WATER BELOW GARROW STACK',
     musicTrack: 'track_01',
     usesPlayerEquippedGear: true,
     skippable: true,
@@ -643,7 +643,7 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'action',
-        anim: 'Siris_DonEquippedHelmetAndDrawSword',
+        anim: 'Renn_ReadMusterRollAndStand',
         durationSec: 1.4,
         eyeFrom: [0.82, 1.52, -0.25],
         eyeTo: [0.62, 1.48, 0.22],
@@ -655,8 +655,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_03_cliff_avenge_vow',
-        anim: 'Siris_RaiseSwordToCitadel',
+        voiceLineId: 'vo_03_renn_two_hundred_twelve',
+        anim: 'Renn_LookUpAtTheStack',
         eyeFrom: [-0.88, 1.18, -0.35],
         eyeTo: [-0.62, 1.24, 0.15],
         lookAt: [0.0, 1.54, 1.80],
@@ -668,19 +668,19 @@ export const CUTSCENES = Object.freeze({
     ]
   },
 
-  SCENE_03_PLAYER_DEATH_MIDCASTLE: {
-    id: 'SCENE_03_PLAYER_DEATH_MIDCASTLE',
+  SCENE_03_THE_FLOOD: {
+    id: 'SCENE_03_THE_FLOOD',
     nodeId: null,
     titleCard: null,
-    chapterTitle: 'A BLOODLINE BROKEN',
-    chapterSubtitle: 'THE DARK CITADEL CLAIMS ANOTHER',
+    chapterTitle: 'THE FLOOD',
+    chapterSubtitle: 'THE REACH RETURNS THE UNFINISHED',
     musicTrack: 'track_02',
     usesPlayerEquippedGear: true,
     skippable: true,
     beats: [
       {
         kind: 'action',
-        anim: 'Siris_DropToKnees_TitanExecutionSilhouette',
+        anim: 'Renn_OvertakenByFloodOnStair',
         durationSec: 2.6,
         eyeFrom: [1.38, 1.06, -0.45],
         eyeTo: [1.65, 1.18, 0.15],
@@ -693,22 +693,21 @@ export const CUTSCENES = Object.freeze({
     ]
   },
 
-  SCENE_04A_THRONE_CONFRONTATION_FIRST: {
-    id: 'SCENE_04A_THRONE_CONFRONTATION_FIRST',
+  SCENE_04A_LANTERN_FIRST: {
+    id: 'SCENE_04A_LANTERN_FIRST',
     nodeId: 'NODE_11',
     titleCard: null,
-    chapterTitle: 'THE THRONE OF THE GOD KING',
-    chapterSubtitle: 'APEX SANCTUARY — RAIDRIAR, LORD OF LANTIMOR',
+    chapterTitle: 'THE LANTERN',
+    chapterSubtitle: 'THE WATCH ROOM — SABETH MARL, KEEPER OF THE FALSE LIGHT',
     musicTrack: 'track_11',
     usesPlayerEquippedGear: true,
     skippable: true,
     beats: [
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_08_raidriar_cycle',
-        anim: 'Raidriar_RiseFromThrone',
-        // Exact `gold_04_cutscene_throne_and_ui.jpg` low-angle composition:
-        // foreground-left Siris silhouette looking up at Raidriar raising Dead Reckoning under the Throne Arch!
+        voiceLineId: 'vo_08_keeper_youre_early',
+        anim: 'Keeper_TrimWickBackTurned',
+        // Low-angle composition: Renn in the foreground-left, the Keeper at the lamp with her back turned.
         eyeFrom: [-1.18, 1.16, 3.35],
         eyeTo: [-0.88, 1.24, 2.75],
         lookAt: [0.0, 1.82, -4.60],
@@ -720,8 +719,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_09_siris_reign_ends',
-        anim: 'Siris_GuardReady',
+        voiceLineId: 'vo_09_renn_steering_at_you',
+        anim: 'Renn_GuardReady',
         eyeFrom: [0.82, 1.52, -0.45],
         eyeTo: [0.62, 1.48, 0.05],
         lookAt: [-0.15, 1.48, 1.80],
@@ -733,8 +732,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_10_raidriar_kill_a_god',
-        anim: 'Raidriar_DescendStepsReadyBlade',
+        voiceLineId: 'vo_10_keeper_choose_where',
+        anim: 'Keeper_TakeUpSnufferUnhurried',
         eyeFrom: [-0.62, 1.22, 0.65],
         eyeTo: [-0.42, 1.28, 0.25],
         lookAt: [0.0, 1.52, -1.20],
@@ -747,20 +746,20 @@ export const CUTSCENES = Object.freeze({
     ]
   },
 
-  SCENE_04B_THRONE_CONFRONTATION_REBORN: {
-    id: 'SCENE_04B_THRONE_CONFRONTATION_REBORN',
+  SCENE_04B_LANTERN_NEW_KEEPER: {
+    id: 'SCENE_04B_LANTERN_NEW_KEEPER',
     nodeId: 'NODE_11',
     titleCard: null,
-    chapterTitle: 'THE DEATHLESS SOVEREIGN',
-    chapterSubtitle: 'APEX SANCTUARY — RAIDRIAR REBORN',
+    chapterTitle: 'A DIFFERENT KEEPER',
+    chapterSubtitle: 'THE LANTERN — THE MANTLE HAS PASSED',
     musicTrack: 'track_11',
     usesPlayerEquippedGear: true,
     skippable: true,
     beats: [
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_11_siris_how_killed_you',
-        anim: 'Siris_RecoilShocked',
+        voiceLineId: 'vo_11_renn_marl_is_dead',
+        anim: 'Renn_StopShortAtNewKeeper',
         eyeFrom: [0.76, 1.52, -0.95],
         eyeTo: [0.56, 1.48, -0.55],
         lookAt: [0.0, 1.48, 0.85],
@@ -770,8 +769,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_12_raidriar_death_cannot_hold',
-        anim: 'Raidriar_ColdLaughReadyBlade',
+        voiceLineId: 'vo_12_keeper_light_isnt',
+        anim: 'Keeper_TurnUnderLensCrown',
         eyeFrom: [-0.68, 1.18, 0.65],
         eyeTo: [-0.44, 1.26, 0.20],
         lookAt: [0.0, 1.54, -1.20],
@@ -782,19 +781,19 @@ export const CUTSCENES = Object.freeze({
     ]
   },
 
-  SCENE_04C_THRONE_PLAYER_DEFEAT: {
-    id: 'SCENE_04C_THRONE_PLAYER_DEFEAT',
+  SCENE_04C_BLEACHED: {
+    id: 'SCENE_04C_BLEACHED',
     nodeId: 'NODE_11',
     titleCard: null,
-    chapterTitle: 'THE CYCLE ENDURES',
-    chapterSubtitle: 'JUDGMENT OF THE GOD KING',
+    chapterTitle: 'BLEACHED',
+    chapterSubtitle: 'SWEPT FROM THE LENS GALLERY',
     musicTrack: 'track_02',
     usesPlayerEquippedGear: true,
     skippable: true,
     beats: [
       {
         kind: 'action',
-        anim: 'Raidriar_ImpaleSirisWithInfinityBlade',
+        anim: 'Keeper_TurnBullseyeBleachPilot',
         durationSec: 2.3,
         eyeFrom: [1.55, 1.26, 0.35],
         eyeTo: [1.10, 1.18, 0.55],
@@ -805,8 +804,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_13_raidriar_ancestors_end',
-        anim: 'Raidriar_StandOverFallenSiris',
+        voiceLineId: 'vo_13_keeper_not_one_ship',
+        anim: 'Keeper_WatchPilotSweptFromGallery',
         eyeFrom: [-0.62, 1.12, 0.75],
         eyeTo: [-0.42, 1.18, 0.35],
         lookAt: [0.0, 1.48, -1.20],
@@ -818,19 +817,19 @@ export const CUTSCENES = Object.freeze({
     ]
   },
 
-  SCENE_05_JOIN_ME_DISARM_PROMPT: {
-    id: 'SCENE_05_JOIN_ME_DISARM_PROMPT',
+  SCENE_05_THE_LENS: {
+    id: 'SCENE_05_THE_LENS',
     nodeId: 'NODE_11',
     titleCard: null,
-    chapterTitle: "THE SOVEREIGN'S GAMBIT",
-    chapterSubtitle: 'A CHOICE OF KNEELING OR VENGEANCE',
+    chapterTitle: 'THE LENS',
+    chapterSubtitle: 'THE LIGHT DIMS AND WAITS — TEND OR BREAK',
     musicTrack: 'track_11',
     usesPlayerEquippedGear: true,
     skippable: false, // Contains mandatory diegetic 3D tap choice!
     beats: [
       {
         kind: 'action',
-        anim: 'Raidriar_ClashDisarmKnockSwordAcrossFloor',
+        anim: 'Keeper_FallsLensCrownRollsFree',
         durationSec: 2.0,
         eyeFrom: [1.45, 1.34, 0.62],
         eyeTo: [1.08, 1.26, 1.05],
@@ -841,8 +840,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_14_raidriar_join_me_offer',
-        anim: 'Raidriar_ExtendLeftHand',
+        voiceLineId: 'vo_14_keeper_want_trimming',
+        anim: 'Keeper_GestureToDimmedLight',
         eyeFrom: [-0.82, 1.38, 1.65],
         eyeTo: [-0.62, 1.34, 1.15],
         lookAt: [0.0, 1.42, -1.20],
@@ -853,19 +852,19 @@ export const CUTSCENES = Object.freeze({
       {
         kind: 'diegetic_3d_choice',
         choices: [
-          { id: 'CHOICE_JOIN_RAIDRIAR', targetActor: 'titan_07', worldAnchor: [0.0, 1.55, -2.8], outcome: 'ENDING_A' },
-          { id: 'CHOICE_RECLAIM_SWORD', targetActor: 'fallen_player_sword', worldAnchor: [0.65, 0.12, 0.45], outcome: 'REFUSE_PHASE_2' }
+          { id: 'CHOICE_TEND_LIGHT', targetActor: 'titan_07', worldAnchor: [0.0, 1.55, -2.8], outcome: 'ENDING_TEND' },
+          { id: 'CHOICE_BREAK_LENS', targetActor: 'fallen_player_sword', worldAnchor: [0.65, 0.12, 0.45], outcome: 'BREAK_PHASE_2' }
         ]
       }
     ]
   },
 
-  SCENE_05A_ENDING_A_COMPLIANCE: {
-    id: 'SCENE_05A_ENDING_A_COMPLIANCE',
+  SCENE_05A_ENDING_TEND: {
+    id: 'SCENE_05A_ENDING_TEND',
     nodeId: 'NODE_11',
     titleCard: null,
-    chapterTitle: 'ENDING A • CHAMPION OF THE THRONE',
-    chapterSubtitle: 'SERVANT OF THE DEATHLESS',
+    chapterTitle: 'ENDING: TEND',
+    chapterSubtitle: 'A SHIP ALTERS COURSE',
     musicTrack: 'track_11',
     usesPlayerEquippedGear: true,
     skippable: true,
@@ -873,7 +872,7 @@ export const CUTSCENES = Object.freeze({
     beats: [
       {
         kind: 'action',
-        anim: 'Siris_WalkToThroneAndKneel',
+        anim: 'Renn_LiftLensCrown',
         durationSec: 2.8,
         eyeFrom: [0.88, 1.36, -0.65],
         eyeTo: [0.66, 1.28, -0.25],
@@ -884,8 +883,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_15_raidriar_ending_a_champion',
-        anim: 'Raidriar_ShoulderClaspAndHologram',
+        voiceLineId: 'vo_15_keeper_false_light_true_light',
+        anim: 'Keeper_PointToShipAlteringCourse',
         eyeFrom: [-0.65, 1.42, 1.85],
         eyeTo: [-0.35, 2.05, 3.45],
         lookAt: [0.0, 1.48, -1.20],
@@ -893,23 +892,23 @@ export const CUTSCENES = Object.freeze({
         sirisAnim: 'talk_nod_listen',
         titanAnim: 'talk_explain'
       },
-      { kind: 'roll_credits', endingCode: 'ENDING_A' }
+      { kind: 'roll_credits', endingCode: 'ENDING_TEND' }
     ]
   },
 
-  SCENE_05B_REFUSE_JOIN_PHASE_2: {
-    id: 'SCENE_05B_REFUSE_JOIN_PHASE_2',
+  SCENE_05B_BREAK_PHASE_2: {
+    id: 'SCENE_05B_BREAK_PHASE_2',
     nodeId: 'NODE_11',
     titleCard: null,
-    chapterTitle: 'DEFIANCE OF THE SACRIFICE',
-    chapterSubtitle: 'WRATH OF THE GOD KING',
+    chapterTitle: 'BREAK THE LENS',
+    chapterSubtitle: 'THE KEEPER DEFENDS THE LAMP',
     musicTrack: 'track_11',
     usesPlayerEquippedGear: true,
     skippable: false,
     beats: [
       {
         kind: 'action',
-        anim: 'Siris_DiveRollAndSnatchSword',
+        anim: 'Renn_TurnBladeOnTheLens',
         durationSec: 1.3,
         eyeFrom: [-1.05, 0.96, -0.65],
         eyeTo: [-0.65, 1.26, -0.25],
@@ -920,8 +919,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_16_siris_refuse_join',
-        anim: 'Siris_SnapShieldGuard',
+        voiceLineId: 'vo_16_renn_its_warm',
+        anim: 'Renn_HandOnWarmCrown',
         eyeFrom: [0.74, 1.48, -0.88],
         eyeTo: [0.54, 1.44, -0.48],
         lookAt: [0.0, 1.46, 0.85],
@@ -931,8 +930,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_17_raidriar_then_die',
-        anim: 'Raidriar_FuryEnrageRoar',
+        voiceLineId: 'vo_17_keeper_hands_off_light',
+        anim: 'Keeper_RiseToDefendLamp',
         eyeFrom: [-0.58, 1.20, 0.62],
         eyeTo: [-0.38, 1.28, 0.18],
         lookAt: [0.0, 1.54, -1.20],
@@ -943,22 +942,22 @@ export const CUTSCENES = Object.freeze({
     ]
   },
 
-  SCENE_06_ENDING_B_USURPER: {
-    id: 'SCENE_06_ENDING_B_USURPER',
+  SCENE_06_ENDING_BREAK: {
+    id: 'SCENE_06_ENDING_BREAK',
     nodeId: 'NODE_11',
     titleCard: null,
-    chapterTitle: 'ENDING B • THE USURPER',
-    chapterSubtitle: 'GLOBAL CITADEL BEACONS AWAKENED',
+    chapterTitle: 'ENDING: BREAK',
+    chapterSubtitle: 'DEAD RECKONING — LIGHT THROUGH THE FLOORBOARDS',
     musicTrack: 'track_11',
     usesPlayerEquippedGear: true,
     skippable: true,
     unlocksAchievementId: 'ach_lamp_out',
-    hologramType: 'GLOBAL_CITADEL_BEACONS', // Distinct from Ending C's Earth + Shattered Moon!
+    hologramType: 'LIGHT_THROUGH_FLOORBOARDS', // Distinct from the Root ending's far coast light
     beats: [
       {
         kind: 'action',
-        anim: 'Siris_WrestInfinityBladeAndImpaleRaidriar',
-        vfx: 'ib_qip_destabilize_burst',
+        anim: 'Renn_DriveBladeIntoLens',
+        vfx: 'lens_splinter_burst',
         durationSec: 2.9,
         eyeFrom: [1.35, 1.28, 0.35],
         eyeTo: [0.85, 1.34, 0.05],
@@ -969,8 +968,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_18_raidriar_victor_spoils',
-        anim: 'Raidriar_CollapseOnDais',
+        voiceLineId: 'vo_18_keeper_look_down',
+        anim: 'Keeper_SinkBesideLamp',
         eyeFrom: [-0.64, 1.18, 0.58],
         eyeTo: [-0.44, 1.12, 0.18],
         lookAt: [0.0, 1.18, -1.20],
@@ -980,7 +979,7 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'action',
-        anim: 'Siris_TouchThroneConsole_ProjectGlobalCitadelBeacons',
+        anim: 'Renn_TakePrismShard_LightThroughFloorboards',
         durationSec: 4.5,
         eyeFrom: [0.0, 1.78, 2.25],
         eyeTo: [0.0, 3.05, 4.65],
@@ -989,16 +988,16 @@ export const CUTSCENES = Object.freeze({
         sirisAnim: 'skill_sovereign_wrath',
         titanAnim: 'Death_Collapse'
       },
-      { kind: 'roll_credits', endingCode: 'ENDING_B' }
+      { kind: 'roll_credits', endingCode: 'ENDING_BREAK' }
     ]
   },
 
-  SCENE_07A_OBELISK_ACTIVATE: {
-    id: 'SCENE_07A_OBELISK_ACTIVATE',
+  SCENE_07A_TIDE_DOOR: {
+    id: 'SCENE_07A_TIDE_DOOR',
     nodeId: 'NODE_14A',
     titleCard: null,
-    chapterTitle: 'THE SUBTERRANEAN SEAL',
-    chapterSubtitle: 'DUNGEON OF LANTIMOR — THE DEATHLESS KINGS',
+    chapterTitle: 'THE TIDE DOOR',
+    chapterSubtitle: 'THE THROAT — THE OFFICERS BELOW',
     musicTrack: 'track_07',
     usesPlayerEquippedGear: true,
     skippable: true,
@@ -1006,8 +1005,8 @@ export const CUTSCENES = Object.freeze({
     beats: [
       {
         kind: 'action',
-        anim: 'Siris_PlungeInfinityBladeIntoObelisk',
-        vfx: 'obelisk_cyan_floor_veins',
+        anim: 'Renn_FitShardToTideDoor',
+        vfx: 'tide_door_weed_part',
         durationSec: 2.8,
         eyeFrom: [1.25, 1.28, -0.35],
         eyeTo: [0.85, 1.36, 0.15],
@@ -1018,7 +1017,7 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'action',
-        anim: 'SoulCellDoors_UnsealAllThree',
+        anim: 'TideDoor_GroanOpenToTheThroat',
         durationSec: 2.2,
         eyeFrom: [0.0, 1.85, 2.85],
         eyeTo: [0.0, 2.55, 4.65],
@@ -1030,19 +1029,19 @@ export const CUTSCENES = Object.freeze({
     ]
   },
 
-  SCENE_07B_KUERO_INTRO: {
-    id: 'SCENE_07B_KUERO_INTRO',
+  SCENE_07B_TALLYWIFE: {
+    id: 'SCENE_07B_TALLYWIFE',
     nodeId: 'NODE_15',
     titleCard: null,
-    chapterTitle: 'SOUL CELL I • KUERO',
-    chapterSubtitle: 'SILENT BLADE OF LANTIMOR',
+    chapterTitle: 'THE COUNTING VAULT',
+    chapterSubtitle: 'ISAUDE PELL, THE TALLYWIFE',
     musicTrack: 'track_08',
     usesPlayerEquippedGear: true,
     skippable: true,
     beats: [
       {
         kind: 'action',
-        anim: 'Kuero_QipSealShatter',
+        anim: 'Tallywife_LookUpFromLedger',
         durationSec: 1.4,
         eyeFrom: [-1.05, 1.32, 1.85],
         eyeTo: [-0.68, 1.40, 1.05],
@@ -1053,8 +1052,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_19_kuero_warcry',
-        anim: 'Kuero_TwinBladeHiss',
+        voiceLineId: 'vo_19_tallywife_lot_213',
+        anim: 'Tallywife_DrawTallyHooks',
         eyeFrom: [0.62, 1.42, 0.68],
         eyeTo: [0.42, 1.46, 0.22],
         lookAt: [0.0, 1.52, -1.20],
@@ -1065,19 +1064,19 @@ export const CUTSCENES = Object.freeze({
     ]
   },
 
-  SCENE_07C_GORTOEL_INTRO: {
-    id: 'SCENE_07C_GORTOEL_INTRO',
+  SCENE_07C_WINDLASS: {
+    id: 'SCENE_07C_WINDLASS',
     nodeId: 'NODE_16',
     titleCard: null,
-    chapterTitle: 'SOUL CELL II • GORTOEL',
-    chapterSubtitle: 'THE FERAL DEATHLESS COLOSSUS',
+    chapterTitle: 'THE WINDLASS PIT',
+    chapterSubtitle: 'HOB CAPSTAN, THE WINDLASS',
     musicTrack: 'track_08',
     usesPlayerEquippedGear: true,
     skippable: true,
     beats: [
       {
         kind: 'action',
-        anim: 'Gortoel_SnapContainmentChains',
+        anim: 'Windlass_LetGoTheWinch',
         durationSec: 1.5,
         eyeFrom: [1.05, 0.84, 2.25],
         eyeTo: [0.75, 0.96, 1.35],
@@ -1088,8 +1087,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_20_gortoel_roar',
-        anim: 'Gortoel_FeralColossusRoar',
+        voiceLineId: 'vo_20_windlass_ebb_flood',
+        anim: 'Windlass_ShoulderCapstanBar',
         eyeFrom: [-0.78, 0.92, 0.95],
         eyeTo: [-0.52, 1.04, 0.42],
         lookAt: [0.0, 2.15, -1.65],
@@ -1100,20 +1099,20 @@ export const CUTSCENES = Object.freeze({
     ]
   },
 
-  SCENE_07D_EALOSEUM: {
-    id: 'SCENE_07D_EALOSEUM',
+  SCENE_07D_BRINER: {
+    id: 'SCENE_07D_BRINER',
     nodeId: 'NODE_17',
     titleCard: null,
-    chapterTitle: 'SOUL CELL III • EALOSEUM',
-    chapterSubtitle: 'ANCIENT MONARCH OF THE QIP PRISON',
+    chapterTitle: 'THE BRINE CISTERN',
+    chapterSubtitle: 'THE BRINER',
     musicTrack: 'track_08',
     usesPlayerEquippedGear: true,
     skippable: true,
     beats: [
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_21_ealoseum_found_a_way',
-        anim: 'Ealoseum_InspectInfinityBlade',
+        voiceLineId: 'vo_21_briner_piece_of_it',
+        anim: 'Briner_EyeTheShard',
         eyeFrom: [-0.92, 1.28, 1.45],
         eyeTo: [-0.66, 1.34, 0.85],
         lookAt: [0.0, 1.56, -1.37],
@@ -1123,8 +1122,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_22_siris_who_imprisoned',
-        anim: 'Siris_GuardReady',
+        voiceLineId: 'vo_22_renn_what_is_kept',
+        anim: 'Renn_GuardReady',
         eyeFrom: [0.76, 1.50, -0.85],
         eyeTo: [0.56, 1.46, -0.42],
         lookAt: [0.0, 1.48, 0.98],
@@ -1134,8 +1133,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_23_ealoseum_puppet_truly_die',
-        anim: 'Ealoseum_DrawEnslaverAndVulcanis',
+        voiceLineId: 'vo_23_briner_kept_in_salt',
+        anim: 'Briner_HeftBrineCask',
         eyeFrom: [-0.62, 1.22, 0.68],
         eyeTo: [-0.40, 1.30, 0.15],
         lookAt: [0.0, 1.58, -1.37],
@@ -1146,19 +1145,19 @@ export const CUTSCENES = Object.freeze({
     ]
   },
 
-  SCENE_08A_ZEROMECH_INTRO: {
-    id: 'SCENE_08A_ZEROMECH_INTRO',
+  SCENE_08A_BELLMAN: {
+    id: 'SCENE_08A_BELLMAN',
     nodeId: 'NODE_18',
     titleCard: null,
-    chapterTitle: 'THE REBIRTH CHAMBER',
-    chapterSubtitle: 'GUARDIAN CHASSIS — SYSTEMA ZERO',
+    chapterTitle: 'THE BELL CHAMBER',
+    chapterSubtitle: 'FATHOM NINE, THE BELLMAN',
     musicTrack: 'track_08',
     usesPlayerEquippedGear: true,
     skippable: true,
     beats: [
       {
         kind: 'action',
-        anim: 'ZeroMech_HydraulicChassisBoot',
+        anim: 'Bellman_BellowsFillPortholeLights',
         durationSec: 1.5,
         eyeFrom: [-1.35, 0.96, 2.45],
         eyeTo: [-0.82, 1.26, 1.35],
@@ -1169,8 +1168,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_24_zeromech_engage',
-        anim: 'ZeroMech_TargetLockWeaponsHot',
+        voiceLineId: 'vo_24_bellman_nine_bells',
+        anim: 'Bellman_StrikeNine',
         eyeFrom: [0.74, 1.18, 0.95],
         eyeTo: [0.48, 1.32, 0.35],
         lookAt: [0.0, 2.15, -1.65],
@@ -1181,19 +1180,19 @@ export const CUTSCENES = Object.freeze({
     ]
   },
 
-  SCENE_08B_ARCHARIN_REVEAL: {
-    id: 'SCENE_08B_ARCHARIN_REVEAL',
+  SCENE_08B_THE_ROOT: {
+    id: 'SCENE_08B_THE_ROOT',
     nodeId: 'NODE_18',
     titleCard: null,
-    chapterTitle: 'BLOOD OF THE ANCESTOR',
-    chapterSubtitle: 'ARCHARIN — THE CHOSEN SACRIFICE',
+    chapterTitle: 'THE ROOT',
+    chapterSubtitle: 'MISTRESS EVENLODE, THE CANTOR',
     musicTrack: 'track_11',
     usesPlayerEquippedGear: true,
     skippable: true,
     beats: [
       {
         kind: 'action',
-        anim: 'ZeroMech_CollapseCockpitOpen_ArcharinSlowClap',
+        anim: 'Bellman_FallsSilent_CantorLowersFlags',
         durationSec: 2.8,
         eyeFrom: [-1.22, 1.24, 1.85],
         eyeTo: [-0.82, 1.34, 1.05],
@@ -1204,8 +1203,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_25_archarin_bloodline_strong',
-        anim: 'Archarin_StepFromWreckage',
+        voiceLineId: 'vo_25_cantor_true_eye',
+        anim: 'Cantor_WadeFromBlackWater',
         eyeFrom: [-0.66, 1.38, 0.45],
         eyeTo: [-0.44, 1.44, -0.05],
         lookAt: [0.0, 1.50, -1.65],
@@ -1215,8 +1214,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_26_siris_wha_who',
-        anim: 'Siris_StepBackShocked',
+        voiceLineId: 'vo_26_renn_what_is_it',
+        anim: 'Renn_SeeTheStalk',
         eyeFrom: [0.76, 1.52, -0.75],
         eyeTo: [0.56, 1.48, -0.32],
         lookAt: [0.0, 1.48, 1.10],
@@ -1226,9 +1225,9 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_27_archarin_our_kin_served',
-        anim: 'Archarin_GestureToClonePods',
-        // Wide lateral tracking shot sweeping across the glowing Deathless cloning pods while keeping Archarin in 3/4-to-front frame!
+        voiceLineId: 'vo_27_cantor_where_its_feeding',
+        anim: 'Cantor_GestureToGlowingStalk',
+        // Wide lateral tracking shot sweeping across the glowing stalk while keeping the Cantor in 3/4-to-front frame
         eyeFrom: [-1.65, 1.72, 1.35],
         eyeTo: [1.65, 1.72, 1.35],
         lookAt: [0.0, 1.52, -1.65],
@@ -1238,8 +1237,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_28_siris_who_are_you_shout',
-        anim: 'Siris_GripBladeFurious',
+        voiceLineId: 'vo_28_renn_name_it',
+        anim: 'Renn_GripShardLevel',
         eyeFrom: [0.54, 1.50, -0.45],
         eyeTo: [0.36, 1.48, -0.08],
         lookAt: [0.0, 1.50, 1.10],
@@ -1249,8 +1248,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_29_archarin_chose_to_serve',
-        anim: 'Archarin_DrawClaymournAndTempest',
+        voiceLineId: 'vo_29_cantor_sing_the_bearing',
+        anim: 'Cantor_RaiseFlagSpearAndMirror',
         eyeFrom: [-0.68, 1.28, 0.55],
         eyeTo: [-0.42, 1.34, 0.05],
         lookAt: [0.0, 1.50, -1.65],
@@ -1260,8 +1259,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_30_siris_god_king_dead',
-        anim: 'Siris_PointInfinityBlade',
+        voiceLineId: 'vo_30_renn_answer_for_them',
+        anim: 'Renn_ShowMusterRoll',
         eyeFrom: [-0.72, 1.48, -0.78],
         eyeTo: [-0.50, 1.46, -0.32],
         lookAt: [0.0, 1.48, 1.10],
@@ -1271,8 +1270,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_31_archarin_blind_fool',
-        anim: 'Archarin_ReadyDarkGuard',
+        voiceLineId: 'vo_31_cantor_read_the_flags',
+        anim: 'Cantor_SetFlagsToGuard',
         eyeFrom: [0.58, 1.26, 0.35],
         eyeTo: [0.38, 1.32, -0.12],
         lookAt: [0.0, 1.52, -1.65],
@@ -1283,22 +1282,22 @@ export const CUTSCENES = Object.freeze({
     ]
   },
 
-  SCENE_08C_EARTH_MOON_HOLOGRAM: {
-    id: 'SCENE_08C_EARTH_MOON_HOLOGRAM',
+  SCENE_08C_DAWN_CAUSEWAY: {
+    id: 'SCENE_08C_DAWN_CAUSEWAY',
     nodeId: 'NODE_18',
     titleCard: null,
-    chapterTitle: 'ENDING C • AWAKENING',
-    chapterSubtitle: 'PLANET EARTH & THE SHATTERED MOON',
+    chapterTitle: 'ENDING: THE ROOT',
+    chapterSubtitle: 'DAWN ON THE CAUSEWAY',
     musicTrack: 'track_11',
     usesPlayerEquippedGear: true,
     skippable: true,
     unlocksAchievementId: 'ach_all_hands_answered',
-    hologramType: 'PLANET_EARTH_AND_SHATTERED_MOON',
+    hologramType: 'ANOTHER_LIGHT_UP_THE_COAST',
     beats: [
       {
         kind: 'action',
-        anim: 'Siris_ImpaleArcharin_AwakenInfinityBladeRings',
-        vfx: 'ib_full_awakening_flare',
+        anim: 'Renn_CutTheStalk_GlowSinks',
+        vfx: 'stalk_glow_sink',
         durationSec: 2.6,
         eyeFrom: [1.32, 1.28, 0.25],
         eyeTo: [0.82, 1.34, -0.15],
@@ -1309,8 +1308,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_32_archarin_master_avenge',
-        anim: 'Archarin_CollapseCoughing',
+        voiceLineId: 'vo_32_cantor_another_light',
+        anim: 'Cantor_SinkIntoBlackWater',
         eyeFrom: [-0.58, 1.14, 0.35],
         eyeTo: [-0.40, 1.06, -0.05],
         lookAt: [0.0, 1.08, -1.30],
@@ -1320,8 +1319,8 @@ export const CUTSCENES = Object.freeze({
       },
       {
         kind: 'dialogue',
-        voiceLineId: 'vo_33_siris_ill_be_waiting',
-        anim: 'Siris_WithdrawAwakenedBlade',
+        voiceLineId: 'vo_33_renn_then_ill_walk',
+        anim: 'Renn_SheatheAndTurnToDawn',
         eyeFrom: [0.66, 1.48, -0.88],
         eyeTo: [0.46, 1.46, -0.48],
         lookAt: [0.0, 1.48, 0.78],
@@ -1329,10 +1328,10 @@ export const CUTSCENES = Object.freeze({
         sirisAnim: 'Sheathe_Stow',
         titanAnim: 'Death_Collapse'
       },
-      { kind: 'roll_credits', endingCode: 'ENDING_C' },
+      { kind: 'roll_credits', endingCode: 'ENDING_ROOT' },
       {
         kind: 'action',
-        anim: 'PostCredits_EmptyRaidriarPod_ActivateEarthShatteredMoonHologram',
+        anim: 'PostCredits_DawnCauseway_AnotherLightUpTheCoast',
         durationSec: 5.5,
         eyeFrom: [0.0, 1.62, 1.85],
         eyeTo: [0.0, 2.95, 4.85],
@@ -1346,10 +1345,10 @@ export const CUTSCENES = Object.freeze({
 });
 
 /**
- * Computes deterministic or seeded generational years-skipped title card:
- * - Bloodline 1 ALWAYS shows "20 YEARS LATER";
- * - Bloodline >= 2 shows 18, 19, 20, or 21 YEARS LATER;
- * - Secret Negative Bloodline -1 shows "20 YEARS EARLIER" ("BLOODLINE -1").
+ * Computes the deterministic or seeded ebb title card:
+ * - Ebb 1 ALWAYS shows "20 TIDES UNDER";
+ * - Ebb >= 2 shows 18, 19, 20, or 21 TIDES UNDER;
+ * - The first Spring Tide (-1) shows "SPRING TIDE RISING" ("SPRING TIDE 1").
  */
 export function formatGenerationalCard(bloodline = 1, rng = Math.random) {
   if (bloodline < 0) {
@@ -1357,38 +1356,38 @@ export function formatGenerationalCard(bloodline = 1, rng = Math.random) {
     return {
       yearsLater: years,
       bloodline,
-      headline: bloodline === -1 ? '20 YEARS EARLIER' : `${years} YEARS LATER`,
-      subheadline: `BLOODLINE ${bloodline}`
+      headline: bloodline === -1 ? 'SPRING TIDE RISING' : `${years} TIDES UNDER`,
+      subheadline: `SPRING TIDE ${Math.abs(bloodline)}`
     };
   }
   const years = bloodline === 1 ? 20 : 18 + Math.floor(rng() * 4);
   return {
     yearsLater: years,
     bloodline,
-    headline: `${years} YEARS LATER`,
-    subheadline: `BLOODLINE ${bloodline}`
+    headline: `${years} TIDES UNDER`,
+    subheadline: `EBB ${bloodline}`
   };
 }
 
 /**
- * Selects the appropriate Throne Room pre-fight cutscene based on whether Raidriar
+ * Selects the appropriate Lantern pre-fight cutscene based on whether the Keeper
  * has already been slain in the current save (K >= 1) or player wields wpn_43.
  */
 export function selectThroneConfrontationCutscene({ godKingKills = 0, equippedWeaponId = 'wpn_01' } = {}) {
   if (godKingKills >= 1 || equippedWeaponId === 'wpn_43') {
-    return CUTSCENES.SCENE_04B_THRONE_CONFRONTATION_REBORN;
+    return CUTSCENES.SCENE_04B_LANTERN_NEW_KEEPER;
   }
-  return CUTSCENES.SCENE_04A_THRONE_CONFRONTATION_FIRST;
+  return CUTSCENES.SCENE_04A_LANTERN_FIRST;
 }
 
 export const VOICE_LINES_CATALOG = Object.freeze({
   schemaVersion: '1.1.0',
   defaultSpokenLanguage: 'en',
-  language: 'English (Dramatic Campaign Voiceover with Canonical Pangean Lore)',
+  language: 'English voiceover; Skerrant cant for the wreckers of the Stack',
   canonicalOath: {
-    pangean: 'Padre, vego vonzé.',
-    english: 'Father, I will avenge you.',
-    voiceLineId: 'vo_03_cliff_avenge_vow'
+    pangean: 'Two hundred and twelve. Start again.',
+    english: 'Two hundred and twelve. Start again.',
+    voiceLineId: 'vo_03_renn_two_hundred_twelve'
   },
   voiceProfiles: VOICE_PROFILES,
   voiceLines: VOICE_LINES,

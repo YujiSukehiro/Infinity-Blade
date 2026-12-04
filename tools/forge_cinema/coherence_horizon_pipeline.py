@@ -966,7 +966,7 @@ def audit_mastered_cutscenes_zero_hallucination(
 # Canonical v3 4s+4s End-to-Start Chained shot provenance for the 3 Veo 3.1 Prologue + River Bridge cutscenes
 CANONICAL_VEO31_MASTER_PROVENANCE: list[dict[str, Any]] = [
     {
-        "sceneId": "SCENE_01_PROLOGUE_INTRO",
+        "sceneId": "SCENE_01_FALSE_LIGHT",
         "editorialFadeOutFrames": 4,
         "editorialCutTimesSec": [0.1667, 4.0833],
         "shots": [
@@ -983,7 +983,7 @@ CANONICAL_VEO31_MASTER_PROVENANCE: list[dict[str, Any]] = [
         ],
     },
     {
-        "sceneId": "SCENE_01_EXECUTION",
+        "sceneId": "SCENE_01B_BOARDING",
         "editorialFadeOutFrames": 14,
         "editorialCutTimesSec": [3.9167],
         "shots": [
@@ -1000,7 +1000,7 @@ CANONICAL_VEO31_MASTER_PROVENANCE: list[dict[str, Any]] = [
         ],
     },
     {
-        "sceneId": "SCENE_02_BLOODLINE_VOW",
+        "sceneId": "SCENE_02_FIRST_EBB",
         "editorialFadeOutFrames": 6,
         "editorialCutTimesSec": [],
         "shots": [
@@ -1067,16 +1067,16 @@ def run_empirical_study(
         demo_specs = [
             (
                 "Knight_confronts_king_on_throne_1a1e9325.mp4",
-                "SCENE_01_PROLOGUE_INTRO",
+                "SCENE_01_FALSE_LIGHT",
                 0,
                 90.0,
                 0.0,
                 0.85,
-                "Dark Knight steps down cathedral stairs raising blackened greatsword into guard opposite silver knight",
+                "Shingle Reeve steps down cathedral stairs raising blackened greatsword into guard opposite silver knight",
             ),
             (
                 "God_King_Raidriar_descends_steps_ea5107bc.mp4",
-                "SCENE_01_EXECUTION",
+                "SCENE_01B_BOARDING",
                 0,
                 180.0,
                 -8.0,

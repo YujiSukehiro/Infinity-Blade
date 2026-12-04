@@ -91,7 +91,7 @@
   "consoleErrors": [],
   "scenes": [
     {
-      "sceneId": "SCENE_01_PROLOGUE_INTRO",
+      "sceneId": "SCENE_01_FALSE_LIGHT",
       "uiDurationSec": 6.71,
       "totalDurationSec": 8.36,
       "beatStartOffsetsSec": [
@@ -100,7 +100,7 @@
         5.31
       ],
       "beatCount": 3,
-      "videoPath": "assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4",
       "bytes": 2749116,
       "sizeMiB": 2.622,
       "fps": 30,
@@ -109,7 +109,7 @@
       "midpointLuma": 0.1368
     },
     {
-      "sceneId": "SCENE_01_EXECUTION",
+      "sceneId": "SCENE_01B_BOARDING",
       "uiDurationSec": 7.7,
       "totalDurationSec": 9.35,
       "beatStartOffsetsSec": [
@@ -118,7 +118,7 @@
         4.6
       ],
       "beatCount": 3,
-      "videoPath": "assets/video/cutscenes/SCENE_01_EXECUTION.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_01B_BOARDING.mp4",
       "bytes": 3053526,
       "sizeMiB": 2.912,
       "fps": 30,
@@ -127,7 +127,7 @@
       "midpointLuma": 0.159
     },
     {
-      "sceneId": "SCENE_02_BLOODLINE_VOW",
+      "sceneId": "SCENE_02_FIRST_EBB",
       "uiDurationSec": 6.27,
       "totalDurationSec": 7.92,
       "beatStartOffsetsSec": [
@@ -136,7 +136,7 @@
         4
       ],
       "beatCount": 3,
-      "videoPath": "assets/video/cutscenes/SCENE_02_BLOODLINE_VOW.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_02_FIRST_EBB.mp4",
       "bytes": 2554485,
       "sizeMiB": 2.436,
       "fps": 30,
@@ -145,14 +145,14 @@
       "midpointLuma": 0.0716
     },
     {
-      "sceneId": "SCENE_03_PLAYER_DEATH_MIDCASTLE",
+      "sceneId": "SCENE_03_THE_FLOOD",
       "uiDurationSec": 3.5,
       "totalDurationSec": 3.5,
       "beatStartOffsetsSec": [
         0
       ],
       "beatCount": 1,
-      "videoPath": "assets/video/cutscenes/SCENE_03_PLAYER_DEATH_MIDCASTLE.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_03_THE_FLOOD.mp4",
       "bytes": 1097266,
       "sizeMiB": 1.046,
       "fps": 30,
@@ -162,7 +162,7 @@
       "hasAudio": true
     },
     {
-      "sceneId": "SCENE_04A_THRONE_CONFRONTATION_FIRST",
+      "sceneId": "SCENE_04A_LANTERN_FIRST",
       "uiDurationSec": 20.8333,
       "totalDurationSec": 20.8333,
       "beatStartOffsetsSec": [
@@ -171,7 +171,7 @@
         14.28
       ],
       "beatCount": 3,
-      "videoPath": "assets/video/cutscenes/SCENE_04A_THRONE_CONFRONTATION_FIRST.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_04A_LANTERN_FIRST.mp4",
       "bytes": 4505644,
       "sizeMiB": 4.297,
       "fps": 30,
@@ -181,7 +181,7 @@
       "hasAudio": true
     },
     {
-      "sceneId": "SCENE_04B_THRONE_CONFRONTATION_REBORN",
+      "sceneId": "SCENE_04B_LANTERN_NEW_KEEPER",
       "uiDurationSec": 12.9667,
       "totalDurationSec": 12.9667,
       "beatStartOffsetsSec": [
@@ -189,7 +189,7 @@
         4.57
       ],
       "beatCount": 2,
-      "videoPath": "assets/video/cutscenes/SCENE_04B_THRONE_CONFRONTATION_REBORN.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_04B_LANTERN_NEW_KEEPER.mp4",
       "bytes": 3763028,
       "sizeMiB": 3.589,
       "fps": 30,
@@ -199,7 +199,7 @@
       "hasAudio": true
     },
     {
-      "sceneId": "SCENE_04C_THRONE_PLAYER_DEFEAT",
+      "sceneId": "SCENE_04C_BLEACHED",
       "uiDurationSec": 11.6333,
       "totalDurationSec": 11.6333,
       "beatStartOffsetsSec": [
@@ -207,7 +207,7 @@
         2.3
       ],
       "beatCount": 2,
-      "videoPath": "assets/video/cutscenes/SCENE_04C_THRONE_PLAYER_DEFEAT.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_04C_BLEACHED.mp4",
       "bytes": 3405962,
       "sizeMiB": 3.248,
       "fps": 30,
@@ -217,7 +217,7 @@
       "hasAudio": true
     },
     {
-      "sceneId": "SCENE_05_JOIN_ME_DISARM_PROMPT",
+      "sceneId": "SCENE_05_THE_LENS",
       "uiDurationSec": 11.2667,
       "totalDurationSec": 11.2667,
       "beatStartOffsetsSec": [
@@ -225,7 +225,7 @@
         2
       ],
       "beatCount": 2,
-      "videoPath": "assets/video/cutscenes/SCENE_05_JOIN_ME_DISARM_PROMPT.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_05_THE_LENS.mp4",
       "bytes": 3281943,
       "sizeMiB": 3.13,
       "fps": 30,
@@ -235,7 +235,7 @@
       "hasAudio": true
     },
     {
-      "sceneId": "SCENE_05A_ENDING_A_COMPLIANCE",
+      "sceneId": "SCENE_05A_ENDING_TEND",
       "uiDurationSec": 20.4667,
       "totalDurationSec": 20.4667,
       "beatStartOffsetsSec": [
@@ -243,7 +243,7 @@
         2.8
       ],
       "beatCount": 2,
-      "videoPath": "assets/video/cutscenes/SCENE_05A_ENDING_A_COMPLIANCE.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_05A_ENDING_TEND.mp4",
       "bytes": 4431839,
       "sizeMiB": 4.227,
       "fps": 30,
@@ -253,7 +253,7 @@
       "hasAudio": true
     },
     {
-      "sceneId": "SCENE_05B_REFUSE_JOIN_PHASE_2",
+      "sceneId": "SCENE_05B_BREAK_PHASE_2",
       "uiDurationSec": 8.7667,
       "totalDurationSec": 8.7667,
       "beatStartOffsetsSec": [
@@ -262,7 +262,7 @@
         5.14
       ],
       "beatCount": 3,
-      "videoPath": "assets/video/cutscenes/SCENE_05B_REFUSE_JOIN_PHASE_2.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_05B_BREAK_PHASE_2.mp4",
       "bytes": 2597569,
       "sizeMiB": 2.477,
       "fps": 30,
@@ -272,7 +272,7 @@
       "hasAudio": true
     },
     {
-      "sceneId": "SCENE_06_ENDING_B_USURPER",
+      "sceneId": "SCENE_06_ENDING_BREAK",
       "uiDurationSec": 16.2667,
       "totalDurationSec": 16.2667,
       "beatStartOffsetsSec": [
@@ -281,7 +281,7 @@
         9.77
       ],
       "beatCount": 3,
-      "videoPath": "assets/video/cutscenes/SCENE_06_ENDING_B_USURPER.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_06_ENDING_BREAK.mp4",
       "bytes": 3552065,
       "sizeMiB": 3.388,
       "fps": 30,
@@ -291,7 +291,7 @@
       "hasAudio": true
     },
     {
-      "sceneId": "SCENE_07A_OBELISK_ACTIVATE",
+      "sceneId": "SCENE_07A_TIDE_DOOR",
       "uiDurationSec": 5.3,
       "totalDurationSec": 5.3,
       "beatStartOffsetsSec": [
@@ -299,7 +299,7 @@
         2.8
       ],
       "beatCount": 2,
-      "videoPath": "assets/video/cutscenes/SCENE_07A_OBELISK_ACTIVATE.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_07A_TIDE_DOOR.mp4",
       "bytes": 1616050,
       "sizeMiB": 1.541,
       "fps": 30,
@@ -309,7 +309,7 @@
       "hasAudio": true
     },
     {
-      "sceneId": "SCENE_07B_KUERO_INTRO",
+      "sceneId": "SCENE_07B_TALLYWIFE",
       "uiDurationSec": 4.5333,
       "totalDurationSec": 4.5333,
       "beatStartOffsetsSec": [
@@ -317,7 +317,7 @@
         1.4
       ],
       "beatCount": 2,
-      "videoPath": "assets/video/cutscenes/SCENE_07B_KUERO_INTRO.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_07B_TALLYWIFE.mp4",
       "bytes": 1392571,
       "sizeMiB": 1.328,
       "fps": 30,
@@ -327,7 +327,7 @@
       "hasAudio": true
     },
     {
-      "sceneId": "SCENE_07C_GORTOEL_INTRO",
+      "sceneId": "SCENE_07C_WINDLASS",
       "uiDurationSec": 4.9667,
       "totalDurationSec": 4.9667,
       "beatStartOffsetsSec": [
@@ -335,7 +335,7 @@
         1.5
       ],
       "beatCount": 2,
-      "videoPath": "assets/video/cutscenes/SCENE_07C_GORTOEL_INTRO.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_07C_WINDLASS.mp4",
       "bytes": 1531933,
       "sizeMiB": 1.461,
       "fps": 30,
@@ -345,7 +345,7 @@
       "hasAudio": true
     },
     {
-      "sceneId": "SCENE_07D_EALOSEUM",
+      "sceneId": "SCENE_07D_BRINER",
       "uiDurationSec": 15.8333,
       "totalDurationSec": 15.8333,
       "beatStartOffsetsSec": [
@@ -354,7 +354,7 @@
         7.17
       ],
       "beatCount": 3,
-      "videoPath": "assets/video/cutscenes/SCENE_07D_EALOSEUM.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_07D_BRINER.mp4",
       "bytes": 4508778,
       "sizeMiB": 4.3,
       "fps": 30,
@@ -364,7 +364,7 @@
       "hasAudio": true
     },
     {
-      "sceneId": "SCENE_08A_ZEROMECH_INTRO",
+      "sceneId": "SCENE_08A_BELLMAN",
       "uiDurationSec": 5.5,
       "totalDurationSec": 5.5,
       "beatStartOffsetsSec": [
@@ -372,7 +372,7 @@
         1.5
       ],
       "beatCount": 2,
-      "videoPath": "assets/video/cutscenes/SCENE_08A_ZEROMECH_INTRO.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_08A_BELLMAN.mp4",
       "bytes": 1668143,
       "sizeMiB": 1.591,
       "fps": 30,
@@ -382,7 +382,7 @@
       "hasAudio": true
     },
     {
-      "sceneId": "SCENE_08B_ARCHARIN_REVEAL",
+      "sceneId": "SCENE_08B_THE_ROOT",
       "uiDurationSec": 38.0,
       "totalDurationSec": 38.0,
       "beatStartOffsetsSec": [
@@ -396,7 +396,7 @@
         33.33
       ],
       "beatCount": 8,
-      "videoPath": "assets/video/cutscenes/SCENE_08B_ARCHARIN_REVEAL.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_08B_THE_ROOT.mp4",
       "bytes": 8044966,
       "sizeMiB": 7.672,
       "fps": 30,
@@ -406,7 +406,7 @@
       "hasAudio": true
     },
     {
-      "sceneId": "SCENE_08C_EARTH_MOON_HOLOGRAM",
+      "sceneId": "SCENE_08C_DAWN_CAUSEWAY",
       "uiDurationSec": 17.3333,
       "totalDurationSec": 17.3333,
       "beatStartOffsetsSec": [
@@ -416,7 +416,7 @@
         9.82
       ],
       "beatCount": 4,
-      "videoPath": "assets/video/cutscenes/SCENE_08C_EARTH_MOON_HOLOGRAM.mp4",
+      "videoPath": "assets/video/cutscenes/SCENE_08C_DAWN_CAUSEWAY.mp4",
       "bytes": 3752686,
       "sizeMiB": 3.579,
       "fps": 30,

@@ -9,8 +9,8 @@ Zero-Synth Pure Neural Studio Music & SFX upgrade across all 81 `.m4a` assets:
   1. **Voice (`33/33` `public/assets/audio/vo/*.m4a`)**:
      - `mlx-community/chatterbox-8bit` + `S3TokenizerV2` on Apple Metal GPU cloning
        real cached human voice-actor `.wav`s (`Blaidd` -> Siris/Titan/ZeroMech,
-       `Morgan Freeman` -> Ancestor, `Death` -> Raidriar, `Gandalf` -> Archarin & Ealoseum,
-       `David Attenborough` -> Kuero, `John Butler` -> Gortoel) speaking 100% dramatic
+       `Morgan Freeman` -> Ancestor, `Death` -> the Keeper, `Gandalf` -> the Cantor & the Briner,
+       `David Attenborough` -> the Tallywife, `John Butler` -> the Windlass) speaking 100% dramatic
        **English** (`--lang en`, `0` ring-mod, `0` harsh helm bandpass, `wet <= 0.09`).
      - Closed-loop best-of-2 `(exaggeration, cfg_weight)` selection verified by cached
        `mlx-community/parakeet-tdt-0.6b-v3` English ASR (anti-stutter & WER critic), plus

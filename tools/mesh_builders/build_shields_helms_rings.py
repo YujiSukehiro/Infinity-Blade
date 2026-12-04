@@ -462,7 +462,7 @@ SHAPES['ring_cog_gear'] = (gear_solid, 0.0065)
 # ===========================================================================
 
 def shield_outline_radius(shape: str, angle: float, w: float, h: float) -> tuple[float, float]:
-    """Parametric 2D outline `(x, y)` for angle ∈ [0, 2π) tailored to each IB1 shield silhouette."""
+    """Parametric 2D outline `(x, y)` for angle ∈ [0, 2π) tailored to each Ebbsworn shield silhouette."""
     ca = math.cos(angle)
     sa = math.sin(angle)
     hw = w * 0.5
@@ -713,14 +713,14 @@ def add_shield_interior_rig(
 
 
 def build_sunstorm_shield(item: dict) -> MultiMatGLBBuilder:
-    """Hero Shield `shd_12` (*Sunstorm* — Raidriar's iconic gold/platinum sunburst Deathless shield)."""
+    """Hero Shield `shd_12` (*Sunstorm* — the Keeper's iconic gold/platinum sunburst Lamp Court shield)."""
     b = MultiMatGLBBuilder("shd_12_Sunstorm")
     mat_gold = MatSpec("SunstormChampagneGold", [0.91, 0.82, 0.60, 1.0], 0.93, 0.16, tex_set="mat_royal_gold_filigree", use_albedo_tex=False, normal_scale=0.30)
     mat_plat = MatSpec("SunstormPlatinumPlate", [0.87, 0.90, 0.94, 1.0], 0.94, 0.17, tex_set="mat_forged_steel", use_albedo_tex=True, normal_scale=0.35)
     mat_leather = MatSpec("SunstormStrapLeather", [0.22, 0.18, 0.16, 1.0], 0.15, 0.70, tex_set="mat_aged_leather_mail")
     mat_cyan = MatSpec("SunstormAegisCore", [0.20, 0.88, 1.0, 1.0], 0.25, 0.12, emissive=[0.06, 0.50, 0.78], tex_set=None)
 
-    # Outer pointed Deathless oval rim
+    # Outer pointed Lamp Court oval rim
     n_ang = 64
     angs = np.linspace(0, 2 * math.pi, n_ang, endpoint=False)
     rim_v, rim_f = [], []
@@ -781,7 +781,7 @@ def build_sunstorm_shield(item: dict) -> MultiMatGLBBuilder:
 
 def build_wooden_shield(item: dict) -> MultiMatGLBBuilder:
     """
-    Hero Starter Shield `shd_01` (*Hatch Cover* — Siris's iconic Bloodline 1 round oak targe):
+    Hero Starter Shield `shd_01` (*Hatch Cover* — Renn's iconic Ebb 1 round oak targe):
       - 6 individually sculpted 3D cambered weathered-oak planks across the convex `+Z` front face
         (warm heartwood & aged-oak plank alternation, deep chamfered V-seams, `env_heavy_wood` grain normals).
       - Heavy forged wrought-iron tire rim with 16 domed perimeter rivets + 4 cardinal iron rim-clasp plates.
@@ -1424,7 +1424,7 @@ def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
                             rf_b.extend([[a_r + i0, c_r + i1, c_r + i0], [a_r + i0, a_r + i1, c_r + i1]])
                 b.add_mesh(trimesh.Trimesh(vertices=rv_b, faces=rf_b, process=False), mat_ivory, crease_deg=30.0)
     elif sid in ("shd_28", "shd_29"):
-        # `Tempest` (`shd_28`) & `Drowned Porthole` (`shd_29`) — Zero Mech / Deathless Aegis Reactive Riot Shields!
+        # `Tempest` (`shd_28`) & `Drowned Porthole` (`shd_29`) — Bellman / Lamp Court Aegis Reactive Riot Shields!
         # 3 Stacked Angular Ceramic-Titanium Reactive V-Chevron Armor Plates + Recessed Glowing Aegis Conduits!
         mat_conduit_slot = MatSpec(f"{sid}_ConduitTrench", [0.06, 0.07, 0.09, 1.0], 0.55, 0.74, tex_set=None)
         for ci, cy_off in enumerate((+0.19, +0.01, -0.17)):
@@ -1453,7 +1453,7 @@ def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
         hex_trench.apply_translation([0.0, 0.02, boss_z + 0.004])
         b.add_mesh(hex_trench, mat_conduit_slot, crease_deg=28.0)
     elif sid == "shd_24":
-        # `Basalt Hex` (`shd_24`) — 7-Cell Honeycomb Deathless Force-Matrix Shield!
+        # `Basalt Hex` (`shd_24`) — 7-Cell Honeycomb Lamp Court Force-Matrix Shield!
         hex_r = w * 0.115
         hex_offsets = [(0.0, 0.02)] + [
             (hex_r * 1.78 * math.cos(k * math.pi / 3.0), 0.02 + hex_r * 1.78 * math.sin(k * math.pi / 3.0))
@@ -2199,8 +2199,8 @@ def build_base_knight_helm_shell(
 def build_holiday_skin_helm(skin: dict) -> MultiMatGLBBuilder:
     """
     Cycle 07 Bespoke 3D Feast-Day Hood Sculptor (`hlm_09_a` .. `hlm_09_j`):
-    Builds 10 distinct, unmistakable seasonal IB1 v1.1 Easter-egg helmets with `rSpan >= 0.54`
-    and zero neck-gap / zero pauldron collision across all 9 Siris armor sets!
+    Builds 10 distinct, unmistakable seasonal Ebbsworn v1.1 Easter-egg helmets with `rSpan >= 0.54`
+    and zero neck-gap / zero pauldron collision across all 9 Renn armor sets!
     """
     sid = skin["id"]
     crest = skin["helmCrest"]
@@ -3026,7 +3026,7 @@ def build_parametric_helmet(item: dict) -> MultiMatGLBBuilder:
     build_base_knight_helm_shell(b, mat_shell, mat_trim, mat_dark, visor_style=rec["visorStyle"], mat_sec=mat_sec)
 
     if rec.get("faceless"):
-        # Faceted angular Deathless exo-visor plate (replaces bulbous icosphere!)
+        # Faceted angular Lamp Court exo-visor plate (replaces bulbous icosphere!)
         exo_v = np.array([
             [0.0, 0.025, 0.128], [-0.058, 0.065, 0.106], [+0.058, 0.065, 0.106],
             [0.0, 0.122, 0.138], [-0.078, 0.138, 0.082], [+0.078, 0.138, 0.082],
@@ -3213,7 +3213,7 @@ def build_parametric_helmet(item: dict) -> MultiMatGLBBuilder:
         mat_crown_gem = mat_emi if emi_int > 0.05 else MatSpec(f"{hid}_CrownRuby", [0.78, 0.10, 0.16, 1.0], 0.06, 0.06, emissive=[0.18, 0.02, 0.03], tex_set=None)
         add_gothic_fleur_crown(b, n_fleurs=n_fleurs, mat_crown_gold=mat_trim, mat_crown_gem=mat_crown_gem)
 
-    # Deathless Boss & High-Tier Helmet Archetype Sculpting (`hlm_20..31` — Cycle 03 Bespoke Upgrade!)
+    # Lamp Court Boss & High-Tier Helmet Archetype Sculpting (`hlm_20..31` — Cycle 03 Bespoke Upgrade!)
     if horns == "ring_of_demon_horns":
         # `hlm_25` (*Urchin Crown*): Ring of 6 Curved Obsidian Demon Horns rising around the ember coronet!
         for dhi in range(6):
@@ -3276,7 +3276,7 @@ def build_parametric_helmet(item: dict) -> MultiMatGLBBuilder:
                 b.add_mesh(wing_p, mat_trim, crease_deg=26.0)
 
     if arch == "stealth_cowl":
-        # `hlm_24` (*Shadow* / Vile Deathless Cowl): Dome-Conforming Pointed Obsidian Assassin Hood + Cyan Aegis Seam!
+        # `hlm_24` (*Shadow* / Vile Lamp Court Cowl): Dome-Conforming Pointed Obsidian Assassin Hood + Cyan Aegis Seam!
         c_ys = np.linspace(0.028, 0.278, 16)
         c_as = np.linspace(-2.45, +2.45, 25)
         cv_h, cf_h = [], []
@@ -3318,7 +3318,7 @@ def build_parametric_helmet(item: dict) -> MultiMatGLBBuilder:
             seam_eye.apply_translation([sgn * 0.032, 0.128, 0.120])
             b.add_mesh(seam_eye, mat_emi)
     elif arch in ("scifi_exo_helm", "tactical_angular", "aero_speed_helm"):
-        # `hlm_30` (*Fusion* / Zero-Mech), `hlm_31` (*Drowned Dome*), `hlm_27` (*Vim*), `hlm_20` (*Kelp Veil*):
+        # `hlm_30` (*Fusion* / Bellman), `hlm_31` (*Drowned Dome*), `hlm_27` (*Vim*), `hlm_20` (*Kelp Veil*):
         # Dome-Conforming Curved Sagittal Exo-Crest + Canted Ear-Comms + Recessed Branching Aegis HUD Conduits!
         exo_angs = np.linspace(-0.45, +1.55, 14)  # Sweeps smoothly over forehead (+Z) across crown (+Y) to nape (-Z)!
         ev_c, ef_c = [], []
@@ -3575,7 +3575,7 @@ def build_parametric_ring(item: dict) -> MultiMatGLBBuilder:
                     pyr.apply_translation([rx, ry, 0.0])
                     b.add_mesh(pyr, mat_sec if idx_ga % 2 == 0 else mat_gem, crease_deg=22.0)
                 else:
-                    # Angular Pangean chevron rune + circular conduit eyelet seated flush inside the recessed arcane channel!
+                    # Angular Skerrant chevron rune + circular conduit eyelet seated flush inside the recessed arcane channel!
                     rune_ring = trimesh.creation.annulus(r_min=0.0052, r_max=0.0086, height=0.0036, sections=16)
                     rune_ring.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
                     rune_ring.apply_transform(trimesh.transformations.rotation_matrix(float(r_ang), [0, 0, 1]))
@@ -3636,7 +3636,7 @@ def build_parametric_ring(item: dict) -> MultiMatGLBBuilder:
             ic_sp.apply_translation([-(r_major + 0.016) * math.sin(ga_r), (r_major + 0.016) * math.cos(ga_r), (0.011 if gi_r % 2 == 0 else -0.011)])
             b.add_mesh(ic_sp, mat_gem, crease_deg=20.0)
     elif profile == "armored_dragon_scale":
-        # 10 Overlapping Beveled Draconic Scale Scutes along the Dragoor ring shoulders!
+        # 10 Overlapping Beveled Draconic Scale Scutes along the Leviathan ring shoulders!
         for dsi in range(10):
             dsa = (dsi / 10.0) * 2.0 * math.pi
             if abs(math.sin(dsa)) < 0.35 and math.cos(dsa) > 0.0:
@@ -3795,7 +3795,7 @@ def render_shr_icons_and_sheets(
                 cell[0:2, :] = cell[-2:, :] = cell[:, 0:2] = cell[:, -2:] = [62, 74, 94]
                 return cell
 
-            # Panel 1 (TL): Etched Pangean Rune Greatswords (`wpn_04` First Light & `wpn_44` Leviathan Tooth)
+            # Panel 1 (TL): Etched Skerrant Rune Greatswords (`wpn_04` First Light & `wpn_44` Leviathan Tooth)
             p_tl = _render_pair("wpn_04", 20.0, 10.0, 1.22, -0.52, "wpn_44", 22.0, 10.0, 1.22, -0.52)
             # Panel 2 (TR): Gothic Fleur-de-Lis Crowned Crusader `hlm_26` Keeper's Circlet & Grid-Free `hlm_23` Lens Hood
             p_tr = _render_pair("hlm_26", 24.0, 12.0, 1.12, 0.0, "hlm_23", 24.0, 10.0, 1.12, 0.0)
@@ -3824,11 +3824,11 @@ def render_shr_icons_and_sheets(
                 ("wpn_53", 20.0, 10.0, 1.20, -0.52, "wpn_53 Bellman's Clapper (Split-Rail Tech)"),
                 ("shd_25", 24.0, 12.0, 1.12, 0.0,   "shd_25 Leviathan Scale Shield"),
                 ("shd_28", 24.0, 12.0, 1.12, 0.0,   "shd_28 Tempest (Aegis Riot)"),
-                # Row 3: Dark Aegis Shield + Deathless Boss Helmets
+                # Row 3: Dark Aegis Shield + Lamp Court Boss Helmets
                 ("shd_29", 24.0, 12.0, 1.12, 0.0,   "shd_29 Drowned Porthole (Aegis)"),
                 ("hlm_24", 26.0, 12.0, 1.12, 0.0,   "hlm_24 Shadow (Vile Cowl)"),
                 ("hlm_28", 26.0, 12.0, 1.12, 0.0,   "hlm_28 Colossal (Juggernaut)"),
-                ("hlm_30", 26.0, 12.0, 1.12, 0.0,   "hlm_30 Fusion (Zero-Mech Exo)"),
+                ("hlm_30", 26.0, 12.0, 1.12, 0.0,   "hlm_30 Fusion (Bellman Exo)"),
             ]
             tiles = []
             for gid, yaw, pitch, zm, rz, title in exotic_specs:
@@ -3923,8 +3923,8 @@ def render_shr_icons_and_sheets(
 
         if preview_tag == "iter06":
             # Render Cycle 06 `iter06_fierce_dragoor_osseous_sheet.png` (`1536x1024` = `2 rows x 3 cols` of `512x512` @ `2x SSAA`)!
-            # Row 1: `shd_25` (*Leviathan Scale*) Front Close-Up | `shd_25` 3/4 Angle | Equipped on Siris `Helio + Ebbsworn` Store Portrait!
-            # Row 2: `shd_05` (*Osseous*) Front Close-Up      | `shd_05` 3/4 Angle | Equipped on Siris `Night + Tarred Cowl + Leviathan Tooth`!
+            # Row 1: `shd_25` (*Leviathan Scale*) Front Close-Up | `shd_25` 3/4 Angle | Equipped on Renn `Helio + Ebbsworn` Store Portrait!
+            # Row 2: `shd_05` (*Osseous*) Front Close-Up      | `shd_05` 3/4 Angle | Equipped on Renn `Night + Tarred Cowl + Leviathan Tooth`!
             from PIL import ImageDraw
 
             def _label_cell(rgba_arr: np.ndarray, title: str) -> np.ndarray:
@@ -3982,12 +3982,12 @@ def render_shr_icons_and_sheets(
             r1 = np.concatenate([
                 _label_cell(rprev.render_single_view(d25, bmin25, bmax25, 512, 512, yaw_deg=0.0, pitch_deg=6.0, zoom=1.18, ssaa=2), "shd_25 Leviathan Scale | Front Wyvern Skull (42 deg Scowl)"),
                 _label_cell(rprev.render_single_view(d25, bmin25, bmax25, 512, 512, yaw_deg=28.0, pitch_deg=12.0, zoom=1.16, ssaa=2), "shd_25 Leviathan Scale | 3/4 Snout, Brow Overhang & 10 Fangs"),
-                _render_equipped("arm_06", "hlm_23", "wpn_43", "shd_25", "Store Portrait: Helio + Dead Reckoning + Fierce Dragoor"),
+                _render_equipped("arm_06", "hlm_23", "wpn_43", "shd_25", "Store Portrait: Helio + Dead Reckoning + Fierce Leviathan"),
             ], axis=1)
             r2 = np.concatenate([
                 _label_cell(rprev.render_single_view(d05, bmin05, bmax05, 512, 512, yaw_deg=0.0, pitch_deg=6.0, zoom=1.18, ssaa=2), "shd_05 Osseous | Front Wyvern Skull & 3D Rib-Blades"),
                 _label_cell(rprev.render_single_view(d05, bmin05, bmax05, 512, 512, yaw_deg=28.0, pitch_deg=12.0, zoom=1.16, ssaa=2), "shd_05 Osseous | 3/4 Predatory Maxilla & Curved Horns"),
-                _render_equipped("arm_07", "hlm_11", "wpn_44", "shd_05", "Store Portrait: Night + Tarred Cowl + Dragoor + Osseous"),
+                _render_equipped("arm_07", "hlm_11", "wpn_44", "shd_05", "Store Portrait: Night + Tarred Cowl + Leviathan + Osseous"),
             ], axis=1)
 
             out_06 = PREVIEWS_DIR / "iter06_fierce_dragoor_osseous_sheet.png"
@@ -4044,7 +4044,7 @@ def render_shr_icons_and_sheets(
 
 def normalize_shield_forearm_scale(b: MultiMatGLBBuilder, shape: str) -> MultiMatGLBBuilder:
     """
-    Normalizes all 29 shields (`shd_01..29`) to authentic IB1 forearm dimensions (`#106` V4.1):
+    Normalizes all 29 shields (`shd_01..29`) to authentic Ebbsworn forearm dimensions (`#106` V4.1):
       - Round/buckler shields: `0.50m–0.53m` diameter (`W <= 0.53m, H <= 0.53m`)
       - Hexagonal shields: `0.55m–0.56m` height (`W <= 0.51m`)
       - Heater/kite/sunburst/pavise/tower shields: `0.62m–0.675m` max Y height, `<= 0.515m` max X width
@@ -4092,7 +4092,7 @@ def normalize_shield_forearm_scale(b: MultiMatGLBBuilder, shape: str) -> MultiMa
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build IB1 Shields (29), Helmets (41), & Rings (23)")
+    parser = argparse.ArgumentParser(description="Build Ebbsworn Shields (29), Helmets (41), & Rings (23)")
     parser.add_argument("--icons", action="store_true", help="Render 256x256 RGBA .webp icons")
     parser.add_argument("--helmets-only", action="store_true", help="Regenerate only hlm_*.glb files")
     parser.add_argument("--preview-tag", default=None, help="Render hero sheets (e.g. v1, v2) to build/previews/")

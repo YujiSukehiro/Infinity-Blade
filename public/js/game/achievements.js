@@ -147,9 +147,9 @@ const REQUIRED_UPPER_CHEST_IDS = Object.freeze([
  * Verifies the notorious "Waste Not, Want Not" single-run condition:
  * 1. Player visited EVERY node in MAX_LOOT_UPPER_ROUTE (NODE_01..NODE_11 including NODE_03B, NODE_06, NODE_07, NODE_08)
  *    without taking the Well shortcut.
- * 2. Player opened all 6 Upper Castle chests (chest_01..chest_06).
+ * 2. Player opened all 6 Upper Stack chests (chest_01..chest_06).
  * 3. Player collected 100% of world Gold Bags & Potions that spawned on those upper-route nodes during this run.
- * 4. Player defeated Raidriar on NODE_11 to complete the unbroken run.
+ * 4. Player defeated the Keeper on NODE_11 to complete the unbroken run.
  */
 export function checkWasteNotWantNotRun(slotState) {
   if (!slotState || !slotState.currentRun) return false;
@@ -215,19 +215,19 @@ export function evaluateAndUnlockAchievements(slotState, event = {}, timestampIs
   if (slotState.bloodline <= -10 || slotState.darkMechUnlocked || slotState.unlockFlags?.reachedNegativeBloodline10) {
     grant('ach_below_the_waterline');
   }
-  if (event.type === 'ENDING_A_JOIN_RAIDRIAR' || slotState.joinedGodKing || slotState.unlockFlags?.joinedGodKing) {
-    slotState.joinedGodKing = true;
-    if (slotState.unlockFlags) slotState.unlockFlags.joinedGodKing = true;
+  if (event.type === 'ENDING_TEND_CROWN_LIFTED' || slotState.tendedLight || slotState.unlockFlags?.tendedLight) {
+    slotState.tendedLight = true;
+    if (slotState.unlockFlags) slotState.unlockFlags.tendedLight = true;
     grant('ach_off_the_chart');
   }
   const totalGkKills = Math.max(slotState.godKingKillsTotal ?? 0, slotState.godKingKills ?? 0);
-  if (event.type === 'ENDING_B_GOD_KING_SLAIN' || totalGkKills >= 1 || slotState.defeatedGodKing) {
+  if (event.type === 'ENDING_BREAK_LENS_BROKEN' || totalGkKills >= 1 || slotState.defeatedGodKing) {
     grant('ach_lamp_out');
   }
   if (totalGkKills >= 5) {
     grant('ach_lens_breaker');
   }
-  if (event.type === 'ENDING_B_GOD_KING_SLAIN' && checkWasteNotWantNotRun(slotState)) {
+  if (event.type === 'ENDING_BREAK_LENS_BROKEN' && checkWasteNotWantNotRun(slotState)) {
     grant('ach_nothing_overboard');
   }
   if (event.type === 'OBELISK_ACTIVATED' || slotState.obeliskUnlocked) {
@@ -238,7 +238,7 @@ export function evaluateAndUnlockAchievements(slotState, event = {}, timestampIs
   if ((cells.kuero && cells.gortoel && cells.ealoseum) || (flags.slainKuero && flags.slainGortoel && flags.slainEaloseum)) {
     grant('ach_officers_below');
   }
-  if (event.type === 'ENDING_C_ARCHARIN_SLAIN' || slotState.newGamePlusEligible || slotState.defeatedZeroMech) {
+  if (event.type === 'ENDING_ROOT_STALK_CUT' || slotState.newGamePlusEligible || slotState.defeatedZeroMech) {
     grant('ach_all_hands_answered');
   }
   if (
@@ -246,7 +246,7 @@ export function evaluateAndUnlockAchievements(slotState, event = {}, timestampIs
     ((slotState.ngPlusCycle ?? 0) >= 1 &&
       ((slotState.ngPlusBloodlinesCompleted ?? 0) >= 1 ||
         (slotState.bloodline ?? 1) >= 2 ||
-        event.type === 'ENDING_C_ARCHARIN_SLAIN'))
+        event.type === 'ENDING_ROOT_STALK_CUT'))
   ) {
     grant('ach_hand_of_every_trade');
   }

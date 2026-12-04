@@ -66,7 +66,7 @@
       "architecture": "Template-Free Autoregressive Transformer with Diffusion-Assisted Joint Localization (`riganything_ckpt.pt`)",
       "checkpointBytesApprox": 2395000000,
       "hubDir": "models--Isabellaliu--RigAnything",
-      "role": "Drop-In Plug-and-Play Adapter Supported (template-free arbitrary creature topologies; IB1 uses strict 59-bone UE5 humanoid rig)",
+      "role": "Drop-In Plug-and-Play Adapter Supported (template-free arbitrary creature topologies; Ebbsworn uses strict 59-bone UE5 humanoid rig)",
       "purePyTorch": false,
       "cached": false,
       "snapshot": null
@@ -226,7 +226,7 @@
         "architecture": "Template-Free Autoregressive Transformer with Diffusion-Assisted Joint Localization (`riganything_ckpt.pt`)",
         "checkpointBytesApprox": 2395000000,
         "hubDir": "models--Isabellaliu--RigAnything",
-        "role": "Drop-In Plug-and-Play Adapter Supported (template-free arbitrary creature topologies; IB1 uses strict 59-bone UE5 humanoid rig)",
+        "role": "Drop-In Plug-and-Play Adapter Supported (template-free arbitrary creature topologies; Ebbsworn uses strict 59-bone UE5 humanoid rig)",
         "purePyTorch": false,
         "cached": false,
         "snapshot": null

@@ -93,7 +93,7 @@ import { Vec3 } from '../public/js/engine/math.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-test('1. Castle Node Graph & castle_nodes.json 1:1 structural & canonical ID integrity', () => {
+test('1. Stack Node Graph & castle_nodes.json 1:1 structural & canonical ID integrity', () => {
   const jsonPath = path.join(ROOT_DIR, 'public/assets/data/castle_nodes.json');
   const parsedJson = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
   assert.deepEqual(parsedJson, JSON.parse(JSON.stringify(CASTLE_NODES_CATALOG)));
@@ -143,7 +143,7 @@ test('1. Castle Node Graph & castle_nodes.json 1:1 structural & canonical ID int
     }
     if (node.encounter) {
       for (const tid of node.encounter.titanPool) {
-        assert.ok(validTitans.has(tid), `Invalid Titan ID ${tid} in ${nodeId}`);
+        assert.ok(validTitans.has(tid), `Invalid Wrecker ID ${tid} in ${nodeId}`);
       }
       if (node.encounter.fixedTitanId) {
         assert.ok(validTitans.has(node.encounter.fixedTitanId));
@@ -176,25 +176,25 @@ test('2. Catmull-Rom camera rail interpolation & exploration pan limits', () => 
   assert.deepEqual(clampNodeLookPan('NODE_04', 'inspect', 60, -25), { yawDeg: 35, pitchDeg: -15 });
 });
 
-test('3. Pangean screenplay, verbatim canonical lines & Klatt formant voice_lines.json sync', () => {
+test('3. Skerrant screenplay, verbatim canonical lines & Klatt formant voice_lines.json sync', () => {
   const jsonPath = path.join(ROOT_DIR, 'public/assets/data/voice_lines.json');
   const parsedJson = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
   assert.deepEqual(parsedJson, JSON.parse(JSON.stringify(VOICE_LINES_CATALOG)));
 
-  // Canonical Bloodline vow
-  assert.equal(VOICE_LINES.vo_03_cliff_avenge_vow.pangeanText, 'Padre, vego vonzé.');
-  assert.equal(VOICE_LINES.vo_03_cliff_avenge_vow.englishSubtitle, 'Father, I will avenge you.');
+  // Canonical Ebb vow
+  assert.equal(VOICE_LINES.vo_03_renn_two_hundred_twelve.pangeanText, 'Two hundred and twelve. Start again.');
+  assert.equal(VOICE_LINES.vo_03_renn_two_hundred_twelve.englishSubtitle, 'Two hundred and twelve. Start again.');
 
-  // Verbatim Ealoseum lines
-  assert.equal(VOICE_LINES.vo_21_ealoseum_found_a_way.englishSubtitle, "He's found a way, hasn't he?");
-  assert.match(VOICE_LINES.vo_23_ealoseum_puppet_truly_die.englishSubtitle, /time for one of us to truly die/);
+  // Verbatim the Briner lines
+  assert.equal(VOICE_LINES.vo_21_briner_piece_of_it.englishSubtitle, "You're carrying a piece of it, aren't you?");
+  assert.match(VOICE_LINES.vo_23_briner_kept_in_salt.englishSubtitle, /one of us goes in the cask/);
 
-  // Verbatim Archarin reveal lines
+  // Verbatim the Cantor reveal lines
   assert.equal(
-    VOICE_LINES.vo_25_archarin_bloodline_strong.englishSubtitle,
-    'Heh - the bloodline has indeed grown strong. You are most impressive.'
+    VOICE_LINES.vo_25_cantor_true_eye.englishSubtitle,
+    'A true eye, pilot. You held your course all the way down.'
   );
-  assert.equal(VOICE_LINES.vo_28_siris_who_are_you_shout.englishSubtitle, 'WHO ARE YOU!');
+  assert.equal(VOICE_LINES.vo_28_renn_name_it.englishSubtitle, 'Give it a name.');
 
   // Every voice line must have valid Klatt formant synthesis trajectories & audio path
   assert.equal(Object.keys(VOICE_LINES).length, 33);
@@ -206,7 +206,7 @@ test('3. Pangean screenplay, verbatim canonical lines & Klatt formant voice_line
     assert.ok(line.klattCues.some((c) => c.voiced && c.f1Hz > 200 && c.f2Hz > 700));
   }
 
-  // Generational card rules: BL1 = always 20 YEARS LATER; BL2+ = 18..21 YEARS LATER
+  // ebb card rules: BL1 = always 20 TIDES UNDER; BL2+ = 18..21 TIDES UNDER
   assert.equal(formatGenerationalCard(1, () => 0.99).yearsLater, 20);
   for (let i = 0; i < 20; i++) {
     const card = formatGenerationalCard(3, createSeededRng(i + 1));
@@ -214,7 +214,7 @@ test('3. Pangean screenplay, verbatim canonical lines & Klatt formant voice_line
   }
 });
 
-test('4. Prologue -> Bloodline 1 starter stats, forks, and Elevator infinite grind loop', () => {
+test('4. Prologue -> Ebb 1 starter stats, forks, and Elevator infinite grind loop', () => {
   const slot = createFreshSaveSlot(0);
   assert.equal(slot.mode, 'Prologue');
   assert.equal(slot.currentNodeId, 'NODE_00');
@@ -231,14 +231,14 @@ test('4. Prologue -> Bloodline 1 starter stats, forks, and Elevator infinite gri
   assert.deepEqual(slot.ownedItems, STARTER_OWNED_ITEMS);
   assert.equal(slot.maxHP, 600);
   assert.ok(slot.unlockedAchievements.ach_first_ebb);
-  assert.equal(res.generationalCard.headline, '20 YEARS LATER');
+  assert.equal(res.generationalCard.headline, '20 TIDES UNDER');
 
-  // Bloodline 1 Fight #1 on NODE_01 MUST be Level 1 Figurehead-Bearer (titan_09)
+  // Ebb 1 Fight #1 on NODE_01 MUST be Level 1 Figurehead-Bearer (titan_09)
   const e1Spec = computeNodeEncounterSpec('NODE_01', slot);
   assert.equal(e1Spec.titanId, 'titan_09');
   assert.equal(e1Spec.level, 1);
 
-  // Fork A on Bloodline 1: Stone Well (NODE_12) MUST be locked; only NODE_03A available
+  // Fork A on Ebb 1: Stone Well (NODE_12) MUST be locked; only NODE_03A available
   recordNodeVictory(slot, 'NODE_01');
   advanceToCastleNode(slot, 'NODE_02');
   const forkALinksBL1 = getAvailableOutgoingLinks('NODE_02', {
@@ -261,7 +261,7 @@ test('4. Prologue -> Bloodline 1 starter stats, forks, and Elevator infinite gri
   recordNodeVictory(slot, 'NODE_09');
   assert.ok(slot.currentRun.clearedEncounterNodes.includes('NODE_09'));
 
-  // Descend to Obelisk (NODE_14A) and climb stairs (NODE_14B) back to Elevator (NODE_09)
+  // Descend to Tide Door (NODE_14A) and climb stairs (NODE_14B) back to Elevator (NODE_09)
   advanceToCastleNode(slot, 'NODE_14A');
   const obeliskFail = activateObeliskInDungeon(slot);
   assert.equal(obeliskFail.unlocked, false);
@@ -274,10 +274,10 @@ test('4. Prologue -> Bloodline 1 starter stats, forks, and Elevator infinite gri
   assert.equal(slot.currentNodeId, 'NODE_09');
 });
 
-test('5. Secret Negative Bloodlines (-1 to -10), Dark Mech unlock, and Restart Bloodline 1', () => {
+test('5. Secret Spring Tides (-1 to -10), Drowned Bellman unlock, and Restart at Ebb 1', () => {
   const slot = createFreshSaveSlot(1);
 
-  // Trigger secret Negative Bloodline by dying in NODE_00 without landing counter-hits
+  // Trigger secret Spring Tide by dying in NODE_00 without landing counter-hits
   const negRes = triggerNegativeBloodlineFromPrologue(slot, {
     landedCounterHitsInTutorial: 0,
     selectedRestartCastle: true
@@ -289,11 +289,11 @@ test('5. Secret Negative Bloodlines (-1 to -10), Dark Mech unlock, and Restart B
   assert.equal(slot.maxHP, 3120);
   assert.ok(slot.unlockedAchievements.ach_sounding_taken);
 
-  // In Bloodline -1, regular castle Titans scale immediately to Level 51+!
+  // In Ebb -1, regular castle Wreckers scale immediately to Level 51+!
   const negTitanSpec = computeNodeEncounterSpec('NODE_01', slot);
   assert.ok(negTitanSpec.level >= 51, `Expected Lv >= 51 in BL -1, got ${negTitanSpec.level}`);
 
-  // Progress down from Bloodline -1 to Bloodline -10
+  // Progress down from Ebb -1 to Ebb -10
   for (let step = 0; step < 9; step++) {
     handlePlayerDeath(slot);
   }
@@ -301,7 +301,7 @@ test('5. Secret Negative Bloodlines (-1 to -10), Dark Mech unlock, and Restart B
   assert.equal(slot.darkMechUnlocked, true);
   assert.ok(slot.unlockedAchievements.ach_below_the_waterline);
 
-  // Give player earned gold & level, then "Restart Bloodline 1"
+  // Give player earned gold & level, then "Restart at Ebb 1"
   slot.gold = 85000;
   slot.level = 18;
   restartBloodlineOne(slot);
@@ -314,7 +314,7 @@ test('5. Secret Negative Bloodlines (-1 to -10), Dark Mech unlock, and Restart B
   assert.equal(slot.darkMechUnlocked, true);
 });
 
-test('6. Endings A & B, Raidriar scaling/immunity, and "Waste Not, Want Not" 100% run verification', () => {
+test('6. Endings A & B, the Keeper scaling/immunity, and "Waste Not, Want Not" 100% run verification', () => {
   const slot = createFreshSaveSlot(2);
   completePrologueNormal(slot, { seed: 42 });
 
@@ -378,7 +378,7 @@ test('6. Endings A & B, Raidriar scaling/immunity, and "Waste Not, Want Not" 100
   recordNodeVictory(slot, 'NODE_09');
   assert.equal(openCastleChest(slot, 'NODE_09', { rng: () => 0.9 }).opened, true);
 
-  // NODE_10 (Dark Knight) -> NODE_11 (Raidriar Lv 50)
+  // NODE_10 (Shingle Reeve) -> NODE_11 (the Keeper Lv 50)
   advanceToCastleNode(slot, 'NODE_10');
   collectAllAtCurrentNode();
   recordNodeVictory(slot, 'NODE_10');
@@ -390,18 +390,18 @@ test('6. Endings A & B, Raidriar scaling/immunity, and "Waste Not, Want Not" 100
   assert.equal(gkSpec1.level, 50);
   assert.equal(gkSpec1.maxHP, 6500);
   assert.equal(gkSpec1.magicAndElementalImmune, false);
-  assert.equal(gkSpec1.midFightJoinPromptAtHPFraction, 0.33);
-  assert.equal(gkSpec1.preFightCutscene.id, 'SCENE_04A_THRONE_CONFRONTATION_FIRST');
+  assert.equal(gkSpec1.midFightLensChoiceAtHPFraction, 0.33);
+  assert.equal(gkSpec1.preFightCutscene.id, 'SCENE_04A_LANTERN_FIRST');
 
   assert.equal(checkWasteNotWantNotRun(slot), true);
 
-  // Refuse "Join Me" -> Slay Raidriar (Ending B)
-  const refuseRes = resolveGodKingMidFightChoice(slot, 'CHOICE_RECLAIM_SWORD');
-  assert.equal(refuseRes.resumesCombatPhase2, true);
+  // Refuse TEND -> Slay the Keeper (Ending: Break)
+  const breakRes = resolveGodKingMidFightChoice(slot, 'CHOICE_BREAK_LENS');
+  assert.equal(breakRes.resumesCombatPhase2, true);
 
   const endB = completeGodKingVictory(slot);
-  assert.equal(endB.endingCode, 'ENDING_B');
-  assert.equal(endB.hologramType, 'GLOBAL_CITADEL_BEACONS');
+  assert.equal(endB.endingCode, 'ENDING_BREAK');
+  assert.equal(endB.hologramType, 'LIGHT_THROUGH_FLOORBOARDS');
   assert.equal(endB.infinityBladeGrantedFree, false);
   assert.equal(endB.infinityBladeStorePriceGold, 514900);
   assert.ok(!slot.ownedItems.includes('wpn_43'), 'Dead Reckoning must NOT be granted free');
@@ -410,25 +410,25 @@ test('6. Endings A & B, Raidriar scaling/immunity, and "Waste Not, Want Not" 100
   assert.ok(slot.unlockedAchievements.ach_ebb_and_flood);
   assert.equal(slot.bloodline, 2);
 
-  // On Bloodline 2, Raidriar is now Level 100, 100% Magic & Elemental Immune, and plays Reborn cutscene!
+  // On Ebb 2, the Keeper is now Level 100, 100% Magic & Elemental Immune, and plays Reborn cutscene!
   const gkSpec2 = computeNodeEncounterSpec('NODE_11', slot);
   assert.equal(gkSpec2.level, 100);
   assert.equal(gkSpec2.maxHP, 19500);
   assert.equal(gkSpec2.magicAndElementalImmune, true);
-  assert.equal(gkSpec2.preFightCutscene.id, 'SCENE_04B_THRONE_CONFRONTATION_REBORN');
+  assert.equal(gkSpec2.preFightCutscene.id, 'SCENE_04B_LANTERN_NEW_KEEPER');
 
-  // Test Ending A ("Join Me" -> "Not In Kansas") without incrementing godKingKills
-  const endA = resolveGodKingMidFightChoice(slot, 'CHOICE_JOIN_RAIDRIAR');
-  assert.equal(endA.endingCode, 'ENDING_A');
+  // Test Ending: Tend (TEND -> "Off the Chart") without incrementing godKingKills
+  const endA = resolveGodKingMidFightChoice(slot, 'CHOICE_TEND_LIGHT');
+  assert.equal(endA.endingCode, 'ENDING_TEND');
   assert.ok(slot.unlockedAchievements.ach_off_the_chart);
   assert.equal(slot.godKingKills, 1);
   assert.equal(slot.bloodline, 3);
 });
 
-test('7. Dungeon Obelisk, Soul Cells (Dragoor Drops), Zero-Heal Archarin Mirror Duel, Ending C & NewGame+', () => {
+test('7. Throat Tide Door, Throat vaults (Leviathan Drops), Zero-Heal the Cantor Mirror Duel, Ending: The Root & NewGame+', () => {
   const slot = createFreshSaveSlot(3);
   completePrologueNormal(slot);
-  // Advance to Bloodline 2 so Well shortcut (FORK_A -> NODE_12) is open, and buy Dead Reckoning (wpn_43)
+  // Advance to Ebb 2 so Well shortcut (FORK_A -> NODE_12) is open, and buy Dead Reckoning (wpn_43)
   handlePlayerDeath(slot);
   assert.equal(slot.bloodline, 2);
 
@@ -452,12 +452,12 @@ test('7. Dungeon Obelisk, Soul Cells (Dragoor Drops), Zero-Heal Archarin Mirror 
   recordNodeVictory(slot, 'NODE_13');
   advanceToCastleNode(slot, 'NODE_14A');
 
-  // Activate Obelisk with wpn_43 -> unlocks all 3 Soul Cells
+  // Activate Tide Door with wpn_43 -> unlocks all 3 Throat vaults
   const obRes = activateObeliskInDungeon(slot);
   assert.equal(obRes.unlocked, true);
   assert.ok(slot.unlockedAchievements.ach_tide_door);
 
-  // Clear Kuero (NODE_15 -> rng_17 Leviathan Barb), Gortoel (NODE_16 -> shd_25 Leviathan Scale), Ealoseum (NODE_17 -> wpn_44 Leviathan Tooth)
+  // Clear the Tallywife (NODE_15 -> rng_17 Leviathan Barb), the Windlass (NODE_16 -> shd_25 Leviathan Scale), the Briner (NODE_17 -> wpn_44 Leviathan Tooth)
   advanceToCastleNode(slot, 'NODE_15');
   assert.equal(computeNodeEncounterSpec('NODE_15', slot).level, 50);
   assert.equal(recordNodeVictory(slot, 'NODE_15').droppedItemId, 'rng_17');
@@ -487,16 +487,16 @@ test('7. Dungeon Obelisk, Soul Cells (Dragoor Drops), Zero-Heal Archarin Mirror 
     playerBaseSlashDmg: 1000
   });
   assert.equal(archarinSpec.titanId, 'titan_08');
-  assert.equal(archarinSpec.maxHP, 15600, 'Archarin must mirror 100% of Player MaxHP');
-  assert.equal(archarinSpec.slashDamage, 1150, 'Archarin deals 1.15x Player BaseSlashDmg');
+  assert.equal(archarinSpec.maxHP, 15600, 'the Cantor must mirror 100% of Player MaxHP');
+  assert.equal(archarinSpec.slashDamage, 1150, 'the Cantor deals 1.15x Player BaseSlashDmg');
   assert.equal(archarinSpec.zeroHealTransition, true);
 
   const endC = completeRebirthChamberVictory(slot);
-  assert.equal(endC.endingCode, 'ENDING_C');
-  assert.equal(endC.hologramType, 'PLANET_EARTH_AND_SHATTERED_MOON');
+  assert.equal(endC.endingCode, 'ENDING_ROOT');
+  assert.equal(endC.hologramType, 'ANOTHER_LIGHT_UP_THE_COAST');
   assert.ok(slot.unlockedAchievements.ach_all_hands_answered);
 
-  // Enter New Game+ (Cycle 1): wipes gold & gear to 4 starter items, keeps Level & allocatedStats, scales Titans +50 / Dungeon +100!
+  // Enter New Game+ (Cycle 1): wipes gold & gear to 4 starter items, keeps Level & allocatedStats, scales Wreckers +50 / Throat +100!
   const ngRes = startNewGamePlus(slot);
   assert.equal(ngRes.ngPlusCycle, 1);
   assert.equal(slot.gold, 0);
@@ -506,11 +506,11 @@ test('7. Dungeon Obelisk, Soul Cells (Dragoor Drops), Zero-Heal Archarin Mirror 
   assert.equal(ngRes.masteryTargetMultiplier, 2);
 
   const ngTitan1 = computeNodeEncounterSpec('NODE_01', slot);
-  assert.ok(ngTitan1.level >= 51, `Expected NG+ NODE_01 Titan Lv >= 51, got ${ngTitan1.level}`);
-  assert.equal(computeNodeEncounterSpec('NODE_15', slot).level, 150, 'Kuero scales +100 per NG+');
-  assert.equal(computeNodeEncounterSpec('NODE_17', slot).level, 250, 'Ealoseum scales +100 per NG+');
+  assert.ok(ngTitan1.level >= 51, `Expected NG+ NODE_01 Wrecker Lv >= 51, got ${ngTitan1.level}`);
+  assert.equal(computeNodeEncounterSpec('NODE_15', slot).level, 150, 'the Tallywife scales +100 per NG+');
+  assert.equal(computeNodeEncounterSpec('NODE_17', slot).level, 250, 'the Briner scales +100 per NG+');
 
-  // Completing an NG+ Bloodline awards "New Mastery"
+  // Completing an NG+ Ebb awards "New Mastery"
   continueCurrentCycleAfterArcharin(slot);
   assert.ok(slot.unlockedAchievements.ach_hand_of_every_trade);
 });
@@ -533,12 +533,12 @@ test('8. Update 1.3 Arena Modes (Survivor zero-auto-heal & 1v1 Multiplayer Comeb
   }
   assert.ok(slot.unlockedAchievements.ach_dry_dock_standing);
 
-  // Multiplayer 1v1 Match: Best-of-7 (First to 4), Comeback Gold > Winner Gold, 6 Titan tiers
+  // Multiplayer 1v1 Match: Best-of-7 (First to 4), Comeback Gold > Winner Gold, 6 Wrecker tiers
   assert.equal(ARENA_PLAYABLE_TITANS.length, 6);
   const mp = new MultiplayerArenaMatch(slot, { playerRole: 'titan' });
   assert.equal(mp.stabCirclesEnabled, false);
 
-  const r1 = mp.recordRoundResult('knight'); // Titan loses R1 -> gets higher comeback gold!
+  const r1 = mp.recordRoundResult('knight'); // Wrecker loses R1 -> gets higher comeback gold!
   assert.ok(r1.loserPayout > r1.winnerPayout);
   assert.equal(mp.titanGold, 500 + r1.loserPayout);
 
@@ -582,7 +582,7 @@ test('9. Seamless cross-module SaveSlotState compatibility with progression_xp.j
   assert.equal(totalsBL1.totalStats.magic, 10);
   assert.equal(totalsBL1.occupiedSlotCount, 4);
 
-  // Before defeating Raidriar, wpn_43 (Dead Reckoning) is locked in Store; after Ending B, it unlocks!
+  // Before defeating the Keeper, wpn_43 (Dead Reckoning) is locked in Store; after Ending: Break, it unlocks!
   assert.equal(isItemUnlockedInStore('wpn_43', slot), false);
   completeGodKingVictory(slot);
   assert.equal(slot.unlockFlags.defeatedGodKing, true);
@@ -591,10 +591,10 @@ test('9. Seamless cross-module SaveSlotState compatibility with progression_xp.j
 
 test('10. All 18 Cutscenes Camera Choreography, forge_shared_clips.glb Binary Verification & Boss Intros', () => {
   const cutsceneIds = Object.keys(CUTSCENES);
-  assert.equal(cutsceneIds.length, 18, 'Expected all 18 directed cutscenes (including Kuero, Gortoel, Zero Mech intros)');
-  assert.ok(CUTSCENES.SCENE_07B_KUERO_INTRO);
-  assert.ok(CUTSCENES.SCENE_07C_GORTOEL_INTRO);
-  assert.ok(CUTSCENES.SCENE_08A_ZEROMECH_INTRO);
+  assert.equal(cutsceneIds.length, 18, 'Expected all 18 directed cutscenes (including the Tallywife, the Windlass, Bellman intros)');
+  assert.ok(CUTSCENES.SCENE_07B_TALLYWIFE);
+  assert.ok(CUTSCENES.SCENE_07C_WINDLASS);
+  assert.ok(CUTSCENES.SCENE_08A_BELLMAN);
 
   // Parse binary GLB JSON chunk directly from `forge_shared_clips.glb` to verify 100% real animation clip names
   const glbBuf = fs.readFileSync(path.join(ROOT_DIR, 'public/assets/models/characters/forge_shared_clips.glb'));
@@ -607,7 +607,7 @@ test('10. All 18 Cutscenes Camera Choreography, forge_shared_clips.glb Binary Ve
   }
 
   const playableKinds = new Set(['dialogue', 'action', 'gesture', 'camera_crane', 'camera_orbit']);
-  const sirisSpeakerProfiles = new Set(['SIRIS_DESCENDANT', 'PROLOGUE_ANCESTOR']);
+  const sirisSpeakerProfiles = new Set(['HERO_PILOT', 'WREN_MATE']);
 
   for (const scene of Object.values(CUTSCENES)) {
     assert.ok(
@@ -645,7 +645,7 @@ test('10. All 18 Cutscenes Camera Choreography, forge_shared_clips.glb Binary Ve
         const sPos = beat.sirisPos || defaultSirisPos;
         const tPos = beat.titanPos || defaultTitanPos;
         const speakerPos = isSirisSpeaker ? sPos : tPos;
-        // Siris faces -Z toward Titan; Titan faces +Z toward Siris
+        // Renn faces -Z toward Wrecker; Wrecker faces +Z toward Renn
         const fwdX = isSirisSpeaker ? (tPos[0] - sPos[0]) : (sPos[0] - tPos[0]);
         const fwdZ = isSirisSpeaker ? (tPos[2] - sPos[2]) : (sPos[2] - tPos[2]);
         const fwdLen = Math.hypot(fwdX, fwdZ) || 1.0;
@@ -673,21 +673,21 @@ test('10. All 18 Cutscenes Camera Choreography, forge_shared_clips.glb Binary Ve
 
   // Verify shot/reverse-shot camera cuts on multi-dialogue scenes (`SCENE_04A` & `SCENE_08B`)
   assert.notDeepEqual(
-    CUTSCENES.SCENE_04A_THRONE_CONFRONTATION_FIRST.beats[0].eyeFrom,
-    CUTSCENES.SCENE_04A_THRONE_CONFRONTATION_FIRST.beats[1].eyeFrom,
-    'SCENE_04A must cut from wide Throne Dais (gold_04) to reverse OTS on Siris'
+    CUTSCENES.SCENE_04A_LANTERN_FIRST.beats[0].eyeFrom,
+    CUTSCENES.SCENE_04A_LANTERN_FIRST.beats[1].eyeFrom,
+    'SCENE_04A must cut from wide Throne Dais (gold_04) to reverse OTS on Renn'
   );
-  assert.equal(CUTSCENES.SCENE_08B_ARCHARIN_REVEAL.beats.length, 8);
+  assert.equal(CUTSCENES.SCENE_08B_THE_ROOT.beats.length, 8);
 
-  // Verify Soul Cell & Rebirth Chamber preFightCutscene wiring + Negative Bloodline generational card
+  // Verify Throat vault & Root preFightCutscene wiring + Spring Tide ebb card
   const slot = createFreshSaveSlot(0);
   completePrologueNormal(slot);
-  assert.equal(computeNodeEncounterSpec('NODE_15', slot).preFightCutscene.id, 'SCENE_07B_KUERO_INTRO');
-  assert.equal(computeNodeEncounterSpec('NODE_16', slot).preFightCutscene.id, 'SCENE_07C_GORTOEL_INTRO');
-  assert.equal(computeNodeEncounterSpec('NODE_17', slot).preFightCutscene.id, 'SCENE_07D_EALOSEUM');
-  assert.equal(computeNodeEncounterSpec('NODE_18', slot, { phase: 1 }).preFightCutscene.id, 'SCENE_08A_ZEROMECH_INTRO');
-  assert.equal(formatGenerationalCard(-1).headline, '20 YEARS EARLIER');
-  assert.equal(formatGenerationalCard(-1).subheadline, 'BLOODLINE -1');
+  assert.equal(computeNodeEncounterSpec('NODE_15', slot).preFightCutscene.id, 'SCENE_07B_TALLYWIFE');
+  assert.equal(computeNodeEncounterSpec('NODE_16', slot).preFightCutscene.id, 'SCENE_07C_WINDLASS');
+  assert.equal(computeNodeEncounterSpec('NODE_17', slot).preFightCutscene.id, 'SCENE_07D_BRINER');
+  assert.equal(computeNodeEncounterSpec('NODE_18', slot, { phase: 1 }).preFightCutscene.id, 'SCENE_08A_BELLMAN');
+  assert.equal(formatGenerationalCard(-1).headline, 'SPRING TIDE RISING');
+  assert.equal(formatGenerationalCard(-1).subheadline, 'SPRING TIDE 1');
 });
 
 test('11. 3D Arena Prop Grounding, Wall/Column Clearance & 15%-85% Safe Viewport Frustum Projection (NODE_01..18)', () => {
@@ -883,7 +883,7 @@ test('12. Automated 156-File Pure-Neural Audio Mastering (33 VO + 112 SFX + 11 M
   const sfxFiles = fs.readdirSync(sfxDir).filter((f) => f.endsWith('.m4a')).sort();
   const musicFiles = fs.readdirSync(musicDir).filter((f) => f.endsWith('.m4a')).sort();
 
-  assert.equal(voFiles.length, 33, 'Expected all 33 spoken Pangean VO .m4a files');
+  assert.equal(voFiles.length, 33, 'Expected all 33 spoken Skerrant VO .m4a files');
   assert.equal(sfxFiles.length, 112, 'Expected all 112 SFX .m4a files');
   assert.equal(musicFiles.length, 11, 'Expected all 11 Music stem .m4a files');
   assert.equal(voFiles.length + sfxFiles.length + musicFiles.length, 156, 'Expected 156 total .m4a audio files');
@@ -1121,7 +1121,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
     game.advanceTime(2.85); // Complete 1.75s Finishing Bonus + 0.95s Victory Sheathe
   };
 
-  // 1) Secret Negative Bloodline -1 (`ach_sounding_taken`) -> -10 (`ach_below_the_waterline`)
+  // 1) Secret Spring Tide -1 (`ach_sounding_taken`) -> -10 (`ach_below_the_waterline`)
   await game.enterNode('NODE_00', { autoEngage: true, skipIntro: true });
   game.combatFSM._applyTitanHitToPlayer(9999, 0, null, 'PROLOGUE_FAIL');
   game.ui.emit('PROLOGUE_ENTER_NEGATIVE_BLOODLINE', {});
@@ -1136,7 +1136,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   assert.equal(game.slot.bloodline, -10);
   assert.ok(game.slot.unlockedAchievements.ach_below_the_waterline, '2/15 Delved Too Deeply');
 
-  // 2) Replay Prologue Tutorial & land 2 counter-hits -> `ach_first_ebb` (resets cleanly to Bloodline 1!)
+  // 2) Replay Prologue Tutorial & land 2 counter-hits -> `ach_first_ebb` (resets cleanly to Ebb 1!)
   game.ui.emit('REPLAY_TUTORIAL', {});
   await new Promise((r) => setTimeout(r, 20));
   if (game.phase === 'CUTSCENE') {
@@ -1163,7 +1163,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   game.ui.emit('BUY_ITEM', { itemId: 'rng_05' });
   await new Promise((r) => setTimeout(r, 15));
 
-  // 3) Traverse 100% of MAX_LOOT_UPPER_ROUTE collecting every chest & pickup + slaying Raidriar ->
+  // 3) Traverse 100% of MAX_LOOT_UPPER_ROUTE collecting every chest & pickup + slaying the Keeper ->
   //    unlocks `ach_lamp_out`, `ach_nothing_overboard`, and `ach_ebb_and_flood`!
   for (let idx = 0; idx < MAX_LOOT_UPPER_ROUTE.length; idx++) {
     const nid = MAX_LOOT_UPPER_ROUTE[idx];
@@ -1200,12 +1200,12 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   assert.ok(game.slot.unlockedAchievements.ach_ebb_and_flood, '6/15 Circle of Life');
   game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
 
-  // 4) Ending A (`ach_off_the_chart`) & Bloodline 5 (`ach_five_ebbs`)
+  // 4) Ending: Tend (`ach_off_the_chart`) & Ebb 5 (`ach_five_ebbs`)
   await game.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
   game._showDiegeticThroneChoice();
-  game.ui.emit('THRONE_CHOICE_JOIN', {});
+  game.ui.emit('LENS_CHOICE_TEND', {});
   await new Promise((r) => setTimeout(r, 15));
-  assert.ok(game.slot.unlockedAchievements.ach_off_the_chart, '7/15 Not In Kansas');
+  assert.ok(game.slot.unlockedAchievements.ach_off_the_chart, '7/15 Off the Chart');
   game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
 
   while (game.slot.bloodline < 5) {
@@ -1213,18 +1213,18 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
     await new Promise((r) => setTimeout(r, 5));
     game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
   }
-  assert.ok(game.slot.unlockedAchievements.ach_five_ebbs, '8/15 Royal Bloodline');
+  assert.ok(game.slot.unlockedAchievements.ach_five_ebbs, '8/15 Royal Ebb');
 
-  // 5) 5x God King Kills (`ach_lens_breaker`)
+  // 5) 5x Keeper Kills (`ach_lens_breaker`)
   while ((game.slot.godKingKillsTotal ?? 0) < 5) {
     await game.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
     await slayActiveTitanWithComboStabAndMagic();
     await game.continueAfterVictoryModal();
     game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
   }
-  assert.ok(game.slot.unlockedAchievements.ach_lens_breaker, '9/15 Usurper');
+  assert.ok(game.slot.unlockedAchievements.ach_lens_breaker, '9/15 Lens-Breaker');
 
-  // 6) Buy Dead Reckoning (`wpn_43`) -> Activate Obelisk (`ach_tide_door`) -> Slay 3 Deathless Kings (`ach_officers_below`) -> Slay Zero Mech & Archarin (`ach_all_hands_answered`)
+  // 6) Buy Dead Reckoning (`wpn_43`) -> Activate Tide Door (`ach_tide_door`) -> Slay 3 Lamp Court Kings (`ach_officers_below`) -> Slay Bellman & the Cantor (`ach_all_hands_answered`)
   game.slot.gold = 900000;
   game.ui.emit('BUY_ITEM', { itemId: 'wpn_43' });
   await new Promise((r) => setTimeout(r, 15));
@@ -1242,18 +1242,18 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   assert.ok(game.slot.unlockedAchievements.ach_officers_below, '11/15 King Slayer');
 
   await game.enterNode('NODE_18', { autoEngage: true, skipIntro: true });
-  await slayActiveTitanWithComboStabAndMagic(); // Phase 1 Zero Mech -> Phase 2 Archarin cutscene
+  await slayActiveTitanWithComboStabAndMagic(); // Phase 1 Bellman -> Phase 2 the Cantor cutscene
   await new Promise((r) => setTimeout(r, 20));
   if (game.phase === 'CUTSCENE') {
     game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
     await new Promise((r) => setTimeout(r, 20));
   }
-  await slayActiveTitanWithComboStabAndMagic(); // Phase 2 Archarin
+  await slayActiveTitanWithComboStabAndMagic(); // Phase 2 the Cantor
   await game.continueAfterVictoryModal();
   assert.ok(game.slot.unlockedAchievements.ach_all_hands_answered, '12/15 All Good Things...');
   game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
 
-  // 7) Start New Game+ (`Item^2` Re-Mastery + Bloodline Completion -> `ach_hand_of_every_trade`)
+  // 7) Start New Game+ (`Item^2` Re-Mastery + Ebb Completion -> `ach_hand_of_every_trade`)
   game.ui.emit('START_NEW_GAME_PLUS', {});
   await new Promise((r) => setTimeout(r, 15));
   game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
@@ -1285,7 +1285,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
     game.combatFSM._applyTitanHitToPlayer(99999, 0, null, 'TITAN_WIN_ROUND');
     await new Promise((res) => setTimeout(res, 10));
   }
-  assert.ok(game.slot.unlockedAchievements.ach_wreckers_bane, '15/15 Titan Master');
+  assert.ok(game.slot.unlockedAchievements.ach_wreckers_bane, '15/15 Wrecker Master');
 
   // 10) Final 15/15 Completeness, Toast Uniqueness & Achievements Modal Verification
   const summary = getAchievementProgressSummary(game.slot);
@@ -1488,7 +1488,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
   completePrologueNormal(game.slot);
 
   // Start with all 4 starter items mastered so Battle XP does NOT trigger Level-Up on Waves 1..5,
-  // isolating the strict IB1 Survivor zero-auto-heal invariant!
+  // isolating the strict Ebbsworn Survivor zero-auto-heal invariant!
   game.slot.level = 10;
   game.slot.currentLevelXP = 0;
   game.slot.masteredItems = [...STARTER_OWNED_ITEMS];
@@ -1579,7 +1579,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
       const expectedWaveGold = Math.round(45 + 26 * expectedWaveSpec.level);
       cumulativeExpectedGold += expectedWaveGold;
       assert.equal(game.slot.gold - goldBefore, expectedWaveGold);
-      assert.ok(game.slot.level > lvlBefore, 'Wave 6 must trigger Siris Level-Up');
+      assert.ok(game.slot.level > lvlBefore, 'Wave 6 must trigger Renn Level-Up');
       assert.equal(
         game.survivorSession.persistentHP,
         computePlayerTotals(game.slot).maxHP,
@@ -1713,16 +1713,16 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
   completePrologueNormal(mpGame.slot);
 
   // 1) Verify canonical Cycle 08 6-Titan playable roster integrity (`MP_PLAYABLE_TITANS`)
-  assert.equal(MP_PLAYABLE_TITANS.length, 6, '1v1 Multiplayer must expose all 6 iconic playable Titans');
+  assert.equal(MP_PLAYABLE_TITANS.length, 6, '1v1 Multiplayer must expose all 6 iconic playable Wreckers');
   assert.deepEqual(
     MP_PLAYABLE_TITANS.map((t) => t.titanId),
     ['titan_01', 'titan_09', 'titan_11', 'titan_14', 'titan_17', 'titan_26'],
-    'MP_PLAYABLE_TITANS must expose Shingle-Picker, Figurehead-Bearer, Flare Brute, Brute, The Dark Knight, and Lamp-Engine'
+    'MP_PLAYABLE_TITANS must expose Shingle-Picker, Figurehead-Bearer, Flare Brute, Brute, the Shingle Reeve, and Lamp-Engine'
   );
-  assert.deepEqual(MP_PLAYABLE_TITANS.map((t) => t.tier), [1, 2, 3, 4, 5, 6], 'Playable Titan tiers must be 1..6');
+  assert.deepEqual(MP_PLAYABLE_TITANS.map((t) => t.tier), [1, 2, 3, 4, 5, 6], 'Playable Wrecker tiers must be 1..6');
   assert.equal(MP_PLAYABLE_TITANS[0].unlockGold, 0, 'Tier 1 Shingle-Picker (titan_01) must be unlocked free (0 Gold)');
 
-  // 2) Boot Multiplayer Lobby & test selecting + spawning ALL 6 Playable Titans!
+  // 2) Boot Multiplayer Lobby & test selecting + spawning ALL 6 Playable Wreckers!
   await mpGame.startMultiplayerMode();
   assert.equal(mpGame.phase, 'ARENA_PVP');
   assert.equal(mpGame.mpMatch.stabCirclesEnabled, false, 'Stab circles must be disabled in 1v1 Multiplayer');
@@ -1779,7 +1779,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
     assert.equal(mpGame.arenaTitanCtrl.furyTier, targetTier, `${skullsNeeded} furyPoints must reach Fury Tier T${targetTier}`);
     assert.ok(
       mpGame.combatFSM.stateTimerSec < initialStun - (skullsNeeded * 0.12 - 0.02),
-      `Popping ${skullsNeeded} Fury Skulls must shave Titan stun duration`
+      `Popping ${skullsNeeded} Fury Skulls must shave Wrecker stun duration`
     );
 
     // Return to NEUTRAL_STANDOFF and unleash Fury Tier Special (`T1` / `T2` / `T3`)!
@@ -1789,7 +1789,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
     assert.equal(
       mpGame.combatFSM.state,
       DUEL_STATES.TITAN_WINDUP,
-      `Triggering T${targetTier} Fury Special must launch active Titan attack chain`
+      `Triggering T${targetTier} Fury Special must launch active Wrecker attack chain`
     );
     assert.ok(
       mpGame.combatFSM.activeChain.length >= targetTier + 1 || mpGame.combatFSM.activeChain.length >= 1,
@@ -1806,7 +1806,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
   assert.equal(mpGame.mpMatch.knightGold, 500);
   assert.equal(mpGame.mpMatch.titanGold, 500);
 
-  // Rounds 1 & 2: Knight wins -> Titan (loser) receives ~25% HIGHER Comeback Gold (`500 + 440*R > 400 + 350*R`)!
+  // Rounds 1 & 2: Knight wins -> Wrecker (loser) receives ~25% HIGHER Comeback Gold (`500 + 440*R > 400 + 350*R`)!
   for (let r = 1; r <= 2; r++) {
     const kGoldBefore = mpGame.mpMatch.knightGold;
     const tGoldBefore = mpGame.mpMatch.titanGold;
@@ -1817,20 +1817,20 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
     const kEarned = mpGame.mpMatch.knightGold - kGoldBefore;
     const tEarned = mpGame.mpMatch.titanGold - tGoldBefore;
     assert.equal(kEarned, 400 + 350 * r, `Round ${r} Knight winner payout mismatch`);
-    assert.equal(tEarned, 500 + 440 * r, `Round ${r} Titan Comeback Gold loser payout mismatch`);
+    assert.equal(tEarned, 500 + 440 * r, `Round ${r} Wrecker Comeback Gold loser payout mismatch`);
     assert.ok(tEarned > kEarned * 1.24, `Round ${r} Comeback Gold (${tEarned}) must exceed Winner Gold (${kEarned}) by ~25%`);
     assert.equal(mpGame.mpMatch.knightWins, r);
     assert.equal(mpGame.mpMatch.titanWins, 0);
     assert.equal(mpGame.phase, 'ARENA_PVP', `After Round ${r}, match must return to inter-round MP_LOBBY`);
   }
 
-  // Spend Comeback Gold in Lobby before Round 3 to unlock Tier 2 & Tier 4 playable Titans from `MP_PLAYABLE_TITANS`!
-  assert.ok(mpGame.mpMatch.titanGold > mpGame.mpMatch.knightGold, 'Trailing Titan must hold more total Arena Gold than leading Knight');
+  // Spend Comeback Gold in Lobby before Round 3 to unlock Tier 2 & Tier 4 playable Wreckers from `MP_PLAYABLE_TITANS`!
+  assert.ok(mpGame.mpMatch.titanGold > mpGame.mpMatch.knightGold, 'Trailing Wrecker must hold more total Arena Gold than leading Knight');
   const comebackSpec = MP_PLAYABLE_TITANS[3]; // Tier 4 Brute (1250 Gold — affordable via Comeback Gold!)
   mpGame.ui.emit('ARENA_SELECT_TITAN', { titanId: comebackSpec.titanId });
   assert.equal(mpGame.mpMatch.getActivePlayableTitanSpec().titanId, comebackSpec.titanId);
 
-  // Rounds 3, 4, 5, 6: Titan stages a 4-round reverse-sweep comeback (`0-2 -> 4-2`) -> unlocks `ach_wreckers_bane`!
+  // Rounds 3, 4, 5, 6: Wrecker stages a 4-round reverse-sweep comeback (`0-2 -> 4-2`) -> unlocks `ach_wreckers_bane`!
   for (let r = 3; r <= 6; r++) {
     const kGoldBefore = mpGame.mpMatch.knightGold;
     const tGoldBefore = mpGame.mpMatch.titanGold;
@@ -1838,7 +1838,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
     assert.equal(mpGame.combatFSM.titan.id, comebackSpec.titanId);
 
     if (r < 6) {
-      assert.ok(!mpGame.slot.unlockedAchievements.ach_wreckers_bane, `ach_wreckers_bane must not unlock before 4th Titan round win (R${r})`);
+      assert.ok(!mpGame.slot.unlockedAchievements.ach_wreckers_bane, `ach_wreckers_bane must not unlock before 4th Wrecker round win (R${r})`);
     }
 
     mpGame.combatFSM._applyTitanHitToPlayer(99999, 0, null, `TITAN_COMEBACK_R${r}`);
@@ -1846,21 +1846,21 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
 
     const tEarned = mpGame.mpMatch.titanGold - tGoldBefore;
     const kEarned = mpGame.mpMatch.knightGold - kGoldBefore;
-    assert.equal(tEarned, 400 + 350 * r, `Round ${r} Titan winner payout mismatch`);
+    assert.equal(tEarned, 400 + 350 * r, `Round ${r} Wrecker winner payout mismatch`);
     assert.equal(kEarned, 500 + 440 * r, `Round ${r} Knight Comeback Gold loser payout mismatch`);
-    assert.ok(kEarned > tEarned * 1.24, `Round ${r} Knight Comeback Gold (${kEarned}) must exceed Titan Winner Gold (${tEarned})`);
+    assert.ok(kEarned > tEarned * 1.24, `Round ${r} Knight Comeback Gold (${kEarned}) must exceed Wrecker Winner Gold (${tEarned})`);
   }
 
   assert.equal(mpGame.mpMatch.knightWins, 2);
   assert.equal(mpGame.mpMatch.titanWins, 4, 'First-to-4 wins ends the Best-of-7 match at 4-2');
   assert.equal(mpGame.mpMatch.matchWinner, 'titan');
   assert.equal(mpGame.slot.multiplayerMatchesWon, 1);
-  assert.ok(mpGame.slot.unlockedAchievements.ach_wreckers_bane, 'Winning 4 rounds as Titan MUST unlock ach_wreckers_bane');
+  assert.ok(mpGame.slot.unlockedAchievements.ach_wreckers_bane, 'Winning 4 rounds as Wrecker MUST unlock ach_wreckers_bane');
   assert.ok(mpToasts.some((t) => t.title === 'Wrecker\'s Bane'), 'Winning 1v1 match must fire live Wrecker\'s Bane toast');
   mpGame.destroy();
 });
 
-test('15. Cycle 11 50-Bloodline Generational Endurance, NewGame+ (Item^2 / Item^3) Multi-Mastery & 5-Slot Corrupted-Save Self-Healing Gate', async () => {
+test('15. Cycle 11 50-Bloodline Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-Mastery & 5-Slot Corrupted-Save Self-Healing Gate', async () => {
   // Verify `public/js/world/save_system.js` barrel re-exports 1:1 with `public/js/game/save_system.js`
   const worldSaveMod = await import('../public/js/world/save_system.js');
   assert.equal(worldSaveMod.SaveSystem, SaveSystem);
@@ -1897,7 +1897,7 @@ test('15. Cycle 11 50-Bloodline Generational Endurance, NewGame+ (Item^2 / Item^
 
   const walkDungeonRouteToRebirth = (s) => {
     if (s.bloodline < 2) {
-      handlePlayerDeath(s); // Ensure Well shortcut (Bloodline >= 2) is open
+      handlePlayerDeath(s); // Ensure Well shortcut (Ebb >= 2) is open
     }
     s.ownedItems = [...new Set([...s.ownedItems, 'wpn_43'])];
     s.itemProgress.wpn_43.owned = true;
@@ -1917,7 +1917,7 @@ test('15. Cycle 11 50-Bloodline Generational Endurance, NewGame+ (Item^2 / Item^
   };
 
   /* ========================================================================
-   * PART A: 50-Bloodline Generational Endurance (BL 1 -> BL 50) on Slot 0
+   * PART A: 50-Bloodline Ebb Endurance (BL 1 -> BL 50) on Slot 0
    * ======================================================================== */
   let slot0 = saveSys.loadSlot(0);
   slot0.gold = 0;
@@ -1926,7 +1926,7 @@ test('15. Cycle 11 50-Bloodline Generational Endurance, NewGame+ (Item^2 / Item^
 
   let prevNode01Level = 0;
   for (let bl = 1; bl <= 50; bl++) {
-    assert.equal(slot0.bloodline, bl, `Expected Bloodline ${bl}`);
+    assert.equal(slot0.bloodline, bl, `Expected Ebb ${bl}`);
 
     const enc01 = computeNodeEncounterSpec('NODE_01', slot0);
     const enc06 = computeNodeEncounterSpec('NODE_06', slot0);
@@ -1937,10 +1937,10 @@ test('15. Cycle 11 50-Bloodline Generational Endurance, NewGame+ (Item^2 / Item^
       assert.ok(Number.isFinite(spec.maxHP) && spec.maxHP > 0, `BL ${bl} ${label} maxHP must be finite > 0`);
       assert.ok(Number.isFinite(spec.slashDamage) && spec.slashDamage > 0, `BL ${bl} ${label} slashDamage must be finite > 0`);
     }
-    assert.ok(enc01.level >= prevNode01Level, `NODE_01 Titan level must scale non-decreasingly at BL ${bl}`);
+    assert.ok(enc01.level >= prevNode01Level, `NODE_01 Wrecker level must scale non-decreasingly at BL ${bl}`);
     prevNode01Level = enc01.level;
 
-    // Simulate genuine battle XP & gold accrual on every generation
+    // Simulate genuine battle XP & gold accrual on every ebb
     const xpRes = distributeBattleXPToLoadout(slot0, 850 + bl * 120);
     const goldDrop = computeBattleGoldDrop({
       titanLevel: enc06.level,
@@ -1953,7 +1953,7 @@ test('15. Cycle 11 50-Bloodline Generational Endurance, NewGame+ (Item^2 / Item^
     assert.ok(Number.isFinite(slot0.currentLevelXP) && slot0.currentLevelXP >= 0, `BL ${bl} XP must be finite non-negative`);
     assert.ok(Number.isFinite(xpRes.levelUpSummary.maxHP) && xpRes.levelUpSummary.maxHP >= 600);
 
-    // Persist & reload every 5 Bloodlines to exercise 50-generation serialization round-trips
+    // Persist & reload every 5 Ebbs to exercise 50-ebb serialization round-trips
     if (bl % 5 === 0) {
       saveSys.saveSlot(0, slot0);
       slot0 = saveSys.loadSlot(0);
@@ -1961,24 +1961,24 @@ test('15. Cycle 11 50-Bloodline Generational Endurance, NewGame+ (Item^2 / Item^
 
     if (bl < 50) {
       if (bl % 9 === 0) {
-        // Slay Raidriar (Ending B) along full upper castle DAG on BL 9, 18, 27, 36, 45 -> 5x God King kills!
+        // Slay the Keeper (Ending: Break) along full upper castle DAG on BL 9, 18, 27, 36, 45 -> 5x Keeper kills!
         walkUpperRouteToThrone(slot0);
         completeGodKingVictory(slot0);
       } else if (bl === 10) {
-        // Exercise Ending A ("Join Me") on BL 10
+        // Exercise Ending: Tend (TEND) on BL 10
         walkUpperRouteToThrone(slot0);
-        resolveGodKingMidFightChoice(slot0, 'CHOICE_JOIN_RAIDRIAR');
+        resolveGodKingMidFightChoice(slot0, 'CHOICE_TEND_LIGHT');
       } else {
-        // Generational death & descendant succession
+        // The Flood and the next ebb
         handlePlayerDeath(slot0);
       }
     }
   }
 
-  assert.equal(slot0.bloodline, 50, 'Must reach Bloodline 50 cleanly');
-  assert.equal(slot0.godKingKills, 5, 'Must accumulate 5 God King kills across 50-Bloodline climb');
-  assert.ok(slot0.unlockedAchievements.ach_five_ebbs, 'BL 50 climb must unlock Royal Bloodline');
-  assert.ok(slot0.unlockedAchievements.ach_lens_breaker, '5 God King kills must unlock Usurper');
+  assert.equal(slot0.bloodline, 50, 'Must reach Ebb 50 cleanly');
+  assert.equal(slot0.godKingKills, 5, 'Must accumulate 5 Keeper kills across 50-Bloodline climb');
+  assert.ok(slot0.unlockedAchievements.ach_five_ebbs, 'BL 50 climb must unlock Royal Ebb');
+  assert.ok(slot0.unlockedAchievements.ach_lens_breaker, '5 Keeper kills must unlock Lens-Breaker');
 
   // Verify `wpn_01` (Ship's Cutlass) is mastered in Original Game Cycle 0 (`Item^1`, `masteryCount === 1`)
   if (!isItemMasteredInCycle(slot0, 'wpn_01')) {
@@ -1990,12 +1990,12 @@ test('15. Cycle 11 50-Bloodline Generational Endurance, NewGame+ (Item^2 / Item^
   const baseWpn01TargetXP = getItemMasteryTargetXP('wpn_01', 0);
 
   /* ========================================================================
-   * PART B: Ending C -> NewGame+ Cycle 1 (Item^2) -> NewGame+ Cycle 2 (Item^3)
+   * PART B: Ending: The Root -> NewGame+ Cycle 1 (Item^2) -> NewGame+ Cycle 2 (Item^3)
    * ======================================================================== */
   walkDungeonRouteToRebirth(slot0);
 
   const endC0 = completeRebirthChamberVictory(slot0);
-  assert.equal(endC0.endingCode, 'ENDING_C');
+  assert.equal(endC0.endingCode, 'ENDING_ROOT');
   assert.equal(slot0.newGamePlusEligible, true);
 
   const levelBeforeNG1 = slot0.level;
@@ -2029,7 +2029,7 @@ test('15. Cycle 11 50-Bloodline Generational Endurance, NewGame+ (Item^2 / Item^
     'Item^2 re-mastery in NG+ Cycle 1 must award at least +1 Skill Point'
   );
 
-  // Traverse Dungeon in NG+ Cycle 1 -> Ending C -> Enter NewGame+ Cycle 2 (`Item^3`)!
+  // Traverse Throat in NG+ Cycle 1 -> Ending: The Root -> Enter NewGame+ Cycle 2 (`Item^3`)!
   walkDungeonRouteToRebirth(slot0);
   completeRebirthChamberVictory(slot0);
   const ng2 = startNewGamePlus(slot0);
@@ -2141,7 +2141,7 @@ test('15. Cycle 11 50-Bloodline Generational Endurance, NewGame+ (Item^2 / Item^
     assert.ok(Number.isFinite(totals.rawPhysicalDamage) && totals.rawPhysicalDamage >= 14);
   }
 
-  // Verify specific repairs: Slot 1 clamped negative bloodline to -10 & repaired weapon to starter, Slot 3 migrated v1->v2, Slot 4 stayed untouched!
+  // Verify specific repairs: Slot 1 clamped spring tide to -10 & repaired weapon to starter, Slot 3 migrated v1->v2, Slot 4 stayed untouched!
   const rec1 = saveSys.loadSlot(1);
   assert.equal(rec1.bloodline, -10);
   assert.equal(rec1.gold, 0);
@@ -2184,7 +2184,7 @@ test('15. Cycle 11 50-Bloodline Generational Endurance, NewGame+ (Item^2 / Item^
   assert.equal(saveSys.loadSlot(0).itemProgress.wpn_01.masteryCount, 3);
 });
 
-test('16. Cycle 15 Castle Exploration Pickups, Wooden vs Ornate Skeleton-Key Chests, renderer.animatePropOpen & Branch Route Descriptors (NODE_00..18)', async () => {
+test('16. Cycle 15 Stack Exploration Pickups, Wooden vs Ornate Skeleton-Key Chests, renderer.animatePropOpen & Branch Route Descriptors (NODE_00..18)', async () => {
   const {
     BRANCH_ICON_CATEGORIES,
     ExplorationController,
@@ -2209,10 +2209,10 @@ test('16. Cycle 15 Castle Exploration Pickups, Wooden vs Ornate Skeleton-Key Che
   assert.equal(audit.totalNodes, 22, 'Must audit all 22 Castle/Dungeon/Coliseum nodes');
   assert.equal(audit.campaignNodes, 21, 'Must audit all 21 campaign nodes (NODE_00..NODE_18)');
   assert.equal(audit.woodenChestCount, 4, 'Expected 4 canonical free wooden chests (chest_01, 03, 04, 07)');
-  assert.equal(audit.ornateChestCount, 6, 'Expected 6 canonical ornate Deathless reliquary chests (chest_02, 05, 06, 08, 09, 10)');
+  assert.equal(audit.ornateChestCount, 6, 'Expected 6 canonical ornate Lamp Court reliquary chests (chest_02, 05, 06, 08, 09, 10)');
   assert.equal(audit.totalChests, 10);
   assert.equal(audit.totalPickupAnchors, 31, 'Expected all 31 world pickup anchors (anchor_01..anchor_31)');
-  assert.equal(audit.obeliskCount, 1, 'Expected NODE_14A Ancient Obelisk');
+  assert.equal(audit.obeliskCount, 1, 'Expected NODE_14A Ancient Tide Door');
   assert.equal(audit.totalOutgoingLinks, 28, 'Expected all 28 canonical outgoing exploration links');
 
   // 2) Test EVERY Fixed Chest Across `NODE_01..18` (`4` Wooden Free Chests + `6` Ornate Skeleton-Key Reliquaries)
@@ -2290,7 +2290,7 @@ test('16. Cycle 15 Castle Exploration Pickups, Wooden vs Ornate Skeleton-Key Che
     assert.equal(call.chestType, 'wooden');
   }
 
-  // Test all 6 Ornate Deathless Reliquary Chests:
+  // Test all 6 Ornate Lamp Court Reliquary Chests:
   // (a) With `keyCount === 0` -> `'REQUIRES SKELETON KEY'` WITHOUT consuming the chest or animating open!
   // (b) Grant `1` Skeleton Key -> consumes `1` key, awards high-tier `gold` or `item`, and calls `renderer.animatePropOpen(id, 'ornate')`!
   const seenOrnateRewardTypes = new Set();
@@ -2439,11 +2439,11 @@ test('16. Cycle 15 Castle Exploration Pickups, Wooden vs Ornate Skeleton-Key Che
   }
   assert.equal(verifiedLinks, 28);
 
-  // Fork A (`NODE_02`): Stone Well (`NODE_12`) is locked on Bloodline 1, then unlocks on Bloodline 2!
+  // Fork A (`NODE_02`): Stone Well (`NODE_12`) is locked on Ebb 1, then unlocks on Ebb 2!
   const forkABL1 = getBranchRouteDescriptors('NODE_02', bl1Slot);
   const wellLinkBL1 = forkABL1.find((b) => b.targetNodeId === 'NODE_12');
   assert.equal(wellLinkBL1.isUnlocked, false);
-  assert.match(wellLinkBL1.lockHint || '', /Bloodline 2/i);
+  assert.match(wellLinkBL1.lockHint || '', /Ebb 2/i);
   bl1Slot.bloodline = 2;
   const wellLinkBL2 = getBranchRouteDescriptors('NODE_02', bl1Slot).find((b) => b.targetNodeId === 'NODE_12');
   assert.equal(wellLinkBL2.isUnlocked, true);
@@ -2457,7 +2457,7 @@ test('16. Cycle 15 Castle Exploration Pickups, Wooden vs Ornate Skeleton-Key Che
   assert.equal(throneBranch.iconCategory, 'BOSS');
   assert.equal(throneBranch.destinationTitle, "The Lantern");
 
-  // Obelisk (`NODE_09 -> NODE_14A` & `NODE_14A -> NODE_15..18`): verify Dead Reckoning seal hint -> unlock -> Rebirth Chamber unlock!
+  // Tide Door (`NODE_09 -> NODE_14A` & `NODE_14A -> NODE_15..18`): verify Dead Reckoning seal hint -> unlock -> Root unlock!
   const toObeliskLocked = getBranchRouteDescriptors('NODE_09', bl1Slot).find((b) => b.targetNodeId === 'NODE_14A');
   assert.equal(toObeliskLocked.iconCategory, 'OBELISK');
   assert.equal(toObeliskLocked.requiresInfinityBlade, true);
@@ -2471,7 +2471,7 @@ test('16. Cycle 15 Castle Exploration Pickups, Wooden vs Ornate Skeleton-Key Che
     assert.match(cb.lockHint || '', /Dead Reckoning/i);
   }
 
-  // Equip/own `wpn_43` (*Dead Reckoning*) and unseal Obelisk via `ExplorationController`!
+  // Equip/own `wpn_43` (*Dead Reckoning*) and unseal Tide Door via `ExplorationController`!
   bl1Slot.ownedItems.push('wpn_43');
   bl1Slot.itemProgress.wpn_43.owned = true;
   const ctrl = new ExplorationController({ slot: bl1Slot, renderer: mockRenderer });
@@ -2481,14 +2481,14 @@ test('16. Cycle 15 Castle Exploration Pickups, Wooden vs Ornate Skeleton-Key Che
   const obeliskBranchesUnsealed = ctrl.getBranches('NODE_14A');
   for (const cellId of ['NODE_15', 'NODE_16', 'NODE_17']) {
     const cb = obeliskBranchesUnsealed.find((b) => b.targetNodeId === cellId);
-    assert.equal(cb.isUnlocked, true, `${cellId} must unlock once Obelisk is unsealed`);
+    assert.equal(cb.isUnlocked, true, `${cellId} must unlock once Tide Door is unsealed`);
     assert.equal(cb.lockHint, null);
   }
   const rebirthStillLocked = obeliskBranchesUnsealed.find((b) => b.targetNodeId === 'NODE_18');
   assert.equal(rebirthStillLocked.isUnlocked, false);
-  assert.match(rebirthStillLocked.lockHint || '', /Kuero.*Gortoel.*Ealoseum/i);
+  assert.match(rebirthStillLocked.lockHint || '', /Tallywife.*Windlass.*Briner/i);
 
-  // Clear all 3 Soul Cells -> `NODE_18` (*The Root*) unlocks cleanly!
+  // Clear all 3 Throat vaults -> `NODE_18` (*The Root*) unlocks cleanly!
   bl1Slot.soulCellsCleared = { kuero: true, gortoel: true, ealoseum: true };
   const rebirthUnlocked = ctrl.getBranches('NODE_14A').find((b) => b.targetNodeId === 'NODE_18');
   assert.equal(rebirthUnlocked.iconCategory, 'BOSS');
@@ -2497,7 +2497,7 @@ test('16. Cycle 15 Castle Exploration Pickups, Wooden vs Ornate Skeleton-Key Che
   assert.equal(rebirthUnlocked.lockHint, null);
 });
 
-test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan Progression Matrix (Starter, Store, Chests, Raidriar wpn_43, Soul-Cell Dragoor, BL -10 Dark Mech, NG+ & NG+^2 Shard)', async () => {
+test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan Progression Matrix (Starter, Store, Chests, the Keeper wpn_43, Throat vault Leviathan, BL -10 Drowned Bellman, NG+ & NG+^2 Shard)', async () => {
   const { ALL_ITEMS, DARK_MECH_LOADOUT_IDS, isItemUnlockedInStore } = await import(
     '../public/js/data/items_db.js'
   );
@@ -2533,21 +2533,21 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
   assert.equal(matrix.holidayHelmVariantCount, 10);
   assert.equal(matrix.reachableHolidayVariantCount, 10, 'All 10 calendar Feast-Day Hood variants must resolve cleanly');
 
-  // 2) Pre-Unlock Gate Verification on Fresh Bloodline 1 SaveSlotState
+  // 2) Pre-Unlock Gate Verification on Fresh Ebb 1 SaveSlotState
   const freshBL1 = createFreshSaveSlot(0);
   completePrologueNormal(freshBL1);
   freshBL1.gold = 50_000_000;
 
   const lockedOnBL1 = ALL_ITEMS.filter((it) => !isItemUnlockedInStore(it, freshBL1)).map((it) => it.id);
-  assert.equal(lockedOnBL1.length, 17, 'Exactly 17 endgame/secret items must be gated out of the Bloodline 1 Store');
+  assert.equal(lockedOnBL1.length, 17, 'Exactly 17 endgame/secret items must be gated out of the Ebb 1 Store');
   for (const gatedId of [
-    'wpn_43', // Raidriar kill Store unlock
+    'wpn_43', // the Keeper kill Store unlock
     'rng_17', 'shd_25', 'wpn_44', // Soul-Cell free boss drops (never purchasable in Store!)
-    'wpn_54', 'shd_29', 'hlm_31', 'arm_09', 'rng_23', // Negative Bloodline -10 Dark Mech panoply
+    'wpn_54', 'shd_29', 'hlm_31', 'arm_09', 'rng_23', // Spring Tide -10 Drowned Bellman panoply
     'wpn_51', 'wpn_53', 'shd_28', 'hlm_30', 'arm_08', 'rng_21', 'rng_22', // NewGame+ Cycle 1
     'wpn_52', // NewGame++ Cycle 2 (Shard)
   ]) {
-    assert.ok(lockedOnBL1.includes(gatedId), `${gatedId} must NOT be unlocked in Store on fresh Bloodline 1`);
+    assert.ok(lockedOnBL1.includes(gatedId), `${gatedId} must NOT be unlocked in Store on fresh Ebb 1`);
     assert.equal(buyStoreItem(freshBL1, gatedId, { autoEquip: false }).ok, false, `buyStoreItem must block locked ${gatedId}`);
   }
 
@@ -2563,7 +2563,7 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
   // 3) Live Multi-Era Progression Walkthrough Acquiring 100% (`146 / 146`) of Canonical Items Legitimately!
   const slot = createFreshSaveSlot(1);
 
-  // Stage A: Prologue Death (`0` counter-hits) -> Negative Bloodline `-1` (Dark Mech loanout) -> Bloodline `-10` permanent unlock!
+  // Stage A: Prologue Death (`0` counter-hits) -> Spring Tide `-1` (Drowned Bellman loanout) -> Ebb `-10` permanent unlock!
   triggerNegativeBloodlineFromPrologue(slot, { counterHitsLanded: 0 });
   assert.equal(slot.bloodline, -1);
   assert.equal(slot.equipped.armor, DARK_MECH_LOADOUT_IDS.armor); // `arm_09` (`siris_arm_09.glb`)
@@ -2578,17 +2578,17 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
   assert.equal(slot.bloodline, -10);
   assert.equal(slot.reachedNegativeBloodline10, true);
   for (const dmId of Object.values(DARK_MECH_LOADOUT_IDS)) {
-    assert.equal(isItemUnlockedInStore(dmId, slot), true, `Dark Mech item ${dmId} must unlock permanently at BL -10`);
+    assert.equal(isItemUnlockedInStore(dmId, slot), true, `Drowned Bellman item ${dmId} must unlock permanently at BL -10`);
   }
 
-  // Restart Bloodline 1 -> return cleanly to Bloodline 1 while keeping `reachedNegativeBloodline10 === true`!
+  // Restart at Ebb 1 -> return cleanly to Ebb 1 while keeping `reachedNegativeBloodline10 === true`!
   restartBloodlineOne(slot);
   assert.equal(slot.bloodline, 1);
-  assert.equal(slot.reachedNegativeBloodline10, true, 'Permanent BL -10 Dark Mech Store unlock must persist');
+  assert.equal(slot.reachedNegativeBloodline10, true, 'Permanent BL -10 Drowned Bellman Store unlock must persist');
 
-  // Stage B: Defeat Raidriar (`wpn_43` Store unlock) -> Ending C -> Enter NG+^1 -> Ending C -> Enter NG+^2 (`wpn_52` Shard unlock)!
+  // Stage B: Defeat the Keeper (`wpn_43` Store unlock) -> Ending: The Root -> Enter NG+^1 -> Ending: The Root -> Enter NG+^2 (`wpn_52` Shard unlock)!
   completeGodKingVictory(slot);
-  assert.equal(isItemUnlockedInStore('wpn_43', slot), true, 'Defeating Raidriar must unlock wpn_43 in Store');
+  assert.equal(isItemUnlockedInStore('wpn_43', slot), true, 'Defeating the Keeper must unlock wpn_43 in Store');
 
   completeRebirthChamberVictory(slot);
   startNewGamePlus(slot);
@@ -2599,13 +2599,13 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
   }
   assert.equal(isItemUnlockedInStore('wpn_52', slot), false, 'wpn_52 (Shard) must remain locked until NG+ Cycle 2');
 
-  // Complete Ending C in NG+^1 and advance into NG+^2 (`ngPlusCycle === 2`)!
+  // Complete Ending: The Root in NG+^1 and advance into NG+^2 (`ngPlusCycle === 2`)!
   completeRebirthChamberVictory(slot);
   startNewGamePlus(slot);
   assert.equal(slot.ngPlusCycle, 2);
   assert.equal(isItemUnlockedInStore('wpn_52', slot), true, 'wpn_52 (Shard) must unlock in NG+ Cycle 2');
 
-  // Stage C: In NG+^2, acquire items via Wooden Chest, Ornate Skeleton-Key Chest, Store Purchase, AND all 3 Soul-Cell Boss Drops!
+  // Stage C: In NG+^2, acquire items via Wooden Chest, Ornate Skeleton-Key Chest, Store Purchase, AND all 3 Throat vault Boss Drops!
   const dropWooden = openExplorationChest(slot, 'NODE_02', {
     rng: (() => { const s = [0.01, 0.0]; let i = 0; return () => s[Math.min(i++, 1)]; })(),
   });
@@ -2619,7 +2619,7 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
   assert.equal(dropOrnate.opened, true);
   assert.equal(dropOrnate.reward.rewardType, 'item');
 
-  // Purchase every unowned Store-purchasable item (`143` total across starter + store + wpn_43 + BL-10 Dark Mech + NG+^1 + NG+^2)!
+  // Purchase every unowned Store-purchasable item (`143` total across starter + store + wpn_43 + BL-10 Drowned Bellman + NG+^1 + NG+^2)!
   slot.gold = 250_000_000;
   for (const it of ALL_ITEMS) {
     if (!it.unlockRule.purchasableInStore) continue;
@@ -2630,22 +2630,22 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
   }
   syncSlotOwnedItemTables(slot);
 
-  // Verify the ONLY 3 remaining unowned items out of 146 are the 3 Soul-Cell *Dragoor* Boss Drops!
+  // Verify the ONLY 3 remaining unowned items out of 146 are the 3 Throat vault *Leviathan* Boss Drops!
   const remainingBeforeSoulCells = ALL_ITEMS.filter((it) => !slot.itemProgress[it.id].owned).map((it) => it.id);
   assert.deepEqual(
     remainingBeforeSoulCells.sort(),
     ['rng_17', 'shd_25', 'wpn_44'],
-    'Only the 3 Soul-Cell Dragoor items may remain before clearing NODE_15..17'
+    'Only the 3 Soul-Cell Leviathan items may remain before clearing NODE_15..17'
   );
 
-  // Unseal `NODE_14A` Obelisk using purchased `wpn_43` (*Dead Reckoning*) and slay Kuero, Gortoel & Ealoseum!
+  // Unseal `NODE_14A` Tide Door using purchased `wpn_43` (*Dead Reckoning*) and slay the Tallywife, the Windlass & the Briner!
   const ctrl = new ExplorationController({ slot });
   const obUnlock = ctrl.activateObelisk();
-  assert.equal(obUnlock.unlocked, true, 'Owning wpn_43 must unseal NODE_14A Obelisk');
+  assert.equal(obUnlock.unlocked, true, 'Owning wpn_43 must unseal NODE_14A Tide Door');
 
-  assert.equal(claimSoulCellBossDrop(slot, 'NODE_15').itemId, 'rng_17'); // Kuero -> Leviathan Barb
-  assert.equal(claimSoulCellBossDrop(slot, 'NODE_16').itemId, 'shd_25'); // Gortoel -> Leviathan Scale
-  assert.equal(claimSoulCellBossDrop(slot, 'NODE_17').itemId, 'wpn_44'); // Ealoseum -> Leviathan Tooth
+  assert.equal(claimSoulCellBossDrop(slot, 'NODE_15').itemId, 'rng_17'); // the Tallywife -> Leviathan Barb
+  assert.equal(claimSoulCellBossDrop(slot, 'NODE_16').itemId, 'shd_25'); // the Windlass -> Leviathan Scale
+  assert.equal(claimSoulCellBossDrop(slot, 'NODE_17').itemId, 'wpn_44'); // the Briner -> Leviathan Tooth
 
   // Final Gate: Verify 146 / 146 (100.0%) Canonical Items Simultaneously Owned with 0 Orphans!
   syncSlotOwnedItemTables(slot);
@@ -2706,15 +2706,15 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   saveSys.saveSlot(0, slot);
 
   /* ========================================================================
-   * PHASE 1: Prologue Sacrifice -> Negative Bloodline -1..-10 -> Restart BL 1
+   * PHASE 1: Prologue Wreck -> Spring Tide -1..-10 -> Restart BL 1
    * ======================================================================== */
-  await playAndVerifyCutscene('SCENE_01_PROLOGUE_INTRO');
+  await playAndVerifyCutscene('SCENE_01_FALSE_LIGHT');
   triggerNegativeBloodlineFromPrologue(slot, { counterHitsLanded: 0 });
   assert.equal(slot.bloodline, -1);
   assert.ok(slot.unlockedAchievements.ach_sounding_taken, '1/15 Howd You Do That?');
   assert.equal(slot.darkMechLoanActive, true);
 
-  // Fall across Negative Bloodlines -1 -> -10, experiencing both Mid-Castle Death (SCENE_03) & Throne Death (SCENE_04C)!
+  // Fall across Spring Tides -1 -> -10, experiencing both Mid-Castle Death (SCENE_03) & Throne Death (SCENE_04C)!
   while (slot.bloodline > -10) {
     if (slot.bloodline === -5) {
       slot.currentNodeId = 'NODE_11';
@@ -2727,17 +2727,17 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   assert.ok(slot.unlockedAchievements.ach_below_the_waterline, '2/15 Delved Too Deeply');
   slot = checkpointSaveRoundTrip(slot, 'Checkpoint 1: Post-Bloodline -10');
 
-  // Complete Prologue Execution & Tutorial -> Restart Bloodline 1!
-  await playAndVerifyCutscene('SCENE_01_EXECUTION');
+  // Complete Prologue Execution & Tutorial -> Restart at Ebb 1!
+  await playAndVerifyCutscene('SCENE_01B_BOARDING');
   restartBloodlineOne(slot);
   completePrologueNormal(slot, { seed: 77 });
-  await playAndVerifyCutscene('SCENE_02_BLOODLINE_VOW');
+  await playAndVerifyCutscene('SCENE_02_FIRST_EBB');
   assert.equal(slot.bloodline, 1);
-  assert.equal(slot.darkMechUnlocked, true, 'Dark Mech permanent Store unlock must survive Restart BL 1');
+  assert.equal(slot.darkMechUnlocked, true, 'Drowned Bellman permanent Store unlock must survive Restart BL 1');
   assert.ok(slot.unlockedAchievements.ach_first_ebb, '3/15 Training Day');
 
   /* ========================================================================
-   * PHASE 2: Bloodline 1 Climb -> Ending A -> Scion Climb -> Ending B (wpn_43)
+   * PHASE 2: Ebb 1 Climb -> Ending: Tend -> Scion Climb -> Ending: Break (wpn_43)
    * ======================================================================== */
   const walkUpperCastle = (collectEverything = false) => {
     for (let idx = 0; idx < MAX_LOOT_UPPER_ROUTE.length; idx += 1) {
@@ -2761,63 +2761,63 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
     }
   };
 
-  // Bloodline 1: Reach Raidriar (`SCENE_04A`) -> `<=33% HP` (`SCENE_05`) -> Join God King (`SCENE_05A`, Ending A)!
+  // Ebb 1: Reach the Keeper (`SCENE_04A`) -> `<=33% HP` (`SCENE_05`) -> Join Keeper (`SCENE_05A`, Ending: Tend)!
   walkUpperCastle(false);
   assert.equal(slot.currentNodeId, 'NODE_11');
   await playAndVerifyCutscene(selectThroneConfrontationCutscene({
     godKingKills: slot.godKingKillsTotal,
     equippedWeaponId: slot.equipped.weapon,
   }));
-  await playAndVerifyCutscene('SCENE_05_JOIN_ME_DISARM_PROMPT');
-  const endARes = resolveGodKingMidFightChoice(slot, 'CHOICE_JOIN_RAIDRIAR');
+  await playAndVerifyCutscene('SCENE_05_THE_LENS');
+  const endARes = resolveGodKingMidFightChoice(slot, 'CHOICE_TEND_LIGHT');
   await playAndVerifyCutscene(endARes.cutscene);
-  assert.equal(endARes.endingCode, 'ENDING_A');
+  assert.equal(endARes.endingCode, 'ENDING_TEND');
   assert.equal(slot.bloodline, 2);
-  assert.ok(slot.unlockedAchievements.ach_off_the_chart, '4/15 Not In Kansas');
+  assert.ok(slot.unlockedAchievements.ach_off_the_chart, '4/15 Off the Chart');
   assert.ok(slot.unlockedAchievements.ach_ebb_and_flood, '5/15 Circle of Life');
-  slot = checkpointSaveRoundTrip(slot, 'Checkpoint 2: Post-Ending A');
+  slot = checkpointSaveRoundTrip(slot, 'Checkpoint 2: Post-Ending: Tend');
 
-  // Bloodline 2 Scion: 100% Upper-Castle Loot Sweep (`ach_nothing_overboard`) -> Refuse Raidriar (`SCENE_05B`) -> Ending B (`SCENE_06`)!
+  // Ebb 2 Scion: 100% Upper-Castle Loot Sweep (`ach_nothing_overboard`) -> Refuse the Keeper (`SCENE_05B`) -> Ending: Break (`SCENE_06`)!
   walkUpperCastle(true);
-  await playAndVerifyCutscene('SCENE_05_JOIN_ME_DISARM_PROMPT');
-  const refuseRes = resolveGodKingMidFightChoice(slot, 'CHOICE_RECLAIM_SWORD');
-  await playAndVerifyCutscene(refuseRes.cutscene);
-  assert.equal(refuseRes.resumesCombatPhase2, true);
+  await playAndVerifyCutscene('SCENE_05_THE_LENS');
+  const breakRes = resolveGodKingMidFightChoice(slot, 'CHOICE_BREAK_LENS');
+  await playAndVerifyCutscene(breakRes.cutscene);
+  assert.equal(breakRes.resumesCombatPhase2, true);
   const endBRes = completeGodKingVictory(slot);
   await playAndVerifyCutscene(endBRes.cutscene);
   assert.equal(slot.bloodline, 3);
   assert.equal(slot.defeatedGodKing, true);
   assert.ok(slot.unlockedAchievements.ach_nothing_overboard, '6/15 Waste Not, Want Not');
   assert.ok(slot.unlockedAchievements.ach_lamp_out, '7/15 Now Stay Down!');
-  slot = checkpointSaveRoundTrip(slot, 'Checkpoint 3: Post-Ending B');
+  slot = checkpointSaveRoundTrip(slot, 'Checkpoint 3: Post-Ending: Break');
 
   /* ========================================================================
-   * PHASE 3: Reborn Raidriar (5 Kills) -> Obelisk -> 3 Soul Cells -> Ending C -> NG+ (Item^2)
+   * PHASE 3: the new Keeper (5 Kills) -> Tide Door -> 3 Throat vaults -> Ending: The Root -> NG+ (Item^2)
    * ======================================================================== */
-  // Slay Reborn Raidriar (`SCENE_04B`) 4 more times (`godKingKillsTotal === 5`, `bloodline === 7 >= 5`)!
+  // Slay the new Keeper (`SCENE_04B`) 4 more times (`godKingKillsTotal === 5`, `bloodline === 7 >= 5`)!
   while ((slot.godKingKillsTotal ?? 0) < 5) {
     walkUpperCastle(false);
     const rebornScene = selectThroneConfrontationCutscene({
       godKingKills: slot.godKingKillsTotal,
       equippedWeaponId: slot.equipped.weapon,
     });
-    assert.equal(rebornScene.id, 'SCENE_04B_THRONE_CONFRONTATION_REBORN');
+    assert.equal(rebornScene.id, 'SCENE_04B_LANTERN_NEW_KEEPER');
     await playAndVerifyCutscene(rebornScene);
     completeGodKingVictory(slot);
   }
-  assert.ok(slot.unlockedAchievements.ach_five_ebbs, '8/15 Royal Bloodline');
-  assert.ok(slot.unlockedAchievements.ach_lens_breaker, '9/15 Usurper');
+  assert.ok(slot.unlockedAchievements.ach_five_ebbs, '8/15 Royal Ebb');
+  assert.ok(slot.unlockedAchievements.ach_lens_breaker, '9/15 Lens-Breaker');
 
-  // Purchase & equip `wpn_43` (*Dead Reckoning*) from Store, descend Stone Well (`NODE_02 -> 12 -> 13 -> 14A`), and unseal Obelisk!
+  // Purchase & equip `wpn_43` (*Dead Reckoning*) from Store, descend Stone Well (`NODE_02 -> 12 -> 13 -> 14A`), and unseal Tide Door!
   slot.gold += 1_500_000;
   const buyIB = buyStoreItem(slot, 'wpn_43', { autoEquip: true });
-  assert.equal(buyIB.ok, true, 'Dead Reckoning (wpn_43) must purchase cleanly after Ending B');
+  assert.equal(buyIB.ok, true, 'Dead Reckoning (wpn_43) must purchase cleanly after Ending: Break');
   syncSlotOwnedItemTables(slot);
 
   recordNodeVictory(slot, 'NODE_01');
   advanceToCastleNode(slot, 'NODE_02');
   recordNodeVictory(slot, 'NODE_02');
-  advanceToCastleNode(slot, 'NODE_12'); // Stone Well Dungeon Descent!
+  advanceToCastleNode(slot, 'NODE_12'); // Stone Well Throat Descent!
   recordNodeVictory(slot, 'NODE_12');
   advanceToCastleNode(slot, 'NODE_13');
   recordNodeVictory(slot, 'NODE_13');
@@ -2829,11 +2829,11 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   await playAndVerifyCutscene(obRes.cutscene);
   assert.ok(slot.unlockedAchievements.ach_tide_door, '10/15 Prison Break');
 
-  // Slay Kuero (`NODE_15`), Gortoel (`NODE_16`), and Ealoseum (`NODE_17`), claiming all 3 Dragoor relics!
+  // Slay the Tallywife (`NODE_15`), the Windlass (`NODE_16`), and the Briner (`NODE_17`), claiming all 3 Leviathan relics!
   for (const [cellNode, introScene, expectedDrop] of [
-    ['NODE_15', 'SCENE_07B_KUERO_INTRO', 'rng_17'],
-    ['NODE_16', 'SCENE_07C_GORTOEL_INTRO', 'shd_25'],
-    ['NODE_17', 'SCENE_07D_EALOSEUM', 'wpn_44'],
+    ['NODE_15', 'SCENE_07B_TALLYWIFE', 'rng_17'],
+    ['NODE_16', 'SCENE_07C_WINDLASS', 'shd_25'],
+    ['NODE_17', 'SCENE_07D_BRINER', 'wpn_44'],
   ]) {
     ctrl.navigateTo(cellNode);
     await playAndVerifyCutscene(introScene);
@@ -2843,20 +2843,20 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   }
   assert.ok(slot.unlockedAchievements.ach_officers_below, '11/15 King Slayer');
 
-  // Enter `NODE_18` Rebirth Chamber: Zero Mech (`SCENE_08A`) -> Zero-Heal Archarin (`SCENE_08B`) -> True Awakening (`SCENE_08C`)!
+  // Enter `NODE_18` Root: Bellman (`SCENE_08A`) -> Zero-Heal the Cantor (`SCENE_08B`) -> True Awakening (`SCENE_08C`)!
   ctrl.navigateTo('NODE_18');
-  await playAndVerifyCutscene('SCENE_08A_ZEROMECH_INTRO');
+  await playAndVerifyCutscene('SCENE_08A_BELLMAN');
   const bruisedPostZeroMechHP = Math.floor(slot.maxHP * 0.74);
   slot.currentHP = bruisedPostZeroMechHP;
-  await playAndVerifyCutscene('SCENE_08B_ARCHARIN_REVEAL');
-  assert.equal(slot.currentHP, bruisedPostZeroMechHP, 'Zero Mech -> Archarin transition must enforce zero auto-heal');
+  await playAndVerifyCutscene('SCENE_08B_THE_ROOT');
+  assert.equal(slot.currentHP, bruisedPostZeroMechHP, 'Bellman -> the Cantor transition must enforce zero auto-heal');
 
   const endCRes = completeRebirthChamberVictory(slot);
   await playAndVerifyCutscene(endCRes.cutscene);
   assert.ok(slot.unlockedAchievements.ach_all_hands_answered, '12/15 All Good Things...');
-  slot = checkpointSaveRoundTrip(slot, 'Checkpoint 4: Post-Ending C');
+  slot = checkpointSaveRoundTrip(slot, 'Checkpoint 4: Post-Ending: The Root');
 
-  // Enter `NewGame+` (`ngPlusCycle === 1`), achieve `Item^2` re-mastery on `wpn_01`, and complete an NG+ Bloodline (`ach_hand_of_every_trade`)!
+  // Enter `NewGame+` (`ngPlusCycle === 1`), achieve `Item^2` re-mastery on `wpn_01`, and complete an NG+ Ebb (`ach_hand_of_every_trade`)!
   // First master `wpn_01` in Cycle 0 if not yet mastered, or master directly inside NG+ Cycle 1 (`Item^2`)!
   startNewGamePlus(slot);
   assert.equal(slot.ngPlusCycle, 1);
@@ -2866,7 +2866,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   const remasterRes = masterItemWithGold(slot, 'wpn_01');
   assert.equal(remasterRes.ok, true);
   assert.equal(slot.itemProgress.wpn_01.masteryCount, 2, 'NewGame+ must support Item^2 re-mastery');
-  handlePlayerDeath(slot); // Completes NG+ Bloodline 1 -> NG+ Bloodline 2 (`ach_hand_of_every_trade`)!
+  handlePlayerDeath(slot); // Completes NG+ Ebb 1 -> NG+ Ebb 2 (`ach_hand_of_every_trade`)!
   assert.ok(slot.unlockedAchievements.ach_hand_of_every_trade, '13/15 New Mastery');
   slot = checkpointSaveRoundTrip(slot, 'Checkpoint 5: Post-NewGame+ Item^2');
 
@@ -2888,20 +2888,20 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   assert.equal(slot.bestSurvivorWave, 15);
   assert.ok(slot.unlockedAchievements.ach_dry_dock_standing, '14/15 Survivor');
 
-  // 1v1 Multiplayer Match exercising all 6 Playable Titans (`MP_PLAYABLE_TITANS`) & winning 4-2 (`ach_wreckers_bane`)!
+  // 1v1 Multiplayer Match exercising all 6 Playable Wreckers (`MP_PLAYABLE_TITANS`) & winning 4-2 (`ach_wreckers_bane`)!
   const mpMatch = new MultiplayerArenaMatch(slot, { playerRole: 'knight' });
   assert.equal(mpMatch.getPlayableTitans().length, 6);
   mpMatch.titanGold = 25_000;
   for (const pt of MP_PLAYABLE_TITANS) {
     const sel = mpMatch.selectPlayableTitan(pt.titanId);
-    assert.equal(sel.unlocked && sel.selected, true, `Playable Titan ${pt.titanId} must unlock & select in PvP`);
+    assert.equal(sel.unlocked && sel.selected, true, `Playable Wrecker ${pt.titanId} must unlock & select in PvP`);
   }
   for (const roundWinner of ['knight', 'titan', 'knight', 'titan', 'knight', 'knight']) {
     mpMatch.recordRoundResult(roundWinner);
   }
   assert.equal(mpMatch.matchWinner, 'knight');
   assert.equal(slot.multiplayerMatchesWon, 1);
-  assert.ok(slot.unlockedAchievements.ach_wreckers_bane, '15/15 Titan Master');
+  assert.ok(slot.unlockedAchievements.ach_wreckers_bane, '15/15 Wrecker Master');
 
   /* ========================================================================
    * FINAL GATE: Full-Bundle JSON Round-Trip + 15/15 Achievements + 18/18 Cutscenes
@@ -3007,7 +3007,7 @@ test('19. Cycle 20 Exhaustive 22-Node Camera-Rail & 18-Cutscene 60 Hz Frame-by-F
   assert.ok(csReport.minIntraBeatForwardDot > 0.98, 'Intra-beat 60 Hz camera tracking must be ultra-smooth');
 
   assert.equal(csReport.voiceLinesAudited, 33, 'Must audit all 33/33 voice_lines.json entries');
-  assert.equal(csReport.clippedVoCount, 0, 'Zero Pangean VO lines may clip mid-word');
+  assert.equal(csReport.clippedVoCount, 0, 'Zero Skerrant VO lines may clip mid-word');
   assert.ok(
     csReport.minJsonTailMarginSec >= 0.25,
     `Every VO beat must maintain >= 0.25s tail margin over voice_lines.json duration (got ${csReport.minJsonTailMarginSec}s)`
@@ -3354,7 +3354,7 @@ test('21. Cycle 23 SaveSystem QuotaExceededError Fallback, Legacy v1 Schema Migr
   assert.equal(hostileSaveSys.loadGlobalSettings().dodgeButtonScale, 1.50);
 });
 
-test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart Bloodline 1 vs Rebirth vs Endings A/B/C Carryover & Zero-Duplication Matrix', async () => {
+test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at Ebb 1 vs Flood return vs Tend/Break/Root endings Carryover & Zero-Duplication Matrix', async () => {
   const { ALL_ITEMS } = await import('../public/js/data/items_db.js');
   const { buyStoreItem, allocateSkillPoint } = await import('../public/js/game/progression_xp.js');
 
@@ -3366,7 +3366,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart Bloo
     (s.allocatedStats?.magic ?? 0);
 
   /* ========================================================================
-   * PART A: Side-by-Side Carryover Matrix Across All 6 Generational Transitions
+   * PART A: Side-by-Side Carryover Matrix Across All 6 Ebb Transitions
    * ======================================================================== */
   const buildMidCareerBaselineSlot = () => {
     const s = createFreshSaveSlot(0, 'Carryover Matrix Baseline');
@@ -3415,7 +3415,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart Bloo
   const baseSPBudget = totalSkillPointBudget(baseSnap);
   const baseOwnedSorted = [...baseSnap.ownedItems].sort();
 
-  // 1) Mid-Castle Death Rebirth (`handlePlayerDeath`)
+  // 1) Mid-climb Flood return (`handlePlayerDeath`)
   const sDeath = structuredClone(baseSnap);
   handlePlayerDeath(sDeath);
   assert.equal(sDeath.bloodline, 7);
@@ -3428,17 +3428,17 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart Bloo
   assert.deepEqual(sDeath.equipped, baseSnap.equipped);
   assert.equal(sDeath.itemProgress.wpn_01.masteryCount, 1);
   assert.equal(sDeath.itemProgress.wpn_14.xp, 650);
-  assert.deepEqual(sDeath.currentRun.openedChests, [], 'Rebirth must reset currentRun.openedChests for new run');
-  assert.equal(sDeath.obeliskUnlocked, true, 'Obelisk unlock persists across Bloodlines within same NG+ cycle');
+  assert.deepEqual(sDeath.currentRun.openedChests, [], 'The Flood return must reset currentRun.openedChests for new run');
+  assert.equal(sDeath.obeliskUnlocked, true, 'Tide Door unlock persists across Ebbs within same NG+ cycle');
   assert.deepEqual(sDeath.soulCellsCleared, { kuero: true, gortoel: true, ealoseum: false });
 
-  // 2) Ending A Kneel (`resolveGodKingMidFightChoice('CHOICE_JOIN_RAIDRIAR')`)
+  // 2) Ending: Tend (`resolveGodKingMidFightChoice('CHOICE_TEND_LIGHT')`)
   const sEndA = structuredClone(baseSnap);
   sEndA.currentNodeId = 'NODE_11';
-  const resA = resolveGodKingMidFightChoice(sEndA, 'CHOICE_JOIN_RAIDRIAR');
-  assert.equal(resA.endingCode, 'ENDING_A');
+  const resA = resolveGodKingMidFightChoice(sEndA, 'CHOICE_TEND_LIGHT');
+  assert.equal(resA.endingCode, 'ENDING_TEND');
   assert.equal(sEndA.bloodline, 7);
-  assert.equal(sEndA.godKingKills, 0, 'Ending A Kneel must NOT increment godKingKills');
+  assert.equal(sEndA.godKingKills, 0, 'Ending: Tend must NOT increment godKingKills');
   assert.ok(sEndA.unlockedAchievements.ach_off_the_chart);
   assert.equal(sEndA.level, 24);
   assert.equal(totalSkillPointBudget(sEndA), baseSPBudget);
@@ -3447,15 +3447,15 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart Bloo
   assert.equal(sEndA.itemProgress.wpn_14.xp, 650);
   assert.deepEqual(sEndA.currentRun.openedChests, []);
 
-  // 3) Ending B Usurper (`completeGodKingVictory`)
+  // 3) Ending: Break (`completeGodKingVictory`)
   const sEndB = structuredClone(baseSnap);
   sEndB.currentNodeId = 'NODE_11';
   const resB = completeGodKingVictory(sEndB);
-  assert.equal(resB.endingCode, 'ENDING_B');
+  assert.equal(resB.endingCode, 'ENDING_BREAK');
   assert.equal(sEndB.bloodline, 7);
   assert.equal(sEndB.godKingKills, 1);
   assert.equal(sEndB.infinityBladeStoreUnlocked, true);
-  assert.equal(sEndB.ownedItems.includes('wpn_43'), false, 'Ending B unlocks wpn_43 in Store, never grants free');
+  assert.equal(sEndB.ownedItems.includes('wpn_43'), false, 'Ending: Break unlocks wpn_43 in Store, never grants free');
   assert.equal(isItemUnlockedInStore('wpn_43', sEndB), true);
   assert.equal(sEndB.level, 24);
   assert.equal(totalSkillPointBudget(sEndB), baseSPBudget);
@@ -3463,7 +3463,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart Bloo
   assert.deepEqual([...sEndB.ownedItems].sort(), baseOwnedSorted);
   assert.deepEqual(sEndB.currentRun.openedChests, []);
 
-  // 4a) Ending C True Awakening -> Continue Current Cycle (`continueCurrentCycleAfterArcharin`)
+  // 4a) Ending: The Root True Awakening -> Continue Current Cycle (`continueCurrentCycleAfterArcharin`)
   const sEndCCont = structuredClone(baseSnap);
   sEndCCont.currentNodeId = 'NODE_18';
   completeRebirthChamberVictory(sEndCCont);
@@ -3473,12 +3473,12 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart Bloo
   assert.equal(sEndCCont.newGamePlusEligible, true);
   assert.equal(sEndCCont.level, 24);
   assert.equal(totalSkillPointBudget(sEndCCont), baseSPBudget);
-  assert.equal(sEndCCont.gold, 642_500, 'Continuing current cycle after Archarin preserves all gold');
+  assert.equal(sEndCCont.gold, 642_500, 'Continuing current cycle after the Cantor preserves all gold');
   assert.deepEqual([...sEndCCont.ownedItems].sort(), baseOwnedSorted, 'Continuing current cycle preserves all gear');
   assert.deepEqual(sEndCCont.soulCellsCleared, { kuero: true, gortoel: true, ealoseum: false });
   assert.deepEqual(sEndCCont.currentRun.openedChests, []);
 
-  // 4b) Ending C True Awakening -> Start NewGame+ (`startNewGamePlus`)
+  // 4b) Ending: The Root True Awakening -> Start NewGame+ (`startNewGamePlus`)
   const sEndCNG = structuredClone(baseSnap);
   sEndCNG.currentNodeId = 'NODE_18';
   completeRebirthChamberVictory(sEndCNG);
@@ -3495,12 +3495,12 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart Bloo
   assert.equal(sEndCNG.itemProgress.wpn_01.masteryCount, 1);
   assert.equal(sEndCNG.itemProgress.wpn_01.xp, 0, 'Active item XP resets to 0 for Item^2 re-mastery');
   assert.equal(isItemMasteredInCycle(sEndCNG, 'wpn_01'), false);
-  assert.equal(sEndCNG.obeliskUnlocked, false, 'NewGame+ re-seals Dungeon Obelisk');
+  assert.equal(sEndCNG.obeliskUnlocked, false, 'NewGame+ re-seals Throat Tide Door');
   assert.deepEqual(sEndCNG.soulCellsCleared, { kuero: false, gortoel: false, ealoseum: false });
   assert.deepEqual(sEndCNG.dragoorDropsClaimed, { kuero: false, gortoel: false, ealoseum: false });
   assert.deepEqual(sEndCNG.currentRun.openedChests, []);
 
-  // 5) Negative Bloodlines `-1..-10` -> `Restart Bloodline 1` (Early-Exit Smuggle Guard vs BL -10 Permanent Unlock)
+  // 5) Spring Tides `-1..-10` -> `Restart at Ebb 1` (Early-Exit Smuggle Guard vs BL -10 Permanent Unlock)
   const negSlot = createFreshSaveSlot(1, 'Negative Carryover');
   triggerNegativeBloodlineFromPrologue(negSlot, {
     landedCounterHitsInTutorial: 0,
@@ -3510,7 +3510,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart Bloo
   assert.equal(negSlot.darkMechLoanActive, true);
   assert.equal(negSlot.equipped.weapon, 'wpn_54');
 
-  // Descend only to BL -5 (< 10 depth) & call `restartBloodlineOne` -> must strip loaned Dark Mech without unlocking in Store!
+  // Descend only to BL -5 (< 10 depth) & call `restartBloodlineOne` -> must strip loaned Drowned Bellman without unlocking in Store!
   while (negSlot.bloodline > -5) {
     handlePlayerDeath(negSlot);
   }
@@ -3520,10 +3520,10 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart Bloo
   restartBloodlineOne(earlyExitCopy);
   assert.equal(earlyExitCopy.bloodline, 1);
   assert.equal(earlyExitCopy.darkMechLoanActive, false);
-  assert.deepEqual(earlyExitCopy.equipped, STARTER_LOADOUT, 'Leaving Negative BL before -10 must strip loaned Dark Mech gear');
+  assert.deepEqual(earlyExitCopy.equipped, STARTER_LOADOUT, 'Leaving Negative BL before -10 must strip loaned Drowned Bellman gear');
   assert.equal(isItemUnlockedInStore('wpn_54', earlyExitCopy), false);
 
-  // Now finish descending -5 -> -10 -> unlocks Dark Mech permanently in Store -> `restartBloodlineOne` keeps unlock!
+  // Now finish descending -5 -> -10 -> unlocks Drowned Bellman permanently in Store -> `restartBloodlineOne` keeps unlock!
   while (negSlot.bloodline > -10) {
     handlePlayerDeath(negSlot);
   }
@@ -3542,10 +3542,10 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart Bloo
     restartBloodlineOne(spamSlot);
   }
   assert.equal(spamSlot.bloodline, 1);
-  assert.equal(spamSlot.gold, 642_500, 'Restart Bloodline 1 spam must NOT duplicate or alter Gold');
-  assert.equal(spamSlot.level, 24, 'Restart Bloodline 1 spam must NOT duplicate Level');
-  assert.equal(spamSlot.currentLevelXP, 1_450, 'Restart Bloodline 1 spam must NOT duplicate XP');
-  assert.equal(totalSkillPointBudget(spamSlot), baseSPBudget, 'Restart Bloodline 1 spam must NOT duplicate Skill Points');
+  assert.equal(spamSlot.gold, 642_500, 'Restart at Ebb 1 spam must NOT duplicate or alter Gold');
+  assert.equal(spamSlot.level, 24, 'Restart at Ebb 1 spam must NOT duplicate Level');
+  assert.equal(spamSlot.currentLevelXP, 1_450, 'Restart at Ebb 1 spam must NOT duplicate XP');
+  assert.equal(totalSkillPointBudget(spamSlot), baseSPBudget, 'Restart at Ebb 1 spam must NOT duplicate Skill Points');
 
   /* ========================================================================
    * PART B: Continuous NG+0 -> NG+5 Escalation, Store Unlocks & Anti-Exploit Gate
@@ -3553,7 +3553,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart Bloo
   const saveSys = new SaveSystem();
   let dynSlot = createFreshSaveSlot(0, 'Six-Cycle Dynasty');
   completePrologueNormal(dynSlot);
-  // Unlock Raidriar Store + BL -10 Dark Mech in NG+0 so Store tier deltas isolate NG+1 vs NG+2+ unlocks cleanly
+  // Unlock the Keeper Store + BL -10 Drowned Bellman in NG+0 so Store tier deltas isolate NG+1 vs NG+2+ unlocks cleanly
   completeGodKingVictory(dynSlot);
   dynSlot.darkMechUnlocked = true;
   dynSlot.reachedNegativeBloodline10 = true;
@@ -3585,7 +3585,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart Bloo
       }
     }
 
-    // 2) Chest & Soul-Cell Anti-Duplication within Cycle `cycle`
+    // 2) Chest & Throat vault Anti-Duplication within Cycle `cycle`
     dynSlot.currentNodeId = 'NODE_01';
     advanceToCastleNode(dynSlot, 'NODE_02');
     const goldBeforeChest = dynSlot.gold;
@@ -3599,7 +3599,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart Bloo
     assert.equal(dynSlot.ownedItems.length, ownedCountAfterFirstChest, 'Duplicate chest tap must award 0 extra items');
     assert.ok(dynSlot.gold >= goldBeforeChest);
 
-    // Soul Cell Kuero (`NODE_15`) Dragoor drop (`rng_17`) once per NG+ cycle, 0 on repeat kill in same cycle!
+    // Throat vault the Tallywife (`NODE_15`) Leviathan drop (`rng_17`) once per NG+ cycle, 0 on repeat kill in same cycle!
     dynSlot.gold += 600_000;
     if (!dynSlot.ownedItems.includes('wpn_43')) {
       assert.equal(buyStoreItem(dynSlot, 'wpn_43', { autoEquip: true }).ok, true);
@@ -3609,9 +3609,9 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart Bloo
     dynSlot.currentNodeId = 'NODE_14A';
     activateObeliskInDungeon(dynSlot);
     const kueroKill1 = recordNodeVictory(dynSlot, 'NODE_15');
-    assert.equal(kueroKill1.droppedItemId, 'rng_17', `NG+${cycle} first Kuero kill must drop rng_17`);
+    assert.equal(kueroKill1.droppedItemId, 'rng_17', `NG+${cycle} first the Tallywife kill must drop rng_17`);
     const kueroKill2Dup = recordNodeVictory(dynSlot, 'NODE_15');
-    assert.equal(kueroKill2Dup.droppedItemId, null, `NG+${cycle} repeat Kuero kill in same cycle must NOT duplicate Dragoor drop`);
+    assert.equal(kueroKill2Dup.droppedItemId, null, `NG+${cycle} repeat the Tallywife kill in same cycle must NOT duplicate Leviathan drop`);
     recordNodeVictory(dynSlot, 'NODE_16');
     recordNodeVictory(dynSlot, 'NODE_17');
 

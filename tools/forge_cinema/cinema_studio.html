@@ -265,7 +265,7 @@
       return { oceanTex: makeTex(oceanData), landTex: makeTex(landData) };
     }
 
-    // Build 3D Hologram Group (Earth + Raised Continents + Astrolabe Rings + Beacons OR Crescent Shattered Moon + 9 Shards)
+    // Build 3D Hologram Group (Earth + Raised Continents + Astrolabe Rings + Beacons OR Scarred crescent + 9 Shards)
     function buildHologram3DGroup(globeTex, radius, withShatteredMoon) {
       const root = new THREE.Group();
       const spinGroup = new THREE.Group();
@@ -327,7 +327,7 @@
       const shardMeshes = [];
 
       if (!withShatteredMoon) {
-        // 8 Crimson-Gold Deathless Citadel Beacons
+        // 8 Crimson-Gold Lamp Court Stack Beacons
         const pinMat = new THREE.MeshStandardMaterial({
           color: 0xff481c,
           emissive: new THREE.Color(0xff3b14),
@@ -373,7 +373,7 @@
           beaconMeshes.push({ head, pulseRing });
         }
       } else {
-        // 3D Crescent Shattered Moon w/ Physically Carved Dark Crater Scar & 9 Orbiting Shards!
+        // 3D Scarred crescent w/ Physically Carved Dark Crater Scar & 9 Orbiting Shards!
         moonGroup = new THREE.Group();
         const rMoon = radius * 0.37;
         const moonGeo = new THREE.SphereGeometry(rMoon, 48, 36);
@@ -1033,7 +1033,7 @@
           );
           beamAura.position.y = 4.2;
 
-          // 3 Radial Soul Cell Floor Conduits
+          // 3 Radial Throat vault Floor Conduits
           const veinsGroup = new THREE.Group();
           const veinMat = new THREE.MeshBasicMaterial({
             color: 0x38f2ff,
@@ -1192,7 +1192,7 @@
         this._clearStage();
         const choreo = SCENE_CHOREOGRAPHY[sceneId];
         if (!choreo) throw new Error(`Missing SCENE_CHOREOGRAPHY for ${sceneId}`);
-        const isPhaseAVeo = sceneId === "SCENE_01_PROLOGUE_INTRO" || sceneId === "SCENE_01_EXECUTION" || sceneId === "SCENE_02_BLOODLINE_VOW";
+        const isPhaseAVeo = sceneId === "SCENE_01_FALSE_LIGHT" || sceneId === "SCENE_01B_BOARDING" || sceneId === "SCENE_02_FIRST_EBB";
         let sched;
         if (isPhaseAVeo) {
           sched = compileCinemaVideoBeatSchedule(sceneId);
@@ -1390,7 +1390,7 @@
             }
             actor.mixer.setTime(evalClipSec);
 
-            // Subtle natural head/chest speaking cadence (skip on cybernetic Zero Mech)
+            // Subtle natural head/chest speaking cadence (skip on cybernetic Bellman)
             const isMech = actor.spec.body.includes("titan_28");
             if (!isMech && trk.isSpeaking) {
               const nod = Math.sin(tSec * 8.2) * 0.042 + Math.sin(tSec * 12.7) * 0.022;
@@ -1414,7 +1414,7 @@
           }
         }
 
-        // 3. Stage Props Evaluation (Spinning Disarm Sword, Holograms, Obelisk Beam, Snapping QIP Chains)
+        // 3. Stage Props Evaluation (Spinning Disarm Sword, Holograms, Tide Door Beam, Snapping QIP Chains)
         for (const propEntry of this.activeProps) {
           const ps = propEntry.spec;
           if (ps.kind === "STATIC_GLB") {

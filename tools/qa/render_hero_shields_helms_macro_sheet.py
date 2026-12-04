@@ -55,7 +55,7 @@ HELM_SPECS = [
     ("hlm_11",   "hlm_11 | Tarred Cowl",       "Swept Obsidian Demon Horns + Violet Optic Slits"),
     ("hlm_23",   "hlm_23 | Lens Hood",      "5 Champagne-Gold Sun Spires + Gold Occipital Lames"),
     ("hlm_26",   "hlm_26 | Keeper's Circlet",      "6-Fleur Gothic Coronet + Ruby Cabochons + Gold Cross"),
-    ("hlm_30",   "hlm_30 | Bellman's Dome",   "Zero-Mech Exo-Crest + Cyan HUD + Rear Neural Reactor"),
+    ("hlm_30",   "hlm_30 | Bellman's Dome",   "Bellman Exo-Crest + Cyan HUD + Rear Neural Reactor"),
     ("hlm_31",   "hlm_31 | Drowned Dome",     "Dark-Mech Exo-Crest + Crimson HUD + Rear Reactor Ring"),
 ]
 

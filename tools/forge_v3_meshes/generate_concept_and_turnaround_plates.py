@@ -56,7 +56,7 @@ INGREDIENT_SPECS: List[Dict] = [
         "seed": 4701,
         "prompt": (
             "Cinematic 16:9 photorealistic dark fantasy film still in the style of Demon's Souls PS5 Remake "
-            "and Elden Ring, medium shot of Ausar the fallen Ancestor warrior-king wearing ornate battle-scarred "
+            "and Elden Ring, medium shot of Renn the fallen Ancestor warrior-king wearing ornate battle-scarred "
             "dark silver-steel and tarnished bronze fluted Gothic Adamant plate armor with a fierce horned samurai-knight "
             "crest visor helm, intricate acid-etched filigree, dents and scratches on real forged metal, gripping a "
             "jagged dark-steel saw-backed broadsword and emblazoned iron heater shield, standing defiant inside a "
@@ -69,7 +69,7 @@ INGREDIENT_SPECS: List[Dict] = [
         "seed": 4702,
         "prompt": (
             "Cinematic 16:9 photorealistic dark fantasy film still in the style of Demon's Souls PS5 Remake "
-            "and Elden Ring, medium heroic shot of Siris, a young medieval knight scion wearing weathered forged "
+            "and Elden Ring, medium heroic shot of Renn, a young medieval knight scion wearing weathered forged "
             "gunmetal-iron breastplate and articulated gothic pauldrons over dark riveted leather brigandine with "
             "aged bronze trim and an iconic fluted steel close-helm with a narrow horizontal visor slit and brass "
             "brow band, holding a forged steel broadsword with central fuller groove and an iron-rimmed weathered oak "
@@ -82,7 +82,7 @@ INGREDIENT_SPECS: List[Dict] = [
         "seed": 4703,
         "prompt": (
             "Cinematic 16:9 photorealistic dark fantasy film still in the style of Demon's Souls PS5 Remake "
-            "and Elden Ring, imposing low-angle medium shot of Raidriar the immortal God King, tall aristocratic "
+            "and Elden Ring, imposing low-angle medium shot of the Keeper the immortal Keeper, tall aristocratic "
             "sovereign clad in masterwork brushed platinum-silver and royal gold-filigree Gothic plate armor with "
             "layered fluted pauldrons and a regal crown-helm of swept golden solar spires over a stern silver mask "
             "visor, holding the legendary Dead Reckoning—a bifurcated twin-pronged platinum relic greatsword with "
@@ -95,7 +95,7 @@ INGREDIENT_SPECS: List[Dict] = [
         "seed": 4704,
         "prompt": (
             "Cinematic 16:9 photorealistic dark fantasy film still in the style of Demon's Souls PS5 Remake "
-            "and Elden Ring, intimidating medium full shot of The Dark Knight champion clad in heavy blackened-obsidian "
+            "and Elden Ring, intimidating medium full shot of the Shingle Reeve champion clad in heavy blackened-obsidian "
             "fluted Gothic plate armor with sharp layered spaulders, engraved dark steel cuirass, battle-worn scratches, "
             "and a menacing black steel close-helm crowned with two swept curved obsidian demon horns and a faint "
             "smoldering ember glow inside the narrow eye-slit, wielding a dark forged greatsword and iron shield on "
@@ -107,7 +107,7 @@ INGREDIENT_SPECS: List[Dict] = [
         "seed": 4705,
         "prompt": (
             "Cinematic 16:9 photorealistic dark fantasy environment wide shot in the style of Demon's Souls PS5 Remake "
-            "and Elden Ring, monumental open-air Gothic Citadel Throne Room high above golden storm clouds, featuring "
+            "and Elden Ring, monumental open-air Gothic Stack Lantern high above golden storm clouds, featuring "
             "a colossal carved black-obsidian monolithic Throne on a stepped stone dais framed by a giant circular "
             "weathered stone halo arch and jagged gothic spires, eroded carved stone gargoyle piers, towering ribbed "
             "stone colonnades, crimson tattered banners, flickering wrought-iron fire braziers casting warm orange "
@@ -122,7 +122,7 @@ INGREDIENT_SPECS: List[Dict] = [
             "and Elden Ring, ancient weathered mossy stone arch bridge with chipped carved stone parapets and eroded "
             "pilasters spanning a misty rushing mountain river gorge, gnarled dead cliffside trees and jagged wet slate "
             "boulders on the banks, leading directly toward the colossal looming stone curtain walls and iron portcullis "
-            "gatehouse of Lantimor dark medieval castle under brooding silver-blue storm clouds, wet uneven flagstones, "
+            "gatehouse of Garrow Stack dark medieval castle under brooding silver-blue storm clouds, wet uneven flagstones, "
             "empty scene with no people, 24mm cinema lens, ultra-detailed stone masonry, zero text"
         ),
     },
@@ -156,7 +156,7 @@ TURNAROUND_SPECS: List[Dict] = [
         "id": "titan_07",
         "seed": 4803,
         "prompt": (
-            "Orthographic front-facing 3D character asset turnaround of Raidriar the God King sovereign Gothic plate "
+            "Orthographic front-facing 3D character asset turnaround of the Keeper sovereign Gothic plate "
             "armor on a solid flat neutral mid-gray #808080 studio background, symmetric A-pose, tall aristocratic proportions, "
             "mirror-brushed platinum-silver plate armor inlaid with deep royal-gold filigree reliefs, ornate swept "
             "golden solar-spire crown integrated into a stern silver knight face-mask visor, layered winged gothic pauldrons, "
@@ -167,7 +167,7 @@ TURNAROUND_SPECS: List[Dict] = [
         "id": "titan_17",
         "seed": 4804,
         "prompt": (
-            "Orthographic front-facing 3D character asset turnaround of The Dark Knight champion armor on a solid flat "
+            "Orthographic front-facing 3D character asset turnaround of the Shingle Reeve champion armor on a solid flat "
             "neutral mid-gray #808080 studio background, symmetric A-pose, heavy blackened-obsidian fluted Gothic plate "
             "armor, razor-edged layered gothic pauldrons with subtle dark-iron ridges, engraved breastplate plastron, "
             "visored black armet knight helm with two organically curved ribbed obsidian demon horns, weathered dark steel "
@@ -192,7 +192,7 @@ TURNAROUND_SPECS: List[Dict] = [
             "Orthographic straight-on front product render of Dead Reckoning legendary relic greatsword pointing "
             "straight vertically upward on a solid flat neutral mid-gray #808080 studio background, symmetrical bifurcated "
             "twin-pronged brushed platinum-silver blade with an elongated central cutout ring, intricate bronze-gold "
-            "ancient Pangean circuitry relief and glowing cyan energy rune inlays along the fuller, sculpted angular "
+            "ancient Skerrant circuitry relief and glowing cyan energy rune inlays along the fuller, sculpted angular "
             "platinum crossguard and dark leather-wrapped grip with ring pommel, razor-sharp chiselled bevels, isolated 3D game asset, no shadow"
         ),
     },
@@ -231,7 +231,7 @@ TURNAROUND_SPECS: List[Dict] = [
         "id": "shd_12",
         "seed": 4815,
         "prompt": (
-            "Orthographic straight-on front view of Sunstorm ornate Deathless royal solar round shield centered on a "
+            "Orthographic straight-on front view of Sunstorm ornate Lamp Court royal solar round shield centered on a "
             "solid flat neutral mid-gray #808080 studio background, pierced radial spokes of chiselled antique gold and "
             "brushed platinum filigree over dark obsidian steel backing, intricate high-relief Gothic sun-rays and "
             "luminous cyan Aegis crystal core set in the central boss, photorealistic PBR metal game asset, isolated, no shadow"

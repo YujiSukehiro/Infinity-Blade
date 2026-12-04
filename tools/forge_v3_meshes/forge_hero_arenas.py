@@ -14,7 +14,7 @@ loops with:
   2. Instanced `1024^3 TRELLIS.2` sculpted world props (`mapprop_iron_brazier`, `hooded_brazier`,
      `stone_gargoyle_statue`, `mapprop_dead_bare_tree`, `broken_marble_pillar`),
   3. Displaced organic shattered volcanic obsidian monolith crags, eroded semicircular marble dais steps,
-     ribbed stone voussoir bridge arches, and soaring multi-spire Gothic Citadel architecture.
+     ribbed stone voussoir bridge arches, and soaring multi-spire Gothic Stack architecture.
 """
 from __future__ import annotations
 
@@ -731,7 +731,7 @@ def build_v47_river_bridge_stage(node_spec: Dict) -> ba.MultiMaterialSceneBuilde
             w_faces.extend([[a, a + nx_w, a + nx_w + 1], [a, a + nx_w + 1, a + 1]])
     b.add("water_stream", trimesh.Trimesh(vertices=w_verts, faces=np.array(w_faces, dtype=np.int64), process=False))
 
-    # 6. Recessed Dark Iron Portcullis Gatehouse Vault + Towering Multi-Spire Gothic Citadel Silhouette (`final_step_205.png`!)
+    # 6. Recessed Dark Iron Portcullis Gatehouse Vault + Towering Multi-Spire Gothic Stack Silhouette (`final_step_205.png`!)
     gate_scale = 0.76
     ba.add_bull_relief_gate_portal(b, 0.0, 0.0, 13.6, scale=gate_scale, with_wall=True, ajar=True, with_passage=False)
     pc_vault = build_recessed_gatehouse_portcullis_vault(z_gate=13.6, scale=gate_scale)
@@ -739,7 +739,7 @@ def build_v47_river_bridge_stage(node_spec: Dict) -> ba.MultiMaterialSceneBuilde
     b.add("dark_plate_steel", pc_vault["iron_bars"])
     b.add("rusted_chain_iron", pc_vault["chains"])
 
-    # Stepped Gothic Citadel Upper Keep & Asymmetric 5-Spire Skyline (`y = 5.2 .. 13.8m`, looming directly above crenellations in OTS camera!)
+    # Stepped Gothic Stack Upper Keep & Asymmetric 5-Spire Skyline (`y = 5.2 .. 13.8m`, looming directly above crenellations in OTS camera!)
     b.add("dark_dungeon_bricks", ba.frustum_part(7.2, 4.6, 5.4, 3.8, 4.2, [0.0, 3.6, 17.8]))
     for kx, ky, kz, kw, kh in (
         (-1.85, 5.8, 15.85, 0.48, 1.65),

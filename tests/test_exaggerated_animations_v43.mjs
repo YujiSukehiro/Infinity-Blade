@@ -80,7 +80,7 @@ function dist3(a, b) {
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 }
 
-test('1. Elden Ring Delayed Coil, Deep Knee Drop & Full-Body Torsion Across Siris & Deathless Titans', () => {
+test('1. Elden Ring Delayed Coil, Deep Knee Drop & Full-Body Torsion Across Renn & Lamp Court Wreckers', () => {
   const siris = loadGLBInstance('assets/models/equipment/siris_arm_01.glb');
   const pelIdx = findNodeByExactName(siris, 'pelvis');
   const sp3Idx = findNodeByExactName(siris, 'spine_03');
@@ -140,7 +140,7 @@ test('1. Elden Ring Delayed Coil, Deep Knee Drop & Full-Body Torsion Across Siri
     `Median Elden Ring chamber apex hold drift (${medianDrift.toFixed(4)}m) must stay <= 0.055m`
   );
 
-  // Verify Titan signature strikes (Raidriar, Zero Mech, Archarin, Shield-Bash Kick, Sky Cleave)
+  // Verify Wrecker signature strikes (the Keeper, Bellman, the Cantor, Shield-Bash Kick, Sky Cleave)
   const titanChecks = [
     ['assets/models/characters/titan_07.glb', 'Raidriar_Helio_Tempest', 1.68, -0.20],
     ['assets/models/characters/titan_28.glb', 'ZeroMech_Hydraulic_Slam', 1.82, -0.18],
@@ -334,7 +334,7 @@ test('4. SOMA-X Clavicle Guardrail, 180° Parry Mirror Accuracy & FSM Lost Ark /
     assert.ok(downL >= 0.79 && downR >= 0.79, `${rel} Idle_Combat upper-arm down dot (${downL.toFixed(3)}, ${downR.toFixed(3)}) must stay >= 0.79`);
   }
 
-  // 2) 180° Titan swing-to-parry screen projection mirror accuracy across all 8 octants
+  // 2) 180° Wrecker swing-to-parry screen projection mirror accuracy across all 8 octants
   const cam = new CameraChoreographer(932 / 430);
   const playerPos = [0, 0, 1.16];
   const titanPos = [0, 0, -1.16];
@@ -369,8 +369,8 @@ test('4. SOMA-X Clavicle Guardrail, 180° Parry Mirror Accuracy & FSM Lost Ark /
     const len = Math.hypot(dx, dy);
     const ux = dx / len;
     const uy = dy / len;
-    assert.ok(ux * enemyVec[0] + uy * enemyVec[1] >= 0.90, `Titan ${traj} screen travel aligned`);
-    assert.ok(ux * parryVec[0] + uy * parryVec[1] <= -0.90, `Titan ${traj} 180° parry mirror aligned`);
+    assert.ok(ux * enemyVec[0] + uy * enemyVec[1] >= 0.90, `Wrecker ${traj} screen travel aligned`);
+    assert.ok(ux * parryVec[0] + uy * parryVec[1] <= -0.90, `Wrecker ${traj} 180° parry mirror aligned`);
   }
 
   // 3) FSM Elden Ring Delayed-Coil, Lost Ark S-Curve, Riposte Slow-Mo & 100% Human Windup Fairness Floors

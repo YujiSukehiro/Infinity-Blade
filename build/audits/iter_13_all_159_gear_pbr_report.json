@@ -1058,7 +1058,7 @@
     },
     {
       "id": "rng_17",
-      "name": "Dragoor Scale",
+      "name": "Leviathan Scale",
       "class": "ring",
       "vertices": 24864,
       "triangles": 8288,
@@ -1585,7 +1585,7 @@
     },
     {
       "id": "shd_25",
-      "name": "Dragoor Bone",
+      "name": "Leviathan Bone",
       "class": "shield",
       "vertices": 46650,
       "triangles": 15550,
@@ -2554,7 +2554,7 @@
     },
     {
       "id": "wpn_44",
-      "name": "Dragoor Blade",
+      "name": "Leviathan Blade",
       "class": "weapon",
       "vertices": 20580,
       "triangles": 6860,

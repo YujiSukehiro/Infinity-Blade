@@ -664,8 +664,8 @@ def main() -> None:
     titan_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "characters").glob("titan_*.glb"))
 
     assert shared_path.exists(), f"Missing {shared_path}"
-    assert len(arm_paths) == 9, f"Expected 9 Siris armors, found {len(arm_paths)}"
-    assert len(titan_paths) == 28, f"Expected 28 Titans, found {len(titan_paths)}"
+    assert len(arm_paths) == 9, f"Expected 9 Renn armors, found {len(arm_paths)}"
+    assert len(titan_paths) == 28, f"Expected 28 Wreckers, found {len(titan_paths)}"
 
     shared_rep = audit_single_glb(shared_path, sample_steps=21)
     assert shared_rep["clipCount"] >= 150, f"Expected >= 150 clips in forge_shared_clips.glb, found {shared_rep['clipCount']}"
@@ -895,7 +895,7 @@ def render_iter09_monsters_and_recoil_sheet() -> None:
         "2. #16 Hatchwarden [MINI] — Necrotic Iron Crown, Soul-Gem & Crimson Tassets",
         "3. #19 Rigger — Painted Wood Harlequin Mask, Curled Horns & Brass Bells",
         "4. #22 Tide-Ox [MINI] — Shackled Wrist Manacles, Chains & Boar Tusks",
-        "5. #24 Warden [MINI] — Dungeon Jailer Iron Cage-Helm & Spiked Shoulder Rack",
+        "5. #24 Warden [MINI] — Throat Jailer Iron Cage-Helm & Spiked Shoulder Rack",
         "6. Hit_React_Left @0.22s — Head/Clavicle/Torso Whip -Y Yaw (-34°) + Roll",
         "7. Hit_React_Right @0.22s — Head/Clavicle/Torso Whip +Y Yaw (+34°) + Roll",
         "8. Hit_React_Heavy @0.24s (#09) — Deep Knee Buckle & -26° Back Torso Snap",
@@ -1010,7 +1010,7 @@ def render_iter10_final4_and_super_sheet() -> None:
         "1. #02 Assassin — Shadow Mask, 3-Dagger Bandolier & Bladed Bracers",
         "2. #15 Ballast-Bearer [MINI] — Wyvern-Skull Pauldron & Rib-Plate Harness",
         "3. #20 Flenser — Bronze-Scale Dorsal Crest & Spiked Forearms",
-        "4. #25 Gortoel [BOSS] — Shattered QIP Shackle Cuffs & Cyan Rune Seals",
+        "4. #25 the Windlass [BOSS] — Shattered QIP Shackle Cuffs & Cyan Rune Seals",
         f"5. Super_Strike @0.90s — 360° Tornado Spin-Step ({max_hs_sep:.1f}° Hip-Torso Torque)",
         "6. Super_Strike @1.38s — Airborne Skybreaker -> Meteor Execution Cleave",
         "7. Magic_Cast_Rune @0.52s — Sword Skyward Channel & Levitation Sweep",
@@ -1128,7 +1128,7 @@ def render_iter11_boss_intros_and_stab_sheet() -> None:
         "1. Intro_Taunt_Raidriar — Regal Blade Salute & +16° Sun-Crown Chin Lift",
         "2. Intro_Taunt_ZeroMech — Hydraulic Boot-Up -> Twin Arm-Cannon Lock",
         "3. Intro_Taunt_Gortoel — Ferocious Overhead QIP Chain-Snap Roar!",
-        "4. Kuero X-Draw Crouch (L) | Ealoseum Chest-Pound Roar (R)",
+        "4. the Tallywife X-Draw Crouch (L) | the Briner Chest-Pound Roar (R)",
         "5. Stab_Thrust @0.24s — Coiled Step-1 Fencing Hilt-Back Gather",
         "6. Stab_Thrust @0.52s — Explosive +0.46m Lead-Boot Fencing Lunge",
         f"7. Stab_Thrust @0.76s — Hilt-Deep +{pronation_deg:.1f}° Wrist Pronation Twist",
@@ -1386,7 +1386,7 @@ def render_iter13_equip_draw_sheathe_sheet() -> None:
 
     # Quantitative 9-Armor Socket-Transfer, Forearm/Visor Clearance & Finger-Grip Audit
     arm_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "equipment").glob("siris_arm_*.glb"))
-    assert len(arm_paths) == 9, f"Expected 9 Siris armors, found {len(arm_paths)}"
+    assert len(arm_paths) == 9, f"Expected 9 Renn armors, found {len(arm_paths)}"
 
     max_draw_transfer_m = 0.0
     max_stow_transfer_m = 0.0
@@ -1728,7 +1728,7 @@ def render_iter14_store_pose_bronze_and_skyward_sheet() -> None:
         f"2. siris_arm_04 Store (-22 deg) - {blade_deg_04:.1f} deg Blade & #C89B54 Trim",
         f"3. siris_arm_04 Front (0 deg) - {min_hm_lat_m*100:.0f}cm HeadMount Clearance (0% Clip)",
         "4. siris_arm_01 Original Gunmetal - Brushed Roughness >= 0.26",
-        "5. Gold Ref 04 Target - Raidriar Skyward Dead Reckoning Challenge",
+        "5. Gold Ref 04 Target - the Keeper Skyward Dead Reckoning Challenge",
         f"6. Raidriar_Blade_Skyward @0.0s - +{sky_deg:.1f} deg Aloft (|x.Z|={x_dot_z:.2f})",
         "7. Raidriar_Blade_Skyward @0.9s - Seamless 1.80s Loop Inhale",
         "8. siris_arm_03 Brushed Slate Plate - Roughness Floor >= 0.32",
@@ -1810,7 +1810,7 @@ def render_iter15_twotone_armors_and_titan_bigmoves_sheet() -> None:
             emerald_px = int(np.sum((alb_im[:, :, 1] - alb_im[:, :, 0]) > 0.05))
             assert gold_px >= 1500 and emerald_px >= 5000, f"siris_arm_05 missing champagne-gold ({gold_px}) or sea-emerald ({emerald_px}) two-tone palette!"
 
-    # 2. Verify `Titan_Shield_Bash_Kick` & `Titan_Unblockable_Sky_Cleave` across ALL 28 Titans + biomechanical metrics!
+    # 2. Verify `Titan_Shield_Bash_Kick` & `Titan_Unblockable_Sky_Cleave` across ALL 28 Wreckers + biomechanical metrics!
     for idx_t in range(1, 29):
         tid = f"titan_{idx_t:02d}"
         gp_t = WORKSPACE / "public" / "assets" / "models" / "characters" / f"{tid}.glb"
@@ -1911,9 +1911,9 @@ def render_iter15_twotone_armors_and_titan_bigmoves_sheet() -> None:
         "3. siris_arm_05 Adamant (-20 deg) - #D8BE74 Champagne-Gold & Sea-Emerald",
         "4. siris_arm_05 Adamant (+16 deg) - Two-Tone Filigree Pauldron & Cuirass",
         f"5. #09 Shield_Bash_Kick - 0.56s Coil | 0.78s +{kick_fwd_z:.2f}m Spartan Boot Kick!",
-        "6. #07 Raidriar Shield_Bash_Kick @0.78s - Spartan Kick & Aegis Barge",
+        "6. #07 the Keeper Shield_Bash_Kick @0.78s - Spartan Kick & Aegis Barge",
         f"7. #18 Sky_Cleave - 0.68s +{hop_dy*100:.0f}cm Rise ({max_sky_torque:.0f} deg) | 0.98s Slam",
-        "8. Sky_Cleave Across Rigs - #25 Giant @0.68s | #28 Zero Mech @0.98s Slam",
+        "8. Sky_Cleave Across Rigs - #25 Giant @0.68s | #28 Bellman @0.98s Slam",
     ]
     grid = np.concatenate([np.concatenate(top_row, axis=1), np.concatenate(bot_row, axis=1)], axis=0)
     pil = Image.fromarray(grid)
@@ -2143,10 +2143,10 @@ def render_iter16_arm01_arm07_and_dodge_sheet() -> None:
 
 def render_iter17_arm08_arm09_omega_trim_sheet() -> None:
     """
-    Cycle 17 (`#285` Section 2): 9/9 Complete Two-Tone Siris Armors Verification + `4 x 2` (`2048 x 1024`) Contact Sheet:
+    Cycle 17 (`#285` Section 2): 9/9 Complete Two-Tone Renn Armors Verification + `4 x 2` (`2048 x 1024`) Contact Sheet:
       1. `siris_arm_08.glb` (*Omega Armor*): `#9ABED4` brushed titanium-silver chamfer borders framing solid
          porcelain-platinum cuirass & `#00E5FF` cyan conduits (`0` center groin-tabard slit pixels, `rSpan >= 0.30`).
-      2. `siris_arm_09.glb` (*Dark Mech Armor*): `#A82842` gunmetal-crimson bevel borders framing stealth
+      2. `siris_arm_09.glb` (*Drowned Bellman Armor*): `#A82842` gunmetal-crimson bevel borders framing stealth
          obsidian plates & `#FF1744` crimson conduits (`rSpan >= 0.30`).
       3. Verifies ALL `9/9` `siris_arm_01..09.glb` satisfy `rSpan >= 0.30`!
     """
@@ -2169,7 +2169,7 @@ def render_iter17_arm08_arm09_omega_trim_sheet() -> None:
             eq_cache[item_id] = dcs_e
         return eq_cache[item_id]
 
-    # 1. Verify ALL 9/9 Siris Armors have `rSpan >= 0.30` + bespoke two-tone trim checks on `arm_08` & `arm_09`!
+    # 1. Verify ALL 9/9 Renn Armors have `rSpan >= 0.30` + bespoke two-tone trim checks on `arm_08` & `arm_09`!
     r_spans: Dict[str, float] = {}
     for idx_a in range(1, 10):
         aid = f"siris_arm_{idx_a:02d}"
@@ -2264,7 +2264,7 @@ def render_iter17_arm08_arm09_omega_trim_sheet() -> None:
         "5. siris_arm_09 Dark Mech (-20 deg) - #A82842 Gunmetal-Crimson Bevels",
         "6. siris_arm_09 Dark Mech (+16 deg) - Stealth Obsidian & #FF1744 Conduits",
         f"7. siris_arm_09 Full Loadout (hlm_31+wpn_54+shd_29, rSpan={r_spans['siris_arm_09']:.2f})",
-        "8. Endgame Action - Omega Riposte @0.45s | Dark Mech Huge Cleave @0.58s",
+        "8. Endgame Action - Omega Riposte @0.45s | Drowned Bellman Huge Cleave @0.58s",
     ]
     grid = np.concatenate([np.concatenate(top_row, axis=1), np.concatenate(bot_row, axis=1)], axis=0)
     pil = Image.fromarray(grid)
@@ -2499,7 +2499,7 @@ def render_iter19_8way_directional_slashes_sheet() -> None:
     min_hip_lead_deg = 999.0
     min_split_z = 999.0
 
-    # Verify across ALL 9 Siris armors + sample Titans across all 5 rig classes (`titan_01, 09, 19, 22, 28`)!
+    # Verify across ALL 9 Renn armors + sample Wreckers across all 5 rig classes (`titan_01, 09, 19, 22, 28`)!
     check_paths = [WORKSPACE / "public" / "assets" / "models" / "equipment" / f"siris_arm_{i:02d}.glb" for i in range(1, 10)]
     check_paths += [WORKSPACE / "public" / "assets" / "models" / "characters" / f"titan_{t:02d}.glb" for t in (1, 9, 19, 22, 28)]
 
@@ -2570,9 +2570,9 @@ def render_iter19_8way_directional_slashes_sheet() -> None:
             all_dcs.extend(_transform_equip_dcs(get_eq(hlm_id), wm[n2i["HeadMount"]]))
             all_dcs.extend(_transform_equip_dcs(get_eq(wpn_id), wm[n2i["WeaponMountR"]]))
             all_dcs.extend(_transform_equip_dcs(get_eq(shd_id), wm[n2i["ShieldMountL"]]))
-            # Front view (`yaw=0`) looking at Siris from +Z so left/right mirror -> use `yaw=0` and note camera is at +Z!
-            # Wait: rgp.render_single_view at `yaw=0` places camera at `+Z` looking toward `-Z` (front of Siris!),
-            # whereas at `yaw=180` camera is behind Siris (OTS)! Let's render from crisp front-hero `yaw=8 deg`
+            # Front view (`yaw=0`) looking at Renn from +Z so left/right mirror -> use `yaw=0` and note camera is at +Z!
+            # Wait: rgp.render_single_view at `yaw=0` places camera at `+Z` looking toward `-Z` (front of Renn!),
+            # whereas at `yaw=180` camera is behind Renn (OTS)! Let's render from crisp front-hero `yaw=8 deg`
             # and blend `0.28x` windup coil (`t=0.22s`) + `1.0x` follow-through (`t=0.54s`)!
             return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=6.0, pitch_deg=7.0, zoom=1.10, ssaa=2)
 
@@ -2652,11 +2652,11 @@ def render_iter20_dual_wield_and_giant_disarm_sheet() -> None:
          - BOTH `WeaponMountR` (`+Y`) and `OffhandMountL` (`+Y`) carve `>= 120.0 deg` synchronized arcs!
          - `0` self-torso clipping (`min_dual_torso_clr / h_scale >= 0.160m` across all 25 sample frames)!
       2. Quantitatively verifies `RIG_D_GIANT` (`titan_22` Tide-Ox, `titan_23` Executioner, `titan_24` Warden,
-         `titan_25` Gortoel) 3-stage `CLUB -> PILLAR -> UNARMED` clip suite (`Giant_Overhead_Smash`,
+         `titan_25` the Windlass) 3-stage `CLUB -> PILLAR -> UNARMED` clip suite (`Giant_Overhead_Smash`,
          `Giant_Pillar_Sweep`, `Giant_Weapon_Drop_1`, `Giant_Foot_Stomp`, `Giant_Weapon_Drop_2`, `Giant_Bear_Grab`)!
       3. Renders `build/previews/iter20_dual_wield_and_giant_disarm_sheet.png` (`2048 x 1024`, `2 x 4` = 8 PBR cells @ `2x SSAA`):
-         - Row 1: `#02 Assassin`, `#19 Rigger`, `#20 Flenser`, `#21 Kuero` w/ twin blades on `WeaponMountR` + `OffhandMountL`.
-         - Row 2: `#22 Tide-Ox` (Stage 0 Club), `#23 Executioner & #25 Gortoel` (Stage 1 Pillar), `#24 Warden` (Stage 2 Unarmed Stomp),
+         - Row 1: `#02 Assassin`, `#19 Rigger`, `#20 Flenser`, `#21 the Tallywife` w/ twin blades on `WeaponMountR` + `OffhandMountL`.
+         - Row 2: `#22 Tide-Ox` (Stage 0 Club), `#23 Executioner & #25 the Windlass` (Stage 1 Pillar), `#24 Warden` (Stage 2 Unarmed Stomp),
            and `#23 Executioner` (Stage 2 Unarmed Bear-Grab).
     """
     from PIL import Image, ImageDraw
@@ -2692,8 +2692,8 @@ def render_iter20_dual_wield_and_giant_disarm_sheet() -> None:
     dual_titans = [
         ("titan_02", "wpn_08", "wpn_08"),  # #02 Assassin (dual daggers/short-blades)
         ("titan_19", "wpn_26", "wpn_26"),  # #19 Rigger (twin Maul of the Maud Ellory blades)
-        ("titan_20", "wpn_46", "wpn_46"),  # #20 Flenser (twin Dragoor claws)
-        ("titan_21", "wpn_05", "wpn_45"),  # #21 Kuero (Marrow + Ruin twin Deathless blades)
+        ("titan_20", "wpn_46", "wpn_46"),  # #20 Flenser (twin Leviathan claws)
+        ("titan_21", "wpn_05", "wpn_45"),  # #21 Kuero (Marrow + Ruin twin Lamp Court blades)
     ]
     dual_sig_clips = [
         ("Dual_Cross_Scissor", 1.32),
@@ -2909,9 +2909,9 @@ def render_iter20_dual_wield_and_giant_disarm_sheet() -> None:
         "1. #02 Assassin (wpn_08x2) - Dual_Cross_Scissor | R/L >=136 deg | 0 Clip",
         "2. #19 Rigger (wpn_26x2) - Jester_Owl_Spin_Flip | Leap->Twin Dive",
         "3. #20 Flenser (wpn_46x2) - Dual_Whirlwind | 360 deg Twin Vortex",
-        "4. #21 Kuero [BOSS] (wpn_05+wpn_45) - Dual_Cross_Scissor | X-Coil->Shear",
+        "4. #21 the Tallywife [BOSS] (wpn_05+wpn_45) - Dual_Cross_Scissor | X-Coil->Shear",
         "5. #22 Tide-Ox [STAGE 0 CLUB wpn_31] - Giant_Overhead_Smash @0.82s",
-        "6. #23 Exec & #25 Gortoel [STAGE 1 PILLAR] - Giant_Pillar_Sweep Coil|Hit",
+        "6. #23 Exec & #25 the Windlass [STAGE 1 PILLAR] - Giant_Pillar_Sweep Coil|Hit",
         "7. #24 Warden [STAGE 2 UNARMED] - Giant_Foot_Stomp @0.44s (+Hoist)",
         "8. #23 Executioner [STAGE 2 UNARMED] - Giant_Bear_Grab @0.78s Crush",
     ]
@@ -2935,12 +2935,12 @@ def render_iter20_dual_wield_and_giant_disarm_sheet() -> None:
 def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
     """
     Cycle 21 (`#315` Section 4):
-      1. Quantitatively audits *Zero Mech* (`titan_28`) across `Boss_Intro_ZeroMech`, `Mech_Laser_Cannon`,
+      1. Quantitatively audits *Bellman* (`titan_28`) across `Boss_Intro_ZeroMech`, `Mech_Laser_Cannon`,
          `Mech_Turret_Spin` (`>= 180.0 deg` one-way turret/chest yaw sweep), and `Mech_Jet_Leap_Slam`
          (`>= 0.28m` normalized jet-boost apex -> grounded crater slam with `min_foot_y >= -0.025m`).
-      2. Quantitatively audits Deathless Sovereigns: *Raidriar* (`titan_07`) `GodKing_Infinity_Flurry`,
-         *Archarin* (`titan_08`) `Combo_Finish_Ultra`, *Kuero* (`titan_21`) `Boss_Intro_Kuero`, and
-         *Gortoel* (`titan_25`) `Boss_Intro_Gortoel`.
+      2. Quantitatively audits Lamp Court Sovereigns: *the Keeper* (`titan_07`) `GodKing_Infinity_Flurry`,
+         *the Cantor* (`titan_08`) `Combo_Finish_Ultra`, *the Tallywife* (`titan_21`) `Boss_Intro_Kuero`, and
+         *the Windlass* (`titan_25`) `Boss_Intro_Gortoel`.
       3. Renders `build/previews/iter21_boss_big_moves_and_zeromech_sheet.png` (`2048 x 1024`, `4 x 2` = 8 PBR cells @ `2x SSAA`).
     """
     from PIL import Image, ImageDraw
@@ -2971,7 +2971,7 @@ def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
         return eq_cache[mid]
 
     # ------------------------------------------------------------------
-    # 1. Quantitative Audit: `titan_28` (*Zero Mech*) & `RIG_E_MECH` Suite!
+    # 1. Quantitative Audit: `titan_28` (*Bellman*) & `RIG_E_MECH` Suite!
     # ------------------------------------------------------------------
     sc_zm = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / by_id["titan_28"]["modelPath"])
     n2i_zm = {nd.name: i for i, nd in enumerate(sc_zm.gltf.nodes or []) if nd.name}
@@ -3136,7 +3136,7 @@ def render_iter22_28titans_active_apex_reach_sheet() -> None:
     t0 = time.perf_counter()
     catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
     titans = sorted(catalog.get("titans", []), key=lambda x: int(x["index"]))
-    assert len(titans) == 28, f"Expected 28 Titans, found {len(titans)}"
+    assert len(titans) == 28, f"Expected 28 Wreckers, found {len(titans)}"
 
     eq_cache: Dict[str, List[Dict]] = {}
     eq_len_cache: Dict[str, float] = {}
@@ -3162,7 +3162,7 @@ def render_iter22_28titans_active_apex_reach_sheet() -> None:
             eq_len_cache[mid] = float(max(dc["v_world"][:, 1].max() for dc in dcs_e))
         return eq_cache[mid]
 
-    # Canonical primary active-swing impact-apex clip & timestamp per Titan (`titan_01..28`)
+    # Canonical primary active-swing impact-apex clip & timestamp per Wrecker (`titan_01..28`)
     apex_specs: Dict[str, Tuple[str, float, float]] = {
         "titan_01": ("Slash_UL2DR", 0.45, 22.0),
         "titan_02": ("Slash_UL2DR", 0.45, 22.0),
@@ -3282,7 +3282,7 @@ def render_iter22_28titans_active_apex_reach_sheet() -> None:
     for i, (idx, tname, cname, r_norm) in enumerate(cell_meta):
         r, c = divmod(i, 7)
         x0, y0 = c * cell_px + 6, r * cell_px + 6
-        short_n = tname.replace(", The God King", "").replace("The ", "")
+        short_n = tname.replace(", the Keeper", "").replace("The ", "")
         short_c = (
             cname.replace("Titan_Unblockable_", "")
             .replace("ZeroMech_", "")
@@ -3300,7 +3300,7 @@ def render_iter22_28titans_active_apex_reach_sheet() -> None:
     pil.save(out_png, format="PNG")
     print(
         f"[render_iter22_28titans_active_apex_reach_sheet] Saved {out_png} "
-        f"(28/28 Titans, min_reach={min_reach_norm:.3f}x, max_reach={max_reach_norm:.3f}x, "
+        f"(28/28 Wreckers, min_reach={min_reach_norm:.3f}x, max_reach={max_reach_norm:.3f}x, "
         f"backward_swings={backward_swings}, min_foot_y={min_foot_y_all:.4f}m) in {time.perf_counter() - t0:.2f}s"
     )
 
@@ -3308,7 +3308,7 @@ def render_iter22_28titans_active_apex_reach_sheet() -> None:
 def render_iter24_siris_12_signature_actions_sheet() -> None:
     """
     Cycle 24 (`#340` Section 4):
-      1. Quantitatively audits all 12 non-basic Siris signature player animations across ALL `9 / 9`
+      1. Quantitatively audits all 12 non-basic Renn signature player animations across ALL `9 / 9`
          modular two-tone armors (`siris_arm_01..09.glb`):
          - `Draw_Unsheathe` (`< 1.0cm` scabbard grasp at `0.34s`)
          - `Sheathe_Stow` (`< 1.0cm` over-shoulder blade return at `0.55s`)
@@ -3723,18 +3723,18 @@ def render_iter29_upright_spine_side_profile_sheet() -> None:
         return px, py
 
     side_specs = [
-        # Row 1-2: Siris across 6 signature Exploration / Store / Guard / Block / Slash poses
-        ("siris_arm_01", "Idle_Exploration",    0.00, "hlm_01", "wpn_01", "shd_01", None, True,  "1. Siris | Idle_Exploration (90 deg Side)"),
-        ("siris_arm_03", "Walk_Exploration",    0.25, "hlm_08", "wpn_16", "shd_17", None, True,  "2. Siris | Walk_Exploration (90 deg Side)"),
-        ("siris_arm_04", "Idle_Store_Portrait", 0.00, "hlm_26", "wpn_43", "shd_04", None, False, "3. Siris | Idle_Store_Portrait (90 deg Side)"),
-        ("siris_arm_06", "Idle_Combat",         0.00, "hlm_23", "wpn_43", "shd_23", None, False, "4. Siris | Idle_Combat (90 deg Side)"),
-        ("siris_arm_08", "Block_Idle",          0.00, "hlm_30", "wpn_53", "shd_28", None, False, "5. Siris | Block_Idle (90 deg Side)"),
-        ("siris_arm_09", "Slash_L2R",           0.32, "hlm_31", "wpn_54", "shd_29", None, False, "6. Siris | Slash_L2R @0.32s (90 deg Side)"),
-        # Row 2-3: 6 formerly hunched / inverted-neck Titans across all rig classes
-        ("titan_07",     "Idle_Combat",         0.00, None,     "wpn_43", "shd_26", None, False, "7. #07 Raidriar | Idle_Combat (90 deg Side)"),
+        # Row 1-2: Renn across 6 signature Exploration / Store / Guard / Block / Slash poses
+        ("siris_arm_01", "Idle_Exploration",    0.00, "hlm_01", "wpn_01", "shd_01", None, True,  "1. Renn | Idle_Exploration (90 deg Side)"),
+        ("siris_arm_03", "Walk_Exploration",    0.25, "hlm_08", "wpn_16", "shd_17", None, True,  "2. Renn | Walk_Exploration (90 deg Side)"),
+        ("siris_arm_04", "Idle_Store_Portrait", 0.00, "hlm_26", "wpn_43", "shd_04", None, False, "3. Renn | Idle_Store_Portrait (90 deg Side)"),
+        ("siris_arm_06", "Idle_Combat",         0.00, "hlm_23", "wpn_43", "shd_23", None, False, "4. Renn | Idle_Combat (90 deg Side)"),
+        ("siris_arm_08", "Block_Idle",          0.00, "hlm_30", "wpn_53", "shd_28", None, False, "5. Renn | Block_Idle (90 deg Side)"),
+        ("siris_arm_09", "Slash_L2R",           0.32, "hlm_31", "wpn_54", "shd_29", None, False, "6. Renn | Slash_L2R @0.32s (90 deg Side)"),
+        # Row 2-3: 6 formerly hunched / inverted-neck Wreckers across all rig classes
+        ("titan_07",     "Idle_Combat",         0.00, None,     "wpn_43", "shd_26", None, False, "7. #07 the Keeper | Idle_Combat (90 deg Side)"),
         ("titan_09",     "Idle_Combat",         0.00, None,     "wpn_21", "shd_14", None, False, "8. #09 Horned Guard | Idle_Combat (90 deg Side)"),
         ("titan_14",     "Idle_Combat",         0.00, None,     "wpn_18", "shd_10", None, False, "9. #14 Brute | Idle_Combat (90 deg Side)"),
-        ("titan_21",     "Idle_Combat",         0.00, None,     "wpn_05", None, "wpn_45", False, "10. #21 Kuero | Idle_Combat (90 deg Side)"),
+        ("titan_21",     "Idle_Combat",         0.00, None,     "wpn_05", None, "wpn_45", False, "10. #21 the Tallywife | Idle_Combat (90 deg Side)"),
         ("titan_24",     "Idle_Combat",         0.00, None,     "wpn_giant_pillar", None, None, False, "11. #24 Warden | Idle_Combat (90 deg Side)"),
         ("titan_26",     "Idle_Combat",         0.00, None,     "wpn_32", "shd_21", None, False, "12. #26 Lamp-Engine | Idle_Combat (90 deg Side)"),
     ]

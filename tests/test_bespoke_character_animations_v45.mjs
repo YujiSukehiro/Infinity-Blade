@@ -128,7 +128,7 @@ test('1. All 37 character GLBs embed 100% of combat, weapon-class & cutscene cli
   const sharedParsed = loadParsedGLB('assets/models/characters/forge_shared_clips.glb');
   assert.ok(sharedParsed.animations.length >= 165, 'Shared bank embeds >=165 clips including all 15 v46 Cutscene_* clips');
 
-  // 1A. All 9 Siris armors (including Dual-Wield & all 10 Siris/Ausar Cutscene Acting clips)
+  // 1A. All 9 Renn armors (including Dual-Wield & all 10 Siris/Ausar Cutscene Acting clips)
   for (const arm of ARMORS) {
     const parsed = loadParsedGLB(arm.modelPath);
     const inst = new GLTFInstance(parsed);
@@ -150,7 +150,7 @@ test('1. All 37 character GLBs embed 100% of combat, weapon-class & cutscene cli
     assert.equal(inst.nativeClipNames.has('Giant_Pillar_Sweep'), false, `${arm.id} must not bloat with Giant_Pillar_Sweep`);
   }
 
-  // 1B. All 28 Titans (including rig-specific Giant/Dual/Mech & Boss Intro/Signature/Story-Acting clips, zero cross-rig bloat!)
+  // 1B. All 28 Wreckers (including rig-specific Giant/Dual/Mech & Boss Intro/Signature/Story-Acting clips, zero cross-rig bloat!)
   for (const titan of TITANS_DB) {
     const parsed = loadParsedGLB(titan.modelPath);
     const inst = new GLTFInstance(parsed);
@@ -194,7 +194,7 @@ test('1. All 37 character GLBs embed 100% of combat, weapon-class & cutscene cli
   }
 });
 
-test('2. 8 Distinct Titan Martial Archetypes & Pairwise Non-Identical Per-Character Stances and Strikes', () => {
+test('2. 8 Distinct Wrecker Martial Archetypes & Pairwise Non-Identical Per-Character Stances and Strikes', () => {
   assert.equal(Object.keys(TITAN_ANIMATION_ARCHETYPES).length, 8);
   assert.equal(Object.keys(BESPOKE_TITAN_PROFILES).length, 28);
 
@@ -212,7 +212,7 @@ test('2. 8 Distinct Titan Martial Archetypes & Pairwise Non-Identical Per-Charac
     assert.deepEqual(ai.getBespokeMotionProfile(), resolveTitanBespokeMotionProfile(t.id));
   }
   assert.equal(seenArchetypes.size, 8, 'All 8 martial archetypes must be represented across TITANS_DB');
-  assert.equal(seenStanceStyles.size, 28, 'Every one of the 28 Titans must have its own unique stanceStyle');
+  assert.equal(seenStanceStyles.size, 28, 'Every one of the 28 Wreckers must have its own unique stanceStyle');
 
   // Measure actual GLB posed silhouettes on Idle_Combat, Walk_Exploration, and Combo_Finish_Heavy
   const metricsById = {};
@@ -258,7 +258,7 @@ test('2. 8 Distinct Titan Martial Archetypes & Pairwise Non-Identical Per-Charac
 
   // Verify strong biomechanical contrast across archetypes:
   // Primal Monsters (titan_22, 23, 25) & Predatory Stalkers (02, 15, 19, 20) lean significantly further forward
-  // and crouch deeper than Regal Sovereign Duelists (07, 08, 17, 18)!
+  // and crouch deeper than Long-Reach Lamp Duelists (07, 08, 17, 18)!
   const meanOf = (ids, fn) => ids.reduce((s, id) => s + fn(metricsById[id]), 0) / ids.length;
   const sovereignIds = ['titan_07', 'titan_08', 'titan_17', 'titan_18'];
   const monsterIds = ['titan_22', 'titan_23', 'titan_25'];
@@ -274,17 +274,17 @@ test('2. 8 Distinct Titan Martial Archetypes & Pairwise Non-Identical Per-Charac
   const stkDrop = meanOf(stalkerIds, (m) => m.normPelDrop);
   assert.ok(stkDrop <= sovDrop - 0.06, `Predatory Stalkers (${stkDrop.toFixed(3)}) must crouch significantly deeper than Sovereign Duelists (${sovDrop.toFixed(3)})`);
 
-  // Verify same-slug Titans that previously shared byte-identical animations are now genuinely distinct!
+  // Verify same-slug Wreckers that previously shared byte-identical animations are now genuinely distinct!
   const sameSlugPairs = [
     ['titan_01', 'titan_04'], // ashen_knight: Bastion vs Silent Blademaster
     ['titan_01', 'titan_03'], // ashen_knight: Heater Phalanx vs Gilded Vanguard
-    ['titan_07', 'titan_12'], // armored_paladin: God King Sovereign vs Glacial Blademaster
+    ['titan_07', 'titan_12'], // armored_paladin: Keeper Sovereign vs Glacial Blademaster
     ['titan_10', 'titan_11'], // armored_paladin: Cerulean Phalanx vs Crimson Reaver
-    ['titan_06', 'titan_21'], // bandit_scout: Skirmisher Rogue vs Kuero Blademaster
-    ['titan_08', 'titan_17'], // hollow_warden: Archarin vs Dark Knight
-    ['titan_15', 'titan_25'], // thornfolk_warchief: Ballast-Bearer Stalker vs Gortoel Behemoth
-    ['titan_18', 'titan_23'], // the_foreman: Ealoseum Sovereign vs Executioner Monster
-    ['titan_09', 'titan_28'], // sentinel_prime: Horned Brute vs Zero Mech
+    ['titan_06', 'titan_21'], // bandit_scout: Skirmisher Rogue vs the Tallywife Blademaster
+    ['titan_08', 'titan_17'], // hollow_warden: the Cantor vs Shingle Reeve
+    ['titan_15', 'titan_25'], // thornfolk_warchief: Ballast-Bearer Stalker vs the Windlass Behemoth
+    ['titan_18', 'titan_23'], // the_foreman: the Briner Sovereign vs Executioner Monster
+    ['titan_09', 'titan_28'], // sentinel_prime: Horned Brute vs Bellman
     ['titan_26', 'titan_27'], // stone_sentinel: Lamp-Engine vs Buoy-Walker
   ];
   for (const [idA, idB] of sameSlugPairs) {
@@ -304,13 +304,13 @@ test('2. 8 Distinct Titan Martial Archetypes & Pairwise Non-Identical Per-Charac
         a.pWpnHeavy[1] - b.pWpnHeavy[1],
         a.pWpnHeavy[2] - b.pWpnHeavy[2]
       );
-    assert.ok(diffScore >= 0.08, `Same-slug Titans ${idA} and ${idB} animations are too similar (diffScore=${diffScore.toFixed(4)})`);
+    assert.ok(diffScore >= 0.08, `Same-slug Wreckers ${idA} and ${idB} animations are too similar (diffScore=${diffScore.toFixed(4)})`);
   }
 });
 
-test('3. Grounded Brute/Monster/Construct/Mecha Titans have ZERO 360° ballerina spins & Zero Mech locks thoracic chassis', () => {
+test('3. Grounded Brute/Monster/Construct/Mecha Wreckers have ZERO 360° ballerina spins & Bellman locks thoracic chassis', () => {
   const groundedTitans = TITANS_DB.filter((t) => !t.bespokeMotionProfile.allowSpin360);
-  assert.ok(groundedTitans.length >= 14, `Expected >=14 grounded non-spinning Titans, got ${groundedTitans.length}`);
+  assert.ok(groundedTitans.length >= 14, `Expected >=14 grounded non-spinning Wreckers, got ${groundedTitans.length}`);
 
   const checkedClips = ['Slash_L2R', 'Combo_Finish_Heavy', 'Combo_Finish_Huge', 'Combo_Finish_Mega', 'Super_Strike'];
   for (const titan of groundedTitans) {
@@ -347,12 +347,12 @@ test('3. Grounded Brute/Monster/Construct/Mecha Titans have ZERO 360° ballerina
       const yawSpan = maxYaw - minYaw;
       assert.ok(
         yawSpan < 145.0,
-        `Grounded Titan ${titan.id} (${titan.animationArchetype}) spun ${yawSpan.toFixed(1)}° (>=145°) during ${clipName}!`
+        `Grounded Wrecker ${titan.id} (${titan.animationArchetype}) spun ${yawSpan.toFixed(1)}° (>=145°) during ${clipName}!`
       );
     }
   }
 
-  // Verify Zero Mech (`titan_28`) rigid hydraulic thoracic chassis lock (`spine_01 <-> spine_02` delta <= 3.5°)
+  // Verify Bellman (`titan_28`) rigid hydraulic thoracic chassis lock (`spine_01 <-> spine_02` delta <= 3.5°)
   const zmParsed = loadParsedGLB('assets/models/characters/titan_28.glb');
   const zmBind = new GLTFInstance(zmParsed);
   zmBind.update(0);
@@ -375,7 +375,7 @@ test('3. Grounded Brute/Monster/Construct/Mecha Titans have ZERO 360° ballerina
       const flexDeg = rotDeg3(dR1, dR2);
       assert.ok(
         flexDeg <= 3.5,
-        `Zero Mech titan_28::${clip}@${tSec.toFixed(2)}s organic spine_01->spine_02 flex ${flexDeg.toFixed(2)}° > 3.5°!`
+        `Bellman titan_28::${clip}@${tSec.toFixed(2)}s organic spine_01->spine_02 flex ${flexDeg.toFixed(2)}° > 3.5°!`
       );
     }
   }
@@ -443,7 +443,7 @@ test('5. v46 Expressive Physical Story-Acting Cutscene Clips (15 clips) exhibit 
     inst.updateMatrices();
   };
 
-  // 5A. Siris / Ausar Story-Acting Clips (`siris_arm_01` & `siris_arm_05`)
+  // 5A. Renn / Renn Story-Acting Clips (`siris_arm_01` & `siris_arm_05`)
   const siris = new GLTFInstance(loadParsedGLB('assets/models/equipment/siris_arm_01.glb'));
   siris.update(0);
   const sPel = siris.nodeNameMap.get('pelvis');
@@ -510,7 +510,7 @@ test('5. v46 Expressive Physical Story-Acting Cutscene Clips (15 clips) exhibit 
   const ahGazeDeg = (Math.asin(Math.max(-1, Math.min(1, ahHdR[5]))) * 180) / Math.PI;
   assert.ok(ahGazeDeg >= 18.0 && ahGazeDeg <= 25.5, `Cutscene_Awe_Hologram gaze elevation (${ahGazeDeg.toFixed(2)}°) must be in [18°, 25.5°]`);
 
-  // 5B. Raidriar (`titan_07`), Dark Knight (`titan_17`), Archarin (`titan_08`), Gortoel (`titan_25`)
+  // 5B. the Keeper (`titan_07`), Shingle Reeve (`titan_17`), the Cantor (`titan_08`), the Windlass (`titan_25`)
   const raidriar = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_07.glb'));
   raidriar.update(0);
   const rPel = raidriar.nodeNameMap.get('pelvis');
@@ -546,12 +546,12 @@ test('5. v46 Expressive Physical Story-Acting Cutscene Clips (15 clips) exhibit 
   const span0 = Math.abs(getNodePos(gortoel, gHl)[0] - getNodePos(gortoel, gHr)[0]);
   sampleAt(gortoel, 'Cutscene_Break_Chains_Roar', 1.18);
   const span1 = Math.abs(getNodePos(gortoel, gHl)[0] - getNodePos(gortoel, gHr)[0]);
-  assert.ok(span1 - span0 >= 1.40, `Gortoel Cutscene_Break_Chains_Roar chain-snap wingspan delta (${(span1 - span0).toFixed(2)}m) < 1.40m`);
+  assert.ok(span1 - span0 >= 1.40, `the Windlass Cutscene_Break_Chains_Roar chain-snap wingspan delta (${(span1 - span0).toFixed(2)}m) < 1.40m`);
 
   const archarin = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_08.glb'));
   sampleAt(archarin, 'Cutscene_Pod_Awaken', 0.0);
   const paZ0 = getNodePos(archarin, archarin.nodeNameMap.get('pelvis'))[2];
   sampleAt(archarin, 'Cutscene_Pod_Awaken', 1.66);
   const paZ1 = getNodePos(archarin, archarin.nodeNameMap.get('pelvis'))[2];
-  assert.ok(paZ1 - paZ0 >= 0.42, `Archarin Cutscene_Pod_Awaken step forward (${(paZ1 - paZ0).toFixed(3)}m) < 0.42m`);
+  assert.ok(paZ1 - paZ0 >= 0.42, `the Cantor Cutscene_Pod_Awaken step forward (${(paZ1 - paZ0).toFixed(3)}m) < 0.42m`);
 });

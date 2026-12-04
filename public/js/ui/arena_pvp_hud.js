@@ -1,16 +1,16 @@
 /**
- * Ebbsworn (the Dry Dock) — Screen 09: Survivor & 1v1 Titan Multiplayer HUD
+ * Ebbsworn (the Dry Dock) — Screen 09: Survivor & 1v1 Wrecker Multiplayer HUD
  * Canonical Spec: 01_combat_and_controls.md (Sec 8), 04_enemies_and_bosses.md (Sec 7), 05 (Sec 3.4)
  *
  * Implements:
  * 1. Single-Player Survivor Wave Overlay & Inter-Round Store Banner (reminding player HP persists
  *    across waves and buying/equipping new Armor restores 100% MaxHP!)
- * 2. 1v1 Multiplayer Match Inter-Round Lobby (First-to-4 wins, 15s Comeback Gold Shop & 6-Tier Playable Titan Picker)
- * 3. Human-Controlled Titan Combat HUD:
+ * 2. 1v1 Multiplayer Match Inter-Round Lobby (First-to-4 wins, 15s Comeback Gold Shop & 6-Tier Playable Wrecker Picker)
+ * 3. Human-Controlled Wrecker Combat HUD:
  *    - Left Vertical Attack Speed/Power Slider (0.0 Fast 1.25x .. 1.0 Heavy 0.75x)
  *    - Top-Center-Left Attack Chain Pips (3-6 pips)
- *    - 4.0s Idle Exhaustion Dizzy Countdown Bar below Titan HP
- *    - Damage-Popping Red Fury Skulls on Titan body + Tier 1-3 Unparryable Fury Attack Button!
+ *    - 4.0s Idle Exhaustion Dizzy Countdown Bar below Wrecker HP
+ *    - Damage-Popping Red Fury Skulls on Wrecker body + Tier 1-3 Unparryable Fury Attack Button!
  */
 
 export const TITAN_ARCHETYPE_META = Object.freeze({
@@ -41,7 +41,7 @@ export const TITAN_ARCHETYPE_META = Object.freeze({
   titan_17: {
     shortName: "Brannoch Tole, the Shingle Reeve",
     tierLabel: "TIER 5",
-    archetype: "DEATHLESS • DREAD-PLATE",
+    archetype: "LAMP COURT • CHAIN-LOCKER",
     crestSvg: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 16 L6 4 L10 9 L14 4 L15 16 Z"/><line x1="7.5" y1="12" x2="12.5" y2="12"/></svg>`,
   },
   titan_26: {
@@ -83,7 +83,7 @@ export class ArenaPvPHUD {
         { id: "titan_09", name: "Figurehead-Bearer (Tier 2)", cost: 300 },
         { id: "titan_11", name: "Flare Brute (Tier 3)", cost: 700 },
         { id: "titan_14", name: "Brute (Tier 4)", cost: 1200 },
-        { id: "titan_17", name: "The Dark Knight (Tier 5)", cost: 1800 },
+        { id: "titan_17", name: "The Shingle Reeve (Tier 5)", cost: 1800 },
         { id: "titan_26", name: "Lamp-Engine (Tier 6)", cost: 2600 },
       ],
       selectedTitanId: "titan_01",
@@ -284,7 +284,7 @@ export class ArenaPvPHUD {
   _renderHumanTitanHUD(doc) {
     const s = this.state;
 
-    // Top Bridge: Knight HP (Blue Left) vs Human-Controlled Titan HP (Red Right) + Score
+    // Top Bridge: Knight HP (Blue Left) vs Human-Controlled Wrecker HP (Red Right) + Score
     const topBridge = doc.createElement("div");
     topBridge.className = "ib-combat-top-bridge";
     const kPct = Math.max(0, Math.min(100, (s.knightHP / Math.max(1, s.knightMaxHP)) * 100));
@@ -307,7 +307,7 @@ export class ArenaPvPHUD {
       </div>
     `;
 
-    // High-Contrast 4.0s Idle Exhaustion Dizzy Countdown Bar below Titan HP (#64 item 6e!)
+    // High-Contrast 4.0s Idle Exhaustion Dizzy Countdown Bar below Wrecker HP (#64 item 6e!)
     const idleWrap = doc.createElement("div");
     idleWrap.setAttribute("data-v2-styled", "1");
     const urgent = s.idleTimerRemainingSec <= 1.25;
@@ -379,7 +379,7 @@ export class ArenaPvPHUD {
     furyBtn.addEventListener("pointerdown", fireFurySpecial);
     furyBtn.addEventListener("click", fireFurySpecial);
 
-    // Damage-Popping Fury Skulls when Knight slashes stunned Titan
+    // Damage-Popping Fury Skulls when Knight slashes stunned Wrecker
     const skullHost = doc.createElement("div");
     skullHost.style.cssText = "position:absolute;inset:0;pointer-events:none;";
     for (const sk of s.activeFurySkulls || []) {

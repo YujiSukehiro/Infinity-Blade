@@ -5,52 +5,52 @@ import {
 deviceAssetStore,resolveRelativeAssetUrl}
 from "../engine/device_asset_store.js";
 export const CANONICAL_CHAPTER_PLATES=Object.freeze({
-SCENE_01_PROLOGUE_INTRO:{
-chapterTitle:"PROLOGUE • THE SACRIFICE",chapterSubtitle:"THE DARK CITADEL — 20 YEARS EARLIER"},SCENE_01_EXECUTION:{
-chapterTitle:"THE PRICE OF DEFIANCE",chapterSubtitle:"THRONE OF RAIDRIAR"},SCENE_02_BLOODLINE_VOW:{
-chapterTitle:"THE BLOODLINE AWAKENS",chapterSubtitle:"OUTER APPROACH OF LANTIMOR"},SCENE_03_PLAYER_DEATH_MIDCASTLE:{
-chapterTitle:"A FALLEN SCION",chapterSubtitle:"CITADEL RAMPARTS"},SCENE_04A_THRONE_CONFRONTATION_FIRST:{
-chapterTitle:"THE THRONE OF THE GOD KING",chapterSubtitle:"HIGH SANCTUARY OF RAIDRIAR"},SCENE_04B_THRONE_CONFRONTATION_REBORN:{
-chapterTitle:"THE THRONE OF THE GOD KING",chapterSubtitle:"THE DEATHLESS REBORN"},SCENE_04C_THRONE_PLAYER_DEFEAT:{
-chapterTitle:"THE CYCLE CLAIMS ANOTHER",chapterSubtitle:"SANCTUARY OF RAIDRIAR"},SCENE_05_JOIN_ME_DISARM_PROMPT:{
-chapterTitle:"THE SOVEREIGN'S GAMBIT",chapterSubtitle:"THE CHOICE OF THE SACRIFICE"},SCENE_05A_ENDING_A_COMPLIANCE:{
-chapterTitle:"ENDING A • THE NEW CHAMPION",chapterSubtitle:"DOMINION OF THE GOD KING"},SCENE_05B_REFUSE_JOIN_PHASE_2:{
-chapterTitle:"DEFIANCE OF THE BLOODLINE",chapterSubtitle:"FINAL DUEL ON THE DAIS"},SCENE_06_ENDING_B_USURPER:{
-chapterTitle:"THE USURPER ASCENDS",chapterSubtitle:"CITADEL BEACONS AWAKENED"},SCENE_07A_OBELISK_ACTIVATE:{
-chapterTitle:"THE DUNGEON OF SOULS",chapterSubtitle:"SEAL OF THE ANCIENT DEATHLESS"},SCENE_07B_KUERO_INTRO:{
-chapterTitle:"FIRST SEAL • KUERO",chapterSubtitle:"SILENT BLADE OF LANTIMOR"},SCENE_07C_GORTOEL_INTRO:{
-chapterTitle:"SECOND SEAL • GORTOEL",chapterSubtitle:"THE FERAL COLOSSUS"},SCENE_07D_EALOSEUM:{
-chapterTitle:"THIRD SEAL • EALOSEUM",chapterSubtitle:"THE IMPRISONED DEATHLESS KING"},SCENE_08A_ZEROMECH_INTRO:{
-chapterTitle:"THE REBIRTH CHAMBER",chapterSubtitle:"ZERO MECH TACTICAL GUARDIAN"},SCENE_08B_ARCHARIN_REVEAL:{
-chapterTitle:"THE REBIRTH CHAMBER",chapterSubtitle:"SECRETS OF THE CLONING VAULT"},SCENE_08C_EARTH_MOON_HOLOGRAM:{
-chapterTitle:"TRUE AWAKENING",chapterSubtitle:"SHATTERED ORBIT • BEYOND THE CYCLE"},});
-export const NATIVE_AUDIO_VIDEO_SCENES=Object.freeze(new Set(["SCENE_01_PROLOGUE_INTRO","SCENE_01_EXECUTION","SCENE_02_BLOODLINE_VOW","SCENE_03_PLAYER_DEATH_MIDCASTLE","SCENE_04A_THRONE_CONFRONTATION_FIRST","SCENE_04B_THRONE_CONFRONTATION_REBORN","SCENE_04C_THRONE_PLAYER_DEFEAT","SCENE_05_JOIN_ME_DISARM_PROMPT","SCENE_05A_ENDING_A_COMPLIANCE","SCENE_05B_REFUSE_JOIN_PHASE_2","SCENE_06_ENDING_B_USURPER","SCENE_07A_OBELISK_ACTIVATE","SCENE_07B_KUERO_INTRO","SCENE_07C_GORTOEL_INTRO","SCENE_07D_EALOSEUM","SCENE_08A_ZEROMECH_INTRO","SCENE_08B_ARCHARIN_REVEAL","SCENE_08C_EARTH_MOON_HOLOGRAM"]));
+SCENE_01_FALSE_LIGHT:{
+chapterTitle:"PROLOGUE • A LIGHT WHERE NO LIGHT SHOULD BE",chapterSubtitle:"THE PATIENT WREN — NIGHT ON THE VENNAR REACH"},SCENE_01B_BOARDING:{
+chapterTitle:"BOARDING",chapterSubtitle:"THE SHINGLE REEVE COMES OVER THE RAIL"},SCENE_02_FIRST_EBB:{
+chapterTitle:"FIRST EBB",chapterSubtitle:"THE SHINGLE — SLACK WATER BELOW GARROW STACK"},SCENE_03_THE_FLOOD:{
+chapterTitle:"THE FLOOD",chapterSubtitle:"THE REACH RETURNS THE UNFINISHED"},SCENE_04A_LANTERN_FIRST:{
+chapterTitle:"THE LANTERN",chapterSubtitle:"SABETH MARL, KEEPER OF THE FALSE LIGHT"},SCENE_04B_LANTERN_NEW_KEEPER:{
+chapterTitle:"A DIFFERENT KEEPER",chapterSubtitle:"THE MANTLE HAS PASSED"},SCENE_04C_BLEACHED:{
+chapterTitle:"BLEACHED",chapterSubtitle:"SWEPT FROM THE LENS GALLERY"},SCENE_05_THE_LENS:{
+chapterTitle:"THE LENS",chapterSubtitle:"TEND OR BREAK"},SCENE_05A_ENDING_TEND:{
+chapterTitle:"ENDING: TEND",chapterSubtitle:"A SHIP ALTERS COURSE"},SCENE_05B_BREAK_PHASE_2:{
+chapterTitle:"BREAK THE LENS",chapterSubtitle:"THE KEEPER DEFENDS THE LAMP"},SCENE_06_ENDING_BREAK:{
+chapterTitle:"ENDING: BREAK",chapterSubtitle:"LIGHT THROUGH THE FLOORBOARDS"},SCENE_07A_TIDE_DOOR:{
+chapterTitle:"THE TIDE DOOR",chapterSubtitle:"THE THROAT — THE OFFICERS BELOW"},SCENE_07B_TALLYWIFE:{
+chapterTitle:"THE COUNTING VAULT",chapterSubtitle:"ISAUDE PELL, THE TALLYWIFE"},SCENE_07C_WINDLASS:{
+chapterTitle:"THE WINDLASS PIT",chapterSubtitle:"HOB CAPSTAN, THE WINDLASS"},SCENE_07D_BRINER:{
+chapterTitle:"THE BRINE CISTERN",chapterSubtitle:"THE BRINER"},SCENE_08A_BELLMAN:{
+chapterTitle:"THE BELL CHAMBER",chapterSubtitle:"FATHOM NINE, THE BELLMAN"},SCENE_08B_THE_ROOT:{
+chapterTitle:"THE ROOT",chapterSubtitle:"MISTRESS EVENLODE, THE CANTOR"},SCENE_08C_DAWN_CAUSEWAY:{
+chapterTitle:"ENDING: THE ROOT",chapterSubtitle:"DAWN ON THE CAUSEWAY"},});
+export const NATIVE_AUDIO_VIDEO_SCENES=Object.freeze(new Set(["SCENE_01_FALSE_LIGHT","SCENE_01B_BOARDING","SCENE_02_FIRST_EBB","SCENE_03_THE_FLOOD","SCENE_04A_LANTERN_FIRST","SCENE_04B_LANTERN_NEW_KEEPER","SCENE_04C_BLEACHED","SCENE_05_THE_LENS","SCENE_05A_ENDING_TEND","SCENE_05B_BREAK_PHASE_2","SCENE_06_ENDING_BREAK","SCENE_07A_TIDE_DOOR","SCENE_07B_TALLYWIFE","SCENE_07C_WINDLASS","SCENE_07D_BRINER","SCENE_08A_BELLMAN","SCENE_08B_THE_ROOT","SCENE_08C_DAWN_CAUSEWAY"]));
 export const CUTSCENE_VO_TAIL_MARGIN_SEC=0.38;
-export const VEO_CINEMA_BEAT_DURATIONS={SCENE_01_PROLOGUE_INTRO:[10.2917,9.7917,5.0,5.2917,4.5],SCENE_01_EXECUTION:[3.0,3.875,3.75,4.75],SCENE_02_BLOODLINE_VOW:[2.25,2.25,4.5]};
-export const VEO_CINEMA_VIDEO_DURATIONS={SCENE_01_PROLOGUE_INTRO:34.875,SCENE_01_EXECUTION:15.375,SCENE_02_BLOODLINE_VOW:9.0};
-export const VEO_CINEMA_SUBTITLES={SCENE_01_PROLOGUE_INTRO:[{e:"For ages untold, the immortal Deathless have ruled mankind from the Dark Citadel."},{e:"Above them all sits the God King — until one lone mortal dares to break the cycle."},{s:"Ausar",e:"God King! Your tyranny ends today!"},{s:"Raidriar",e:"Pathetic mortal. Dark Knight — break him!"},{e:""}],SCENE_01_EXECUTION:[{e:""},{s:"Raidriar",e:"Enough! Leave him to me!"},{s:"Raidriar",e:"Brave... yet foolish."},{s:"Ausar",e:"My son... avenge us!"}],SCENE_02_BLOODLINE_VOW:[{e:""},{e:""},{s:"Siris",e:"Father... I will avenge you."}]};
+export const VEO_CINEMA_BEAT_DURATIONS={SCENE_01_FALSE_LIGHT:[10.2917,9.7917,5.0,5.2917,4.5],SCENE_01B_BOARDING:[3.0,3.875,3.75,4.75],SCENE_02_FIRST_EBB:[2.25,2.25,4.5]};
+export const VEO_CINEMA_VIDEO_DURATIONS={SCENE_01_FALSE_LIGHT:34.875,SCENE_01B_BOARDING:15.375,SCENE_02_FIRST_EBB:9.0};
+export const VEO_CINEMA_SUBTITLES={SCENE_01_FALSE_LIGHT:[{e:"On the Vennar Reach stands a steady light that is on no chart."},{e:"Ships steer by it onto the reef — until the sea sends one pilot back to climb."},{s:"Mate",e:"Pilot. The chart shows nothing on that bearing."},{s:"Renn",e:"It is steady. Steer for the light."},{e:""}],SCENE_01B_BOARDING:[{e:""},{s:"Shingle Reeve",e:"Wreck-taker! Over the rail!"},{s:"Shingle Reeve",e:"The sea collects its debt."},{s:"Mate",e:"Pilot... keep the roll!"}],SCENE_02_FIRST_EBB:[{e:""},{e:""},{s:"Renn",e:"Two hundred and twelve. Start again."}]};
 // Phase A + Phase B audio handoffs across all 18 native scenes. headFadeSec: master fade-in on start.
 // tailFadeSec: master fade-out before the last frame. leadInSec: when CUTSCENE_AUDIO_TAIL fires so the
 // next music bed (nextTrackId) overlaps the cinema tail instead of starting after a hard cut.
 export const CINEMA_AUDIO_TRANSITIONS=Object.freeze({
-SCENE_01_PROLOGUE_INTRO:Object.freeze({headFadeSec:0.18,tailFadeSec:0.28,leadInSec:0.25,nextTrackId:"track_10",nextFadeSec:0.25,nextNodeId:"NODE_00",nextZone:"astral_hall",nextInCombat:true}),
-SCENE_01_EXECUTION:Object.freeze({headFadeSec:0.20,tailFadeSec:0.32,leadInSec:0.32,nextTrackId:"track_02",nextFadeSec:0.45,nextNodeId:null,nextZone:"citadel_wind",nextInCombat:false}),
-SCENE_02_BLOODLINE_VOW:Object.freeze({headFadeSec:0.25,tailFadeSec:0.25,leadInSec:0.25,nextTrackId:"track_05",nextFadeSec:0.65,nextNodeId:"NODE_01",nextZone:"citadel_wind",nextInCombat:false}),
-SCENE_03_PLAYER_DEATH_MIDCASTLE:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.25,nextTrackId:"track_02",nextFadeSec:0.30,nextNodeId:null,nextZone:"citadel_wind",nextInCombat:false}),
-SCENE_04A_THRONE_CONFRONTATION_FIRST:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.26,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:true}),
-SCENE_04B_THRONE_CONFRONTATION_REBORN:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.26,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:true}),
-SCENE_04C_THRONE_PLAYER_DEFEAT:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_02",nextFadeSec:0.30,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:false}),
-SCENE_05_JOIN_ME_DISARM_PROMPT:Object.freeze({headFadeSec:0.22,tailFadeSec:0.22,leadInSec:0,nextTrackId:null,nextFadeSec:0.22,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:false}),
-SCENE_05A_ENDING_A_COMPLIANCE:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.28,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:false}),
-SCENE_05B_REFUSE_JOIN_PHASE_2:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.25,nextTrackId:"track_11",nextFadeSec:0.25,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:true}),
-SCENE_06_ENDING_B_USURPER:Object.freeze({headFadeSec:0.24,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.28,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:false}),
-SCENE_07A_OBELISK_ACTIVATE:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.24,nextTrackId:"track_07",nextFadeSec:0.28,nextNodeId:"NODE_14A",nextZone:"dungeon_braziers",nextInCombat:false}),
-SCENE_07B_KUERO_INTRO:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.24,nextTrackId:"track_06",nextFadeSec:0.25,nextNodeId:"NODE_15",nextZone:"dungeon_braziers",nextInCombat:true}),
-SCENE_07C_GORTOEL_INTRO:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.24,nextTrackId:"track_08",nextFadeSec:0.25,nextNodeId:"NODE_16",nextZone:"dungeon_braziers",nextInCombat:true}),
-SCENE_07D_EALOSEUM:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.25,nextTrackId:"track_08",nextFadeSec:0.26,nextNodeId:"NODE_17",nextZone:"dungeon_braziers",nextInCombat:true}),
-SCENE_08A_ZEROMECH_INTRO:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.24,nextTrackId:"track_08",nextFadeSec:0.25,nextNodeId:"NODE_18",nextZone:"astral_hall",nextInCombat:true}),
-SCENE_08B_ARCHARIN_REVEAL:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.26,nextNodeId:"NODE_18",nextZone:"astral_hall",nextInCombat:true}),
-SCENE_08C_EARTH_MOON_HOLOGRAM:Object.freeze({headFadeSec:0.24,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.28,nextNodeId:"NODE_18",nextZone:"astral_hall",nextInCombat:false}),
+SCENE_01_FALSE_LIGHT:Object.freeze({headFadeSec:0.18,tailFadeSec:0.28,leadInSec:0.25,nextTrackId:"track_10",nextFadeSec:0.25,nextNodeId:"NODE_00",nextZone:"astral_hall",nextInCombat:true}),
+SCENE_01B_BOARDING:Object.freeze({headFadeSec:0.20,tailFadeSec:0.32,leadInSec:0.32,nextTrackId:"track_02",nextFadeSec:0.45,nextNodeId:null,nextZone:"citadel_wind",nextInCombat:false}),
+SCENE_02_FIRST_EBB:Object.freeze({headFadeSec:0.25,tailFadeSec:0.25,leadInSec:0.25,nextTrackId:"track_05",nextFadeSec:0.65,nextNodeId:"NODE_01",nextZone:"citadel_wind",nextInCombat:false}),
+SCENE_03_THE_FLOOD:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.25,nextTrackId:"track_02",nextFadeSec:0.30,nextNodeId:null,nextZone:"citadel_wind",nextInCombat:false}),
+SCENE_04A_LANTERN_FIRST:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.26,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:true}),
+SCENE_04B_LANTERN_NEW_KEEPER:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.26,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:true}),
+SCENE_04C_BLEACHED:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_02",nextFadeSec:0.30,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:false}),
+SCENE_05_THE_LENS:Object.freeze({headFadeSec:0.22,tailFadeSec:0.22,leadInSec:0,nextTrackId:null,nextFadeSec:0.22,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:false}),
+SCENE_05A_ENDING_TEND:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.28,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:false}),
+SCENE_05B_BREAK_PHASE_2:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.25,nextTrackId:"track_11",nextFadeSec:0.25,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:true}),
+SCENE_06_ENDING_BREAK:Object.freeze({headFadeSec:0.24,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.28,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:false}),
+SCENE_07A_TIDE_DOOR:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.24,nextTrackId:"track_07",nextFadeSec:0.28,nextNodeId:"NODE_14A",nextZone:"dungeon_braziers",nextInCombat:false}),
+SCENE_07B_TALLYWIFE:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.24,nextTrackId:"track_06",nextFadeSec:0.25,nextNodeId:"NODE_15",nextZone:"dungeon_braziers",nextInCombat:true}),
+SCENE_07C_WINDLASS:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.24,nextTrackId:"track_08",nextFadeSec:0.25,nextNodeId:"NODE_16",nextZone:"dungeon_braziers",nextInCombat:true}),
+SCENE_07D_BRINER:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.25,nextTrackId:"track_08",nextFadeSec:0.26,nextNodeId:"NODE_17",nextZone:"dungeon_braziers",nextInCombat:true}),
+SCENE_08A_BELLMAN:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.24,nextTrackId:"track_08",nextFadeSec:0.25,nextNodeId:"NODE_18",nextZone:"astral_hall",nextInCombat:true}),
+SCENE_08B_THE_ROOT:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.26,nextNodeId:"NODE_18",nextZone:"astral_hall",nextInCombat:true}),
+SCENE_08C_DAWN_CAUSEWAY:Object.freeze({headFadeSec:0.24,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.28,nextNodeId:"NODE_18",nextZone:"astral_hall",nextInCombat:false}),
 });
 // Start barrier for native scenes: wait for the decoded scene master (bounded) and <video> readyState >= 3
 // (or primeMs after src assignment, because iOS may not buffer past metadata before play()).
@@ -63,7 +63,7 @@ if(Array.isArray(subtitles)){VEO_CINEMA_SUBTITLES[cid]=subtitles.slice();}
 if(Number.isFinite(videoDurationSec)&&videoDurationSec>0){VEO_CINEMA_VIDEO_DURATIONS[cid]=Number(videoDurationSec);}
 return{sceneId:cid,beatDurations:VEO_CINEMA_BEAT_DURATIONS[cid]||null,subtitles:VEO_CINEMA_SUBTITLES[cid]||null,videoDurationSec:VEO_CINEMA_VIDEO_DURATIONS[cid]??null};
 }
-const NATIVE_PANGEAN_BEAT_INDEX=Object.freeze({SCENE_01_PROLOGUE_INTRO:2,SCENE_01_EXECUTION:2,SCENE_02_BLOODLINE_VOW:2});
+const NATIVE_PANGEAN_BEAT_INDEX=Object.freeze({SCENE_01_FALSE_LIGHT:2,SCENE_01B_BOARDING:2,SCENE_02_FIRST_EBB:2});
 export function buildVeoAlignedLines(rawLines,canonicalId,preserveLineDurations=false,allowNativeMaster=true){
 const src=Array.isArray(rawLines)?rawLines:[];
 if(src.length===0)return src;
@@ -74,7 +74,7 @@ return baked?src.map((l)=>({...l,voiceId:null})):src;
 }
 // Native scenes carry every spoken line inside one continuous scene master, so no beat owns a
 // single voiceId (the old voicedIdx->targetVoIdx remap played one line on the wrong beat and left
-// the rest silent). Keep canonical Pangean script metadata on its true spoken beat for screenplay
+// the rest silent). Keep canonical Skerrant script metadata on its true spoken beat for screenplay
 // parity while CutscenePlayer renders VEO_CINEMA_SUBTITLES unconditionally.
 const subs=Array.isArray(VEO_CINEMA_SUBTITLES[canonicalId])&&VEO_CINEMA_SUBTITLES[canonicalId].length===veoDurs.length?VEO_CINEMA_SUBTITLES[canonicalId]:null;
 const srcVoiced=baked?src.find((l)=>Boolean(l?.pangean||l?.voiceId)):null;
@@ -97,7 +97,7 @@ return line;
 });
 }
 const VIDEO_SCENE_ALIASES=Object.freeze({
-SCENE_01:"SCENE_01_PROLOGUE_INTRO",SCENE_02:"SCENE_02_BLOODLINE_VOW",SCENE_VOW:"SCENE_02_BLOODLINE_VOW",SCENE_03:"SCENE_03_PLAYER_DEATH_MIDCASTLE",SCENE_04:"SCENE_04A_THRONE_CONFRONTATION_FIRST",SCENE_04_THRONE_CONFRONTATION:"SCENE_04A_THRONE_CONFRONTATION_FIRST",SCENE_05:"SCENE_05_JOIN_ME_DISARM_PROMPT",SCENE_05_JOIN_ME_CHOICE:"SCENE_05_JOIN_ME_DISARM_PROMPT",SCENE_05B_REFUSE_JOIN:"SCENE_05B_REFUSE_JOIN_PHASE_2",SCENE_06:"SCENE_06_ENDING_B_USURPER",SCENE_07A:"SCENE_07A_OBELISK_ACTIVATE",SCENE_07B:"SCENE_07B_KUERO_INTRO",SCENE_07C:"SCENE_07C_GORTOEL_INTRO",SCENE_07D:"SCENE_07D_EALOSEUM",SCENE_08A:"SCENE_08A_ZEROMECH_INTRO",SCENE_08B:"SCENE_08B_ARCHARIN_REVEAL",SCENE_08C:"SCENE_08C_EARTH_MOON_HOLOGRAM",});
+SCENE_01:"SCENE_01_FALSE_LIGHT",SCENE_02:"SCENE_02_FIRST_EBB",SCENE_VOW:"SCENE_02_FIRST_EBB",SCENE_03:"SCENE_03_THE_FLOOD",SCENE_04:"SCENE_04A_LANTERN_FIRST",SCENE_04_THRONE_CONFRONTATION:"SCENE_04A_LANTERN_FIRST",SCENE_05:"SCENE_05_THE_LENS",SCENE_05_THE_LENS_CHOICE:"SCENE_05_THE_LENS",SCENE_05B_BREAK:"SCENE_05B_BREAK_PHASE_2",SCENE_06:"SCENE_06_ENDING_BREAK",SCENE_07A:"SCENE_07A_TIDE_DOOR",SCENE_07B:"SCENE_07B_TALLYWIFE",SCENE_07C:"SCENE_07C_WINDLASS",SCENE_07D:"SCENE_07D_BRINER",SCENE_08A:"SCENE_08A_BELLMAN",SCENE_08B:"SCENE_08B_THE_ROOT",SCENE_08C:"SCENE_08C_DAWN_CAUSEWAY",});
 export function resolveCinemaVideoSceneId(rawId){
 const s=String(rawId||"").trim();
 if(!s)return null;
@@ -120,7 +120,7 @@ function normalizeSceneInput(scene){
 if(!scene){
 return{
 id:"SCENE_VOW",lines:[{
-voiceId:"vow_01",pangean:"Padre, vego vonzé!",english:"Father, I will avenge you!",durationSec:2.8}
+voiceId:"vow_01",pangean:"Two hundred and twelve. Start again.",english:"Two hundred and twelve. Start again.",durationSec:2.8}
 ],};
 }
 if(Array.isArray(scene.lines))return scene;
@@ -145,9 +145,9 @@ voiceId:null,speaker:"",pangean:"",english:"",durationSec:Math.max(0.5,Number(be
 }
 else if(beat.kind==="camera_crane"||beat.kind==="camera_orbit"||beat.kind==="gesture"||beat.kind==="action"){
 const rawDur=Number(beat.durationSec)||2.0;const dur=beat.kind==="action"?Math.max(1.1,rawDur):Math.max(1.2,rawDur);
-const isEarthMoon=cid==="SCENE_08C_EARTH_MOON_HOLOGRAM"&&beat.anim==="PostCredits_EmptyRaidriarPod_ActivateEarthShatteredMoonHologram";
+const isEarthMoon=cid==="SCENE_08C_DAWN_CAUSEWAY"&&beat.anim==="PostCredits_DawnCauseway_AnotherLightUpTheCoast";
 lines.push({
-voiceId:null,speaker:"",pangean:"",english:isEarthMoon?"Look at what he guards...":"",durationSec:dur});
+voiceId:null,speaker:"",pangean:"",english:isEarthMoon?"Another light, further up the coast...":"",durationSec:dur});
 }
 }
 return{
@@ -604,7 +604,7 @@ _unbindKeyListener(){
 if(this._keyCleanup){this._keyCleanup();this._keyCleanup=null;}
 }
 playCredits({
-endingId="ENDING_B",subtitle="THE CYCLE CONTINUES"}
+endingId="ENDING_BREAK",subtitle="THE CYCLE CONTINUES"}
 ={
 }){
 this._clearTimers();this._unbindKeyListener();this._releaseVideo({fadeOutSec:0.26});this.mode="CREDITS";this.creditsSpeed=1;this.activeScene={
@@ -620,7 +620,7 @@ track.style.animationDuration=this.creditsSpeed===2?"9s":"18s";
 }
 ffBtn.classList.toggle("ib-btn-gold",this.creditsSpeed===2);ffBtn.textContent=this.creditsSpeed===2?"2x FAST-FORWARD: ON":"2x FAST-FORWARD";this.onAction("CREDITS_FAST_FORWARD",{
 speed:this.creditsSpeed,endingId});
-});const contBtn=doc.createElement("button");contBtn.type="button";contBtn.className="ib-btn ib-btn-gold";contBtn.setAttribute("data-credits-continue","true");contBtn.textContent=endingId==="ENDING_C"?"PROCEED TO POST-GAME / NEWGAME+ >":"CONTINUE BLOODLINE >";contBtn.addEventListener("click",()=>{
+});const contBtn=doc.createElement("button");contBtn.type="button";contBtn.className="ib-btn ib-btn-gold";contBtn.setAttribute("data-credits-continue","true");contBtn.textContent=endingId==="ENDING_ROOT"?"PROCEED TO POST-GAME / NEWGAME+ >":"CONTINUE EBB >";contBtn.addEventListener("click",()=>{
 this.audio?.playSFX?.("ui_engage_duel");this.hide();this.onAction("CREDITS_COMPLETE",{
 endingId});
 });const titleBtn=doc.createElement("button");titleBtn.type="button";titleBtn.className="ib-btn";titleBtn.setAttribute("data-credits-title","true");titleBtn.textContent="RETURN TO TITLE";titleBtn.addEventListener("click",()=>{
@@ -947,9 +947,9 @@ choiceWrap.className="ib-cutscene-choice-overlay ib-interactive";
 choiceWrap.setAttribute("data-cutscene-choice-bar","true");
 choiceWrap.style.cssText="position:absolute;inset:0;z-index:27;display:flex;align-items:center;justify-content:center;gap:24px;pointer-events:auto;";
 for(const ch of line.choices){
-const isJoin=ch.id==="CHOICE_JOIN_RAIDRIAR"||ch.outcome==="ENDING_A";const btn=doc.createElement("button");btn.type="button";btn.className=isJoin?"ib-btn ib-btn-cyan":"ib-btn ib-btn-gold";btn.setAttribute("data-cutscene-choice",ch.id);btn.textContent=isJoin?"JOIN THE GOD KING":"RECLAIM SWORD";btn.addEventListener("click",(e)=>{
+const isTend=ch.id==="CHOICE_TEND_LIGHT"||ch.outcome==="ENDING_TEND";const btn=doc.createElement("button");btn.type="button";btn.className=isTend?"ib-btn ib-btn-cyan":"ib-btn ib-btn-gold";btn.setAttribute("data-cutscene-choice",ch.id);btn.textContent=isTend?"TEND THE LIGHT":"BREAK THE LENS";btn.addEventListener("click",(e)=>{
 e.stopPropagation();this.audio?.playSFX?.("ui_engage_duel");this.hide({fadeOutSec:0.22});this.onAction("CUTSCENE_CHOICE",{
-choiceId:ch.id,outcome:ch.outcome});this.onAction(isJoin?"THRONE_CHOICE_JOIN":"THRONE_CHOICE_FIGHT",{
+choiceId:ch.id,outcome:ch.outcome});this.onAction(isTend?"LENS_CHOICE_TEND":"LENS_CHOICE_BREAK",{
 choiceId:ch.id});
 });
 choiceWrap.appendChild(btn);

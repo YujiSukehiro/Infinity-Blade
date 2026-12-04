@@ -263,7 +263,7 @@ function createMockDoc() {
   return doc;
 }
 
-test("1. WebAudioMixer maps canonical IB1 Tracks 01-11, zone ambience & novelty weapon SFX", async () => {
+test("1. WebAudioMixer maps canonical Ebbsworn Tracks 01-11, zone ambience & novelty weapon SFX", async () => {
   assert.equal(Object.keys(IB1_MUSIC_TRACKS).length, 11);
   assert.equal(resolveIB1MusicTrack({ screen: "TITLE" }), "track_02");
   assert.equal(resolveIB1MusicTrack({ screen: "COMBAT", nodeId: "NODE_01" }), "track_03");
@@ -293,7 +293,7 @@ test("1. WebAudioMixer maps canonical IB1 Tracks 01-11, zone ambience & novelty 
   assert.ok(Object.keys(IB1_SFX_MANIFEST).length >= 33);
 });
 
-test("2. UIManager mounts all 14 IB1 screens/views, Store badges, Arena 6-Titan PvP & Achievement Toasts", () => {
+test("2. UIManager mounts all 14 Ebbsworn screens/views, Store badges, Arena 6-Titan PvP & Achievement Toasts", () => {
   const doc = createMockDoc();
   const root = doc.createElement("div");
   const mixer = new WebAudioMixer();
@@ -325,16 +325,16 @@ test("2. UIManager mounts all 14 IB1 screens/views, Store badges, Arena 6-Titan 
   // Screen 2: Cutscene Filigree Subtitle Ribbon + Top-Left Chapter Title Plate + `>>` Skip
   ui.showScreen(UI_SCREENS.CUTSCENE, {
     scene: {
-      id: "SCENE_04A_THRONE_CONFRONTATION_FIRST",
-      chapterTitle: "THE THRONE OF THE GOD KING",
-      chapterSubtitle: "HIGH SANCTUARY OF RAIDRIAR",
-      lines: [{ voiceId: "vo_03_cliff_avenge_vow", speaker: "Siris", pangean: "Padre, vego vonzé.", english: "Father, I will avenge you.", durationSec: 9.0 }],
+      id: "SCENE_04A_LANTERN_FIRST",
+      chapterTitle: "THE LANTERN",
+      chapterSubtitle: "SABETH MARL, KEEPER OF THE FALSE LIGHT",
+      lines: [{ voiceId: "vo_03_renn_two_hundred_twelve", speaker: "Renn", pangean: "Two hundred and twelve. Start again.", english: "Two hundred and twelve. Start again.", durationSec: 9.0 }],
     },
   });
   const csHtml = ui.cutscenePlayer.el.allHtmlText();
   assert.match(csHtml, /ib-filigree-rule/);
   assert.match(csHtml, /ib-chapter-plate/);
-  assert.match(csHtml, /THE THRONE OF THE GOD KING/);
+  assert.match(csHtml, /THE LANTERN/);
   assert.match(csHtml, /ib-cutscene-ff-btn/);
 
   // Screen 3: Exploration HUD
@@ -412,7 +412,7 @@ test("2. UIManager mounts all 14 IB1 screens/views, Store badges, Arena 6-Titan 
   ui.showScreen(UI_SCREENS.CHARACTER_STORE, { openOptions: true });
   assert.match(ui.characterStoreUI.el.allHtmlText(), /Two-Finger Scroll/);
 
-  // Screen 10–14: Victory, Defeat, Bloodline Card, Throne Choice, Hologram Console, Credits, Arena PvP
+  // Screen 10–14: Victory, Defeat, Ebb Card, Throne Choice, Hologram Console, Credits, Arena PvP
   ui.showScreen(UI_SCREENS.VICTORY, {
     baseXp: 950,
     totalXp: 1500,
@@ -425,18 +425,18 @@ test("2. UIManager mounts all 14 IB1 screens/views, Store badges, Arena 6-Titan 
   assert.match(ui.modals.el.allHtmlText(), /DISCARDED -300 XP/);
 
   ui.showScreen(UI_SCREENS.DEFEAT, { isMidCastle: true });
-  assert.match(ui.modals.el.allHtmlText(), /FALLEN|BLOODLINE|CASTLE/i);
+  assert.match(ui.modals.el.allHtmlText(), /DEFEATED|EBB|WRECKER/i);
 
-  ui.showScreen(UI_SCREENS.BLOODLINE_CARD, { headline: "20 YEARS LATER", subheadline: "BLOODLINE 2" });
-  assert.match(ui.modals.el.allHtmlText(), /20 YEARS LATER/);
+  ui.showScreen(UI_SCREENS.BLOODLINE_CARD, { headline: "20 TIDES UNDER", subheadline: "EBB 2" });
+  assert.match(ui.modals.el.allHtmlText(), /20 TIDES UNDER/);
 
-  ui.showScreen(UI_SCREENS.THRONE_CHOICE, {});
-  assert.match(ui.modals.el.allHtmlText(), /RECLAIM SWORD/);
+  ui.showScreen(UI_SCREENS.LENS_CHOICE, {});
+  assert.match(ui.modals.el.allHtmlText(), /BREAK THE LENS/);
 
-  ui.showScreen(UI_SCREENS.HOLOGRAM_CONSOLE, { endingCode: "ENDING_C" });
+  ui.showScreen(UI_SCREENS.HOLOGRAM_CONSOLE, { endingCode: "ENDING_ROOT" });
   assert.match(ui.modals.el.allHtmlText(), /ib-holo-console-plate/);
 
-  ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_C", subtitle: "THE TRUE AWAKENING" });
+  ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_ROOT", subtitle: "THE TRUE AWAKENING" });
   assert.match(ui.cutscenePlayer.el.allHtmlText(), /THE PILOT<\/strong> — Odalie Renn/);
 
   ui.showScreen(UI_SCREENS.ARENA_PVP, { subMode: "MP_LOBBY", arenaGold: 1500 });
@@ -499,7 +499,7 @@ test("3. Cycle 09 Dual-Blade SWORD_CLASH_QTE Tug-of-War Meter & Critical Shield 
   assert.equal(clashEl.querySelector(".ib-clash-titan-fill").style.width, "50.0%");
   assert.equal(clashEl.querySelector(".ib-clash-fulcrum").style.left, "50.0%");
 
-  // Push tug-of-war to 0.78 in Siris's favor via `clashBalance`
+  // Push tug-of-war to 0.78 in Renn's favor via `clashBalance`
   ui.combatHUD.update({ clashMeter: 0.78, clashBalance: 0.78 });
   clashEl = ui.combatHUD.nodes.contextualLayer.querySelector(".ib-clash-widget");
   assert.match(clashEl.allHtmlText(), /CLASH 78%/);
@@ -826,13 +826,13 @@ test("7. Cycle 13 6-Element Floating Damage Badges (+Elem / RESISTED), .is-dodge
   // 2) Cutscene HUD Bar (`Beat k / N • Tap/Space Next • Skip`) + Beat Advancing + Exact 932x430 & 1440x900 0 px² Overlap
   ui.showScreen(UI_SCREENS.CUTSCENE, {
     scene: {
-      id: "SCENE_04A_THRONE_CONFRONTATION_FIRST",
-      chapterTitle: "THE THRONE OF THE GOD KING",
-      chapterSubtitle: "HIGH SANCTUARY OF RAIDRIAR",
+      id: "SCENE_04A_LANTERN_FIRST",
+      chapterTitle: "THE LANTERN",
+      chapterSubtitle: "SABETH MARL, KEEPER OF THE FALSE LIGHT",
       lines: [
-        { voiceId: "vo_01", speaker: "Raidriar", pangean: "Anlath!", english: "Step forward, Sacrifice.", durationSec: 9.0 },
-        { voiceId: "vo_02", speaker: "Siris", pangean: "Padre, vego vonzé.", english: "Father, I will avenge you.", durationSec: 9.0 },
-        { voiceId: "vo_03", speaker: "Raidriar", pangean: "Nolo!", english: "Then die as he did!", durationSec: 9.0 },
+        { voiceId: "vo_01", speaker: "the Keeper", pangean: "Anlath!", english: "Step forward, Sacrifice.", durationSec: 9.0 },
+        { voiceId: "vo_02", speaker: "Renn", pangean: "Two hundred and twelve. Start again.", english: "Two hundred and twelve. Start again.", durationSec: 9.0 },
+        { voiceId: "vo_03", speaker: "the Keeper", pangean: "Nolo!", english: "Then die as he did!", durationSec: 9.0 },
       ],
     },
   });
@@ -947,7 +947,7 @@ test("8. Cycle 14 Watermarked Magic Rune Tracing Guide (All 8 Spells, opacity 0.
 
   // 3) Verify Store item detail card displays Ring spell & rune glyph hint across all 23 Magic Rings (rng_01..23)
   const allRings = ALL_ITEMS.filter((it) => (it.category || it.type || it.slot) === "ring");
-  assert.equal(allRings.length, 23, "Expected all 23 canonical IB1 Magic Rings");
+  assert.equal(allRings.length, 23, "Expected all 23 canonical Ebbsworn Magic Rings");
   ui.characterStoreUI.update({
     catalog: ALL_ITEMS,
     ownedIds: ["wpn_01", "shd_01", "hlm_01", "arm_01", "rng_01"],
@@ -976,7 +976,7 @@ test("8. Cycle 14 Watermarked Magic Rune Tracing Guide (All 8 Spells, opacity 0.
   ui.destroy();
 });
 
-test("9. Cycle 15 Diegetic IB1 Diamond Exploration Route Medallions (BOSS/OBELISK/ELEVATOR/PATH), 15%..85% Safe Zone & Locked-Chest Key Toast", () => {
+test("9. Cycle 15 Diegetic Ebbsworn Diamond Exploration Route Medallions (BOSS/OBELISK/ELEVATOR/PATH), 15%..85% Safe Zone & Locked-Chest Key Toast", () => {
   assert.equal(resolveExplorationRouteMeta({ id: "NODE_11" }).category, "BOSS");
   assert.equal(resolveExplorationRouteMeta({ id: "NODE_11" }).icon, "⚔️");
   assert.equal(resolveExplorationRouteMeta({ id: "NODE_15" }).category, "BOSS");
@@ -997,13 +997,13 @@ test("9. Cycle 15 Diegetic IB1 Diamond Exploration Route Medallions (BOSS/OBELIS
   // Extreme edge coordinates (0.01, 0.99) must clamp strictly inside the safe 15%..85% viewport zone!
   ui.explorationHUD.update({
     nodeId: "NODE_14",
-    nodeName: "Dungeon Approach",
+    nodeName: "Throat Approach",
     gold: 88000,
     level: 17,
     skeletonKeys: 0,
     pathTargets: [
-      { id: "NODE_11", label: "THRONE OF THE GOD KING", screenX: 0.02, screenY: 0.03 },
-      { id: "NODE_14A", label: "OBELISK ROTUNDA", lockHint: "Requires Dead Reckoning", screenX: 0.50, screenY: 0.42 },
+      { id: "NODE_11", label: "THRONE OF THE KEEPER", screenX: 0.02, screenY: 0.03 },
+      { id: "NODE_14A", label: "TIDE DOOR ROTUNDA", lockHint: "Requires Dead Reckoning", screenX: 0.50, screenY: 0.42 },
       { id: "NODE_09", label: "ATRIUM & ELEVATOR", screenX: 0.98, screenY: 0.50 },
     ],
     lootTargets: [
@@ -1075,7 +1075,7 @@ test("9. Cycle 15 Diegetic IB1 Diamond Exploration Route Medallions (BOSS/OBELIS
   ui.destroy();
 });
 
-test("10. Cycle 16 Ceremonial Victory Tally (+1,250 XP / +850 GOLD / ★ ITEM MASTERED), Bloodline Scion & Eclipse Banners & Credits 2x FF", () => {
+test("10. Cycle 16 Ceremonial Victory Tally (+1,250 XP / +850 GOLD / ★ ITEM MASTERED), Ebb Scion & Eclipse Banners & Credits 2x FF", () => {
   assert.equal(toRomanNumeral(2), "II");
   assert.equal(toRomanNumeral(9), "IX");
   assert.equal(toRomanNumeral(-3), "III");
@@ -1112,22 +1112,22 @@ test("10. Cycle 16 Ceremonial Victory Tally (+1,250 XP / +850 GOLD / ★ ITEM MA
   assert.ok(vicRoot.querySelector("[data-levelup-banner]"), "Expected [data-levelup-banner] on level-up victory");
   assert.match(vicHtml, /LEVEL UP! LVL 14 • \+2 SKILL POINTS EARNED/);
 
-  // 2) Generational Bloodline Scion Card (Positive Bloodline II & Negative Bloodline -1 Crimson Eclipse)
+  // 2) Generational Ebb Scion Card (Positive Ebb II & Spring Tide -1 Crimson Eclipse)
   ui.showScreen(UI_SCREENS.BLOODLINE_CARD, { yearsLater: 20, bloodline: 2 });
   const blCardPos = ui.modals.el.querySelector(".ib-bloodline-card-vignette");
   assert.equal(blCardPos.getAttribute("data-bloodline-theme"), "golden-scion");
   assert.ok(ui.modals.el.querySelector("[data-bloodline-subtitle]"));
   assert.match(blCardPos.allHtmlText(), /──❖──/);
-  assert.match(blCardPos.allHtmlText(), /BLOODLINE II — YEARS LATER/);
+  assert.match(blCardPos.allHtmlText(), /EBB II — SLACK WATER/);
 
   ui.showScreen(UI_SCREENS.BLOODLINE_CARD, { yearsLater: 0, bloodline: -1, note: "Drowned Hitch Loaned" });
   const blCardNeg = ui.modals.el.querySelector(".ib-bloodline-card-vignette");
   assert.equal(blCardNeg.classList.contains("is-negative-eclipse"), true);
   assert.equal(blCardNeg.getAttribute("data-bloodline-theme"), "negative-eclipse");
-  assert.match(blCardNeg.allHtmlText(), /NEGATIVE BLOODLINE I — CRIMSON ECLIPSE/);
+  assert.match(blCardNeg.allHtmlText(), /SPRING TIDE I — THE REACH RUNS HIGH/);
 
-  // 3) Ceremonial Credits Roll: Pangean filigree + 2x Fast-Forward + Return to Title + 0 px² overlap (932x430 & 1440x900)
-  ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_C", subtitle: "THE TRUE AWAKENING" });
+  // 3) Ceremonial Credits Roll: Skerrant filigree + 2x Fast-Forward + Return to Title + 0 px² overlap (932x430 & 1440x900)
+  ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_ROOT", subtitle: "THE TRUE AWAKENING" });
   const credRoot = ui.cutscenePlayer.el;
   assert.match(credRoot.allHtmlText(), /──❖──/);
   const ffBtn = credRoot.querySelector("[data-credits-ff]");
@@ -1171,7 +1171,7 @@ test("10. Cycle 16 Ceremonial Victory Tally (+1,250 XP / +850 GOLD / ★ ITEM MA
 
   // Click Return to Title -> emits CREDITS_RETURN_TO_TITLE & RETURN_TO_TITLE
   titleBtn.dispatch("click");
-  assert.ok(events.some((e) => e.action === "CREDITS_RETURN_TO_TITLE" && e.payload.endingId === "ENDING_C"));
+  assert.ok(events.some((e) => e.action === "CREDITS_RETURN_TO_TITLE" && e.payload.endingId === "ENDING_ROOT"));
   assert.ok(events.some((e) => e.action === "RETURN_TO_TITLE" && e.payload.from === "CREDITS"));
 
   ui.destroy();
@@ -1241,7 +1241,7 @@ test("11. Cycle 17 Offline 21x21 SVG iPhone/iPad LAN Play Card (Copy URL Toast) 
     Object.defineProperty(globalThis, "navigator", { value: origNav, configurable: true });
   }
 
-  // 3) Boss Enrage (<35% HP) Crimson-Gold Pulse on Titan HP Bar in CombatHUD
+  // 3) Boss Enrage (<35% HP) Crimson-Gold Pulse on Wrecker HP Bar in CombatHUD
   ui.showScreen(UI_SCREENS.COMBAT);
   ui.combatHUD.update({ titanHP: 180, titanMaxHP: 500 }); // 36.0% >= 35% -> NOT enraged
   assert.equal(ui.combatHUD.nodes.titanTrack.classList.contains("is-boss-enraged"), false);
@@ -1319,7 +1319,7 @@ test("12. Cycle 18 -8.0 dB Sidechain VO Auto-Ducking (55ms Attack / 280ms Releas
   assert.equal(mixer.voiceDuckingActive, false);
   assert.equal(mixer.voiceDuckScalar, 1.0);
 
-  await mixer.playVoiceLine("vo_03_cliff_avenge_vow", { durationHintSec: 5.0 });
+  await mixer.playVoiceLine("vo_03_renn_two_hundred_twelve", { durationHintSec: 5.0 });
   assert.equal(mixer.voiceDuckingActive, true);
   mixer.stopVoiceLine();
   assert.equal(mixer.voiceDuckingActive, false);
@@ -1451,7 +1451,7 @@ test("13. Cycle 19 Character Stat-Allocation Per-Point Labels (+60 HP/+1 ATK/+2 
   ui.destroy();
 });
 
-test("14. Cycle 20 Bloodline-1 Tutorial Coaching Prompts (0 px² Overlap, >=2 Demo & BL 2+ Auto-Retire, Toggle) & 50-Transition Zero-Leak 11-Track Music FSM", async () => {
+test("14. Cycle 20 Ebb-1 Tutorial Coaching Prompts (0 px² Overlap, >=2 Demo & BL 2+ Auto-Retire, Toggle) & 50-Transition Zero-Leak 11-Track Music FSM", async () => {
   assert.equal(COACHING_RETIRE_DEMO_COUNT, 2);
   assert.deepEqual(TUTORIAL_COACHING_PROMPTS, {
     PARRY: "SWIPE OPPOSITE TO PARRY",
@@ -1466,7 +1466,7 @@ test("14. Cycle 20 Bloodline-1 Tutorial Coaching Prompts (0 px² Overlap, >=2 De
   const mixer = new WebAudioMixer();
   const ui = new UIManager({ root, audio: mixer });
 
-  // 1) Verify all 5 Bloodline-1 Coaching Prompts render in safe HUD zone (`top: safe-top + 116px`) with 0 px² overlap
+  // 1) Verify all 5 Ebb-1 Coaching Prompts render in safe HUD zone (`top: safe-top + 116px`) with 0 px² overlap
   ui.showScreen(UI_SCREENS.COMBAT);
   ui.combatHUD.update({ bloodline: 1, coachingHintsEnabled: true });
 
@@ -1507,7 +1507,7 @@ test("14. Cycle 20 Bloodline-1 Tutorial Coaching Prompts (0 px² Overlap, >=2 De
     }
   }
 
-  // Auto-retirement after >= 2 demonstrations in Bloodline 1
+  // Auto-retirement after >= 2 demonstrations in Ebb 1
   ui.combatHUD.showCoachingPrompt("PARRY");
   assert.ok(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]"));
   ui.combatHUD.recordCoachingDemonstration("PARRY", 1); // 1st demo -> still eligible
@@ -1608,13 +1608,13 @@ test("14. Cycle 20 Bloodline-1 Tutorial Coaching Prompts (0 px² Overlap, >=2 De
     { screen: "CHARACTER_STORE", nodeId: "NODE_03A" }, // seamless track_05
     { screen: "COMBAT", nodeId: "NODE_05", titanId: "titan_02", rigClass: "RIG_C_DUAL" }, // track_06
     { screen: "EXPLORATION", nodeId: "NODE_14A" }, // track_07
-    { screen: "COMBAT", nodeId: "NODE_15", titanId: "titan_21", isMiniboss: true }, // track_08 (Kuero)
-    { screen: "COMBAT", nodeId: "NODE_18", titanId: "titan_28", rigClass: "RIG_E_MECH" }, // track_08 (Zero Mech)
+    { screen: "COMBAT", nodeId: "NODE_15", titanId: "titan_21", isMiniboss: true }, // track_08 (the Tallywife)
+    { screen: "COMBAT", nodeId: "NODE_18", titanId: "titan_28", rigClass: "RIG_E_MECH" }, // track_08 (Bellman)
     { screen: "EXPLORATION", nodeId: "NODE_10" }, // track_09
-    { screen: "COMBAT", nodeId: "NODE_10", titanId: "titan_17" }, // track_10 (Dark Knight)
-    { screen: "COMBAT", nodeId: "NODE_11", titanId: "titan_07" }, // track_11 (Raidriar)
+    { screen: "COMBAT", nodeId: "NODE_10", titanId: "titan_17" }, // track_10 (Shingle Reeve)
+    { screen: "COMBAT", nodeId: "NODE_11", titanId: "titan_07" }, // track_11 (the Keeper)
     { screen: "VICTORY", nodeId: "NODE_11" }, // seamless victory continuity
-    { screen: "COMBAT", nodeId: "NODE_18", titanId: "titan_08" }, // track_11 (Archarin)
+    { screen: "COMBAT", nodeId: "NODE_18", titanId: "titan_08" }, // track_11 (the Cantor)
     { screen: "CREDITS" }, // track_11 (Credits)
   ];
   const visitedTracks = new Set();
@@ -1627,7 +1627,7 @@ test("14. Cycle 20 Bloodline-1 Tutorial Coaching Prompts (0 px² Overlap, >=2 De
       `Step ${step}: concurrent music nodes exceeded cap (active=${stressMixer.getActiveMusicNodeCount()}, live=${liveBufferSources})`
     );
   }
-  assert.equal(visitedTracks.size, 11, `Expected all 11 IB1 music tracks visited, got ${visitedTracks.size}`);
+  assert.equal(visitedTracks.size, 11, `Expected all 11 Ebbsworn music tracks visited, got ${visitedTracks.size}`);
 
   // Wait for final 25ms crossfade tail -> strictly 1 active track, 0 fading leaks
   await new Promise((r) => setTimeout(r, 80));
@@ -2157,7 +2157,7 @@ test("18. Cycle 24 Ceremonial Post-Duel Rank Seal (S+ FLAWLESS / S / A / B / C),
   ui.destroy();
 });
 
-test("19. Cycle 25 Lifetime Bloodline Career Chronicle & Records Strip on Character STATS Screen (Live Metrics, Okabe-Ito Colorblind Safety & 5-Viewport Zero-Overlap + >=42% Turntable)", () => {
+test("19. Cycle 25 Lifetime Ebb Career Chronicle & Records Strip on Character STATS Screen (Live Metrics, Okabe-Ito Colorblind Safety & 5-Viewport Zero-Overlap + >=42% Turntable)", () => {
   // 1) Graceful default fallback when `careerStats` is omitted / null
   const emptyChron = formatCareerChronicle(null);
   assert.equal(emptyChron.titansSlain, 0);
@@ -2186,13 +2186,13 @@ test("19. Cycle 25 Lifetime Bloodline Career Chronicle & Records Strip on Charac
   assert.equal(ui.characterStoreUI.el.querySelector('[data-chronicle-val="survivor-best"]').textContent, "WAVE 0");
   assert.equal(ui.characterStoreUI.el.querySelector('[data-chronicle-val="achievements"]').textContent, "0 / 15");
 
-  // Update with rich career records (`TITANS SLAIN`, `FLAWLESS DUELS`, `ITEMS MASTERED (X / 146)`, `ENDINGS (A / B / C)`, `SURVIVOR BEST (WAVE W)`, `ACHIEVEMENTS (X / 15)`)
+  // Update with rich career records (`WRECKERS SLAIN`, `FLAWLESS DUELS`, `ITEMS MASTERED (X / 146)`, `ENDINGS (A / B / C)`, `SURVIVOR BEST (WAVE W)`, `ACHIEVEMENTS (X / 15)`)
   const richCareerStats = {
     titansSlain: 84,
     flawlessVictories: 27,
     highestComboChain: 5,
     itemsMasteredCount: 146,
-    endingsUnlocked: ["ENDING_A", "ENDING_B", "ENDING_C"],
+    endingsUnlocked: ["ENDING_TEND", "ENDING_BREAK", "ENDING_ROOT"],
     survivorBestWave: 19,
     achievementsUnlocked: 15,
   };
@@ -2224,7 +2224,7 @@ test("19. Cycle 25 Lifetime Bloodline Career Chronicle & Records Strip on Charac
     }
   }
 
-  // 4) Verify `0 px²` overlap, `0` clipped controls & `>= 42%` unobstructed 3D Siris turntable stage across ALL 5 viewports (`667x375` -> `2560x1440`)
+  // 4) Verify `0 px²` overlap, `0` clipped controls & `>= 42%` unobstructed 3D Renn turntable stage across ALL 5 viewports (`667x375` -> `2560x1440`)
   for (const vp of RESPONSIVE_5_VIEWPORTS) {
     const cell = auditScreenViewportCell(ui, "08_STORE_STATS", vp, {
       catalog: ALL_ITEMS,
@@ -2350,7 +2350,7 @@ test("20. Cycle 26 1-Tap Store Inventory Quick-Filter Pills (ALL / OWNED / UNMAS
   assert.equal(ui.getStoreFilter(), "ALL");
   assert.equal(ui.characterStoreUI.el.querySelectorAll(".ib-carousel-card").length, armors.length);
 
-  // 6) Verify `0 px²` overlap, `0` viewport clipping & `>= 42%` unobstructed 3D Siris turntable stage across ALL 5 viewports (`667x375` -> `2560x1440`)
+  // 6) Verify `0 px²` overlap, `0` viewport clipping & `>= 42%` unobstructed 3D Renn turntable stage across ALL 5 viewports (`667x375` -> `2560x1440`)
   for (const vp of RESPONSIVE_5_VIEWPORTS) {
     for (const fMode of ["ALL", "ELEMENTAL", "OWNED"]) {
       const cell = auditScreenViewportCell(ui, "07_CHARACTER_STORE", vp, {
@@ -2399,7 +2399,7 @@ test("21. Cycle 27 Semantic ARIA Landmarks, Zero Unlabeled Buttons Across All 14
     }
   };
 
-  // 1) Audit all 14 IB1 UI Screens (+ Exploration & Active Combat) for zero unlabeled <button> elements & dialog landmarks
+  // 1) Audit all 14 Ebbsworn UI Screens (+ Exploration & Active Combat) for zero unlabeled <button> elements & dialog landmarks
   const fourteenScreens = [
     {
       name: "01_Title",
@@ -2455,7 +2455,7 @@ test("21. Cycle 27 Semantic ARIA Landmarks, Zero Unlabeled Buttons Across All 14
       name: "09_Throne_Choice",
       mount: () => {
         ui.closeAchievementsModal();
-        ui.showScreen(UI_SCREENS.THRONE_CHOICE, { autoMusic: false });
+        ui.showScreen(UI_SCREENS.LENS_CHOICE, { autoMusic: false });
       },
     },
     {
@@ -2486,14 +2486,14 @@ test("21. Cycle 27 Semantic ARIA Landmarks, Zero Unlabeled Buttons Across All 14
         ui.showScreen(UI_SCREENS.CUTSCENE, {
           autoMusic: false,
           scene: {
-            id: "SCENE_02_BLOODLINE_VOW",
-            lines: [{ voiceId: "vow_01", pangean: "Padre, vego vonzé!", english: "Father, I will avenge you!", durationSec: 5 }],
+            id: "SCENE_02_FIRST_EBB",
+            lines: [{ voiceId: "vow_01", pangean: "Two hundred and twelve. Start again.", english: "Two hundred and twelve. Start again.", durationSec: 5 }],
           },
         }),
     },
     {
       name: "14_Credits",
-      mount: () => ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_C", autoMusic: false }),
+      mount: () => ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_ROOT", autoMusic: false }),
     },
   ];
 
@@ -2515,7 +2515,7 @@ test("21. Cycle 27 Semantic ARIA Landmarks, Zero Unlabeled Buttons Across All 14
   const expNotch = ui.explorationHUD.el.querySelector(".ib-top-sword-notch");
   assert.ok((expNotch.getAttribute("aria-label") || "").includes("Inventory"));
 
-  // 2) Verify `aria-pressed="true"|"false"` live sync across Store tabs, quick-filters, zoom toggle, Save Slots, Arena Titan cards & Credits 2x FF
+  // 2) Verify `aria-pressed="true"|"false"` live sync across Store tabs, quick-filters, zoom toggle, Save Slots, Arena Wrecker cards & Credits 2x FF
   ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "weapon", viewMode: "STORE", storeFilter: "ALL", autoMusic: false });
   assert.equal(ui.characterStoreUI.el.querySelector('[data-store-view-tab="STORE"]').getAttribute("aria-pressed"), "true");
   assert.equal(ui.characterStoreUI.el.querySelector('[data-store-view-tab="INVENTORY"]').getAttribute("aria-pressed"), "false");
@@ -2538,7 +2538,7 @@ test("21. Cycle 27 Semantic ARIA Landmarks, Zero Unlabeled Buttons Across All 14
   assert.equal(ui.arenaHUD.el.querySelector('[data-pick-titan="titan_14"]').getAttribute("aria-pressed"), "true");
   assert.equal(ui.arenaHUD.el.querySelector('[data-pick-titan="titan_01"]').getAttribute("aria-pressed"), "false");
 
-  ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_B", autoMusic: false });
+  ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_BREAK", autoMusic: false });
   const ffBtn = ui.cutscenePlayer.el.querySelector("[data-credits-ff]");
   assert.equal(ffBtn.getAttribute("aria-pressed"), "false");
   ffBtn.dispatch("click");
@@ -2878,8 +2878,8 @@ test("24. Cycle 36 Persistent ExplorationHUD Free-Pan (>=9px Drag-vs-Tap Guard, 
 
   const st1 = ui.setLoadingScreen({
     visible: true,
-    title: "THE CITADEL — PREPARING DUEL",
-    subtitle: "DARK CITADEL BRIDGE",
+    title: "THE STACK — PREPARING DUEL",
+    subtitle: "DARK STACK BRIDGE",
     progressPct: 42,
   });
   assert.equal(st1.visible, true);
@@ -2887,8 +2887,8 @@ test("24. Cycle 36 Persistent ExplorationHUD Free-Pan (>=9px Drag-vs-Tap Guard, 
   assert.equal(loadingEl.classList.contains("is-hidden"), false);
   assert.equal(loadingEl.style.display, "flex");
   assert.equal(loadingEl.getAttribute("data-loading-visible"), "true");
-  assert.equal(loadingEl.querySelector("[data-loading-title]").textContent, "THE CITADEL — PREPARING DUEL");
-  assert.equal(loadingEl.querySelector("[data-loading-subtitle]").textContent, "DARK CITADEL BRIDGE");
+  assert.equal(loadingEl.querySelector("[data-loading-title]").textContent, "THE STACK — PREPARING DUEL");
+  assert.equal(loadingEl.querySelector("[data-loading-subtitle]").textContent, "DARK STACK BRIDGE");
   assert.equal(loadingEl.querySelector("[data-loading-bar-fill]").style.width, "42%");
   assert.equal(loadingEl.querySelector("[data-loading-pct]").textContent, "42%");
   const initialTip = loadingEl.querySelector("[data-loading-tip]").textContent;

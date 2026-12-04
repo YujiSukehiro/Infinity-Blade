@@ -1,5 +1,5 @@
 /**
- * Ebbsworn - Bloodline Loop, Negative Bloodlines, Boss Scaling,
+ * Ebbsworn - Ebb Loop, Spring Tides, Boss Scaling,
  * Endings A/B/C, New Game+, Single-Player Survivor Arena, and 1v1 Multiplayer Match Flow.
  */
 
@@ -25,7 +25,7 @@ import {
 } from './save_system.js';
 
 /**
- * Canonical 6 Playable Multiplayer Arena Titan Tiers (04_enemies_and_bosses.md Sec 7.2)
+ * Canonical 6 Playable Multiplayer Arena Wrecker Tiers (04_enemies_and_bosses.md Sec 7.2)
  */
 export const ARENA_PLAYABLE_TITANS = Object.freeze([
   { tier: 1, titanId: 'titan_09', name: 'Figurehead-Bearer', rig: 'RIG_B_BRUTE', unlockGold: 0, attackBonus: 25, maxChainDots: 3, speedScalar: 1.00, chopElement: null },
@@ -40,7 +40,7 @@ export const ARENA_PLAYABLE_TITANS = Object.freeze([
  * Cycle 08 6-Titan Playable 1v1 Multiplayer Lobby Roster (`MP_PLAYABLE_TITANS`):
  * Keeps `titan_01` (*Shingle-Picker*) first (`unlockGold: 0`) for 100% `[data-pick-titan="titan_01"]`
  * `HumanPlaytestBot` compatibility, followed by *Figurehead-Bearer*, *Flare Brute*, *Brute*,
- * *The Dark Knight*, and *Lamp-Engine* — each spawning its authentic `.glb` + canonical `TITANS_DB` gear!
+ * *the Shingle Reeve*, and *Lamp-Engine* — each spawning its authentic `.glb` + canonical `TITANS_DB` gear!
  */
 export const MP_PLAYABLE_TITANS = Object.freeze([
   Object.freeze({
@@ -104,7 +104,7 @@ export const MP_PLAYABLE_TITANS = Object.freeze([
     titanId: 'titan_17',
     name: 'Brannoch Tole, the Shingle Reeve',
     rig: 'RIG_A_KNIGHT',
-    archetype: 'Deathless',
+    archetype: 'Lamp Court',
     unlockGold: 1850,
     attackBonus: 54,
     maxChainDots: 5,
@@ -130,7 +130,7 @@ export const MP_PLAYABLE_TITANS = Object.freeze([
 ]);
 
 /**
- * Initializes a fresh Castle Traversal Run at NODE_01 for the given Bloodline.
+ * Initializes a fresh Stack Traversal Run at NODE_01 for the given Ebb.
  */
 export function beginCastleRun(slot, {
   goldDropTier = 'none',
@@ -150,7 +150,7 @@ export function beginCastleRun(slot, {
     visitedNodes: ['NODE_01'],
     clearedEncounterNodes: [],
     openedChests: [],
-    raidriarJoinPromptSeenThisRun: false,
+    lensChoiceSeenThisRun: false,
     spawnedPickupsByNode: generateBloodlinePickups({
       bloodline: slot.bloodline,
       ngPlusCycle: slot.ngPlusCycle,
@@ -164,14 +164,14 @@ export function beginCastleRun(slot, {
   const genCard = formatGenerationalCard(slot.bloodline || 1, rng);
   return {
     nodeId: 'NODE_01',
-    cutscene: CUTSCENES.SCENE_02_BLOODLINE_VOW,
+    cutscene: CUTSCENES.SCENE_02_FIRST_EBB,
     generationalCard: genCard,
     unlockedAchievements: evaluateAndUnlockAchievements(slot)
   };
 }
 
 /**
- * Normal Prologue completion (player lands counter-hits on Dark Knight -> Raidriar scripted impale -> Bloodline 1).
+ * Normal Prologue completion (player lands counter-hits on Shingle Reeve -> the Keeper scripted impale -> Ebb 1).
  */
 export function completePrologueNormal(slot, worldEnchantments = {}) {
   slot.prologueCompleted = true;
@@ -186,7 +186,7 @@ export function completePrologueNormal(slot, worldEnchantments = {}) {
   const unlocked = evaluateAndUnlockAchievements(slot, { type: 'PROLOGUE_COMPLETED' });
   const runStart = beginCastleRun(slot, worldEnchantments);
   return {
-    executionCutscene: CUTSCENES.SCENE_01_EXECUTION,
+    executionCutscene: CUTSCENES.SCENE_01B_BOARDING,
     nextBloodlineIntro: runStart.cutscene,
     generationalCard: runStart.generationalCard,
     unlockedAchievements: [...unlocked, ...runStart.unlockedAchievements]
@@ -194,9 +194,9 @@ export function completePrologueNormal(slot, worldEnchantments = {}) {
 }
 
 /**
- * Secret Negative Bloodline Easter Egg Trigger (03 Sec 3.2 & 04 Sec 6.1):
- * Must happen in NODE_00 Prologue when player dies to Dark Knight WITHOUT landing counter-hits
- * and selects "Restart the Castle" -> boots into Bloodline -1 wearing loaned Dark Mech set!
+ * Secret Spring Tide Easter Egg Trigger (03 Sec 3.2 & 04 Sec 6.1):
+ * Must happen in NODE_00 Prologue when player dies to Shingle Reeve WITHOUT landing counter-hits
+ * and selects "Restart the Climb" -> boots into Ebb -1 wearing loaned Drowned Bellman set!
  */
 export function triggerNegativeBloodlineFromPrologue(slot, {
   landedCounterHitsInTutorial = 0,
@@ -226,14 +226,14 @@ export function triggerNegativeBloodlineFromPrologue(slot, {
 }
 
 /**
- * Options -> "Restart Bloodline 1"
- * Resets castle position and regular Titan scaling back to Bloodline 1 while keeping
- * 100% of Character Level, Skill Points, Gold, Owned/Mastered Equipment, and Raidriar kill count!
+ * Options -> "Restart at Ebb 1"
+ * Resets castle position and regular Wrecker scaling back to Ebb 1 while keeping
+ * 100% of Character Level, Skill Points, Gold, Owned/Mastered Equipment, and the Keeper kill count!
  */
 export function restartBloodlineOne(slot, worldEnchantments = {}) {
   if (slot.darkMechLoanActive) {
     slot.darkMechLoanActive = false;
-    // Strip loaned Dark Mech pieces unless the player actually purchased them after unlocking BL -10
+    // Strip loaned Drowned Bellman pieces unless the player actually purchased them after unlocking BL -10
     slot.equipped = { ...(slot.savedPositiveEquipped || STARTER_LOADOUT) };
   }
   slot.mode = slot.ngPlusCycle >= 1 ? 'NewGamePlus' : 'OriginalGame';
@@ -260,7 +260,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
   const B = slot.bloodline ?? 1;
   const K = Math.max(0, slot.godKingKills ?? 0);
 
-  // 1. Tutorial Prologue Dark Knight
+  // 1. Tutorial Prologue Shingle Reeve
   if (nodeId === 'NODE_00') {
     return {
       nodeId,
@@ -284,7 +284,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
     const maxHP = exactHPByTier[effKillIdx] ?? Math.round(6500 * Math.pow(effKillIdx, 1.62));
     const slashDamage = Math.round(420 * Math.pow(effKillIdx, 1.30));
     const animRate = Math.min(1.60, 1.10 + 0.08 * effKillIdx);
-    const showJoinPrompt = K === 0 && C === 0 && !slot.currentRun?.raidriarJoinPromptSeenThisRun;
+    const showLensPrompt = K === 0 && C === 0 && !slot.currentRun?.lensChoiceSeenThisRun;
 
     return {
       nodeId,
@@ -297,7 +297,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
       animRate,
       isBoss: true,
       magicAndElementalImmune: level >= 100,
-      midFightJoinPromptAtHPFraction: showJoinPrompt ? 0.33 : null,
+      midFightLensChoiceAtHPFraction: showLensPrompt ? 0.33 : null,
       preFightCutscene: selectThroneConfrontationCutscene({
         godKingKills: slot.godKingKillsTotal ?? K,
         equippedWeaponId: slot.equipped?.weapon
@@ -305,7 +305,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
     };
   }
 
-  // 3. The Three Imprisoned Deathless Kings (NODE_15 Kuero, NODE_16 Gortoel, NODE_17 Ealoseum)
+  // 3. The Three Imprisoned Lamp Court Kings (NODE_15 the Tallywife, NODE_16 the Windlass, NODE_17 the Briner)
   if (nodeId === 'NODE_15' || nodeId === 'NODE_16' || nodeId === 'NODE_17') {
     const level = enc.baseLevelBL1 + 100 * C;
     const baseHPMap = { NODE_15: 7200, NODE_16: 24500, NODE_17: 42000 };
@@ -326,14 +326,14 @@ export function computeNodeEncounterSpec(nodeId, slot, {
     };
   }
 
-  // 4. Rebirth Chamber (NODE_18): Phase 1 Zero Mech -> Phase 2 Zero-Heal Mirror-Stat Archarin
+  // 4. Root (NODE_18): Phase 1 Bellman -> Phase 2 Zero-Heal Mirror-Stat the Cantor
   if (nodeId === 'NODE_18') {
     if (phase === 2) {
       const level = 250 + 100 * C;
       return {
         nodeId,
         phase: 2,
-        titanId: 'titan_08', // Archarin
+        titanId: 'titan_08', // the Cantor
         level,
         maxHP: Math.max(12000, Math.round(1.00 * playerMaxHP)),
         slashDamage: Math.max(950, Math.round(1.15 * playerBaseSlashDmg)),
@@ -349,7 +349,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
     return {
       nodeId,
       phase: 1,
-      titanId: 'titan_28', // Zero Mech
+      titanId: 'titan_28', // Bellman
       level,
       maxHP: Math.round(52000 * (1 + 0.80 * C)),
       slashDamage: Math.round(24 + 5.5 * level),
@@ -358,15 +358,15 @@ export function computeNodeEncounterSpec(nodeId, slot, {
       isBoss: true,
       nextPhaseOnDefeat: 2,
       zeroHealTransition: true,
-      preFightCutscene: enc.preFightCutsceneId ? CUTSCENES[enc.preFightCutsceneId] : CUTSCENES.SCENE_08A_ZEROMECH_INTRO,
+      preFightCutscene: enc.preFightCutsceneId ? CUTSCENES[enc.preFightCutsceneId] : CUTSCENES.SCENE_08A_BELLMAN,
       magicAndElementalImmune: false
     };
   }
 
-  // 5. Regular Castle Titans & NODE_10 Dark Knight Gatekeeper
+  // 5. Regular Stack Wreckers & NODE_10 Shingle Reeve Gatekeeper
   let level;
   if (B < 0) {
-    // Negative Bloodlines (-1..-10): all Titans scale to Level 50+ immediately!
+    // Spring Tides (-1..-10): all Wreckers scale to Level 50+ immediately!
     level = 50 + 5 * (Math.abs(B) - 1) + enc.baseLevelBL1;
   } else {
     const jitter = (B === 1 && nodeId === 'NODE_01') ? 0 : Math.floor(randomFn() * 3);
@@ -375,7 +375,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
 
   let titanId = enc.fixedTitanId;
   if (!titanId && B === 1 && C === 0 && enc.fixedTitanIdBL1) {
-    titanId = enc.fixedTitanIdBL1; // Figurehead-Bearer fixed on Bloodline 1 Fight #1
+    titanId = enc.fixedTitanIdBL1; // Figurehead-Bearer fixed on Ebb 1 Fight #1
   }
   if (!titanId) {
     const pool = enc.titanPool.filter((id) => id !== 'titan_16' || B >= 3 || C >= 1); // Hatchwarden appears BL3+
@@ -422,7 +422,7 @@ export function advanceToCastleNode(slot, targetNodeId) {
     throw new Error(`Cannot navigate from ${slot.currentNodeId} to ${targetNodeId} in current run state.`);
   }
 
-  // If looping via Dungeon Stairwell (NODE_14B -> NODE_09), re-arm stairwell/elevator encounters for grinding!
+  // If looping via Throat Stairwell (NODE_14B -> NODE_09), re-arm stairwell/elevator encounters for grinding!
   if (slot.currentNodeId === 'NODE_14A' && targetNodeId === 'NODE_14B') {
     slot.currentRun.clearedEncounterNodes = slot.currentRun.clearedEncounterNodes.filter(
       (id) => id !== 'NODE_14B' && id !== 'NODE_09'
@@ -460,7 +460,7 @@ export function collectWorldPickup(slot, nodeId, anchorId) {
 }
 
 /**
- * Opens a fixed castle chest (zero keys required in IB1!).
+ * Opens a fixed castle chest (zero keys required in Ebbsworn!).
  * Guarded chests require the room's encounter to be cleared first.
  */
 export function openCastleChest(slot, nodeId, {
@@ -514,7 +514,7 @@ export function openCastleChest(slot, nodeId, {
 }
 
 /**
- * Taps the NODE_14A Dungeon Obelisk to insert Dead Reckoning (wpn_43).
+ * Taps the NODE_14A Throat Tide Door to insert Dead Reckoning (wpn_43).
  */
 export function activateObeliskInDungeon(slot) {
   const result = tryActivateDungeonObelisk(slot.ownedItems);
@@ -524,13 +524,13 @@ export function activateObeliskInDungeon(slot) {
   const unlockedAchievements = evaluateAndUnlockAchievements(slot, { type: 'OBELISK_ACTIVATED' });
   return {
     ...result,
-    cutscene: CUTSCENES.SCENE_07A_OBELISK_ACTIVATE,
+    cutscene: CUTSCENES.SCENE_07A_TIDE_DOOR,
     unlockedAchievements
   };
 }
 
 /**
- * Marks a regular castle or Soul Cell encounter defeated and applies guaranteed boss drops.
+ * Marks a regular castle or Throat vault encounter defeated and applies guaranteed boss drops.
  */
 export function recordNodeVictory(slot, nodeId) {
   if (!slot.currentRun.clearedEncounterNodes.includes(nodeId)) {
@@ -546,7 +546,7 @@ export function recordNodeVictory(slot, nodeId) {
     autoChestResult = openCastleChest(slot, nodeId, { rng });
   }
 
-  // Soul Cell Deathless Kings (NODE_15 Kuero, NODE_16 Gortoel, NODE_17 Ealoseum)
+  // Throat vault Lamp Court Kings (NODE_15 the Tallywife, NODE_16 the Windlass, NODE_17 the Briner)
   if (node?.encounter?.soulCellKey) {
     const key = node.encounter.soulCellKey;
     slot.soulCellsCleared[key] = true;
@@ -579,7 +579,7 @@ export function recordNodeVictory(slot, nodeId) {
 }
 
 /**
- * Advances the Bloodline counter after Death or Ending A/B, preserving 100% of gear, XP, level, and gold.
+ * Advances the Ebb counter after Death or Ending: Tend / Ending: Break, preserving 100% of gear, XP, level, and gold.
  */
 function advanceNextBloodlineGeneration(slot, worldEnchantments = {}) {
   slot.completedBloodlinesCount = (slot.completedBloodlinesCount ?? 0) + 1;
@@ -617,8 +617,8 @@ function advanceNextBloodlineGeneration(slot, worldEnchantments = {}) {
  */
 export function handlePlayerDeath(slot, worldEnchantments = {}) {
   const deathCutscene = slot.currentNodeId === 'NODE_11'
-    ? CUTSCENES.SCENE_04C_THRONE_PLAYER_DEFEAT
-    : CUTSCENES.SCENE_03_PLAYER_DEATH_MIDCASTLE;
+    ? CUTSCENES.SCENE_04C_BLEACHED
+    : CUTSCENES.SCENE_03_THE_FLOOD;
 
   const transition = advanceNextBloodlineGeneration(slot, worldEnchantments);
   return {
@@ -629,18 +629,18 @@ export function handlePlayerDeath(slot, worldEnchantments = {}) {
 
 /**
  * Resolves the NODE_11 <= 33% HP Diegetic 3D Tap Choice:
- * - 'CHOICE_JOIN_RAIDRIAR' -> Ending A ("Not In Kansas", restarts next Bloodline without incrementing K)
- * - 'CHOICE_RECLAIM_SWORD' -> Refusal cutscene & Phase 2 God King Fury
+ * - 'CHOICE_TEND_LIGHT' -> Ending: Tend ("Off the Chart", restarts next Ebb without incrementing K)
+ * - 'CHOICE_BREAK_LENS' -> Refusal cutscene & Phase 2 Keeper Fury
  */
 export function resolveGodKingMidFightChoice(slot, choiceId, worldEnchantments = {}) {
-  slot.currentRun.raidriarJoinPromptSeenThisRun = true;
+  slot.currentRun.lensChoiceSeenThisRun = true;
 
-  if (choiceId === 'CHOICE_JOIN_RAIDRIAR') {
-    const endAch = evaluateAndUnlockAchievements(slot, { type: 'ENDING_A_JOIN_RAIDRIAR' });
+  if (choiceId === 'CHOICE_TEND_LIGHT') {
+    const endAch = evaluateAndUnlockAchievements(slot, { type: 'ENDING_TEND_CROWN_LIFTED' });
     const nextGen = advanceNextBloodlineGeneration(slot, worldEnchantments);
     return {
-      endingCode: 'ENDING_A',
-      cutscene: CUTSCENES.SCENE_05A_ENDING_A_COMPLIANCE,
+      endingCode: 'ENDING_TEND',
+      cutscene: CUTSCENES.SCENE_05A_ENDING_TEND,
       resumesCombatPhase2: false,
       newBloodline: nextGen.newBloodline,
       unlockedAchievements: [...endAch, ...nextGen.unlockedAchievements]
@@ -649,17 +649,17 @@ export function resolveGodKingMidFightChoice(slot, choiceId, worldEnchantments =
 
   return {
     endingCode: null,
-    cutscene: CUTSCENES.SCENE_05B_REFUSE_JOIN_PHASE_2,
+    cutscene: CUTSCENES.SCENE_05B_BREAK_PHASE_2,
     resumesCombatPhase2: true,
     unlockedAchievements: []
   };
 }
 
 /**
- * Completes Ending B (Slaying Raidriar in NODE_11):
+ * Completes Ending: Break (Slaying the Keeper in NODE_11):
  * - Unlocks wpn_43 (Dead Reckoning) for Store purchase at 514,900 Gold (NOT dropped free into inventory!)
  * - Checks "Waste Not, Want Not" BEFORE resetting currentRun
- * - Increments godKingKills (+50 Raidriar Level next run) and advances to Bloodline B + 1
+ * - Increments godKingKills (+50 the Keeper Level next run) and advances to Ebb B + 1
  */
 export function completeGodKingVictory(slot, worldEnchantments = {}) {
   if (!slot.currentRun.clearedEncounterNodes.includes('NODE_11')) {
@@ -671,13 +671,13 @@ export function completeGodKingVictory(slot, worldEnchantments = {}) {
   slot.defeatedGodKing = true;
   if (slot.unlockFlags) slot.unlockFlags.defeatedGodKing = true;
 
-  const victoryAch = evaluateAndUnlockAchievements(slot, { type: 'ENDING_B_GOD_KING_SLAIN' });
+  const victoryAch = evaluateAndUnlockAchievements(slot, { type: 'ENDING_BREAK_LENS_BROKEN' });
   const nextGen = advanceNextBloodlineGeneration(slot, worldEnchantments);
 
   return {
-    endingCode: 'ENDING_B',
-    cutscene: CUTSCENES.SCENE_06_ENDING_B_USURPER,
-    hologramType: 'GLOBAL_CITADEL_BEACONS',
+    endingCode: 'ENDING_BREAK',
+    cutscene: CUTSCENES.SCENE_06_ENDING_BREAK,
+    hologramType: 'LIGHT_THROUGH_FLOORBOARDS',
     infinityBladeGrantedFree: false,
     infinityBladeStorePriceGold: 514900,
     nextGodKingLevel: 50 + 50 * slot.godKingKills + 50 * (slot.ngPlusCycle ?? 0),
@@ -687,8 +687,8 @@ export function completeGodKingVictory(slot, worldEnchantments = {}) {
 }
 
 /**
- * Completes Ending C (Destroying Zero Mech + Defeating Archarin back-to-back in NODE_18):
- * Unlocks "All Good Things...", projects Planet Earth + Shattered Moon hologram,
+ * Completes Ending: The Root (Destroying Bellman + Defeating the Cantor back-to-back in NODE_18):
+ * Unlocks "All Good Things...", projects Planet far coast light hologram,
  * and enables choosing between Continuing Current Cycle OR Starting New Game+!
  */
 export function completeRebirthChamberVictory(slot) {
@@ -698,33 +698,33 @@ export function completeRebirthChamberVictory(slot) {
   slot.newGamePlusEligible = true;
   slot.defeatedZeroMech = true;
   if (slot.unlockFlags) slot.unlockFlags.defeatedZeroMech = true;
-  const unlockedAchievements = evaluateAndUnlockAchievements(slot, { type: 'ENDING_C_ARCHARIN_SLAIN' });
+  const unlockedAchievements = evaluateAndUnlockAchievements(slot, { type: 'ENDING_ROOT_STALK_CUT' });
 
   return {
-    endingCode: 'ENDING_C',
-    cutscene: CUTSCENES.SCENE_08C_EARTH_MOON_HOLOGRAM,
-    hologramType: 'PLANET_EARTH_AND_SHATTERED_MOON',
+    endingCode: 'ENDING_ROOT',
+    cutscene: CUTSCENES.SCENE_08C_DAWN_CAUSEWAY,
+    hologramType: 'ANOTHER_LIGHT_UP_THE_COAST',
     choices: ['CONTINUE_CURRENT_CYCLE', 'START_NEW_GAME_PLUS'],
     unlockedAchievements
   };
 }
 
 /**
- * Post-Ending C Option 1: Continue Current Game Cycle (keep all items, gold, and Dragoor gear).
+ * Post-Ending: The Root Option 1: Continue Current Game Cycle (keep all items, gold, and Leviathan gear).
  */
 export function continueCurrentCycleAfterArcharin(slot, worldEnchantments = {}) {
   return advanceNextBloodlineGeneration(slot, worldEnchantments);
 }
 
 /**
- * Post-Ending C Option 2: Start New Game+ (Cycle C -> C + 1)
+ * Post-Ending: The Root Option 2: Start New Game+ (Cycle C -> C + 1)
  * - Wipes Gold -> 0 and Inventory -> 4-piece Starter Loadout (Ship's Cutlass, Hatch Cover, Watch Cap, Oilskin Rig)
- * - Preserves 100% of Character Level, Allocated & Unspent Skill Points, and Dark Mech Store Unlock
- * - Resets statRespecCount -> 0 and Soul Cells for the new cycle, allowing every item to be re-mastered (Item^(C+1))!
+ * - Preserves 100% of Character Level, Allocated & Unspent Skill Points, and Drowned Bellman Store Unlock
+ * - Resets statRespecCount -> 0 and Throat vaults for the new cycle, allowing every item to be re-mastered (Item^(C+1))!
  */
 export function startNewGamePlus(slot) {
   if (!slot.newGamePlusEligible) {
-    throw new Error('New Game+ requires defeating Zero Mech and Archarin in NODE_18 first.');
+    throw new Error('Next Moon requires defeating the Bellman and the Cantor in NODE_18 first.');
   }
 
   slot.ngPlusCycle = (slot.ngPlusCycle ?? 0) + 1;
@@ -751,7 +751,7 @@ export function startNewGamePlus(slot) {
     }
   }
 
-  // Re-seal Dungeon Obelisk & Soul Cells for the new NG+ cycle
+  // Re-seal Throat Tide Door & Throat vaults for the new NG+ cycle
   slot.obeliskUnlocked = false;
   slot.soulCellsCleared = { kuero: false, gortoel: false, ealoseum: false };
   slot.dragoorDropsClaimed = { kuero: false, gortoel: false, ealoseum: false };
@@ -829,7 +829,7 @@ export class SurvivorArenaSession {
     this.arenaGoldEarned += goldEarned;
     this.slot.gold += goldEarned;
 
-    // Crucial IB1 Survivor Rule: HP persists EXACTLY without auto-regen; Shield refills 100%
+    // Crucial Ebbsworn Survivor Rule: HP persists EXACTLY without auto-regen; Shield refills 100%
     this.persistentHP = Math.min(this.maxHP, remainingPlayerHP);
     this.shieldHP = maxShieldHP;
 
@@ -866,7 +866,7 @@ export class SurvivorArenaSession {
 }
 
 /**
- * Update 1.3 ("The Arena") - 1v1 Knight vs. Titan Multiplayer Match Controller
+ * Update 1.3 ("The Arena") - 1v1 Knight vs. Wrecker Multiplayer Match Controller
  * Best-of-7 (First to 4 Round Wins), 15s Upgrade Shop, and Comeback Gold Balancing Formula!
  */
 export class MultiplayerArenaMatch {
@@ -883,7 +883,7 @@ export class MultiplayerArenaMatch {
     this.unlockedTitanIds = new Set([MP_PLAYABLE_TITANS[0].titanId]);
     this._activeTitanSpec = MP_PLAYABLE_TITANS[0];
     this.shopDurationSec = 15;
-    this.stabCirclesEnabled = false; // Disabled in IB1 Multiplayer for fairness
+    this.stabCirclesEnabled = false; // Disabled in Ebbsworn Multiplayer for fairness
     this.matchWinner = null;
   }
 
@@ -927,7 +927,7 @@ export class MultiplayerArenaMatch {
 
   unlockTitanTier(tierNumber) {
     const target = ARENA_PLAYABLE_TITANS.find((t) => t.tier === tierNumber);
-    if (!target) throw new Error(`Unknown playable Titan tier: ${tierNumber}`);
+    if (!target) throw new Error(`Unknown playable Wrecker tier: ${tierNumber}`);
     if (this.titanGold < target.unlockGold) {
       return { unlocked: false, reason: 'INSUFFICIENT_GOLD' };
     }

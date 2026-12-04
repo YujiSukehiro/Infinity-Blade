@@ -291,7 +291,7 @@ test("3. CutscenePlayer zero-lag <video>, opaque #05080f frame-0 backdrop, isVid
   player.mount(root);
   assert.equal(player.isVideoCoveringViewport(), false);
 
-  const compiled04A = compileCutsceneForUI(CUTSCENES.SCENE_04A_THRONE_CONFRONTATION_FIRST);
+  const compiled04A = compileCutsceneForUI(CUTSCENES.SCENE_04A_LANTERN_FIRST);
   player.playScene(compiled04A);
 
   // Opaque #05080f cinema backdrop during frame-0 decode (readyState < 2) so raw 3D mannequins never flash!
@@ -304,8 +304,8 @@ test("3. CutscenePlayer zero-lag <video>, opaque #05080f frame-0 backdrop, isVid
 
   // Synchronous URL assignment under ServiceWorker (zero ArrayBuffer copy & zero redundant currentTime=0 re-seek!)
   assert.equal(arrayBufferFetches, 0);
-  assert.equal(vidEl.src, "./assets/video/cutscenes/SCENE_04A_THRONE_CONFRONTATION_FIRST.mp4?offline=1");
-  assert.equal(resolvedPaths[0], "assets/video/cutscenes/SCENE_04A_THRONE_CONFRONTATION_FIRST.mp4");
+  assert.equal(vidEl.src, "./assets/video/cutscenes/SCENE_04A_LANTERN_FIRST.mp4?offline=1");
+  assert.equal(resolvedPaths[0], "assets/video/cutscenes/SCENE_04A_LANTERN_FIRST.mp4");
   assert.equal(vidEl.currentTimeWrites, 0);
 
   // isVideoCoveringViewport() transitions cleanly on readyState >= 2 and drops false on error/hide
@@ -346,20 +346,20 @@ test("3. CutscenePlayer zero-lag <video>, opaque #05080f frame-0 backdrop, isVid
   });
   assert.doesNotThrow(() => player.advanceBeat());
 
-  // Direct raw SCENE_05_JOIN_ME_DISARM_PROMPT interactive choice overlay layered over <video>
-  player.playScene(CUTSCENES.SCENE_05_JOIN_ME_DISARM_PROMPT);
+  // Direct raw SCENE_05_THE_LENS interactive choice overlay layered over <video>
+  player.playScene(CUTSCENES.SCENE_05_THE_LENS);
   assert.equal(player.el.style.backgroundColor, "#05080f");
   player.advanceBeat();
   player.advanceBeat();
-  const reclaimBtn = player.el.querySelector('[data-cutscene-choice="CHOICE_RECLAIM_SWORD"]');
-  assert.ok(reclaimBtn, "Expected interactive RECLAIM SWORD choice button on SCENE_05 choice beat");
-  reclaimBtn.dispatch("click");
-  assert.ok(actions.some((a) => a.act === "THRONE_CHOICE_FIGHT"));
+  const breakBtn = player.el.querySelector('[data-cutscene-choice="CHOICE_BREAK_LENS"]');
+  assert.ok(breakBtn, "Expected interactive BREAK THE LENS choice button on SCENE_05 choice beat");
+  breakBtn.dispatch("click");
+  assert.ok(actions.some((a) => a.act === "LENS_CHOICE_BREAK"));
   assert.equal(player.isVideoCoveringViewport(), false);
 
   const director = new CutsceneDirector({});
-  await director.mountScene("SCENE_04A_THRONE_CONFRONTATION_FIRST");
-  assert.equal(director.getSnapshot().activeVideoPath, "assets/video/cutscenes/SCENE_04A_THRONE_CONFRONTATION_FIRST.mp4");
+  await director.mountScene("SCENE_04A_LANTERN_FIRST");
+  assert.equal(director.getSnapshot().activeVideoPath, "assets/video/cutscenes/SCENE_04A_LANTERN_FIRST.mp4");
   assert.equal(director.seekToBeat(2).beatIndex, 2);
   director.disposeScene();
   player.destroy();
@@ -373,8 +373,8 @@ test("4. Live HTTP 200 OK & iOS Safari 206 Partial Content Range streaming for .
       [
         "import json",
         "from scripts.serve_https_lan import execute_raw_http_bytes",
-        "r200 = execute_raw_http_bytes(b'GET /assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4 HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n')",
-        "r206 = execute_raw_http_bytes(b'GET /assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4 HTTP/1.1\\r\\nHost: localhost\\r\\nRange: bytes=0-4095\\r\\n\\r\\n')",
+        "r200 = execute_raw_http_bytes(b'GET /assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4 HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n')",
+        "r206 = execute_raw_http_bytes(b'GET /assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4 HTTP/1.1\\r\\nHost: localhost\\r\\nRange: bytes=0-4095\\r\\n\\r\\n')",
         "h200, b200 = r200.split(b'\\r\\n\\r\\n', 1)",
         "h206, b206 = r206.split(b'\\r\\n\\r\\n', 1)",
         "print(json.dumps({",

@@ -15,8 +15,8 @@ All runtime paths resolve relative to `public/` (served as web root `/`):
 | **Shields (`29`)** | `assets/models/equipment/shd_01.glb` .. `shd_29.glb` | Origin `(0,0,0)` at forearm strap mount (`ShieldMount.L`); outward shield boss faces **`+Z`** (or outward normal of left forearm). |
 | **Helmets (`31 + 10`)** | `assets/models/equipment/hlm_01.glb` .. `hlm_31.glb` + `hlm_09_a.glb` .. `hlm_09_j.glb` | Origin `(0,0,0)` at `Head` bone pivot (base of cranium); face visor looks along **`+Z`**. |
 | **Player Armors (`9`)** | `assets/models/equipment/siris_arm_01.glb` .. `siris_arm_09.glb` | 24-bone rigged knight body + armor plates (`JOINTS_0`, `WEIGHTS_0`) + embedded combat `animations[]` (matches `items_db.js` & `items_catalog.json` `modelPath`). |
-| **Titans & Bosses (`28`)** | `assets/models/characters/titan_01.glb` .. `titan_28.glb` | Uses `RIG_A_KNIGHT` .. `RIG_E_MECH` (up to 24 joints) + rig animation clips (matches `enemies_catalog.json` `modelPath`). |
-| **Citadel Stages (`22`)** | `node.modelPath` in `public/assets/data/castle_nodes.json` (`assets/models/arenas/node_00_prologue_throne.glb` .. `assets/models/arenas/node_18_rebirth_chamber.glb` + `assets/models/arenas/arena_coliseum.glb`) | **22 `.glb` files** (`21` Citadel nodes `NODE_00..NODE_18` incl. `03A/03B` & `14A/14B` + `ARENA_COLISEUM`). Wave 2B arena builder MUST read `node.modelPath` directly from `public/assets/data/castle_nodes.json`. |
+| **Wreckers & Bosses (`28`)** | `assets/models/characters/titan_01.glb` .. `titan_28.glb` | Uses `RIG_A_KNIGHT` .. `RIG_E_MECH` (up to 24 joints) + rig animation clips (matches `enemies_catalog.json` `modelPath`). |
+| **Stack Stages (`22`)** | `node.modelPath` in `public/assets/data/castle_nodes.json` (`assets/models/arenas/node_00_prologue_throne.glb` .. `assets/models/arenas/node_18_rebirth_chamber.glb` + `assets/models/arenas/arena_coliseum.glb`) | **22 `.glb` files** (`21` Stack nodes `NODE_00..NODE_18` incl. `03A/03B` & `14A/14B` + `ARENA_COLISEUM`). Wave 2B arena builder MUST read `node.modelPath` directly from `public/assets/data/castle_nodes.json`. |
 | **Shop / UI Icons** | `assets/ui/icons/<item_id>.webp` | `256x256` RGBA studio render generated via `tools/render_glb_preview.py <glb> --icon public/assets/ui/icons/<id>.webp --size 256`. |
 | **PBR Textures (`22 sets + 3 Sky Panoramas`)** | `assets/textures/<set>_{albedo,normal,orm[,emissive]}.webp` + `assets/textures/sky_{storm_cliffs,throne_golden,rebirth_cavern}.webp` | Indexed in `public/assets/textures/textures_manifest.json` (`22` `1024x1024` PBR sets incl. AI trim/masonry/flagstone/bull-gate + AmbientCG scans) & `sky_panoramas.json` (`3` seamless `2048x1024` equirectangular panoramas; `73` `.webp` files total). |
 | **Audio (`Music / SFX / VO`)** | `assets/audio/music/track_01.m4a`..`track_11.m4a`, `assets/audio/sfx/<cue>.m4a`, `assets/audio/vo/<line_id>.m4a` | `128 kbps` AAC `.m4a` mastered via `/opt/homebrew/bin/ffmpeg`. |
@@ -29,7 +29,7 @@ Exported from `public/js/engine/gltf_loader.js` (`MAX_SKIN_JOINTS = 128`) & `res
 - **V4 Dot-Free Mount Nodes (`THREE.PropertyBinding.sanitizeNodeName` Safe)**:
   - `WeaponMountR` (right fist grip center `-0.092m`, blade `+Y`, cutting edge `±X` / `±Z`) — `attachEquipment("weapon", wpnInst)`
   - `ShieldMountL` (`72%` toward wrist on dorsal `lowerarm_l`, `45°` enarme angle, outward face `+Z`) — `attachEquipment("shield", shdInst)`
-  - `OffhandMountL` (left fist grip center for `RIG_C_DUAL` twin-blade Titans) — `attachEquipment("offhand", wpnInst2)`
+  - `OffhandMountL` (left fist grip center for `RIG_C_DUAL` twin-blade Wreckers) — `attachEquipment("offhand", wpnInst2)`
   - `HeadMount` (cranium base pivot) — `attachEquipment("helmet", helmInst)`
   - `ChestMount` (back-stow spine mount)
   - Both dot-free (`WeaponMountR`) and dotted (`WeaponMount.R`) aliases are indexed in `GLTFInstance.nodeNameMap` and `resolveThreeMountObject` so `Three.js` never falls back to raw `hand_r` or `lowerarm_l`.
@@ -116,8 +116,8 @@ siris.attachEquipment("shield", shield);
 siris.attachEquipment("helmet", helm);
 siris.playAnimation("Idle_Combat", { loop: true, speed: 1.0 });
 
-// Hologram modes for Ending B ('BEACONS') & Ending C ('EARTH_MOON')
-renderer.hologramMode = null; // or "BEACONS" | "EARTH_MOON"
+// Hologram modes for Ending: Break ('FLOOR_GLOW') & Ending: The Root ('COAST_LIGHT')
+renderer.hologramMode = null; // or "FLOOR_GLOW" | "COAST_LIGHT"
 
 // Per-frame render loop (returns { worldTimeScale, hitstopActive } from camera hitstop/slow-mo!)
 const { worldTimeScale, hitstopActive } = renderer.renderFrame(rawDt);
@@ -127,13 +127,13 @@ const { worldTimeScale, hitstopActive } = renderer.renderFrame(rawDt);
 - `renderer.camera.setCombatAnchors(playerPos, titanPos, { rigClass, titanScale })`: Automatically switches neutral FOV between `44°` (`RIG_A/B/C`) and `50°` (`RIG_D_GIANT` / `RIG_E_MECH`).
 - `renderer.camera.setState(CAMERA_STATES.PARRY_BREAK, { focusPoint, shieldDrain, shieldBroken, comboHit, isFinisher })`: Drives spring-damped (`ζ=0.78, ω=14`) camera framing, Dutch roll (`±5.5°` dodge, `-8°` shield break), `50ms` (`Parry!`) / `90ms` (`Parry Break!!`) hitstop freeze, `0.30x` finisher slow-mo, `0.12x` `MagicRuneCanvas` slow-mo, and `0.35x` `FinishingBonusPhase`.
 - `renderer.camera.setExplorationSpline(eyePoints, lookPoints)` + `renderer.camera.panExploration(dYawDeg, dPitchDeg)` (`±35°` yaw, `±20°` pitch).
-- `renderer.camera.projectToViewport(worldPos, cssWidth, cssHeight)` -> `{ x, y, ndcZ, visible }` (for HUD `Stab!` reticles & Throne Room diegetic circles).
-- `renderer.camera.pickRay(screenX, screenY, cssWidth, cssHeight)` + `intersectRaySphere(origin, dir, center, radius)` (for 3D Chests, Gold Bags, Potions & Obelisk).
+- `renderer.camera.projectToViewport(worldPos, cssWidth, cssHeight)` -> `{ x, y, ndcZ, visible }` (for HUD `Stab!` reticles & Lantern diegetic circles).
+- `renderer.camera.pickRay(screenX, screenY, cssWidth, cssHeight)` + `intersectRaySphere(origin, dir, center, radius)` (for 3D Chests, Gold Bags, Potions & Tide Door).
 
 ### 4.3 `SlashTrailAndParticleSystem` (`renderer.vfx`, `public/js/engine/vfx_trails.js`)
 - `const [base, tip] = siris.getWeaponBladeSegmentWorld(1.25);`
 - `renderer.vfx.pushBladeSample("player_sword", base, tip, renderer.elapsedTime, paletteKey);`
-  - Supported `paletteKey` values: `"physical"` (`#FF5A1F` default IB1 red-orange), `"infinity"` (`#00D8FF` *Ebbsworn*), `"fire"`, `"ice"`, `"shock"`, `"poison"`, `"light"`, `"dark"`, `"drain"`, `"rainbow"` (*Fid and Needle* / *Bladder Buoy*).
+  - Supported `paletteKey` values: `"physical"` (`#FF5A1F` default Ebbsworn red-orange), `"infinity"` (`#00D8FF` *Ebbsworn*), `"fire"`, `"ice"`, `"shock"`, `"poison"`, `"light"`, `"dark"`, `"drain"`, `"rainbow"` (*Fid and Needle* / *Bladder Buoy*).
 - `renderer.vfx.spawnParrySparks(contactWorldPos, normalVec, 36);` + `renderer.triggerContactFlash(contactWorldPos);`
 - `renderer.vfx.spawnBloodAndArmorHit(hitWorldPos, slashDirVec, multiplierTier);`
 - `renderer.vfx.spawnShieldShatter(shieldWorldPos);`

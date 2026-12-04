@@ -3,8 +3,8 @@
  * (`tests/test_full_loop_multimodal_critic_v44.mjs`)
  *
  * Verifies Pillar 3 end-to-end:
- *   1. `GLTFInstance.getBoneSkinningDiagnostics()` across all 37 rigged characters (9 Siris armors +
- *      28 Titans), zero-allocation caller buffer reuse, and negative NaN / twist-quaternion fault detection.
+ *   1. `GLTFInstance.getBoneSkinningDiagnostics()` across all 37 rigged characters (9 Renn armors +
+ *      28 Wreckers), zero-allocation caller buffer reuse, and negative NaN / twist-quaternion fault detection.
  *   2. `tools/qa/vlm_blind_quality_critic.py` 100% backward-compatible 11-sheet / 285-cell JSON schema
  *      plus `facebook/dinov3-vitl16-pretrain-lvd1689m` (4 register tokens) + `facebook/dinov2-large`
  *      16-head `[CLS]` attention saliency, highlight/shadow separation, and `QwenVLOmniBackend` discovery.
@@ -72,7 +72,7 @@ test('1. GLTFInstance.getBoneSkinningDiagnostics() verifies all 37 rigged charac
     assert.equal(d1, d2, 'Internal _skinDiag object must be reused without heap allocation');
   }
 
-  // Negative fault-injection check on Siris Armor 01
+  // Negative fault-injection check on Renn Armor 01
   const sirisBuf = fs.readFileSync(path.join(PUBLIC_DIR, ARMORS[0].modelPath));
   const sirisParsed = parseGLB(sirisBuf.buffer.slice(sirisBuf.byteOffset, sirisBuf.byteOffset + sirisBuf.byteLength));
   const faultInst = new GLTFInstance(sirisParsed);

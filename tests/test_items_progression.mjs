@@ -72,14 +72,14 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CATALOG_JSON_PATH = path.resolve(__dirname, '../public/assets/data/items_catalog.json');
 
-test('146-Item Canonical IB1 Database counts, IDs, paths, and parametric 3D recipes', () => {
-  assert.equal(WEAPONS.length, 54, 'Must have all 54 IB1 weapons');
-  assert.equal(SHIELDS.length, 29, 'Must have all 29 IB1 shields');
-  assert.equal(HELMETS.length, 31, 'Must have all 31 IB1 helmets');
+test('146-Item Canonical Ebbsworn Database counts, IDs, paths, and parametric 3D recipes', () => {
+  assert.equal(WEAPONS.length, 54, 'Must have all 54 Ebbsworn weapons');
+  assert.equal(SHIELDS.length, 29, 'Must have all 29 Ebbsworn shields');
+  assert.equal(HELMETS.length, 31, 'Must have all 31 Ebbsworn helmets');
   assert.equal(HOLIDAY_HELM_VARIANTS.length, 10, 'Must have all 10 seasonal Feast-Day Hood variants');
-  assert.equal(ARMORS.length, 9, 'Must have all 9 IB1 armor sets');
-  assert.equal(RINGS.length, 23, 'Must have all 23 IB1 magic rings');
-  assert.equal(ALL_ITEMS.length, 146, 'Grand total must equal 146 equippable IB1 items');
+  assert.equal(ARMORS.length, 9, 'Must have all 9 Ebbsworn armor sets');
+  assert.equal(RINGS.length, 23, 'Must have all 23 Ebbsworn magic rings');
+  assert.equal(ALL_ITEMS.length, 146, 'Grand total must equal 146 equippable Ebbsworn items');
 
   // Verify exact canonical IDs & paths
   assert.equal(ITEMS_BY_ID.wpn_01.name, 'Ship\'s Cutlass');
@@ -123,7 +123,7 @@ test('146-Item Canonical IB1 Database counts, IDs, paths, and parametric 3D reci
   assert.equal(ITEMS_BY_ID.wpn_01.visualRecipe.trailHex, '#FF5A1F');
   assert.equal(ITEMS_BY_ID.wpn_10.visualRecipe.spineNotches, 3);
 
-  // Only Cook's Cleaver deals Light weapon damage in IB1
+  // Only Cook's Cleaver deals Light weapon damage in Ebbsworn
   const lightWeapons = WEAPONS.filter((w) => w.element?.type === 'light');
   assert.equal(lightWeapons.length, 1);
   assert.equal(lightWeapons[0].id, 'wpn_40');
@@ -188,17 +188,17 @@ test('Feast-Day Hood (hlm_09) resolves all 10 calendar variants accurately', () 
   assert.equal(getItemsByCategory('shields').length, 29);
 });
 
-test('8 Castable Spells (Tiers 1-6), Oppositions, Cooldowns & Raidriar Lv 100+ Immunity', () => {
+test('8 Castable Spells (Tiers 1-6), Oppositions, Cooldowns & the Keeper Lv 100+ Immunity', () => {
   assert.equal(ALL_SPELLS.length, 8);
   assert.deepEqual(
     ALL_SPELLS.map((s) => s.id).sort(),
     ['dark', 'fire', 'heal', 'ice', 'light', 'poison', 'shield', 'shock'],
   );
 
-  // No IB2 Blunt or castable Drain spell on any IB1 ring
+  // No IB2 Blunt or castable Drain spell on any Ebbsworn ring
   for (const ring of RINGS) {
     for (const sp of ring.spells) {
-      assert.ok(SPELLS_BY_ID[sp.spellId], `Ring ${ring.id} spell ${sp.spellId} must be canonical IB1`);
+      assert.ok(SPELLS_BY_ID[sp.spellId], `Ring ${ring.id} spell ${sp.spellId} must be canonical Ebbsworn`);
       assert.ok(sp.tier >= 1 && sp.tier <= 6);
     }
   }
@@ -229,7 +229,7 @@ test('8 Castable Spells (Tiers 1-6), Oppositions, Cooldowns & Raidriar Lv 100+ I
   assert.equal(poison6.dotTicks, 8);
   assert.equal(poison6.totalDamage, 1620);
 
-  // Ice chills Titan to 0.85x speed for 5s
+  // Ice chills Wrecker to 0.85x speed for 5s
   const ice2 = evaluateSpellCast('ice', 2, 10);
   assert.equal(ice2.slowFactor, 0.85);
   assert.equal(ice2.slowDurationSec, 5.0);
@@ -239,7 +239,7 @@ test('8 Castable Spells (Tiers 1-6), Oppositions, Cooldowns & Raidriar Lv 100+ I
   assert.equal(shd5.shieldRestoreAmount, 150);
   assert.equal(shd5.repairsBrokenShield, true);
 
-  // Raidriar Lv 100+ magicImmune & immuneToAllMagicAndElements block all offensive spells completely
+  // the Keeper Lv 100+ magicImmune & immuneToAllMagicAndElements block all offensive spells completely
   const immuneCast = evaluateSpellCast('dark', 6, 150, { magicImmune: true });
   assert.equal(immuneCast.isImmune, true);
   assert.equal(immuneCast.totalDamage, 0);
@@ -285,7 +285,7 @@ test('Starter Level 1 stats (+60 HP/pt), Strike Multipliers, Stab, & Shield Blee
     moveType: 'stab',
   });
   assert.equal(stab.physicalDamage, 100);
-  assert.equal(stab.elementalDamage, 0, 'IB1 Stab deals 2x raw physical only');
+  assert.equal(stab.elementalDamage, 0, 'Ebbsworn Stab deals 2x raw physical only');
 
   const ultra = computeWeaponStrikeDamage({
     totalAttack: 50,
@@ -317,7 +317,7 @@ test('Starter Level 1 stats (+60 HP/pt), Strike Multipliers, Stab, & Shield Blee
   });
   assert.equal(resistedOutcome.hpDamageTaken, 0);
 
-  // Case-insensitive TitleCase <-> lowercase shield resistance check (e.g. Ealoseum 'Drain' vs Leviathan Scale ['fire', 'shock', 'drain'])
+  // Case-insensitive TitleCase <-> lowercase shield resistance check (e.g. the Briner 'Drain' vs Leviathan Scale ['fire', 'shock', 'drain'])
   const titleCaseIncomingVsDragoorBone = computeShieldBlockOutcome({
     currentShieldHP: 65,
     incomingPhysDmg: 100,
@@ -398,12 +398,12 @@ test('Store Buy/Sell Lock, Armor Full-Heal, Stat Respec (100,000 * 2^R), Potions
   assert.equal(sellSteel.ok, true);
   assert.equal(sellSteel.goldEarned, 80);
 
-  // Damage Siris, then buy & equip Cork and Canvas Rig (arm_02) -> triggers 100% Full Heal!
+  // Damage Renn, then buy & equip Cork and Canvas Rig (arm_02) -> triggers 100% Full Heal!
   state.currentHP = 150;
   assert.equal(buyStoreItem(state, 'arm_02').ok, true);
-  assert.equal(state.currentHP, computePlayerTotals(state).maxHP, 'Purchasing & equipping new Armor full-heals Siris');
+  assert.equal(state.currentHP, computePlayerTotals(state).maxHP, 'Purchasing & equipping new Armor full-heals Renn');
 
-  // Potions: strictly forbidden mid-combat in IB1; work between fights
+  // Potions: strictly forbidden mid-combat in Ebbsworn; work between fights
   assert.equal(buyStorePotion(state, 'full').ok, true);
   state.currentHP = 200;
   assert.equal(useHealthPotion(state, 'full', true).reason, 'potions_forbidden_in_combat_ib1');
@@ -419,12 +419,12 @@ test('Store Buy/Sell Lock, Armor Full-Heal, Stat Respec (100,000 * 2^R), Potions
   assert.equal(respec1.refundedSkillPoints, 10);
   assert.equal(respec1.nextRestatCost, 200_000);
 
-  // Unlock rules: Dead Reckoning locked until Raidriar defeated
+  // Unlock rules: Dead Reckoning locked until the Keeper defeated
   assert.equal(isItemUnlockedInStore('wpn_43', state.unlockFlags), false);
   state.unlockFlags.defeatedGodKing = true;
   assert.equal(isItemUnlockedInStore('wpn_43', state.unlockFlags), true);
 
-  // Negative Bloodline loanout & Bloodline -10 permanent unlock
+  // Spring Tide loanout & Ebb -10 permanent unlock
   applyNegativeBloodlineLoanout(state);
   assert.equal(state.equipped.weapon, DARK_MECH_LOADOUT_IDS.weapon);
   assert.equal(sellInventoryItem(state, 'wpn_54').reason, 'cannot_sell_loaned_gear');
@@ -600,7 +600,7 @@ test('Test 7: Strict RPG Economy & NG+ Progression Monotonicity (Lv 1..200, Resp
     );
   }
 
-  // 4. Economy & Store unlock monotonicity across NG+0 -> NG+1 -> NG+2 and Titan Lv 1 -> 200
+  // 4. Economy & Store unlock monotonicity across NG+0 -> NG+1 -> NG+2 and Wrecker Lv 1 -> 200
   const unlockCountByCycle = [0, 1, 2].map((ngPlusCycle) =>
     ALL_ITEMS.filter((it) => isItemUnlockedInStore(it, {
       ngPlusCycle,
@@ -628,7 +628,7 @@ test('Test 7: Strict RPG Economy & NG+ Progression Monotonicity (Lv 1..200, Resp
   let prevGoldDrop = 0;
   for (const tLvl of [1, 10, 25, 50, 100, 150, 200]) {
     const gd = computeBattleGoldDrop({ titanLevel: tLvl, bloodline: 5, ngPlusCycle: 2 });
-    assert.ok(Number.isSafeInteger(gd) && gd > prevGoldDrop, `Titan Lv ${tLvl} gold drop ${gd} must exceed ${prevGoldDrop}`);
+    assert.ok(Number.isSafeInteger(gd) && gd > prevGoldDrop, `Wrecker Lv ${tLvl} gold drop ${gd} must exceed ${prevGoldDrop}`);
     prevGoldDrop = gd;
   }
 });
@@ -740,8 +740,8 @@ test('Test 9: Master 156-Icon Contact Sheet Lock & 6x6x23 Elemental Offense / Sh
     }
   }
   for (const elem of SIX_ELEMENTS) {
-    assert.ok(weaponElemsSeen.has(elem), `Classical element "${elem}" must exist on >= 1 IB1 weapon`);
-    assert.ok(shieldResistsSeen.has(elem), `Classical resistance "${elem}" must exist on >= 1 IB1 shield`);
+    assert.ok(weaponElemsSeen.has(elem), `Classical element "${elem}" must exist on >= 1 Ebbsworn weapon`);
+    assert.ok(shieldResistsSeen.has(elem), `Classical resistance "${elem}" must exist on >= 1 Ebbsworn shield`);
     const opp = ELEMENT_OPPOSITIONS[elem];
     assert.ok(SIX_ELEMENTS.includes(opp) && opp !== elem, `${elem} must map to a distinct opposing element`);
     assert.equal(ELEMENT_OPPOSITIONS[opp], elem, `Element opposition ${elem} <-> ${opp} must be strictly symmetric`);
@@ -815,7 +815,7 @@ test('Test 9: Master 156-Icon Contact Sheet Lock & 6x6x23 Elemental Offense / Sh
     assert.equal(avail.length, ring.spells.length);
 
     if (ring.id === 'rng_23') {
-      // Drowned Hitch is IB1's canonical spell-less Dark Mech pure-stat ring
+      // Drowned Hitch is Ebbsworn's canonical spell-less Drowned Bellman pure-stat ring
       assert.equal(ring.spells.length, 0);
       continue;
     }
@@ -825,7 +825,7 @@ test('Test 9: Master 156-Icon Contact Sheet Lock & 6x6x23 Elemental Offense / Sh
     const ringSpellIds = ring.spells.map((s) => s.spellId);
     assert.equal(new Set(ringSpellIds).size, ringSpellIds.length, `${ring.id} must contain 1..3 distinct spells with zero duplicates`);
 
-    // Equip ring on Siris and evaluate every spell across all 6 defensive Titan element profiles
+    // Equip ring on Renn and evaluate every spell across all 6 defensive Wrecker element profiles
     const st = createFreshPlayerProgressionState({ startingGold: 5_000_000 });
     st.itemProgress[ring.id].owned = true;
     st.equipped.ring = ring.id;
@@ -875,13 +875,13 @@ test('Test 9: Master 156-Icon Contact Sheet Lock & 6x6x23 Elemental Offense / Sh
     }
   }
 
-  assert.equal(spellsCoveredByRings.size, 8, 'All 8 canonical IB1 spells must be represented across the 23 Magic Rings (0 orphan spells)');
+  assert.equal(spellsCoveredByRings.size, 8, 'All 8 canonical Ebbsworn spells must be represented across the 23 Magic Rings (0 orphan spells)');
 });
 
 test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEMENTAL) across 5 Categories & NG+0/1/2 Tiers', () => {
   assert.deepEqual(STORE_FILTER_MODES, ['ALL', 'OWNED', 'UNMASTERED', 'ELEMENTAL']);
 
-  // 1. Fresh Bloodline 1 SaveSlotState (`ownedItems` + `itemMastery`) across all 5 equipment categories
+  // 1. Fresh Ebb 1 SaveSlotState (`ownedItems` + `itemMastery`) across all 5 equipment categories
   const freshSlot = {
     ngPlusCycle: 0,
     ownedItems: ['wpn_01', 'shd_01', 'hlm_01', 'arm_01'],
@@ -898,10 +898,10 @@ test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEM
     },
   };
 
-  // Category 1: Weapons (`wpn_43` Dead Reckoning, `wpn_44` Dragoor drop, `wpn_51..53` NG+, `wpn_54` BL-10 are locked at fresh BL1)
+  // Category 1: Weapons (`wpn_43` Dead Reckoning, `wpn_44` Leviathan drop, `wpn_51..53` NG+, `wpn_54` BL-10 are locked at fresh BL1)
   const wpnAll = filterStoreCatalogItems(WEAPONS, 'ALL', freshSlot);
-  assert.equal(wpnAll.length, 48, 'Fresh BL1 Store unlocks 48 standard weapons (excluding IB, Dragoor, 3 NG+, 1 Dark Mech)');
-  assert.equal(wpnAll.some((w) => w.id === 'wpn_43'), false, 'Dead Reckoning locked before defeating Raidriar');
+  assert.equal(wpnAll.length, 48, 'Fresh BL1 Store unlocks 48 standard weapons (excluding IB, Leviathan, 3 NG+, 1 Drowned Bellman)');
+  assert.equal(wpnAll.some((w) => w.id === 'wpn_43'), false, 'Dead Reckoning locked before defeating the Keeper');
 
   const wpnOwned = filterStoreCatalogItems(WEAPONS, 'OWNED', freshSlot);
   assert.deepEqual(wpnOwned.map((w) => w.id), ['wpn_01']);
@@ -933,7 +933,7 @@ test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEM
   assert.equal(filterStoreCatalogItems(ARMORS, 'ELEMENTAL', freshSlot).length, 0);
   assert.deepEqual(filterStoreCatalogItems(ARMORS, 'OWNED', freshSlot).map((a) => a.id), ['arm_01']);
 
-  // Category 5: Magic Rings (at NG+1 + Negative Bloodline -10 unlock where Escapement Ring, Thorne & spell-less Drowned Hitch `rng_23` are unlocked)
+  // Category 5: Magic Rings (at NG+1 + Spring Tide -10 unlock where Escapement Ring, Thorne & spell-less Drowned Hitch `rng_23` are unlocked)
   const endgameSlot = {
     ngPlusCycle: 1,
     ownedItems: ['rng_02', 'rng_23'],
@@ -997,7 +997,7 @@ test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEM
 test('Test 11: 500-Transaction Seeded Store/Inventory Fuzz Gate (Anti-Arbitrage, Last-Item Sell-Lock, Zero Double-Mastery SP & Exact Stat Parity)', () => {
   const fixedDate = new Date(2026, 6, 15); // Deterministic calendar skin resolution for hlm_09
 
-  // Pure reference evaluator recomputing Siris's combat stats directly from raw slot state & canonical DB
+  // Pure reference evaluator recomputing Renn's combat stats directly from raw slot state & canonical DB
   function computePurePlayerCombatStats(slot) {
     const gear = { health: 0, attack: 0, shield: 0, magic: 0 };
     let occupied = 0;
@@ -1118,7 +1118,7 @@ test('Test 11: 500-Transaction Seeded Store/Inventory Fuzz Gate (Anti-Arbitrage,
         assert.ok(getItemSellPrice(item, state.itemProgress[item.id].everMastered) < item.price);
         if (item.slot === 'armor' && prevArmor !== item.id) {
           const expectedMaxHP = computePlayerTotals(state, fixedDate).maxHP;
-          assert.equal(state.currentHP, expectedMaxHP, `Armor purchase (${item.id}) must full-heal Siris`);
+          assert.equal(state.currentHP, expectedMaxHP, `Armor purchase (${item.id}) must full-heal Renn`);
           restoreShieldBetweenBattles(state, fixedDate);
           assert.equal(state.currentShieldHP, computePlayerTotals(state, fixedDate).maxShieldHP);
         }

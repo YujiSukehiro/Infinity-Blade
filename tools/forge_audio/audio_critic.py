@@ -5,15 +5,15 @@ Ebbsworn — Dedicated Audio Critic, ASR Anti-Stutter & Pure-Neural Foley Scorer
 
 Cycle 37 Studio Upgrades:
   1. Maps all 9 canonical roles to distinct cached human voice-actor `.wav` references:
-     - `SIRIS_DESCENDANT` -> `Blaidd` (Elden Ring)
-     - `PROLOGUE_ANCESTOR` -> `Morgan Freeman`
-     - `RAIDRIAR_GOD_KING` -> `Death` (Puss in Boots)
-     - `ARCHARIN_BLOOD_SLAVE` -> `Gandalf` (0..10s segment)
-     - `EALOSEUM_KING` -> `Gandalf` (20..30s deeper segment)
-     - `KUERO_KING` -> `David Attenborough`
-     - `GORTOEL_GIANT` -> `John Butler`
-     - `ZERO_MECH_SYNTH` -> `Blaidd` (clean dual-doubled human English, 0 ring-mod)
-     - `TITAN_KNIGHT_TAUNT` -> `Blaidd`
+     - `HERO_PILOT` -> `Blaidd` (Elden Ring)
+     - `WREN_MATE` -> `Morgan Freeman`
+     - `KEEPER_VOICE` -> `Death` (Puss in Boots)
+     - `CANTOR_VOICE` -> `Gandalf` (0..10s segment)
+     - `BRINER_VOICE` -> `Gandalf` (20..30s deeper segment)
+     - `TALLYWIFE_VOICE` -> `David Attenborough`
+     - `WINDLASS_VOICE` -> `John Butler`
+     - `BELLMAN_VOICE` -> `Blaidd` (clean dual-doubled human English, 0 ring-mod)
+     - `WRECKER_BARK` -> `Blaidd`
   2. `EnglishASRCritic`: Runs cached `mlx-community/parakeet-tdt-0.6b-v3` on Apple Metal GPU
      (or `openai/whisper-tiny.en` if present) + acoustic syllable-cadence checks to reject
      TTS stutters, word drops, or runaway hallucinations during `Chatterbox` best-of-N cloning.
@@ -46,7 +46,7 @@ AFCONVERT_BIN = "/usr/bin/afconvert"
 
 # Canonical Cycle 37 role -> human voice actor `.wav` mapping
 ROLE_REFERENCE_SPECS: Dict[str, dict] = {
-    "SIRIS_DESCENDANT": {
+    "HERO_PILOT": {
         "folder": "siris",
         "refs": [("blaidd", 1.0)],
         "offset_sec": 0.0,
@@ -55,7 +55,7 @@ ROLE_REFERENCE_SPECS: Dict[str, dict] = {
         "exaggeration": 0.42,
         "cfg_weight": 0.55,
     },
-    "PROLOGUE_ANCESTOR": {
+    "WREN_MATE": {
         "folder": "father",
         "refs": [("morgan_freeman", 1.0)],
         "offset_sec": 0.0,
@@ -64,7 +64,7 @@ ROLE_REFERENCE_SPECS: Dict[str, dict] = {
         "exaggeration": 0.44,
         "cfg_weight": 0.56,
     },
-    "RAIDRIAR_GOD_KING": {
+    "KEEPER_VOICE": {
         "folder": "raidriar",
         "refs": [("death", 1.0)],
         "offset_sec": 0.0,
@@ -73,7 +73,7 @@ ROLE_REFERENCE_SPECS: Dict[str, dict] = {
         "exaggeration": 0.46,
         "cfg_weight": 0.58,
     },
-    "ARCHARIN_BLOOD_SLAVE": {
+    "CANTOR_VOICE": {
         "folder": "worker",
         "refs": [("gandalf", 1.0)],
         "offset_sec": 0.0,
@@ -82,7 +82,7 @@ ROLE_REFERENCE_SPECS: Dict[str, dict] = {
         "exaggeration": 0.40,
         "cfg_weight": 0.55,
     },
-    "EALOSEUM_KING": {
+    "BRINER_VOICE": {
         "folder": "ealoseum",
         "refs": [("gandalf", 1.0)],
         "offset_sec": 20.0,
@@ -91,7 +91,7 @@ ROLE_REFERENCE_SPECS: Dict[str, dict] = {
         "exaggeration": 0.44,
         "cfg_weight": 0.58,
     },
-    "KUERO_KING": {
+    "TALLYWIFE_VOICE": {
         "folder": "kuero",
         "refs": [("attenborough", 1.0)],
         "offset_sec": 0.0,
@@ -100,7 +100,7 @@ ROLE_REFERENCE_SPECS: Dict[str, dict] = {
         "exaggeration": 0.38,
         "cfg_weight": 0.54,
     },
-    "GORTOEL_GIANT": {
+    "WINDLASS_VOICE": {
         "folder": "gortoel",
         "refs": [("john_butler", 1.0)],
         "offset_sec": 0.0,
@@ -109,7 +109,7 @@ ROLE_REFERENCE_SPECS: Dict[str, dict] = {
         "exaggeration": 0.50,
         "cfg_weight": 0.56,
     },
-    "ZERO_MECH_SYNTH": {
+    "BELLMAN_VOICE": {
         "folder": "zero_mech",
         "refs": [("blaidd", 1.0)],
         "offset_sec": 0.0,
@@ -118,7 +118,7 @@ ROLE_REFERENCE_SPECS: Dict[str, dict] = {
         "exaggeration": 0.28,
         "cfg_weight": 0.62,
     },
-    "TITAN_KNIGHT_TAUNT": {
+    "WRECKER_BARK": {
         "folder": "titan",
         "refs": [("blaidd", 0.75), ("death", 0.25)],
         "offset_sec": 0.0,
@@ -173,7 +173,7 @@ def resolve_user_or_cached_role_wavs(
         p = Path(explicit_ref)
         return [(p, 1.0, f"custom:{p.name}")]
 
-    spec = ROLE_REFERENCE_SPECS.get(speaker_profile_id, ROLE_REFERENCE_SPECS["SIRIS_DESCENDANT"])
+    spec = ROLE_REFERENCE_SPECS.get(speaker_profile_id, ROLE_REFERENCE_SPECS["HERO_PILOT"])
     role_dir = voices_root / spec["folder"]
     if role_dir.is_dir():
         custom_files = sorted(

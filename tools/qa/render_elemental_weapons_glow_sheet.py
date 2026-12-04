@@ -63,7 +63,7 @@ GRID_ROWS = [
         ("wpn_48", "ICE",    "Glacial Greatsword + Diamond-Frost",    -0.18, 0.76),
         ("wpn_52", "SHOCK",  "Aegis Crystal Splinters + Arc Core",    -0.18, 0.68),
         ("wpn_46", "POISON", "Mantis Reaper + Chitin Venom Conduits",  0.34, 1.14),
-        ("wpn_43", "LIGHT",  "Pangean Keyhole + Cyan Aegis Runes",    -0.18, 0.76),
+        ("wpn_43", "LIGHT",  "Skerrant Keyhole + Cyan Aegis Runes",    -0.18, 0.76),
         ("wpn_54", "DARK",   "Obsidian Split-Rail + Violet Plasma",   -0.18, 0.76),
     ],
     # Row 3: 6 Elemental Shields + Matching Elemental Magic Ring Corner Inset!

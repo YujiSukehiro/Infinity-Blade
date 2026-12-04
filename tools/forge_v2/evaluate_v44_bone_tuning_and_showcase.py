@@ -64,7 +64,7 @@ def evaluate_all_37_glbs_metrics() -> Dict:
         dense = np.zeros((len(V), n_slots), dtype=np.float64)
         np.add.at(dense, (np.arange(len(V))[:, None], np.clip(J, 0, n_slots - 1)), W)
 
-        # Measure anatomical ribcage (`y > spine_02.y + 0.02 * h_tot`, invariant to headless Siris suits!) leg-bone leakage
+        # Measure anatomical ribcage (`y > spine_02.y + 0.02 * h_tot`, invariant to headless Renn suits!) leg-bone leakage
         h_tot = max(0.25, float(V[:, 1].max() - V[:, 1].min()))
         y_sp2_cut = float(wm_bind[n2i["spine_02"]][1, 3]) + 0.02 * h_tot if "spine_02" in n2i else (float(V[:, 1].min()) + 0.68 * h_tot)
         leg_slots = [
@@ -164,7 +164,7 @@ def evaluate_all_37_glbs_metrics() -> Dict:
 
     worst_records.sort(key=lambda r: -r["maxEdgeStretch"])
 
-    # Live computation of all 54 Extreme-Pose Siris Armor cells + 72 Octant Slashes (matching `audit_9armors_extreme_poses.py`!)
+    # Live computation of all 54 Extreme-Pose Renn Armor cells + 72 Octant Slashes (matching `audit_9armors_extreme_poses.py`!)
     from qa.audit_9armors_extreme_poses import ARMOR_LOADOUTS, EXTREME_POSES, find_node_index as fni8, point_to_segment_dist as ptsd8, resolve_clip_name
     from qa.audit_modular_matrix import STOWED_SCABBARD_LOCAL
 
@@ -237,7 +237,7 @@ def evaluate_all_37_glbs_metrics() -> Dict:
                 pb = (wm_o[wpn_i] @ np.array([0.0, float(by), 0.0, 1.0], dtype=np.float32))[:3]
                 min_octant_bt = min(min_octant_bt, min(ptsd8(pb, sa, sb) for sa, sb in tsegs_o))
 
-    # Live Scabbard Draw & Stow evaluation across all 9 Siris armors (against both `BACK_SCABBARD_STOW_OFFSET` `-0.225` and `-0.232`!)
+    # Live Scabbard Draw & Stow evaluation across all 9 Renn armors (against both `BACK_SCABBARD_STOW_OFFSET` `-0.225` and `-0.232`!)
     STOW_RENDERER = np.array([-0.14, 0.28, -0.225, 1.0], dtype=np.float32)
     max_draw_cm = 0.0
     max_stow_cm = 0.0
@@ -379,7 +379,7 @@ def render_before_after_showcase(
 ) -> None:
     """
     Renders a full-frame `2320 × 1460` Before (`v43`) vs After (`v44`) Bone-Pivot + Skin-Deformation
-    PBR Showcase PNG with live bone-pivot overlays, equipped Siris gear, and AdamW loss curves!
+    PBR Showcase PNG with live bone-pivot overlays, equipped Renn gear, and AdamW loss curves!
     """
     W_CANV, H_CANV = 2320, 1460
     canvas = Image.new("RGB", (W_CANV, H_CANV), (11, 15, 22))
@@ -412,10 +412,10 @@ def render_before_after_showcase(
 
     b_plates = np.load(before_npz_path) if (before_npz_path and before_npz_path.is_file()) else {}
     subjects = [
-        ("siris_arm_05_block", "Siris Silver Plate - Heavy Block Brace (0.65s)", WORKSPACE / "public/assets/models/equipment/siris_arm_05.glb", "Block_Impact", 0.650, -24.0, 10.0, ("hlm_22", "wpn_45", "shd_18")),
-        ("siris_arm_01_coil", "Siris Gunmetal Plate - 150deg Elden Coil (0.17s)", WORKSPACE / "public/assets/models/equipment/siris_arm_01.glb", "Slash_L2R", 0.170, -20.0, 9.0, ("hlm_01", "wpn_01", "shd_01")),
-        ("titan_22_dodge", "Titan 22 Orc Brute - Low Evade Split (0.44s)", WORKSPACE / "public/assets/models/characters/titan_22.glb", "Dodge_Left", 0.440, -18.0, 10.0, (None, "wpn_31", None)),
-        ("titan_07_tempest", "Titan 07 Raidriar - Skybreaker Tempest (0.62s)", WORKSPACE / "public/assets/models/characters/titan_07.glb", "Raidriar_Helio_Tempest", 0.620, -18.0, 8.0, (None, "wpn_43", "shd_12")),
+        ("siris_arm_05_block", "Renn Silver Plate - Heavy Block Brace (0.65s)", WORKSPACE / "public/assets/models/equipment/siris_arm_05.glb", "Block_Impact", 0.650, -24.0, 10.0, ("hlm_22", "wpn_45", "shd_18")),
+        ("siris_arm_01_coil", "Renn Gunmetal Plate - 150deg Elden Coil (0.17s)", WORKSPACE / "public/assets/models/equipment/siris_arm_01.glb", "Slash_L2R", 0.170, -20.0, 9.0, ("hlm_01", "wpn_01", "shd_01")),
+        ("titan_22_dodge", "Wrecker 22 Orc Brute - Low Evade Split (0.44s)", WORKSPACE / "public/assets/models/characters/titan_22.glb", "Dodge_Left", 0.440, -18.0, 10.0, (None, "wpn_31", None)),
+        ("titan_07_tempest", "Wrecker 07 the Keeper - Skybreaker Tempest (0.62s)", WORKSPACE / "public/assets/models/characters/titan_07.glb", "Raidriar_Helio_Tempest", 0.620, -18.0, 8.0, (None, "wpn_43", "shd_12")),
     ]
 
     CELL_W, CELL_H = 540, 490
@@ -435,7 +435,7 @@ def render_before_after_showcase(
         dcs_after, _, _ = sc.collect_posed_drawcalls(clip, ts)
 
         # Render un-equipped body match for exact 1:1 Before vs After comparison in Row 1 -> Row 2,
-        # and include equipped gear on Siris in Row 2 if `bmin` matches cleanly!
+        # and include equipped gear on Renn in Row 2 if `bmin` matches cleanly!
         if f"{key}_bmin" in b_plates:
             bmin = b_plates[f"{key}_bmin"]
             bmax = b_plates[f"{key}_bmax"]
@@ -589,13 +589,13 @@ def render_overhead_and_spin_anatomy_sheet(out_png: Path) -> None:
     )
 
     panels = [
-        ("1. Raidriar Helio_Tempest @ 0.47s (Spin Launch -120d)", WORKSPACE / "public/assets/models/characters/titan_07.glb", "Raidriar_Helio_Tempest", 0.470, -18.0, 8.0, (None, "wpn_43", "shd_12")),
-        ("2. Raidriar Helio_Tempest @ 0.62s (EXACT USER CAM!)", WORKSPACE / "public/assets/models/characters/titan_07.glb", "Raidriar_Helio_Tempest", 0.620, -18.0, 8.0, (None, "wpn_43", "shd_12")),
-        ("3. Raidriar Helio_Tempest @ 0.85s (Sky-Hang Apex)", WORKSPACE / "public/assets/models/characters/titan_07.glb", "Raidriar_Helio_Tempest", 0.850, -18.0, 8.0, (None, "wpn_43", "shd_12")),
-        ("4. Raidriar Helio_Tempest @ 1.08s (Meteor Slam)", WORKSPACE / "public/assets/models/characters/titan_07.glb", "Raidriar_Helio_Tempest", 1.080, -18.0, 8.0, (None, "wpn_43", "shd_12")),
-        ("5. Siris Combo_Finish_Mega @ 0.64s (360d Tornado)", WORKSPACE / "public/assets/models/equipment/siris_arm_06.glb", "Combo_Finish_Mega", 0.640, -18.0, 8.0, ("hlm_26", "wpn_43", "shd_25")),
-        ("6. Siris Combo_Finish_Ultra @ 0.62s (Skybreaker Leap)", WORKSPACE / "public/assets/models/equipment/siris_arm_05.glb", "Combo_Finish_Ultra", 0.620, -20.0, 8.0, ("hlm_22", "wpn_45", "shd_18")),
-        ("7. Siris Super_Strike @ 1.13s (Vortex Launch)", WORKSPACE / "public/assets/models/equipment/siris_arm_06.glb", "Super_Strike", 1.130, -18.0, 8.0, ("hlm_26", "wpn_43", "shd_25")),
+        ("1. the Keeper Helio_Tempest @ 0.47s (Spin Launch -120d)", WORKSPACE / "public/assets/models/characters/titan_07.glb", "Raidriar_Helio_Tempest", 0.470, -18.0, 8.0, (None, "wpn_43", "shd_12")),
+        ("2. the Keeper Helio_Tempest @ 0.62s (EXACT USER CAM!)", WORKSPACE / "public/assets/models/characters/titan_07.glb", "Raidriar_Helio_Tempest", 0.620, -18.0, 8.0, (None, "wpn_43", "shd_12")),
+        ("3. the Keeper Helio_Tempest @ 0.85s (Sky-Hang Apex)", WORKSPACE / "public/assets/models/characters/titan_07.glb", "Raidriar_Helio_Tempest", 0.850, -18.0, 8.0, (None, "wpn_43", "shd_12")),
+        ("4. the Keeper Helio_Tempest @ 1.08s (Meteor Slam)", WORKSPACE / "public/assets/models/characters/titan_07.glb", "Raidriar_Helio_Tempest", 1.080, -18.0, 8.0, (None, "wpn_43", "shd_12")),
+        ("5. Renn Combo_Finish_Mega @ 0.64s (360d Tornado)", WORKSPACE / "public/assets/models/equipment/siris_arm_06.glb", "Combo_Finish_Mega", 0.640, -18.0, 8.0, ("hlm_26", "wpn_43", "shd_25")),
+        ("6. Renn Combo_Finish_Ultra @ 0.62s (Skybreaker Leap)", WORKSPACE / "public/assets/models/equipment/siris_arm_05.glb", "Combo_Finish_Ultra", 0.620, -20.0, 8.0, ("hlm_22", "wpn_45", "shd_18")),
+        ("7. Renn Super_Strike @ 1.13s (Vortex Launch)", WORKSPACE / "public/assets/models/equipment/siris_arm_06.glb", "Super_Strike", 1.130, -18.0, 8.0, ("hlm_26", "wpn_43", "shd_25")),
         ("8. Titan_01 Unblockable_Sky_Cleave @ 0.63s (Sky Hang)", WORKSPACE / "public/assets/models/characters/titan_01.glb", "Titan_Unblockable_Sky_Cleave", 0.630, -20.0, 8.0, (None, "wpn_09", "shd_10")),
     ]
 

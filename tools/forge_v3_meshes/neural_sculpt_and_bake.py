@@ -93,7 +93,7 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
         tmp_p1 = scratch_dir / "_tmp_panel_throne.png"
         tmp_p4 = scratch_dir / "_tmp_panel_bridge.png"
 
-        # Panel 1: NODE_00 Prologue Throne Room Live Scene (Ausar vs The Dark Knight before Obsidian Throne)
+        # Panel 1: NODE_00 Prologue Lantern Live Scene (Renn vs the Shingle Reeve before Obsidian Throne)
         rsc.render_gameplay_composite(
             out_path=tmp_p1,
             caption="",
@@ -124,7 +124,7 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
         )
         p1 = np.asarray(Image.open(tmp_p1).convert("RGB"), dtype=np.uint8)
 
-        # Panel 4: NODE_01 River Bridge Live Scene (Siris vs Medieval Figurehead-Bearer before Multi-Spire Citadel)
+        # Panel 4: NODE_01 River Bridge Live Scene (Renn vs Medieval Figurehead-Bearer before Multi-Spire Stack)
         rsc.render_gameplay_composite(
             out_path=tmp_p4,
             caption="",
@@ -161,14 +161,14 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
     finally:
         rsc._apply_damascus_two_tone_calibration = orig_calib
 
-    # Panel 2: Macro Upper-Torso Close-Up of Raidriar (`titan_07`) + `wpn_43` Dead Reckoning + `shd_12` Sunstorm
+    # Panel 2: Macro Upper-Torso Close-Up of the Keeper (`titan_07`) + `wpn_43` Dead Reckoning + `shd_12` Sunstorm
     p2 = _render_char_closeup(
         "characters/titan_07.glb", "Idle_Combat", 0.0,
         "wpn_43.glb", "shd_12.glb", None,
         PW, PH, [-0.68, 0.55, -0.58], [0.68, 2.52, 0.62], yaw=-16.0, pitch=5.0, zoom=1.14,
     )
 
-    # Panel 3: Dual Macro Close-Up of The Dark Knight (`titan_17`) & Figurehead-Bearer (`titan_09`)
+    # Panel 3: Dual Macro Close-Up of The Shingle Reeve (`titan_17`) & Figurehead-Bearer (`titan_09`)
     p3_left = _render_char_closeup(
         "characters/titan_17.glb", "Idle_Combat", 0.0,
         "wpn_22.glb", "shd_18.glb", None,
@@ -181,7 +181,7 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
     )
     p3 = np.hstack([p3_left, p3_right])
 
-    # Panel 5: Dual Macro Close-Up of Ausar (`siris_arm_05 + hlm_22 + shd_18`) & Siris (`siris_arm_01 + hlm_01 + shd_01`)
+    # Panel 5: Dual Macro Close-Up of Renn (`siris_arm_05 + hlm_22 + shd_18`) & Renn (`siris_arm_01 + hlm_01 + shd_01`)
     p5_left = _render_char_closeup(
         "equipment/siris_arm_05.glb", "Idle_Store_Portrait", 0.0,
         "wpn_22.glb", "shd_18.glb", "hlm_22.glb",
@@ -221,7 +221,7 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
         ((12, 10), "1. NODE_00 Prologue Throne Room (Cleaved Obsidian, Gothic Tracery & Braziers - <45k tris)"),
         ((652, 10), "2. Raidriar (titan_07) + wpn_43 Dead Reckoning (2K Normal/Cavity/ORM + Crimson Mantle)"),
         ((1292, 10), "3. Dark Knight (titan_17) & Figurehead-Bearer (titan_09 Barbute, Gorget & Ram-Horns)"),
-        ((12, 550), "4. NODE_01 River Bridge (Iron Portcullis Vault & Multi-Spire Citadel Keep - <45k tris)"),
+        ((12, 550), "4. NODE_01 River Bridge (Iron Portcullis Vault & Multi-Spire Stack Keep - <45k tris)"),
         ((652, 550), "5. Ausar (siris_arm_05 + Crab Shell) & Siris (siris_arm_01 + Watch Cap & Oak Targe)"),
         ((1292, 550), "6. Macro Neural Relief Gear (266k->16k Ebbsworn, Sunstorm, Patriot, Crab Shell)"),
     ]

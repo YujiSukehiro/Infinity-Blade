@@ -9,17 +9,17 @@
  *      Chromaticity Lock (`raidriar`, `ausar`, `dark_knight`, `siris`), Sanctuary background
  *      stone harmonization (while preserving `#ff8428` brazier flames), `24fps` optical-flow
  *      conform (`[0.78x..1.15x]`), and Master AgX 3D Cinema Grade.
- *   2. All 3 rendered multi-layer cutscenes (`SCENE_01_PROLOGUE_INTRO.mp4`, `SCENE_01_EXECUTION.mp4`,
- *      `SCENE_02_BLOODLINE_VOW.mp4`):
+ *   2. All 3 rendered multi-layer cutscenes (`SCENE_01_FALSE_LIGHT.mp4`, `SCENE_01B_BOARDING.mp4`,
+ *      `SCENE_02_FIRST_EBB.mp4`):
  *      - Shared Locked Architectural Plates (`plate_throne_dais` shared across `intro_1c` & `exec_2b`;
  *        `plate_wet_stairs` shared across `intro_1d` & `exec_2c`; `plate_sanctuary_floor`;
- *        `plate_lantimor_bridge` shared across `lore_0a` & `SCENE_02_BLOODLINE_VOW`).
+ *        `plate_lantimor_bridge` shared across `lore_0a` & `SCENE_02_FIRST_EBB`).
  *      - Zero floaty slow-mo: EVERY sub-shot's time-stretch is strictly within `[0.78, 1.15]`.
  *      - Pure binary ISO BMFF verification: `ftyp`, `moov < mdat` (`+faststart`), `avc1` High Profile
  *        `1280x720 @ 24fps`, `mp4a` stereo `44.1 kHz` AAC-LC (`decodedPostAacPeak <= 0.86`), and
  *        `>= +0.35s` beat duration margin over every sliced Google AI Studio `.wav` voice stem.
- *   3. Exact Beat Boundary & Subtitle Synchronization (`5` beats in `SCENE_01_PROLOGUE_INTRO`,
- *      `4` beats in `SCENE_01_EXECUTION`, `3` beats in `SCENE_02_BLOODLINE_VOW`) across
+ *   3. Exact Beat Boundary & Subtitle Synchronization (`5` beats in `SCENE_01_FALSE_LIGHT`,
+ *      `4` beats in `SCENE_01B_BOARDING`, `3` beats in `SCENE_02_FIRST_EBB`) across
  *      `CutscenePlayer`, `CutsceneDirector`, and `compileCutsceneForUI`.
  */
 
@@ -161,7 +161,7 @@ test("1. Master layered cutscene builder & vfx_layer_compositor expose armor loc
     "raw_chroma_gap = float(np.abs(warm_stone.mean(axis=(0,1)) / warm_stone.mean() - cool_throne.mean(axis=(0,1)) / cool_throne.mean()).mean())",
     "harm_chroma_gap = float(np.abs(h_stairs.mean(axis=(0,1)) / h_stairs.mean() - h_throne.mean(axis=(0,1)) / h_throne.mean()).mean())",
     "",
-    "# Raidriar armor lock preserves cyan Dead Reckoning & crimson cape while unifying bronze vs platinum steel",
+    "# the Keeper armor lock preserves cyan Dead Reckoning & crimson cape while unifying bronze vs platinum steel",
     "fg_a = np.ones((h, w), dtype=np.float32)",
     "warm_armor = np.full((h, w, 3), [0.22, 0.14, 0.06], dtype=np.float32)",
     "warm_armor[10:25, 10:30] = [0.04, 0.75, 0.95]  # cyan blade",
@@ -203,9 +203,9 @@ test("2. All 3 multi-layer cutscenes obey shared plate lock, [0.78x..1.15x] conf
   assert.equal(manifest.cachedModels.biRefNetCached, true);
 
   const expectedSceneBeats = {
-    SCENE_01_PROLOGUE_INTRO: 5,
-    SCENE_01_EXECUTION: 4,
-    SCENE_02_BLOODLINE_VOW: 3,
+    SCENE_01_FALSE_LIGHT: 5,
+    SCENE_01B_BOARDING: 4,
+    SCENE_02_FIRST_EBB: 3,
   };
 
   for (const [sceneId, expectedBeats] of Object.entries(expectedSceneBeats)) {
@@ -254,9 +254,9 @@ test("2. All 3 multi-layer cutscenes obey shared plate lock, [0.78x..1.15x] conf
   }
 
   // Verify shared locked background plates across cuts!
-  const introPlates = Object.fromEntries(manifest.scenes.SCENE_01_PROLOGUE_INTRO.subShots.map((s) => [s.label, s.plateId]));
-  const execPlates = Object.fromEntries(manifest.scenes.SCENE_01_EXECUTION.subShots.map((s) => [s.label, s.plateId]));
-  const vowPlates = Object.fromEntries(manifest.scenes.SCENE_02_BLOODLINE_VOW.subShots.map((s) => [s.label, s.plateId]));
+  const introPlates = Object.fromEntries(manifest.scenes.SCENE_01_FALSE_LIGHT.subShots.map((s) => [s.label, s.plateId]));
+  const execPlates = Object.fromEntries(manifest.scenes.SCENE_01B_BOARDING.subShots.map((s) => [s.label, s.plateId]));
+  const vowPlates = Object.fromEntries(manifest.scenes.SCENE_02_FIRST_EBB.subShots.map((s) => [s.label, s.plateId]));
 
   assert.equal(introPlates.intro_1c_s1_raidriar_throne_wide, "plate_throne_dais");
   assert.equal(introPlates.intro_1c_s2_raidriar_command_closeup, "plate_throne_dais");
@@ -275,14 +275,14 @@ test("2. All 3 multi-layer cutscenes obey shared plate lock, [0.78x..1.15x] conf
   // Verify every beat (including J-cut lead-ins & L-cut clause_b across Beat 3 -> Beat 4)
   // has >= +0.35s tail margin over its lossless Google AI Studio voice stem(s)!
   const beatStemPairs = [
-    ["SCENE_01_PROLOGUE_INTRO", [0], ["lore_0a.wav"], 0.0],
-    ["SCENE_01_PROLOGUE_INTRO", [1], ["lore_0b.wav"], 0.242],
-    ["SCENE_01_PROLOGUE_INTRO", [2], ["intro_1a.wav"], 0.0],
-    ["SCENE_01_PROLOGUE_INTRO", [3, 4], ["intro_1c_clause_a.wav", "intro_1c_clause_b.wav"], 0.342],
-    ["SCENE_01_EXECUTION", [1], ["exec_2b.wav"], 0.222],
-    ["SCENE_01_EXECUTION", [2], ["exec_2c.wav"], 0.212],
-    ["SCENE_01_EXECUTION", [3], ["exec_2d.wav"], 0.272],
-    ["SCENE_02_BLOODLINE_VOW", [2], ["vow_3.wav"], 0.192],
+    ["SCENE_01_FALSE_LIGHT", [0], ["lore_0a.wav"], 0.0],
+    ["SCENE_01_FALSE_LIGHT", [1], ["lore_0b.wav"], 0.242],
+    ["SCENE_01_FALSE_LIGHT", [2], ["intro_1a.wav"], 0.0],
+    ["SCENE_01_FALSE_LIGHT", [3, 4], ["intro_1c_clause_a.wav", "intro_1c_clause_b.wav"], 0.342],
+    ["SCENE_01B_BOARDING", [1], ["exec_2b.wav"], 0.222],
+    ["SCENE_01B_BOARDING", [2], ["exec_2c.wav"], 0.212],
+    ["SCENE_01B_BOARDING", [3], ["exec_2d.wav"], 0.272],
+    ["SCENE_02_FIRST_EBB", [2], ["vow_3.wav"], 0.192],
   ];
   for (const [sid, beatIndices, wavNames, jCutLeadSec] of beatStemPairs) {
     let wavDur = 0;
@@ -302,14 +302,14 @@ test("2. All 3 multi-layer cutscenes obey shared plate lock, [0.78x..1.15x] conf
 });
 
 test("3. CutscenePlayer & CutsceneDirector sync 1:1 with exact 5-beat / 4-beat / 3-beat durations & subtitles", () => {
-  assert.equal(VEO_CINEMA_BEAT_DURATIONS.SCENE_01_PROLOGUE_INTRO.length, 5);
-  assert.equal(VEO_CINEMA_SUBTITLES.SCENE_01_PROLOGUE_INTRO.length, 5);
-  assert.equal(VEO_CINEMA_BEAT_DURATIONS.SCENE_01_EXECUTION.length, 4);
-  assert.equal(VEO_CINEMA_SUBTITLES.SCENE_01_EXECUTION.length, 4);
-  assert.equal(VEO_CINEMA_BEAT_DURATIONS.SCENE_02_BLOODLINE_VOW.length, 3);
-  assert.equal(VEO_CINEMA_SUBTITLES.SCENE_02_BLOODLINE_VOW.length, 3);
+  assert.equal(VEO_CINEMA_BEAT_DURATIONS.SCENE_01_FALSE_LIGHT.length, 5);
+  assert.equal(VEO_CINEMA_SUBTITLES.SCENE_01_FALSE_LIGHT.length, 5);
+  assert.equal(VEO_CINEMA_BEAT_DURATIONS.SCENE_01B_BOARDING.length, 4);
+  assert.equal(VEO_CINEMA_SUBTITLES.SCENE_01B_BOARDING.length, 4);
+  assert.equal(VEO_CINEMA_BEAT_DURATIONS.SCENE_02_FIRST_EBB.length, 3);
+  assert.equal(VEO_CINEMA_SUBTITLES.SCENE_02_FIRST_EBB.length, 3);
 
-  for (const sid of ["SCENE_01_PROLOGUE_INTRO", "SCENE_01_EXECUTION", "SCENE_02_BLOODLINE_VOW"]) {
+  for (const sid of ["SCENE_01_FALSE_LIGHT", "SCENE_01B_BOARDING", "SCENE_02_FIRST_EBB"]) {
     const sumBeats = VEO_CINEMA_BEAT_DURATIONS[sid].reduce((a, b) => a + b, 0);
     assert.ok(
       Math.abs(sumBeats - VEO_CINEMA_VIDEO_DURATIONS[sid]) <= 0.002,

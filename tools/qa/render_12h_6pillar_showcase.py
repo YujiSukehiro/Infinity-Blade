@@ -11,7 +11,7 @@ live verified 3D renders and quantitative audit telemetry across all 6 pillars:
   3. Pillar 3 — AAA Exterior Sky, Sunset Colonnade & Mirror Puddles (`NODE_03B` `99.23/100` + `4`-Bloodline Skies)
   4. Pillar 4 — `1,116`-Pairing Modular Two-Tone Armors & `0.01cm` Scabbard (`ZONE_STORE_STORM` `siris_arm_04` + Panoply)
   5. Pillar 5 — `70/70` `5`-Viewport Zero-Overlap UI, Gamepad & Accessibility (`23` Rings + `8` Spells + `156` Icons + `S+`)
-  6. Pillar 6 — `100%` Playable Story, `18` 3D Cutscenes & `33` Pangean VOs (`SCENE_08C` Earth/Moon Hologram + Throne OTS)
+  6. Pillar 6 — `100%` Playable Story, `18` 3D Cutscenes & `33` Skerrant VOs (`SCENE_08C` coast-light Hologram + Throne OTS)
 """
 from __future__ import annotations
 
@@ -236,7 +236,7 @@ def main() -> None:
         cell_h - 278,
         438,
         260,
-        f"4 BLOODLINE SKIES & 360 ECLIPSE (dE>={min_lab_dist:.1f}, 0.0% CLIP)",
+        f"4 EBB SKIES & 360 ECLIPSE (dE>={min_lab_dist:.1f}, 0.0% CLIP)",
     )
     c3 = decorate_pillar_cell(
         c3,
@@ -296,9 +296,9 @@ def main() -> None:
         "156/156 Studio Icons (0 Clip) • 23 Rings & 8 3D Spells • Career Chronicle • ARIA + Escape Dismissal • Touch/KBM/Gamepad",
     )
 
-    # --- PILLAR 6: 100% Playable Story, 18 3D Cutscenes & 33 Pangean VOs ---
+    # --- PILLAR 6: 100% Playable Story, 18 3D Cutscenes & 33 Skerrant VOs ---
     c6 = crop_cover(img_live04, cell_w, cell_h, focus_x=0.50, focus_y=0.46)
-    # Bottom-right panel of iter10_hologram_and_ots_closeup.png is SCENE_08C Earth + Shattered Moon Hologram!
+    # Bottom-right panel of iter10_hologram_and_ots_closeup.png is SCENE_08C far coast light Hologram!
     hw, hh = img_holo.size
     holo_08c = img_holo.crop((hw // 2 + 4, 56 + (hh - 56) // 2, hw - 8, hh - 8))
     draw_inset_card(
@@ -308,7 +308,7 @@ def main() -> None:
         cell_h - 290,
         444,
         272,
-        "ENDING C: #40F4FF EARTH & SHATTERED MOON HOLOGRAM",
+        "ENDING: THE ROOT: #40F4FF EARTH & SHATTERED MOON HOLOGRAM",
     )
     c6 = decorate_pillar_cell(
         c6,
@@ -358,7 +358,7 @@ def main() -> None:
     sdraw.rectangle([0, fy, sheet_w - 1, sheet_h - 1], fill=(10, 15, 24), outline=(176, 140, 66), width=2)
     sdraw.text(
         (28, fy + 12),
-        f"ALL 6 PILLARS VERIFIED GREEN: 2,680 Clips (0 Fail) • >2,000 Strikes >=420/520/620ms • 22 Arenas + 4 Skies (dE>={min_lab_dist:.1f}) • 1,116 Socket Pairings (0 Gaps) • 70/70 5-Viewport Zero-Overlap • 18 Cutscenes & 33 Pangean VOs",
+        f"ALL 6 PILLARS VERIFIED GREEN: 2,680 Clips (0 Fail) • >2,000 Strikes >=420/520/620ms • 22 Arenas + 4 Skies (dE>={min_lab_dist:.1f}) • 1,116 Socket Pairings (0 Gaps) • 70/70 5-Viewport Zero-Overlap • 18 Cutscenes & 33 Skerrant VOs",
         font=f_foot,
         fill=(156, 234, 255),
     )

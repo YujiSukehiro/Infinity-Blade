@@ -1,7 +1,7 @@
 /**
  * Ebbsworn — Character Stats, 1/N Item Mastery, XP, Store, Potions & NG+ Engine
  *
- * Implements 100% of canonical IB1 mathematical formulas from:
+ * Implements 100% of canonical Ebbsworn mathematical formulas from:
  *   - 02_items_equipment_and_magic.md (Section 6)
  *   - 01_combat_and_controls.md (Sections 6.1–6.3 & 7.3)
  *   - 03_world_story_and_progression.md (Section 2.2 & Section 3)
@@ -55,7 +55,7 @@ export const MOVE_DAMAGE_MULTIPLIERS = Object.freeze({
   huge: Object.freeze({ phys: 2.00, elem: 1.00 }),
   mega: Object.freeze({ phys: 2.50, elem: 1.00 }),
   ultra: Object.freeze({ phys: 3.00, elem: 1.00 }),
-  stab: Object.freeze({ phys: 2.00, elem: 0.00 }), // Official IB1 rule: 2x raw physical only
+  stab: Object.freeze({ phys: 2.00, elem: 0.00 }), // Official Ebbsworn rule: 2x raw physical only
   overkill: Object.freeze({ phys: 1.00, elem: 1.00 }),
 });
 
@@ -75,7 +75,7 @@ function createItemProgressRecord(itemId) {
 }
 
 /**
- * Creates a canonical fresh Bloodline 1, Level 1 player progression state.
+ * Creates a canonical fresh Ebb 1, Level 1 player progression state.
  */
 export function createFreshPlayerProgressionState(options = {}) {
   const date = options.date ?? new Date();
@@ -167,7 +167,7 @@ export function cumulativeXPForLevel(targetLevel) {
  */
 export function getItemMasteryTargetXP(itemOrId, ngPlusCycle = 0) {
   const item = typeof itemOrId === 'string' ? ITEMS_BY_ID[itemOrId] : itemOrId;
-  if (!item) throw new Error(`Unknown IB1 item: ${itemOrId}`);
+  if (!item) throw new Error(`Unknown Ebbsworn item: ${itemOrId}`);
   const cycle = Math.max(0, Math.floor(ngPlusCycle));
   return item.baseMasteryXP * (cycle + 1);
 }
@@ -183,7 +183,7 @@ export function isItemMasteredInCycle(state, itemId) {
  */
 export function getItemSellPrice(itemOrId, isMastered = false) {
   const item = typeof itemOrId === 'string' ? ITEMS_BY_ID[itemOrId] : itemOrId;
-  if (!item) throw new Error(`Unknown IB1 item: ${itemOrId}`);
+  if (!item) throw new Error(`Unknown Ebbsworn item: ${itemOrId}`);
   return isMastered ? item.sellPriceMastered : item.sellPriceUnmastered;
 }
 
@@ -286,7 +286,7 @@ export function computeWeaponStrikeDamage({
 }) {
   const mults = MOVE_DAMAGE_MULTIPLIERS[moveType];
   if (!mults) {
-    throw new Error(`Unknown IB1 strike moveType: ${moveType}`);
+    throw new Error(`Unknown Ebbsworn strike moveType: ${moveType}`);
   }
   if (moveType === 'blocked_neutral') {
     return {
@@ -387,7 +387,7 @@ export function computeShieldBlockOutcome({
 }
 
 /**
- * Post-Battle Victory XP Formula with IB1's 5 Canonical Performance Modifiers (01 Sec 7.3).
+ * Post-Battle Victory XP Formula with Ebbsworn's 5 Canonical Performance Modifiers (01 Sec 7.3).
  */
 export function computeBattleVictoryXP({
   titanLevel,
@@ -432,7 +432,7 @@ export function computeBattleVictoryXP({
 }
 
 /**
- * Applies absorbed Mastery XP to Siris's Character Level bar, handling single or multi-level jumps
+ * Applies absorbed Mastery XP to Renn's Character Level bar, handling single or multi-level jumps
  * (+2 Skill Points per level and 100% Full HP Restore upon leveling up).
  */
 export function applyCharacterXPGain(state, absorbedXP, date = new Date()) {
@@ -571,7 +571,7 @@ export function distributeBattleXPToLoadout(state, totalBattleXP, date = new Dat
  */
 export function computeInstantMasteryGoldCost(itemOrId, currentItemXP = 0, ngPlusCycle = 0) {
   const item = typeof itemOrId === 'string' ? ITEMS_BY_ID[itemOrId] : itemOrId;
-  if (!item) throw new Error(`Unknown IB1 item: ${itemOrId}`);
+  if (!item) throw new Error(`Unknown Ebbsworn item: ${itemOrId}`);
   const targetXP = getItemMasteryTargetXP(item, ngPlusCycle);
   const remainingXP = Math.max(0, targetXP - Math.max(0, currentItemXP));
   if (remainingXP === 0) return 0;
@@ -582,11 +582,11 @@ export function computeInstantMasteryGoldCost(itemOrId, currentItemXP = 0, ngPlu
 
 /**
  * Spends Gold to master an owned item immediately, awarding +1 Skill Point AND feeding 100%
- * of remaining unearned XP directly into Siris's Character Level bar.
+ * of remaining unearned XP directly into Renn's Character Level bar.
  */
 export function masterItemWithGold(state, itemId, date = new Date()) {
   const item = ITEMS_BY_ID[itemId];
-  if (!item) throw new Error(`Unknown IB1 item: ${itemId}`);
+  if (!item) throw new Error(`Unknown Ebbsworn item: ${itemId}`);
   const rec = state.itemProgress[itemId];
   if (!rec?.owned) {
     return { ok: false, reason: 'item_not_owned' };
@@ -623,7 +623,7 @@ export function masterItemWithGold(state, itemId, date = new Date()) {
 
 /**
  * Equips an owned item into its canonical slot.
- * Per IB1 Campaign/Survival rule: equipping a different Armor suit restores PlayerHP to 100% MaxHP
+ * Per Ebbsworn Campaign/Survival rule: equipping a different Armor suit restores PlayerHP to 100% MaxHP
  * when fullHealOnArmorChange is true (default true on newly purchased armor).
  */
 export function equipItem(state, itemId, options = {}) {
@@ -649,7 +649,7 @@ export function equipItem(state, itemId, options = {}) {
 
 /**
  * Purchases an unlocked item from the Store.
- * Equipping a newly purchased Armor suit triggers IB1's 100% Full HP Heal rule!
+ * Equipping a newly purchased Armor suit triggers Ebbsworn's 100% Full HP Heal rule!
  */
 export function buyStoreItem(state, itemId, options = {}) {
   const item = ITEMS_BY_ID[itemId];
@@ -818,7 +818,7 @@ export function buyStorePotion(state, potionType = 'full') {
 }
 
 /**
- * Consumes a Health Potion strictly OUT OF COMBAT (IB1 has zero mid-battle potion button).
+ * Consumes a Health Potion strictly OUT OF COMBAT (Ebbsworn has zero mid-battle potion button).
  */
 export function useHealthPotion(state, potionType = 'full', inCombat = false, date = new Date()) {
   if (inCombat) {
@@ -852,7 +852,7 @@ export function useHealthPotion(state, potionType = 'full', inCombat = false, da
 }
 
 /**
- * Between-battles automatic free 100% Shield HP restoration (skipped only on Zero Mech -> Archarin transition).
+ * Between-battles automatic free 100% Shield HP restoration (skipped only on Bellman -> the Cantor transition).
  */
 export function restoreShieldBetweenBattles(state, date = new Date()) {
   const totals = computePlayerTotals(state, date);
@@ -861,7 +861,7 @@ export function restoreShieldBetweenBattles(state, date = new Date()) {
 }
 
 /**
- * Post-Battle Titan Gold Drop & World Gold Bag Formulas (02 Sec 6.6 & 03 Sec 2.2).
+ * Post-Battle Wrecker Gold Drop & World Gold Bag Formulas (02 Sec 6.6 & 03 Sec 2.2).
  */
 export function computeBattleGoldDrop({
   titanLevel,
@@ -894,7 +894,7 @@ export function computeWorldGoldBagValue({
 }
 
 /**
- * Negative Bloodlines (-1 to -10) Dark Mech Loanout & Unlock Helpers.
+ * Spring Tides (-1 to -10) Drowned Bellman Loanout & Unlock Helpers.
  */
 export function applyNegativeBloodlineLoanout(state, date = new Date()) {
   if (!state.loanedNegativeBloodlineSet) {
@@ -934,7 +934,7 @@ export function exitNegativeBloodlineLoanout(state, reachedMinus10 = false, date
 }
 
 /**
- * Initiates New Game+ (Cycle C -> C + 1) after defeating Zero Mech & Archarin:
+ * Initiates New Game+ (Cycle C -> C + 1) after defeating Bellman & the Cantor:
  *   - Wipes Gold -> 0 and resets owned/equipped gear to 4-piece Starter Loadout.
  *   - Preserves Character Level, currentLevelXP, Allocated Skill Points, unspentSkillPoints, & unlockFlags.
  *   - Resets per-cycle item XP to 0 so all 146 items can be re-mastered at BaseMasteryXP * (C + 1) for +1 SP each!

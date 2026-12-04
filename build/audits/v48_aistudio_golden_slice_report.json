@@ -280,7 +280,7 @@
       "overallRmsDbfs": -21.08,
       "sizeBytes": 1749052,
       "sourceMaster": "chronicler_prologue_2lines_master.wav",
-      "transcript": "For ages untold, the immortal Deathless have ruled mankind from the Dark Citadel."
+      "transcript": "On the Vennar Reach stands a steady light that is on no chart."
     },
     {
       "file": "lore_0b.wav",
@@ -290,7 +290,7 @@
       "overallRmsDbfs": -22.18,
       "sizeBytes": 1659968,
       "sourceMaster": "chronicler_prologue_2lines_master.wav",
-      "transcript": "Above them all sits the God King \u2014 until one lone mortal dares to break the cycle."
+      "transcript": "Above them all sits the Keeper \u2014 until one lone mortal dares to break the cycle."
     },
     {
       "file": "intro_1a.wav",
@@ -300,7 +300,7 @@
       "overallRmsDbfs": -18.18,
       "sizeBytes": 815896,
       "sourceMaster": "ausar_prologue_2lines_master.wav",
-      "transcript": "God King! Your tyranny ends today!"
+      "transcript": "Pilot. The chart shows nothing on that bearing."
     },
     {
       "file": "exec_2d.wav",
@@ -310,7 +310,7 @@
       "overallRmsDbfs": -24.9,
       "sizeBytes": 755036,
       "sourceMaster": "ausar_prologue_2lines_master.wav",
-      "transcript": "(gasp, heavy breath) My son... avenge us!"
+      "transcript": "(gasp, heavy breath) Pilot... keep the roll!"
     },
     {
       "file": "intro_1c.wav",
@@ -320,7 +320,7 @@
       "overallRmsDbfs": -20.32,
       "sizeBytes": 1001116,
       "sourceMaster": "raidriar_prologue_3lines_master.wav",
-      "transcript": "Pathetic mortal. Dark Knight \u2014 break him!"
+      "transcript": "Pathetic mortal. Shingle Reeve \u2014 break him!"
     },
     {
       "file": "exec_2b.wav",
@@ -330,7 +330,7 @@
       "overallRmsDbfs": -21.21,
       "sizeBytes": 656252,
       "sourceMaster": "raidriar_prologue_3lines_master.wav",
-      "transcript": "Enough! Leave him to me!"
+      "transcript": "Wreck-taker! Over the rail!"
     },
     {
       "file": "exec_2c.wav",
@@ -340,7 +340,7 @@
       "overallRmsDbfs": -20.44,
       "sizeBytes": 541592,
       "sourceMaster": "raidriar_prologue_3lines_master.wav",
-      "transcript": "Brave... yet foolish."
+      "transcript": "The sea collects its debt."
     },
     {
       "file": "vow_3.wav",
@@ -350,218 +350,218 @@
       "overallRmsDbfs": -19.64,
       "sizeBytes": 701236,
       "sourceMaster": "siris_campaign_all_master.wav",
-      "transcript": "Father... I will avenge you."
+      "transcript": "Two hundred and twelve. Start again."
     }
   ],
   "voMastered": [
     {
-      "file": "vo_01_prologue_challenge.m4a",
+      "file": "vo_01_mate_chart_shows_nothing.m4a",
       "sizeBytes": 112709,
       "pcmDurationSec": 4.625,
       "postAacMaxAbsSample": 0.838412,
       "activeRmsDbfs": -15.27,
       "overallRmsDbfs": -15.96,
-      "lineId": "vo_01_prologue_challenge",
+      "lineId": "vo_01_mate_chart_shows_nothing",
       "sourceMaster": "ausar_prologue_2lines_master.wav",
-      "transcript": "God King! Your tyranny ends today!"
+      "transcript": "Pilot. The chart shows nothing on that bearing."
     },
     {
-      "file": "vo_03_cliff_avenge_vow.m4a",
+      "file": "vo_03_renn_two_hundred_twelve.m4a",
       "sizeBytes": 96827,
       "pcmDurationSec": 3.975,
       "postAacMaxAbsSample": 0.658119,
       "activeRmsDbfs": -15.01,
       "overallRmsDbfs": -18.21,
-      "lineId": "vo_03_cliff_avenge_vow",
+      "lineId": "vo_03_renn_two_hundred_twelve",
       "sourceMaster": "siris_campaign_all_master.wav",
-      "transcript": "Father... I will avenge you."
+      "transcript": "Two hundred and twelve. Start again."
     },
     {
-      "file": "vo_09_siris_reign_ends.m4a",
+      "file": "vo_09_renn_steering_at_you.m4a",
       "sizeBytes": 78245,
       "pcmDurationSec": 3.18,
       "postAacMaxAbsSample": 0.723861,
       "activeRmsDbfs": -14.92,
       "overallRmsDbfs": -16.14,
-      "lineId": "vo_09_siris_reign_ends",
+      "lineId": "vo_09_renn_steering_at_you",
       "sourceMaster": "siris_campaign_all_master.wav",
-      "transcript": "Today your reign ends, God King!"
+      "transcript": "Today your reign ends, Keeper!"
     },
     {
-      "file": "vo_11_siris_how_killed_you.m4a",
+      "file": "vo_11_renn_marl_is_dead.m4a",
       "sizeBytes": 94449,
       "pcmDurationSec": 3.87,
       "postAacMaxAbsSample": 0.770579,
       "activeRmsDbfs": -14.92,
       "overallRmsDbfs": -16.99,
-      "lineId": "vo_11_siris_how_killed_you",
+      "lineId": "vo_11_renn_marl_is_dead",
       "sourceMaster": "siris_campaign_all_master.wav",
-      "transcript": "(gasp) How?! I killed you with my own hands!"
+      "transcript": "(gasp) Marl is dead. I put her down myself."
     },
     {
-      "file": "vo_16_siris_refuse_join.m4a",
+      "file": "vo_16_renn_its_warm.m4a",
       "sizeBytes": 76522,
       "pcmDurationSec": 3.14,
       "postAacMaxAbsSample": 0.748277,
       "activeRmsDbfs": -15.01,
       "overallRmsDbfs": -17.07,
-      "lineId": "vo_16_siris_refuse_join",
+      "lineId": "vo_16_renn_its_warm",
       "sourceMaster": "siris_campaign_all_master.wav",
-      "transcript": "Never! I will only see you dead!"
+      "transcript": "It's warm. Of course it's warm."
     },
     {
-      "file": "vo_22_siris_who_imprisoned.m4a",
+      "file": "vo_22_renn_what_is_kept.m4a",
       "sizeBytes": 71305,
       "pcmDurationSec": 2.91,
       "postAacMaxAbsSample": 0.719269,
       "activeRmsDbfs": -15.01,
       "overallRmsDbfs": -17.22,
-      "lineId": "vo_22_siris_who_imprisoned",
+      "lineId": "vo_22_renn_what_is_kept",
       "sourceMaster": "siris_campaign_all_master.wav",
-      "transcript": "Who are you? Why are you imprisoned here?"
+      "transcript": "What are you keeping down here?"
     },
     {
-      "file": "vo_26_siris_wha_who.m4a",
+      "file": "vo_26_renn_what_is_it.m4a",
       "sizeBytes": 61250,
       "pcmDurationSec": 2.5,
       "postAacMaxAbsSample": 0.803446,
       "activeRmsDbfs": -15.02,
       "overallRmsDbfs": -18.58,
-      "lineId": "vo_26_siris_wha_who",
+      "lineId": "vo_26_renn_what_is_it",
       "sourceMaster": "siris_campaign_all_master.wav",
-      "transcript": "(gasp) Wha... Who are you?"
+      "transcript": "(gasp) That stalk. What is it?"
     },
     {
-      "file": "vo_28_siris_who_are_you_shout.m4a",
+      "file": "vo_28_renn_name_it.m4a",
       "sizeBytes": 27206,
       "pcmDurationSec": 1.25,
       "postAacMaxAbsSample": 0.496976,
       "activeRmsDbfs": -15.0,
       "overallRmsDbfs": -18.19,
-      "lineId": "vo_28_siris_who_are_you_shout",
+      "lineId": "vo_28_renn_name_it",
       "sourceMaster": "siris_campaign_all_master.wav",
       "transcript": "WHO ARE YOU?!"
     },
     {
-      "file": "vo_30_siris_god_king_dead.m4a",
+      "file": "vo_30_renn_answer_for_them.m4a",
       "sizeBytes": 103371,
       "pcmDurationSec": 4.19,
       "postAacMaxAbsSample": 0.703644,
       "activeRmsDbfs": -15.01,
       "overallRmsDbfs": -16.54,
-      "lineId": "vo_30_siris_god_king_dead",
+      "lineId": "vo_30_renn_answer_for_them",
       "sourceMaster": "siris_campaign_all_master.wav",
-      "transcript": "The God King is dead \u2014 killed by this very blade!"
+      "transcript": "the Keeper is dead \u2014 killed by this very blade!"
     },
     {
-      "file": "vo_33_siris_ill_be_waiting.m4a",
+      "file": "vo_33_renn_then_ill_walk.m4a",
       "sizeBytes": 52373,
       "pcmDurationSec": 2.13,
       "postAacMaxAbsSample": 0.829543,
       "activeRmsDbfs": -15.17,
       "overallRmsDbfs": -17.15,
-      "lineId": "vo_33_siris_ill_be_waiting",
+      "lineId": "vo_33_renn_then_ill_walk",
       "sourceMaster": "siris_campaign_all_master.wav",
       "transcript": "Tell him... I'll be waiting."
     },
     {
-      "file": "vo_02_prologue_sacrifice_whisper.m4a",
+      "file": "vo_02_reeve_sea_collects.m4a",
       "sizeBytes": 92998,
       "pcmDurationSec": 3.795,
       "postAacMaxAbsSample": 0.811768,
       "activeRmsDbfs": -15.78,
       "overallRmsDbfs": -16.66,
-      "lineId": "vo_02_prologue_sacrifice_whisper",
+      "lineId": "vo_02_reeve_sea_collects",
       "sourceMaster": "raidriar_campaign_part1_master.wav",
-      "transcript": "A worthy sacrifice... not yet."
+      "transcript": "Wreck-taker. The sea collects its debt."
     },
     {
-      "file": "vo_08_raidriar_cycle.m4a",
+      "file": "vo_08_keeper_youre_early.m4a",
       "sizeBytes": 237137,
       "pcmDurationSec": 9.7,
       "postAacMaxAbsSample": 0.813921,
       "activeRmsDbfs": -15.67,
       "overallRmsDbfs": -16.29,
-      "lineId": "vo_08_raidriar_cycle",
+      "lineId": "vo_08_keeper_youre_early",
       "sourceMaster": "raidriar_campaign_part1_master.wav",
-      "transcript": "So, the cycle continues. Your bloodline has grown strong... yet you remain mortal."
+      "transcript": "Come in, drowned one. Have you counted right? You're early. The sea usually takes longer to send the bill."
     },
     {
-      "file": "vo_10_raidriar_kill_a_god.m4a",
+      "file": "vo_10_keeper_choose_where.m4a",
       "sizeBytes": 143482,
       "pcmDurationSec": 5.86,
       "postAacMaxAbsSample": 0.81807,
       "activeRmsDbfs": -15.06,
       "overallRmsDbfs": -15.98,
-      "lineId": "vo_10_raidriar_kill_a_god",
+      "lineId": "vo_10_keeper_choose_where",
       "sourceMaster": "raidriar_campaign_part1_master.wav",
-      "transcript": "It is not for one such as you to kill a god. Come!"
+      "transcript": "The sea was always going to have them. I only choose where. Eyes to the light!"
     },
     {
-      "file": "vo_12_raidriar_death_cannot_hold.m4a",
+      "file": "vo_12_keeper_light_isnt.m4a",
       "sizeBytes": 186895,
       "pcmDurationSec": 7.68,
       "postAacMaxAbsSample": 0.819763,
       "activeRmsDbfs": -16.16,
       "overallRmsDbfs": -16.85,
-      "lineId": "vo_12_raidriar_death_cannot_hold",
+      "lineId": "vo_12_keeper_light_isnt",
       "sourceMaster": "raidriar_campaign_part1_master.wav",
-      "transcript": "Foolish mortal. Death cannot hold me! Now return what belongs to me!"
+      "transcript": "Marl's dead. The Light isn't. What did you think you were killing? A keeper. There is always another keeper."
     },
     {
-      "file": "vo_13_raidriar_ancestors_end.m4a",
+      "file": "vo_13_keeper_not_one_ship.m4a",
       "sizeBytes": 186281,
       "pcmDurationSec": 7.62,
       "postAacMaxAbsSample": 0.839876,
       "activeRmsDbfs": -15.19,
       "overallRmsDbfs": -15.78,
-      "lineId": "vo_13_raidriar_ancestors_end",
+      "lineId": "vo_13_keeper_not_one_ship",
       "sourceMaster": "raidriar_campaign_part1_master.wav",
-      "transcript": "The same end as your ancestors before you. Perhaps the next generation will prove worthy..."
+      "transcript": "Not one ship I didn't weep for. Not one I'd give back. Down you go — the ebb will hand you up again."
     },
     {
-      "file": "vo_14_raidriar_join_me_offer.m4a",
+      "file": "vo_14_keeper_want_trimming.m4a",
       "sizeBytes": 164477,
       "pcmDurationSec": 6.75,
       "postAacMaxAbsSample": 0.835493,
       "activeRmsDbfs": -15.09,
       "overallRmsDbfs": -16.99,
-      "lineId": "vo_14_raidriar_join_me_offer",
+      "lineId": "vo_14_keeper_want_trimming",
       "sourceMaster": "raidriar_campaign_part1_master.wav",
       "transcript": "Wait! You have proven your worth. Join me \u2014 serve at my side!"
     },
     {
-      "file": "vo_15_raidriar_ending_a_champion.m4a",
+      "file": "vo_15_keeper_false_light_true_light.m4a",
       "sizeBytes": 363136,
       "pcmDurationSec": 14.975,
       "postAacMaxAbsSample": 0.816392,
       "activeRmsDbfs": -15.74,
       "overallRmsDbfs": -16.72,
-      "lineId": "vo_15_raidriar_ending_a_champion",
+      "lineId": "vo_15_keeper_false_light_true_light",
       "sourceMaster": "raidriar_campaign_part2_master.wav",
-      "transcript": "I was once a mortal, much like you. But there are things out there... worse than me. To fight them, I need a strong champion by my side."
+      "transcript": "False light, true light: light. Lift the crown. There — a ship is already altering course toward you. Count them as they come, Keeper. You won't need the names any more."
     },
     {
-      "file": "vo_17_raidriar_then_die.m4a",
+      "file": "vo_17_keeper_hands_off_light.m4a",
       "sizeBytes": 72660,
       "pcmDurationSec": 2.94,
       "postAacMaxAbsSample": 0.822279,
       "activeRmsDbfs": -16.1,
       "overallRmsDbfs": -16.8,
-      "lineId": "vo_17_raidriar_then_die",
+      "lineId": "vo_17_keeper_hands_off_light",
       "sourceMaster": "raidriar_campaign_part2_master.wav",
-      "transcript": "Then die like all the rest!"
+      "transcript": "Hands off the Light! Back to the sea, drowned one!"
     },
     {
-      "file": "vo_18_raidriar_victor_spoils.m4a",
+      "file": "vo_18_keeper_look_down.m4a",
       "sizeBytes": 150862,
       "pcmDurationSec": 6.17,
       "postAacMaxAbsSample": 0.813314,
       "activeRmsDbfs": -16.19,
       "overallRmsDbfs": -17.56,
-      "lineId": "vo_18_raidriar_victor_spoils",
+      "lineId": "vo_18_keeper_look_down",
       "sourceMaster": "raidriar_campaign_part2_master.wav",
-      "transcript": "To the victor go the spoils. We will meet again."
+      "transcript": "Break the lens... the Light does not sink. Look down, drowned one. Look below."
     }
   ],
   "voxMastered": [
@@ -574,7 +574,7 @@
       "overallRmsDbfs": -15.86,
       "cueId": "vox_taunt_raidriar_01",
       "sourceMaster": "raidriar_campaign_part2_master.wav",
-      "transcript": "Kneel before the God King!"
+      "transcript": "Eyes to the Light!"
     },
     {
       "file": "vox_taunt_raidriar_02.m4a",
@@ -585,7 +585,7 @@
       "overallRmsDbfs": -16.38,
       "cueId": "vox_taunt_raidriar_02",
       "sourceMaster": "raidriar_campaign_part2_master.wav",
-      "transcript": "Your bloodline ends here!"
+      "transcript": "The flood takes you here!"
     },
     {
       "file": "vox_taunt_raidriar_03.m4a",
@@ -596,7 +596,7 @@
       "overallRmsDbfs": -16.8,
       "cueId": "vox_taunt_raidriar_03",
       "sourceMaster": "raidriar_campaign_part2_master.wav",
-      "transcript": "Predictable, mortal!"
+      "transcript": "Predictable, pilot!"
     },
     {
       "file": "vox_taunt_raidriar_04.m4a",
@@ -756,13 +756,13 @@
   "durationSync": {
     "updatedVoCount": 7,
     "changes": [
-      "vo_05_titan_taunt_stones: 4.01s -> 2.62s (pcm=2.301s)",
-      "vo_06_titan_taunt_mortal: 1.95s -> 2.76s (pcm=2.437s)",
-      "vo_07_titan_taunt_die: 3.56s -> 5.62s (pcm=5.302s)",
-      "vo_19_kuero_warcry: 2.30s -> 2.76s (pcm=2.437s)",
-      "vo_20_gortoel_roar: 1.93s -> 3.09s (pcm=2.767s)",
-      "vo_21_ealoseum_found_a_way: 2.55s -> 3.18s (pcm=2.858s)",
-      "vo_27_archarin_our_kin_served: 7.38s -> 6.01s (pcm=5.685s)"
+      "vo_05_wrecker_bark_flood_coming: 4.01s -> 2.62s (pcm=2.301s)",
+      "vo_06_wrecker_bark_no_name: 1.95s -> 2.76s (pcm=2.437s)",
+      "vo_07_wrecker_bark_come_drowned: 3.56s -> 5.62s (pcm=5.302s)",
+      "vo_19_tallywife_lot_213: 2.30s -> 2.76s (pcm=2.437s)",
+      "vo_20_windlass_ebb_flood: 1.93s -> 3.09s (pcm=2.767s)",
+      "vo_21_briner_piece_of_it: 2.55s -> 3.18s (pcm=2.858s)",
+      "vo_27_cantor_where_its_feeding: 7.38s -> 6.01s (pcm=5.685s)"
     ],
     "dialogueJsBytes": 42764
   }

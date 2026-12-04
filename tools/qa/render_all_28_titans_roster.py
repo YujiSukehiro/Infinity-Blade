@@ -5,7 +5,7 @@ Cycle 26 Remastered Full 28-Titan Equipped Roster Visual Auditor (`tools/qa/rend
 Renders a 7x4 (2688x1536, 384x384 per cell @ 2x2 SSAA) labeled 3D portrait contact sheet of ALL 28
 Titans (`titan_01..28.glb`) in `Idle_Combat` wearing their canonical weapons, shields, and offhand
 twin blades from `public/assets/data/enemies_catalog.json` (`TITANS_DB`), showcasing Cycle 08-25
-upgrades (3-octave hammered patina, medieval sabatons, QIP shackles, twin daggers, Zero Mech chassis),
+upgrades (3-octave hammered patina, medieval sabatons, QIP shackles, twin daggers, Bellman chassis),
 and writes `build/audits/iter_26_all_28_titans_roster_report.json`.
 """
 from __future__ import annotations
@@ -60,7 +60,7 @@ def main() -> None:
     catalog_path = WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json"
     catalog = json.loads(catalog_path.read_text("utf-8"))
     titans = catalog.get("titans", [])
-    assert len(titans) == 28, f"Expected 28 Titans, found {len(titans)}"
+    assert len(titans) == 28, f"Expected 28 Wreckers, found {len(titans)}"
 
     equip_cache: Dict[str, List[Dict]] = {}
 
@@ -140,8 +140,8 @@ def main() -> None:
                 shd_tris = int(sum(len(dc["faces"]) for dc in tr_s))
                 all_dcs.extend(tr_s)
 
-        # Frame tightly around full equipped Titan + weapon/shield reach with top banner headroom so
-        # hammered patina, sabatons, QIP shackles, twin daggers & Zero Mech chassis read crisply!
+        # Frame tightly around full equipped Wrecker + weapon/shield reach with top banner headroom so
+        # hammered patina, sabatons, QIP shackles, twin daggers & Bellman chassis read crisply!
         body_ys = np.concatenate([dc["v_world"][:, 1] for dc in body_dcs])
         all_xs = np.concatenate([dc["v_world"][:, 0] for dc in all_dcs])
         all_ys = np.concatenate([dc["v_world"][:, 1] for dc in all_dcs])
@@ -255,7 +255,7 @@ def main() -> None:
     OUT_REPORT.parent.mkdir(parents=True, exist_ok=True)
     OUT_REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     assert not failures, f"28-Titan roster audit failures: {failures}"
-    print(f"[render_all_28_titans_roster] Rendered 28/28 equipped Titans -> {OUT_SHEET} in {elapsed:.2f}s | Failures=0")
+    print(f"[render_all_28_titans_roster] Rendered 28/28 equipped Wreckers -> {OUT_SHEET} in {elapsed:.2f}s | Failures=0")
 
 
 if __name__ == "__main__":

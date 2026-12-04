@@ -1272,14 +1272,14 @@
       "anchorNextPng": "build/v47_forge_plates/relay_anchors/scene_01_prologue_intro_shot00_anchor_next.png",
       "stagedUploadPng": null,
       "nextShotConditioning": {
-        "sceneId": "SCENE_01_PROLOGUE_INTRO",
+        "sceneId": "SCENE_01_FALSE_LIGHT",
         "nextShotIndex": 1,
         "firstFrameAnchorPng": "build/v47_forge_plates/relay_anchors/scene_01_prologue_intro_shot00_anchor_next.png",
         "maxBridgeDurationSec": 4.8,
         "qwenMultipleAnglesLoRA": {
           "cachedLocally": true,
           "loraSnapshotPath": "/Users/connor/.cache/huggingface/hub/models--fal--Qwen-Image-Edit-2511-Multiple-Angles-LoRA/snapshots/e3066224ab74263f4a5b6179cd1a3b0a15577e44",
-          "prompt": "<sks> right side view eye-level shot medium shot, Dark Knight steps down cathedral stairs raising blackened greatsword into guard opposite silver knight",
+          "prompt": "<sks> right side view eye-level shot medium shot, Shingle Reeve steps down cathedral stairs raising blackened greatsword into guard opposite silver knight",
           "azimuthDeltaDeg": 90.0,
           "elevationDeltaDeg": 0.0,
           "distanceScale": 0.85
@@ -1287,7 +1287,7 @@
         "flowFirstLastFrameRelay": {
           "mode": "Veo 3.1 - Quality (First + Last Frame)",
           "firstFrameUpload": "build/v47_forge_plates/relay_anchors/scene_01_prologue_intro_shot00_anchor_next.png",
-          "nanoBananaEndFramePrompt": "Exact same armored character, closed helmet visor, and dark-fantasy cathedral/bridge lighting as reference image; right side view, eye-level shot, medium shot. Dark Knight steps down cathedral stairs raising blackened greatsword into guard opposite silver knight",
+          "nanoBananaEndFramePrompt": "Exact same armored character, closed helmet visor, and dark-fantasy cathedral/bridge lighting as reference image; right side view, eye-level shot, medium shot. Shingle Reeve steps down cathedral stairs raising blackened greatsword into guard opposite silver knight",
           "singleAtomicActionRule": "Strictly 1 physical action <= 4.8s bounded between First Frame and Last Frame."
         }
       }
@@ -1308,7 +1308,7 @@
       "anchorNextPng": "build/v47_forge_plates/relay_anchors/scene_01_execution_shot00_anchor_next.png",
       "stagedUploadPng": null,
       "nextShotConditioning": {
-        "sceneId": "SCENE_01_EXECUTION",
+        "sceneId": "SCENE_01B_BOARDING",
         "nextShotIndex": 1,
         "firstFrameAnchorPng": "build/v47_forge_plates/relay_anchors/scene_01_execution_shot00_anchor_next.png",
         "maxBridgeDurationSec": 4.8,
@@ -1335,8 +1335,8 @@
     "errors": [],
     "masteredScenes": [
       {
-        "sceneId": "SCENE_01_PROLOGUE_INTRO",
-        "masterMp4": "/Users/connor/Coding/Personal/Games/Infinity Blade/public/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4",
+        "sceneId": "SCENE_01_FALSE_LIGHT",
+        "masterMp4": "/Users/connor/Coding/Personal/Games/Infinity Blade/public/assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4",
         "durationSec": 7.9167,
         "totalFrames": 190,
         "editorialCutTimesSec": [
@@ -1371,8 +1371,8 @@
         "passed": true
       },
       {
-        "sceneId": "SCENE_01_EXECUTION",
-        "masterMp4": "/Users/connor/Coding/Personal/Games/Infinity Blade/public/assets/video/cutscenes/SCENE_01_EXECUTION.mp4",
+        "sceneId": "SCENE_01B_BOARDING",
+        "masterMp4": "/Users/connor/Coding/Personal/Games/Infinity Blade/public/assets/video/cutscenes/SCENE_01B_BOARDING.mp4",
         "durationSec": 8.4167,
         "totalFrames": 202,
         "editorialCutTimesSec": [
@@ -1406,8 +1406,8 @@
         "passed": true
       },
       {
-        "sceneId": "SCENE_02_BLOODLINE_VOW",
-        "masterMp4": "/Users/connor/Coding/Personal/Games/Infinity Blade/public/assets/video/cutscenes/SCENE_02_BLOODLINE_VOW.mp4",
+        "sceneId": "SCENE_02_FIRST_EBB",
+        "masterMp4": "/Users/connor/Coding/Personal/Games/Infinity Blade/public/assets/video/cutscenes/SCENE_02_FIRST_EBB.mp4",
         "durationSec": 8.5,
         "totalFrames": 204,
         "editorialCutTimesSec": [],

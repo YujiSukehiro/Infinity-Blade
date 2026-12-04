@@ -387,7 +387,7 @@
     },
     {
       "id": "wpn_44",
-      "name": "Dragoor Blade",
+      "name": "Leviathan Blade",
       "element": "FIRE",
       "totalTriangles": 6860,
       "emissiveTriangles": 592,
@@ -765,7 +765,7 @@
     },
     {
       "id": "shd_25",
-      "name": "Dragoor Bone",
+      "name": "Leviathan Bone",
       "element": "FIRE",
       "totalTriangles": 15550,
       "emissiveTriangles": 16,
@@ -1059,7 +1059,7 @@
     },
     {
       "id": "rng_17",
-      "name": "Dragoor Scale",
+      "name": "Leviathan Scale",
       "element": "HEAL",
       "totalTriangles": 8288,
       "emissiveTriangles": 992,

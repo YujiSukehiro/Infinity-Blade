@@ -2,8 +2,8 @@
   "slice": "B2",
   "owner": "cinema-builder",
   "videoOnly": {
-    "SCENE_03_PLAYER_DEATH_MIDCASTLE": {
-      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_03_PLAYER_DEATH_MIDCASTLE.mp4",
+    "SCENE_03_THE_FLOOD": {
+      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_03_THE_FLOOD.mp4",
       "sha256": "2858eefa7f2330060107d5fd987d90d7929f463bbc2788988f4f38d79ee0e087",
       "bytes": 1031149,
       "sizeMiB": 0.983,
@@ -34,8 +34,8 @@
       "expectedFrames": 105,
       "elapsedSec": 4.39
     },
-    "SCENE_04A_THRONE_CONFRONTATION_FIRST": {
-      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_04A_THRONE_CONFRONTATION_FIRST.mp4",
+    "SCENE_04A_LANTERN_FIRST": {
+      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_04A_LANTERN_FIRST.mp4",
       "sha256": "2f9a9021c756616c732c8c8422f2cc7ae5f4eac659398af50ccfbce87fbaeb9e",
       "bytes": 4095621,
       "sizeMiB": 3.906,
@@ -92,8 +92,8 @@
       "expectedFrames": 625,
       "elapsedSec": 26.24
     },
-    "SCENE_04B_THRONE_CONFRONTATION_REBORN": {
-      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_04B_THRONE_CONFRONTATION_REBORN.mp4",
+    "SCENE_04B_LANTERN_NEW_KEEPER": {
+      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_04B_LANTERN_NEW_KEEPER.mp4",
       "sha256": "a95564745775b0c798ff5ff5309161325e72ad8a17dcbc6fd8653d51f783d0d7",
       "bytes": 3515251,
       "sizeMiB": 3.352,
@@ -137,8 +137,8 @@
       "expectedFrames": 389,
       "elapsedSec": 16.77
     },
-    "SCENE_04C_THRONE_PLAYER_DEFEAT": {
-      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_04C_THRONE_PLAYER_DEFEAT.mp4",
+    "SCENE_04C_BLEACHED": {
+      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_04C_BLEACHED.mp4",
       "sha256": "5c5a6181a4b986ceec992c94aca61e5ce3b9d5f18a4c72faf728fa8240ea006a",
       "bytes": 3175930,
       "sizeMiB": 3.029,
@@ -182,8 +182,8 @@
       "expectedFrames": 349,
       "elapsedSec": 14.89
     },
-    "SCENE_05_JOIN_ME_DISARM_PROMPT": {
-      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_05_JOIN_ME_DISARM_PROMPT.mp4",
+    "SCENE_05_THE_LENS": {
+      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_05_THE_LENS.mp4",
       "sha256": "effa4c0f3a58bd7300a935479e9ae3a3e810e36010795b98f506a40b6fb841ef",
       "bytes": 3064370,
       "sizeMiB": 2.922,
@@ -227,8 +227,8 @@
       "expectedFrames": 338,
       "elapsedSec": 13.38
     },
-    "SCENE_05A_ENDING_A_COMPLIANCE": {
-      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_05A_ENDING_A_COMPLIANCE.mp4",
+    "SCENE_05A_ENDING_TEND": {
+      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_05A_ENDING_TEND.mp4",
       "sha256": "5cb66a779f0848112810d257326dfeb5d6a42d2d6432c6157542cc24e926e9e0",
       "bytes": 4041492,
       "sizeMiB": 3.854,
@@ -272,8 +272,8 @@
       "expectedFrames": 614,
       "elapsedSec": 24.91
     },
-    "SCENE_05B_REFUSE_JOIN_PHASE_2": {
-      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_05B_REFUSE_JOIN_PHASE_2.mp4",
+    "SCENE_05B_BREAK_PHASE_2": {
+      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_05B_BREAK_PHASE_2.mp4",
       "sha256": "696410b76d92b6f4b4a89241a77b6a5a422f0fc8e98ba7c4ee7057def92d0f14",
       "bytes": 2429762,
       "sizeMiB": 2.317,
@@ -330,8 +330,8 @@
       "expectedFrames": 263,
       "elapsedSec": 11.04
     },
-    "SCENE_06_ENDING_B_USURPER": {
-      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_06_ENDING_B_USURPER.mp4",
+    "SCENE_06_ENDING_BREAK": {
+      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_06_ENDING_BREAK.mp4",
       "sha256": "10c22d792a50feeebe6f1ba1ef84a04177cf2078950f53c4fb32f994ff0948d9",
       "bytes": 3238453,
       "sizeMiB": 3.088,
@@ -388,8 +388,8 @@
       "expectedFrames": 488,
       "elapsedSec": 18.8
     },
-    "SCENE_07A_OBELISK_ACTIVATE": {
-      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_07A_OBELISK_ACTIVATE.mp4",
+    "SCENE_07A_TIDE_DOOR": {
+      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_07A_TIDE_DOOR.mp4",
       "sha256": "447c983c16f9b3d447316fdbd4959b5787aa40e2cb75cd4e2729c9a906d83b5e",
       "bytes": 1521492,
       "sizeMiB": 1.451,
@@ -433,8 +433,8 @@
       "expectedFrames": 159,
       "elapsedSec": 3.71
     },
-    "SCENE_07B_KUERO_INTRO": {
-      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_07B_KUERO_INTRO.mp4",
+    "SCENE_07B_TALLYWIFE": {
+      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_07B_TALLYWIFE.mp4",
       "sha256": "304cc6edc569450758817379d2d7b3a29e322563245b4cbd34c99862ab4c3173",
       "bytes": 1306085,
       "sizeMiB": 1.246,
@@ -478,8 +478,8 @@
       "expectedFrames": 136,
       "elapsedSec": 4.62
     },
-    "SCENE_07C_GORTOEL_INTRO": {
-      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_07C_GORTOEL_INTRO.mp4",
+    "SCENE_07C_WINDLASS": {
+      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_07C_WINDLASS.mp4",
       "sha256": "ea6f139c46211d150778df3dff6785eb8d3f10c441f1ce634867021f77c6821e",
       "bytes": 1438485,
       "sizeMiB": 1.372,
@@ -523,8 +523,8 @@
       "expectedFrames": 149,
       "elapsedSec": 4.98
     },
-    "SCENE_07D_EALOSEUM": {
-      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_07D_EALOSEUM.mp4",
+    "SCENE_07D_BRINER": {
+      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_07D_BRINER.mp4",
       "sha256": "5bead188fc8531e6cf4958aeadd908ddbdad8bca1fb10a1d4a0ad8232401f486",
       "bytes": 4206711,
       "sizeMiB": 4.012,
@@ -581,8 +581,8 @@
       "expectedFrames": 475,
       "elapsedSec": 29.17
     },
-    "SCENE_08A_ZEROMECH_INTRO": {
-      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_08A_ZEROMECH_INTRO.mp4",
+    "SCENE_08A_BELLMAN": {
+      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_08A_BELLMAN.mp4",
       "sha256": "ef093b286562772bedc3e6abc8e3a8b174cefdae8816b37ef5a6d44c926b53d8",
       "bytes": 1561943,
       "sizeMiB": 1.49,
@@ -626,8 +626,8 @@
       "expectedFrames": 165,
       "elapsedSec": 5.67
     },
-    "SCENE_08B_ARCHARIN_REVEAL": {
-      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_08B_ARCHARIN_REVEAL.mp4",
+    "SCENE_08B_THE_ROOT": {
+      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_08B_THE_ROOT.mp4",
       "sha256": "c84c7ac9fd47166e756cfaae054595808a04a70d77325059f6cc824a957e469a",
       "bytes": 7314651,
       "sizeMiB": 6.976,
@@ -749,8 +749,8 @@
       "expectedFrames": 1140,
       "elapsedSec": 44.73
     },
-    "SCENE_08C_EARTH_MOON_HOLOGRAM": {
-      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_08C_EARTH_MOON_HOLOGRAM.mp4",
+    "SCENE_08C_DAWN_CAUSEWAY": {
+      "videoOnlyPath": "build/forge_raw/phase_b_video_only/SCENE_08C_DAWN_CAUSEWAY.mp4",
       "sha256": "e93f1af29dac28fadd9b918beee9429356ddbad243a060924a80c9275cf9171a",
       "bytes": 3416211,
       "sizeMiB": 3.258,
@@ -822,9 +822,9 @@
     }
   },
   "muxed": {
-    "SCENE_03_PLAYER_DEATH_MIDCASTLE": {
-      "sceneId": "SCENE_03_PLAYER_DEATH_MIDCASTLE",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_03_PLAYER_DEATH_MIDCASTLE.mp4",
+    "SCENE_03_THE_FLOOD": {
+      "sceneId": "SCENE_03_THE_FLOOD",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_03_THE_FLOOD.mp4",
       "sha256": "89628f8c4b21f67b9bfa429930e7900f15d18e502594958e16063819c322e309",
       "bytes": 1097266,
       "sizeMiB": 1.046,
@@ -840,9 +840,9 @@
       "postAacPeakAfconvert": 0.76841,
       "moovBeforeMdat": true
     },
-    "SCENE_04A_THRONE_CONFRONTATION_FIRST": {
-      "sceneId": "SCENE_04A_THRONE_CONFRONTATION_FIRST",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_04A_THRONE_CONFRONTATION_FIRST.mp4",
+    "SCENE_04A_LANTERN_FIRST": {
+      "sceneId": "SCENE_04A_LANTERN_FIRST",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_04A_LANTERN_FIRST.mp4",
       "sha256": "adc45723bcd328fa3abd9f01ea2e1b4afd401cfdb8b4cb11262ee026a474d8ef",
       "bytes": 4505644,
       "sizeMiB": 4.297,
@@ -858,9 +858,9 @@
       "postAacPeakAfconvert": 0.81929,
       "moovBeforeMdat": true
     },
-    "SCENE_04B_THRONE_CONFRONTATION_REBORN": {
-      "sceneId": "SCENE_04B_THRONE_CONFRONTATION_REBORN",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_04B_THRONE_CONFRONTATION_REBORN.mp4",
+    "SCENE_04B_LANTERN_NEW_KEEPER": {
+      "sceneId": "SCENE_04B_LANTERN_NEW_KEEPER",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_04B_LANTERN_NEW_KEEPER.mp4",
       "sha256": "8e5de59e9b3d958ff825c864a7c1744334643fd7d1bbd0153a596b24ad4f680d",
       "bytes": 3763028,
       "sizeMiB": 3.589,
@@ -876,9 +876,9 @@
       "postAacPeakAfconvert": 0.80735,
       "moovBeforeMdat": true
     },
-    "SCENE_04C_THRONE_PLAYER_DEFEAT": {
-      "sceneId": "SCENE_04C_THRONE_PLAYER_DEFEAT",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_04C_THRONE_PLAYER_DEFEAT.mp4",
+    "SCENE_04C_BLEACHED": {
+      "sceneId": "SCENE_04C_BLEACHED",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_04C_BLEACHED.mp4",
       "sha256": "8e17835ec476371dc4357bb8f4ff05f5a6a454c6e2aca19486f9c4d3c116e172",
       "bytes": 3405962,
       "sizeMiB": 3.248,
@@ -894,9 +894,9 @@
       "postAacPeakAfconvert": 0.74145,
       "moovBeforeMdat": true
     },
-    "SCENE_05_JOIN_ME_DISARM_PROMPT": {
-      "sceneId": "SCENE_05_JOIN_ME_DISARM_PROMPT",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_05_JOIN_ME_DISARM_PROMPT.mp4",
+    "SCENE_05_THE_LENS": {
+      "sceneId": "SCENE_05_THE_LENS",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_05_THE_LENS.mp4",
       "sha256": "a0e78e2b87add6e1fd68758b97ce5f4cffdc4de7f7f838a3854c8d7936c72008",
       "bytes": 3281943,
       "sizeMiB": 3.13,
@@ -912,9 +912,9 @@
       "postAacPeakAfconvert": 0.79149,
       "moovBeforeMdat": true
     },
-    "SCENE_05A_ENDING_A_COMPLIANCE": {
-      "sceneId": "SCENE_05A_ENDING_A_COMPLIANCE",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_05A_ENDING_A_COMPLIANCE.mp4",
+    "SCENE_05A_ENDING_TEND": {
+      "sceneId": "SCENE_05A_ENDING_TEND",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_05A_ENDING_TEND.mp4",
       "sha256": "14e39148a092722f452f840bd8c17e1413bcd91c3e726efeadb9100e36c8ea64",
       "bytes": 4431839,
       "sizeMiB": 4.227,
@@ -930,9 +930,9 @@
       "postAacPeakAfconvert": 0.7846,
       "moovBeforeMdat": true
     },
-    "SCENE_05B_REFUSE_JOIN_PHASE_2": {
-      "sceneId": "SCENE_05B_REFUSE_JOIN_PHASE_2",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_05B_REFUSE_JOIN_PHASE_2.mp4",
+    "SCENE_05B_BREAK_PHASE_2": {
+      "sceneId": "SCENE_05B_BREAK_PHASE_2",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_05B_BREAK_PHASE_2.mp4",
       "sha256": "7893caaa0f0a3062cc29c5f156c9679e9460437cf2e9135ec01a52838a1542e3",
       "bytes": 2597569,
       "sizeMiB": 2.477,
@@ -948,9 +948,9 @@
       "postAacPeakAfconvert": 0.81371,
       "moovBeforeMdat": true
     },
-    "SCENE_06_ENDING_B_USURPER": {
-      "sceneId": "SCENE_06_ENDING_B_USURPER",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_06_ENDING_B_USURPER.mp4",
+    "SCENE_06_ENDING_BREAK": {
+      "sceneId": "SCENE_06_ENDING_BREAK",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_06_ENDING_BREAK.mp4",
       "sha256": "50bbdfe442681958a2668feb2dfb5b2f1392b72ae638aadd5c09777960429b9c",
       "bytes": 3552065,
       "sizeMiB": 3.388,
@@ -966,9 +966,9 @@
       "postAacPeakAfconvert": 0.79828,
       "moovBeforeMdat": true
     },
-    "SCENE_07A_OBELISK_ACTIVATE": {
-      "sceneId": "SCENE_07A_OBELISK_ACTIVATE",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_07A_OBELISK_ACTIVATE.mp4",
+    "SCENE_07A_TIDE_DOOR": {
+      "sceneId": "SCENE_07A_TIDE_DOOR",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_07A_TIDE_DOOR.mp4",
       "sha256": "8f209b1f04d675b27363e697c8d3b014f357959d5369b2f153ac9719af1b0193",
       "bytes": 1616050,
       "sizeMiB": 1.541,
@@ -984,9 +984,9 @@
       "postAacPeakAfconvert": 0.80148,
       "moovBeforeMdat": true
     },
-    "SCENE_07B_KUERO_INTRO": {
-      "sceneId": "SCENE_07B_KUERO_INTRO",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_07B_KUERO_INTRO.mp4",
+    "SCENE_07B_TALLYWIFE": {
+      "sceneId": "SCENE_07B_TALLYWIFE",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_07B_TALLYWIFE.mp4",
       "sha256": "10d70379a212db76822b32afd5e3f7029e544be40c0b833254c72fd85ecf47ad",
       "bytes": 1392571,
       "sizeMiB": 1.328,
@@ -1002,9 +1002,9 @@
       "postAacPeakAfconvert": 0.77361,
       "moovBeforeMdat": true
     },
-    "SCENE_07C_GORTOEL_INTRO": {
-      "sceneId": "SCENE_07C_GORTOEL_INTRO",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_07C_GORTOEL_INTRO.mp4",
+    "SCENE_07C_WINDLASS": {
+      "sceneId": "SCENE_07C_WINDLASS",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_07C_WINDLASS.mp4",
       "sha256": "dc672fd45f0aea8b161f4026b1526378258bb855f670145ba6b945908f3d8e08",
       "bytes": 1531933,
       "sizeMiB": 1.461,
@@ -1020,9 +1020,9 @@
       "postAacPeakAfconvert": 0.77855,
       "moovBeforeMdat": true
     },
-    "SCENE_07D_EALOSEUM": {
-      "sceneId": "SCENE_07D_EALOSEUM",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_07D_EALOSEUM.mp4",
+    "SCENE_07D_BRINER": {
+      "sceneId": "SCENE_07D_BRINER",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_07D_BRINER.mp4",
       "sha256": "9301c1d178ce24ee63b23ad52023305ed1fe43ab9243d8fd42b1e5b8f4ca175e",
       "bytes": 4508778,
       "sizeMiB": 4.3,
@@ -1038,9 +1038,9 @@
       "postAacPeakAfconvert": 0.78696,
       "moovBeforeMdat": true
     },
-    "SCENE_08A_ZEROMECH_INTRO": {
-      "sceneId": "SCENE_08A_ZEROMECH_INTRO",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_08A_ZEROMECH_INTRO.mp4",
+    "SCENE_08A_BELLMAN": {
+      "sceneId": "SCENE_08A_BELLMAN",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_08A_BELLMAN.mp4",
       "sha256": "351d1bb82eafc4d5706f8904fbfb2fdfc8b7ad9a0dee925d8830403d42af01c9",
       "bytes": 1668143,
       "sizeMiB": 1.591,
@@ -1056,9 +1056,9 @@
       "postAacPeakAfconvert": 0.79004,
       "moovBeforeMdat": true
     },
-    "SCENE_08B_ARCHARIN_REVEAL": {
-      "sceneId": "SCENE_08B_ARCHARIN_REVEAL",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_08B_ARCHARIN_REVEAL.mp4",
+    "SCENE_08B_THE_ROOT": {
+      "sceneId": "SCENE_08B_THE_ROOT",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_08B_THE_ROOT.mp4",
       "sha256": "04aa7a8790c5b1aae41fb1c73eca76c6c56d88abf827d81e815fff061a5ee6f4",
       "bytes": 8044966,
       "sizeMiB": 7.672,
@@ -1074,9 +1074,9 @@
       "postAacPeakAfconvert": 0.79858,
       "moovBeforeMdat": true
     },
-    "SCENE_08C_EARTH_MOON_HOLOGRAM": {
-      "sceneId": "SCENE_08C_EARTH_MOON_HOLOGRAM",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_08C_EARTH_MOON_HOLOGRAM.mp4",
+    "SCENE_08C_DAWN_CAUSEWAY": {
+      "sceneId": "SCENE_08C_DAWN_CAUSEWAY",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_08C_DAWN_CAUSEWAY.mp4",
       "sha256": "332d9ede3f4850dbb2a6d55a6576982aa3fe3da883dc5364f6ed80eb535a0e9e",
       "bytes": 3752686,
       "sizeMiB": 3.579,
@@ -1101,7 +1101,7 @@
     "total18CutscenesMiB": 55.895,
     "budgetCapMiB": 58.8,
     "scenes": {
-      "SCENE_01_PROLOGUE_INTRO": {
+      "SCENE_01_FALSE_LIGHT": {
         "frames": 837,
         "expectedFrames": 837,
         "fps": "24/1",
@@ -1111,7 +1111,7 @@
         "postAacPeakFfmpeg": 0.81611,
         "postAacPeakAfconvert": 0.81611
       },
-      "SCENE_01_EXECUTION": {
+      "SCENE_01B_BOARDING": {
         "frames": 369,
         "expectedFrames": 369,
         "fps": "24/1",
@@ -1121,7 +1121,7 @@
         "postAacPeakFfmpeg": 0.81287,
         "postAacPeakAfconvert": 0.81287
       },
-      "SCENE_02_BLOODLINE_VOW": {
+      "SCENE_02_FIRST_EBB": {
         "frames": 216,
         "expectedFrames": 216,
         "fps": "24/1",
@@ -1131,7 +1131,7 @@
         "postAacPeakFfmpeg": 0.82851,
         "postAacPeakAfconvert": 0.82847
       },
-      "SCENE_03_PLAYER_DEATH_MIDCASTLE": {
+      "SCENE_03_THE_FLOOD": {
         "frames": 105,
         "expectedFrames": 105,
         "fps": "30/1",
@@ -1141,7 +1141,7 @@
         "postAacPeakFfmpeg": 0.77217,
         "postAacPeakAfconvert": 0.76841
       },
-      "SCENE_04A_THRONE_CONFRONTATION_FIRST": {
+      "SCENE_04A_LANTERN_FIRST": {
         "frames": 625,
         "expectedFrames": 625,
         "fps": "30/1",
@@ -1151,7 +1151,7 @@
         "postAacPeakFfmpeg": 0.81929,
         "postAacPeakAfconvert": 0.81929
       },
-      "SCENE_04B_THRONE_CONFRONTATION_REBORN": {
+      "SCENE_04B_LANTERN_NEW_KEEPER": {
         "frames": 389,
         "expectedFrames": 389,
         "fps": "30/1",
@@ -1161,7 +1161,7 @@
         "postAacPeakFfmpeg": 0.80735,
         "postAacPeakAfconvert": 0.80735
       },
-      "SCENE_04C_THRONE_PLAYER_DEFEAT": {
+      "SCENE_04C_BLEACHED": {
         "frames": 349,
         "expectedFrames": 349,
         "fps": "30/1",
@@ -1171,7 +1171,7 @@
         "postAacPeakFfmpeg": 0.73811,
         "postAacPeakAfconvert": 0.74145
       },
-      "SCENE_05_JOIN_ME_DISARM_PROMPT": {
+      "SCENE_05_THE_LENS": {
         "frames": 338,
         "expectedFrames": 338,
         "fps": "30/1",
@@ -1181,7 +1181,7 @@
         "postAacPeakFfmpeg": 0.79149,
         "postAacPeakAfconvert": 0.79149
       },
-      "SCENE_05A_ENDING_A_COMPLIANCE": {
+      "SCENE_05A_ENDING_TEND": {
         "frames": 614,
         "expectedFrames": 614,
         "fps": "30/1",
@@ -1191,7 +1191,7 @@
         "postAacPeakFfmpeg": 0.81644,
         "postAacPeakAfconvert": 0.7846
       },
-      "SCENE_05B_REFUSE_JOIN_PHASE_2": {
+      "SCENE_05B_BREAK_PHASE_2": {
         "frames": 263,
         "expectedFrames": 263,
         "fps": "30/1",
@@ -1201,7 +1201,7 @@
         "postAacPeakFfmpeg": 0.78168,
         "postAacPeakAfconvert": 0.81371
       },
-      "SCENE_06_ENDING_B_USURPER": {
+      "SCENE_06_ENDING_BREAK": {
         "frames": 488,
         "expectedFrames": 488,
         "fps": "30/1",
@@ -1211,7 +1211,7 @@
         "postAacPeakFfmpeg": 0.79827,
         "postAacPeakAfconvert": 0.79828
       },
-      "SCENE_07A_OBELISK_ACTIVATE": {
+      "SCENE_07A_TIDE_DOOR": {
         "frames": 159,
         "expectedFrames": 159,
         "fps": "30/1",
@@ -1221,7 +1221,7 @@
         "postAacPeakFfmpeg": 0.80548,
         "postAacPeakAfconvert": 0.80148
       },
-      "SCENE_07B_KUERO_INTRO": {
+      "SCENE_07B_TALLYWIFE": {
         "frames": 136,
         "expectedFrames": 136,
         "fps": "30/1",
@@ -1231,7 +1231,7 @@
         "postAacPeakFfmpeg": 0.77361,
         "postAacPeakAfconvert": 0.77361
       },
-      "SCENE_07C_GORTOEL_INTRO": {
+      "SCENE_07C_WINDLASS": {
         "frames": 149,
         "expectedFrames": 149,
         "fps": "30/1",
@@ -1241,7 +1241,7 @@
         "postAacPeakFfmpeg": 0.77642,
         "postAacPeakAfconvert": 0.77855
       },
-      "SCENE_07D_EALOSEUM": {
+      "SCENE_07D_BRINER": {
         "frames": 475,
         "expectedFrames": 475,
         "fps": "30/1",
@@ -1251,7 +1251,7 @@
         "postAacPeakFfmpeg": 0.78696,
         "postAacPeakAfconvert": 0.78696
       },
-      "SCENE_08A_ZEROMECH_INTRO": {
+      "SCENE_08A_BELLMAN": {
         "frames": 165,
         "expectedFrames": 165,
         "fps": "30/1",
@@ -1261,7 +1261,7 @@
         "postAacPeakFfmpeg": 0.79004,
         "postAacPeakAfconvert": 0.79004
       },
-      "SCENE_08B_ARCHARIN_REVEAL": {
+      "SCENE_08B_THE_ROOT": {
         "frames": 1140,
         "expectedFrames": 1140,
         "fps": "30/1",
@@ -1271,7 +1271,7 @@
         "postAacPeakFfmpeg": 0.79443,
         "postAacPeakAfconvert": 0.79858
       },
-      "SCENE_08C_EARTH_MOON_HOLOGRAM": {
+      "SCENE_08C_DAWN_CAUSEWAY": {
         "frames": 520,
         "expectedFrames": 520,
         "fps": "30/1",

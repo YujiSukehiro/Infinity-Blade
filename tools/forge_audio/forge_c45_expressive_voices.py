@@ -138,7 +138,7 @@ EMOTION_MODES: List[str] = [
 ]
 
 ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
-    "SIRIS_DESCENDANT": {
+    "HERO_PILOT": {
         "ref_wav": "assets_src/voices/siris/actor_ref_blaidd.wav",
         "acoustic_voices": [("bm_lewis", 0.44), ("bm_george", 0.34), ("bm_daniel", 0.22)],
         "prosody_voices": [("bm_fable", 0.46), ("bm_lewis", 0.34), ("am_fenrir", 0.20)],
@@ -151,9 +151,9 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "wet": 0.06,
         "reverb": "citadel_stone",
         "human_double": False,
-        "probe_text": "Father, I will avenge you! Today your reign ends, God King!",
+        "probe_text": "Two hundred and twelve. Start again. Today your reign ends, Keeper!",
     },
-    "PROLOGUE_ANCESTOR": {
+    "WREN_MATE": {
         "ref_wav": "assets_src/voices/father/actor_ref_morgan_freeman.wav",
         "acoustic_voices": [("am_adam", 0.42), ("bm_daniel", 0.34), ("am_onyx", 0.24)],
         "prosody_voices": [("am_fenrir", 0.46), ("bm_fable", 0.34), ("am_puck", 0.20)],
@@ -166,9 +166,9 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "wet": 0.07,
         "reverb": "throne_sanctuary",
         "human_double": False,
-        "probe_text": "God King! Your tyranny ends today!",
+        "probe_text": "Pilot. The chart shows nothing on that bearing.",
     },
-    "RAIDRIAR_GOD_KING": {
+    "KEEPER_VOICE": {
         "ref_wav": "assets_src/voices/raidriar/actor_ref_death.wav",
         "acoustic_voices": [("am_onyx", 0.48), ("bm_lewis", 0.30), ("im_nicola", 0.22)],
         "prosody_voices": [("bm_lewis", 0.44), ("bm_fable", 0.36), ("am_fenrir", 0.20)],
@@ -183,7 +183,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "human_double": False,
         "probe_text": "It is not for one such as you to kill a god! Come!",
     },
-    "EALOSEUM_KING": {
+    "BRINER_VOICE": {
         "ref_wav": "assets_src/voices/ealoseum/actor_ref_gandalf.wav",
         "acoustic_voices": [("im_nicola", 0.42), ("am_onyx", 0.36), ("bm_daniel", 0.22)],
         "prosody_voices": [("bm_fable", 0.48), ("bm_lewis", 0.32), ("bm_george", 0.20)],
@@ -198,7 +198,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "human_double": False,
         "probe_text": "Come then, it is time for one of us to truly die.",
     },
-    "KUERO_KING": {
+    "TALLYWIFE_VOICE": {
         "ref_wav": "assets_src/voices/kuero/actor_ref_attenborough.wav",
         "acoustic_voices": [("bm_fable", 0.44), ("bm_lewis", 0.34), ("am_puck", 0.22)],
         "prosody_voices": [("bm_fable", 0.48), ("am_fenrir", 0.32), ("bm_lewis", 0.20)],
@@ -213,7 +213,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "human_double": False,
         "probe_text": "Freedom, bought in blood!",
     },
-    "GORTOEL_GIANT": {
+    "WINDLASS_VOICE": {
         "ref_wav": "assets_src/voices/gortoel/actor_ref_john_butler.wav",
         "acoustic_voices": [("am_onyx", 0.50), ("jm_kumo", 0.28), ("im_nicola", 0.22)],
         "prosody_voices": [("am_fenrir", 0.48), ("bm_fable", 0.32), ("am_santa", 0.20)],
@@ -228,7 +228,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "human_double": False,
         "probe_text": "Crush the mortal! I will crush your bones!",
     },
-    "ZERO_MECH_SYNTH": {
+    "BELLMAN_VOICE": {
         "ref_wav": "assets_src/voices/zero_mech/actor_ref_blaidd.wav",
         "acoustic_voices": [("am_echo", 0.42), ("am_onyx", 0.34), ("bm_daniel", 0.24)],
         "prosody_voices": [("am_fenrir", 0.44), ("bm_fable", 0.32), ("am_echo", 0.24)],
@@ -243,7 +243,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "human_double": True,
         "probe_text": "Zero Mek protocol active. Eliminate target!",
     },
-    "ARCHARIN_BLOOD_SLAVE": {
+    "CANTOR_VOICE": {
         "ref_wav": "assets_src/voices/worker/actor_ref_gandalf.wav",
         "acoustic_voices": [("bm_lewis", 0.46), ("bm_daniel", 0.30), ("im_nicola", 0.24)],
         "prosody_voices": [("bm_fable", 0.48), ("bm_lewis", 0.32), ("bm_george", 0.20)],
@@ -256,9 +256,9 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "wet": 0.07,
         "reverb": "rebirth_lab",
         "human_double": False,
-        "probe_text": "Our kin have served the God King well.",
+        "probe_text": "Our kin have served the Keeper well.",
     },
-    "TITAN_KNIGHT_TAUNT": {
+    "WRECKER_BARK": {
         "ref_wav": "assets_src/voices/titan/actor_ref_blaidd.wav",
         "acoustic_voices": [("am_fenrir", 0.42), ("bm_lewis", 0.34), ("bm_george", 0.24)],
         "prosody_voices": [("am_fenrir", 0.46), ("bm_fable", 0.34), ("bm_lewis", 0.20)],
@@ -271,7 +271,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "wet": 0.07,
         "reverb": "citadel_stone",
         "human_double": False,
-        "probe_text": "You cannot break the Deathless! Stand and fight!",
+        "probe_text": "You cannot break the Lamp Court! Stand and fight!",
     },
 }
 
@@ -279,167 +279,167 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
 # Bespoke dramatic acting direction for all 33 campaign VO lines:
 # (emotion, acting_script, f0_center_hz, speed, contour_gain, climax_pos, end_lift_st, chest_drive, cb_exaggeration)
 DRAMATIC_VO_33_SPECS: Dict[str, dict] = {
-    "vo_01_prologue_challenge": {
+    "vo_01_mate_chart_shows_nothing": {
         "emotion": "DEFIANT_CHALLENGE",
-        "script": "God King! Your tyranny ends today!",
+        "script": "Pilot. The chart shows nothing on that bearing.",
         "f0_hz": 114.0, "speed": 0.91, "contour_gain": 1.62, "climax_pos": 0.64, "end_lift_st": 0.0, "chest_drive": 0.48, "exag": 0.72,
     },
-    "vo_02_prologue_sacrifice_whisper": {
+    "vo_02_reeve_sea_collects": {
         "emotion": "SOVEREIGN_DISDAIN",
-        "script": "A worthy sacrifice... not yet.",
+        "script": "Wreck-taker. The sea collects its debt.",
         "f0_hz": 81.0, "speed": 0.89, "contour_gain": 1.58, "climax_pos": 0.34, "end_lift_st": -1.4, "chest_drive": 0.26, "exag": 0.58,
     },
-    "vo_03_cliff_avenge_vow": {
+    "vo_03_renn_two_hundred_twelve": {
         "emotion": "SOLEMN_VOW",
         "script": "Father... I will avenge you!",
         "f0_hz": 119.0, "speed": 0.89, "contour_gain": 1.64, "climax_pos": 0.66, "end_lift_st": 0.0, "chest_drive": 0.42, "exag": 0.68,
     },
-    "vo_04_titan_taunt_lamb": {
+    "vo_04_wrecker_bark_wreck_taker": {
         "emotion": "WRATHFUL_THUNDER",
-        "script": "Another lamb for the Master!",
+        "script": "Wreck-taker! Come on, wreck-taker!",
         "f0_hz": 104.0, "speed": 0.91, "contour_gain": 1.62, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.50, "exag": 0.74,
     },
-    "vo_05_titan_taunt_stones": {
+    "vo_05_wrecker_bark_flood_coming": {
         "emotion": "SOVEREIGN_DISDAIN",
         "script": "Your blood will stain these stones!",
         "f0_hz": 100.0, "speed": 0.91, "contour_gain": 1.60, "climax_pos": 0.62, "end_lift_st": 0.0, "chest_drive": 0.44, "exag": 0.68,
     },
-    "vo_06_titan_taunt_mortal": {
+    "vo_06_wrecker_bark_no_name": {
         "emotion": "WRATHFUL_THUNDER",
-        "script": "No mortal passes here!",
+        "script": "No name, no debt!",
         "f0_hz": 106.0, "speed": 0.90, "contour_gain": 1.64, "climax_pos": 0.58, "end_lift_st": 0.0, "chest_drive": 0.54, "exag": 0.76,
     },
-    "vo_07_titan_taunt_die": {
+    "vo_07_wrecker_bark_come_drowned": {
         "emotion": "WRATHFUL_THUNDER",
         "script": "Come then, little knight... die!",
         "f0_hz": 103.0, "speed": 0.89, "contour_gain": 1.66, "climax_pos": 0.72, "end_lift_st": 0.0, "chest_drive": 0.56, "exag": 0.78,
     },
-    "vo_08_raidriar_cycle": {
+    "vo_08_keeper_youre_early": {
         "emotion": "SOVEREIGN_DISDAIN",
         "script": "So... the cycle continues. Your bloodline has grown strong, yet you remain mortal.",
         "f0_hz": 88.0, "speed": 0.91, "contour_gain": 1.58, "climax_pos": 0.56, "end_lift_st": -1.2, "chest_drive": 0.36, "exag": 0.64,
     },
-    "vo_09_siris_reign_ends": {
+    "vo_09_renn_steering_at_you": {
         "emotion": "DEFIANT_CHALLENGE",
-        "script": "Today your reign ends, God King!",
+        "script": "Today your reign ends, Keeper!",
         "f0_hz": 120.0, "speed": 0.91, "contour_gain": 1.64, "climax_pos": 0.58, "end_lift_st": 0.0, "chest_drive": 0.52, "exag": 0.76,
     },
-    "vo_10_raidriar_kill_a_god": {
+    "vo_10_keeper_choose_where": {
         "emotion": "WRATHFUL_THUNDER",
         "script": "It is not for one such as you to kill a god! Come!",
         "f0_hz": 103.0, "speed": 0.91, "contour_gain": 1.68, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.60, "exag": 0.84,
     },
-    "vo_11_siris_how_killed_you": {
+    "vo_11_renn_marl_is_dead": {
         "emotion": "SHOCKED_CONFRONTATION",
-        "script": "How?! I killed you with my own hands!",
+        "script": "Marl is dead. I put her down myself.",
         "f0_hz": 124.0, "speed": 0.92, "contour_gain": 1.64, "climax_pos": 0.28, "end_lift_st": 0.0, "chest_drive": 0.52, "exag": 0.80,
     },
-    "vo_12_raidriar_death_cannot_hold": {
+    "vo_12_keeper_light_isnt": {
         "emotion": "WRATHFUL_THUNDER",
         "script": "Foolish mortal! Death cannot hold me! Now return what belongs to me!",
         "f0_hz": 91.0, "speed": 0.92, "contour_gain": 1.62, "climax_pos": 0.48, "end_lift_st": 0.0, "chest_drive": 0.54, "exag": 0.78,
     },
-    "vo_13_raidriar_ancestors_end": {
+    "vo_13_keeper_not_one_ship": {
         "emotion": "SOVEREIGN_DISDAIN",
         "script": "The same end as your ancestors before you. Perhaps the next generation will prove worthy.",
         "f0_hz": 87.0, "speed": 0.92, "contour_gain": 1.58, "climax_pos": 0.62, "end_lift_st": -0.8, "chest_drive": 0.34, "exag": 0.62,
     },
-    "vo_14_raidriar_join_me_offer": {
+    "vo_14_keeper_want_trimming": {
         "emotion": "TACTICAL_COMMAND",
         "script": "Wait! You have proven your worth. Join me, serve at my side!",
         "f0_hz": 92.0, "speed": 0.91, "contour_gain": 1.60, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.48, "exag": 0.72,
     },
-    "vo_15_raidriar_ending_a_champion": {
+    "vo_15_keeper_false_light_true_light": {
         "emotion": "ANCIENT_MENACE",
-        "script": "I was once a mortal, much like you. But there are things out there... worse than me. To fight them, I need a strong champion by my side.",
+        "script": "False light, true light: light. Lift the crown. There — a ship is already altering course toward you. Count them as they come, Keeper. You won't need the names any more.",
         "f0_hz": 88.0, "speed": 0.95, "contour_gain": 1.58, "climax_pos": 0.54, "end_lift_st": 0.0, "chest_drive": 0.40, "exag": 0.66,
     },
-    "vo_16_siris_refuse_join": {
+    "vo_16_renn_its_warm": {
         "emotion": "DEFIANT_CHALLENGE",
-        "script": "Never! I will only see you dead!",
+        "script": "It's warm. Of course it's warm.",
         "f0_hz": 122.0, "speed": 0.90, "contour_gain": 1.66, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.56, "exag": 0.82,
     },
-    "vo_17_raidriar_then_die": {
+    "vo_17_keeper_hands_off_light": {
         "emotion": "WRATHFUL_THUNDER",
         "script": "Then die, like all the rest!",
         "f0_hz": 97.0, "speed": 0.90, "contour_gain": 1.72, "climax_pos": 0.38, "end_lift_st": 0.0, "chest_drive": 0.62, "exag": 0.86,
     },
-    "vo_18_raidriar_victor_spoils": {
+    "vo_18_keeper_look_down": {
         "emotion": "SOLEMN_VOW",
         "script": "To the victor go the spoils... We will meet again.",
         "f0_hz": 85.0, "speed": 0.89, "contour_gain": 1.58, "climax_pos": 0.40, "end_lift_st": -0.6, "chest_drive": 0.34, "exag": 0.62,
     },
-    "vo_19_kuero_warcry": {
+    "vo_19_tallywife_lot_213": {
         "emotion": "WRATHFUL_THUNDER",
-        "script": "Freedom... bought in blood!",
+        "script": "Lot two-thirteen. One pilot, water-damaged. Do I hear an opening bid?",
         "f0_hz": 124.0, "speed": 0.89, "contour_gain": 1.72, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.54, "exag": 0.78,
     },
-    "vo_20_gortoel_roar": {
+    "vo_20_windlass_ebb_flood": {
         "emotion": "WRATHFUL_THUNDER",
-        "script": "Crush the mortal!",
+        "script": "Ebb... flood... ebb...",
         "f0_hz": 92.0, "speed": 0.89, "contour_gain": 1.70, "climax_pos": 0.44, "end_lift_st": 1.0, "chest_drive": 0.62, "exag": 0.84,
     },
-    "vo_21_ealoseum_found_a_way": {
+    "vo_21_briner_piece_of_it": {
         "emotion": "SHOCKED_CONFRONTATION",
-        "script": "He's found a way, hasn't he?",
+        "script": "You're carrying a piece of it, aren't you?",
         "f0_hz": 91.0, "speed": 0.89, "contour_gain": 1.62, "climax_pos": 0.74, "end_lift_st": 2.4, "chest_drive": 0.36, "exag": 0.66,
     },
-    "vo_22_siris_who_imprisoned": {
+    "vo_22_renn_what_is_kept": {
         "emotion": "SHOCKED_CONFRONTATION",
-        "script": "Who are you? Why are you imprisoned here?",
+        "script": "What are you keeping down here?",
         "f0_hz": 118.0, "speed": 0.92, "contour_gain": 1.60, "climax_pos": 0.70, "end_lift_st": 2.2, "chest_drive": 0.42, "exag": 0.70,
     },
-    "vo_23_ealoseum_puppet_truly_die": {
+    "vo_23_briner_kept_in_salt": {
         "emotion": "ANCIENT_MENACE",
         "script": "The blade you hold, do you know what it means? What it's capable of? No... I see you are merely a puppet. Come then, it is time for one of us to truly die.",
         "f0_hz": 89.0, "speed": 0.99, "contour_gain": 1.62, "climax_pos": 0.44, "end_lift_st": 0.0, "chest_drive": 0.44, "exag": 0.70,
     },
-    "vo_24_zeromech_engage": {
+    "vo_24_bellman_nine_bells": {
         "emotion": "TACTICAL_COMMAND",
         "script": "Zero Mek protocol active. Eliminate target!",
         "f0_hz": 98.0, "speed": 0.91, "contour_gain": 1.56, "climax_pos": 0.70, "end_lift_st": 0.0, "chest_drive": 0.48, "exag": 0.60,
     },
-    "vo_25_archarin_bloodline_strong": {
+    "vo_25_cantor_true_eye": {
         "emotion": "ANCIENT_MENACE",
         "script": "Heh... the bloodline has indeed grown strong. You are most impressive.",
         "f0_hz": 102.0, "speed": 0.91, "contour_gain": 1.60, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.40, "exag": 0.68,
     },
-    "vo_26_siris_wha_who": {
+    "vo_26_renn_what_is_it": {
         "emotion": "SHOCKED_CONFRONTATION",
-        "script": "Wha... Who are you?",
+        "script": "That stalk. What is it?",
         "f0_hz": 118.0, "speed": 0.88, "contour_gain": 1.64, "climax_pos": 0.72, "end_lift_st": 2.4, "chest_drive": 0.44, "exag": 0.74,
     },
-    "vo_27_archarin_our_kin_served": {
+    "vo_27_cantor_where_its_feeding": {
         "emotion": "ANCIENT_MENACE",
-        "script": "Our kin have served the God King well. We have tempered the Blade, and proven its power by killing the Deathless imprisoned here.",
+        "script": "Our kin have served the Keeper well. We have tempered the Blade, and proven its power by killing the Lamp Court imprisoned here.",
         "f0_hz": 99.0, "speed": 1.00, "contour_gain": 1.60, "climax_pos": 0.56, "end_lift_st": 0.0, "chest_drive": 0.40, "exag": 0.66,
     },
-    "vo_28_siris_who_are_you_shout": {
+    "vo_28_renn_name_it": {
         "emotion": "WRATHFUL_THUNDER",
         "script": "Who are you?!",
         "f0_hz": 130.0, "speed": 0.86, "contour_gain": 1.72, "climax_pos": 0.68, "end_lift_st": 2.4, "chest_drive": 0.62, "exag": 0.88,
     },
-    "vo_29_archarin_chose_to_serve": {
+    "vo_29_cantor_sing_the_bearing": {
         "emotion": "ANCIENT_MENACE",
         "script": "I was... chosen. Offered a choice! I chose to serve, to taste immortality, to unlock the power of the sword and return it to our Master!",
         "f0_hz": 101.0, "speed": 1.01, "contour_gain": 1.64, "climax_pos": 0.62, "end_lift_st": 0.0, "chest_drive": 0.46, "exag": 0.72,
     },
-    "vo_30_siris_god_king_dead": {
+    "vo_30_renn_answer_for_them": {
         "emotion": "DEFIANT_CHALLENGE",
-        "script": "The God King is dead! Killed by this very blade!",
+        "script": "the Keeper is dead! Killed by this very blade!",
         "f0_hz": 120.0, "speed": 0.93, "contour_gain": 1.66, "climax_pos": 0.46, "end_lift_st": 0.0, "chest_drive": 0.54, "exag": 0.78,
     },
-    "vo_31_archarin_blind_fool": {
+    "vo_31_cantor_read_the_flags": {
         "emotion": "SOVEREIGN_DISDAIN",
         "script": "Humf! You are a fool, blind to the truth of the world around you.",
         "f0_hz": 100.0, "speed": 0.98, "contour_gain": 1.62, "climax_pos": 0.48, "end_lift_st": 0.0, "chest_drive": 0.44, "exag": 0.70,
     },
-    "vo_32_archarin_master_avenge": {
+    "vo_32_cantor_another_light": {
         "emotion": "SOLEMN_VOW",
-        "script": "My Master... will avenge me... He lives even now...",
+        "script": "Cut it, then... there is always another light, further up the coast...",
         "f0_hz": 94.0, "speed": 0.88, "contour_gain": 1.58, "climax_pos": 0.46, "end_lift_st": -1.2, "chest_drive": 0.30, "exag": 0.64,
     },
-    "vo_33_siris_ill_be_waiting": {
+    "vo_33_renn_then_ill_walk": {
         "emotion": "SOLEMN_VOW",
         "script": "Tell him... I'll be waiting.",
         "f0_hz": 112.0, "speed": 0.87, "contour_gain": 1.64, "climax_pos": 0.60, "end_lift_st": -1.0, "chest_drive": 0.38, "exag": 0.66,
@@ -449,44 +449,44 @@ DRAMATIC_VO_33_SPECS: Dict[str, dict] = {
 # All 10 spoken combat taunts (`public/assets/audio/sfx/vox_taunt_*.m4a`):
 DRAMATIC_TAUNT_10_SPECS: List[dict] = [
     {
-        "id": "vox_taunt_raidriar_01", "role": "RAIDRIAR_GOD_KING", "emotion": "WRATHFUL_THUNDER",
-        "script": "Kneel before the God King!", "f0_hz": 92.0, "speed": 0.89, "contour_gain": 1.62, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.58,
+        "id": "vox_taunt_raidriar_01", "role": "KEEPER_VOICE", "emotion": "WRATHFUL_THUNDER",
+        "script": "Eyes to the Light!", "f0_hz": 92.0, "speed": 0.89, "contour_gain": 1.62, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.58,
     },
     {
-        "id": "vox_taunt_raidriar_02", "role": "RAIDRIAR_GOD_KING", "emotion": "WRATHFUL_THUNDER",
-        "script": "Your bloodline ends here!", "f0_hz": 94.0, "speed": 0.90, "contour_gain": 1.62, "climax_pos": 0.64, "end_lift_st": 0.0, "chest_drive": 0.58,
+        "id": "vox_taunt_raidriar_02", "role": "KEEPER_VOICE", "emotion": "WRATHFUL_THUNDER",
+        "script": "The flood takes you here!", "f0_hz": 94.0, "speed": 0.90, "contour_gain": 1.62, "climax_pos": 0.64, "end_lift_st": 0.0, "chest_drive": 0.58,
     },
     {
-        "id": "vox_taunt_raidriar_03", "role": "RAIDRIAR_GOD_KING", "emotion": "SOVEREIGN_DISDAIN",
-        "script": "Predictable, mortal!", "f0_hz": 90.0, "speed": 0.89, "contour_gain": 1.60, "climax_pos": 0.38, "end_lift_st": 0.0, "chest_drive": 0.48,
+        "id": "vox_taunt_raidriar_03", "role": "KEEPER_VOICE", "emotion": "SOVEREIGN_DISDAIN",
+        "script": "Predictable, pilot!", "f0_hz": 90.0, "speed": 0.89, "contour_gain": 1.60, "climax_pos": 0.38, "end_lift_st": 0.0, "chest_drive": 0.48,
     },
     {
-        "id": "vox_taunt_raidriar_04", "role": "RAIDRIAR_GOD_KING", "emotion": "WRATHFUL_THUNDER",
+        "id": "vox_taunt_raidriar_04", "role": "KEEPER_VOICE", "emotion": "WRATHFUL_THUNDER",
         "script": "Face Ebbsworn!", "f0_hz": 93.0, "speed": 0.89, "contour_gain": 1.64, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.60,
     },
     {
-        "id": "vox_taunt_knight_01", "role": "TITAN_KNIGHT_TAUNT", "emotion": "DEFIANT_CHALLENGE",
+        "id": "vox_taunt_knight_01", "role": "WRECKER_BARK", "emotion": "DEFIANT_CHALLENGE",
         "script": "Show me your steel!", "f0_hz": 106.0, "speed": 0.90, "contour_gain": 1.62, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.54,
     },
     {
-        "id": "vox_taunt_knight_02", "role": "TITAN_KNIGHT_TAUNT", "emotion": "SHOCKED_CONFRONTATION",
-        "script": "Is that all you carry, mortal?", "f0_hz": 104.0, "speed": 0.91, "contour_gain": 1.62, "climax_pos": 0.68, "end_lift_st": 2.2, "chest_drive": 0.50,
+        "id": "vox_taunt_knight_02", "role": "WRECKER_BARK", "emotion": "SHOCKED_CONFRONTATION",
+        "script": "Is that all you carry, drowned one?", "f0_hz": 104.0, "speed": 0.91, "contour_gain": 1.62, "climax_pos": 0.68, "end_lift_st": 2.2, "chest_drive": 0.50,
     },
     {
-        "id": "vox_taunt_knight_03", "role": "TITAN_KNIGHT_TAUNT", "emotion": "WRATHFUL_THUNDER",
-        "script": "You cannot break the Deathless!", "f0_hz": 103.0, "speed": 0.90, "contour_gain": 1.62, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.56,
+        "id": "vox_taunt_knight_03", "role": "WRECKER_BARK", "emotion": "WRATHFUL_THUNDER",
+        "script": "You cannot break the Lamp Court!", "f0_hz": 103.0, "speed": 0.90, "contour_gain": 1.62, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.56,
     },
     {
-        "id": "vox_taunt_knight_04", "role": "TITAN_KNIGHT_TAUNT", "emotion": "WRATHFUL_THUNDER",
+        "id": "vox_taunt_knight_04", "role": "WRECKER_BARK", "emotion": "WRATHFUL_THUNDER",
         "script": "Stand and fight!", "f0_hz": 106.0, "speed": 0.89, "contour_gain": 1.64, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.58,
     },
     {
-        "id": "vox_taunt_brute_01", "role": "GORTOEL_GIANT", "emotion": "WRATHFUL_THUNDER",
+        "id": "vox_taunt_brute_01", "role": "WINDLASS_VOICE", "emotion": "WRATHFUL_THUNDER",
         "script": "I will crush your bones!", "f0_hz": 84.0, "speed": 0.87, "contour_gain": 1.64, "climax_pos": 0.56, "end_lift_st": 0.0, "chest_drive": 0.62,
     },
     {
-        "id": "vox_taunt_brute_02", "role": "GORTOEL_GIANT", "emotion": "WRATHFUL_THUNDER",
-        "script": "Bleed for the Citadel!", "f0_hz": 93.0, "speed": 0.86, "contour_gain": 1.62, "climax_pos": 0.60, "end_lift_st": 1.2, "chest_drive": 0.60,
+        "id": "vox_taunt_brute_02", "role": "WINDLASS_VOICE", "emotion": "WRATHFUL_THUNDER",
+        "script": "Bleed for the Stack!", "f0_hz": 93.0, "speed": 0.86, "contour_gain": 1.62, "climax_pos": 0.60, "end_lift_st": 1.2, "chest_drive": 0.60,
     },
 ]
 
@@ -742,9 +742,9 @@ def train_stage1_expressive_prosody_predictor(model, raw_voices: dict, steps: in
 
     probes = [
         ("WRATHFUL_THUNDER", "It is not for one such as you to kill a god! Come!", "en-us", "bm_lewis", 4.8, 1.85),
-        ("DEFIANT_CHALLENGE", "God King! Your tyranny ends today!", "en-us", "bm_fable", 4.5, 1.70),
+        ("DEFIANT_CHALLENGE", "Pilot. The chart shows nothing on that bearing.", "en-us", "bm_fable", 4.5, 1.70),
         ("SOVEREIGN_DISDAIN", "So, the cycle continues. Yet you remain mortal.", "en-gb", "bm_lewis", 3.9, 1.45),
-        ("SOLEMN_VOW", "Father, I will avenge you! Tell him I'll be waiting.", "en-gb", "bm_fable", 4.1, 1.50),
+        ("SOLEMN_VOW", "Two hundred and twelve. Start again. Tell him I'll be waiting.", "en-gb", "bm_fable", 4.1, 1.50),
         ("SHOCKED_CONFRONTATION", "How?! I killed you with my own hands! Who are you?!", "en-gb", "am_fenrir", 4.9, 1.80),
         ("ANCIENT_MENACE", "I chose to serve, to taste immortality and return it to our Master!", "en-gb", "bm_fable", 4.3, 1.60),
         ("TACTICAL_COMMAND", "Wait! Join me, serve at my side! Eliminate target!", "en-us", "am_fenrir", 4.0, 1.55),
@@ -1155,7 +1155,7 @@ def train_stage3_chatterbox_and_qwen3_llm_weights(steps: int = 90) -> dict:
     cb_spk_delta = nn.Parameter(torch.zeros((n_roles, 256), dtype=torch.float32))
     cb_emo_fc_delta = nn.Parameter(torch.zeros_like(cb_emo_fc_base))
     cb_emo_traj = nn.Parameter(
-        torch.tensor([[0.54, 0.78, 0.62] if rid != "ZERO_MECH_SYNTH" else [0.44, 0.60, 0.50] for rid in role_ids], dtype=torch.float32)
+        torch.tensor([[0.54, 0.78, 0.62] if rid != "BELLMAN_VOICE" else [0.44, 0.60, 0.50] for rid in role_ids], dtype=torch.float32)
     )
 
     params = [qwen_mix_logits, qwen_res_A, qwen_res_B, cb_spk_delta, cb_emo_fc_delta, cb_emo_traj]

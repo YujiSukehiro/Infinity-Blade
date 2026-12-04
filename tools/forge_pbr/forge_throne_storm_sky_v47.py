@@ -4,7 +4,7 @@ v47 Midnight Slate-Blue Thunderstorm & Silver-Blue Lightning Panorama Forger
 (`tools/forge_pbr/forge_throne_storm_sky_v47.py`)
 
 Upgrades `public/assets/textures/sky_throne_golden.webp` (exact `4096x2048` equirectangular,
-horizontally 100% seamless) from legacy yellow-orange soup into the Veo 3.1 Throne Sanctuary
+horizontally 100% seamless) from legacy yellow-orange soup into the Veo 3.1 Lantern Room
 palette (`#0d1522` .. `#1e2d42` midnight storm-slate thunderheads + crisp silver-blue
 lightning shafts & luminous storm-cloud corona matching `final_step_284.png` & `final_step_339.png`).
 """
@@ -98,7 +98,7 @@ def main() -> None:
 
     cliffs = np.asarray(cliffs_img, dtype=np.float32) / 255.0
     lum_base = 0.2126 * cliffs[..., 0] + 0.7152 * cliffs[..., 1] + 0.0722 * cliffs[..., 2]
-    # Combine two counter-rolled storm-cloud layers so Throne Sanctuary has bespoke thunderheads
+    # Combine two counter-rolled storm-cloud layers so Lantern Room has bespoke thunderheads
     lum_a = np.roll(lum_base, 1480, axis=1)
     lum_b = np.roll(lum_base[:, ::-1], 620, axis=1)
 
@@ -122,7 +122,7 @@ def main() -> None:
     g *= v_env
     b *= v_env
 
-    # Carve crisp silver-blue forked lightning shafts visible behind the Throne Sanctuary arches
+    # Carve crisp silver-blue forked lightning shafts visible behind the Lantern Room arches
     # Camera in NODE_00 looks along -Z (`az = 0 -> u = 0.50`, with side arches around `u = 0.43..0.57`)
     rng = np.random.default_rng(4700)
     bolts = np.zeros((h, w), dtype=np.float32)

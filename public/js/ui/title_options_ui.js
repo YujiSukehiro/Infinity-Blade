@@ -1,7 +1,7 @@
 /**
  * Ebbsworn — Title & Options 5-Slot Save Backup Helper (`title_options_ui.js`)
  * Provides shared DOM markup and event wiring for `[data-export-save]` and `[data-import-save]`
- * across both the Title Screen top bar and the Store `OPTIONS & LINEAGE SETTINGS` modal.
+ * across both the Title Screen top bar and the Store `OPTIONS & MUSTER SETTINGS` modal.
  */
 
 export { TitleScreen } from "./title_screen.js";
@@ -193,7 +193,7 @@ export function mountSaveSlotsModal(
   backdrop.setAttribute("data-save-slots-modal", "1");
   backdrop.setAttribute("role", "dialog");
   backdrop.setAttribute("aria-modal", "true");
-  backdrop.setAttribute("aria-label", "5-Slot Bloodline Save Selector");
+  backdrop.setAttribute("aria-label", "5-Slot Ebb Save Selector");
 
   const card = doc.createElement("div");
   card.className = "ib-panel ib-panel-gold ib-modal-card";
@@ -201,7 +201,7 @@ export function mountSaveSlotsModal(
 
   const title = doc.createElement("div");
   title.className = "ib-dialog-title";
-  title.textContent = "SELECT BLOODLINE SAVE SLOT (1–5)";
+  title.textContent = "SELECT EBB SAVE SLOT (1–5)";
 
   const list = doc.createElement("div");
   list.className = "ib-save-slots-list";
@@ -210,7 +210,7 @@ export function mountSaveSlotsModal(
       ? slots
       : [1, 2, 3, 4, 5].map((n) => ({
           slot: n,
-          label: n === activeSlot ? `Slot ${n} — Active Lineage` : `Slot ${n} — Empty`,
+          label: n === activeSlot ? `Slot ${n} — Active Muster` : `Slot ${n} — Empty`,
         }));
 
   for (const sl of normalizedSlots) {

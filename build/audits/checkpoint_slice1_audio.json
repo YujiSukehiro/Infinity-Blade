@@ -205,14 +205,14 @@
       },
       "completedAt": "2026-12-02T23:20:22-0700"
     },
-    "scene_SCENE_01_PROLOGUE_INTRO": {
+    "scene_SCENE_01_FALSE_LIGHT": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_a_audio_masters/SCENE_01_PROLOGUE_INTRO.wav": "0d4b941cf898b905bc7990a36a8fac887d4f54b2305dd56d8e32e21a72c54233",
-        "public/assets/audio/cutscenes/SCENE_01_PROLOGUE_INTRO.m4a": "4e1ff46282237605770ec377e786be93e5e2993182d3e4cacdeebbe4673fc037"
+        "build/forge_raw/phase_a_audio_masters/SCENE_01_FALSE_LIGHT.wav": "0d4b941cf898b905bc7990a36a8fac887d4f54b2305dd56d8e32e21a72c54233",
+        "public/assets/audio/cutscenes/SCENE_01_FALSE_LIGHT.m4a": "4e1ff46282237605770ec377e786be93e5e2993182d3e4cacdeebbe4673fc037"
       },
       "details": {
-        "sceneId": "SCENE_01_PROLOGUE_INTRO",
+        "sceneId": "SCENE_01_FALSE_LIGHT",
         "frames": 837,
         "durationSec": 34.875,
         "samples": 1537988,
@@ -500,8 +500,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeech": 0
         },
-        "wav": "build/forge_raw/phase_a_audio_masters/SCENE_01_PROLOGUE_INTRO.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_01_PROLOGUE_INTRO.m4a",
+        "wav": "build/forge_raw/phase_a_audio_masters/SCENE_01_FALSE_LIGHT.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_01_FALSE_LIGHT.m4a",
         "finalLinearTrim": 1.0,
         "m4aLinearTrimDb": 0.0,
         "wavSamples": 1537988,
@@ -519,14 +519,14 @@
       },
       "completedAt": "2026-12-02T23:24:28-0700"
     },
-    "scene_SCENE_01_EXECUTION": {
+    "scene_SCENE_01B_BOARDING": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_a_audio_masters/SCENE_01_EXECUTION.wav": "d1acd3386001efbe397efa63e643e866ff7ac956f009405dd866bdaf18ec8909",
-        "public/assets/audio/cutscenes/SCENE_01_EXECUTION.m4a": "eee6849acf71ebe57475211cf3af43f2f2ac776a266df888d514be851d6f136c"
+        "build/forge_raw/phase_a_audio_masters/SCENE_01B_BOARDING.wav": "d1acd3386001efbe397efa63e643e866ff7ac956f009405dd866bdaf18ec8909",
+        "public/assets/audio/cutscenes/SCENE_01B_BOARDING.m4a": "eee6849acf71ebe57475211cf3af43f2f2ac776a266df888d514be851d6f136c"
       },
       "details": {
-        "sceneId": "SCENE_01_EXECUTION",
+        "sceneId": "SCENE_01B_BOARDING",
         "frames": 369,
         "durationSec": 15.375,
         "samples": 678038,
@@ -777,8 +777,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeech": 0
         },
-        "wav": "build/forge_raw/phase_a_audio_masters/SCENE_01_EXECUTION.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_01_EXECUTION.m4a",
+        "wav": "build/forge_raw/phase_a_audio_masters/SCENE_01B_BOARDING.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_01B_BOARDING.m4a",
         "finalLinearTrim": 0.96152,
         "m4aLinearTrimDb": -0.341,
         "wavSamples": 678038,
@@ -796,14 +796,14 @@
       },
       "completedAt": "2026-12-02T23:24:47-0700"
     },
-    "scene_SCENE_02_BLOODLINE_VOW": {
+    "scene_SCENE_02_FIRST_EBB": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_a_audio_masters/SCENE_02_BLOODLINE_VOW.wav": "ae7d9bc321ba0127ee4b91ee4a59745c5a16b8d741b5962cf795c3f62f0eb7ef",
-        "public/assets/audio/cutscenes/SCENE_02_BLOODLINE_VOW.m4a": "d71bd934e01f8ecf99a6582e6b8c182a2e0308a21befc57c84dcccee0d5786de"
+        "build/forge_raw/phase_a_audio_masters/SCENE_02_FIRST_EBB.wav": "ae7d9bc321ba0127ee4b91ee4a59745c5a16b8d741b5962cf795c3f62f0eb7ef",
+        "public/assets/audio/cutscenes/SCENE_02_FIRST_EBB.m4a": "d71bd934e01f8ecf99a6582e6b8c182a2e0308a21befc57c84dcccee0d5786de"
       },
       "details": {
-        "sceneId": "SCENE_02_BLOODLINE_VOW",
+        "sceneId": "SCENE_02_FIRST_EBB",
         "frames": 216,
         "durationSec": 9.0,
         "samples": 396900,
@@ -941,8 +941,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeech": 0
         },
-        "wav": "build/forge_raw/phase_a_audio_masters/SCENE_02_BLOODLINE_VOW.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_02_BLOODLINE_VOW.m4a",
+        "wav": "build/forge_raw/phase_a_audio_masters/SCENE_02_FIRST_EBB.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_02_FIRST_EBB.m4a",
         "finalLinearTrim": 1.0,
         "m4aLinearTrimDb": 0.0,
         "wavSamples": 396900,
@@ -996,14 +996,14 @@
         "faststart": true,
         "ok": true
       },
-      "build/forge_raw/phase_a_audio_masters/SCENE_01_PROLOGUE_INTRO.wav": {
+      "build/forge_raw/phase_a_audio_masters/SCENE_01_FALSE_LIGHT.wav": {
         "exists": true,
         "shaMatch": true,
         "peak": 0.800018,
         "durationSec": 34.875,
         "ok": true
       },
-      "public/assets/audio/cutscenes/SCENE_01_PROLOGUE_INTRO.m4a": {
+      "public/assets/audio/cutscenes/SCENE_01_FALSE_LIGHT.m4a": {
         "exists": true,
         "shaMatch": true,
         "postAacPeak": 0.815052,
@@ -1011,14 +1011,14 @@
         "faststart": true,
         "ok": true
       },
-      "build/forge_raw/phase_a_audio_masters/SCENE_01_EXECUTION.wav": {
+      "build/forge_raw/phase_a_audio_masters/SCENE_01B_BOARDING.wav": {
         "exists": true,
         "shaMatch": true,
         "peak": 0.800018,
         "durationSec": 15.375,
         "ok": true
       },
-      "public/assets/audio/cutscenes/SCENE_01_EXECUTION.m4a": {
+      "public/assets/audio/cutscenes/SCENE_01B_BOARDING.m4a": {
         "exists": true,
         "shaMatch": true,
         "postAacPeak": 0.793186,
@@ -1026,14 +1026,14 @@
         "faststart": true,
         "ok": true
       },
-      "build/forge_raw/phase_a_audio_masters/SCENE_02_BLOODLINE_VOW.wav": {
+      "build/forge_raw/phase_a_audio_masters/SCENE_02_FIRST_EBB.wav": {
         "exists": true,
         "shaMatch": true,
         "peak": 0.799988,
         "durationSec": 9.0,
         "ok": true
       },
-      "public/assets/audio/cutscenes/SCENE_02_BLOODLINE_VOW.m4a": {
+      "public/assets/audio/cutscenes/SCENE_02_FIRST_EBB.m4a": {
         "exists": true,
         "shaMatch": true,
         "postAacPeak": 0.797129,

@@ -4,7 +4,7 @@ Cycle 06 Automated 81-File Audio Mastering & 18-Cutscene Beat Integrity Auditor
 (`tools/qa/audit_audio_and_cutscenes.py`)
 
 Audits ALL 81 `.m4a` audio assets under `public/assets/audio/`:
-  - 33 Spoken Neural Pangean VO lines (`public/assets/audio/vo/vo_01..33.m4a`)
+  - 33 Spoken Neural Skerrant VO lines (`public/assets/audio/vo/vo_01..33.m4a`)
   - 37 Combat, UI & Ambient SFX cues (`public/assets/audio/sfx/*.m4a`)
   - 11 Adaptive Soundtrack Music stems (`public/assets/audio/music/track_01..11.m4a`)
   = 81 total `.m4a` files
@@ -438,7 +438,7 @@ def run_audit() -> tuple[dict, list[str]]:
     # 4. Verify all 18 Cutscenes & every single beat (`53` beats + compiled timeline beats)
     valid_music_ids = {f"track_{i:02d}" for i in range(1, 12)}
     playable_kinds = {"dialogue", "action", "gesture", "camera_crane", "camera_orbit"}
-    siris_profiles = {"SIRIS_DESCENDANT", "PROLOGUE_ANCESTOR"}
+    siris_profiles = {"HERO_PILOT", "WREN_MATE"}
 
     total_beats = 0
     playable_beats = 0
@@ -529,7 +529,7 @@ def run_audit() -> tuple[dict, list[str]]:
                 if len(beat.get("choices", [])) != 2:
                     all_errors.append(f"{sid}[{b_idx}] (diegetic_3d_choice): expected 2 choices")
             elif kind == "roll_credits":
-                if beat.get("endingCode") not in {"ENDING_A", "ENDING_B", "ENDING_C"}:
+                if beat.get("endingCode") not in {"ENDING_TEND", "ENDING_BREAK", "ENDING_ROOT"}:
                     all_errors.append(f"{sid}[{b_idx}] (roll_credits): invalid endingCode")
             else:
                 all_errors.append(f"{sid}[{b_idx}]: unknown beat kind '{kind}'")

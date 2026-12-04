@@ -796,7 +796,7 @@ test('1. Viewport 1 — iPhone Landscape Emulator (932x430, DPR 3, Touch, humanL
     assert.equal(iphone.win.devicePixelRatio, 3.0);
     assert.equal(game._viewportWidth(), 932);
     assert.equal(game._viewportHeight(), 430);
-    assert.equal(game.slot.prologueCompleted, false, '?fresh=1 must start on fresh Bloodline 1 Prologue');
+    assert.equal(game.slot.prologueCompleted, false, '?fresh=1 must start on fresh Ebb 1 Prologue');
     assert.ok(game.playtestBot, '?bot=human must instantiate HumanPlaytestBot');
     assert.equal(game.playtestBot.humanLatencyMs, 250, '?human_latency=250 must enforce 250ms perceptual delay');
 
@@ -834,7 +834,7 @@ test('1. Viewport 1 — iPhone Landscape Emulator (932x430, DPR 3, Touch, humanL
     assert.equal(iphoneSummary.completed, true);
     assert.equal(iphoneSummary.currentStage, '22_COMPLETE');
     assert.equal(iphoneSummary.impossibleWindupsObserved, 0, `Expected 0 impossible windups on iPhone 932x430, got ${iphoneSummary.impossibleWindupsObserved}`);
-    assert.ok(iphoneSummary.windupsAudited > 0, 'Expected live Titan windups audited during iPhone playthrough');
+    assert.ok(iphoneSummary.windupsAudited > 0, 'Expected live Wrecker windups audited during iPhone playthrough');
     assert.ok(iphoneSummary.parriesLanded >= 1, `Expected parriesLanded >= 1, got ${iphoneSummary.parriesLanded}`);
     assert.ok(iphoneSummary.ripostesLanded >= 1, `Expected ripostesLanded >= 1, got ${iphoneSummary.ripostesLanded}`);
     assert.ok(iphoneSummary.dodgesSucceeded >= 1, `Expected dodgesSucceeded >= 1, got ${iphoneSummary.dodgesSucceeded}`);
@@ -905,8 +905,8 @@ test('1. Viewport 1 — iPhone Landscape Emulator (932x430, DPR 3, Touch, humanL
       [
         ['Player HP Wing', queryVisible(iphone.uiRoot, '.ib-hp-wing-left')],
         ['Top Sword Pause Notch', queryVisible(iphone.uiRoot, '.ib-top-sword-notch')],
-        ['Titan HP Wing', queryVisible(iphone.uiRoot, '.ib-hp-wing-right')],
-        ['Titan Meta Strip', queryVisible(iphone.uiRoot, '.ib-titan-meta-strip')],
+        ['Wrecker HP Wing', queryVisible(iphone.uiRoot, '.ib-hp-wing-right')],
+        ['Wrecker Meta Strip', queryVisible(iphone.uiRoot, '.ib-titan-meta-strip')],
         ['Super Orb', queryVisible(iphone.uiRoot, '[data-super-btn]')],
         ['Magic Orb', queryVisible(iphone.uiRoot, '[data-magic-btn]')],
         ['Dodge Left', queryVisible(iphone.uiRoot, '[data-dodge-left]')],
@@ -1123,7 +1123,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     tapKey('Escape');
     assert.equal(mac.uiRoot.querySelector('[data-achievements-modal]'), null, 'Escape must close Achievements modal');
 
-    // Start Solo Campaign -> Prologue Intro Cutscene -> Dark Knight Duel via Mac Left-Mouse Drag!
+    // Start Solo Campaign -> Prologue Intro Cutscene -> Shingle Reeve Duel via Mac Left-Mouse Drag!
     const soloBtn = findVisibleButtonByText('SOLO CAMPAIGN');
     assert.ok(soloBtn, 'Expected SOLO CAMPAIGN button on 1440x900 Title Screen');
     mouseClickEl(soloBtn);
@@ -1141,7 +1141,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     assert.equal(game.phase, 'COMBAT');
     assert.equal(game.slot.currentNodeId, 'NODE_00');
 
-    // Fight Prologue Dark Knight strictly respecting >= 250ms perceptual reaction delay using Left-Mouse Drag!
+    // Fight Prologue Shingle Reeve strictly respecting >= 250ms perceptual reaction delay using Left-Mouse Drag!
     let swingSeenAt = null;
     let trackedSwing = null;
     for (let f = 0; f < 900 && game.phase === 'COMBAT'; f += 1) {
@@ -1167,7 +1167,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
       }
     }
 
-    // Advance Execution Cutscene -> "20 Years Later" Card -> Vow Cutscene -> `NODE_01` Exploration!
+    // Advance Execution Cutscene -> "The First Ebb" Card -> Vow Cutscene -> `NODE_01` Exploration!
     for (let guard = 0; guard < 15 && game.phase !== 'EXPLORATION'; guard += 1) {
       if (game.ui.activeScreen === UI_SCREENS.CUTSCENE) {
         const ff = queryVisible(mac.uiRoot, '.ib-cutscene-ff-btn');
@@ -1280,8 +1280,8 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
       [
         ['Mac Player HP Wing', mac.uiRoot.querySelector('.ib-hp-wing-left')],
         ['Mac Top Sword Pause Notch', mac.uiRoot.querySelector('.ib-top-sword-notch')],
-        ['Mac Titan HP Wing', mac.uiRoot.querySelector('.ib-hp-wing-right')],
-        ['Mac Titan Meta Strip', mac.uiRoot.querySelector('.ib-titan-meta-strip')],
+        ['Mac Wrecker HP Wing', mac.uiRoot.querySelector('.ib-hp-wing-right')],
+        ['Mac Wrecker Meta Strip', mac.uiRoot.querySelector('.ib-titan-meta-strip')],
         ['Mac Super Orb', mac.uiRoot.querySelector('[data-super-btn]')],
         ['Mac Magic Orb', mac.uiRoot.querySelector('[data-magic-btn]')],
         ['Mac Dodge Left', mac.uiRoot.querySelector('[data-dodge-left]')],
@@ -1406,7 +1406,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     }
     assert.notEqual(game.combatFSM.state, DUEL_STATES.SWORD_CLASH_QTE, 'Space rapid taps must win Sword Clash QTE');
 
-    // Keep Titan alive for full 8-way keyboard slash cluster + Space Super test!
+    // Keep Wrecker alive for full 8-way keyboard slash cluster + Space Super test!
     game.combatFSM.titan.maxHP = Math.max(game.combatFSM.titan.maxHP, 5000);
     game.combatFSM.titan.hp = 5000;
 
@@ -1430,7 +1430,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     step60Hz(game, 8);
     assert.equal(game.combatFSM.state, DUEL_STATES.SUPER_SEQUENCE, 'Space when superReady must trigger Super Move');
 
-    // Finish off Titan genuinely via mouse-drag slashes -> Finishing Bonus -> `Sheathe_Stow`!
+    // Finish off Wrecker genuinely via mouse-drag slashes -> Finishing Bonus -> `Sheathe_Stow`!
     for (let f = 0; f < 600 && game.phase === 'COMBAT'; f += 1) {
       step60Hz(game, 1);
       const fsm = game.combatFSM;
@@ -1463,7 +1463,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     // Cycle 16 Mac 1440x900 Tactical Mastery Telemetry & Physiological Windup Floor Audit
     const macSummary = macPassiveBot.getSummary();
     assert.equal(macSummary.impossibleWindupsObserved, 0, `Expected 0 impossible windups on Mac 1440x900, got ${macSummary.impossibleWindupsObserved}`);
-    assert.ok(macSummary.windupsAudited > 0, 'Expected live Titan windups audited on Mac 1440x900');
+    assert.ok(macSummary.windupsAudited > 0, 'Expected live Wrecker windups audited on Mac 1440x900');
     assert.ok(macSummary.parriesLanded >= 1, `Expected Mac parriesLanded >= 1, got ${macSummary.parriesLanded}`);
     assert.ok(macSummary.stabsLanded >= 1, `Expected Mac stabsLanded >= 1, got ${macSummary.stabsLanded}`);
     assert.ok(macSummary.supersCast >= 1, `Expected Mac supersCast >= 1, got ${macSummary.supersCast}`);
@@ -1515,7 +1515,7 @@ test('3. Viewport 3 — Console / MFi Gamepad Emulator (1920x1080, DPR 2, Gamepa
     assert.equal(consoleView.win.devicePixelRatio, 2.0);
     assert.equal(game._viewportWidth(), 1920);
     assert.equal(game._viewportHeight(), 1080);
-    assert.equal(game.slot.prologueCompleted, false, '?fresh=1 must start on fresh Bloodline 1 Prologue');
+    assert.equal(game.slot.prologueCompleted, false, '?fresh=1 must start on fresh Ebb 1 Prologue');
     assert.ok(game.playtestBot, '?bot=human&input=gamepad must instantiate HumanPlaytestBot');
     assert.equal(game.playtestBot.inputProfile, 'GAMEPAD');
     assert.equal(game.playtestBot.humanLatencyMs, 250);
@@ -1589,8 +1589,8 @@ test('3. Viewport 3 — Console / MFi Gamepad Emulator (1920x1080, DPR 2, Gamepa
       [
         ['Player HP Wing', queryVisible(consoleView.uiRoot, '.ib-hp-wing-left')],
         ['Top Sword Pause Notch', queryVisible(consoleView.uiRoot, '.ib-top-sword-notch')],
-        ['Titan HP Wing', queryVisible(consoleView.uiRoot, '.ib-hp-wing-right')],
-        ['Titan Meta Strip', queryVisible(consoleView.uiRoot, '.ib-titan-meta-strip')],
+        ['Wrecker HP Wing', queryVisible(consoleView.uiRoot, '.ib-hp-wing-right')],
+        ['Wrecker Meta Strip', queryVisible(consoleView.uiRoot, '.ib-titan-meta-strip')],
         ['Super Orb', queryVisible(consoleView.uiRoot, '[data-super-btn]')],
         ['Magic Orb', queryVisible(consoleView.uiRoot, '[data-magic-btn]')],
         ['Dodge Left', queryVisible(consoleView.uiRoot, '[data-dodge-left]')],
@@ -1642,7 +1642,7 @@ test('4. Viewport 4 — Compact iPhone SE Landscape Emulator (667x375, DPR 2, To
     assert.equal(iphoneSE.win.devicePixelRatio, 2.0);
     assert.equal(game._viewportWidth(), 667);
     assert.equal(game._viewportHeight(), 375);
-    assert.equal(game.slot.prologueCompleted, false, '?fresh=1 must start on fresh Bloodline 1 Prologue');
+    assert.equal(game.slot.prologueCompleted, false, '?fresh=1 must start on fresh Ebb 1 Prologue');
     assert.ok(game.playtestBot, '?bot=human must instantiate HumanPlaytestBot on 667x375 Compact iPhone SE');
     assert.equal(game.playtestBot.inputProfile, 'TOUCH');
     assert.equal(game.playtestBot.humanLatencyMs, 250);
@@ -1743,8 +1743,8 @@ test('4. Viewport 4 — Compact iPhone SE Landscape Emulator (667x375, DPR 2, To
       [
         ['Player HP Wing', queryVisible(iphoneSE.uiRoot, '.ib-hp-wing-left')],
         ['Top Sword Pause Notch', queryVisible(iphoneSE.uiRoot, '.ib-top-sword-notch')],
-        ['Titan HP Wing', queryVisible(iphoneSE.uiRoot, '.ib-hp-wing-right')],
-        ['Titan Meta Strip', queryVisible(iphoneSE.uiRoot, '.ib-titan-meta-strip')],
+        ['Wrecker HP Wing', queryVisible(iphoneSE.uiRoot, '.ib-hp-wing-right')],
+        ['Wrecker Meta Strip', queryVisible(iphoneSE.uiRoot, '.ib-titan-meta-strip')],
         ['Super Orb', queryVisible(iphoneSE.uiRoot, '[data-super-btn]')],
         ['Magic Orb', queryVisible(iphoneSE.uiRoot, '[data-magic-btn]')],
         ['Dodge Left', queryVisible(iphoneSE.uiRoot, '[data-dodge-left]')],
@@ -1814,7 +1814,7 @@ test('5. Viewport 5 — QHD 27" Desktop Emulator (2560x1440, DPR 2, Keyboard + M
     assert.equal(qhd.win.devicePixelRatio, 2.0);
     assert.equal(game._viewportWidth(), 2560);
     assert.equal(game._viewportHeight(), 1440);
-    assert.equal(game.slot.prologueCompleted, false, '?fresh=1 must start on fresh Bloodline 1 Prologue');
+    assert.equal(game.slot.prologueCompleted, false, '?fresh=1 must start on fresh Ebb 1 Prologue');
     assert.ok(game.playtestBot, '?bot=human&input=keyboard must instantiate HumanPlaytestBot on 2560x1440 QHD');
     assert.equal(game.playtestBot.inputProfile, 'KEYBOARD');
     assert.equal(game.playtestBot.isKeyboardProfile, true);
@@ -1930,8 +1930,8 @@ test('5. Viewport 5 — QHD 27" Desktop Emulator (2560x1440, DPR 2, Keyboard + M
       [
         ['Player HP Wing', queryVisible(qhd.uiRoot, '.ib-hp-wing-left')],
         ['Top Sword Pause Notch', queryVisible(qhd.uiRoot, '.ib-top-sword-notch')],
-        ['Titan HP Wing', queryVisible(qhd.uiRoot, '.ib-hp-wing-right')],
-        ['Titan Meta Strip', queryVisible(qhd.uiRoot, '.ib-titan-meta-strip')],
+        ['Wrecker HP Wing', queryVisible(qhd.uiRoot, '.ib-hp-wing-right')],
+        ['Wrecker Meta Strip', queryVisible(qhd.uiRoot, '.ib-titan-meta-strip')],
         ['Super Orb', queryVisible(qhd.uiRoot, '[data-super-btn]')],
         ['Magic Orb', queryVisible(qhd.uiRoot, '[data-magic-btn]')],
         ['Dodge Left', queryVisible(qhd.uiRoot, '[data-dodge-left]')],
@@ -2046,7 +2046,7 @@ test('6. Cycle 29 MOSS-Zeta 1.0x Real-Time Harness (?bot=zeta, 200ms Action Wind
     );
     assert.equal(game.zetaHarness.scheduler.executedWindows, 0);
 
-    // 2) Place Siris in `NODE_01` Courtyard Exploration (standing ready after spline walk) and run real `1.0x` wall-clock (`~620ms`):
+    // 2) Place Renn in `NODE_01` Courtyard Exploration (standing ready after spline walk) and run real `1.0x` wall-clock (`~620ms`):
     // Verify MOSS-Zeta collects/pans/engages into live `COMBAT` via `200ms` windows + `1 Hz` Strategic Brain!
     await game.enterNode('NODE_01', { autoEngage: false, skipWalk: true });
     assert.equal(game.phase, 'EXPLORATION');
@@ -2104,7 +2104,7 @@ test('6. Cycle 29 MOSS-Zeta 1.0x Real-Time Harness (?bot=zeta, 200ms Action Wind
       `Expected >= 1 real-time Exploration 200ms window executed, got ${game.zetaHarness.executedExploreWindows}`
     );
 
-    // 3) Ensure live `COMBAT` duel is active and run genuine `1.0x` wall-clock (`~760ms`) across `1 Hz` Brain tick + Titan swing!
+    // 3) Ensure live `COMBAT` duel is active and run genuine `1.0x` wall-clock (`~760ms`) across `1 Hz` Brain tick + Wrecker swing!
     if (game.phase !== 'COMBAT') {
       await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
     }

@@ -131,7 +131,7 @@ function parentHingeSwingRef3(vFrom, vNow, mPerpIn, r0) {
   ], rSw1);
 }
 
-test('1. Runtime retargetSharedClipToParsed eliminates recursive qTmp1 aliasing & bounds limb twist on big Titans', () => {
+test('1. Runtime retargetSharedClipToParsed eliminates recursive qTmp1 aliasing & bounds limb twist on big Wreckers', () => {
   const sharedParsed = loadParsed('assets/models/characters/forge_shared_clips.glb');
   const bigTitans = [
     'titan_07', 'titan_09', 'titan_14', 'titan_20',
@@ -197,7 +197,7 @@ test('1. Runtime retargetSharedClipToParsed eliminates recursive qTmp1 aliasing 
   }
 });
 
-test('2. All 28 Titans have 0 contralateral limb skin leaks, 0 ribcage leg leaks & shoulder-girdle blended pauldrons', () => {
+test('2. All 28 Wreckers have 0 contralateral limb skin leaks, 0 ribcage leg leaks & shoulder-girdle blended pauldrons', () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/assets/data/enemies_catalog.json'), 'utf8'));
   for (const t of catalog.titans) {
     const parsed = loadParsed(t.modelPath);
@@ -262,7 +262,7 @@ test('2. All 28 Titans have 0 contralateral limb skin leaks, 0 ribcage leg leaks
   }
 });
 
-test('3. Heavy Brute, Colossal Giant & Mech Titans satisfy strict forearm, knee, humerus & waist twist bounds across combat clips', () => {
+test('3. Heavy Brute, Colossal Giant & Mech Wreckers satisfy strict forearm, knee, humerus & waist twist bounds across combat clips', () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/assets/data/enemies_catalog.json'), 'utf8'));
   const targetTitans = catalog.titans.filter(
     (t) => ['RIG_B_BRUTE', 'RIG_D_GIANT', 'RIG_E_MECH'].includes(t.rigClass) || ['titan_07', 'titan_20', 'titan_21'].includes(t.id),

@@ -128,17 +128,17 @@ test("2. Measurable v45 pitch contour, semitone span & dynamic energy lift with 
   // Character register separation & dramatic scene escalation
   const vo = report.v45CorpusAfter.voLines;
   assert.ok(
-    vo.vo_10_raidriar_kill_a_god.f0MedianHz > vo.vo_02_prologue_sacrifice_whisper.f0MedianHz &&
-      vo.vo_17_raidriar_then_die.f0MedianHz > vo.vo_02_prologue_sacrifice_whisper.f0MedianHz,
-    "Raidriar wrathful thunder (vo_10/vo_17) must project above cold prologue whisper (vo_02)"
+    vo.vo_10_keeper_choose_where.f0MedianHz > vo.vo_02_reeve_sea_collects.f0MedianHz &&
+      vo.vo_17_keeper_hands_off_light.f0MedianHz > vo.vo_02_reeve_sea_collects.f0MedianHz,
+    "the Keeper wrathful thunder (vo_10/vo_17) must project above cold prologue whisper (vo_02)"
   );
   assert.ok(
-    vo.vo_28_siris_who_are_you_shout.f0MedianHz > vo.vo_33_siris_ill_be_waiting.f0MedianHz,
-    "Siris shocked shout (vo_28) must project higher than quiet lethal resolve (vo_33)"
+    vo.vo_28_renn_name_it.f0MedianHz > vo.vo_33_renn_then_ill_walk.f0MedianHz,
+    "Renn shocked shout (vo_28) must project higher than quiet lethal resolve (vo_33)"
   );
   assert.ok(
-    vo.vo_20_gortoel_roar.f0MedianHz < vo.vo_03_cliff_avenge_vow.f0MedianHz - 14.0,
-    "Gortoel giant bass register must sit distinctly deeper than Siris baritone"
+    vo.vo_20_windlass_ebb_flood.f0MedianHz < vo.vo_03_renn_two_hundred_twelve.f0MedianHz - 14.0,
+    "the Windlass giant bass register must sit distinctly deeper than Renn baritone"
   );
 
   for (const [vid, row] of Object.entries(vo)) {

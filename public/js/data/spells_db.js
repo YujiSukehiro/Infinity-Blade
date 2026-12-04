@@ -4,8 +4,8 @@
  * Canonical Spell IDs (8):
  *   'fire', 'ice', 'shock', 'poison', 'light', 'dark', 'heal', 'shield' (Tiers 1..6)
  *
- * Strict IB1 Rules:
- *   - Drain exists ONLY as a passive weapon attribute / shield resistance in IB1, never as a castable ring spell.
+ * Strict Ebbsworn Rules:
+ *   - Drain exists ONLY as a passive weapon attribute / shield resistance in Ebbsworn, never as a castable ring spell.
  *   - Blunt / Weaken does NOT exist in IB1 (introduced in IB2).
  *   - SpellMultiplier = 1.00 + 0.01 * max(0, TotalMagic - 10)
  *   - Ring Cooldown   = max(1.5s, BaseCooldownSec * (1 - TotalMagic / 185))
@@ -71,7 +71,7 @@ export const SPELLS_BY_ID = Object.freeze({
     glyph: Object.freeze({
       ascii: '┐ / |',
       strokes: [1],
-      description: 'Official IB1 Ring UI hooked corner ┐ (Right -> Down) OR straight vertical line | (Top -> Bottom).',
+      description: 'Official Ebbsworn Ring UI hooked corner ┐ (Right -> Down) OR straight vertical line | (Top -> Bottom).',
       canonicalTemplate: Object.freeze([
         [0.25, 0.15], [0.65, 0.15], [0.65, 0.55], [0.65, 0.90],
       ]),
@@ -281,7 +281,7 @@ function normalizeElementList(list) {
 
 /**
  * Official Epic Games Manual rule:
- * Siris starts at BaseMagic = 10 (1.00x); every point above 10 adds +1% potency (uncapped).
+ * Renn starts at BaseMagic = 10 (1.00x); every point above 10 adds +1% potency (uncapped).
  */
 export function computeSpellMultiplier(totalMagicStat) {
   const magic = Math.max(0, Number(totalMagicStat) || 0);
@@ -299,10 +299,10 @@ export function computeRingCooldownSec(baseCooldownSec, totalMagicStat) {
 }
 
 /**
- * Resolves elemental multiplier M_elem against a Titan's elemental profile (100% case-insensitive):
- *   - 0.00x if Titan is magicImmune / allElementImmune / immuneToAllMagicAndElements (e.g. Raidriar Lv 100+) or immune to element
- *   - 0.50x if Titan resists element (resistances / innateResistances)
- *   - 2.00x if Titan is weak to element (weaknesses / vulnerableElements) OR Titan's innateElement / baseElement opposes incoming element
+ * Resolves elemental multiplier M_elem against a Wrecker's elemental profile (100% case-insensitive):
+ *   - 0.00x if Wrecker is magicImmune / allElementImmune / immuneToAllMagicAndElements (e.g. the Keeper Lv 100+) or immune to element
+ *   - 0.50x if Wrecker resists element (resistances / innateResistances)
+ *   - 2.00x if Wrecker is weak to element (weaknesses / vulnerableElements) OR Wrecker's innateElement / baseElement opposes incoming element
  *   - 1.00x neutral
  */
 export function getElementalMultiplier(element, titanProfile = null) {
@@ -358,10 +358,10 @@ export function evaluateSpellCast(spellId, tier, totalMagicStat, titanProfile = 
   const normalizedSpellId = normalizeElementKey(spellId);
   const spell = normalizedSpellId ? SPELLS_BY_ID[normalizedSpellId] : null;
   if (!spell) {
-    throw new Error(`Unknown IB1 spellId: ${spellId}`);
+    throw new Error(`Unknown Ebbsworn spellId: ${spellId}`);
   }
   if (!Number.isInteger(tier) || tier < 1 || tier > 6) {
-    throw new Error(`Invalid IB1 spell tier ${tier} for ${spellId} (expected integer 1..6)`);
+    throw new Error(`Invalid Ebbsworn spell tier ${tier} for ${spellId} (expected integer 1..6)`);
   }
 
   const baseValue = spell.tierBaseValues[tier - 1];

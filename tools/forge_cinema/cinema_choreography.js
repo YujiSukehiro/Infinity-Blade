@@ -442,9 +442,9 @@ const DARK_KNIGHT_ACTOR = {
 
 export const SCENE_CHOREOGRAPHY = {
   // =========================================================================
-  // 1. SCENE_01_PROLOGUE_INTRO — Ausar Challenges Raidriar; Raidriar Orders Dark Knight Forward!
+  // 1. SCENE_01_FALSE_LIGHT — Renn Challenges the Keeper; the Keeper Orders Shingle Reeve Forward!
   // =========================================================================
-  SCENE_01_PROLOGUE_INTRO: {
+  SCENE_01_FALSE_LIGHT: {
     arena: "/assets/models/arenas/node_00_prologue_throne.glb",
     lighting: "THRONE_STORM",
     tailHoldSec: 1.65,
@@ -452,7 +452,7 @@ export const SCENE_CHOREOGRAPHY = {
     props: [],
     beats: [
       {
-        // Beat 0: Wide Crane Down the Throne Hall — Ausar walks forward toward Raidriar high on Throne Dais & Dark Knight on steps
+        // Beat 0: Wide Crane Down the Throne Hall — Renn walks forward toward the Keeper high on Throne Dais & Shingle Reeve on steps
         camera: {
           eyeFrom: [1.15, 2.25, 5.55],
           eyeTo: [0.85, 1.72, 3.65],
@@ -492,7 +492,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1: Hero 3/4 Low-Angle Shot on Ausar — Halts & Points Sword Upward at Raidriar ("Dei Rex! Tua tirania finire hodie!")
+        // Beat 1: Hero 3/4 Low-Angle Shot on Renn — Halts & Points Sword Upward at the Keeper ("Pilot. The chart shows nothing on that bearing. Nothing at all.")
         camera: {
           eyeFrom: [1.28, 1.24, 0.18],
           eyeTo: [1.02, 1.36, 0.52],
@@ -532,7 +532,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 2: Raidriar Waves Dismissively From Throne Dais -> The Dark Knight Marches Down Into Center Ring!
+        // Beat 2: the Keeper Waves Dismissively From Throne Dais -> the Shingle Reeve Marches Down Into Center Ring!
         camera: {
           eyeFrom: [1.22, 1.68, 2.55],
           eyeTo: [0.88, 1.48, 2.15],
@@ -578,9 +578,9 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 2. SCENE_01_EXECUTION — Defeated Dark Knight, Kneeling Ausar, Raidriar Impales w/ Dead Reckoning
+  // 2. SCENE_01B_BOARDING — Defeated Shingle Reeve, Kneeling Renn, the Keeper Impales w/ Dead Reckoning
   // =========================================================================
-  SCENE_01_EXECUTION: {
+  SCENE_01B_BOARDING: {
     arena: "/assets/models/arenas/node_00_prologue_throne.glb",
     lighting: "THRONE_STORM",
     tailHoldSec: 1.65,
@@ -609,7 +609,7 @@ export const SCENE_CHOREOGRAPHY = {
     ],
     beats: [
       {
-        // Beat 0: Dark Knight lies defeated; exhausted Ausar kneels as Raidriar strides down from the Throne Dais
+        // Beat 0: Shingle Reeve lies defeated; exhausted Renn kneels as the Keeper strides down from the Throne Dais
         camera: {
           eyeFrom: [-1.52, 1.32, 2.25],
           eyeTo: [-1.08, 1.18, 1.65],
@@ -649,7 +649,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1: Low-Angle Two-Shot — Raidriar towers over kneeling Ausar & raises Dead Reckoning high in two hands!
+        // Beat 1: Low-Angle Two-Shot — the Keeper towers over kneeling Renn & raises Dead Reckoning high in two hands!
         camera: {
           eyeFrom: [1.48, 0.88, 0.62],
           eyeTo: [1.22, 1.02, 0.42],
@@ -690,7 +690,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 2: Raidriar drives Dead Reckoning down with cyan QIP rune burst -> Ausar collapses ("Sacra... nondum...")
+        // Beat 2: the Keeper drives Dead Reckoning down with cyan QIP rune burst -> Renn collapses ("Brask grep. Esk harr korr.")
         camera: {
           eyeFrom: [1.18, 1.04, 0.88],
           eyeTo: [0.92, 1.24, 1.28],
@@ -741,9 +741,9 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 3. SCENE_02_BLOODLINE_VOW — 20 Years Later: Siris Kneels on Bridge, Rises in Visor-Oath & Marches Forward!
+  // 3. SCENE_02_FIRST_EBB — The First Ebb: Renn Kneels on Bridge, Rises in Visor-Oath & Marches Forward!
   // =========================================================================
-  SCENE_02_BLOODLINE_VOW: {
+  SCENE_02_FIRST_EBB: {
     arena: "/assets/models/arenas/node_01_river_bridge.glb",
     lighting: "RIVER_BRIDGE_SUN",
     tailHoldSec: 1.65,
@@ -751,7 +751,7 @@ export const SCENE_CHOREOGRAPHY = {
     props: [],
     beats: [
       {
-        // Beat 0: Sweeping crane down framing Dark Citadel towers AND Siris kneeling on the sunlit cobblestone bridge
+        // Beat 0: Sweeping crane down framing Garrow Stack towers AND Renn kneeling on the sunlit cobblestone bridge
         camera: {
           eyeFrom: [1.35, 1.98, 5.05],
           eyeTo: [1.05, 1.28, 4.25],
@@ -773,7 +773,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1: Hero front-3/4 shot from sword side — Siris rises steadily lifting his father's sword hilt to his visor
+        // Beat 1: Hero front-3/4 shot from sword side — Renn rises steadily lifting his father's sword hilt to his visor
         camera: {
           eyeFrom: [-1.18, 1.32, 0.95],
           eyeTo: [-0.96, 1.46, 1.22],
@@ -795,7 +795,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 2: Low-angle OTS framing Siris & towering Dark Citadel ("Padre, vego vonzé" -> marches forward toward Outer Gate!)
+        // Beat 2: Low-angle OTS framing Renn & towering Dark Stack ("Two hundred and twelve. Start again." -> marches forward toward Outer Gate!)
         camera: {
           eyeFrom: [0.72, 1.32, 4.45],
           eyeTo: [0.54, 1.42, 3.25],
@@ -822,9 +822,9 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 4. SCENE_03_PLAYER_DEATH_MIDCASTLE — Siris Collapses, Victorious Titan Looms, Push In on Fallen Heirloom Sword
+  // 4. SCENE_03_THE_FLOOD — Renn Collapses, Victorious Wrecker Looms, Push In on Fallen Heirloom Sword
   // =========================================================================
-  SCENE_03_PLAYER_DEATH_MIDCASTLE: {
+  SCENE_03_THE_FLOOD: {
     arena: "/assets/models/arenas/node_02_drawbridge_tree.glb",
     lighting: "COURTYARD_STORM",
     tailHoldSec: 1.65,
@@ -887,9 +887,9 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 5. SCENE_04A_THRONE_CONFRONTATION_FIRST — Raidriar Descends Throne Steps, Siris Challenges, Duelists Lock Guard
+  // 5. SCENE_04A_LANTERN_FIRST — the Keeper Descends Throne Steps, Renn Challenges, Duelists Lock Guard
   // =========================================================================
-  SCENE_04A_THRONE_CONFRONTATION_FIRST: {
+  SCENE_04A_LANTERN_FIRST: {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_STORM",
     tailHoldSec: 1.65,
@@ -897,7 +897,7 @@ export const SCENE_CHOREOGRAPHY = {
     props: [],
     beats: [
       {
-        // Beat 0: Raidriar descends the Throne Dais steps holding Ebbsworn aloft as lightning flashes
+        // Beat 0: the Keeper descends the Throne Dais steps holding Ebbsworn aloft as lightning flashes
         camera: {
           eyeFrom: [-1.12, 1.24, 3.25],
           eyeTo: [-0.82, 1.38, 2.35],
@@ -929,7 +929,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1: Siris marches forward & points his blade in challenge ("Today your reign ends, God King!")
+        // Beat 1: Renn marches forward & points his blade in challenge ("Today your reign ends, Keeper!")
         camera: {
           eyeFrom: [1.05, 1.32, 0.05],
           eyeTo: [0.82, 1.40, 0.42],
@@ -960,7 +960,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 2: Raidriar raises Dead Reckoning skyward ("It is not for one such as you to kill a god. Come!") -> Combat Guard
+        // Beat 2: the Keeper raises Dead Reckoning skyward ("The sea was always going to have them. I only choose where. Eyes to the light!") -> Combat Guard
         camera: {
           eyeFrom: [1.28, 1.28, 2.05],
           eyeTo: [0.95, 1.36, 1.62],
@@ -998,9 +998,9 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 6. SCENE_04B_THRONE_CONFRONTATION_REBORN — Reborn Descendant & Reborn Raidriar
+  // 6. SCENE_04B_LANTERN_NEW_KEEPER — Reborn Descendant & the new Keeper
   // =========================================================================
-  SCENE_04B_THRONE_CONFRONTATION_REBORN: {
+  SCENE_04B_LANTERN_NEW_KEEPER: {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_GOLDEN",
     tailHoldSec: 1.65,
@@ -1008,7 +1008,7 @@ export const SCENE_CHOREOGRAPHY = {
     props: [],
     beats: [
       {
-        // Beat 0: Reborn descendant strides into Throne Room & recoils seeing Raidriar alive ("How?! I killed you with my own hands!")
+        // Beat 0: Reborn descendant strides into Lantern & recoils seeing the Keeper alive ("Marl is dead. I put her down myself.")
         camera: {
           eyeFrom: [-0.95, 1.38, -0.35],
           eyeTo: [-0.72, 1.44, 0.12],
@@ -1039,7 +1039,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1: Raidriar descends & salutes with glowing blade ("Foolish mortal. Death cannot hold me!")
+        // Beat 1: the Keeper descends & salutes with glowing blade ("Foolish mortal. Death cannot hold me!")
         camera: {
           eyeFrom: [-1.15, 1.32, 2.15],
           eyeTo: [-0.82, 1.38, 1.65],
@@ -1074,9 +1074,9 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 7. SCENE_04C_THRONE_PLAYER_DEFEAT — Kneeling Wounded Siris Struck Down by Raidriar
+  // 7. SCENE_04C_BLEACHED — Kneeling Wounded Renn Struck Down by the Keeper
   // =========================================================================
-  SCENE_04C_THRONE_PLAYER_DEFEAT: {
+  SCENE_04C_BLEACHED: {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_STORM",
     tailHoldSec: 1.65,
@@ -1093,7 +1093,7 @@ export const SCENE_CHOREOGRAPHY = {
     ],
     beats: [
       {
-        // Beat 0: Kneeling wounded Siris is struck down by Raidriar at the foot of the dais
+        // Beat 0: Kneeling wounded Renn is struck down by the Keeper at the foot of the dais
         camera: {
           eyeFrom: [1.45, 0.96, 0.68],
           eyeTo: [1.15, 1.08, 0.45],
@@ -1130,7 +1130,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1: Siris collapses onto flagstones while Raidriar towers over him ("The same end as your ancestors...")
+        // Beat 1: Renn collapses onto flagstones while the Keeper towers over him ("The same end as your ancestors...")
         camera: {
           eyeFrom: [-0.88, 0.98, 1.35],
           eyeTo: [-0.62, 1.24, 0.95],
@@ -1164,9 +1164,9 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 8. SCENE_05_JOIN_ME_DISARM_PROMPT — Clash Sparks -> Spinning Sword Lands on Floor -> Raidriar Extends Hand!
+  // 8. SCENE_05_THE_LENS — Clash Sparks -> Spinning Sword Lands on Floor -> the Keeper Extends Hand!
   // =========================================================================
-  SCENE_05_JOIN_ME_DISARM_PROMPT: {
+  SCENE_05_THE_LENS: {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_GOLDEN",
     tailHoldSec: 1.85,
@@ -1186,7 +1186,7 @@ export const SCENE_CHOREOGRAPHY = {
     ],
     beats: [
       {
-        // Beat 0: Blade clash sparks -> Siris stumbles back disarmed onto one knee while his sword spins & clatters onto the stones!
+        // Beat 0: Blade clash sparks -> Renn stumbles back disarmed onto one knee while his sword spins & clatters onto the stones!
         camera: {
           eyeFrom: [1.38, 1.24, 1.55],
           eyeTo: [0.85, 1.18, 1.95],
@@ -1223,7 +1223,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1 + Hold: Raidriar extends open left hand ("Join me!") — framing kneeling Siris, Raidriar's extended hand, AND gleaming fallen sword!
+        // Beat 1 + Hold: the Keeper extends open left hand ("Join me!") — framing kneeling Renn, the Keeper's extended hand, AND gleaming fallen sword!
         camera: {
           eyeFrom: [-0.22, 1.48, 2.68],
           eyeTo: [-0.14, 1.42, 2.48],
@@ -1259,9 +1259,9 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 9. SCENE_05A_ENDING_A_COMPLIANCE — Siris Kneels in Fealty Before Raidriar & Is Knighted!
+  // 9. SCENE_05A_ENDING_TEND — Renn Kneels in Fealty Before the Keeper & Is Knighted!
   // =========================================================================
-  SCENE_05A_ENDING_A_COMPLIANCE: {
+  SCENE_05A_ENDING_TEND: {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_GOLDEN",
     tailHoldSec: 1.65,
@@ -1278,7 +1278,7 @@ export const SCENE_CHOREOGRAPHY = {
     ],
     beats: [
       {
-        // Beat 0: Siris walks forward toward Raidriar & sinks onto one knee with head bowed deeply in fealty!
+        // Beat 0: Renn walks forward toward the Keeper & sinks onto one knee with head bowed deeply in fealty!
         camera: {
           eyeFrom: [1.32, 1.24, 1.15],
           eyeTo: [1.05, 1.08, 0.65],
@@ -1309,7 +1309,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1: Raidriar knights kneeling Siris with Ebbsworn before the golden-lit Throne!
+        // Beat 1: the Keeper knights kneeling Renn with Ebbsworn before the golden-lit Throne!
         camera: {
           eyeFrom: [-1.18, 1.18, 0.95],
           eyeTo: [-0.55, 1.92, 2.85],
@@ -1345,9 +1345,9 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 10. SCENE_05B_REFUSE_JOIN_PHASE_2 — Siris Snatches Up Fallen Sword & Raidriar Erupts in Helio Fury!
+  // 10. SCENE_05B_BREAK_PHASE_2 — Renn Snatches Up Fallen Sword & the Keeper Erupts in Helio Fury!
   // =========================================================================
-  SCENE_05B_REFUSE_JOIN_PHASE_2: {
+  SCENE_05B_BREAK_PHASE_2: {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_STORM",
     tailHoldSec: 1.65,
@@ -1365,7 +1365,7 @@ export const SCENE_CHOREOGRAPHY = {
     ],
     beats: [
       {
-        // Beat 0: Siris lunges down, snatches up his fallen sword off the flagstones & surges upright!
+        // Beat 0: Renn lunges down, snatches up his fallen sword off the flagstones & surges upright!
         camera: {
           eyeFrom: [1.18, 0.78, 1.48],
           eyeTo: [0.95, 1.16, 1.25],
@@ -1399,7 +1399,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1: Hero shot on Siris sweeping reclaimed blade into combat guard ("Never! I will only see you dead!")
+        // Beat 1: Hero shot on Renn sweeping reclaimed blade into combat guard ("It's warm. Of course it's warm.")
         camera: {
           eyeFrom: [0.88, 1.34, -0.38],
           eyeTo: [0.70, 1.40, -0.05],
@@ -1430,7 +1430,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 2: Raidriar erupts in golden Helio fury & storm lightning ("Then die like all the rest!")
+        // Beat 2: the Keeper erupts in golden Helio fury & storm lightning ("Hands off the Light! Back to the sea, drowned one!")
         camera: {
           eyeFrom: [-0.68, 1.24, 0.12],
           eyeTo: [-0.46, 1.32, -0.15],
@@ -1471,9 +1471,9 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 11. SCENE_06_ENDING_B_USURPER — Siris Strikes Down Raidriar & Awakens 8-Beacon Continent Globe!
+  // 11. SCENE_06_ENDING_BREAK — Renn Strikes Down the Keeper & Awakens 8-Beacon Continent Globe!
   // =========================================================================
-  SCENE_06_ENDING_B_USURPER: {
+  SCENE_06_ENDING_BREAK: {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_GOLDEN",
     tailHoldSec: 1.65,
@@ -1498,7 +1498,7 @@ export const SCENE_CHOREOGRAPHY = {
     ],
     beats: [
       {
-        // Beat 0 (2.80s): Defeated Raidriar kneels wounded; Siris seizes Ebbsworn & strikes him down!
+        // Beat 0 (2.80s): Defeated the Keeper kneels wounded; Renn seizes Ebbsworn & strikes him down!
         camera: {
           eyeFrom: [1.58, 1.06, 0.92],
           eyeTo: [1.25, 1.18, 0.58],
@@ -1535,7 +1535,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1 (3.45s): Raidriar collapses ("To the victor go the spoils. We will meet again.") as Siris steps toward Throne Console
+        // Beat 1 (3.45s): the Keeper collapses ("Break the lens... the Light does not sink. Look down, drowned one. Look below.") as Renn steps toward Throne Console
         camera: {
           eyeFrom: [-0.88, 1.08, 0.95],
           eyeTo: [-0.68, 1.24, 0.55],
@@ -1566,7 +1566,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 2 (2.80s + 1.65s hold): Siris activates Throne Console -> Giant 3D Sapphire Continent Globe w/ 8 Crimson Citadel Beacons!
+        // Beat 2 (2.80s + 1.65s hold): Renn activates Throne Console -> Giant 3D Sapphire Continent Globe w/ 8 Crimson Stack Beacons!
         camera: {
           eyeFrom: [0.12, 1.52, 2.08],
           eyeTo: [0.16, 1.78, 2.78],
@@ -1602,9 +1602,9 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 12. SCENE_07A_OBELISK_ACTIVATE — Siris Plunges Ebbsworn Into Obelisk, Igniting Beam & Floor Conduits!
+  // 12. SCENE_07A_TIDE_DOOR — Renn Plunges Ebbsworn Into Tide Door, Igniting Beam & Floor Conduits!
   // =========================================================================
-  SCENE_07A_OBELISK_ACTIVATE: {
+  SCENE_07A_TIDE_DOOR: {
     arena: "/assets/models/arenas/node_14a_obelisk_rotunda.glb",
     lighting: "OBELISK_CYAN",
     tailHoldSec: 1.65,
@@ -1619,7 +1619,7 @@ export const SCENE_CHOREOGRAPHY = {
     ],
     beats: [
       {
-        // Beat 0 (2.80s): Siris approaches Obelisk, raises Dead Reckoning tip-down overhead & plunges it into the keyway!
+        // Beat 0 (2.80s): Renn approaches Tide Door, raises Dead Reckoning tip-down overhead & plunges it into the keyway!
         camera: {
           eyeFrom: [1.45, 1.34, 0.55],
           eyeTo: [1.12, 1.48, 0.05],
@@ -1648,7 +1648,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1 (2.20s + 1.65s hold): Towering cyan energy beam & 3 radial floor veins surge outward to unseal the Soul Cells!
+        // Beat 1 (2.20s + 1.65s hold): Towering cyan energy beam & 3 radial floor veins surge outward to unseal the Throat vaults!
         camera: {
           eyeFrom: [-0.88, 1.78, 2.25],
           eyeTo: [-0.25, 2.48, 3.65],
@@ -1674,9 +1674,9 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 13. SCENE_07B_KUERO_INTRO — Kuero Shatters QIP Seal & Draws Twin Blades!
+  // 13. SCENE_07B_TALLYWIFE — the Tallywife Shatters QIP Seal & Draws Twin Blades!
   // =========================================================================
-  SCENE_07B_KUERO_INTRO: {
+  SCENE_07B_TALLYWIFE: {
     arena: "/assets/models/arenas/node_15_soul_cell_kuero.glb",
     lighting: "SOUL_CELL_QIP",
     tailHoldSec: 1.65,
@@ -1692,7 +1692,7 @@ export const SCENE_CHOREOGRAPHY = {
     props: [],
     beats: [
       {
-        // Beat 0 (1.40s): Kuero surges from shadow shattering emerald-cyan QIP containment seal
+        // Beat 0 (1.40s): the Tallywife surges from shadow shattering emerald-cyan QIP containment seal
         camera: {
           eyeFrom: [-1.05, 1.34, 2.05],
           eyeTo: [-0.72, 1.40, 1.45],
@@ -1727,7 +1727,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1 (3.14s): Kuero crosses twin katanas ("Libertas... per sanguinem!")
+        // Beat 1 (3.14s): the Tallywife crosses twin katanas ("Tal: drenn varn, harr sal. Korr?")
         camera: {
           eyeFrom: [0.85, 1.36, 0.55],
           eyeTo: [0.64, 1.42, 0.25],
@@ -1761,9 +1761,9 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 14. SCENE_07C_GORTOEL_INTRO — Colossal Gortoel Snaps Glowing QIP Shackle Chains & Slams the Floor!
+  // 14. SCENE_07C_WINDLASS — Colossal the Windlass Snaps Glowing QIP Shackle Chains & Slams the Floor!
   // =========================================================================
-  SCENE_07C_GORTOEL_INTRO: {
+  SCENE_07C_WINDLASS: {
     arena: "/assets/models/arenas/node_16_soul_cell_gortoel.glb",
     lighting: "SOUL_CELL_QIP",
     tailHoldSec: 1.65,
@@ -1784,7 +1784,7 @@ export const SCENE_CHOREOGRAPHY = {
     ],
     beats: [
       {
-        // Beat 0 (1.50s): Gortoel wrenches arms apart snapping glowing cyan QIP shackle chains!
+        // Beat 0 (1.50s): the Windlass wrenches arms apart snapping glowing cyan QIP shackle chains!
         camera: {
           eyeFrom: [1.28, 1.08, 3.25],
           eyeTo: [1.02, 1.18, 2.75],
@@ -1820,7 +1820,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1 (1.93s + 1.65s hold): Gortoel slams/stomps the stone floor & roars while Siris braces his Aegis shield!
+        // Beat 1 (1.93s + 1.65s hold): the Windlass slams/stomps the stone floor & roars while Renn braces his Aegis shield!
         camera: {
           eyeFrom: [-0.95, 1.12, 2.65],
           eyeTo: [-0.72, 1.22, 2.25],
@@ -1861,9 +1861,9 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 15. SCENE_07D_EALOSEUM — Ealoseum Steps From Golden Seal Recognizing Ausar; Siris Recoils!
+  // 15. SCENE_07D_BRINER — the Briner Steps From Golden Seal Recognizing Renn; Renn Recoils!
   // =========================================================================
-  SCENE_07D_EALOSEUM: {
+  SCENE_07D_BRINER: {
     arena: "/assets/models/arenas/node_17_soul_cell_ealoseum.glb",
     lighting: "SOUL_EALOSEUM_GOLD",
     tailHoldSec: 1.65,
@@ -1879,7 +1879,7 @@ export const SCENE_CHOREOGRAPHY = {
     props: [],
     beats: [
       {
-        // Beat 0 (2.55s): Ealoseum steps forward from golden obsidian seal inspecting Ebbsworn ("He's found a way, hasn't he?")
+        // Beat 0 (2.55s): the Briner steps forward from golden obsidian seal inspecting Ebbsworn ("You're carrying a piece of it, aren't you?")
         camera: {
           eyeFrom: [-1.08, 1.32, 2.15],
           eyeTo: [-0.78, 1.38, 1.55],
@@ -1910,7 +1910,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1 (2.71s): Reverse shot — Siris steps back startled ("Who are you? Why are you imprisoned here?")
+        // Beat 1 (2.71s): Reverse shot — Renn steps back startled ("What are you keeping down here?")
         camera: {
           eyeFrom: [0.88, 1.42, -0.35],
           eyeTo: [0.68, 1.46, 0.05],
@@ -1941,7 +1941,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 2 (8.28s + 1.65s hold): Ealoseum recognizes Siris as Ausar's puppet & raises his Deathless blade!
+        // Beat 2 (8.28s + 1.65s hold): the Briner recognizes Renn as Renn's puppet & raises his Lamp Court blade!
         camera: {
           eyeFrom: [-1.25, 1.52, 2.75],
           eyeTo: [-0.92, 1.62, 2.15],
@@ -1977,9 +1977,9 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 16. SCENE_08A_ZEROMECH_INTRO — Zero Mech Powers Up in Crimson Security Lights!
+  // 16. SCENE_08A_BELLMAN — Bellman Powers Up in Crimson Security Lights!
   // =========================================================================
-  SCENE_08A_ZEROMECH_INTRO: {
+  SCENE_08A_BELLMAN: {
     arena: "/assets/models/arenas/node_18_rebirth_chamber.glb",
     lighting: "REBIRTH_MECH_ALERT",
     tailHoldSec: 1.65,
@@ -1995,7 +1995,7 @@ export const SCENE_CHOREOGRAPHY = {
     props: [],
     beats: [
       {
-        // Beat 0 (1.50s): Crimson security lights pulse as Zero Mech boots & rotates turret chassis
+        // Beat 0 (1.50s): Crimson security lights pulse as Bellman boots & rotates turret chassis
         camera: {
           eyeFrom: [-1.35, 1.12, 3.05],
           eyeTo: [-0.95, 1.26, 2.45],
@@ -2027,7 +2027,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1 (3.63s + 1.65s hold): Zero Mech executes Hydraulic Step-Down Slam & locks target ("Systema Zero activum. Exterminare.")
+        // Beat 1 (3.63s + 1.65s hold): Bellman executes Hydraulic Step-Down Slam & locks target ("Dol dol dol — dol dol dol — dol dol dol.")
         camera: {
           eyeFrom: [1.18, 1.18, 2.75],
           eyeTo: [0.88, 1.32, 2.25],
@@ -2067,9 +2067,9 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 17. SCENE_08B_ARCHARIN_REVEAL — Archarin Awakens From Cryo-Stasis Pod & Reveals the Cloning Vault!
+  // 17. SCENE_08B_THE_ROOT — the Cantor Awakens From Cryo-Stasis Pod & Reveals the Cloning Vault!
   // =========================================================================
-  SCENE_08B_ARCHARIN_REVEAL: {
+  SCENE_08B_THE_ROOT: {
     arena: "/assets/models/arenas/node_18_rebirth_chamber.glb",
     lighting: "REBIRTH_CRYO",
     tailHoldSec: 1.65,
@@ -2095,7 +2095,7 @@ export const SCENE_CHOREOGRAPHY = {
     ],
     beats: [
       {
-        // Beat 0 (2.80s): Collapsed Zero Mech on right deck -> Archarin steps out of glowing open cryo-stasis pod!
+        // Beat 0 (2.80s): Collapsed Bellman on right deck -> the Cantor steps out of glowing open cryo-stasis pod!
         camera: {
           eyeFrom: [1.35, 1.36, 1.65],
           eyeTo: [0.85, 1.38, 0.95],
@@ -2136,7 +2136,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1 (4.95s): Archarin inspects reborn hands & addresses Siris ("Heh - the bloodline has indeed grown strong...")
+        // Beat 1 (4.95s): the Cantor inspects reborn hands & addresses Renn ("Heh - the bloodline has indeed grown strong...")
         camera: {
           eyeFrom: [-0.78, 1.36, 0.25],
           eyeTo: [-0.54, 1.42, -0.22],
@@ -2177,7 +2177,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 2 (1.85s): Siris steps back in shock ("Wha... Who are you?")
+        // Beat 2 (1.85s): Renn steps back in shock ("That stalk. What is it?")
         camera: {
           eyeFrom: [0.84, 1.44, -0.45],
           eyeTo: [0.64, 1.46, -0.10],
@@ -2218,7 +2218,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 3 (7.38s): Wide lateral tracking shot sweeping across the glowing Deathless cloning pods!
+        // Beat 3 (7.38s): Wide lateral tracking shot sweeping across the glowing Lamp Court cloning pods!
         camera: {
           eyeFrom: [-1.85, 1.72, 1.85],
           eyeTo: [1.65, 1.72, 1.85],
@@ -2258,7 +2258,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 4 (1.70s): Tight push-in on Siris ("WHO ARE YOU!")
+        // Beat 4 (1.70s): Tight push-in on Renn ("Give it a name.")
         camera: {
           eyeFrom: [0.68, 1.44, 0.02],
           eyeTo: [0.52, 1.46, 0.28],
@@ -2299,7 +2299,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 5 (8.39s): Archarin draws his dark Deathless blade & confesses ("I was... chosen. Offered a choice. I chose to serve...")
+        // Beat 5 (8.39s): the Cantor draws his dark Lamp Court blade & confesses ("I was... chosen. Offered a choice. I chose to serve...")
         camera: {
           eyeFrom: [-0.88, 1.32, 0.85],
           eyeTo: [-0.56, 1.38, 0.18],
@@ -2341,7 +2341,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 6 (3.61s): Siris points Dead Reckoning ("The God King is dead - killed by this very blade!")
+        // Beat 6 (3.61s): Renn points Dead Reckoning ("the Keeper is dead - killed by this very blade!")
         camera: {
           eyeFrom: [0.86, 1.38, -0.35],
           eyeTo: [0.66, 1.42, 0.05],
@@ -2381,7 +2381,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 7 (4.30s + 1.65s hold): Duelists' standoff ("Hmph. You are a fool, blind to the truth of the world around you.")
+        // Beat 7 (4.30s + 1.65s hold): Duelists' standoff ("Then read my flags, pilot. Some of them are true.")
         camera: {
           eyeFrom: [-0.92, 1.36, 2.05],
           eyeTo: [-0.66, 1.34, 1.65],
@@ -2424,9 +2424,9 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 18. SCENE_08C_EARTH_MOON_HOLOGRAM — Archarin Defeated & Siris Gazes in Awe at Planet Earth & Shattered Moon!
+  // 18. SCENE_08C_DAWN_CAUSEWAY — the Cantor Defeated & Renn Gazes in Awe at the far coast light!
   // =========================================================================
-  SCENE_08C_EARTH_MOON_HOLOGRAM: {
+  SCENE_08C_DAWN_CAUSEWAY: {
     arena: "/assets/models/arenas/node_18_rebirth_chamber.glb",
     lighting: "REBIRTH_AWAKENING",
     tailHoldSec: 1.65,
@@ -2454,7 +2454,7 @@ export const SCENE_CHOREOGRAPHY = {
     ],
     beats: [
       {
-        // Beat 0 (2.60s): Siris impales kneeling Archarin, awakening all glowing rings of Dead Reckoning!
+        // Beat 0 (2.60s): Renn impales kneeling the Cantor, awakening all glowing rings of Dead Reckoning!
         camera: {
           eyeFrom: [1.58, 1.08, 0.88],
           eyeTo: [1.24, 1.22, 0.52],
@@ -2491,7 +2491,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1 (4.01s): Archarin collapses ("My Master... will avenge me... He lives even now...")
+        // Beat 1 (4.01s): the Cantor collapses ("Cut it, then... there is always another light, further up the coast...")
         camera: {
           eyeFrom: [-0.88, 1.12, 0.92],
           eyeTo: [-0.62, 1.22, 0.52],
@@ -2522,7 +2522,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 2 (2.36s): Siris steps toward the central emitter ("Tell him I'll be waiting.")
+        // Beat 2 (2.36s): Renn steps toward the central emitter ("Then I'll walk.")
         camera: {
           eyeFrom: [0.82, 1.42, -0.65],
           eyeTo: [0.62, 1.44, -0.35],
@@ -2554,7 +2554,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 3 (2.80s + 1.65s hold): Siris gazes upward in awe at the glowing 3D Planet Earth Continents & Crescent Shattered Moon!
+        // Beat 3 (2.80s + 1.65s hold): Renn gazes upward in awe at the glowing 3D Planet Earth Continents & Scarred crescent!
         camera: {
           eyeFrom: [0.18, 1.52, 2.02],
           eyeTo: [0.12, 1.72, 2.65],

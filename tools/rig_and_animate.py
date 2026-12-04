@@ -8,7 +8,7 @@ V2 Overhaul — 1:1 Parity with 2010 iOS Unreal Engine 3 Gameplay Footage:
     `5:Head`, `10:ShieldMount.L`, `15:WeaponMount.R`, Stab sockets `5,3,6,12,2,17`).
   - Motion-matched `Idle_Combat` (`step_177_shot_1_combat_378s.png`):
     Athletic lowered crouch (`dy = -0.11m`, knees `28°–32°`), three-quarter orthodox shield-lead
-    stance (`Hips + Spine + Chest` coiled `-52°` so Left shield shoulder leads toward the Titan
+    stance (`Hips + Spine + Chest` coiled `-52°` so Left shield shoulder leads toward the Wrecker
     showing interior wood planks/straps to the over-the-shoulder camera while Right sword arm
     coils poised at right hip, and `Neck + Head` counter-turned `+50°` locking eyes on the foe).
   - 3rd-Person `Idle_Exploration` & 9-keyframe weighted `Walk_Exploration` (`step_356_shot_1/2`).
@@ -251,7 +251,7 @@ def build_skeleton_spec(rig_id: str, total_scale: float = 1.0) -> RigSkeletonSpe
     local_t[8] = np.array([0.0, -uarm, 0.02 * s], dtype=np.float32)      # ForeArm.L
     local_t[9] = np.array([0.0, -farm, 0.02 * s], dtype=np.float32)      # Hand.L
     # ShieldMount.L (10): outer-front left forearm; +Z faces outward-forward for shd_XX.glb,
-    # so the wooden/strapped back of shd_XX.glb (-Z) faces inward toward Siris & over-shoulder camera!
+    # so the wooden/strapped back of shd_XX.glb (-Z) faces inward toward Renn & over-shoulder camera!
     if rig_id == "RIG_C_DUAL":
         local_t[10] = np.array([0.0, -farm, 0.03 * s], dtype=np.float32)
         local_r[10] = quat_from_euler_xyz(78.0, 0.0, 0.0)
@@ -340,7 +340,7 @@ def _make_pose_helper(skel: RigSkeletonSpec):
 
 def _guard_pose(skel: RigSkeletonSpec, style: str = "sword_shield") -> Dict[str, Tuple]:
     """
-    1:1 UE3 Motion-Matched IB1 Combat Ready Stance (`step_177_shot_1_combat_378s.png`):
+    1:1 UE3 Motion-Matched Ebbsworn Combat Ready Stance (`step_177_shot_1_combat_378s.png`):
       - Player (`PLAYER_KNIGHT`) & Sword-Shield Knights coil into an athletic three-quarter
         shield-lead crouch (`hips dy = -0.115m`, knees bent `26°–32°`, cumulative torso yaw `-50°`
         so the Left shield shoulder leads forward toward `+Z` showing interior shield straps to
@@ -432,7 +432,7 @@ def _merge_pose(base: Dict, overrides: Dict) -> Dict:
 def build_animation_specifications(skel: RigSkeletonSpec, titan_id: str | None = None) -> List[Dict]:
     """
     Generates the complete V2 motion-matched skeletal animation clip suite for `skel.rig_id`
-    (plus boss-specific signature clips for Raidriar, Rigger, Giants & Zero Mech).
+    (plus boss-specific signature clips for the Keeper, Rigger, Giants & Bellman).
     """
     style = (
         "dual" if skel.rig_id == "RIG_C_DUAL"

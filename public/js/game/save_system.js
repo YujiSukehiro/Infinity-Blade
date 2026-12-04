@@ -23,7 +23,7 @@ export const GLOBAL_SETTINGS_KEY = 'ebbsworn_settings';
 export const SAVE_EXPORT_FORMAT = 'EBBSWORN_SAVE_V3';
 
 /**
- * Canonical 4-piece Bloodline 1 Starter Loadout (02_items_equipment_and_magic.md Sec 0 & 6.4):
+ * Canonical 4-piece Ebb 1 Starter Loadout (02_items_equipment_and_magic.md Sec 0 & 6.4):
  * - Weapon: wpn_01 (Ship's Cutlass, +4 Atk)
  * - Shield: shd_01 (Hatch Cover, +9 Shd)
  * - Helmet: hlm_01 (Watch Cap, +2 Health -> +120 HP, LifeDrop+)
@@ -46,7 +46,7 @@ export const STARTER_OWNED_ITEMS = Object.freeze([
 ]);
 
 /**
- * Prologue Ancestor Preset (NODE_00 "20 Years Earlier")
+ * prologue Renn Preset (NODE_00 "20 Years Earlier")
  */
 export const PROLOGUE_LOADOUT = Object.freeze({
   weapon: 'wpn_10', // Keelson
@@ -57,7 +57,7 @@ export const PROLOGUE_LOADOUT = Object.freeze({
 });
 
 /**
- * Secret Negative Bloodlines (-1 to -10) Loaned Dark Mech Set
+ * Secret Spring Tides (-1 to -10) Loaned Drowned Bellman Set
  */
 export const DARK_MECH_LOADOUT = Object.freeze({
   weapon: 'wpn_54', // Drowned Clapper
@@ -157,24 +157,24 @@ export const LEGACY_IDENTITY_TOKENS = Object.freeze([
 ]);
 export const CURRENT_IDENTITY_TOKENS = Object.freeze([
   'bloodline', 'negativeBloodlineDepth', 'completedBloodlinesCount', 'ngPlusBloodlinesCompleted',
-  'bloodlineIndex', 'defeatedGodKing', 'defeatedZeroMech', 'reachedNegativeBloodline10', 'joinedGodKing',
+  'bloodlineIndex', 'defeatedGodKing', 'defeatedZeroMech', 'reachedNegativeBloodline10', 'tendedLight',
   'godKingKills', 'godKingKillsTotal', 'infinityBladeStoreUnlocked', 'obeliskUnlocked', 'soulCellsCleared',
   'kuero', 'gortoel', 'ealoseum', 'dragoorDropsClaimed', 'darkMechUnlocked', 'darkMechLoanActive',
-  'darkMechLoadout', 'raidriarJoinPromptSeenThisRun', 'slainKuero', 'slainGortoel', 'slainEaloseum',
+  'darkMechLoadout', 'lensChoiceSeenThisRun', 'slainKuero', 'slainGortoel', 'slainEaloseum',
   'loanedNegativeBloodlineSet', 'enteredNegativeBloodline', 'titanWins', 'selectedTitanId',
   'selectedTitanTier', 'unlockedTitanIds', 'titansSlain', 'titanGold', 'titanId', 'NegativeBloodline',
-  'ENDING_A', 'ENDING_B', 'ENDING_C', 'ENDING_A_JOIN_RAIDRIAR', 'ENDING_B_GOD_KING_SLAIN',
-  'ENDING_C_ARCHARIN_SLAIN', 'OBELISK_ACTIVATED', 'NG_PLUS_BLOODLINE_COMPLETED', 'CHOICE_JOIN_RAIDRIAR',
+  'ENDING_TEND', 'ENDING_BREAK', 'ENDING_ROOT', 'ENDING_TEND_CROWN_LIFTED', 'ENDING_BREAK_LENS_BROKEN',
+  'ENDING_ROOT_STALK_CUT', 'OBELISK_ACTIVATED', 'NG_PLUS_BLOODLINE_COMPLETED', 'CHOICE_TEND_LIGHT',
   'ARENA_COLISEUM', 'ach_first_ebb', 'ach_ebb_and_flood', 'ach_five_ebbs', 'ach_sounding_taken',
   'ach_below_the_waterline', 'ach_off_the_chart', 'ach_lamp_out', 'ach_lens_breaker', 'ach_nothing_overboard',
   'ach_tide_door', 'ach_officers_below', 'ach_all_hands_answered', 'ach_hand_of_every_trade', 'ach_dry_dock_standing',
-  'ach_wreckers_bane', 'SCENE_01_PROLOGUE_INTRO', 'SCENE_01_EXECUTION', 'SCENE_02_BLOODLINE_VOW',
-  'SCENE_03_PLAYER_DEATH_MIDCASTLE', 'SCENE_04A_THRONE_CONFRONTATION_FIRST',
-  'SCENE_04B_THRONE_CONFRONTATION_REBORN', 'SCENE_04C_THRONE_PLAYER_DEFEAT',
-  'SCENE_05_JOIN_ME_DISARM_PROMPT', 'SCENE_05A_ENDING_A_COMPLIANCE', 'SCENE_05B_REFUSE_JOIN_PHASE_2',
-  'SCENE_06_ENDING_B_USURPER', 'SCENE_07A_OBELISK_ACTIVATE', 'SCENE_07B_KUERO_INTRO',
-  'SCENE_07C_GORTOEL_INTRO', 'SCENE_07D_EALOSEUM', 'SCENE_08A_ZEROMECH_INTRO', 'SCENE_08B_ARCHARIN_REVEAL',
-  'SCENE_08C_EARTH_MOON_HOLOGRAM',
+  'ach_wreckers_bane', 'SCENE_01_FALSE_LIGHT', 'SCENE_01B_BOARDING', 'SCENE_02_FIRST_EBB',
+  'SCENE_03_THE_FLOOD', 'SCENE_04A_LANTERN_FIRST',
+  'SCENE_04B_LANTERN_NEW_KEEPER', 'SCENE_04C_BLEACHED',
+  'SCENE_05_THE_LENS', 'SCENE_05A_ENDING_TEND', 'SCENE_05B_BREAK_PHASE_2',
+  'SCENE_06_ENDING_BREAK', 'SCENE_07A_TIDE_DOOR', 'SCENE_07B_TALLYWIFE',
+  'SCENE_07C_WINDLASS', 'SCENE_07D_BRINER', 'SCENE_08A_BELLMAN', 'SCENE_08B_THE_ROOT',
+  'SCENE_08C_DAWN_CAUSEWAY',
 ]);
 
 let _legacyIdentityMap = null;
@@ -408,7 +408,7 @@ export function createFreshSaveSlot(slotIndex = 0, slotLabel = null) {
     ...baseProg,
     schemaVersion: CURRENT_SAVE_SCHEMA_VERSION,
     slotIndex,
-    slotLabel: slotLabel || `Lineage ${slotIndex + 1}`,
+    slotLabel: slotLabel || `Muster ${slotIndex + 1}`,
     createdAt: nowIso,
     updatedAt: nowIso,
 
@@ -423,13 +423,13 @@ export function createFreshSaveSlot(slotIndex = 0, slotLabel = null) {
     completedBloodlinesCount: 0,
     ngPlusBloodlinesCompleted: 0,
 
-    // Boss & Dungeon Unlock State (synced with both progression_xp.js unlockFlags and items_db.js top-level flags)
+    // Boss & Throat Unlock State (synced with both progression_xp.js unlockFlags and items_db.js top-level flags)
     defeatedGodKing: false,
     defeatedZeroMech: false,
     reachedNegativeBloodline10: false,
-    joinedGodKing: false,
-    godKingKills: 0,      // Kills in current OG/NG+ cycle (drives Raidriar Lv = 50 + 50*K + 50*C)
-    godKingKillsTotal: 0, // Lifetime kills across all cycles (drives "Usurper" 5x achievement)
+    tendedLight: false,
+    godKingKills: 0,      // Kills in current OG/NG+ cycle (drives the Keeper Lv = 50 + 50*K + 50*C)
+    godKingKillsTotal: 0, // Lifetime kills across all cycles (drives "Lens-Breaker" 5x achievement)
     infinityBladeStoreUnlocked: false,
     obeliskUnlocked: false,
     soulCellsCleared: {
@@ -455,7 +455,7 @@ export function createFreshSaveSlot(slotIndex = 0, slotLabel = null) {
       magic: 10,
     },
     maxHP: 600,
-    superMeter: 0.0, // Persists across fights within a Bloodline!
+    superMeter: 0.0, // Persists across fights within a Ebb!
 
     // Inventory & Per-Item Mastery State (Prologue starts wearing Ancestor preset)
     equipped: { ...PROLOGUE_LOADOUT },
@@ -469,7 +469,7 @@ export function createFreshSaveSlot(slotIndex = 0, slotLabel = null) {
       arm_01: { xp: 0, masteredTier: 0 },
     },
 
-    // Active Castle Traversal Run State
+    // Active Stack Traversal Run State
     currentNodeId: 'NODE_00',
     openedChests: [],
     skeletonKeys: baseProg.skeletonKeys ?? 0,
@@ -481,7 +481,7 @@ export function createFreshSaveSlot(slotIndex = 0, slotLabel = null) {
       clearedEncounterNodes: [],
       openedChests: [],
       spawnedPickupsByNode: {},
-      raidriarJoinPromptSeenThisRun: false,
+      lensChoiceSeenThisRun: false,
     },
 
     // Update 1.3 Arena Records & Achievements
@@ -627,7 +627,7 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
     issues.push('INVALID_MODE_REPAIRED');
   }
 
-  // 2) Bloodline index validation
+  // 2) Ebb index validation
   const rawBL = Number(migrated.bloodline);
   if (!Number.isFinite(rawBL)) {
     out.bloodline = out.prologueCompleted ? 1 : 0;
@@ -768,7 +768,7 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
   }
   out.itemMastery = cleanItemMastery;
 
-  // 7) Potions, Skeleton Keys, Unlock Flags, Soul Cells, Accessibility, Coaching & Achievements
+  // 7) Potions, Skeleton Keys, Unlock Flags, Throat vaults, Accessibility, Coaching & Achievements
   const rawPot = isPlainObject(migrated.potions) ? migrated.potions : {};
   out.potions = {
     small: sanitizeFiniteInt(rawPot.small, 0, 0, 999),
@@ -805,7 +805,7 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
   out.reachedNegativeBloodline10 = Boolean(migrated.reachedNegativeBloodline10 || rawUF.reachedNegativeBloodline10);
   out.darkMechUnlocked = Boolean(migrated.darkMechUnlocked || out.reachedNegativeBloodline10);
   out.obeliskUnlocked = Boolean(migrated.obeliskUnlocked);
-  out.joinedGodKing = Boolean(migrated.joinedGodKing);
+  out.tendedLight = Boolean(migrated.tendedLight);
 
   out.unlockFlags = {
     defeatedGodKing: out.defeatedGodKing,
@@ -846,7 +846,7 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
   }
   out.unlockedAchievements = cleanAchievements;
 
-  // 8) Active Castle Node & Current Run Self-Healing
+  // 8) Active Stack Node & Current Run Self-Healing
   const defaultNode = out.prologueCompleted ? 'NODE_01' : 'NODE_00';
   if (hasOwnKey(CASTLE_NODES, migrated.currentNodeId)) {
     out.currentNodeId = migrated.currentNodeId;
@@ -879,7 +879,7 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
       : [],
     openedChests: [...cleanOpenedChests],
     spawnedPickupsByNode: isPlainObject(rawRun?.spawnedPickupsByNode) ? rawRun.spawnedPickupsByNode : {},
-    raidriarJoinPromptSeenThisRun: Boolean(rawRun?.raidriarJoinPromptSeenThisRun),
+    lensChoiceSeenThisRun: Boolean(rawRun?.lensChoiceSeenThisRun),
   };
   if (out.currentRun.visitedNodes.length === 0) {
     out.currentRun.visitedNodes = [out.currentNodeId];

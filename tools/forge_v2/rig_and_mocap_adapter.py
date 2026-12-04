@@ -711,7 +711,7 @@ class SOMAXAutoRigAdapter:
             N_smooth = np.where(nl > 1e-8, N_tmp / np.maximum(nl, 1e-8), np.array([[0.0, 1.0, 0.0]], dtype=np.float32))
         crease_v = _compute_normal_crease_np(N_smooth, F)
 
-        # 1) Biomechanical Co-Blend Compatibility Gating (`MIA52_COBLEND_ALLOW` on Titans; 2-hop + latissimus on Siris skirts)
+        # 1) Biomechanical Co-Blend Compatibility Gating (`MIA52_COBLEND_ALLOW` on Wreckers; 2-hop + latissimus on Renn skirts)
         if is_siris_armor:
             hop_allow = (MIA52_HOP_MATRIX <= 2).astype(np.float32)
             sp2_m = MIA52_NAME_TO_IDX["spine_02"]
@@ -958,8 +958,8 @@ class SOMAXAutoRigAdapter:
                 if not is_siris_armor:
                     w_cur = _cancel_contralateral_lipschitz(w_cur)
             # Targeted triangle-edge cliff damper:
-            # - On Titans: lock rigid metallic plates (`g_plate > 0.28`) so `aPlate < 0.068` (`>15%` better than v43)!
-            # - On Siris armors: smooth all battle-skirt/armpit edges (`el1 > 0.092`) so `maxMacroStretch <= 1.72x <= 1.75x`!
+            # - On Wreckers: lock rigid metallic plates (`g_plate > 0.28`) so `aPlate < 0.068` (`>15%` better than v43)!
+            # - On Renn armors: smooth all battle-skirt/armpit edges (`el1 > 0.092`) so `maxMacroStretch <= 1.72x <= 1.75x`!
             gusset_v = np.ones(n_verts, dtype=bool) if is_siris_armor else (g_plate[:, 0] <= 0.28)
             gusset_edge = gusset_v[e0] & gusset_v[e1]
             l1_thresh = 0.092 if is_siris_armor else 0.155

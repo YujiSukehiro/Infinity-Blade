@@ -29,13 +29,13 @@ const DIALOGUE_JS_PATH = path.join(ROOT_DIR, "public/js/data/dialogue_pangean.js
 const V47_REPORT_PATH = path.join(ROOT_DIR, "build/audits/v47_acted_voices_poc_report.json");
 
 const V47_SLICE_VO_IDS = [
-  "vo_01_prologue_challenge",
-  "vo_02_prologue_sacrifice_whisper",
-  "vo_03_cliff_avenge_vow",
-  "vo_04_titan_taunt_lamb",
-  "vo_05_titan_taunt_stones",
-  "vo_06_titan_taunt_mortal",
-  "vo_07_titan_taunt_die",
+  "vo_01_mate_chart_shows_nothing",
+  "vo_02_reeve_sea_collects",
+  "vo_03_renn_two_hundred_twelve",
+  "vo_04_wrecker_bark_wreck_taker",
+  "vo_05_wrecker_bark_flood_coming",
+  "vo_06_wrecker_bark_no_name",
+  "vo_07_wrecker_bark_come_drowned",
 ];
 
 const V47_COMBAT_TAUNT_IDS = [
@@ -167,18 +167,18 @@ test("3. v47 before-vs-after expressiveness telemetry, register contrast, and 1:
     );
   }
 
-  // Dramatic acting contrast: Ausar's projected battle-cry & Raidriar's combat roar project higher F0 than Raidriar's lethal whisper
+  // Dramatic acting contrast: Renn's projected battle-cry & the Keeper's combat roar project higher F0 than the Keeper's lethal whisper
   assert.ok(
-    voAfter.vo_01_prologue_challenge.phraseF0MedianHz > voAfter.vo_02_prologue_sacrifice_whisper.phraseF0MedianHz + 12.0,
-    "Ausar projected battle-cry (vo_01) must sit dramatically above Raidriar's sub-bass lethal whisper (vo_02)"
+    voAfter.vo_01_mate_chart_shows_nothing.phraseF0MedianHz > voAfter.vo_02_reeve_sea_collects.phraseF0MedianHz + 12.0,
+    "Renn projected battle-cry (vo_01) must sit dramatically above the Keeper's sub-bass lethal whisper (vo_02)"
   );
   assert.ok(
-    tauntsAfter.vox_taunt_raidriar_01.phraseF0MedianHz > voAfter.vo_02_prologue_sacrifice_whisper.phraseF0MedianHz &&
+    tauntsAfter.vox_taunt_raidriar_01.phraseF0MedianHz > voAfter.vo_02_reeve_sea_collects.phraseF0MedianHz &&
       Math.max(
         tauntsAfter.vox_taunt_raidriar_01.phraseF0MedianHz,
         tauntsAfter.vox_taunt_raidriar_02.phraseF0MedianHz
-      ) > voAfter.vo_02_prologue_sacrifice_whisper.phraseF0MedianHz + 15.0,
-    "Raidriar thunderous combat roar (vox_taunt_raidriar_01/02) must project above his intimate execution whisper (vo_02)"
+      ) > voAfter.vo_02_reeve_sea_collects.phraseF0MedianHz + 15.0,
+    "the Keeper thunderous combat roar (vox_taunt_raidriar_01/02) must project above his intimate execution whisper (vo_02)"
   );
 
   // Exact JS <-> JSON parity & cold-boot size discipline
@@ -194,7 +194,7 @@ test("3. v47 before-vs-after expressiveness telemetry, register contrast, and 1:
     const pad = +(spec.durationSec - row.pcmDurationSec).toFixed(4);
     assert.ok(pad >= 0.28 && pad <= 0.72, `${vid} padSec=${pad}s outside [0.28, 0.72]s`);
   }
-  assert.equal(CUTSCENES.SCENE_01_PROLOGUE_INTRO.beats[1].voiceLineId, "vo_01_prologue_challenge");
-  assert.equal(CUTSCENES.SCENE_01_EXECUTION.beats[2].voiceLineId, "vo_02_prologue_sacrifice_whisper");
-  assert.equal(CUTSCENES.SCENE_02_BLOODLINE_VOW.beats[2].voiceLineId, "vo_03_cliff_avenge_vow");
+  assert.equal(CUTSCENES.SCENE_01_FALSE_LIGHT.beats[1].voiceLineId, "vo_01_mate_chart_shows_nothing");
+  assert.equal(CUTSCENES.SCENE_01B_BOARDING.beats[2].voiceLineId, "vo_02_reeve_sea_collects");
+  assert.equal(CUTSCENES.SCENE_02_FIRST_EBB.beats[2].voiceLineId, "vo_03_renn_two_hundred_twelve");
 });

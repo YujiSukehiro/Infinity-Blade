@@ -26,109 +26,109 @@
     "pureStudioAndSoundstageZeroOscillatorsZeroReverb": true,
     "zeroSpeechBleedOnFoleyBeds": true,
     "cutsceneM4aStats": {
-      "SCENE_01_EXECUTION.m4a": {
+      "SCENE_01B_BOARDING.m4a": {
         "durationSec": 15.375,
         "ffmpegPeak": 0.7873,
         "afconvertPeak": 0.7932,
         "faststart": true
       },
-      "SCENE_01_PROLOGUE_INTRO.m4a": {
+      "SCENE_01_FALSE_LIGHT.m4a": {
         "durationSec": 34.875,
         "ffmpegPeak": 0.8151,
         "afconvertPeak": 0.8151,
         "faststart": true
       },
-      "SCENE_02_BLOODLINE_VOW.m4a": {
+      "SCENE_02_FIRST_EBB.m4a": {
         "durationSec": 9.0,
         "ffmpegPeak": 0.7971,
         "afconvertPeak": 0.7971,
         "faststart": true
       },
-      "SCENE_03_PLAYER_DEATH_MIDCASTLE.m4a": {
+      "SCENE_03_THE_FLOOD.m4a": {
         "durationSec": 3.5,
         "ffmpegPeak": 0.7672,
         "afconvertPeak": 0.7672,
         "faststart": true
       },
-      "SCENE_04A_THRONE_CONFRONTATION_FIRST.m4a": {
+      "SCENE_04A_LANTERN_FIRST.m4a": {
         "durationSec": 20.8333,
         "ffmpegPeak": 0.7686,
         "afconvertPeak": 0.7686,
         "faststart": true
       },
-      "SCENE_04B_THRONE_CONFRONTATION_REBORN.m4a": {
+      "SCENE_04B_LANTERN_NEW_KEEPER.m4a": {
         "durationSec": 12.9667,
         "ffmpegPeak": 0.8135,
         "afconvertPeak": 0.8135,
         "faststart": true
       },
-      "SCENE_04C_THRONE_PLAYER_DEFEAT.m4a": {
+      "SCENE_04C_BLEACHED.m4a": {
         "durationSec": 11.6333,
         "ffmpegPeak": 0.7935,
         "afconvertPeak": 0.7944,
         "faststart": true
       },
-      "SCENE_05A_ENDING_A_COMPLIANCE.m4a": {
+      "SCENE_05A_ENDING_TEND.m4a": {
         "durationSec": 20.4667,
         "ffmpegPeak": 0.8187,
         "afconvertPeak": 0.7997,
         "faststart": true
       },
-      "SCENE_05B_REFUSE_JOIN_PHASE_2.m4a": {
+      "SCENE_05B_BREAK_PHASE_2.m4a": {
         "durationSec": 8.7667,
         "ffmpegPeak": 0.7866,
         "afconvertPeak": 0.7866,
         "faststart": true
       },
-      "SCENE_05_JOIN_ME_DISARM_PROMPT.m4a": {
+      "SCENE_05_THE_LENS.m4a": {
         "durationSec": 11.2667,
         "ffmpegPeak": 0.7866,
         "afconvertPeak": 0.7865,
         "faststart": true
       },
-      "SCENE_06_ENDING_B_USURPER.m4a": {
+      "SCENE_06_ENDING_BREAK.m4a": {
         "durationSec": 16.2667,
         "ffmpegPeak": 0.744,
         "afconvertPeak": 0.7437,
         "faststart": true
       },
-      "SCENE_07A_OBELISK_ACTIVATE.m4a": {
+      "SCENE_07A_TIDE_DOOR.m4a": {
         "durationSec": 5.0,
         "ffmpegPeak": 0.8197,
         "afconvertPeak": 0.806,
         "faststart": true
       },
-      "SCENE_07B_KUERO_INTRO.m4a": {
+      "SCENE_07B_TALLYWIFE.m4a": {
         "durationSec": 4.5333,
         "ffmpegPeak": 0.8262,
         "afconvertPeak": 0.8262,
         "faststart": true
       },
-      "SCENE_07C_GORTOEL_INTRO.m4a": {
+      "SCENE_07C_WINDLASS.m4a": {
         "durationSec": 4.9667,
         "ffmpegPeak": 0.7907,
         "afconvertPeak": 0.7907,
         "faststart": true
       },
-      "SCENE_07D_EALOSEUM.m4a": {
+      "SCENE_07D_BRINER.m4a": {
         "durationSec": 15.8333,
         "ffmpegPeak": 0.7932,
         "afconvertPeak": 0.7932,
         "faststart": true
       },
-      "SCENE_08A_ZEROMECH_INTRO.m4a": {
+      "SCENE_08A_BELLMAN.m4a": {
         "durationSec": 5.5,
         "ffmpegPeak": 0.7811,
         "afconvertPeak": 0.7812,
         "faststart": true
       },
-      "SCENE_08B_ARCHARIN_REVEAL.m4a": {
+      "SCENE_08B_THE_ROOT.m4a": {
         "durationSec": 38.0,
         "ffmpegPeak": 0.7953,
         "afconvertPeak": 0.7935,
         "faststart": true
       },
-      "SCENE_08C_EARTH_MOON_HOLOGRAM.m4a": {
+      "SCENE_08C_DAWN_CAUSEWAY.m4a": {
         "durationSec": 17.3333,
         "ffmpegPeak": 0.7729,
         "afconvertPeak": 0.771,
@@ -145,7 +145,7 @@
     "maxMp4FfmpegPeak": 0.8285,
     "auditAudioAndCutscenesErrors": 0,
     "cutsceneMp4Stats": {
-      "SCENE_01_EXECUTION.mp4": {
+      "SCENE_01B_BOARDING.mp4": {
         "frames": 369,
         "fps": 24,
         "durationSec": 15.375,
@@ -154,7 +154,7 @@
         "faststart": true,
         "ffmpegPeak": 0.8129
       },
-      "SCENE_01_PROLOGUE_INTRO.mp4": {
+      "SCENE_01_FALSE_LIGHT.mp4": {
         "frames": 837,
         "fps": 24,
         "durationSec": 34.875,
@@ -163,7 +163,7 @@
         "faststart": true,
         "ffmpegPeak": 0.8161
       },
-      "SCENE_02_BLOODLINE_VOW.mp4": {
+      "SCENE_02_FIRST_EBB.mp4": {
         "frames": 216,
         "fps": 24,
         "durationSec": 9.0,
@@ -172,7 +172,7 @@
         "faststart": true,
         "ffmpegPeak": 0.8285
       },
-      "SCENE_03_PLAYER_DEATH_MIDCASTLE.mp4": {
+      "SCENE_03_THE_FLOOD.mp4": {
         "frames": 105,
         "fps": 30,
         "durationSec": 3.5,
@@ -181,7 +181,7 @@
         "faststart": true,
         "ffmpegPeak": 0.7722
       },
-      "SCENE_04A_THRONE_CONFRONTATION_FIRST.mp4": {
+      "SCENE_04A_LANTERN_FIRST.mp4": {
         "frames": 625,
         "fps": 30,
         "durationSec": 20.8333,
@@ -190,7 +190,7 @@
         "faststart": true,
         "ffmpegPeak": 0.8193
       },
-      "SCENE_04B_THRONE_CONFRONTATION_REBORN.mp4": {
+      "SCENE_04B_LANTERN_NEW_KEEPER.mp4": {
         "frames": 389,
         "fps": 30,
         "durationSec": 12.9667,
@@ -199,7 +199,7 @@
         "faststart": true,
         "ffmpegPeak": 0.8073
       },
-      "SCENE_04C_THRONE_PLAYER_DEFEAT.mp4": {
+      "SCENE_04C_BLEACHED.mp4": {
         "frames": 349,
         "fps": 30,
         "durationSec": 11.6333,
@@ -208,7 +208,7 @@
         "faststart": true,
         "ffmpegPeak": 0.7381
       },
-      "SCENE_05A_ENDING_A_COMPLIANCE.mp4": {
+      "SCENE_05A_ENDING_TEND.mp4": {
         "frames": 614,
         "fps": 30,
         "durationSec": 20.4667,
@@ -217,7 +217,7 @@
         "faststart": true,
         "ffmpegPeak": 0.8164
       },
-      "SCENE_05B_REFUSE_JOIN_PHASE_2.mp4": {
+      "SCENE_05B_BREAK_PHASE_2.mp4": {
         "frames": 263,
         "fps": 30,
         "durationSec": 8.7667,
@@ -226,7 +226,7 @@
         "faststart": true,
         "ffmpegPeak": 0.7817
       },
-      "SCENE_05_JOIN_ME_DISARM_PROMPT.mp4": {
+      "SCENE_05_THE_LENS.mp4": {
         "frames": 338,
         "fps": 30,
         "durationSec": 11.2667,
@@ -235,7 +235,7 @@
         "faststart": true,
         "ffmpegPeak": 0.7915
       },
-      "SCENE_06_ENDING_B_USURPER.mp4": {
+      "SCENE_06_ENDING_BREAK.mp4": {
         "frames": 488,
         "fps": 30,
         "durationSec": 16.2667,
@@ -244,7 +244,7 @@
         "faststart": true,
         "ffmpegPeak": 0.7983
       },
-      "SCENE_07A_OBELISK_ACTIVATE.mp4": {
+      "SCENE_07A_TIDE_DOOR.mp4": {
         "frames": 159,
         "fps": 30,
         "durationSec": 5.3,
@@ -253,7 +253,7 @@
         "faststart": true,
         "ffmpegPeak": 0.8055
       },
-      "SCENE_07B_KUERO_INTRO.mp4": {
+      "SCENE_07B_TALLYWIFE.mp4": {
         "frames": 136,
         "fps": 30,
         "durationSec": 4.5333,
@@ -262,7 +262,7 @@
         "faststart": true,
         "ffmpegPeak": 0.7736
       },
-      "SCENE_07C_GORTOEL_INTRO.mp4": {
+      "SCENE_07C_WINDLASS.mp4": {
         "frames": 149,
         "fps": 30,
         "durationSec": 4.9667,
@@ -271,7 +271,7 @@
         "faststart": true,
         "ffmpegPeak": 0.7764
       },
-      "SCENE_07D_EALOSEUM.mp4": {
+      "SCENE_07D_BRINER.mp4": {
         "frames": 475,
         "fps": 30,
         "durationSec": 15.8333,
@@ -280,7 +280,7 @@
         "faststart": true,
         "ffmpegPeak": 0.787
       },
-      "SCENE_08A_ZEROMECH_INTRO.mp4": {
+      "SCENE_08A_BELLMAN.mp4": {
         "frames": 165,
         "fps": 30,
         "durationSec": 5.5,
@@ -289,7 +289,7 @@
         "faststart": true,
         "ffmpegPeak": 0.79
       },
-      "SCENE_08B_ARCHARIN_REVEAL.mp4": {
+      "SCENE_08B_THE_ROOT.mp4": {
         "frames": 1140,
         "fps": 30,
         "durationSec": 38.0,
@@ -298,7 +298,7 @@
         "faststart": true,
         "ffmpegPeak": 0.7944
       },
-      "SCENE_08C_EARTH_MOON_HOLOGRAM.mp4": {
+      "SCENE_08C_DAWN_CAUSEWAY.mp4": {
         "frames": 520,
         "fps": 30,
         "durationSec": 17.3333,
@@ -325,45 +325,45 @@
   },
   "sha256": {
     "public/assets/asset_manifest.json": "d42cd8ad933c25e32ea2de1abc9d24cc331da7d79b26f4ea6ce6f68186d0f127",
-    "public/assets/audio/cutscenes/SCENE_01_EXECUTION.m4a": "eee6849acf71ebe57475211cf3af43f2f2ac776a266df888d514be851d6f136c",
-    "public/assets/audio/cutscenes/SCENE_01_PROLOGUE_INTRO.m4a": "4e1ff46282237605770ec377e786be93e5e2993182d3e4cacdeebbe4673fc037",
-    "public/assets/audio/cutscenes/SCENE_02_BLOODLINE_VOW.m4a": "d71bd934e01f8ecf99a6582e6b8c182a2e0308a21befc57c84dcccee0d5786de",
-    "public/assets/audio/cutscenes/SCENE_03_PLAYER_DEATH_MIDCASTLE.m4a": "0a2d490fd6f7c6b1f8f6913a56ae09adc6594679419bcd1ff9fe9dd4fdb5c17c",
-    "public/assets/audio/cutscenes/SCENE_04A_THRONE_CONFRONTATION_FIRST.m4a": "02b348661611e1ba5162fc04b57b358e259a242ccf351584b5a5e0f69f68fde1",
-    "public/assets/audio/cutscenes/SCENE_04B_THRONE_CONFRONTATION_REBORN.m4a": "fb36c78cea9662e12e0534b7df9e2004c8441a62bfabe19a8dc0b5b0796a4eb8",
-    "public/assets/audio/cutscenes/SCENE_04C_THRONE_PLAYER_DEFEAT.m4a": "5bc9c1b32d366140a8d1ba40ed3a0a1a193c25dc3d02eaf03e23e4e9f784d004",
-    "public/assets/audio/cutscenes/SCENE_05A_ENDING_A_COMPLIANCE.m4a": "61cd69fda7a37374e06130466b677a91078525667750e5dbebee1ac053fe2b42",
-    "public/assets/audio/cutscenes/SCENE_05B_REFUSE_JOIN_PHASE_2.m4a": "6b70d2ce476c4299cfdc472c7dd9183e9638739a264c5b08484b435cf8841a31",
-    "public/assets/audio/cutscenes/SCENE_05_JOIN_ME_DISARM_PROMPT.m4a": "3b2ea75d924792ddf531162dd85470c594f8d131ff414fc04307d99591065bfb",
-    "public/assets/audio/cutscenes/SCENE_06_ENDING_B_USURPER.m4a": "b484be10448f5749117c9ce097bcb127854bffcac7858af2cd1b31a63a8ce5de",
-    "public/assets/audio/cutscenes/SCENE_07A_OBELISK_ACTIVATE.m4a": "aa73bc3409a75750bf04f63a09122f94f679c312f594877215ac8c0f2d44434b",
-    "public/assets/audio/cutscenes/SCENE_07B_KUERO_INTRO.m4a": "c661086d8f6778c9f3f1dd5d4137218ae8f5f91f79e6631315c8b41bc5258abb",
-    "public/assets/audio/cutscenes/SCENE_07C_GORTOEL_INTRO.m4a": "fff8a6a8493400b315e25a2142a3bf7293930c8b9c11422c68f0fbcded52bda2",
-    "public/assets/audio/cutscenes/SCENE_07D_EALOSEUM.m4a": "66cd664bc1c433b1d4738380ca8270ee66159ac327751717a14b7d5d2787717e",
-    "public/assets/audio/cutscenes/SCENE_08A_ZEROMECH_INTRO.m4a": "a1a3edcd8dc3b395adc31d71d30689052d559e66c836fa7668fefcbad55c5433",
-    "public/assets/audio/cutscenes/SCENE_08B_ARCHARIN_REVEAL.m4a": "28372f86fe909c8cb9071891212ed327d06ec9d9456dd610feee977fca3b86fe",
-    "public/assets/audio/cutscenes/SCENE_08C_EARTH_MOON_HOLOGRAM.m4a": "bd457e95fa9416da148f9b202820618bc0b825655a2ba8cc24158467222d84d2",
+    "public/assets/audio/cutscenes/SCENE_01B_BOARDING.m4a": "eee6849acf71ebe57475211cf3af43f2f2ac776a266df888d514be851d6f136c",
+    "public/assets/audio/cutscenes/SCENE_01_FALSE_LIGHT.m4a": "4e1ff46282237605770ec377e786be93e5e2993182d3e4cacdeebbe4673fc037",
+    "public/assets/audio/cutscenes/SCENE_02_FIRST_EBB.m4a": "d71bd934e01f8ecf99a6582e6b8c182a2e0308a21befc57c84dcccee0d5786de",
+    "public/assets/audio/cutscenes/SCENE_03_THE_FLOOD.m4a": "0a2d490fd6f7c6b1f8f6913a56ae09adc6594679419bcd1ff9fe9dd4fdb5c17c",
+    "public/assets/audio/cutscenes/SCENE_04A_LANTERN_FIRST.m4a": "02b348661611e1ba5162fc04b57b358e259a242ccf351584b5a5e0f69f68fde1",
+    "public/assets/audio/cutscenes/SCENE_04B_LANTERN_NEW_KEEPER.m4a": "fb36c78cea9662e12e0534b7df9e2004c8441a62bfabe19a8dc0b5b0796a4eb8",
+    "public/assets/audio/cutscenes/SCENE_04C_BLEACHED.m4a": "5bc9c1b32d366140a8d1ba40ed3a0a1a193c25dc3d02eaf03e23e4e9f784d004",
+    "public/assets/audio/cutscenes/SCENE_05A_ENDING_TEND.m4a": "61cd69fda7a37374e06130466b677a91078525667750e5dbebee1ac053fe2b42",
+    "public/assets/audio/cutscenes/SCENE_05B_BREAK_PHASE_2.m4a": "6b70d2ce476c4299cfdc472c7dd9183e9638739a264c5b08484b435cf8841a31",
+    "public/assets/audio/cutscenes/SCENE_05_THE_LENS.m4a": "3b2ea75d924792ddf531162dd85470c594f8d131ff414fc04307d99591065bfb",
+    "public/assets/audio/cutscenes/SCENE_06_ENDING_BREAK.m4a": "b484be10448f5749117c9ce097bcb127854bffcac7858af2cd1b31a63a8ce5de",
+    "public/assets/audio/cutscenes/SCENE_07A_TIDE_DOOR.m4a": "aa73bc3409a75750bf04f63a09122f94f679c312f594877215ac8c0f2d44434b",
+    "public/assets/audio/cutscenes/SCENE_07B_TALLYWIFE.m4a": "c661086d8f6778c9f3f1dd5d4137218ae8f5f91f79e6631315c8b41bc5258abb",
+    "public/assets/audio/cutscenes/SCENE_07C_WINDLASS.m4a": "fff8a6a8493400b315e25a2142a3bf7293930c8b9c11422c68f0fbcded52bda2",
+    "public/assets/audio/cutscenes/SCENE_07D_BRINER.m4a": "66cd664bc1c433b1d4738380ca8270ee66159ac327751717a14b7d5d2787717e",
+    "public/assets/audio/cutscenes/SCENE_08A_BELLMAN.m4a": "a1a3edcd8dc3b395adc31d71d30689052d559e66c836fa7668fefcbad55c5433",
+    "public/assets/audio/cutscenes/SCENE_08B_THE_ROOT.m4a": "28372f86fe909c8cb9071891212ed327d06ec9d9456dd610feee977fca3b86fe",
+    "public/assets/audio/cutscenes/SCENE_08C_DAWN_CAUSEWAY.m4a": "bd457e95fa9416da148f9b202820618bc0b825655a2ba8cc24158467222d84d2",
     "public/assets/audio/music/track_10.m4a": "9eba93147c51d9c030a4b80e0d4fd3ebca83f109b54689f775d060034c9bc8fa",
     "public/assets/audio/music/track_11.m4a": "800882ad8e08428f8e194e4af3e75a7fe6ffac8a54431a0e73b0d364bce50b3c",
-    "public/assets/audio/vo/vo_06_titan_taunt_mortal.m4a": "d0d7d5fb3691154c24b7d16281fb15c2154af4d393f43a49449ea938004a5000",
-    "public/assets/video/cutscenes/SCENE_01_EXECUTION.mp4": "b4a4a16303dcb3e51e4beca5fcba8384dda639ad51f0dc220419ae80e6109a0f",
-    "public/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4": "2c2fa3b2968768b081d199c9d90a5d2b607029f017930419352d88c0552a9fb2",
-    "public/assets/video/cutscenes/SCENE_02_BLOODLINE_VOW.mp4": "93e778d5f97c4cbff9fd3cc8a498b46e347167076410be3f9ed1aea0c02787f4",
-    "public/assets/video/cutscenes/SCENE_03_PLAYER_DEATH_MIDCASTLE.mp4": "89628f8c4b21f67b9bfa429930e7900f15d18e502594958e16063819c322e309",
-    "public/assets/video/cutscenes/SCENE_04A_THRONE_CONFRONTATION_FIRST.mp4": "adc45723bcd328fa3abd9f01ea2e1b4afd401cfdb8b4cb11262ee026a474d8ef",
-    "public/assets/video/cutscenes/SCENE_04B_THRONE_CONFRONTATION_REBORN.mp4": "8e5de59e9b3d958ff825c864a7c1744334643fd7d1bbd0153a596b24ad4f680d",
-    "public/assets/video/cutscenes/SCENE_04C_THRONE_PLAYER_DEFEAT.mp4": "8e17835ec476371dc4357bb8f4ff05f5a6a454c6e2aca19486f9c4d3c116e172",
-    "public/assets/video/cutscenes/SCENE_05A_ENDING_A_COMPLIANCE.mp4": "14e39148a092722f452f840bd8c17e1413bcd91c3e726efeadb9100e36c8ea64",
-    "public/assets/video/cutscenes/SCENE_05B_REFUSE_JOIN_PHASE_2.mp4": "7893caaa0f0a3062cc29c5f156c9679e9460437cf2e9135ec01a52838a1542e3",
-    "public/assets/video/cutscenes/SCENE_05_JOIN_ME_DISARM_PROMPT.mp4": "a0e78e2b87add6e1fd68758b97ce5f4cffdc4de7f7f838a3854c8d7936c72008",
-    "public/assets/video/cutscenes/SCENE_06_ENDING_B_USURPER.mp4": "50bbdfe442681958a2668feb2dfb5b2f1392b72ae638aadd5c09777960429b9c",
-    "public/assets/video/cutscenes/SCENE_07A_OBELISK_ACTIVATE.mp4": "8f209b1f04d675b27363e697c8d3b014f357959d5369b2f153ac9719af1b0193",
-    "public/assets/video/cutscenes/SCENE_07B_KUERO_INTRO.mp4": "10d70379a212db76822b32afd5e3f7029e544be40c0b833254c72fd85ecf47ad",
-    "public/assets/video/cutscenes/SCENE_07C_GORTOEL_INTRO.mp4": "dc672fd45f0aea8b161f4026b1526378258bb855f670145ba6b945908f3d8e08",
-    "public/assets/video/cutscenes/SCENE_07D_EALOSEUM.mp4": "9301c1d178ce24ee63b23ad52023305ed1fe43ab9243d8fd42b1e5b8f4ca175e",
-    "public/assets/video/cutscenes/SCENE_08A_ZEROMECH_INTRO.mp4": "351d1bb82eafc4d5706f8904fbfb2fdfc8b7ad9a0dee925d8830403d42af01c9",
-    "public/assets/video/cutscenes/SCENE_08B_ARCHARIN_REVEAL.mp4": "04aa7a8790c5b1aae41fb1c73eca76c6c56d88abf827d81e815fff061a5ee6f4",
-    "public/assets/video/cutscenes/SCENE_08C_EARTH_MOON_HOLOGRAM.mp4": "332d9ede3f4850dbb2a6d55a6576982aa3fe3da883dc5364f6ed80eb535a0e9e",
+    "public/assets/audio/vo/vo_06_wrecker_bark_no_name.m4a": "d0d7d5fb3691154c24b7d16281fb15c2154af4d393f43a49449ea938004a5000",
+    "public/assets/video/cutscenes/SCENE_01B_BOARDING.mp4": "b4a4a16303dcb3e51e4beca5fcba8384dda639ad51f0dc220419ae80e6109a0f",
+    "public/assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4": "2c2fa3b2968768b081d199c9d90a5d2b607029f017930419352d88c0552a9fb2",
+    "public/assets/video/cutscenes/SCENE_02_FIRST_EBB.mp4": "93e778d5f97c4cbff9fd3cc8a498b46e347167076410be3f9ed1aea0c02787f4",
+    "public/assets/video/cutscenes/SCENE_03_THE_FLOOD.mp4": "89628f8c4b21f67b9bfa429930e7900f15d18e502594958e16063819c322e309",
+    "public/assets/video/cutscenes/SCENE_04A_LANTERN_FIRST.mp4": "adc45723bcd328fa3abd9f01ea2e1b4afd401cfdb8b4cb11262ee026a474d8ef",
+    "public/assets/video/cutscenes/SCENE_04B_LANTERN_NEW_KEEPER.mp4": "8e5de59e9b3d958ff825c864a7c1744334643fd7d1bbd0153a596b24ad4f680d",
+    "public/assets/video/cutscenes/SCENE_04C_BLEACHED.mp4": "8e17835ec476371dc4357bb8f4ff05f5a6a454c6e2aca19486f9c4d3c116e172",
+    "public/assets/video/cutscenes/SCENE_05A_ENDING_TEND.mp4": "14e39148a092722f452f840bd8c17e1413bcd91c3e726efeadb9100e36c8ea64",
+    "public/assets/video/cutscenes/SCENE_05B_BREAK_PHASE_2.mp4": "7893caaa0f0a3062cc29c5f156c9679e9460437cf2e9135ec01a52838a1542e3",
+    "public/assets/video/cutscenes/SCENE_05_THE_LENS.mp4": "a0e78e2b87add6e1fd68758b97ce5f4cffdc4de7f7f838a3854c8d7936c72008",
+    "public/assets/video/cutscenes/SCENE_06_ENDING_BREAK.mp4": "50bbdfe442681958a2668feb2dfb5b2f1392b72ae638aadd5c09777960429b9c",
+    "public/assets/video/cutscenes/SCENE_07A_TIDE_DOOR.mp4": "8f209b1f04d675b27363e697c8d3b014f357959d5369b2f153ac9719af1b0193",
+    "public/assets/video/cutscenes/SCENE_07B_TALLYWIFE.mp4": "10d70379a212db76822b32afd5e3f7029e544be40c0b833254c72fd85ecf47ad",
+    "public/assets/video/cutscenes/SCENE_07C_WINDLASS.mp4": "dc672fd45f0aea8b161f4026b1526378258bb855f670145ba6b945908f3d8e08",
+    "public/assets/video/cutscenes/SCENE_07D_BRINER.mp4": "9301c1d178ce24ee63b23ad52023305ed1fe43ab9243d8fd42b1e5b8f4ca175e",
+    "public/assets/video/cutscenes/SCENE_08A_BELLMAN.mp4": "351d1bb82eafc4d5706f8904fbfb2fdfc8b7ad9a0dee925d8830403d42af01c9",
+    "public/assets/video/cutscenes/SCENE_08B_THE_ROOT.mp4": "04aa7a8790c5b1aae41fb1c73eca76c6c56d88abf827d81e815fff061a5ee6f4",
+    "public/assets/video/cutscenes/SCENE_08C_DAWN_CAUSEWAY.mp4": "332d9ede3f4850dbb2a6d55a6576982aa3fe3da883dc5364f6ed80eb535a0e9e",
     "public/js/audio/webaudio_mixer.js": "750378264a87ee10c60d94e5071eb62fdd8e074d652e69f92b8dbac986e500f9",
     "public/js/game/cutscene_director.js": "0cf5db70e615acd001fc2c6a2c4ea5e87abd88ea8b198b4eb146163d696c77ed",
     "public/js/main.js": "a70c76aec2d22ec314dc5baed2bb9a70dcc08005b341d6376852bdf6900392f0",

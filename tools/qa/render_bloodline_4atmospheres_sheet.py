@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Cycle 26 Generational Bloodline Sky & Exterior Atmosphere `2 × 2` (`4`-Cell) PBR Showcase Sheet
+Cycle 26 Generational Ebb Sky & Exterior Atmosphere `2 × 2` (`4`-Cell) PBR Showcase Sheet
 (`tools/qa/render_bloodline_4atmospheres_sheet.py`)
 
 Renders `build/previews/iter26_bloodline_4atmospheres_sheet.png` (`2048 × 1208` `2 × 2` widescreen `16:9` @ `2x SSAA`)
-and `build/audits/iter_26_bloodline_4atmospheres_report.json` across all 4 canonical IB1 generational moods:
-  1. Cell 1 (`Bloodline 1` — Golden Storm, `NODE_05` Long Bridge): Warm amber horizon sun breaks, slate storm clouds & wet stone puddles
-  2. Cell 2 (`Bloodline 2` — Crimson Dusk, `NODE_02` Drawbridge): Deep scarlet-crimson sunset horizon, warm ember rim & crimson puddle reflections
-  3. Cell 3 (`Bloodline 3+` — Silver Moonlight, `NODE_05` Long Bridge): Cool celestial indigo-silver nocturnal sky, moonlit Gothic battlements & specular silver stone
-  4. Cell 4 (`Negative Bloodline -1..-10` — Blood-Eclipse Solar Corona, `NODE_05` Long Bridge): Total obsidian solar eclipse disc with blazing crimson-gold corona ring in sky
+and `build/audits/iter_26_bloodline_4atmospheres_report.json` across all 4 canonical Ebbsworn generational moods:
+  1. Cell 1 (`Ebb 1` — Golden Storm, `NODE_05` Long Bridge): Warm amber horizon sun breaks, slate storm clouds & wet stone puddles
+  2. Cell 2 (`Ebb 2` — Crimson Dusk, `NODE_02` Drawbridge): Deep scarlet-crimson sunset horizon, warm ember rim & crimson puddle reflections
+  3. Cell 3 (`Ebb 3+` — Silver Moonlight, `NODE_05` Long Bridge): Cool celestial indigo-silver nocturnal sky, moonlit Gothic battlements & specular silver stone
+  4. Cell 4 (`Spring Tide -1..-10` — Blood-Eclipse Solar Corona, `NODE_05` Long Bridge): Total obsidian solar eclipse disc with blazing crimson-gold corona ring in sky
 
 Quantitatively asserts:
   - `pairwiseLabDistance >= 14.0` across all 6 pairs of the 4 cells
@@ -245,7 +245,7 @@ def rasterize_bloodline_drawcall(
                 else:
                     rough = min(0.98, max(0.05, rough))
 
-                # Dual-boot grounded contact shadow AO under Siris & Titan
+                # Dual-boot grounded contact shadow AO under Renn & Wrecker
                 if is_arena_surface and wpy < 0.35:
                     da2 = (wpx - foot_a[0]) ** 2 + (wpz - foot_a[2]) ** 2
                     db2 = (wpx - foot_b[0]) ** 2 + (wpz - foot_b[2]) ** 2
@@ -462,7 +462,7 @@ PANEL_SPECS = [
         "bloodline": 1,
         "presetId": "GOLDEN_STORM_BREAK",
         "mode": "GOLDEN_STORM",
-        "title": "01 • BLOODLINE 1 — GOLDEN STORM (NODE_05 LONG BRIDGE)",
+        "title": "01 • EBB 1 — GOLDEN STORM (NODE_05 LONG BRIDGE)",
         "subtitle": "Warm Amber Horizon Sun Breaks • Churning Slate Storm Clouds • Golden Rainwater Puddles",
         "arena_rel": "assets/models/arenas/node_05_long_bridge.glb",
         "node_id": "NODE_05",
@@ -507,7 +507,7 @@ PANEL_SPECS = [
         "bloodline": 2,
         "presetId": "CRIMSON_DUSK",
         "mode": "CRIMSON_DUSK",
-        "title": "02 • BLOODLINE 2 — CRIMSON DUSK (NODE_02 DRAWBRIDGE)",
+        "title": "02 • EBB 2 — CRIMSON DUSK (NODE_02 DRAWBRIDGE)",
         "subtitle": "Scarlet-Crimson Sunset Horizon • Warm Ember Silhouette Rim • Crimson Courtyard Puddles",
         "arena_rel": "assets/models/arenas/node_02_drawbridge_tree.glb",
         "node_id": "NODE_02",
@@ -551,7 +551,7 @@ PANEL_SPECS = [
         "bloodline": 3,
         "presetId": "SILVER_MOONLIGHT_TEMPEST",
         "mode": "SILVER_MOONLIGHT",
-        "title": "03 • BLOODLINE 3+ — SILVER MOONLIGHT (NODE_05 LONG BRIDGE)",
+        "title": "03 • EBB 3+ — SILVER MOONLIGHT (NODE_05 LONG BRIDGE)",
         "subtitle": "Celestial Indigo-Silver Nocturnal Sky • Moonlit Gothic Battlements • Specular Silver Puddles",
         "arena_rel": "assets/models/arenas/node_05_long_bridge.glb",
         "node_id": "NODE_05",
@@ -595,7 +595,7 @@ PANEL_SPECS = [
         "bloodline": -1,
         "presetId": "BLOOD_ECLIPSE",
         "mode": "BLOOD_ECLIPSE",
-        "title": "04 • NEGATIVE BLOODLINE (-1..-10) — BLOOD-ECLIPSE SOLAR CORONA",
+        "title": "04 • SPRING TIDE (-1..-10) — BLOOD-ECLIPSE SOLAR CORONA",
         "subtitle": "Total Obsidian Solar Eclipse Disc • Blazing Crimson-Gold Corona Ring • Abyssal Violet-Crimson Rim",
         "arena_rel": "assets/models/arenas/node_05_long_bridge.glb",
         "node_id": "NODE_05",
@@ -847,7 +847,7 @@ def main() -> None:
     sdraw.rectangle([0, 0, sheet_w - 1, header_h - 1], fill=(14, 20, 32), outline=(214, 172, 74), width=1)
     sdraw.text(
         (18, 8),
-        "DEAD RECKONING (2010, v1.0–v1.4) — CYCLE 26 GENERATIONAL BLOODLINE SKY & EXTERIOR ATMOSPHERES SHOWCASE (2 × 2 @ 2x SSAA)",
+        "DEAD RECKONING (2010, v1.0–v1.4) — CYCLE 26 GENERATIONAL EBB SKY & EXTERIOR ATMOSPHERES SHOWCASE (2 × 2 @ 2x SSAA)",
         font=f_h1,
         fill=(248, 212, 112),
     )

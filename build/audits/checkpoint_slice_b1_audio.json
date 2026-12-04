@@ -6,12 +6,12 @@
     "vo_dedup_and_timbre": {
       "gatePassed": true,
       "outputs": {
-        "public/assets/audio/vo/vo_06_titan_taunt_mortal.m4a": "d0d7d5fb3691154c24b7d16281fb15c2154af4d393f43a49449ea938004a5000",
-        "public/assets/audio/vo/vo_21_ealoseum_found_a_way.m4a": "077d480857551e80613beabe5cfa4afe642a1afab33d137bff948a7be64bc5bb",
-        "public/assets/audio/vo/vo_27_archarin_our_kin_served.m4a": "65b8e0cd75e2c94486f5a781f804bccf172b44f01c91a0763de81e5a41e88bda"
+        "public/assets/audio/vo/vo_06_wrecker_bark_no_name.m4a": "d0d7d5fb3691154c24b7d16281fb15c2154af4d393f43a49449ea938004a5000",
+        "public/assets/audio/vo/vo_21_briner_piece_of_it.m4a": "077d480857551e80613beabe5cfa4afe642a1afab33d137bff948a7be64bc5bb",
+        "public/assets/audio/vo/vo_27_cantor_where_its_feeding.m4a": "65b8e0cd75e2c94486f5a781f804bccf172b44f01c91a0763de81e5a41e88bda"
       },
       "details": {
-        "vo_06_titan_taunt_mortal": {
+        "vo_06_wrecker_bark_no_name": {
           "linearScale": 1.0,
           "postAacPeakAfconvert": 0.784637,
           "postAacPeakFfmpeg": 0.784884,
@@ -26,7 +26,7 @@
           "vo19Md5": "bd0c2e4fd79d88fe9657a0a32a0fd20d",
           "distinctFromVo19": true
         },
-        "vo_21_ealoseum_found_a_way": {
+        "vo_21_briner_piece_of_it": {
           "linearScale": 1.0,
           "postAacPeakAfconvert": 0.785773,
           "postAacPeakFfmpeg": 0.784091,
@@ -37,7 +37,7 @@
           "faststart": true,
           "pairedVo23CentroidHz": 1721.1
         },
-        "vo_27_archarin_our_kin_served": {
+        "vo_27_cantor_where_its_feeding": {
           "linearScale": 1.0,
           "postAacPeakAfconvert": 0.784336,
           "postAacPeakFfmpeg": 0.78308,
@@ -51,14 +51,14 @@
       },
       "completedAt": "2026-12-03T00:41:06-0700"
     },
-    "scene_SCENE_03_PLAYER_DEATH_MIDCASTLE": {
+    "scene_SCENE_03_THE_FLOOD": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_b_audio_masters/SCENE_03_PLAYER_DEATH_MIDCASTLE.wav": "f53c0e85ccd25d4cfa2c7978d96eb2499f079c4de3324e76432ba54cc019a12c",
-        "public/assets/audio/cutscenes/SCENE_03_PLAYER_DEATH_MIDCASTLE.m4a": "0a2d490fd6f7c6b1f8f6913a56ae09adc6594679419bcd1ff9fe9dd4fdb5c17c"
+        "build/forge_raw/phase_b_audio_masters/SCENE_03_THE_FLOOD.wav": "f53c0e85ccd25d4cfa2c7978d96eb2499f079c4de3324e76432ba54cc019a12c",
+        "public/assets/audio/cutscenes/SCENE_03_THE_FLOOD.m4a": "0a2d490fd6f7c6b1f8f6913a56ae09adc6594679419bcd1ff9fe9dd4fdb5c17c"
       },
       "details": {
-        "sceneId": "SCENE_03_PLAYER_DEATH_MIDCASTLE",
+        "sceneId": "SCENE_03_THE_FLOOD",
         "fps": 30,
         "frames": 105,
         "samples": 154350,
@@ -192,8 +192,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeechBleed": 0
         },
-        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_03_PLAYER_DEATH_MIDCASTLE.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_03_PLAYER_DEATH_MIDCASTLE.m4a",
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_03_THE_FLOOD.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_03_THE_FLOOD.m4a",
         "wavSamples": 154350,
         "wavPeak": 0.77502,
         "masterRmsDbfs": -17.78,
@@ -210,14 +210,14 @@
       },
       "completedAt": "2026-12-03T00:41:07-0700"
     },
-    "scene_SCENE_04A_THRONE_CONFRONTATION_FIRST": {
+    "scene_SCENE_04A_LANTERN_FIRST": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_b_audio_masters/SCENE_04A_THRONE_CONFRONTATION_FIRST.wav": "53f4595a40e2dd82fd5e95471f2ff6dd2140161be7e9e4946f0637963076e28a",
-        "public/assets/audio/cutscenes/SCENE_04A_THRONE_CONFRONTATION_FIRST.m4a": "02b348661611e1ba5162fc04b57b358e259a242ccf351584b5a5e0f69f68fde1"
+        "build/forge_raw/phase_b_audio_masters/SCENE_04A_LANTERN_FIRST.wav": "53f4595a40e2dd82fd5e95471f2ff6dd2140161be7e9e4946f0637963076e28a",
+        "public/assets/audio/cutscenes/SCENE_04A_LANTERN_FIRST.m4a": "02b348661611e1ba5162fc04b57b358e259a242ccf351584b5a5e0f69f68fde1"
       },
       "details": {
-        "sceneId": "SCENE_04A_THRONE_CONFRONTATION_FIRST",
+        "sceneId": "SCENE_04A_LANTERN_FIRST",
         "fps": 30,
         "frames": 625,
         "samples": 918750,
@@ -227,7 +227,7 @@
         "hasDialogue": true,
         "voicePlacements": [
           {
-            "voId": "vo_08_raidriar_cycle",
+            "voId": "vo_08_keeper_youre_early",
             "beatWindowSec": [
               0.0,
               10.4
@@ -240,7 +240,7 @@
             "linePeak": 0.7975
           },
           {
-            "voId": "vo_09_siris_reign_ends",
+            "voId": "vo_09_renn_steering_at_you",
             "beatWindowSec": [
               10.4,
               14.28
@@ -253,7 +253,7 @@
             "linePeak": 0.7603
           },
           {
-            "voId": "vo_10_raidriar_kill_a_god",
+            "voId": "vo_10_keeper_choose_where",
             "beatWindowSec": [
               14.28,
               20.8333
@@ -432,8 +432,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeechBleed": 0
         },
-        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_04A_THRONE_CONFRONTATION_FIRST.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_04A_THRONE_CONFRONTATION_FIRST.m4a",
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_04A_LANTERN_FIRST.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_04A_LANTERN_FIRST.m4a",
         "wavSamples": 918750,
         "wavPeak": 0.77502,
         "masterRmsDbfs": -15.43,
@@ -450,14 +450,14 @@
       },
       "completedAt": "2026-12-03T00:41:35-0700"
     },
-    "scene_SCENE_04B_THRONE_CONFRONTATION_REBORN": {
+    "scene_SCENE_04B_LANTERN_NEW_KEEPER": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_b_audio_masters/SCENE_04B_THRONE_CONFRONTATION_REBORN.wav": "168b7318feb60f982fc2a0245d21e3b2620d6f58fa3e6f7e241322f19052946e",
-        "public/assets/audio/cutscenes/SCENE_04B_THRONE_CONFRONTATION_REBORN.m4a": "fb36c78cea9662e12e0534b7df9e2004c8441a62bfabe19a8dc0b5b0796a4eb8"
+        "build/forge_raw/phase_b_audio_masters/SCENE_04B_LANTERN_NEW_KEEPER.wav": "168b7318feb60f982fc2a0245d21e3b2620d6f58fa3e6f7e241322f19052946e",
+        "public/assets/audio/cutscenes/SCENE_04B_LANTERN_NEW_KEEPER.m4a": "fb36c78cea9662e12e0534b7df9e2004c8441a62bfabe19a8dc0b5b0796a4eb8"
       },
       "details": {
-        "sceneId": "SCENE_04B_THRONE_CONFRONTATION_REBORN",
+        "sceneId": "SCENE_04B_LANTERN_NEW_KEEPER",
         "fps": 30,
         "frames": 389,
         "samples": 571830,
@@ -467,7 +467,7 @@
         "hasDialogue": true,
         "voicePlacements": [
           {
-            "voId": "vo_11_siris_how_killed_you",
+            "voId": "vo_11_renn_marl_is_dead",
             "beatWindowSec": [
               0.0,
               4.57
@@ -480,7 +480,7 @@
             "linePeak": 0.7622
           },
           {
-            "voId": "vo_12_raidriar_death_cannot_hold",
+            "voId": "vo_12_keeper_light_isnt",
             "beatWindowSec": [
               4.57,
               12.9667
@@ -609,8 +609,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeechBleed": 0
         },
-        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_04B_THRONE_CONFRONTATION_REBORN.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_04B_THRONE_CONFRONTATION_REBORN.m4a",
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_04B_LANTERN_NEW_KEEPER.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_04B_LANTERN_NEW_KEEPER.m4a",
         "wavSamples": 571830,
         "wavPeak": 0.77502,
         "masterRmsDbfs": -15.65,
@@ -627,14 +627,14 @@
       },
       "completedAt": "2026-12-03T00:41:52-0700"
     },
-    "scene_SCENE_04C_THRONE_PLAYER_DEFEAT": {
+    "scene_SCENE_04C_BLEACHED": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_b_audio_masters/SCENE_04C_THRONE_PLAYER_DEFEAT.wav": "c0d6ca804266a34710ece02a4f578a1353b26e0f5fee9982674bbd99b81b2f13",
-        "public/assets/audio/cutscenes/SCENE_04C_THRONE_PLAYER_DEFEAT.m4a": "5bc9c1b32d366140a8d1ba40ed3a0a1a193c25dc3d02eaf03e23e4e9f784d004"
+        "build/forge_raw/phase_b_audio_masters/SCENE_04C_BLEACHED.wav": "c0d6ca804266a34710ece02a4f578a1353b26e0f5fee9982674bbd99b81b2f13",
+        "public/assets/audio/cutscenes/SCENE_04C_BLEACHED.m4a": "5bc9c1b32d366140a8d1ba40ed3a0a1a193c25dc3d02eaf03e23e4e9f784d004"
       },
       "details": {
-        "sceneId": "SCENE_04C_THRONE_PLAYER_DEFEAT",
+        "sceneId": "SCENE_04C_BLEACHED",
         "fps": 30,
         "frames": 349,
         "samples": 513030,
@@ -644,7 +644,7 @@
         "hasDialogue": true,
         "voicePlacements": [
           {
-            "voId": "vo_13_raidriar_ancestors_end",
+            "voId": "vo_13_keeper_not_one_ship",
             "beatWindowSec": [
               2.3,
               11.6333
@@ -797,8 +797,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeechBleed": 0
         },
-        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_04C_THRONE_PLAYER_DEFEAT.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_04C_THRONE_PLAYER_DEFEAT.m4a",
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_04C_BLEACHED.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_04C_BLEACHED.m4a",
         "wavSamples": 513030,
         "wavPeak": 0.77502,
         "masterRmsDbfs": -15.98,
@@ -815,14 +815,14 @@
       },
       "completedAt": "2026-12-03T00:42:06-0700"
     },
-    "scene_SCENE_05_JOIN_ME_DISARM_PROMPT": {
+    "scene_SCENE_05_THE_LENS": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_b_audio_masters/SCENE_05_JOIN_ME_DISARM_PROMPT.wav": "75370ae4c099403a8f0e6d5f349feeb867a7bdbef6e39204606f0a937bf5d9e1",
-        "public/assets/audio/cutscenes/SCENE_05_JOIN_ME_DISARM_PROMPT.m4a": "3b2ea75d924792ddf531162dd85470c594f8d131ff414fc04307d99591065bfb"
+        "build/forge_raw/phase_b_audio_masters/SCENE_05_THE_LENS.wav": "75370ae4c099403a8f0e6d5f349feeb867a7bdbef6e39204606f0a937bf5d9e1",
+        "public/assets/audio/cutscenes/SCENE_05_THE_LENS.m4a": "3b2ea75d924792ddf531162dd85470c594f8d131ff414fc04307d99591065bfb"
       },
       "details": {
-        "sceneId": "SCENE_05_JOIN_ME_DISARM_PROMPT",
+        "sceneId": "SCENE_05_THE_LENS",
         "fps": 30,
         "frames": 338,
         "samples": 496860,
@@ -832,7 +832,7 @@
         "hasDialogue": true,
         "voicePlacements": [
           {
-            "voId": "vo_14_raidriar_join_me_offer",
+            "voId": "vo_14_keeper_want_trimming",
             "beatWindowSec": [
               2.0,
               11.2667
@@ -970,8 +970,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeechBleed": 0
         },
-        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_05_JOIN_ME_DISARM_PROMPT.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_05_JOIN_ME_DISARM_PROMPT.m4a",
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_05_THE_LENS.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_05_THE_LENS.m4a",
         "wavSamples": 496860,
         "wavPeak": 0.77502,
         "masterRmsDbfs": -16.47,
@@ -988,14 +988,14 @@
       },
       "completedAt": "2026-12-03T00:42:18-0700"
     },
-    "scene_SCENE_05A_ENDING_A_COMPLIANCE": {
+    "scene_SCENE_05A_ENDING_TEND": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_b_audio_masters/SCENE_05A_ENDING_A_COMPLIANCE.wav": "509851b0b9a3cd6dd80e80c9dda3db5dba5db5e1e1105390edb35e28fb5a6979",
-        "public/assets/audio/cutscenes/SCENE_05A_ENDING_A_COMPLIANCE.m4a": "61cd69fda7a37374e06130466b677a91078525667750e5dbebee1ac053fe2b42"
+        "build/forge_raw/phase_b_audio_masters/SCENE_05A_ENDING_TEND.wav": "509851b0b9a3cd6dd80e80c9dda3db5dba5db5e1e1105390edb35e28fb5a6979",
+        "public/assets/audio/cutscenes/SCENE_05A_ENDING_TEND.m4a": "61cd69fda7a37374e06130466b677a91078525667750e5dbebee1ac053fe2b42"
       },
       "details": {
-        "sceneId": "SCENE_05A_ENDING_A_COMPLIANCE",
+        "sceneId": "SCENE_05A_ENDING_TEND",
         "fps": 30,
         "frames": 614,
         "samples": 902580,
@@ -1005,7 +1005,7 @@
         "hasDialogue": true,
         "voicePlacements": [
           {
-            "voId": "vo_15_raidriar_ending_a_champion",
+            "voId": "vo_15_keeper_false_light_true_light",
             "beatWindowSec": [
               2.8,
               20.4667
@@ -1143,8 +1143,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeechBleed": 0
         },
-        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_05A_ENDING_A_COMPLIANCE.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_05A_ENDING_A_COMPLIANCE.m4a",
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_05A_ENDING_TEND.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_05A_ENDING_TEND.m4a",
         "wavSamples": 902580,
         "wavPeak": 0.77502,
         "masterRmsDbfs": -16.06,
@@ -1161,14 +1161,14 @@
       },
       "completedAt": "2026-12-03T00:42:43-0700"
     },
-    "scene_SCENE_05B_REFUSE_JOIN_PHASE_2": {
+    "scene_SCENE_05B_BREAK_PHASE_2": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_b_audio_masters/SCENE_05B_REFUSE_JOIN_PHASE_2.wav": "e84497ae2c174a8d31d344f2e767ed53ff376307aaab344d6e67018d97924f72",
-        "public/assets/audio/cutscenes/SCENE_05B_REFUSE_JOIN_PHASE_2.m4a": "6b70d2ce476c4299cfdc472c7dd9183e9638739a264c5b08484b435cf8841a31"
+        "build/forge_raw/phase_b_audio_masters/SCENE_05B_BREAK_PHASE_2.wav": "e84497ae2c174a8d31d344f2e767ed53ff376307aaab344d6e67018d97924f72",
+        "public/assets/audio/cutscenes/SCENE_05B_BREAK_PHASE_2.m4a": "6b70d2ce476c4299cfdc472c7dd9183e9638739a264c5b08484b435cf8841a31"
       },
       "details": {
-        "sceneId": "SCENE_05B_REFUSE_JOIN_PHASE_2",
+        "sceneId": "SCENE_05B_BREAK_PHASE_2",
         "fps": 30,
         "frames": 263,
         "samples": 386610,
@@ -1178,7 +1178,7 @@
         "hasDialogue": true,
         "voicePlacements": [
           {
-            "voId": "vo_16_siris_refuse_join",
+            "voId": "vo_16_renn_its_warm",
             "beatWindowSec": [
               1.3,
               5.14
@@ -1191,7 +1191,7 @@
             "linePeak": 0.7614
           },
           {
-            "voId": "vo_17_raidriar_then_die",
+            "voId": "vo_17_keeper_hands_off_light",
             "beatWindowSec": [
               5.14,
               8.7667
@@ -1365,8 +1365,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeechBleed": 0
         },
-        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_05B_REFUSE_JOIN_PHASE_2.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_05B_REFUSE_JOIN_PHASE_2.m4a",
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_05B_BREAK_PHASE_2.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_05B_BREAK_PHASE_2.m4a",
         "wavSamples": 386610,
         "wavPeak": 0.77502,
         "masterRmsDbfs": -16.65,
@@ -1383,14 +1383,14 @@
       },
       "completedAt": "2026-12-03T00:42:54-0700"
     },
-    "scene_SCENE_06_ENDING_B_USURPER": {
+    "scene_SCENE_06_ENDING_BREAK": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_b_audio_masters/SCENE_06_ENDING_B_USURPER.wav": "fab60d364eb3bd0dc8f2a0d7c1f1adb932d77b07f34fbbecd1e0b56f891230b2",
-        "public/assets/audio/cutscenes/SCENE_06_ENDING_B_USURPER.m4a": "b484be10448f5749117c9ce097bcb127854bffcac7858af2cd1b31a63a8ce5de"
+        "build/forge_raw/phase_b_audio_masters/SCENE_06_ENDING_BREAK.wav": "fab60d364eb3bd0dc8f2a0d7c1f1adb932d77b07f34fbbecd1e0b56f891230b2",
+        "public/assets/audio/cutscenes/SCENE_06_ENDING_BREAK.m4a": "b484be10448f5749117c9ce097bcb127854bffcac7858af2cd1b31a63a8ce5de"
       },
       "details": {
-        "sceneId": "SCENE_06_ENDING_B_USURPER",
+        "sceneId": "SCENE_06_ENDING_BREAK",
         "fps": 30,
         "frames": 488,
         "samples": 717360,
@@ -1400,7 +1400,7 @@
         "hasDialogue": true,
         "voicePlacements": [
           {
-            "voId": "vo_18_raidriar_victor_spoils",
+            "voId": "vo_18_keeper_look_down",
             "beatWindowSec": [
               2.9,
               9.77
@@ -1415,7 +1415,7 @@
         ],
         "foleyEvents": [
           {
-            "label": "usurper_plunge_whoosh",
+            "label": "lens_plunge_whoosh",
             "cue": "slash_whoosh",
             "targetSec": 0.55,
             "align": "onset",
@@ -1598,8 +1598,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeechBleed": 0
         },
-        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_06_ENDING_B_USURPER.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_06_ENDING_B_USURPER.m4a",
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_06_ENDING_BREAK.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_06_ENDING_BREAK.m4a",
         "wavSamples": 717360,
         "wavPeak": 0.77502,
         "masterRmsDbfs": -17.08,
@@ -1616,14 +1616,14 @@
       },
       "completedAt": "2026-12-03T00:43:11-0700"
     },
-    "scene_SCENE_07A_OBELISK_ACTIVATE": {
+    "scene_SCENE_07A_TIDE_DOOR": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_b_audio_masters/SCENE_07A_OBELISK_ACTIVATE.wav": "83240afefe7681d46b5ddb7d22a80668f5d93607896a70e836494eda25b0e4bb",
-        "public/assets/audio/cutscenes/SCENE_07A_OBELISK_ACTIVATE.m4a": "aa73bc3409a75750bf04f63a09122f94f679c312f594877215ac8c0f2d44434b"
+        "build/forge_raw/phase_b_audio_masters/SCENE_07A_TIDE_DOOR.wav": "83240afefe7681d46b5ddb7d22a80668f5d93607896a70e836494eda25b0e4bb",
+        "public/assets/audio/cutscenes/SCENE_07A_TIDE_DOOR.m4a": "aa73bc3409a75750bf04f63a09122f94f679c312f594877215ac8c0f2d44434b"
       },
       "details": {
-        "sceneId": "SCENE_07A_OBELISK_ACTIVATE",
+        "sceneId": "SCENE_07A_TIDE_DOOR",
         "fps": 30,
         "frames": 150,
         "samples": 220500,
@@ -1773,8 +1773,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeechBleed": 0
         },
-        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_07A_OBELISK_ACTIVATE.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_07A_OBELISK_ACTIVATE.m4a",
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_07A_TIDE_DOOR.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_07A_TIDE_DOOR.m4a",
         "wavSamples": 220500,
         "wavPeak": 0.77502,
         "masterRmsDbfs": -18.01,
@@ -1791,14 +1791,14 @@
       },
       "completedAt": "2026-12-03T00:43:11-0700"
     },
-    "scene_SCENE_07B_KUERO_INTRO": {
+    "scene_SCENE_07B_TALLYWIFE": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_b_audio_masters/SCENE_07B_KUERO_INTRO.wav": "9a21e92a9018bd746c1d1e2f4479f5b127c019548ae4240e73e85bbe992202ce",
-        "public/assets/audio/cutscenes/SCENE_07B_KUERO_INTRO.m4a": "c661086d8f6778c9f3f1dd5d4137218ae8f5f91f79e6631315c8b41bc5258abb"
+        "build/forge_raw/phase_b_audio_masters/SCENE_07B_TALLYWIFE.wav": "9a21e92a9018bd746c1d1e2f4479f5b127c019548ae4240e73e85bbe992202ce",
+        "public/assets/audio/cutscenes/SCENE_07B_TALLYWIFE.m4a": "c661086d8f6778c9f3f1dd5d4137218ae8f5f91f79e6631315c8b41bc5258abb"
       },
       "details": {
-        "sceneId": "SCENE_07B_KUERO_INTRO",
+        "sceneId": "SCENE_07B_TALLYWIFE",
         "fps": 30,
         "frames": 136,
         "samples": 199920,
@@ -1808,7 +1808,7 @@
         "hasDialogue": true,
         "voicePlacements": [
           {
-            "voId": "vo_19_kuero_warcry",
+            "voId": "vo_19_tallywife_lot_213",
             "beatWindowSec": [
               1.4,
               4.5333
@@ -1917,8 +1917,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeechBleed": 0
         },
-        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_07B_KUERO_INTRO.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_07B_KUERO_INTRO.m4a",
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_07B_TALLYWIFE.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_07B_TALLYWIFE.m4a",
         "wavSamples": 199920,
         "wavPeak": 0.77502,
         "masterRmsDbfs": -15.96,
@@ -1935,14 +1935,14 @@
       },
       "completedAt": "2026-12-03T00:43:16-0700"
     },
-    "scene_SCENE_07C_GORTOEL_INTRO": {
+    "scene_SCENE_07C_WINDLASS": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_b_audio_masters/SCENE_07C_GORTOEL_INTRO.wav": "00952227cfc990c6e8b5bc37bf4cd81beec042f7f8810b02ffaee0f0d7f50ccb",
-        "public/assets/audio/cutscenes/SCENE_07C_GORTOEL_INTRO.m4a": "fff8a6a8493400b315e25a2142a3bf7293930c8b9c11422c68f0fbcded52bda2"
+        "build/forge_raw/phase_b_audio_masters/SCENE_07C_WINDLASS.wav": "00952227cfc990c6e8b5bc37bf4cd81beec042f7f8810b02ffaee0f0d7f50ccb",
+        "public/assets/audio/cutscenes/SCENE_07C_WINDLASS.m4a": "fff8a6a8493400b315e25a2142a3bf7293930c8b9c11422c68f0fbcded52bda2"
       },
       "details": {
-        "sceneId": "SCENE_07C_GORTOEL_INTRO",
+        "sceneId": "SCENE_07C_WINDLASS",
         "fps": 30,
         "frames": 149,
         "samples": 219030,
@@ -1952,7 +1952,7 @@
         "hasDialogue": true,
         "voicePlacements": [
           {
-            "voId": "vo_20_gortoel_roar",
+            "voId": "vo_20_windlass_ebb_flood",
             "beatWindowSec": [
               1.5,
               4.9667
@@ -2061,8 +2061,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeechBleed": 0
         },
-        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_07C_GORTOEL_INTRO.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_07C_GORTOEL_INTRO.m4a",
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_07C_WINDLASS.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_07C_WINDLASS.m4a",
         "wavSamples": 219030,
         "wavPeak": 0.77502,
         "masterRmsDbfs": -15.98,
@@ -2079,14 +2079,14 @@
       },
       "completedAt": "2026-12-03T00:43:22-0700"
     },
-    "scene_SCENE_07D_EALOSEUM": {
+    "scene_SCENE_07D_BRINER": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_b_audio_masters/SCENE_07D_EALOSEUM.wav": "75df3d570b608321734b3cadced90b4230478979b73f9044f322dc1b68d53a27",
-        "public/assets/audio/cutscenes/SCENE_07D_EALOSEUM.m4a": "66cd664bc1c433b1d4738380ca8270ee66159ac327751717a14b7d5d2787717e"
+        "build/forge_raw/phase_b_audio_masters/SCENE_07D_BRINER.wav": "75df3d570b608321734b3cadced90b4230478979b73f9044f322dc1b68d53a27",
+        "public/assets/audio/cutscenes/SCENE_07D_BRINER.m4a": "66cd664bc1c433b1d4738380ca8270ee66159ac327751717a14b7d5d2787717e"
       },
       "details": {
-        "sceneId": "SCENE_07D_EALOSEUM",
+        "sceneId": "SCENE_07D_BRINER",
         "fps": 30,
         "frames": 475,
         "samples": 698250,
@@ -2096,7 +2096,7 @@
         "hasDialogue": true,
         "voicePlacements": [
           {
-            "voId": "vo_21_ealoseum_found_a_way",
+            "voId": "vo_21_briner_piece_of_it",
             "beatWindowSec": [
               0.0,
               3.56
@@ -2109,7 +2109,7 @@
             "linePeak": 0.769
           },
           {
-            "voId": "vo_22_siris_who_imprisoned",
+            "voId": "vo_22_renn_what_is_kept",
             "beatWindowSec": [
               3.56,
               7.17
@@ -2122,7 +2122,7 @@
             "linePeak": 0.7603
           },
           {
-            "voId": "vo_23_ealoseum_puppet_truly_die",
+            "voId": "vo_23_briner_kept_in_salt",
             "beatWindowSec": [
               7.17,
               15.8333
@@ -2246,8 +2246,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeechBleed": 0
         },
-        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_07D_EALOSEUM.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_07D_EALOSEUM.m4a",
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_07D_BRINER.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_07D_BRINER.m4a",
         "wavSamples": 698250,
         "wavPeak": 0.77502,
         "masterRmsDbfs": -15.47,
@@ -2264,14 +2264,14 @@
       },
       "completedAt": "2026-12-03T00:43:42-0700"
     },
-    "scene_SCENE_08A_ZEROMECH_INTRO": {
+    "scene_SCENE_08A_BELLMAN": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_b_audio_masters/SCENE_08A_ZEROMECH_INTRO.wav": "6658358b86905b27aca4c443e38af0581c45ba9a3924d91d0b83aeaf086c4ccc",
-        "public/assets/audio/cutscenes/SCENE_08A_ZEROMECH_INTRO.m4a": "a1a3edcd8dc3b395adc31d71d30689052d559e66c836fa7668fefcbad55c5433"
+        "build/forge_raw/phase_b_audio_masters/SCENE_08A_BELLMAN.wav": "6658358b86905b27aca4c443e38af0581c45ba9a3924d91d0b83aeaf086c4ccc",
+        "public/assets/audio/cutscenes/SCENE_08A_BELLMAN.m4a": "a1a3edcd8dc3b395adc31d71d30689052d559e66c836fa7668fefcbad55c5433"
       },
       "details": {
-        "sceneId": "SCENE_08A_ZEROMECH_INTRO",
+        "sceneId": "SCENE_08A_BELLMAN",
         "fps": 30,
         "frames": 165,
         "samples": 242550,
@@ -2281,7 +2281,7 @@
         "hasDialogue": true,
         "voicePlacements": [
           {
-            "voId": "vo_24_zeromech_engage",
+            "voId": "vo_24_bellman_nine_bells",
             "beatWindowSec": [
               1.5,
               5.5
@@ -2419,8 +2419,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeechBleed": 0
         },
-        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_08A_ZEROMECH_INTRO.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_08A_ZEROMECH_INTRO.m4a",
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_08A_BELLMAN.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_08A_BELLMAN.m4a",
         "wavSamples": 242550,
         "wavPeak": 0.77502,
         "masterRmsDbfs": -16.47,
@@ -2437,14 +2437,14 @@
       },
       "completedAt": "2026-12-03T00:43:49-0700"
     },
-    "scene_SCENE_08B_ARCHARIN_REVEAL": {
+    "scene_SCENE_08B_THE_ROOT": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_b_audio_masters/SCENE_08B_ARCHARIN_REVEAL.wav": "f3dd7211b61ab08f3215f9ea5387138c60e0de3649f56e177ca7aad31660bf3b",
-        "public/assets/audio/cutscenes/SCENE_08B_ARCHARIN_REVEAL.m4a": "28372f86fe909c8cb9071891212ed327d06ec9d9456dd610feee977fca3b86fe"
+        "build/forge_raw/phase_b_audio_masters/SCENE_08B_THE_ROOT.wav": "f3dd7211b61ab08f3215f9ea5387138c60e0de3649f56e177ca7aad31660bf3b",
+        "public/assets/audio/cutscenes/SCENE_08B_THE_ROOT.m4a": "28372f86fe909c8cb9071891212ed327d06ec9d9456dd610feee977fca3b86fe"
       },
       "details": {
-        "sceneId": "SCENE_08B_ARCHARIN_REVEAL",
+        "sceneId": "SCENE_08B_THE_ROOT",
         "fps": 30,
         "frames": 1140,
         "samples": 1675800,
@@ -2454,7 +2454,7 @@
         "hasDialogue": true,
         "voicePlacements": [
           {
-            "voId": "vo_25_archarin_bloodline_strong",
+            "voId": "vo_25_cantor_true_eye",
             "beatWindowSec": [
               2.8,
               8.13
@@ -2467,7 +2467,7 @@
             "linePeak": 0.7652
           },
           {
-            "voId": "vo_26_siris_wha_who",
+            "voId": "vo_26_renn_what_is_it",
             "beatWindowSec": [
               8.13,
               11.33
@@ -2480,7 +2480,7 @@
             "linePeak": 0.7719
           },
           {
-            "voId": "vo_27_archarin_our_kin_served",
+            "voId": "vo_27_cantor_where_its_feeding",
             "beatWindowSec": [
               11.33,
               17.72
@@ -2493,7 +2493,7 @@
             "linePeak": 0.7737
           },
           {
-            "voId": "vo_28_siris_who_are_you_shout",
+            "voId": "vo_28_renn_name_it",
             "beatWindowSec": [
               17.72,
               19.67
@@ -2506,7 +2506,7 @@
             "linePeak": 0.5287
           },
           {
-            "voId": "vo_29_archarin_chose_to_serve",
+            "voId": "vo_29_cantor_sing_the_bearing",
             "beatWindowSec": [
               19.67,
               28.44
@@ -2519,7 +2519,7 @@
             "linePeak": 0.7669
           },
           {
-            "voId": "vo_30_siris_god_king_dead",
+            "voId": "vo_30_renn_answer_for_them",
             "beatWindowSec": [
               28.44,
               33.33
@@ -2532,7 +2532,7 @@
             "linePeak": 0.7487
           },
           {
-            "voId": "vo_31_archarin_blind_fool",
+            "voId": "vo_31_cantor_read_the_flags",
             "beatWindowSec": [
               33.33,
               38.0
@@ -2790,8 +2790,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeechBleed": 0
         },
-        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_08B_ARCHARIN_REVEAL.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_08B_ARCHARIN_REVEAL.m4a",
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_08B_THE_ROOT.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_08B_THE_ROOT.m4a",
         "wavSamples": 1675800,
         "wavPeak": 0.77502,
         "masterRmsDbfs": -15.59,
@@ -2808,14 +2808,14 @@
       },
       "completedAt": "2026-12-03T00:44:34-0700"
     },
-    "scene_SCENE_08C_EARTH_MOON_HOLOGRAM": {
+    "scene_SCENE_08C_DAWN_CAUSEWAY": {
       "gatePassed": true,
       "outputs": {
-        "build/forge_raw/phase_b_audio_masters/SCENE_08C_EARTH_MOON_HOLOGRAM.wav": "40d71483efd3dee25f18e91bdb41ea7bd44f9c6e2161081169685e0d16998b64",
-        "public/assets/audio/cutscenes/SCENE_08C_EARTH_MOON_HOLOGRAM.m4a": "bd457e95fa9416da148f9b202820618bc0b825655a2ba8cc24158467222d84d2"
+        "build/forge_raw/phase_b_audio_masters/SCENE_08C_DAWN_CAUSEWAY.wav": "40d71483efd3dee25f18e91bdb41ea7bd44f9c6e2161081169685e0d16998b64",
+        "public/assets/audio/cutscenes/SCENE_08C_DAWN_CAUSEWAY.m4a": "bd457e95fa9416da148f9b202820618bc0b825655a2ba8cc24158467222d84d2"
       },
       "details": {
-        "sceneId": "SCENE_08C_EARTH_MOON_HOLOGRAM",
+        "sceneId": "SCENE_08C_DAWN_CAUSEWAY",
         "fps": 30,
         "frames": 520,
         "samples": 764400,
@@ -2825,7 +2825,7 @@
         "hasDialogue": true,
         "voicePlacements": [
           {
-            "voId": "vo_32_archarin_master_avenge",
+            "voId": "vo_32_cantor_another_light",
             "beatWindowSec": [
               2.6,
               6.99
@@ -2838,7 +2838,7 @@
             "linePeak": 0.77
           },
           {
-            "voId": "vo_33_siris_ill_be_waiting",
+            "voId": "vo_33_renn_then_ill_walk",
             "beatWindowSec": [
               6.99,
               9.82
@@ -3051,8 +3051,8 @@
           "syntheticReverb": 0,
           "rawVeoSpeechBleed": 0
         },
-        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_08C_EARTH_MOON_HOLOGRAM.wav",
-        "m4a": "public/assets/audio/cutscenes/SCENE_08C_EARTH_MOON_HOLOGRAM.m4a",
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_08C_DAWN_CAUSEWAY.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_08C_DAWN_CAUSEWAY.m4a",
         "wavSamples": 764400,
         "wavPeak": 0.77502,
         "masterRmsDbfs": -17.21,

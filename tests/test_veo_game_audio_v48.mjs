@@ -71,8 +71,8 @@ test("1. v48 Veo 3.1 Soundstage Masterer hygiene (0 oscillators, 0 tanh, 0 synth
   );
 });
 
-test("2. Mastered Veo 3.1 Prologue, Execution & Bloodline Vow MP4 films meet +faststart, multi-shot story arc & peak gates", () => {
-  for (const sid of ["SCENE_01_PROLOGUE_INTRO", "SCENE_01_EXECUTION", "SCENE_02_BLOODLINE_VOW"]) {
+test("2. Mastered Veo 3.1 Prologue, Execution & Ebb Vow MP4 films meet +faststart, multi-shot story arc & peak gates", () => {
+  for (const sid of ["SCENE_01_FALSE_LIGHT", "SCENE_01B_BOARDING", "SCENE_02_FIRST_EBB"]) {
     const mp4Path = path.join(CUTSCENES_DIR, `${sid}.mp4`);
     assert.ok(fs.existsSync(mp4Path), `Missing cutscene MP4: ${sid}.mp4`);
     const buf = fs.readFileSync(mp4Path);
@@ -91,15 +91,15 @@ test("2. Mastered Veo 3.1 Prologue, Execution & Bloodline Vow MP4 films meet +fa
   assert.equal(report.zeroSyntheticReverb, true);
 
   const byScene = Object.fromEntries((report.cutscenesMastered || []).map((c) => [c.sceneId, c]));
-  assert.ok(byScene.SCENE_01_PROLOGUE_INTRO, "Expected SCENE_01_PROLOGUE_INTRO in v48 report");
-  assert.ok(byScene.SCENE_01_EXECUTION, "Expected SCENE_01_EXECUTION in v48 report");
+  assert.ok(byScene.SCENE_01_FALSE_LIGHT, "Expected SCENE_01_FALSE_LIGHT in v48 report");
+  assert.ok(byScene.SCENE_01B_BOARDING, "Expected SCENE_01B_BOARDING in v48 report");
   assert.ok(
-    byScene.SCENE_01_PROLOGUE_INTRO.shots.length >= 4 && byScene.SCENE_01_PROLOGUE_INTRO.videoDurationSec >= 13.5,
-    "SCENE_01_PROLOGUE_INTRO must include Lore tale + Ausar challenge + Raidriar command + Dark Knight descending stairs"
+    byScene.SCENE_01_FALSE_LIGHT.shots.length >= 4 && byScene.SCENE_01_FALSE_LIGHT.videoDurationSec >= 13.5,
+    "SCENE_01_FALSE_LIGHT must include Lore tale + Renn challenge + the Keeper command + Shingle Reeve descending stairs"
   );
   assert.ok(
-    byScene.SCENE_01_EXECUTION.shots.length >= 4 && byScene.SCENE_01_EXECUTION.videoDurationSec >= 12.5,
-    "SCENE_01_EXECUTION must include Disarm + Raidriar 'Enough!' standing + Descending stairs + Execution"
+    byScene.SCENE_01B_BOARDING.shots.length >= 4 && byScene.SCENE_01B_BOARDING.videoDurationSec >= 12.5,
+    "SCENE_01B_BOARDING must include Disarm + the Keeper 'Enough!' standing + Descending stairs + Execution"
   );
   for (const sc of Object.values(byScene)) {
     assert.ok(sc.postAacMaxAbsSample <= 0.85, `${sc.sceneId} audio peak ${sc.postAacMaxAbsSample} > 0.85`);

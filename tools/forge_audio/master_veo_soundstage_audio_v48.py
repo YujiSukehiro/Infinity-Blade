@@ -18,7 +18,7 @@ Capabilities:
        synced 1:1 across `public/js/data/dialogue_pangean.js` and `public/assets/data/voice_lines.json`.
      - Orchestral Dark-Fantasy Music (`public/assets/audio/music/track_01..11.m4a`): `1.8s` equal-power phrase &
        seamless loop crossfades (`track_02..11`), `-15.0 dBFS` overall loudness, anti-screech verified.
-  3. Multi-Shot `Veo 3.1` Cutscene Film Mastering (`SCENE_01_PROLOGUE_INTRO.mp4`, `SCENE_01_EXECUTION.mp4`, `SCENE_02_BLOODLINE_VOW.mp4`):
+  3. Multi-Shot `Veo 3.1` Cutscene Film Mastering (`SCENE_01_FALSE_LIGHT.mp4`, `SCENE_01B_BOARDING.mp4`, `SCENE_02_FIRST_EBB.mp4`):
      - `1280x720` @ `24 fps` H.264 High (`+faststart`) + `44.1 kHz` `192 kbps` stereo AAC-LC with `25ms` equal-power
        audio crossfades across editorial shot cuts, `25ms` opening fade-in, and exact frame-locked beat timestamps.
 """
@@ -838,8 +838,8 @@ def master_cutscene_film_mp4(
     maxrate_kbps: int = 1550,
 ) -> Dict[str, Any]:
     """
-    Masters a multi-shot `Veo 3.1` story cutscene (`SCENE_01_PROLOGUE_INTRO.mp4`, `SCENE_01_EXECUTION.mp4`,
-    `SCENE_02_BLOODLINE_VOW.mp4`):
+    Masters a multi-shot `Veo 3.1` story cutscene (`SCENE_01_FALSE_LIGHT.mp4`, `SCENE_01B_BOARDING.mp4`,
+    `SCENE_02_FIRST_EBB.mp4`):
       - Trims each shot on exact `24 fps` frame boundaries (`1280x720`, `yuv420p`, square SAR).
       - Splices `44.1 kHz` stereo soundstage audio with click-free `28ms` equal-power crossfades at every
         editorial shot cut (preserving exact cumulative A/V sync across all shots!), `28ms` head fade-in,
@@ -1145,7 +1145,7 @@ def sync_vo_catalog_and_parity_reports(scratch_dir: Path) -> Dict[str, Any]:
 def execute_manifest(manifest_path: Path, scratch_dir: Path) -> Dict[str, Any]:
     """
     Executes a declarative `v48` Veo 3.1 Soundstage Mastering Manifest JSON containing:
-      - `cutscenes`: list of multi-shot cutscene film builds (`SCENE_01_PROLOGUE_INTRO`, `SCENE_01_EXECUTION`, ...)
+      - `cutscenes`: list of multi-shot cutscene film builds (`SCENE_01_FALSE_LIGHT`, `SCENE_01B_BOARDING`, ...)
       - `sfxSlices`: list of SFX/vocal extractions (`cueId`, `source`, `startSec`, `endSec`, `peakTarget`, ...)
       - `voSlices`: list of VO extractions (`lineId`, `source`, `startSec`, `endSec`, ...)
       - `musicStems`: list of orchestral music stem builds (`trackId`, `sources`, `doLoop`, `targetRmsDb`, ...)
@@ -1331,25 +1331,25 @@ def inspect_source_reel(path: Path, scratch_dir: Path, dump_slices_dir: Optional
 
 PROTECTED_AISTUDIO_VO_IDS = frozenset(
     {
-        "vo_01_prologue_challenge",
-        "vo_02_prologue_sacrifice_whisper",
-        "vo_03_cliff_avenge_vow",
-        "vo_08_raidriar_cycle",
-        "vo_09_siris_reign_ends",
-        "vo_10_raidriar_kill_a_god",
-        "vo_11_siris_how_killed_you",
-        "vo_12_raidriar_death_cannot_hold",
-        "vo_13_raidriar_ancestors_end",
-        "vo_14_raidriar_join_me_offer",
-        "vo_15_raidriar_ending_a_champion",
-        "vo_16_siris_refuse_join",
-        "vo_17_raidriar_then_die",
-        "vo_18_raidriar_victor_spoils",
-        "vo_22_siris_who_imprisoned",
-        "vo_26_siris_wha_who",
-        "vo_28_siris_who_are_you_shout",
-        "vo_30_siris_god_king_dead",
-        "vo_33_siris_ill_be_waiting",
+        "vo_01_mate_chart_shows_nothing",
+        "vo_02_reeve_sea_collects",
+        "vo_03_renn_two_hundred_twelve",
+        "vo_08_keeper_youre_early",
+        "vo_09_renn_steering_at_you",
+        "vo_10_keeper_choose_where",
+        "vo_11_renn_marl_is_dead",
+        "vo_12_keeper_light_isnt",
+        "vo_13_keeper_not_one_ship",
+        "vo_14_keeper_want_trimming",
+        "vo_15_keeper_false_light_true_light",
+        "vo_16_renn_its_warm",
+        "vo_17_keeper_hands_off_light",
+        "vo_18_keeper_look_down",
+        "vo_22_renn_what_is_kept",
+        "vo_26_renn_what_is_it",
+        "vo_28_renn_name_it",
+        "vo_30_renn_answer_for_them",
+        "vo_33_renn_then_ill_walk",
     }
 )
 
@@ -1376,23 +1376,23 @@ PROTECTED_AISTUDIO_VOX_IDS = frozenset(
 )
 
 CANONICAL_VEO_CUTSCENE_SHOTS: Dict[str, List[Dict[str, Any]]] = {
-    "SCENE_01_PROLOGUE_INTRO": [
-        {"shotIndex": 0, "label": "lore_0a", "durationSec": 10.2917, "speaker": "", "subtitle": "For ages untold, the immortal Deathless have ruled mankind from the Dark Citadel."},
-        {"shotIndex": 1, "label": "lore_0b", "durationSec": 9.7917, "speaker": "", "subtitle": "Above them all sits the God King — until one lone mortal dares to break the cycle."},
-        {"shotIndex": 2, "label": "intro_1a", "durationSec": 5.0, "speaker": "Ausar", "subtitle": "God King! Your tyranny ends today!"},
-        {"shotIndex": 3, "label": "intro_1c", "durationSec": 6.0417, "speaker": "Raidriar", "subtitle": "Pathetic mortal. Dark Knight — break him!"},
+    "SCENE_01_FALSE_LIGHT": [
+        {"shotIndex": 0, "label": "lore_0a", "durationSec": 10.2917, "speaker": "", "subtitle": "On the Vennar Reach stands a steady light that is on no chart."},
+        {"shotIndex": 1, "label": "lore_0b", "durationSec": 9.7917, "speaker": "", "subtitle": "Ships steer by it onto the reef — until the sea sends one pilot back to climb."},
+        {"shotIndex": 2, "label": "intro_1a", "durationSec": 5.0, "speaker": "Renn", "subtitle": "Pilot. The chart shows nothing on that bearing."},
+        {"shotIndex": 3, "label": "intro_1c", "durationSec": 6.0417, "speaker": "the Keeper", "subtitle": "It is steady. Steer for the light."},
         {"shotIndex": 4, "label": "intro_1d", "durationSec": 3.75, "speaker": "", "subtitle": ""},
     ],
-    "SCENE_01_EXECUTION": [
+    "SCENE_01B_BOARDING": [
         {"shotIndex": 0, "label": "exec_2a", "durationSec": 3.0, "speaker": "", "subtitle": ""},
-        {"shotIndex": 1, "label": "exec_2b", "durationSec": 4.125, "speaker": "Raidriar", "subtitle": "Enough! Leave him to me!"},
-        {"shotIndex": 2, "label": "exec_2c", "durationSec": 3.5, "speaker": "Raidriar", "subtitle": "Brave... yet foolish."},
-        {"shotIndex": 3, "label": "exec_2d", "durationSec": 4.75, "speaker": "Ausar", "subtitle": "My son... avenge us!"},
+        {"shotIndex": 1, "label": "exec_2b", "durationSec": 4.125, "speaker": "the Keeper", "subtitle": "Wreck-taker! Over the rail!"},
+        {"shotIndex": 2, "label": "exec_2c", "durationSec": 3.5, "speaker": "the Keeper", "subtitle": "The sea collects its debt."},
+        {"shotIndex": 3, "label": "exec_2d", "durationSec": 4.75, "speaker": "Renn", "subtitle": "Pilot... keep the roll!"},
     ],
-    "SCENE_02_BLOODLINE_VOW": [
+    "SCENE_02_FIRST_EBB": [
         {"shotIndex": 0, "label": "vow_1", "durationSec": 2.25, "speaker": "", "subtitle": ""},
         {"shotIndex": 1, "label": "vow_2", "durationSec": 2.25, "speaker": "", "subtitle": ""},
-        {"shotIndex": 2, "label": "vow_3", "durationSec": 4.5, "speaker": "Siris", "subtitle": "Father... I will avenge you."},
+        {"shotIndex": 2, "label": "vow_3", "durationSec": 4.5, "speaker": "Renn", "subtitle": "Two hundred and twelve. Start again."},
     ],
 }
 

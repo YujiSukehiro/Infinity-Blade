@@ -62,8 +62,8 @@ def _shortest_arc_mat(v0: np.ndarray, v1: np.ndarray) -> np.ndarray:
 
 # ==============================================================================
 # 37 Unique Per-Character Biomechanical & Martial Motion Profiles
-#   9 Siris Armors (Light / Medium / Heavy-Exo Scion Tiers)
-#   28 IB1 Titans across 8 Distinct Martial Archetypes
+#   9 Renn Armors (Light / Medium / Heavy-Exo Scion Tiers)
+#   28 Ebbsworn Wreckers across 8 Distinct Martial Archetypes
 # ==============================================================================
 
 def _spec(
@@ -269,7 +269,7 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
     }
 
     if is_siris:
-        # Siris-only player scabbard, store gear inspection, potion, super activation, 8-way octant parries & story acting!
+        # Renn-only player scabbard, store gear inspection, potion, super activation, 8-way octant parries & story acting!
         m.update({
             "Super_Activation": "v5_super_activation",
             "Parry_R": "v5_parry_r",
@@ -287,7 +287,7 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
             "Equip_Helm_Check": "v5_equip_helm_check",
             "Equip_Ring_Check": "v5_equip_ring_check",
             "Use_Potion_Drink": "v5_use_potion_drink",
-            # v46 Expressive Story-Acting Cutscene Clips (Siris & Ausar)
+            # v46 Expressive Story-Acting Cutscene Clips (Renn & Renn)
             "Cutscene_March_Challenge": "v5_cutscene_march_challenge",
             "Cutscene_Kneel_Wounded": "v5_cutscene_kneel_wounded",
             "Cutscene_Execute_Impale": "v5_cutscene_execute_impale",
@@ -300,7 +300,7 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
             "Cutscene_Awe_Hologram": "v5_cutscene_awe_hologram",
         })
 
-    # Native Dual-Wield suite embedded on ALL Siris armors (`combat_fsm.js:168` dual weapons!) AND Dual/Stalker/Archarin Titans
+    # Native Dual-Wield suite embedded on ALL Renn armors (`combat_fsm.js:168` dual weapons!) AND Dual/Stalker/Archarin Wreckers
     if is_siris or rig_class == "RIG_C_DUAL" or char_id in ("titan_02", "titan_08", "titan_15"):
         m["Dual_Cross_Scissor"] = "v5_dual_cross_scissor"
         m["Dual_Whirlwind"] = "v5_dual_whirlwind" if spec["allow_spin_360"] else "v5_bespoke_grounded_whirlwind"
@@ -339,7 +339,7 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
             m["Cutscene_Execute_Impale"] = "v5_cutscene_execute_impale"
             m["Cutscene_Impaled_Collapse"] = "v5_cutscene_impaled_collapse"
             m["Cutscene_Offer_Hand"] = "v5_cutscene_offer_hand"
-        elif char_id == "titan_08":  # Archarin
+        elif char_id == "titan_08":  # the Cantor
             m["Archarin_Mirror_Fury"] = "v5_archarin_mirror_fury"
             m["Cutscene_Pod_Awaken"] = "v5_cutscene_pod_awaken"
             m["Cutscene_Kneel_Wounded"] = "v5_cutscene_kneel_wounded"
@@ -348,24 +348,24 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
         elif char_id == "titan_17":  # The Dark Knight (Prologue Champion)
             m["Cutscene_Champion_Step_Down"] = "v5_cutscene_champion_step_down"
             m["Cutscene_Impaled_Collapse"] = "v5_cutscene_impaled_collapse"
-        elif char_id == "titan_18":  # Ealoseum
+        elif char_id == "titan_18":  # the Briner
             m["Intro_Taunt_Ealoseum"] = "v5_intro_taunt_ealoseum"
             m["Boss_Intro_Ealoseum"] = "v5_intro_taunt_ealoseum"
             m["Intro_Taunt"] = "v5_intro_taunt_ealoseum"
             m["Cutscene_Throne_Command"] = "v5_cutscene_throne_command"
             m["Cutscene_Champion_Step_Down"] = "v5_cutscene_champion_step_down"
             m["Cutscene_Offer_Hand"] = "v5_cutscene_offer_hand"
-        elif char_id == "titan_21":  # Kuero
+        elif char_id == "titan_21":  # the Tallywife
             m["Intro_Taunt_Kuero"] = "v5_intro_taunt_kuero"
             m["Boss_Intro_Kuero"] = "v5_intro_taunt_kuero"
             m["Intro_Taunt"] = "v5_intro_taunt_kuero"
             m["Cutscene_Break_Chains_Roar"] = "v5_cutscene_break_chains_roar"
-        elif char_id == "titan_25":  # Gortoel
+        elif char_id == "titan_25":  # the Windlass
             m["Intro_Taunt_Gortoel"] = "v5_intro_taunt_gortoel"
             m["Boss_Intro_Gortoel"] = "v5_intro_taunt_gortoel"
             m["Intro_Taunt"] = "v5_intro_taunt_gortoel"
             m["Cutscene_Break_Chains_Roar"] = "v5_cutscene_break_chains_roar"
-        elif char_id == "titan_28":  # Zero Mech
+        elif char_id == "titan_28":  # Bellman
             m["Intro_Taunt_ZeroMech"] = "v5_intro_taunt_zeromech"
             m["Boss_Intro_ZeroMech"] = "v5_intro_taunt_zeromech"
             m["Intro_Taunt"] = "v5_intro_taunt_zeromech"
@@ -474,7 +474,7 @@ def synthesize_bespoke_character_clips(
         """
         Builds a strictly collinear sagittal spine posture (`pelvis -> spine_01..03 -> neck_01 -> head`)
         so even deep `+19°` monster hunches or `-3°` regal leans maintain `< 0.008*hs` kyphosis bow!
-        On `servo_lock` (`titan_28` Zero Mech), `spine_01` and `spine_02` share identical orientation (`0.0°` flex).
+        On `servo_lock` (`titan_28` Bellman), `spine_01` and `spine_02` share identical orientation (`0.0°` flex).
         """
         dR = {bn: np.eye(3, dtype=np.float64) for bn in all_bnames}
         dy = chest_yaw - pel_yaw
@@ -882,7 +882,7 @@ def synthesize_bespoke_character_clips(
         ],
     )
 
-    # For Siris, reference `v5_idle_combat[0]` so Siris combat transitions stay 100% seamless
+    # For Renn, reference `v5_idle_combat[0]` so Renn combat transitions stay 100% seamless
     if is_siris:
         siris_ic = out_clips["v5_idle_combat"]
         dR_anchor0 = {bn: siris_ic["delta_world_r"].get(bn, np.repeat(np.eye(3)[None, :, :], 1, axis=0))[0].copy() for bn in all_bnames}
@@ -970,7 +970,7 @@ def synthesize_bespoke_character_clips(
     ])
     out_clips["v5_bespoke_idle_relaxed"] = out_clips["v5_bespoke_idle_exploration"]
 
-    # Bespoke Store / Inspection Stance for Titans (`siris` keeps `v5_idle_store_portrait`)
+    # Bespoke Store / Inspection Stance for Wreckers (`siris` keeps `v5_idle_store_portrait`)
     dR_sto0, dp_sto0 = make_character_pose(
         dp_185=[0.0, hd0 * 0.75, 0.0],
         pel_yaw=py0 * 0.65,
@@ -1358,7 +1358,7 @@ def synthesize_bespoke_character_clips(
     ])
 
     # --------------------------------------------------------------------------
-    # 6. Grounded No-Spin Heavy Finishers for Heavy/Brute/Monster/Construct/Mech Titans
+    # 6. Grounded No-Spin Heavy Finishers for Heavy/Brute/Monster/Construct/Mech Wreckers
     #    (`whole_body_yaw_deg == 0.0`, `Pel_dY >= 0.24m`, `spine_torque >= 32°`)
     # --------------------------------------------------------------------------
     if not is_siris:
@@ -1556,7 +1556,7 @@ def synthesize_bespoke_character_clips(
             (3.10, dR_mc3, dp_mc3),
         ])
 
-    # 2) `Cutscene_Throne_Command` (Imperious high-dais sovereign gaze down -> dismissive left-hand wave ordering Dark Knight!)
+    # 2) `Cutscene_Throne_Command` (Imperious high-dais sovereign gaze down -> dismissive left-hand wave ordering Shingle Reeve!)
     if build_all_story or "v5_cutscene_throne_command" in needed_stems:
         dR_tc0, dp_tc0 = make_character_pose(
             dp_185=[0.0, -0.015, 0.0],
@@ -1993,7 +1993,7 @@ def synthesize_bespoke_character_clips(
             (2.95, dR_rs4, dp_rs4),
         ])
 
-    # 12) `Cutscene_Plunge_Obelisk` (Raises Dead Reckoning vertically overhead tip-down in 2 hands -> drives straight down into Obelisk!)
+    # 12) `Cutscene_Plunge_Obelisk` (Raises Dead Reckoning vertically overhead tip-down in 2 hands -> drives straight down into Tide Door!)
     if build_all_story or "v5_cutscene_plunge_obelisk" in needed_stems:
         dR_po0, dp_po0 = make_character_pose(
             dp_185=[0.0, -0.03, -0.08],
@@ -2085,7 +2085,7 @@ def synthesize_bespoke_character_clips(
             (3.10, dR_bc4, dp_bc4),
         ])
 
-    # 14) `Cutscene_Pod_Awaken` (Steps out of cryo-stasis -> inspects reborn hands/gauntlets -> raises cold gaze toward Siris!)
+    # 14) `Cutscene_Pod_Awaken` (Steps out of cryo-stasis -> inspects reborn hands/gauntlets -> raises cold gaze toward Renn!)
     if build_all_story or "v5_cutscene_pod_awaken" in needed_stems:
         dR_pa0, dp_pa0 = make_character_pose(
             dp_185=[0.0, 0.015, -0.34],
@@ -2168,10 +2168,10 @@ def synthesize_bespoke_character_clips(
         ])
 
     # --------------------------------------------------------------------------
-    # 7. Re-anchor & Tailor Existing Titan Combat Clips onto Bespoke `Idle_Combat`
+    # 7. Re-anchor & Tailor Existing Wrecker Combat Clips onto Bespoke `Idle_Combat`
     #    - Zero transition pop (`t=0` and `t=T` match `dR_cmb0, dp_cmb0`)
     #    - Preserves 100% of mid-swing `[0.22s..0.70s]` 2D octant parry vectors & boss drops!
-    #    - Applies `servo_lock` (`spine_01 == spine_02`) on `titan_28` Zero Mech across ALL clips!
+    #    - Applies `servo_lock` (`spine_01 == spine_02`) on `titan_28` Bellman across ALL clips!
     # --------------------------------------------------------------------------
     if not is_siris:
         skip_reanchor = {

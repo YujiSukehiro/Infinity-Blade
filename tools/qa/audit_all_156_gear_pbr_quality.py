@@ -9,7 +9,7 @@ Audits every single equipment `.glb` in `public/assets/models/equipment/*.glb`:
   - `29` Shields (`shd_01..29.glb`)
   - `41` Helmets (`31` base `hlm_01..31.glb` + `10` seasonal Holiday variants `hlm_09_a..j.glb`)
   - `23` Magic Rings (`rng_01..23.glb`)
-  - `9`  Siris Armors (`siris_arm_01..09.glb`, strictly READ-ONLY)
+  - `9`  Renn Armors (`siris_arm_01..09.glb`, strictly READ-ONLY)
   = `159` `.glb` binaries total!
 
 Checks enforced on all `159` `.glb`s:

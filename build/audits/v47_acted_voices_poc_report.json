@@ -30,14 +30,14 @@
     "maxObservedAbsSample": 0.838412,
     "totalClippedSamples": 0,
     "durationSyncChanges": [
-      "vo_05_titan_taunt_stones: 4.35s -> 4.01s (pcm=3.712s)"
+      "vo_05_wrecker_bark_flood_coming: 4.35s -> 4.01s (pcm=3.712s)"
     ]
   },
   "kokoroBaselineBefore": {
     "voSlice": {
-      "vo_01_prologue_challenge": {
-        "file": "vo_01_prologue_challenge.m4a",
-        "role": "PROLOGUE_ANCESTOR",
+      "vo_01_mate_chart_shows_nothing": {
+        "file": "vo_01_mate_chart_shows_nothing.m4a",
+        "role": "WREN_MATE",
         "pcmDurationSec": 2.2163,
         "maxAbsSample": 0.750613,
         "clippedSamples": 0,
@@ -56,9 +56,9 @@
         "padSec": 0.2937,
         "timbreCosineSim": 0.9956
       },
-      "vo_02_prologue_sacrifice_whisper": {
-        "file": "vo_02_prologue_sacrifice_whisper.m4a",
-        "role": "RAIDRIAR_GOD_KING",
+      "vo_02_reeve_sea_collects": {
+        "file": "vo_02_reeve_sea_collects.m4a",
+        "role": "KEEPER_VOICE",
         "pcmDurationSec": 2.7322,
         "maxAbsSample": 0.759675,
         "clippedSamples": 0,
@@ -77,9 +77,9 @@
         "padSec": 0.3678,
         "timbreCosineSim": 0.9767
       },
-      "vo_03_cliff_avenge_vow": {
-        "file": "vo_03_cliff_avenge_vow.m4a",
-        "role": "SIRIS_DESCENDANT",
+      "vo_03_renn_two_hundred_twelve": {
+        "file": "vo_03_renn_two_hundred_twelve.m4a",
+        "role": "HERO_PILOT",
         "pcmDurationSec": 1.9667,
         "maxAbsSample": 0.758318,
         "clippedSamples": 0,
@@ -98,9 +98,9 @@
         "padSec": 0.3033,
         "timbreCosineSim": 0.9906
       },
-      "vo_04_titan_taunt_lamb": {
-        "file": "vo_04_titan_taunt_lamb.m4a",
-        "role": "TITAN_KNIGHT_TAUNT",
+      "vo_04_wrecker_bark_wreck_taker": {
+        "file": "vo_04_wrecker_bark_wreck_taker.m4a",
+        "role": "WRECKER_BARK",
         "pcmDurationSec": 1.7928,
         "maxAbsSample": 0.764532,
         "clippedSamples": 0,
@@ -119,9 +119,9 @@
         "padSec": 0.3872,
         "timbreCosineSim": 0.9923
       },
-      "vo_05_titan_taunt_stones": {
-        "file": "vo_05_titan_taunt_stones.m4a",
-        "role": "TITAN_KNIGHT_TAUNT",
+      "vo_05_wrecker_bark_flood_coming": {
+        "file": "vo_05_wrecker_bark_flood_coming.m4a",
+        "role": "WRECKER_BARK",
         "pcmDurationSec": 2.0526,
         "maxAbsSample": 0.755688,
         "clippedSamples": 0,
@@ -140,9 +140,9 @@
         "padSec": 0.2874,
         "timbreCosineSim": 0.9892
       },
-      "vo_06_titan_taunt_mortal": {
-        "file": "vo_06_titan_taunt_mortal.m4a",
-        "role": "TITAN_KNIGHT_TAUNT",
+      "vo_06_wrecker_bark_no_name": {
+        "file": "vo_06_wrecker_bark_no_name.m4a",
+        "role": "WRECKER_BARK",
         "pcmDurationSec": 1.9837,
         "maxAbsSample": 0.766032,
         "clippedSamples": 0,
@@ -161,9 +161,9 @@
         "padSec": 0.3163,
         "timbreCosineSim": 0.9942
       },
-      "vo_07_titan_taunt_die": {
-        "file": "vo_07_titan_taunt_die.m4a",
-        "role": "TITAN_KNIGHT_TAUNT",
+      "vo_07_wrecker_bark_come_drowned": {
+        "file": "vo_07_wrecker_bark_come_drowned.m4a",
+        "role": "WRECKER_BARK",
         "pcmDurationSec": 2.0922,
         "maxAbsSample": 0.747071,
         "clippedSamples": 0,
@@ -186,7 +186,7 @@
     "combatTaunts": {
       "vox_taunt_raidriar_01": {
         "file": "vox_taunt_raidriar_01.m4a",
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "pcmDurationSec": 2.02,
         "maxAbsSample": 0.782415,
         "clippedSamples": 0,
@@ -205,7 +205,7 @@
       },
       "vox_taunt_raidriar_02": {
         "file": "vox_taunt_raidriar_02.m4a",
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "pcmDurationSec": 1.85,
         "maxAbsSample": 0.780042,
         "clippedSamples": 0,
@@ -224,7 +224,7 @@
       },
       "vox_taunt_raidriar_03": {
         "file": "vox_taunt_raidriar_03.m4a",
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "pcmDurationSec": 1.77,
         "maxAbsSample": 0.781415,
         "clippedSamples": 0,
@@ -243,7 +243,7 @@
       },
       "vox_taunt_raidriar_04": {
         "file": "vox_taunt_raidriar_04.m4a",
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "pcmDurationSec": 1.86,
         "maxAbsSample": 0.778594,
         "clippedSamples": 0,
@@ -262,7 +262,7 @@
       },
       "vox_taunt_knight_01": {
         "file": "vox_taunt_knight_01.m4a",
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "pcmDurationSec": 1.33,
         "maxAbsSample": 0.779787,
         "clippedSamples": 0,
@@ -281,7 +281,7 @@
       },
       "vox_taunt_knight_02": {
         "file": "vox_taunt_knight_02.m4a",
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "pcmDurationSec": 1.73,
         "maxAbsSample": 0.779535,
         "clippedSamples": 0,
@@ -300,7 +300,7 @@
       },
       "vox_taunt_knight_03": {
         "file": "vox_taunt_knight_03.m4a",
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "pcmDurationSec": 1.79,
         "maxAbsSample": 0.778079,
         "clippedSamples": 0,
@@ -319,7 +319,7 @@
       },
       "vox_taunt_knight_04": {
         "file": "vox_taunt_knight_04.m4a",
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "pcmDurationSec": 1.3,
         "maxAbsSample": 0.780494,
         "clippedSamples": 0,
@@ -338,7 +338,7 @@
       },
       "vox_taunt_brute_01": {
         "file": "vox_taunt_brute_01.m4a",
-        "role": "GORTOEL_GIANT",
+        "role": "WINDLASS_VOICE",
         "pcmDurationSec": 1.77,
         "maxAbsSample": 0.777921,
         "clippedSamples": 0,
@@ -357,7 +357,7 @@
       },
       "vox_taunt_brute_02": {
         "file": "vox_taunt_brute_02.m4a",
-        "role": "GORTOEL_GIANT",
+        "role": "WINDLASS_VOICE",
         "pcmDurationSec": 1.88,
         "maxAbsSample": 0.780511,
         "clippedSamples": 0,
@@ -378,9 +378,9 @@
   },
   "v47MethodActedAfter": {
     "voSlice": {
-      "vo_01_prologue_challenge": {
-        "file": "vo_01_prologue_challenge.m4a",
-        "role": "PROLOGUE_ANCESTOR",
+      "vo_01_mate_chart_shows_nothing": {
+        "file": "vo_01_mate_chart_shows_nothing.m4a",
+        "role": "WREN_MATE",
         "pcmDurationSec": 4.625,
         "maxAbsSample": 0.838412,
         "clippedSamples": 0,
@@ -427,12 +427,12 @@
               "preset": "ausar_veteran_roar"
             }
           ],
-          "directorNote": "Fierce, lung-projected veteran warrior battle-cry echoing across a stone hall \u2014 chest voice, sharp attack on 'God King!', surging rising-pitch defiance on 'ends today!'"
+          "directorNote": "Fierce, lung-projected veteran warrior battle-cry echoing across a stone hall \u2014 chest voice, sharp attack on 'Keeper!', surging rising-pitch defiance on 'ends today!'"
         }
       },
-      "vo_02_prologue_sacrifice_whisper": {
-        "file": "vo_02_prologue_sacrifice_whisper.m4a",
-        "role": "RAIDRIAR_GOD_KING",
+      "vo_02_reeve_sea_collects": {
+        "file": "vo_02_reeve_sea_collects.m4a",
+        "role": "KEEPER_VOICE",
         "pcmDurationSec": 3.795,
         "maxAbsSample": 0.811768,
         "clippedSamples": 0,
@@ -479,12 +479,12 @@
               "preset": "raidriar_whisper"
             }
           ],
-          "directorNote": "Cold, intimate, lethal sub-bass whisper-to-growl right beside dying Ausar's ear, dripping with bone-chilling aristocratic contempt."
+          "directorNote": "Cold, intimate, lethal sub-bass whisper-to-growl right beside dying Renn's ear, dripping with bone-chilling aristocratic contempt."
         }
       },
-      "vo_03_cliff_avenge_vow": {
-        "file": "vo_03_cliff_avenge_vow.m4a",
-        "role": "SIRIS_DESCENDANT",
+      "vo_03_renn_two_hundred_twelve": {
+        "file": "vo_03_renn_two_hundred_twelve.m4a",
+        "role": "HERO_PILOT",
         "pcmDurationSec": 3.975,
         "maxAbsSample": 0.658119,
         "clippedSamples": 0,
@@ -534,9 +534,9 @@
           "directorNote": "Quiet wind-swept grief and trembling breath gasp on 'Father...' building into ironclad, surging heroic conviction on 'I will avenge you!'"
         }
       },
-      "vo_04_titan_taunt_lamb": {
-        "file": "vo_04_titan_taunt_lamb.m4a",
-        "role": "TITAN_KNIGHT_TAUNT",
+      "vo_04_wrecker_bark_wreck_taker": {
+        "file": "vo_04_wrecker_bark_wreck_taker.m4a",
+        "role": "WRECKER_BARK",
         "pcmDurationSec": 3.88,
         "maxAbsSample": 0.742012,
         "clippedSamples": 0,
@@ -586,9 +586,9 @@
           "directorNote": "Snarling, ruthless armored champion bark \u2014 cruel chest sneer exploding into ferocious power on 'Master!'"
         }
       },
-      "vo_05_titan_taunt_stones": {
-        "file": "vo_05_titan_taunt_stones.m4a",
-        "role": "TITAN_KNIGHT_TAUNT",
+      "vo_05_wrecker_bark_flood_coming": {
+        "file": "vo_05_wrecker_bark_flood_coming.m4a",
+        "role": "WRECKER_BARK",
         "pcmDurationSec": 2.3014,
         "maxAbsSample": 0.806516,
         "clippedSamples": 0,
@@ -651,9 +651,9 @@
           "directorNote": "Cold, guttural executioner threat with heavy chest grit swelling on 'stain these stones!'"
         }
       },
-      "vo_06_titan_taunt_mortal": {
-        "file": "vo_06_titan_taunt_mortal.m4a",
-        "role": "TITAN_KNIGHT_TAUNT",
+      "vo_06_wrecker_bark_no_name": {
+        "file": "vo_06_wrecker_bark_no_name.m4a",
+        "role": "WRECKER_BARK",
         "pcmDurationSec": 2.4372,
         "maxAbsSample": 0.811675,
         "clippedSamples": 0,
@@ -700,12 +700,12 @@
               "preset": "dark_knight_roar"
             }
           ],
-          "directorNote": "Thunderous bridge-guardian warcry \u2014 explosive chest projection blocking Siris's path!"
+          "directorNote": "Thunderous bridge-guardian warcry \u2014 explosive chest projection blocking Renn's path!"
         }
       },
-      "vo_07_titan_taunt_die": {
-        "file": "vo_07_titan_taunt_die.m4a",
-        "role": "TITAN_KNIGHT_TAUNT",
+      "vo_07_wrecker_bark_come_drowned": {
+        "file": "vo_07_wrecker_bark_come_drowned.m4a",
+        "role": "WRECKER_BARK",
         "pcmDurationSec": 5.3023,
         "maxAbsSample": 0.806477,
         "clippedSamples": 0,
@@ -772,7 +772,7 @@
     "combatTaunts": {
       "vox_taunt_raidriar_01": {
         "file": "vox_taunt_raidriar_01.m4a",
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "pcmDurationSec": 3.1,
         "maxAbsSample": 0.765638,
         "clippedSamples": 0,
@@ -817,12 +817,12 @@
               "preset": "raidriar_roar"
             }
           ],
-          "directorNote": "Thunderous, bone-rattling Deathless sovereign command!"
+          "directorNote": "Thunderous, bone-rattling Lamp Court sovereign command!"
         }
       },
       "vox_taunt_raidriar_02": {
         "file": "vox_taunt_raidriar_02.m4a",
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "pcmDurationSec": 3.03,
         "maxAbsSample": 0.746889,
         "clippedSamples": 0,
@@ -872,7 +872,7 @@
       },
       "vox_taunt_raidriar_03": {
         "file": "vox_taunt_raidriar_03.m4a",
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "pcmDurationSec": 2.1,
         "maxAbsSample": 0.739996,
         "clippedSamples": 0,
@@ -922,7 +922,7 @@
       },
       "vox_taunt_raidriar_04": {
         "file": "vox_taunt_raidriar_04.m4a",
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "pcmDurationSec": 2.39,
         "maxAbsSample": 0.745679,
         "clippedSamples": 0,
@@ -998,7 +998,7 @@
       },
       "vox_taunt_knight_01": {
         "file": "vox_taunt_knight_01.m4a",
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "pcmDurationSec": 1.2889,
         "maxAbsSample": 0.734645,
         "clippedSamples": 0,
@@ -1043,12 +1043,12 @@
               "preset": "dark_knight_roar"
             }
           ],
-          "directorNote": "Snarling, breathless, aggressive Dark Knight mid-duel bark!"
+          "directorNote": "Snarling, breathless, aggressive Shingle Reeve mid-duel bark!"
         }
       },
       "vox_taunt_knight_02": {
         "file": "vox_taunt_knight_02.m4a",
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "pcmDurationSec": 2.712,
         "maxAbsSample": 0.740124,
         "clippedSamples": 0,
@@ -1098,7 +1098,7 @@
       },
       "vox_taunt_knight_03": {
         "file": "vox_taunt_knight_03.m4a",
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "pcmDurationSec": 2.4372,
         "maxAbsSample": 0.741485,
         "clippedSamples": 0,
@@ -1143,12 +1143,12 @@
               "preset": "dark_knight_roar"
             }
           ],
-          "directorNote": "Ferocious, roaring Deathless champion defiance!"
+          "directorNote": "Ferocious, roaring Lamp Court champion defiance!"
         }
       },
       "vox_taunt_knight_04": {
         "file": "vox_taunt_knight_04.m4a",
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "pcmDurationSec": 1.26,
         "maxAbsSample": 0.74052,
         "clippedSamples": 0,
@@ -1198,7 +1198,7 @@
       },
       "vox_taunt_brute_01": {
         "file": "vox_taunt_brute_01.m4a",
-        "role": "GORTOEL_GIANT",
+        "role": "WINDLASS_VOICE",
         "pcmDurationSec": 2.767,
         "maxAbsSample": 0.740568,
         "clippedSamples": 0,
@@ -1248,7 +1248,7 @@
       },
       "vox_taunt_brute_02": {
         "file": "vox_taunt_brute_02.m4a",
-        "role": "GORTOEL_GIANT",
+        "role": "WINDLASS_VOICE",
         "pcmDurationSec": 2.652,
         "maxAbsSample": 0.739234,
         "clippedSamples": 0,

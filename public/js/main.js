@@ -154,13 +154,13 @@ export function compileCutsceneForUI(cutsceneSpec,templateVars={}){if(!cutsceneS
 if(Array.isArray(cutsceneSpec.lines))return cutsceneSpec;
 const yearsStr=templateVars.headline
 ?String(templateVars.headline)
-:`${String(templateVars.yearsLater ?? 20)} YEARS LATER`;
+:`${String(templateVars.yearsLater ?? 20)} TIDES UNDER`;
 const rawTitle=cutsceneSpec.titleCard
 ||(cutsceneSpec.titleCardTemplate
 ?cutsceneSpec.titleCardTemplate
-.replace('{YEARS} YEARS LATER',yearsStr)
-.replace('{YEARS}',String(templateVars.yearsLater??20))
-.replace('{BLOODLINE}',String(templateVars.bloodline??1))
+.replace('{TIDES} TIDES UNDER',yearsStr)
+.replace('{TIDES}',String(templateVars.yearsLater??20))
+.replace('{EBB}',String(templateVars.bloodline??1))
 :'');
 const attachBeatChoreo=(obj,beat)=>({...obj,eyeFrom:beat.eyeFrom||beat.from||null,eyeTo:beat.eyeTo||beat.to||null,lookAt:beat.lookAt||null,fov:beat.fov||null,sirisAnim:beat.sirisAnim||null,titanAnim:beat.titanAnim||null,sirisPos:beat.sirisPos||null,titanPos:beat.titanPos||null,vfx:beat.vfx||null,});
 const cid=resolveCinemaVideoSceneId(cutsceneSpec.id);
@@ -183,8 +183,8 @@ lines.push(attachBeatChoreo({voiceId:null,speaker:prev?.speaker||'',pangean:prev
 }else if(beat.kind==='gesture'&&(beat.durationSec??0)>0){lines.push(attachBeatChoreo({voiceId:null,speaker:'',pangean:'',english:'',durationSec:Math.max(1.2,beat.durationSec),actor:beat.actor||null,anim:beat.anim||null,},beat
 )
 );
-}else if(beat.kind==='action'&&(beat.durationSec??0)>0){const isEarthMoon=cid==='SCENE_08C_EARTH_MOON_HOLOGRAM'&&beat.anim==='PostCredits_EmptyRaidriarPod_ActivateEarthShatteredMoonHologram';
-lines.push(attachBeatChoreo({voiceId:null,speaker:'',pangean:'',english:isEarthMoon?'Look at what he guards...':'',durationSec:Math.max(1.1,beat.durationSec),anim:beat.anim||null,},beat
+}else if(beat.kind==='action'&&(beat.durationSec??0)>0){const isEarthMoon=cid==='SCENE_08C_DAWN_CAUSEWAY'&&beat.anim==='PostCredits_DawnCauseway_AnotherLightUpTheCoast';
+lines.push(attachBeatChoreo({voiceId:null,speaker:'',pangean:'',english:isEarthMoon?'Another light, further up the coast...':'',durationSec:Math.max(1.1,beat.durationSec),anim:beat.anim||null,},beat
 )
 );
 }else if(beat.kind==='fade_black'){lines.push(attachBeatChoreo({voiceId:null,speaker:'',pangean:'',english:'',durationSec:Math.max(0.5,beat.durationSec??1.0),},beat
@@ -215,19 +215,19 @@ const survivorBestWave=Math.max(toNonNegInt(src.survivorBestWave??src.bestSurviv
 const endingSet=new Set();
 const rawEndings=src.endingsUnlocked??[];
 if(Array.isArray(rawEndings)||rawEndings instanceof Set){for(const entry of rawEndings){const up=String(entry||'').trim().toUpperCase();
-if(up==='A'||up==='ENDING_A')endingSet.add('ENDING_A');
-else if(up==='B'||up==='ENDING_B')endingSet.add('ENDING_B');
-else if(up==='C'||up==='ENDING_C')endingSet.add('ENDING_C');
+if(up==='A'||up==='ENDING_TEND')endingSet.add('ENDING_TEND');
+else if(up==='B'||up==='ENDING_BREAK')endingSet.add('ENDING_BREAK');
+else if(up==='C'||up==='ENDING_ROOT')endingSet.add('ENDING_ROOT');
 }
 }
-if(slot?.joinedGodKing)endingSet.add('ENDING_A');
-if(slot?.defeatedGodKing||(slot?.godKingKillsTotal??0)>0)endingSet.add('ENDING_B');
+if(slot?.tendedLight)endingSet.add('ENDING_TEND');
+if(slot?.defeatedGodKing||(slot?.godKingKillsTotal??0)>0)endingSet.add('ENDING_BREAK');
 if(slot?.defeatedZeroMech||
 slot?.newGamePlusEligible||
 (slot?.ngPlusCycle??0)>0
-){endingSet.add('ENDING_C');
+){endingSet.add('ENDING_ROOT');
 }
-const endingsUnlocked=['ENDING_A','ENDING_B','ENDING_C'].filter((e)=>endingSet.has(e));
+const endingsUnlocked=['ENDING_TEND','ENDING_BREAK','ENDING_ROOT'].filter((e)=>endingSet.has(e));
 let itemsMastered=toNonNegInt(src.itemsMastered,0);
 if(slot?.itemProgress&&typeof slot.itemProgress==='object'){let masteredCnt=0;
 for(const item of ALL_ITEMS){const rec=slot.itemProgress[item.id];
@@ -658,7 +658,7 @@ this.phase='TITLE';// 'TITLE'|'CUTSCENE'|'EXPLORATION'|'COMBAT'|'STORE'|'MODAL'|
 this.combatPaused=false;
 this.combatFSM=null;
 this.currentEncounterSpec=null;
-this.rebirthPhase=1;// 1=Zero Mech,2=Archarin
+this.rebirthPhase=1;// 1=Bellman,2=the Cantor
 this.postCutsceneCallback=null;
 this.activeCutsceneCompiled=null;
 this.cutsceneElapsedSec=0;
@@ -1119,12 +1119,12 @@ return this.slot.careerStats;
 _recordEndingUnlocked(endingCode){const cs=this._loadCareerStatsForSlot(this.activeSlotIndex,this.slot);
 const up=String(endingCode||'').trim().toUpperCase();
 const normCode=
-up==='A'||up==='ENDING_A'
-?'ENDING_A'
-:up==='B'||up==='ENDING_B'
-?'ENDING_B'
-:up==='C'||up==='ENDING_C'
-?'ENDING_C'
+up==='A'||up==='ENDING_TEND'
+?'ENDING_TEND'
+:up==='B'||up==='ENDING_BREAK'
+?'ENDING_BREAK'
+:up==='C'||up==='ENDING_ROOT'
+?'ENDING_ROOT'
 :null;
 if(normCode&&!cs.endingsUnlocked.includes(normCode)){cs.endingsUnlocked=[...cs.endingsUnlocked,normCode];
 }
@@ -1684,11 +1684,11 @@ if(zone.startsWith('ZONE_C'))return 'assets/textures/sky_throne_golden.webp';
 if(zone.startsWith('ZONE_D'))return 'assets/textures/sky_rebirth_cavern.webp';
 return 'assets/textures/sky_storm_cliffs.webp';
 }
-_nextLoadingTip(){const tips=['Swipe directly opposite a Titan weapon swing to trigger a Parry Break.','Drag horizontally across any room to scan for Gold Bags, Potions, and Chests.','Master every equipped Weapon, Shield, Helm, Armor, and Ring to earn Stat Points.','Hold Shield to absorb unparryable punches, or Dodge perpendicular to red Guard Crushes.',];
+_nextLoadingTip(){const tips=['Swipe directly opposite a Wrecker weapon swing to trigger a Parry Break.','Drag horizontally across any room to scan for Gold Bags, Potions, and Chests.','Master every equipped Weapon, Shield, Helm, Armor, and Ring to earn Stat Points.','Hold Shield to absorb unparryable punches, or Dodge perpendicular to red Guard Crushes.',];
 this._loadingTipIdx=((this._loadingTipIdx??-1)+1)%tips.length;
 return tips[this._loadingTipIdx];
 }
-_driveLoadingScreen(visible,{title='THE CITADEL',subtitle='',progressPct=0,tip=null}={}){const immediate=Boolean(typeof globalThis.window==='undefined'||
+_driveLoadingScreen(visible,{title='THE STACK',subtitle='',progressPct=0,tip=null}={}){const immediate=Boolean(typeof globalThis.window==='undefined'||
 this.playtestBot||
 this.zetaHarness||
 this.renderer?.headlessThree
@@ -1701,7 +1701,7 @@ if(!this._activeLoadingTip){this._activeLoadingTip=tip||this._nextLoadingTip();
 }
 this.ui?.setLoadingScreen?.({visible:true,title,subtitle,progressPct,tip:tip||this._activeLoadingTip,immediate,});
 }
-_setTransitionLoadingPill(visible,label='LOADING CITADEL...',{immediate=false}={}){const doc=this.uiRoot?.ownerDocument||globalThis.document;
+_setTransitionLoadingPill(visible,label='LOADING THE STACK...',{immediate=false}={}){const doc=this.uiRoot?.ownerDocument||globalThis.document;
 if(!doc||!this.uiRoot||typeof doc.createElement!=='function')return;
 let el=this.uiRoot.querySelector?.('[data-ib-loading-pill]');
 if(!visible){if(this._loadingIndicatorTimer){clearTimeout(this._loadingIndicatorTimer);
@@ -1806,7 +1806,7 @@ title.textContent='INSTALLING EBBSWORN TO DEVICE';
 subLabel=doc.createElement('div');
 subLabel.style.cssText='font-size:12px;color:#b9c7dc;margin-bottom:16px;line-height:1.45;';
 subLabel.textContent=
-'Streaming gzip-compressed 3D Citadel, Titans, Armors & Pangean VO onto local device flash so gameplay runs 100% on-device...';
+'Streaming gzip-compressed 3D Stack, Wreckers, Rigs & Skerrant VO onto local device flash so gameplay runs 100% on-device...';
 const track=doc.createElement('div');
 track.style.cssText=
 'width:100%;height:12px;border-radius:999px;background:rgba(255,255,255,0.09);'+
@@ -1987,25 +1987,25 @@ return Promise.all(tasks);
 }
 _prewarmNodeStoryAudio(nodeId){const nid=String(nodeId||'').trim();
 const jobs=[];
-if(nid==='NODE_00'&&!this.slot?.prologueCompleted){jobs.push(this._prewarmCutsceneMedia('SCENE_01_PROLOGUE_INTRO',{musicTrackId:'track_10'}));
+if(nid==='NODE_00'&&!this.slot?.prologueCompleted){jobs.push(this._prewarmCutsceneMedia('SCENE_01_FALSE_LIGHT',{musicTrackId:'track_10'}));
 }else if(nid==='NODE_10'){const throneCs=selectThroneConfrontationCutscene({godKingKills:this.slot?.godKingKillsTotal||0,equippedWeaponId:this.slot?.equipped?.weapon||'wpn_01',});
-jobs.push(this._prewarmCutsceneMedia(throneCs?.id||'SCENE_04A_THRONE_CONFRONTATION_FIRST',{musicTrackId:'track_10'}));
+jobs.push(this._prewarmCutsceneMedia(throneCs?.id||'SCENE_04A_LANTERN_FIRST',{musicTrackId:'track_10'}));
 if(typeof this.audio?.prewarmMusicTrack==='function'){jobs.push(this.audio.prewarmMusicTrack('track_11'));
 }
 }else if(nid==='NODE_11'){const throneCs=selectThroneConfrontationCutscene({godKingKills:this.slot?.godKingKillsTotal||0,equippedWeaponId:this.slot?.equipped?.weapon||'wpn_01',});
-jobs.push(this._prewarmCutsceneMedia(throneCs?.id||'SCENE_04A_THRONE_CONFRONTATION_FIRST',{musicTrackId:'track_11'}));
-jobs.push(this._prewarmCutsceneMedia('SCENE_04C_THRONE_PLAYER_DEFEAT',{musicTrackId:'track_02'}));
-jobs.push(this._prewarmCutsceneMedia('SCENE_05_JOIN_ME_DISARM_PROMPT'));
-}else if(nid==='NODE_14A'){if(!this.slot?.obeliskUnlocked){jobs.push(this._prewarmCutsceneMedia('SCENE_07A_OBELISK_ACTIVATE',{musicTrackId:'track_07'}));
+jobs.push(this._prewarmCutsceneMedia(throneCs?.id||'SCENE_04A_LANTERN_FIRST',{musicTrackId:'track_11'}));
+jobs.push(this._prewarmCutsceneMedia('SCENE_04C_BLEACHED',{musicTrackId:'track_02'}));
+jobs.push(this._prewarmCutsceneMedia('SCENE_05_THE_LENS'));
+}else if(nid==='NODE_14A'){if(!this.slot?.obeliskUnlocked){jobs.push(this._prewarmCutsceneMedia('SCENE_07A_TIDE_DOOR',{musicTrackId:'track_07'}));
 }else{if(typeof this.audio?.prewarmMusicTrack==='function'){jobs.push(this.audio.prewarmMusicTrack('track_06'),this.audio.prewarmMusicTrack('track_08'));
 }
 }
-}else if(nid==='NODE_15'){jobs.push(this._prewarmCutsceneMedia('SCENE_07B_KUERO_INTRO',{musicTrackId:'track_06'}));
-}else if(nid==='NODE_16'){jobs.push(this._prewarmCutsceneMedia('SCENE_07C_GORTOEL_INTRO',{musicTrackId:'track_08'}));
-}else if(nid==='NODE_17'){jobs.push(this._prewarmCutsceneMedia('SCENE_07D_EALOSEUM',{musicTrackId:'track_08'}));
-}else if(nid==='NODE_18'){jobs.push(this._prewarmCutsceneMedia('SCENE_08A_ZEROMECH_INTRO',{musicTrackId:'track_08'}));
-jobs.push(this._prewarmCutsceneMedia('SCENE_08B_ARCHARIN_REVEAL',{musicTrackId:'track_11'}));
-jobs.push(this._prewarmCutsceneMedia('SCENE_08C_EARTH_MOON_HOLOGRAM'));
+}else if(nid==='NODE_15'){jobs.push(this._prewarmCutsceneMedia('SCENE_07B_TALLYWIFE',{musicTrackId:'track_06'}));
+}else if(nid==='NODE_16'){jobs.push(this._prewarmCutsceneMedia('SCENE_07C_WINDLASS',{musicTrackId:'track_08'}));
+}else if(nid==='NODE_17'){jobs.push(this._prewarmCutsceneMedia('SCENE_07D_BRINER',{musicTrackId:'track_08'}));
+}else if(nid==='NODE_18'){jobs.push(this._prewarmCutsceneMedia('SCENE_08A_BELLMAN',{musicTrackId:'track_08'}));
+jobs.push(this._prewarmCutsceneMedia('SCENE_08B_THE_ROOT',{musicTrackId:'track_11'}));
+jobs.push(this._prewarmCutsceneMedia('SCENE_08C_DAWN_CAUSEWAY'));
 }
 return Promise.all(jobs);
 }
@@ -2065,10 +2065,10 @@ this._stagedBloodlineVowNode===nodePreview.id&&
 this.sceneActors.arena&&
 this.sceneActors.siris
 );
-const pillLabel=autoEngage?'PREPARING DUEL...':'LOADING CITADEL...';
-const loadTitle=`${String(nodePreview.name || 'THE CITADEL').toUpperCase()} — ${autoEngage ? 'PREPARING DUEL' : 'ENTERING CHAMBER'}`;
+const pillLabel=autoEngage?'PREPARING DUEL...':'LOADING THE STACK...';
+const loadTitle=`${String(nodePreview.name || 'THE STACK').toUpperCase()} — ${autoEngage ? 'PREPARING DUEL' : 'ENTERING CHAMBER'}`;
 if(!canReuseBloodlineStage){this._setTransitionLoadingPill(true,pillLabel,{immediate:true});
-this._driveLoadingScreen(true,{title:loadTitle,subtitle:'STREAMING CHAMBER & TITAN ASSETS',progressPct:0,});
+this._driveLoadingScreen(true,{title:loadTitle,subtitle:'STREAMING CHAMBER & WRECKER ASSETS',progressPct:0,});
 }
 try{if(!canReuseBloodlineStage){await this._yieldBrowserPaintFrame();
 if(this._enterNodeSeq!==navSeq)return;
@@ -2214,7 +2214,7 @@ if(navSeq!==undefined&&this._enterNodeSeq!==navSeq)return;
 const inst=this.renderer.spawnInstance(asset);
 inst.setTransform(obPos);
 this.renderer?.attachLootGlintHalo?.(inst,'obelisk');
-this.sceneActors.worldProps.push({id:'obelisk_14a',kind:'obelisk',label:'ANCIENT OBELISK',position:obPos,radius:1.15,instance:inst,});
+this.sceneActors.worldProps.push({id:'obelisk_14a',kind:'obelisk',label:'THE TIDE DOOR',position:obPos,radius:1.15,instance:inst,});
 }
 const pickups=this.slot.currentRun?.spawnedPickupsByNode?.[node.id]||[];
 for(const p of pickups){if(p.collected)continue;
@@ -2515,7 +2515,7 @@ let titanPreview=null;
 if(this.currentEncounterSpec){const dbTitan=getTitanById(this.currentEncounterSpec.titanId)||getTitanById('titan_09');
 const tSpawn=node.encounter?.titanSpawnPos||[0,0,-2.2];
 const tp=projectNorm([tSpawn[0],tSpawn[1]+1.35,tSpawn[2]],0.50,0.48,0.35);
-titanPreview={id:this.currentEncounterSpec.titanId,name:dbTitan?.name||'Titan',level:Math.max(1,Number(this.currentEncounterSpec.level)||1),hp:this.currentEncounterSpec.maxHP,attackElement:dbTitan?.combatProfile?.innateElements?.[0]||'Physical',resistances:dbTitan?.combatProfile?.innateResistances||[],immunities:this.currentEncounterSpec.magicAndElementalImmune
+titanPreview={id:this.currentEncounterSpec.titanId,name:dbTitan?.name||'Wrecker',level:Math.max(1,Number(this.currentEncounterSpec.level)||1),hp:this.currentEncounterSpec.maxHP,attackElement:dbTitan?.combatProfile?.innateElements?.[0]||'Physical',resistances:dbTitan?.combatProfile?.innateResistances||[],immunities:this.currentEncounterSpec.magicAndElementalImmune
 ?['ALL MAGIC & ELEMENTS']
 :(dbTitan?.combatProfile?.innateImmunities||[]),screenX:tp.x,screenY:tp.y,inFront:tp.inFront,};
 }
@@ -2542,7 +2542,7 @@ this._prologueThroneObserver=null;
 const pPos=CASTLE_NODES.NODE_00.encounter.playerCombatPos;
 const tPos=CASTLE_NODES.NODE_00.encounter.titanSpawnPos;
 const dkId=encSpec.titanId||'titan_17';
-if(!this.sceneActors.siris||!this.sceneActors.titan||this.sceneActors.titan.titanId!==dkId){this._driveLoadingScreen(true,{title:'THRONE OF THE GOD KING — PREPARING DUEL',subtitle:'STAGING PROLOGUE ENCOUNTER',progressPct:55,});
+if(!this.sceneActors.siris||!this.sceneActors.titan||this.sceneActors.titan.titanId!==dkId){this._driveLoadingScreen(true,{title:'THE LANTERN — PREPARING DUEL',subtitle:'STAGING PROLOGUE ENCOUNTER',progressPct:55,});
 try{if(this.sceneActors.siris){this.sceneActors.siris.visible=true;
 this._setKnightGearStowedOnBack(this.sceneActors.siris,false,{smoothTransferSec:0});
 const sYaw=computeYawFacing(pPos,tPos);
@@ -2564,7 +2564,7 @@ if(this.sceneActors.titan){this.sceneActors.titan.visible=true;
 if(this.sceneActors.titan._threeRoot)this.sceneActors.titan._threeRoot.visible=true;
 playBestClip(this.sceneActors.titan,['Cutscene_Champion_Step_Down','Intro_Taunt','Idle_Combat'],{loop:false});
 }
-this.playCutscene(CUTSCENES.SCENE_01_PROLOGUE_INTRO,async()=>{await this.engageCurrentEncounter({skipIntro:true,preserveAllState});
+this.playCutscene(CUTSCENES.SCENE_01_FALSE_LIGHT,async()=>{await this.engageCurrentEncounter({skipIntro:true,preserveAllState});
 },{eye:[0.22,1.50,1.58],target:[0.0,1.46,-0.32],fov:36.0,}
 );
 return null;
@@ -2575,7 +2575,7 @@ this.playCutscene(encSpec.preFightCutscene,()=>{this.engageCurrentEncounter({ski
 return null;
 }
 if(!skipIntro&&nodeId==='NODE_17'&&!encSpec._cutscenePlayed){encSpec._cutscenePlayed=true;
-this.playCutscene(CUTSCENES.SCENE_07D_EALOSEUM,()=>{this.engageCurrentEncounter({skipIntro:true,preserveAllState});
+this.playCutscene(CUTSCENES.SCENE_07D_BRINER,()=>{this.engageCurrentEncounter({skipIntro:true,preserveAllState});
 });
 return null;
 }
@@ -2659,7 +2659,7 @@ this.combatFSM=new CombatFSM({rng:this.rng,strictOpposingParryOnly:this.settings
 const rec=this.slot.itemProgress[id]||{xp:0,masteredCycle:-1};
 const targetXP=getItemMasteryTargetXP(id,this.slot.ngPlusCycle);
 return{slot:sl,id,name:ITEMS_BY_ID[id]?.name||id,masteryXP:isItemMasteredInCycle(this.slot,id)?targetXP:rec.xp,masteryTargetXP:targetXP,xpGainMultiplier:totals.enchantments.slotXpGainMultipliers[sl]??1.0,};
-}),},titanSpec:{id:encSpec.titanId,name:dbTitan?.name||'Titan',level:encSpec.level,rig:rigClass,maxHP:encSpec.maxHP,slashDamage:encSpec.slashDamage,elementalType:elemType,elementalDamage:elemDmg,immunities:dbTitan?.combatProfile?.innateImmunities||[],resistances:dbTitan?.combatProfile?.innateResistances||[],weaknesses:dbTitan?.combatProfile?.vulnerableElements||[],weaknessMultipliers:encSpec.titanId==='titan_25'?{fire:1.5}:null,isRaidriar:encSpec.titanId==='titan_07',isFirstRaidriarKillRun:Boolean(encSpec.midFightJoinPromptAtHPFraction),immuneToAllElements:Boolean(encSpec.magicAndElementalImmune),isArcharin:encSpec.titanId==='titan_08',parriesRequiredToBreak:dbTitan?.combatProfile?.baseParriesToBreak??2,undisarmable:encSpec.titanId==='titan_25',speedScalar:encSpec.animRate??1.0,chains:resolvedChains.length>0?resolvedChains:null,},});
+}),},titanSpec:{id:encSpec.titanId,name:dbTitan?.name||'Wrecker',level:encSpec.level,rig:rigClass,maxHP:encSpec.maxHP,slashDamage:encSpec.slashDamage,elementalType:elemType,elementalDamage:elemDmg,immunities:dbTitan?.combatProfile?.innateImmunities||[],resistances:dbTitan?.combatProfile?.innateResistances||[],weaknesses:dbTitan?.combatProfile?.vulnerableElements||[],weaknessMultipliers:encSpec.titanId==='titan_25'?{fire:1.5}:null,isRaidriar:encSpec.titanId==='titan_07',isFirstRaidriarKillRun:Boolean(encSpec.midFightLensChoiceAtHPFraction),immuneToAllElements:Boolean(encSpec.magicAndElementalImmune),isArcharin:encSpec.titanId==='titan_08',parriesRequiredToBreak:dbTitan?.combatProfile?.baseParriesToBreak??2,undisarmable:encSpec.titanId==='titan_25',speedScalar:encSpec.animRate??1.0,chains:resolvedChains.length>0?resolvedChains:null,},});
 if(preserveAllState&&prevFSM){this.combatFSM.player.hp=prevFSM.player.hp;
 this.combatFSM.player.shieldHP=prevFSM.player.shieldHP;
 this.combatFSM.player.shieldBroken=prevFSM.player.shieldBroken;
@@ -2697,7 +2697,7 @@ this.renderer.camera.update(0.001);
 if(this.mpMatch&&this.mpMatch.playerRole==='titan'){this.phase='ARENA_PVP';
 const activePvpSpec=this.mpMatch.getActivePlayableTitanSpec();
 this.arenaTitanCtrl=new ArenaTitanController(activePvpSpec?.tier||this.mpMatch.selectedTitanTier,this.rng);
-if(activePvpSpec){this.arenaTitanCtrl.tierSpec=Object.freeze({tier:activePvpSpec.tier??1,id:activePvpSpec.titanId||encSpec.titanId,name:activePvpSpec.name||dbTitan?.name||'Titan',rig:dbTitan?.rigClass||activePvpSpec.rig||'RIG_A_KNIGHT',attackBonus:activePvpSpec.attackBonus??25,chopElement:activePvpSpec.chopElement||null,chopElemBonus:activePvpSpec.chopElemBonus||0,unblockableFinisher:Boolean(activePvpSpec.unblockableFinisher),maxPips:activePvpSpec.maxChainDots||3,speedScalar:activePvpSpec.speedScalar||1.0,});
+if(activePvpSpec){this.arenaTitanCtrl.tierSpec=Object.freeze({tier:activePvpSpec.tier??1,id:activePvpSpec.titanId||encSpec.titanId,name:activePvpSpec.name||dbTitan?.name||'Wrecker',rig:dbTitan?.rigClass||activePvpSpec.rig||'RIG_A_KNIGHT',attackBonus:activePvpSpec.attackBonus??25,chopElement:activePvpSpec.chopElement||null,chopElemBonus:activePvpSpec.chopElemBonus||0,unblockableFinisher:Boolean(activePvpSpec.unblockableFinisher),maxPips:activePvpSpec.maxChainDots||3,speedScalar:activePvpSpec.speedScalar||1.0,});
 this.arenaTitanCtrl.resetRound();
 }
 this.combatFSM.mode='ARENA_PVP';
@@ -2707,7 +2707,7 @@ this._syncArenaTitanHUD();
 }else{this.phase='COMBAT';
 this._syncCombatHUD();
 this.ui?.showScreen(UI_SCREENS.COMBAT,{nodeId,titanId:encSpec.titanId,rigClass,});
-if(isPrologue&&encSpec.titanId==='titan_17'){const calloutText="THE DARK KNIGHT — GOD KING'S CHAMPION";
+if(isPrologue&&encSpec.titanId==='titan_17'){const calloutText="THE SHINGLE REEVE — BOARDING MASTER";
 this._lastPrologueChampionCallout=calloutText;
 this.ui?.combatHUD?.showCallout?.(calloutText,'gold',{subAlert:true,durationMs:2800});
 }
@@ -2954,7 +2954,7 @@ this.renderer.camera.setState(isTitanPvpNow
 ?(CAMERA_STATES.TITAN_PVP_STANDOFF||CAMERA_STATES.NEUTRAL_STANDOFF)
 :CAMERA_STATES.NEUTRAL_STANDOFF
 );
-}else if(evt.to===DUEL_STATES.RAIDRIAR_THRONE_CHOICE){this._showDiegeticThroneChoice();
+}else if(evt.to===DUEL_STATES.KEEPER_LENS_CHOICE){this._showDiegeticThroneChoice();
 }
 break;
 }
@@ -3478,7 +3478,7 @@ this._syncTitanWeaponAttachment(this.sceneActors.titan,dbTitan,stage);
 break;
 }
 case 'RAIDRIAR_PHASE_2_ENRAGE':
-case 'RAIDRIAR_SWORD_RECLAIMED':{this._syncBossEnrageAura();
+case 'LENS_BREAK_CHOSEN':{this._syncBossEnrageAura();
 this.audio?.playCombatVocal?.('TITAN_TAUNT',{titanId:dbTitan?.id,rigClass:dbTitan?.rigClass});
 break;
 }
@@ -3549,7 +3549,7 @@ break;
 }
 _triggerPrologueDarkKnightEnrage(dbTitan=null){if(this._prologueEnrageTriggered)return false;
 this._prologueEnrageTriggered=true;
-this._prewarmCutsceneMedia('SCENE_01_EXECUTION',{musicTrackId:'track_02'});
+this._prewarmCutsceneMedia('SCENE_01B_BOARDING',{musicTrackId:'track_02'});
 this._applyBossEnrageAura(1.0,'RAGE_CRIMSON');
 const titan=this.sceneActors.titan;
 const tPos=titan?.position||this.combatTitanAnchor||[0,0,-1.25];
@@ -3562,7 +3562,7 @@ this.renderer?.camera?.triggerImpactPunch?.({kind:'PROLOGUE_ENRAGE_ROAR',slashVe
 this.gamepad?.triggerRumble?.('COMBO_FINISHER',1.15);
 this.audio?.playCombatVocal?.('TITAN_ENRAGE',{titanId:dbTitan?.id||'titan_17',rigClass:dbTitan?.rigClass||'RIG_A_KNIGHT',forceTaunt:true,bypassCooldown:true});
 this.audio?.playSFX?.('titan_swing_colossus',{pitchScale:0.92});
-const banner='DARK KNIGHT ENRAGED — UNSTOPPABLE FURY!';
+const banner='THE REEVE IS ROUSED — UNSTOPPABLE FURY!';
 this._lastPrologueEnrageBanner=banner;
 this.ui?.combatHUD?.showCallout?.(banner,'crimson',{subAlert:true,durationMs:3200});
 this.combatFSM?.enterPrologueEnrageOverdrive?.();
@@ -3597,10 +3597,10 @@ playBestClip(this.sceneActors.titan,['Cutscene_Execute_Impale','Slash_U2D','Intr
 });
 }
 }
-this.playCutscene(res.executionCutscene,()=>{if(this.ui){this._pendingBloodlineVow=res.nextBloodlineIntro||CUTSCENES.SCENE_02_BLOODLINE_VOW;
+this.playCutscene(res.executionCutscene,()=>{if(this.ui){this._pendingBloodlineVow=res.nextBloodlineIntro||CUTSCENES.SCENE_02_FIRST_EBB;
 this.phase='MODAL';
 this.audio?.playMusic?.('track_02',{fadeSec:0.45,zone:'citadel_wind',inCombat:false});
-this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD,{yearsLater:res.generationalCard.yearsLater,bloodline:1,note:'Father, I will avenge you.',autoMusic:false,});
+this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD,{yearsLater:res.generationalCard.yearsLater,bloodline:1,note:'Two hundred and twelve. Start again.',autoMusic:false,});
 const vowStageSeq=this._enterNodeSeq;
 this._bloodlineVowStagePromise=(async()=>{const n1=CASTLE_NODES.NODE_01;
 const eq=this.slot.equipped||STARTER_LOADOUT;
@@ -3610,7 +3610,7 @@ const vowEnc=n1.encounter
 :null;
 await Promise.all([
 this._prefetchUrlsParallel([n1.modelPath,...this._collectKnightLoadoutPaths(eq),...(vowEnc?this._collectTitanLoadoutPaths(vowEnc.titanId):[]),]),
-this._prewarmCutsceneMedia('SCENE_02_BLOODLINE_VOW',{musicTrackId:'track_05'}),
+this._prewarmCutsceneMedia('SCENE_02_FIRST_EBB',{musicTrackId:'track_05'}),
 ]);
 if(this._enterNodeSeq===vowStageSeq&&this.phase==='MODAL'){this._prewarmedPrologueTitan=null;
 this._prologueThroneObserver=null;
@@ -3640,16 +3640,16 @@ await this._finalizeSceneLoadAndWarmGPUAsync();
 );
 }
 _showDiegeticThroneChoice(){this.phase='MODAL';
-this._prewarmCutsceneMedia('SCENE_05_JOIN_ME_DISARM_PROMPT',{musicTrackId:'track_11'});
-this._prewarmCutsceneMedia('SCENE_05A_ENDING_A_COMPLIANCE');
-this._prewarmCutsceneMedia('SCENE_05B_REFUSE_JOIN_PHASE_2');
+this._prewarmCutsceneMedia('SCENE_05_THE_LENS',{musicTrackId:'track_11'});
+this._prewarmCutsceneMedia('SCENE_05A_ENDING_TEND');
+this._prewarmCutsceneMedia('SCENE_05B_BREAK_PHASE_2');
 this.audio?.setCombatMixState?.(false,0.25);
 this.audio?.setAmbienceZone?.('astral_hall',{fadeSec:0.25});
 const W=this._viewportWidth();
 const H=this._viewportHeight();
 const raidPos=this.renderer.camera.projectToViewport([0,1.5,-2.0],W,H);
 const swordPos=this.renderer.camera.projectToViewport([-0.4,0.15,0.8],W,H);
-this.ui?.showScreen(UI_SCREENS.THRONE_CHOICE,{raidriarScreenX:raidPos.visible?raidPos.x / W:0.52,raidriarScreenY:raidPos.visible?raidPos.y / H:0.36,swordScreenX:swordPos.visible?swordPos.x / W:0.38,swordScreenY:swordPos.visible?swordPos.y / H:0.76,});
+this.ui?.showScreen(UI_SCREENS.LENS_CHOICE,{raidriarScreenX:raidPos.visible?raidPos.x / W:0.52,raidriarScreenY:raidPos.visible?raidPos.y / H:0.36,swordScreenX:swordPos.visible?swordPos.x / W:0.38,swordScreenY:swordPos.visible?swordPos.y / H:0.76,});
 }
 async _handleBattleVictory(fsmRewards){const nodeId=this.slot.currentNodeId;
 this.slot.superMeter=this.combatFSM?.superMeter??0;
@@ -3692,10 +3692,10 @@ this.currentEncounterSpec=computeNodeEncounterSpec('NODE_18',this.slot,{playerMa
 this.audio?.setCombatMixState?.(false,0.22);
 this.audio?.setAmbienceZone?.('astral_hall',{fadeSec:0.25});
 this.audio?.stopMusic?.(0.25);
-this.audio?.startSceneMaster?.('SCENE_08B_ARCHARIN_REVEAL',{offsetSec:0,playbackRate:1,fadeInSec:0.22});
+this.audio?.startSceneMaster?.('SCENE_08B_THE_ROOT',{offsetSec:0,playbackRate:1,fadeInSec:0.22});
 await this.spawnTitanActor('titan_08',CASTLE_NODES.NODE_18.encounter.titanSpawnPos,0,CASTLE_NODES.NODE_18.encounter.playerCombatPos
 );
-this.playCutscene(CUTSCENES.SCENE_08B_ARCHARIN_REVEAL,()=>{this.engageCurrentEncounter({skipIntro:true,preserveAllState:true});
+this.playCutscene(CUTSCENES.SCENE_08B_THE_ROOT,()=>{this.engageCurrentEncounter({skipIntro:true,preserveAllState:true});
 });
 return;
 }
@@ -3716,8 +3716,8 @@ if(nodeVictoryInfo.droppedItemId){grantFreeItemDrop(this.slot,nodeVictoryInfo.dr
 this._recordDuelCareerVictory(duelReport);
 this._notifyAchievements(nodeVictoryInfo.unlockedAchievements);
 this._persist();
-if(nodeId==='NODE_11'){this._prewarmCutsceneMedia('SCENE_06_ENDING_B_USURPER',{musicTrackId:'track_11'});
-}else if(nodeId==='NODE_18'&&this.rebirthPhase===2){this._prewarmCutsceneMedia('SCENE_08C_EARTH_MOON_HOLOGRAM',{musicTrackId:'track_11'});
+if(nodeId==='NODE_11'){this._prewarmCutsceneMedia('SCENE_06_ENDING_BREAK',{musicTrackId:'track_11'});
+}else if(nodeId==='NODE_18'&&this.rebirthPhase===2){this._prewarmCutsceneMedia('SCENE_08C_DAWN_CAUSEWAY',{musicTrackId:'track_11'});
 }
 const slotResults=dist.slotBreakdown.map((sb)=>({slot:sb.slot,itemName:ITEMS_BY_ID[sb.itemId]?.name||sb.itemId,xpGained:sb.absorbedXP,wastedXp:sb.discardedXP,pct:Math.round((sb.xpAfter / Math.max(1,sb.targetXP))*100),wasAlreadyMastered:sb.status==='discarded_mastered',justMastered:sb.newlyMastered,}));
 const screenData={baseXp:xpCalc.baseBattleXP,totalXp:xpCalc.totalXP,characterXpGained:dist.characterXPGained,baseGoldEarned,flawlessBonusGold,goldEarned,duelReport,modifiers:{speed:xpCalc.modifiers.speed,finishing:xpCalc.modifiers.finishing,shield:xpCalc.modifiers.shieldRemaining,super:xpCalc.modifiers.superUsed,magic:xpCalc.modifiers.magicUsed,},slotResults,newlyMasteredIds:dist.newlyMasteredIds,leveledUp:dist.levelUpSummary.levelsGained>0,unspentStatPoints:this.slot.unspentSkillPoints,};
@@ -3741,8 +3741,8 @@ this.phase='MODAL';
 this.ui?.showScreen(UI_SCREENS.DEFEAT,{isPrologueTutorial:false,isGodKing:false});
 return;
 }
-if(nodeId&&nodeId!=='NODE_00'){this._prewarmCutsceneMedia(nodeId==='NODE_11'?'SCENE_04C_THRONE_PLAYER_DEFEAT':'SCENE_03_PLAYER_DEATH_MIDCASTLE',{musicTrackId:'track_02'});
-this._prewarmCutsceneMedia('SCENE_02_BLOODLINE_VOW',{musicTrackId:'track_05'});
+if(nodeId&&nodeId!=='NODE_00'){this._prewarmCutsceneMedia(nodeId==='NODE_11'?'SCENE_04C_BLEACHED':'SCENE_03_THE_FLOOD',{musicTrackId:'track_02'});
+this._prewarmCutsceneMedia('SCENE_02_FIRST_EBB',{musicTrackId:'track_05'});
 }
 this._lastPrologueCounterHits=defeatEvt.counterHitsLanded??0;
 this.phase='MODAL';
@@ -3756,22 +3756,22 @@ if(this.sceneActors.titan){this.renderer.removeInstance(this.sceneActors.titan);
 this.sceneActors.titan=null;
 }
 if(nodeId==='NODE_11'){const endB=completeGodKingVictory(this.slot,this._getWorldEnchantmentTiers());
-this._recordEndingUnlocked('ENDING_B');
+this._recordEndingUnlocked('ENDING_BREAK');
 this._notifyAchievements(endB.unlockedAchievements);
 this._persist();
-this.renderer.hologramMode='BEACONS';
+this.renderer.hologramMode='FLOOR_GLOW';
 this.playCutscene(endB.cutscene,()=>{this.phase='MODAL';
-this.ui?.showScreen(UI_SCREENS.CREDITS,{endingId:'ENDING_B',subtitle:'THE GOD KING HAS FALLEN — DEAD RECKONING AWAITS IN THE STORE',});
+this.ui?.showScreen(UI_SCREENS.CREDITS,{endingId:'ENDING_BREAK',subtitle:'THE KEEPER HAS FALLEN — DEAD RECKONING AWAITS IN THE STORE',});
 });
 return;
 }
 if(nodeId==='NODE_18'&&this.rebirthPhase===2){const endC=completeRebirthChamberVictory(this.slot);
-this._recordEndingUnlocked('ENDING_C');
+this._recordEndingUnlocked('ENDING_ROOT');
 this._notifyAchievements(endC.unlockedAchievements);
 this._persist();
-this.renderer.hologramMode='EARTH_MOON';
+this.renderer.hologramMode='COAST_LIGHT';
 this.playCutscene(endC.cutscene,()=>{this.phase='MODAL';
-this.ui?.showScreen(UI_SCREENS.CREDITS,{endingId:'ENDING_C',subtitle:'ALL GOOD THINGS... — PLANET EARTH & SHATTERED MOON TELEMETRY',});
+this.ui?.showScreen(UI_SCREENS.CREDITS,{endingId:'ENDING_ROOT',subtitle:'ALL HANDS ANSWERED — ANOTHER LIGHT, FURTHER UP THE COAST',});
 });
 return;
 }
@@ -3926,7 +3926,7 @@ return record;
 async openCharacterStore({category='weapon',openOptions=false,returnScreen=UI_SCREENS.EXPLORATION}={}){this._closeAchievementsModal();
 this.returnScreenAfterStore=returnScreen;
 this.phase='STORE';
-this._driveLoadingScreen(true,{title:'ARMORY & CHARACTER HUB',subtitle:'PREPARING KNIGHT TURNTABLE',progressPct:45,});
+this._driveLoadingScreen(true,{title:'ARMORY & CHARACTER HUB',subtitle:'PREPARING PILOT TURNTABLE',progressPct:45,});
 try{await this._applyStorePortraitFraming(null);
 this._driveLoadingScreen(true,{title:'ARMORY & CHARACTER HUB',subtitle:'READY',progressPct:85,});
 }finally{this._driveLoadingScreen(false,{progressPct:100});
@@ -4014,7 +4014,7 @@ const targetXp=getItemMasteryTargetXP(it,this.slot.ngPlusCycle);
 masteryById[it.id]={xp:rec.masteredCycle===this.slot.ngPlusCycle?targetXp:rec.xp,targetXp,masteredLevel:rec.masteredCycle===this.slot.ngPlusCycle?(this.slot.ngPlusCycle+1):0,};
 }
 const slotsSummary=this.saveSystem.listSlots().map((s)=>({slot:s.slotIndex+1,label:s.exists
-?`Slot ${s.slotIndex + 1} — BL ${s.bloodline} • LVL ${s.level} (${s.gold.toLocaleString()}G)`
+?`Slot ${s.slotIndex + 1} — EBB ${s.bloodline} • LVL ${s.level} (${s.gold.toLocaleString()}G)`
 :`Slot ${s.slotIndex + 1} — Empty`,}));
 const careerStats=this.getCareerStats();
 this.ui.characterStoreUI.update({bloodline:this.slot.bloodline||1,ngPlusCycle:this.slot.ngPlusCycle||0,level:this.slot.level,xpCurrent:this.slot.currentLevelXP,xpNextLevel:xpRequiredForNextLevel(this.slot.level),gold:this.slot.gold,potions:(this.slot.potions?.full||0)+(this.slot.potions?.small||0),playerHP:this.survivorSession?this.survivorSession.persistentHP:this.slot.currentHP,playerMaxHP:totals.maxHP,unspentStatPoints:this.slot.unspentSkillPoints,restatCount:this.slot.restatCount||0,stats:totals.allocatedStats,totalStats:totals.totalStats,equipped:{...this.slot.equipped},ownedIds:[...this.slot.ownedItems],masteryById,catalog,careerStats,activeSlot:this.activeSlotIndex+1,saveSlotsSummary:slotsSummary,musicVolume:this.settings.musicVolume,sfxVolume:this.settings.sfxVolume,dodgeScale:this.settings.dodgeButtonScale,storeZoomMode:this.storeZoomMode,turntablePassthrough:true,});
@@ -4198,13 +4198,13 @@ shockwaveCount=42;
 speedMultiplier=1.30;
 punchStrength=0.86;
 swings=[{moveName:'Blazing Fury Slash 1',attackCategory:'WEAPON_LIGHT',trajectory:'L -> R',windupDurationSec:0.56 /(speedScalar*1.30),furySpeedMult:1.30,scratchable:false,parryable:false,blockBehavior:'BLOCKABLE',shieldDrainPoints:2,validDodges:['LEFT'],damageMultiplier:1.20,bonusElement:elem,bonusElementDamage:elemBonus,triggersBreakOnDefense:{parry:false,dodge:false,block:false},isFinalChainPip:false,},{moveName:'Blazing Fury Slash 2',attackCategory:'WEAPON_LIGHT',trajectory:'R -> L',windupDurationSec:0.54 /(speedScalar*1.30),furySpeedMult:1.30,scratchable:false,parryable:false,blockBehavior:'BLOCKABLE',shieldDrainPoints:2,validDodges:['RIGHT'],damageMultiplier:1.30,bonusElement:elem,bonusElementDamage:elemBonus,triggersBreakOnDefense:{parry:false,dodge:false,block:false},isFinalChainPip:false,},{moveName:'Blazing Fury Finisher',attackCategory:'WEAPON_HEAVY',isChop:true,trajectory:'UL -> DR',windupDurationSec:0.68 /(speedScalar*1.30),furySpeedMult:1.30,scratchable:false,parryable:false,blockBehavior:'GUARD_CRUSH_UNBLOCKABLE',shieldDrainPoints:3,validDodges:['LEFT'],damageMultiplier:1.55,bonusElement:elem,bonusElementDamage:elemBonus,triggersBreakOnDefense:{parry:false,dodge:true,block:false},isFinalChainPip:true,},];
-}else{specialName='Deathless Cataclysm Slam';
+}else{specialName='Spring Tide Cataclysm Slam';
 shockwaveRadius=2.2;
 shockwaveColor=[1.0,0.14,0.22];
 shockwaveCount=54;
 speedMultiplier=1.22;
 punchStrength=1.18;
-swings=[{moveName:'Deathless Cataclysm Cleave 1',attackCategory:'WEAPON_HEAVY',trajectory:'R -> L',windupDurationSec:0.54 / speedScalar,scratchable:false,parryable:false,blockBehavior:'BLOCKABLE',shieldDrainPoints:3,validDodges:['RIGHT'],damageMultiplier:1.35,bonusElement:elem||'drain',bonusElementDamage:Math.max(15,elemBonus),triggersBreakOnDefense:{parry:false,dodge:false,block:false},isFinalChainPip:false,},{moveName:'Deathless Cataclysm Bash 2',attackCategory:'SHIELD_BASH',trajectory:'Center',windupDurationSec:0.64 / speedScalar,scratchable:false,parryable:false,blockBehavior:'GUARD_CRUSH_UNBLOCKABLE',shieldDrainPoints:3,validDodges:['LEFT','RIGHT'],damageMultiplier:1.45,bonusElement:elem||'drain',bonusElementDamage:Math.max(15,elemBonus),triggersBreakOnDefense:{parry:false,dodge:false,block:false},isFinalChainPip:false,},{moveName:'Deathless Cataclysm Overhead Slam',attackCategory:'WEAPON_HEAVY',isChop:true,isHeavyOvercommit:true,trajectory:'Up -> Down',windupDurationSec:0.82 / speedScalar,scratchable:false,parryable:false,blockBehavior:'GUARD_CRUSH_UNBLOCKABLE',shieldDrainPoints:4,validDodges:['LEFT','RIGHT'],damageMultiplier:1.85,bonusElement:elem||'drain',bonusElementDamage:Math.max(22,elemBonus),triggersBreakOnDefense:{parry:false,dodge:true,block:false},isFinalChainPip:true,},];
+swings=[{moveName:'Spring Tide Cataclysm Cleave 1',attackCategory:'WEAPON_HEAVY',trajectory:'R -> L',windupDurationSec:0.54 / speedScalar,scratchable:false,parryable:false,blockBehavior:'BLOCKABLE',shieldDrainPoints:3,validDodges:['RIGHT'],damageMultiplier:1.35,bonusElement:elem||'drain',bonusElementDamage:Math.max(15,elemBonus),triggersBreakOnDefense:{parry:false,dodge:false,block:false},isFinalChainPip:false,},{moveName:'Spring Tide Cataclysm Bash 2',attackCategory:'SHIELD_BASH',trajectory:'Center',windupDurationSec:0.64 / speedScalar,scratchable:false,parryable:false,blockBehavior:'GUARD_CRUSH_UNBLOCKABLE',shieldDrainPoints:3,validDodges:['LEFT','RIGHT'],damageMultiplier:1.45,bonusElement:elem||'drain',bonusElementDamage:Math.max(15,elemBonus),triggersBreakOnDefense:{parry:false,dodge:false,block:false},isFinalChainPip:false,},{moveName:'Spring Tide Cataclysm Overhead Slam',attackCategory:'WEAPON_HEAVY',isChop:true,isHeavyOvercommit:true,trajectory:'Up -> Down',windupDurationSec:0.82 / speedScalar,scratchable:false,parryable:false,blockBehavior:'GUARD_CRUSH_UNBLOCKABLE',shieldDrainPoints:4,validDodges:['LEFT','RIGHT'],damageMultiplier:1.85,bonusElement:elem||'drain',bonusElementDamage:Math.max(22,elemBonus),triggersBreakOnDefense:{parry:false,dodge:true,block:false},isFinalChainPip:true,},];
 }
 this._pvpTitanTrailRemainSec=Math.max(this._pvpTitanTrailRemainSec,1.45);
 this._groundShockwavesTriggered+=1;
@@ -4311,18 +4311,18 @@ if(this._rafId!==null&&this.phase!=='CUTSCENE'&&(this.renderer?.instances?.size|
 break;
 }
 case 'CREDITS_COMPLETE':{const endingId=payload.endingId;
-if(endingId==='ENDING_A'){this.renderer.hologramMode=null;
+if(endingId==='ENDING_TEND'){this.renderer.hologramMode=null;
 this.phase='MODAL';
 const genCard=formatGenerationalCard(this.slot.bloodline||1,this.rng);
-this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD,{yearsLater:genCard.yearsLater,bloodline:this.slot.bloodline,headline:genCard.headline,note:'A new descendant rises against the Throne.',});
-}else{const canNgPlus=endingId==='ENDING_C'&&Boolean(this.slot.newGamePlusEligible);
+this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD,{yearsLater:genCard.yearsLater,bloodline:this.slot.bloodline,headline:genCard.headline,note:'The ebb sets her back on the Shingle.',});
+}else{const canNgPlus=endingId==='ENDING_ROOT'&&Boolean(this.slot.newGamePlusEligible);
 this.phase='MODAL';
 this.ui.showScreen(UI_SCREENS.HOLOGRAM_CONSOLE,{endingId,canStartNgPlus:canNgPlus,consoleScreenX:0.50,consoleScreenY:0.58,});
 }
 break;
 }
 case 'HOLOGRAM_PROCEED_NEXT_BLOODLINE':{this.renderer.hologramMode=null;
-if(payload.endingId==='ENDING_C'){continueCurrentCycleAfterArcharin(this.slot,this._getWorldEnchantmentTiers());
+if(payload.endingId==='ENDING_ROOT'){continueCurrentCycleAfterArcharin(this.slot,this._getWorldEnchantmentTiers());
 this._persist();
 }
 this.phase='MODAL';
@@ -4357,7 +4357,7 @@ const vowEnc=n1.encounter
 :null;
 await Promise.all([
 this._prefetchUrlsParallel([n1.modelPath,...this._collectKnightLoadoutPaths(eq),...(vowEnc?this._collectTitanLoadoutPaths(vowEnc.titanId):[]),]),
-this._prewarmCutsceneMedia('SCENE_02_BLOODLINE_VOW',{musicTrackId:'track_05'}),
+this._prewarmCutsceneMedia('SCENE_02_FIRST_EBB',{musicTrackId:'track_05'}),
 ]);
 this._prewarmedPrologueTitan=null;
 this._prologueThroneObserver=null;
@@ -4461,7 +4461,7 @@ if(payload?.poiGuided&&this.phase==='EXPLORATION'){const curNodeId=this.slot?.cu
 const dbTitan=getTitanById(this.currentEncounterSpec.titanId)||getTitanById('titan_09');
 const standoff=resolveCombatStandoffPositions(curNodeId,dbTitan?.rigClass||'RIG_A_KNIGHT'
 );
-this.startGuidedPoiWalk({id:this.currentEncounterSpec.titanId,category:POI_CATEGORIES.DUEL,label:dbTitan?.name?`CHALLENGE ${dbTitan.name}`:'CHALLENGE TITAN',targetPos:standoff.titanPos,standoffPos:standoff.playerPos,onArrive:async()=>{await this.engageCurrentEncounter();
+this.startGuidedPoiWalk({id:this.currentEncounterSpec.titanId,category:POI_CATEGORIES.DUEL,label:dbTitan?.name?`CHALLENGE ${dbTitan.name}`:'CHALLENGE WRECKER',targetPos:standoff.titanPos,standoffPos:standoff.playerPos,onArrive:async()=>{await this.engageCurrentEncounter();
 },});
 break;
 }
@@ -4651,20 +4651,20 @@ case 'RETURN_TO_TITLE':
 this.combatPaused=false;
 await this.enterTitleScreen({skipSplash:true});
 break;
-case 'THRONE_CHOICE_JOIN':{this.combatFSM?.chooseRaidriarJoin();
-const joinRes=resolveGodKingMidFightChoice(this.slot,'CHOICE_JOIN_RAIDRIAR',this._getWorldEnchantmentTiers()
+case 'LENS_CHOICE_TEND':{this.combatFSM?.chooseTendLight();
+const tendRes=resolveGodKingMidFightChoice(this.slot,'CHOICE_TEND_LIGHT',this._getWorldEnchantmentTiers()
 );
-this._recordEndingUnlocked('ENDING_A');
-this._notifyAchievements(joinRes.unlockedAchievements);
+this._recordEndingUnlocked('ENDING_TEND');
+this._notifyAchievements(tendRes.unlockedAchievements);
 this._persist();
-this.playCutscene(joinRes.cutscene,()=>{this.phase='MODAL';
-this.ui.showScreen(UI_SCREENS.CREDITS,{endingId:'ENDING_A',subtitle:'NOT IN KANSAS — SERVANT OF THE GOD KING',});
+this.playCutscene(tendRes.cutscene,()=>{this.phase='MODAL';
+this.ui.showScreen(UI_SCREENS.CREDITS,{endingId:'ENDING_TEND',subtitle:'OFF THE CHART — KEEPER OF THE LIGHT',});
 });
 break;
 }
-case 'THRONE_CHOICE_FIGHT':{const refRes=resolveGodKingMidFightChoice(this.slot,'CHOICE_RECLAIM_SWORD',this._getWorldEnchantmentTiers()
+case 'LENS_CHOICE_BREAK':{const refRes=resolveGodKingMidFightChoice(this.slot,'CHOICE_BREAK_LENS',this._getWorldEnchantmentTiers()
 );
-this.playCutscene(refRes.cutscene,()=>{this.combatFSM?.chooseReclaimFallenSword();
+this.playCutscene(refRes.cutscene,()=>{this.combatFSM?.chooseBreakTheLens();
 this.phase='COMBAT';
 this.ui.showScreen(UI_SCREENS.COMBAT,{nodeId:'NODE_11',titanId:'titan_07',});
 });
@@ -5117,7 +5117,7 @@ else this.ui?.emit?.('CLOSE_CHARACTER_HUB',{});
 }
 return;
 }
-if(this.ui?.activeScreen===UI_SCREENS.THRONE_CHOICE){this.ui.emit('THRONE_CHOICE_JOIN',{});
+if(this.ui?.activeScreen===UI_SCREENS.LENS_CHOICE){this.ui.emit('LENS_CHOICE_TEND',{});
 return;
 }
 }
@@ -5241,11 +5241,11 @@ if(skipBtn)this._activateGamepadDOMTarget(skipBtn);
 else this.ui?.emit?.('CUTSCENE_COMPLETE',{});
 return;
 }
-if(activeScreen===UI_SCREENS.THRONE_CHOICE||
-(this.phase==='COMBAT'&&this.combatFSM?.state===DUEL_STATES.RAIDRIAR_THRONE_CHOICE)
-){const swordBtn=this._findVisibleGamepadButtonByText('RECLAIM SWORD');
+if(activeScreen===UI_SCREENS.LENS_CHOICE||
+(this.phase==='COMBAT'&&this.combatFSM?.state===DUEL_STATES.KEEPER_LENS_CHOICE)
+){const swordBtn=this._findVisibleGamepadButtonByText('BREAK THE LENS');
 if(swordBtn)this._activateGamepadDOMTarget(swordBtn);
-else this.ui?.emit?.('THRONE_CHOICE_FIGHT',{});
+else this.ui?.emit?.('LENS_CHOICE_BREAK',{});
 return;
 }
 if((this.phase==='COMBAT'||this.phase==='ARENA_PVP')&&this.combatFSM&&!this.combatPaused){if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan'){const skullEl=this._queryVisibleGamepad('.ib-fury-skull-pop');
@@ -5273,17 +5273,17 @@ if(contBtn)contBtn.click();
 else this.ui?.emit?.('VICTORY_CONTINUE',{});
 }else if(activeScreen===UI_SCREENS.DEFEAT){const retryBtn=
 this._findVisibleGamepadButtonByText('RESTART BATTLE')||
-this._findVisibleGamepadButtonByText('SAVE & NEXT BLOODLINE');
+this._findVisibleGamepadButtonByText('SAVE & NEXT EBB');
 if(retryBtn)retryBtn.click();
 else this.ui?.emit?.('DEFEAT_RESTART_BATTLE',{});
 }else if(activeScreen===UI_SCREENS.CREDITS){const credBtn=
 this._findVisibleGamepadButtonByText('CONTINUE')||
 this._findVisibleGamepadButtonByText('PROCEED');
 if(credBtn)credBtn.click();
-else this.ui?.emit?.('CREDITS_COMPLETE',{endingId:'ENDING_B'});
+else this.ui?.emit?.('CREDITS_COMPLETE',{endingId:'ENDING_BREAK'});
 }else if(activeScreen===UI_SCREENS.HOLOGRAM_CONSOLE){const holoNode=this._queryVisibleGamepad('.ib-world-node');
 if(holoNode)holoNode.click();
-else this.ui?.emit?.('HOLOGRAM_PROCEED_NEXT_BLOODLINE',{endingId:'ENDING_B'});
+else this.ui?.emit?.('HOLOGRAM_PROCEED_NEXT_BLOODLINE',{endingId:'ENDING_BREAK'});
 }else if(activeScreen===UI_SCREENS.ARENA_PVP){const subMode=this.ui?.arenaHUD?.state?.subMode;
 if(subMode==='SURVIVOR_BANNER'){const nextWaveBtn=this._queryVisibleGamepad('[data-surv-next]');
 if(nextWaveBtn)nextWaveBtn.click();
@@ -5311,7 +5311,7 @@ const menuBtns=['SOLO CAMPAIGN','SURVIVOR ARENA','MULTIPLAYER 1V1','ACHIEVEMENTS
 .map((lbl)=>
 lbl==='SOLO CAMPAIGN'
 ?this._findVisibleGamepadButtonByText('SOLO CAMPAIGN')||
-this._findVisibleGamepadButtonByText('CONTINUE BLOODLINE')
+this._findVisibleGamepadButtonByText('CONTINUE EBB')
 :this._findVisibleGamepadButtonByText(lbl)
 )
 .filter(Boolean);
@@ -5462,7 +5462,7 @@ if(!this._prologueDisarmJCutFired&&this._prologueDisarmPendingSec<=0.20){this._p
 this.audio?.stopMusic?.(0.30);
 this.audio?.setCombatMixState?.(false,0.20);
 this.audio?.setAmbienceZone?.('astral_hall',{fadeSec:0.20});
-this.audio?.startSceneMaster?.('SCENE_01_EXECUTION',{offsetSec:0,playbackRate:1,fadeInSec:0.20});
+this.audio?.startSceneMaster?.('SCENE_01B_BOARDING',{offsetSec:0,playbackRate:1,fadeInSec:0.20});
 }
 if(this._prologueDisarmPendingSec<=1e-6){this._prologueDisarmPendingSec=0;
 this._prologueDisarmJCutFired=false;
@@ -5908,7 +5908,7 @@ const snap=this.combatFSM.getSnapshot();
 const stabHud=this._projectActiveStabReticle();
 const isPrologueDarkKnight=this.slot?.currentNodeId==='NODE_00'&&this.combatFSM.titan.id==='titan_17';
 const hudTitanName=isPrologueDarkKnight
-?"THE DARK KNIGHT — GOD KING'S CHAMPION"
+?"THE SHINGLE REEVE — BOARDING MASTER"
 :snap.titanName.toUpperCase();
 this.ui.combatHUD.update({playerHP:snap.playerHP,playerMaxHP:snap.maxPlayerHP,titanName:hudTitanName,titanLevel:snap.titanLevel,titanHP:snap.titanHP,titanMaxHP:snap.maxTitanHP,titanAttackElement:this.combatFSM.titan.elementalType,titanResistances:this.combatFSM.titan.resistances,titanImmunities:this.combatFSM.titan.immuneToAllElements
 ?['ALL']

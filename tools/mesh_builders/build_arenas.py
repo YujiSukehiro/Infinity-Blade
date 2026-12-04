@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-V2 High-Detail Dark Citadel Stages (22 .glb, 25k-50k tris each) & Interactive World Props (5 .glb) Builder
+V2 High-Detail Garrow Stack Stages (22 .glb, 25k-50k tris each) & Interactive World Props (5 .glb) Builder
 (`tools/mesh_builders/build_arenas.py`)
 
 Combines:
@@ -12,7 +12,7 @@ Combines:
   2. Vectorized Bishop-frame spline sweeps, 3D beveled uneven limestone flagstones & curbs
      (`step_356_shot_2`), multi-branch gnarled Hanging Tree, wrought-iron tapered cage wall sconces
      (`step_315_shot_1`), rough-hewn displaced stone cave vaults (`step_201_shot_4`), and 360-degree
-     surrounding Citadel curtain walls, castle towers & craggy cliffside mountains (zero empty void!).
+     surrounding Stack curtain walls, castle towers & craggy cliffside mountains (zero empty void!).
   3. 42-degree crease-angle normal splitting, world-space box UVs, Gram-Schmidt tangents (`VEC4`),
      automatic `<60k`-vertex `uint16` primitive chunking, and external `../../textures/*.webp` URIs.
 """
@@ -571,7 +571,7 @@ for ang_deg in (35.0, 145.0, 215.0, 325.0):
     vat_rig = vat_rig.fuse(strut)
 store["cloning_vat_frame_v"], store["cloning_vat_frame_f"] = tessellate(vat_rig, 0.095, 0.38)
 
-# 10. Boolean-Carved Monolithic Deathless Throne (`NODE_00` & `NODE_11`)
+# 10. Boolean-Carved Monolithic Lamp Court Throne (`NODE_00` & `NODE_11`)
 throne = Part.makeBox(2.5, 1.25, 1.8, V(-1.25, 0.0, -0.9))
 throne = throne.cut(Part.makeBox(1.55, 0.58, 1.35, V(-0.775, 0.72, -1.0)))
 back_wires = [
@@ -582,7 +582,7 @@ throne = throne.fuse(Part.makeLoft(back_wires, True, True))
 throne = throne.cut(Part.makeCylinder(0.42, 0.35, V(0.0, 3.85, 0.25), V(0.0, 0.0, 1.0)))
 store["throne_monolith_v"], store["throne_monolith_f"] = tessellate(throne, 0.035, 0.20)
 
-# 11. Boolean-Slotted Tapered Obelisk Monolith (`prop_obelisk.glb` & `NODE_14A`)
+# 11. Boolean-Slotted Tapered Tide Door Monolith (`prop_obelisk.glb` & `NODE_14A`)
 ob_wires = [
     Part.makePolygon([V(-0.35, 0.30, -0.25), V(0.35, 0.30, -0.25), V(0.35, 0.30, 0.25), V(-0.35, 0.30, 0.25), V(-0.35, 0.30, -0.25)]),
     Part.makePolygon([V(-0.26, 1.42, -0.19), V(0.26, 1.42, -0.19), V(0.26, 1.42, 0.19), V(-0.26, 1.42, 0.19), V(-0.26, 1.42, -0.19)]),
@@ -845,7 +845,7 @@ def load_forge_prop_library() -> dict[str, dict]:
                 "albedo_jpg": _encode_jpeg_bytes(wooden_pil, 1024, quality=87),
             }
 
-            # 2) Gilded 24k Royal Gold & Midnight Obsidian Deathless Reliquary (`treasure_chest_ornate`)
+            # 2) Gilded 24k Royal Gold & Midnight Obsidian Lamp Court Reliquary (`treasure_chest_ornate`)
             lum = (0.299 * alb_np[:, :, 0] + 0.587 * alb_np[:, :, 1] + 0.114 * alb_np[:, :, 2])[:, :, None]
             warm_trim = np.clip((alb_np[:, :, 0:1] - alb_np[:, :, 2:3] - 0.02) / 0.08, 0.0, 1.0)
             trim_mask = np.clip(np.maximum(np.maximum(metal_mask, warm_trim), (lum - 0.12) / 0.11), 0.0, 1.0)
@@ -1298,8 +1298,8 @@ def add_tattered_deathless_banner(
     seed: int = 17,
 ) -> None:
     """
-    Sculpts a wind-rippled tattered crimson Deathless war banner with jagged swallowtail strips,
-    wrought-iron spear crossbar + mounting rings, and gilded Royal Gold Deathless keyhole crest!
+    Sculpts a wind-rippled tattered crimson Lamp Court war banner with jagged swallowtail strips,
+    wrought-iron spear crossbar + mounting rings, and gilded Royal Gold Lamp Court keyhole crest!
     """
     hw = width * 0.5
     nx, ny = 7, 9
@@ -1472,7 +1472,7 @@ def add_zone_pointlight_braziers(b: "MultiMaterialSceneBuilder", node_id: str) -
     prop floor footprints (`y < 1.5m`) completely unobstructed!
     """
     if node_id == "NODE_18":
-        return  # Sterile sci-fi Rebirth Chamber uses overhead floodlights & cloning vats (no fire embers)
+        return  # Sterile sci-fi Root uses overhead floodlights & cloning vats (no fire embers)
 
     if node_id in ("NODE_00", "NODE_10", "NODE_11"):
         # ZONE_C pointLights: world [±3.0, 2.2, -3.5] -> pre-flip [±3.0, 2.2, +3.5]
@@ -1635,7 +1635,7 @@ def add_bull_relief_gate_portal(
     with_passage: bool = True,
 ) -> None:
     """
-    Assembles the iconic 2010 UE3 Citadel Gatehouse Portal (`gold_02_citadel_sky_architecture.jpg`):
+    Assembles the iconic 2010 UE3 Stack Gatehouse Portal (`gold_02_citadel_sky_architecture.jpg`):
       - OpenCASCADE B-Rep 3-stepped pointed Gothic archivolt wall + blind flanking arcades + corbel cornice
       - When `ajar=True`, swings twin bronze-studded wrought-iron Minotaur gate leaves open (`±66 deg`)
         on heavy hinge pintles, revealing a real vaulted stone passage beyond (`0` solid-wall route blocks!).
@@ -1818,7 +1818,7 @@ def build_displaced_cliff_ring(
 
 
 def add_citadel_castle_keep_tower(b: "MultiMaterialSceneBuilder", x: float, y: float, z: float, radius: float = 2.4, height: float = 12.5, octagonal: bool = False) -> None:
-    """Sculpts a multi-story UE3 Lantimor Citadel stone keep tower with 2-tier Gothic lancet windows, corbelled machicolations & slate spire (`gold_02`!)."""
+    """Sculpts a multi-story UE3 Garrow Stack Stack stone keep tower with 2-tier Gothic lancet windows, corbelled machicolations & slate spire (`gold_02`!)."""
     secs = 8 if octagonal else 18
     stone = [
         cyl_part(radius * 1.16, 2.0, secs, [x, y + 1.0, z]),
@@ -1860,11 +1860,11 @@ def add_distant_citadel_spire_skyline(
     with_outer_mountains: bool = True,
 ) -> None:
     """
-    Cycle 14 Distant Grand Citadel Cathedral Spire Complex & Layered Misty Mountain Ridges (`gold_02` & `gold_04`, `< 820` tris):
+    Cycle 14 Distant Grand Stack Cathedral Spire Complex & Layered Misty Mountain Ridges (`gold_02` & `gold_04`, `< 820` tris):
       - Outer atmospheric misty mountain ridge ring (`r = 21..35m`, cool aerial-perspective slate-blue rock)
       - Soaring octagonal/square Gothic Cathedral Belfry & Conical Slate Spire (`y_peak ~ +23.5m`)
       - Pointed Gothic portal arch, vertical lancet window slits, 4 corner pinnacle spirelets & 4 flying buttress flyers
-      - Flanking octagonal Citadel spire turrets (`L/R`) creating a multi-tiered Gothic castle skyline!
+      - Flanking octagonal Stack spire turrets (`L/R`) creating a multi-tiered Gothic castle skyline!
     """
     if with_outer_mountains:
         b.add(
@@ -1908,7 +1908,7 @@ def add_distant_citadel_spire_skyline(
     slates: list[trimesh.Trimesh] = [
         cone_part(2.68, 7.6, 8, [x_focus, y_base + 19.0, z_focus]),
     ]
-    # Flanking secondary Gothic Citadel spire turrets (`gold_02` cluster silhouette!)
+    # Flanking secondary Gothic Stack spire turrets (`gold_02` cluster silhouette!)
     for fx, fz, fh, fr in ((x_focus - 5.8, z_focus - 1.8, 14.8, 1.65), (x_focus + 5.6, z_focus + 1.4, 13.6, 1.55)):
         stone.append(cyl_part(fr, fh, 8, [fx, y_base + fh * 0.5, fz]))
         trim.append(cyl_part(fr * 1.14, 0.44, 8, [fx, y_base + fh, fz]))
@@ -1935,7 +1935,7 @@ def add_exterior_citadel_horizon(
 ) -> None:
     """
     Surrounds exterior/courtyard/bridge/balcony stages with craggy 3D cliff mountains,
-    lancet-pierced & crenellated Citadel curtain walls, multi-story stone castle keeps,
+    lancet-pierced & crenellated Stack curtain walls, multi-story stone castle keeps,
     and (`Cycle 14`) distant Cathedral Spire skylines & layered misty mountain ridges (`gold_02`!).
     """
     b.add(
@@ -2202,7 +2202,7 @@ def add_hanging_iron_chains(
 ) -> None:
     """
     Adds hanging rusted forged-iron chains with heavy iron shackle rings (`vertical_drops` = `(x, y_top, y_bot, z)`)
-    plus optional sagging overhead catenary chain swags in Courtyard, Hall & Dungeon arenas!
+    plus optional sagging overhead catenary chain swags in Courtyard, Hall & Throat arenas!
     """
     parts: list[trimesh.Trimesh] = []
     for cx, y_top, y_bot, cz in vertical_drops:
@@ -2216,7 +2216,7 @@ def add_hanging_iron_chains(
 
 
 def sovereign_statue_parts(x: float, y: float, z: float, scale: float = 1.0, yaw: float = 0.0) -> tuple[list[trimesh.Trimesh], list[trimesh.Trimesh]]:
-    """Sculpts an imposing Armored Deathless Sovereign Colossus with fluted plate, wings & planted greatsword."""
+    """Sculpts an imposing Armored Lamp Court Sovereign Colossus with fluted plate, wings & planted greatsword."""
     s = scale
     stone = [
         cyl_part(1.62 * s, 0.48 * s, 8, [0, 0.24 * s, 0]),
@@ -2236,7 +2236,7 @@ def sovereign_statue_parts(x: float, y: float, z: float, scale: float = 1.0, yaw
         torus_part(0.36 * s, 0.08 * s, 12, 6, [0.84 * s, 4.32 * s, 0], axis="y", rot_x=0.3),
         cyl_part(0.17 * s, 1.18 * s, 10, [-0.48 * s, 3.92 * s, -0.34 * s], rot_z=-0.48),
         cyl_part(0.17 * s, 1.18 * s, 10, [0.48 * s, 3.92 * s, -0.34 * s], rot_z=0.48),
-        # Visored Deathless Sovereign Helm
+        # Visored Lamp Court Sovereign Helm
         cyl_part(0.29 * s, 0.68 * s, 12, [0, 4.95 * s, 0]),
         sphere_part(0.30 * s, 1, [0.95, 1.15, 1.08], [0, 5.15 * s, -0.02 * s]),
     ]
@@ -2265,7 +2265,7 @@ def sovereign_statue_parts(x: float, y: float, z: float, scale: float = 1.0, yaw
 
 
 def humanoid_clone_parts(x: float, y_center: float, z: float) -> list[trimesh.Trimesh]:
-    """Sculpted 14-part suspended Deathless clone body inside Rebirth Bay cloning vats (`step_234_shot_1`)."""
+    """Sculpted 14-part suspended Lamp Court clone body inside Rebirth Bay cloning vats (`step_234_shot_1`)."""
     yc = y_center
     return [
         sphere_part(0.15, 1, [0.92, 1.18, 0.98], [x, yc + 0.72, z]),  # head
@@ -2963,11 +2963,11 @@ def ensure_stage_tri_density(b: MultiMaterialSceneBuilder, min_tris: int = 25500
 
 def build_throne_room_stage(name: str, prologue_variant: bool = False, node_spec: dict | None = None) -> MultiMaterialSceneBuilder:
     """
-    Cycle 03 High-Detail Throne Room (`NODE_00` Prologue & `NODE_11` God King Sanctuary — `< 45k` tris):
+    Cycle 03 High-Detail Throne Room (`NODE_00` Prologue & `NODE_11` Keeper Sanctuary — `< 45k` tris):
       - Radial beveled marble cobble floor + Royal Gold sunburst compass medallion
       - 12 Sculpted Gothic columns (3-tier stepped plinths + crocket leaf capitals) + molded B-Rep Gothic arcade bays
-      - Zone-C 3D Gilded Wrought-Iron Spiked Brazier Cressets (`[±3.0, 2.2, +3.5]` pre-flip) + tattered Deathless banners
-      - Pierced 12-petal Rose Window + Astronomical Ring Arch + Obsidian & Gold Deathless Throne + scattered outer rubble!
+      - Zone-C 3D Gilded Wrought-Iron Spiked Brazier Cressets (`[±3.0, 2.2, +3.5]` pre-flip) + tattered Lamp Court banners
+      - Pierced 12-petal Rose Window + Astronomical Ring Arch + Obsidian & Gold Lamp Court Throne + scattered outer rubble!
     """
     b = MultiMaterialSceneBuilder(name)
     node_tag = "NODE_00" if prologue_variant else "NODE_11"
@@ -3000,7 +3000,7 @@ def build_throne_room_stage(name: str, prologue_variant: bool = False, node_spec
         mx, mz = 0.5 * (cx + nx), 0.5 * (cz + nz)
         bay_span = math.hypot(nx - cx, nz - cz)
         bay_yaw = math.atan2(nx - cx, nz - cz) + math.pi * 0.5
-        # Leave the central rear bay (`i == n_cols - 1`, behind Raidriar's Throne) OPEN to the stormy sky & distant Citadel spires (`gold_04`!)
+        # Leave the central rear bay (`i == n_cols - 1`, behind the Keeper's Throne) OPEN to the stormy sky & distant Stack spires (`gold_04`!)
         if i != n_cols - 1:
             b.add("courtyard_stone", brep_part("gothic_arcade_bay", [mx, 0.0, mz], scale=[bay_span / 4.0, (col_h + 1.2) / 7.6, 0.80], rot_y=bay_yaw))
 
@@ -3030,18 +3030,18 @@ def build_throne_room_stage(name: str, prologue_variant: bool = False, node_spec
             b.add("courtyard_stone", box_part([0.30, 0.22, seg_len], [mx_b, 0.11, mz_b], rot_y=seg_yaw))
             b.add("courtyard_stone", box_part([0.28, 0.18, seg_len], [mx_b, 0.96, mz_b], rot_y=seg_yaw))
 
-    # Grand Open Storm-Sky Sanctuary Ocular Arch (`gold_04`!) + High Clerestory Rose Medallion + Distant Ruined Citadel Battlements
+    # Grand Open Storm-Sky Sanctuary Ocular Arch (`gold_04`!) + High Clerestory Rose Medallion + Distant Ruined Stack Battlements
     b.add("courtyard_stone", torus_part(4.55, 0.42, 28, 8, [0.0, 5.05, 10.65], axis="z"))
     b.add("royal_gold", torus_part(4.15, 0.095, 28, 6, [0.0, 5.05, 10.62], axis="z"))
     b.add("royal_gold", brep_part("rose_window_tracery", [0.0, 10.85, 11.45], scale=0.72))
     b.add("courtyard_stone", torus_part(2.25, 0.18, 20, 6, [0.0, 10.85, 11.45], axis="z"))
-    # Distant jagged Citadel ruins & storm-banner standards silhouetted above right balustrade (`gold_04` background — leaving open storm sky directly behind Raidriar's raised blade!)
+    # Distant jagged Stack ruins & storm-banner standards silhouetted above right balustrade (`gold_04` background — leaving open storm sky directly behind the Keeper's raised blade!)
     add_distant_citadel_spire_skyline(b, x_focus=8.8, y_base=-11.5, z_focus=25.5, seed=711, with_outer_mountains=False)
     for b_sx, b_z, b_ang in ((-2.85, 10.8, -0.22), (2.85, 10.8, 0.22)):
         b.add("forged_iron", cyl_part(0.045, 3.8, 6, [b_sx, 2.4, b_z], rot_z=b_ang))
         add_tattered_deathless_banner(b, b_sx, 3.85, b_z, width=0.68, height=2.25, seed=715 + int(b_sx * 3))
 
-    # Stepped Marble Throne Dais + Sculpted Dark-Obsidian & Royal-Gold Beveled Deathless Throne (`gold_04`)
+    # Stepped Marble Throne Dais + Sculpted Dark-Obsidian & Royal-Gold Beveled Lamp Court Throne (`gold_04`)
     for step_i in range(4):
         sw = 7.0 - step_i * 0.85
         sd = 4.2 - step_i * 0.55
@@ -3085,7 +3085,7 @@ def build_throne_room_stage(name: str, prologue_variant: bool = False, node_spec
 
 
 # ---------------------------------------------------------------------------
-# All 22 Canonical Citadel & Arena Stages (`25k–44.5k` triangles each, `< 45k`!)
+# All 22 Canonical Stack & Arena Stages (`25k–44.5k` triangles each, `< 45k`!)
 # ---------------------------------------------------------------------------
 def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBuilder:
     b = MultiMaterialSceneBuilder(node_id.lower(), node_spec=node_spec)
@@ -3488,7 +3488,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         return b
 
     if node_id == "NODE_09":
-        # The Atrium & Elevator Shaft: Open Entry Threshold (`i==5`), Open Descending Dungeon Stairwell (`i==9`) & Clear Gantry Lanes!
+        # The Atrium & Elevator Shaft: Open Entry Threshold (`i==5`), Open Descending Throat Stairwell (`i==9`) & Clear Gantry Lanes!
         add_duel_floor_dais(b, "bridge_stone", "forged_iron", 15.8, 15.8, circular=True, seed=901)
         b.add("planks_wood", cyl_part(3.85, 0.28, 16, [0.0, 0.05, 1.2]))
         b.add("forged_iron", torus_part(3.92, 0.15, 28, 8, [0.0, 0.16, 1.2], axis="y"))
@@ -3653,7 +3653,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         return b
 
     if node_id == "NODE_13":
-        # Dungeon Catacomb Cave Corridor: Amber Ossuary Skull Niches, Glowing Aegis Grates & Open Obelisk Seal Portal (`link_13_to_14A`)!
+        # Throat Catacomb Cave Corridor: Amber Ossuary Skull Niches, Glowing Aegis Grates & Open Tide Door Seal Portal (`link_13_to_14A`)!
         add_duel_floor_dais(b, "dark_dungeon_bricks", "forged_iron", 9.4, 20.0, seed=1301, nx_stones=11, nz_stones=18)
         b.add(
             "cave_strata_rock",
@@ -3687,7 +3687,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         for sx in (-1.0, 1.0):
             add_tattered_deathless_banner(b, sx * 3.7, 5.6, 5.5, width=0.86, height=3.2, yaw=-sx * math.pi * 0.5, seed=1301 + int(sx * 4))
         add_hanging_iron_chains(b, [(-2.9, 6.9, 3.6, -2.0), (2.9, 6.9, 3.5, 5.4)], catenary_spans=[([-3.6, 6.1, 1.8], [3.6, 6.1, 5.6], 0.95)])
-        # Open Deathless Seal Portal (`link_13_to_14A` @ `[0, 1.6, -8.0]`) with raised portcullis, elevated Aegis Seal & deep glowing vestibule!
+        # Open Lamp Court Seal Portal (`link_13_to_14A` @ `[0, 1.6, -8.0]`) with raised portcullis, elevated Aegis Seal & deep glowing vestibule!
         b.add("dark_plate_steel", brep_part("gothic_arcade_bay", [0.0, 0.0, 9.8], scale=[1.55, 0.96, 1.25]))
         add_wrought_iron_portcullis(b, 0.0, 0.0, 9.58, width=2.65, height=4.5, raised_gap=2.65)
         b.add("royal_gold", torus_part(1.18, 0.085, 24, 8, [0.0, 4.35, 9.65], axis="z"))
@@ -3706,7 +3706,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         return b
 
     if node_id == "NODE_14A":
-        # Dungeon Obelisk Rotunda Hub: 5 Cohesive Open Portals (Stairs `[-3.55,-5.8]`, Ealoseum `[-1.95,-7.9]`, Rebirth `[0,-8.8]`, Kuero `[1.85,-8.0]`, Gortoel `[3.55,-6.2]`)!
+        # Throat Tide Door Rotunda Hub: 5 Cohesive Open Portals (Stairs `[-3.55,-5.8]`, the Briner `[-1.95,-7.9]`, Rebirth `[0,-8.8]`, the Tallywife `[1.85,-8.0]`, the Windlass `[3.55,-6.2]`)!
         add_duel_floor_dais(b, "dark_dungeon_bricks", "aegis_cyan_glow", 18.2, 18.2, circular=True, seed=1401)
         b.add(
             "cave_strata_rock",
@@ -3769,7 +3769,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         b.add("dark_dungeon_bricks", box_part([4.0, 5.8, 0.42], [float(st_back[0]), 2.9, float(st_back[2])], rot_y=-st_ang))
         add_iron_wall_sconce(b, float((st_tun + st_perp * 1.25)[0]), 2.65, float((st_tun + st_perp * 1.25)[2]), yaw=-st_ang - math.pi * 0.5, scale=0.82)
 
-        # 2) Three Open QIP Soul-Cell Portals aligned with `link_14A_to_17` (Ealoseum `-0.35`), `link_14A_to_15` (Kuero `+0.35`), `link_14A_to_16` (Gortoel `+0.66`)!
+        # 2) Three Open QIP Throat vault Portals aligned with `link_14A_to_17` (the Briner `-0.35`), `link_14A_to_15` (the Tallywife `+0.35`), `link_14A_to_16` (the Windlass `+0.66`)!
         portal_specs = [
             (-0.35, "royal_gold"),
             (0.35, "aegis_cyan_glow"),
@@ -3813,7 +3813,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
                 jz = 1.2 + (pz - 1.2) * 0.92 + perp_z * s_jamb
                 b.add(mat_accent, box_part([0.075, 3.4, 0.075], [jx, 1.75, jz], rot_y=-ang))
 
-        # 3) Main Rebirth Vault Trunk Conduit + Parted Titanium Blast Doors (`link_14A_to_18` @ `[0.0, 2.15, -8.8]` -> open airlock corridor!)
+        # 3) Main Root Trunk Conduit + Parted Titanium Blast Doors (`link_14A_to_18` @ `[0.0, 2.15, -8.8]` -> open airlock corridor!)
         b.add("obsidian_matte", box_part([0.64, 0.012, 8.2], [0.0, 0.008, 8.15]))
         b.add("aegis_cyan_glow", box_part([0.20, 0.016, 8.2], [0.0, 0.015, 8.15]))
         for s_rail in (-0.23, 0.23):
@@ -3849,7 +3849,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         return b
 
     if node_id == "NODE_14B":
-        # Dungeon Ascent Cave Stairwell: Flat Lower Landing (`z <= 5.8`) + Open Upper Atrium Portcullis Gatehouse (`link_14B_to_09`)!
+        # Throat Ascent Cave Stairwell: Flat Lower Landing (`z <= 5.8`) + Open Upper Atrium Portcullis Gatehouse (`link_14B_to_09`)!
         add_duel_floor_dais(b, "dark_dungeon_bricks", "bridge_stone", 8.2, 18.0, seed=1402, nx_stones=10, nz_stones=16)
         b.add(
             "cave_strata_rock",
@@ -3894,7 +3894,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         return b
 
     if node_id in ("NODE_15", "NODE_16", "NODE_17"):
-        # Subterranean QIP Soul Cells of Kuero (15), Gortoel (16), and Ealoseum (17): Open Entry Bay (`i==5`) & Open Return Portal (`i==0`)!
+        # Subterranean QIP Throat vaults of the Tallywife (15), the Windlass (16), and the Briner (17): Open Entry Bay (`i==5`) & Open Return Portal (`i==0`)!
         trim = "aegis_cyan_glow" if node_id == "NODE_15" else ("forged_iron" if node_id == "NODE_16" else "royal_gold")
         wall_mat = "obsidian_matte" if node_id != "NODE_16" else "dark_dungeon_bricks"
         rad = 10.8 if node_id == "NODE_16" else 9.6
@@ -3947,7 +3947,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
             for sx in (-3.8, 3.8):
                 add_spiked_iron_brazier_cresset(b, sx, 1.68, 8.2, mount="pedestal", scale=0.98)
         else:
-            # Elevate Ealoseum's Sun-Astrolabe seal (`y = 4.65m`) cleanly above the open `2.65m` return archway!
+            # Elevate the Briner's Sun-Astrolabe seal (`y = 4.65m`) cleanly above the open `2.65m` return archway!
             b.add("royal_gold", torus_part(1.55, 0.10, 24, 6, [0.0, 4.65, 8.35], axis="z"))
             b.add("aegis_cyan_glow", torus_part(1.26, 0.072, 22, 6, [0.0, 4.65, 8.32], axis="z"))
             b.add("royal_gold", torus_part(0.78, 0.078, 18, 6, [0.0, 4.65, 8.30], axis="z", rot_x=0.35))
@@ -3984,7 +3984,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         return b
 
     if node_id == "NODE_18":
-        # Hero Stage: Dark-Steel Industrial Rebirth Bay (`< 45k` tris — QIP Cryo-Stasis Pods, Titanium Collars, Floor Conduits & Earth/Moon!)
+        # Hero Stage: Dark-Steel Industrial Rebirth Bay (`< 45k` tris — QIP Cryo-Stasis Pods, Titanium Collars, Floor Conduits & coast-light!)
         b.add("obsidian_matte", box_part([17.2, 0.52, 25.0], [0.0, -0.34, 3.0]))
         b.add("scifi_silver_metal", box_part([15.0, 0.04, 23.0], [0.0, -0.008, 3.0]))
         b.add("scifi_rebirth_white", build_beveled_flagstones(14.8, 22.8, z_center=3.0, nx=8, nz=12, seed=1801, y_base=-0.015))
@@ -4058,7 +4058,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
                 for dz_r in (-0.16, 0.16):
                     b.add("scifi_silver_metal", box_part([3.10, 0.032, 0.055], [c_mid_x, 0.020, cz + dz_r]))
 
-        # Central Catwalk Recessed Dual Power-Bus Conduits feeding into the Earth/Moon Hologram Dais (`z = -3.4 -> +8.4`)
+        # Central Catwalk Recessed Dual Power-Bus Conduits feeding into the coast-light Hologram Dais (`z = -3.4 -> +8.4`)
         for bus_x in (-1.45, 1.45):
             b.add("obsidian_matte", box_part([0.30, 0.018, 12.2], [bus_x, 0.052, 2.5]))
             b.add("bio_emerald_cyan_core", box_part([0.09, 0.022, 12.1], [bus_x, 0.058, 2.5]))
@@ -4145,7 +4145,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         elif i == 5:
             add_fluted_broken_column_ruin(b, x=ax * 0.80, z=1.2 + (az - 1.2) * 0.80, radius=0.42, standing_h=1.88, fallen_dx=-0.85, fallen_dz=0.40, fallen_yaw=0.48)
 
-        # Cycle 12: 4 Symmetrical Towering Imperial Deathless Gladiator *Vexillum* Banner Standards (`i in (1, 3, 9, 11)`, `r = 8.65m`)!
+        # Cycle 12: 4 Symmetrical Towering Imperial Lamp Court Gladiator *Vexillum* Banner Standards (`i in (1, 3, 9, 11)`, `r = 8.65m`)!
         if i in (1, 3, 9, 11):
             std_x = math.sin(ang) * 8.65
             std_z = 1.2 + math.cos(ang) * 8.65
@@ -4271,7 +4271,7 @@ def build_prop_chest_wooden() -> MultiMaterialSceneBuilder:
 
 
 def build_prop_chest_ornate() -> MultiMaterialSceneBuilder:
-    """Upgraded Deathless Reliquary Chest: Surface-Conforming Iron/Gold Vault Ribs, Gilded Lockplate & Aegis Core (`yMin = 0.000m`)."""
+    """Upgraded Lamp Court Reliquary Chest: Surface-Conforming Iron/Gold Vault Ribs, Gilded Lockplate & Aegis Core (`yMin = 0.000m`)."""
     b = MultiMaterialSceneBuilder("prop_chest_ornate")
     sc = [1.84, 1.44, 1.58]
     y_off = 0.048
@@ -4307,8 +4307,8 @@ def build_prop_chest_ornate() -> MultiMaterialSceneBuilder:
 
 def build_prop_key_skeleton() -> MultiMaterialSceneBuilder:
     """
-    Sculpts the Ornate Deathless Skeleton Key (`prop_key_skeleton.glb`, grounded `yMin = 0.000m`):
-      - Pierced Gothic Trefoil & Deathless Keyhole Bow Handle (`royal_gold` + `aegis_cyan_glow` iris)
+    Sculpts the Ornate Lamp Court Skeleton Key (`prop_key_skeleton.glb`, grounded `yMin = 0.000m`):
+      - Pierced Gothic Trefoil & Lamp Court Keyhole Bow Handle (`royal_gold` + `aegis_cyan_glow` iris)
       - Fluted Forged-Steel & Weathered-Bronze Collared Stem
       - Stepped Multi-Ward Skeleton Bit Teeth resting on an angled presentation bevel (`yMin = 0.000m`)!
     """
@@ -4326,7 +4326,7 @@ def build_prop_key_skeleton() -> MultiMaterialSceneBuilder:
         torus_part(0.030, 0.010, 16, 6, [0.0, 0.0, 0.25], axis="z"),
     ]
     iron_parts: list[trimesh.Trimesh] = [
-        # Central Deathless boss medallion in bow + long fluted key stem + tip pin
+        # Central Lamp Court boss medallion in bow + long fluted key stem + tip pin
         cyl_part(0.036, 0.034, 14, [0.0, 0.0, -0.215], axis="y"),
         cyl_part(0.021, 0.42, 12, [0.0, 0.0, 0.11], axis="z"),
         cone_part(0.021, 0.045, 10, [0.0, 0.0, 0.32], rot_x=math.pi * 0.5),

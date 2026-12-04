@@ -143,7 +143,7 @@
     },
     {
       "id": "titan_07",
-      "name": "Raidriar, The God King",
+      "name": "the Keeper",
       "rigClass": "RIG_A_KNIGHT",
       "isBoss": true,
       "isMiniBoss": false,
@@ -163,7 +163,7 @@
     },
     {
       "id": "titan_08",
-      "name": "Archarin",
+      "name": "the Cantor",
       "rigClass": "RIG_A_KNIGHT",
       "isBoss": true,
       "isMiniBoss": false,
@@ -343,7 +343,7 @@
     },
     {
       "id": "titan_17",
-      "name": "The Dark Knight",
+      "name": "the Shingle Reeve",
       "rigClass": "RIG_B_BRUTE",
       "isBoss": true,
       "isMiniBoss": true,
@@ -363,7 +363,7 @@
     },
     {
       "id": "titan_18",
-      "name": "Ealoseum",
+      "name": "the Briner",
       "rigClass": "RIG_B_BRUTE",
       "isBoss": true,
       "isMiniBoss": false,
@@ -423,7 +423,7 @@
     },
     {
       "id": "titan_21",
-      "name": "Kuero",
+      "name": "the Tallywife",
       "rigClass": "RIG_C_DUAL",
       "isBoss": true,
       "isMiniBoss": false,
@@ -503,7 +503,7 @@
     },
     {
       "id": "titan_25",
-      "name": "Gortoel",
+      "name": "the Windlass",
       "rigClass": "RIG_D_GIANT",
       "isBoss": true,
       "isMiniBoss": false,
@@ -563,7 +563,7 @@
     },
     {
       "id": "titan_28",
-      "name": "Zero Mech",
+      "name": "Bellman",
       "rigClass": "RIG_E_MECH",
       "isBoss": true,
       "isMiniBoss": false,

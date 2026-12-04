@@ -92,7 +92,7 @@ test("1. Cycle 41 Pure Direct WebAudioMixer: zoneConvolver === null, gentle 0.78
   }
 });
 
-test("2. Distinct Weapon Classes, Elemental Overlays & Titan Archetypes resolve to distinct neural .m4a files on disk", () => {
+test("2. Distinct Weapon Classes, Elemental Overlays & Wrecker Archetypes resolve to distinct neural .m4a files on disk", () => {
   assert.equal(Object.keys(IB1_SFX_MANIFEST).length, 112, "Expected exact 112 SFX cues in IB1_SFX_MANIFEST");
   assert.equal(Object.keys(COMBAT_VOCALS_CATALOG).length, 44, "Expected exact 44 combat vocal cues");
 
@@ -137,7 +137,7 @@ test("2. Distinct Weapon Classes, Elemental Overlays & Titan Archetypes resolve 
   assert.ok(observedClasses.has("HEAVY_CRUSH"));
   assert.ok(observedClasses.has("INFINITY_RELIC"));
 
-  // Verify Titan archetypes resolve to distinct swings, player-hit impacts & vocal archetypes
+  // Verify Wrecker archetypes resolve to distinct swings, player-hit impacts & vocal archetypes
   const raidriar = resolveTitanActionAudio("titan_07", { isHeavy: true });
   const colossus = resolveTitanActionAudio("titan_22", { isHeavy: true });
   const assassin = resolveTitanActionAudio("titan_19", { isHeavy: false });

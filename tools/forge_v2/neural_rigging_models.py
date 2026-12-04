@@ -165,7 +165,7 @@ SOTA_2025_2026_RIGGING_CATALOG: Dict[str, Dict] = {
         "architecture": "Template-Free Autoregressive Transformer with Diffusion-Assisted Joint Localization (`riganything_ckpt.pt`)",
         "checkpointBytesApprox": 2_395_000_000,
         "hubDir": "models--Isabellaliu--RigAnything",
-        "role": "Drop-In Plug-and-Play Adapter Supported (template-free arbitrary creature topologies; IB1 uses strict 59-bone UE5 humanoid rig)",
+        "role": "Drop-In Plug-and-Play Adapter Supported (template-free arbitrary creature topologies; Ebbsworn uses strict 59-bone UE5 humanoid rig)",
         "purePyTorch": False,
     },
     "seed3d_magicarticulate_cvpr2025": {

@@ -78,11 +78,11 @@ test("2. v47 WebGL2 6-Step Parallax Occlusion Mapping (POM), Cavity Self-Shadowi
     PBR_SKINNED_FS.includes("sampleParallaxReliefUV") && PBR_SKINNED_FS.includes("fwidth"),
     "PBR_SKINNED_FS must include 6-step POM relief and curvature forged-armor wear"
   );
-  assert.equal(ZONE_PALETTES.ZONE_C.pointLights.length, 4, "ZONE_C Throne Room must provide 4 warm gothic fire-braziers");
+  assert.equal(ZONE_PALETTES.ZONE_C.pointLights.length, 4, "ZONE_C Lantern must provide 4 warm gothic fire-braziers");
   assert.ok(
     ZONE_PALETTES.ZONE_C.fogColor[2] > ZONE_PALETTES.ZONE_C.fogColor[0] * 2.2 &&
       ZONE_PALETTES.ZONE_C.skyHorizon[2] > ZONE_PALETTES.ZONE_C.skyHorizon[0] * 2.0,
-    "ZONE_C Throne Sanctuary must use deep midnight slate-blue thunderstorm sky & fog (#0d1522..#1e2d42)"
+    "ZONE_C Lantern Room must use deep midnight slate-blue thunderstorm sky & fog (#0d1522..#1e2d42)"
   );
 
   const stoneMat = upgradeToPhysicalMaterial(
@@ -167,8 +167,8 @@ test("3. Batched Single-Draw-Call Rain Streaks + Brazier Plumes, Cold-Boot < 1.9
   renderer.setZoneByNode("NODE_00");
   renderer.setReducedMotionScale(1.0);
   renderer.renderFrame(1 / 60);
-  assert.equal(renderer._stormRainMesh.visible, true, "NODE_00 Throne Room must activate rain streaks");
-  assert.equal(renderer._brazierPlumeMesh.visible, true, "NODE_00 Throne Room must activate roaring brazier plumes");
+  assert.equal(renderer._stormRainMesh.visible, true, "NODE_00 Lantern must activate rain streaks");
+  assert.equal(renderer._brazierPlumeMesh.visible, true, "NODE_00 Lantern must activate roaring brazier plumes");
 
   renderer.setReducedMotionScale(0.0);
   renderer.renderFrame(1 / 60);

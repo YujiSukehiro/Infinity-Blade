@@ -16,7 +16,7 @@
 | `sky_rebirth_cavern.webp` | `2048 × 1024` | `289.8 KB` | `0.151` | `0.383` | `0.997` | `0.0194` | `296 px` (`52°` Giant FOV) |
 
 **Root Causes Identified (`tools/texture_builders/build_textures.py:460–491`)**:
-1. At `2048 × 1024`, a `47°` combat camera spans only `267` horizontal sky texels across a `932–1864 px` Retina viewport (`final_scene_01_throne_duel.png` shows soft painterly orange banding behind Raidriar).
+1. At `2048 × 1024`, a `47°` combat camera spans only `267` horizontal sky texels across a `932–1864 px` Retina viewport (`final_scene_01_throne_duel.png` shows soft painterly orange banding behind the Keeper).
 2. Line `478` blends outer columns against horizontally *mirrored* slices (`arr[:, -half:][:, ::-1]`) rather than a circularly rolled periodic cross-fade, leaving a `0.0640` RGB jump right at `u = 0 / 1`.
 3. `renderer_pbr.js:741` loads sky textures via `THREE.TextureLoader` without enabling anisotropic trilinear mipmaps on `bgTex`.
 
@@ -28,8 +28,8 @@ All 22 `.glb` stages meet `uint16` chunking (`<= 18,000` tris/primitive), `27.5k
   - `add_exterior_citadel_horizon()` places `box_part([24.0, 6.4, 1.15], [0.0, 1.2, 13.8])` whose bottom sits at `y = -2.0m`, while `build_displaced_cliff_ring` dips to `y = -4.5m..-6.0m` near the entry corridor (`front_dip_neg_z=True`). Result: the left corner of the distant castle curtain wall **floats in mid-air with bright horizon sky visible underneath its base** across exterior stages (`NODE_01, 02, 03A, 03B, 04, 05, 07, 08, ARENA_COLISEUM`).
 - **Critical Visual Defect #2 — Pitch-Black Unreadable Throne Monolith & Unrimmed Throne Perimeter (`build_arenas.py:2018–2074`, visible in `final_scene_01_throne_duel.png`)**:
   - `throne_monolith` uses `obsidian_matte` (`baseColorFactor: [0.13, 0.15, 0.18], metallic: 0.74, roughness: 0.36`, smooth `mat_forged_steel` without edge wear), crushing into a flat `RGB ≈ (6, 8, 11)` silhouette with zero internal bevel catchlights.
-  - Between the 12 Throne Room columns (`ring_r = 11.75m`), the marble floor drops straight off at `y = 0` into bright golden sky with no carved stone balustrade/parapet curb.
-- **Critical Visual Defect #3 — Rebirth Chamber (`NODE_18`) Subfloor Slivers (`build_arenas.py:2502–2505`, visible in `final_scene_03_rebirth_zeromech.png`)**:
+  - Between the 12 Lantern columns (`ring_r = 11.75m`), the marble floor drops straight off at `y = 0` into bright golden sky with no carved stone balustrade/parapet curb.
+- **Critical Visual Defect #3 — Root (`NODE_18`) Subfloor Slivers (`build_arenas.py:2502–2505`, visible in `final_scene_03_rebirth_zeromech.png`)**:
   - `scifi_rebirth_white` beveled floor tiles (`y_base = -0.02`) intersect the `obsidian_matte` base slab (`top = -0.02`), producing jagged dark triangular gaps between foreground floor plates instead of clean recessed glowing/gunmetal expansion joints.
 - **Architectural Bevel Opportunity (`build_arenas.py:354–380`, `1397–1418`, `2285–2296`)**:
   - `NODE_07` (`28.8k` tris, `8` mats) and `NODE_14B` (`27.5k` tris, `7` mats) have the lowest material/architectural richness; adding carved stone stair stringer balustrades, beveled gothic lancet tracery frames, and recessed floor trim brings every interior stair stage up to Throne/Courtyard fidelity.
@@ -46,7 +46,7 @@ All 22 `.glb` stages meet `uint16` chunking (`<= 18,000` tris/primitive), `27.5k
 
 **Renderer / Lighting Bottlenecks (`public/js/engine/renderer_pbr.js`)**:
 1. **Muted Wet-Stone Speculars (`build_textures.py:248–259` & `renderer_pbr.js:316–343`)**:
-   - `env_courtyard_stone` ORM minimum roughness is `0.23` (not mirror-wet `0.06`), and `upgradeToPhysicalMaterial()` assigns `clearcoat: 0.0` and `envMapIntensity: 0.60` to all arena materials. In 2010 UE3 *Infinity Blade*, rainwater puddles in `NODE_01..NODE_05` and polished marble veins in `NODE_10..NODE_11` catch bright sky/torch reflections against matte `0.88` weathered limestone!
+   - `env_courtyard_stone` ORM minimum roughness is `0.23` (not mirror-wet `0.06`), and `upgradeToPhysicalMaterial()` assigns `clearcoat: 0.0` and `envMapIntensity: 0.60` to all arena materials. In 2010 UE3 *Dead Reckoning*, rainwater puddles in `NODE_01..NODE_05` and polished marble veins in `NODE_10..NODE_11` catch bright sky/torch reflections against matte `0.88` weathered limestone!
 2. **Shadow Map Texel Density (`renderer_pbr.js:702–710`)**:
    - `sunLight.shadow.camera` is fixed at `[-8, +8]` (`16m × 16m`) over `2048 × 2048` = `128 px/m` (`7.8mm` texels) with `normalBias = 0.018`. During `2.05m–2.75m` close-quarters duels, `70%` of the shadow map is wasted outside the duel ring! Tightening the shadow ortho frustum dynamically to `±4.8m` (`9.6m × 9.6m`) in `COMBAT` / `CUTSCENE` boosts shadow resolution by **`+67%` (`213 px/m` = `4.7mm` texels)** at **zero GPU cost**!
 3. **GTAO & Crevice Contrast (`renderer_pbr.js:818`)**:
@@ -81,7 +81,7 @@ All 22 `.glb` stages meet `uint16` chunking (`<= 18,000` tris/primitive), `27.5k
    - Upgrade `process_ai_skybox_panoramas` to `4096 × 2048` with true periodic circular seam cross-blending (`seam_err < 0.002`) + crisp multi-scale cloud-rim & horizon detail synthesis.
    - Deepen specular rainwater puddles (`roughness -> 0.06` in puddles, darkened wet stone borders, flat `[128, 128, 255]` puddle normals) on `env_courtyard_stone` and `env_bridge_stone`, plus polished veined marble speculars on `env_vault_plaster`.
 4. **Arena Architecture Fixes (`tools/mesh_builders/build_arenas.py`, coordinated with `@world-story` / `@coordinator` ownership)**:
-   - Anchor `add_exterior_citadel_horizon` curtain walls down to `y = -6.5m` (fixing the floating left curtain wall in `NODE_02`), rim `NODE_11` Throne Room's outer colonnade with a carved stone parapet balustrade + gold-trimmed `dark_obsidian` Throne bevels, and recess `NODE_18`'s subfloor to `y = -0.06m` to eliminate dark floor slivers.
+   - Anchor `add_exterior_citadel_horizon` curtain walls down to `y = -6.5m` (fixing the floating left curtain wall in `NODE_02`), rim `NODE_11` Lantern's outer colonnade with a carved stone parapet balustrade + gold-trimmed `dark_obsidian` Throne bevels, and recess `NODE_18`'s subfloor to `y = -0.06m` to eliminate dark floor slivers.
 
 ---
 
@@ -91,7 +91,7 @@ All 22 `.glb` stages meet `uint16` chunking (`<= 18,000` tris/primitive), `27.5k
    - **Grazing Sun Angle & Specular Rainwater Puddles**: In `gold_02`, a low golden-hour sun (`elevation ~20°–26°`) rakes across beveled flagstones so dry stone stays matte (`roughness ~0.88`) while sunken puddles (`roughness ~0.05`, darkened wet stone border) mirror the golden storm clouds cleanly. In `final_scene_02`, `courtyard_stone` multiplies `roughnessFactor: 0.85 * min_orm(0.23) = 0.20` with `clearcoat: 0`, muting puddle reflections.
    - **Grounded Cliff Keep & Valley Mist**: `gold_02` anchors multi-tiered Gothic arches and flying buttresses deep into misty mountain crags; `final_scene_02` exposes an ungrounded brick curtain wall base at `y = -2.0m` on the far left.
 2. **`gold_04_cutscene_throne_and_ui.jpg` vs. `build/previews/final_scene_01_throne_duel.png`**:
-   - **Throne Backdrop Contrast for `#00D8FF` Infinity Blade**: `gold_04` frames Raidriar beneath a carved circular astronomical ring arch against high-detail slate-indigo storm clouds with a warm horizon break, a carved stone balustrade railing behind the dais steps, and a sculpted stone-and-iron Throne with crisp rim highlights — making *The Infinity Blade*'s cyan glow pop dramatically. By contrast, `final_scene_01` has a blurry `2048×1024` orange gradient (`107 KB`), an unrimmed floor drop-off, and a crushed pitch-black `obsidian_matte` monolith.
+   - **Throne Backdrop Contrast for `#00D8FF` Dead Reckoning**: `gold_04` frames the Keeper beneath a carved circular astronomical ring arch against high-detail slate-indigo storm clouds with a warm horizon break, a carved stone balustrade railing behind the dais steps, and a sculpted stone-and-iron Throne with crisp rim highlights — making *The Dead Reckoning*'s cyan glow pop dramatically. By contrast, `final_scene_01` has a blurry `2048×1024` orange gradient (`107 KB`), an unrimmed floor drop-off, and a crushed pitch-black `obsidian_matte` monolith.
 3. **`gold_01_combat_finisher_flourish.jpg` vs. Current Slash Ribbon & Spark Pool**:
    - `gold_01` showcases a **dual-filament slash arc** (blazing white-gold outer tip ribbon + inner cyan energy filament with fine motion striations) paired with **40–60 needle-thin golden-amber forged-steel sparks** radiating from the armor impact point and scattered stone chips on the bridge deck. Upgrading `buildRibbonFeatherTexture()` in `renderer_pbr.js` with dual-band striation filaments + fine high-count golden tangent sparks in `vfx_trails.js` will match `gold_01` directly at `120fps`!
 

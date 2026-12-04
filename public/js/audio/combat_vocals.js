@@ -49,16 +49,16 @@ const _mkVox = (id, category, archetype, baseGain, pitchVar, priority, defaultPa
   });
 
 export const COMBAT_VOCALS_CATALOG = Object.freeze({
-  vox_taunt_raidriar_01: _mkVox("vox_taunt_raidriar_01", "taunt", "RAIDRIAR", 0.96, 0.015, 0.98, 0.10, "Kneel before the God King!"),
-  vox_taunt_raidriar_02: _mkVox("vox_taunt_raidriar_02", "taunt", "RAIDRIAR", 0.96, 0.015, 0.98, 0.10, "Your bloodline ends here!"),
-  vox_taunt_raidriar_03: _mkVox("vox_taunt_raidriar_03", "taunt", "RAIDRIAR", 0.95, 0.015, 0.98, 0.10, "Predictable, mortal!"),
+  vox_taunt_raidriar_01: _mkVox("vox_taunt_raidriar_01", "taunt", "RAIDRIAR", 0.96, 0.015, 0.98, 0.10, "Eyes to the Light!"),
+  vox_taunt_raidriar_02: _mkVox("vox_taunt_raidriar_02", "taunt", "RAIDRIAR", 0.96, 0.015, 0.98, 0.10, "The flood takes you here!"),
+  vox_taunt_raidriar_03: _mkVox("vox_taunt_raidriar_03", "taunt", "RAIDRIAR", 0.95, 0.015, 0.98, 0.10, "Predictable, pilot!"),
   vox_taunt_raidriar_04: _mkVox("vox_taunt_raidriar_04", "taunt", "RAIDRIAR", 0.98, 0.015, 0.99, 0.10, "Face Dead Reckoning!"),
   vox_taunt_knight_01: _mkVox("vox_taunt_knight_01", "taunt", "DEATHLESS_KNIGHT", 0.94, 0.020, 0.96, 0.12, "Show me your steel!"),
-  vox_taunt_knight_02: _mkVox("vox_taunt_knight_02", "taunt", "DEATHLESS_KNIGHT", 0.94, 0.020, 0.96, 0.12, "Is that all you carry, mortal?"),
-  vox_taunt_knight_03: _mkVox("vox_taunt_knight_03", "taunt", "DEATHLESS_KNIGHT", 0.95, 0.020, 0.96, 0.12, "You cannot break the Deathless!"),
+  vox_taunt_knight_02: _mkVox("vox_taunt_knight_02", "taunt", "DEATHLESS_KNIGHT", 0.94, 0.020, 0.96, 0.12, "Is that all you carry, drowned one?"),
+  vox_taunt_knight_03: _mkVox("vox_taunt_knight_03", "taunt", "DEATHLESS_KNIGHT", 0.95, 0.020, 0.96, 0.12, "You cannot break the Lamp Court!"),
   vox_taunt_knight_04: _mkVox("vox_taunt_knight_04", "taunt", "DEATHLESS_KNIGHT", 0.95, 0.020, 0.96, 0.12, "Stand and fight!"),
   vox_taunt_brute_01: _mkVox("vox_taunt_brute_01", "taunt", "COLOSSUS_BRUTE", 0.96, 0.020, 0.96, 0.12, "I will crush your bones!"),
-  vox_taunt_brute_02: _mkVox("vox_taunt_brute_02", "taunt", "COLOSSUS_BRUTE", 0.96, 0.020, 0.96, 0.12, "Bleed for the Citadel!"),
+  vox_taunt_brute_02: _mkVox("vox_taunt_brute_02", "taunt", "COLOSSUS_BRUTE", 0.96, 0.020, 0.96, 0.12, "Bleed for the Stack!"),
 
   vox_knight_atk_01: _mkVox("vox_knight_atk_01", "titan_attack", "DEATHLESS_KNIGHT", 0.87, 0.030, 0.88, 0.14),
   vox_knight_atk_02: _mkVox("vox_knight_atk_02", "titan_attack", "DEATHLESS_KNIGHT", 0.88, 0.030, 0.88, 0.14),

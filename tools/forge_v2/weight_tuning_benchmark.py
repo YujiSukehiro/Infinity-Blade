@@ -531,7 +531,7 @@ def evaluate_human_posture_and_adapters() -> Dict:
                 "calfWidthFracH": round(cf_w / h_tot, 4),
             }
 
-    # Measure Martial-Arts Hip-Lead + Thoracic Spine Torsion & Knee Power-Drop on Siris (`siris_arm_01.glb`)
+    # Measure Martial-Arts Hip-Lead + Thoracic Spine Torsion & Knee Power-Drop on Renn (`siris_arm_01.glb`)
     siris_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public/assets/models/equipment/siris_arm_01.glb")
     sn2i = {nd.name: i for i, nd in enumerate(siris_sc.gltf.nodes or []) if nd.name}
     sp3_i, pel_i = sn2i["spine_03"], sn2i["pelvis"]

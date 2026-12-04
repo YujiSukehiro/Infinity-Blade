@@ -199,10 +199,10 @@ function createTestEnv({ rejectUnmutedPlay = false, audioOpts = {} } = {}) {
 test("1. NATIVE_AUDIO_VIDEO_SCENES allowlist covers all 18 canonical cutscenes and honors explicit hasNativeVideoAudio overrides", () => {
   assert.equal(NATIVE_AUDIO_VIDEO_SCENES.size, 18);
   assert.deepEqual([...NATIVE_AUDIO_VIDEO_SCENES].sort(), Object.keys(CANONICAL_CHAPTER_PLATES).sort());
-  assert.equal(hasNativeCinemaAudio("SCENE_01_PROLOGUE_INTRO"), true);
+  assert.equal(hasNativeCinemaAudio("SCENE_01_FALSE_LIGHT"), true);
   assert.equal(hasNativeCinemaAudio("SCENE_01"), true);
-  assert.equal(hasNativeCinemaAudio("SCENE_01_EXECUTION"), true);
-  assert.equal(hasNativeCinemaAudio("SCENE_02_BLOODLINE_VOW"), true);
+  assert.equal(hasNativeCinemaAudio("SCENE_01B_BOARDING"), true);
+  assert.equal(hasNativeCinemaAudio("SCENE_02_FIRST_EBB"), true);
   assert.equal(hasNativeCinemaAudio("SCENE_VOW"), true);
   assert.equal(hasNativeCinemaAudio("SCENE_04_THRONE_CONFRONTATION"), true);
   assert.equal(hasNativeCinemaAudio("SCENE_08C"), true);
@@ -212,7 +212,7 @@ test("1. NATIVE_AUDIO_VIDEO_SCENES allowlist covers all 18 canonical cutscenes a
   }
   assert.equal(hasNativeCinemaAudio("CUSTOM_INLINE_SCENE"), false);
   assert.equal(hasNativeCinemaAudio({ id: "CUSTOM_INLINE_SCENE", hasNativeVideoAudio: true }), true);
-  assert.equal(hasNativeCinemaAudio({ id: "SCENE_01_PROLOGUE_INTRO", hasNativeVideoAudio: false }), false);
+  assert.equal(hasNativeCinemaAudio({ id: "SCENE_01_FALSE_LIGHT", hasNativeVideoAudio: false }), false);
 });
 
 test("2. Native scenes keep <video> muted, route continuous master audio via cutsceneMasterGain, duck background music, and suppress duplicate playVoiceLine", () => {
@@ -222,7 +222,7 @@ test("2. Native scenes keep <video> muted, route continuous master audio via cut
   const player = new CutscenePlayer({ audio });
   player.mount(root);
 
-  const prologueCompiled = compileCutsceneForUI(CUTSCENES.SCENE_01_PROLOGUE_INTRO);
+  const prologueCompiled = compileCutsceneForUI(CUTSCENES.SCENE_01_FALSE_LIGHT);
   player.playScene(prologueCompiled);
 
   const vid = player.el.querySelector(".ib-cutscene-cinema-video");
@@ -235,7 +235,7 @@ test("2. Native scenes keep <video> muted, route continuous master audio via cut
   );
   assert.equal(player.isNativeVideoAudioActive(), true);
   assert.equal(masterStarts.length, 1);
-  assert.equal(masterStarts[0].sceneId, "SCENE_01_PROLOGUE_INTRO");
+  assert.equal(masterStarts[0].sceneId, "SCENE_01_FALSE_LIGHT");
   assert.equal(audio.voiceDuckingActive, true, "Background WebAudio music must duck under continuous cinema master");
   assert.equal(voCalls.length, 0, "Duplicate single-line playVoiceLine must be suppressed when native scene master is active");
 
@@ -249,7 +249,7 @@ test("2. Native scenes keep <video> muted, route continuous master audio via cut
 
   // Explicit opt-out (`hasNativeVideoAudio: false`) plays muted <video> and triggers normal WebAudio playVoiceLine
   const throneOptOut = compileCutsceneForUI({
-    ...CUTSCENES.SCENE_04A_THRONE_CONFRONTATION_FIRST,
+    ...CUTSCENES.SCENE_04A_LANTERN_FIRST,
     hasNativeVideoAudio: false,
   });
   player.playScene(throneOptOut);
@@ -269,7 +269,7 @@ test("3. Always-muted <video> never triggers NotAllowedError or transient audioT
   const playerBlocked = new CutscenePlayer({ audio: envBlocked.audio });
   playerBlocked.mount(envBlocked.root);
 
-  const introCompiled = compileCutsceneForUI(CUTSCENES.SCENE_01_PROLOGUE_INTRO);
+  const introCompiled = compileCutsceneForUI(CUTSCENES.SCENE_01_FALSE_LIGHT);
   playerBlocked.playScene(introCompiled);
   const vidBlocked = playerBlocked.el.querySelector(".ib-cutscene-cinema-video");
   await new Promise((r) => setTimeout(r, 15));
@@ -285,7 +285,7 @@ test("3. Always-muted <video> never triggers NotAllowedError or transient audioT
   const envSilentTrack = createTestEnv();
   const playerSilentTrack = new CutscenePlayer({ audio: envSilentTrack.audio });
   playerSilentTrack.mount(envSilentTrack.root);
-  const vowCompiled = compileCutsceneForUI(CUTSCENES.SCENE_02_BLOODLINE_VOW);
+  const vowCompiled = compileCutsceneForUI(CUTSCENES.SCENE_02_FIRST_EBB);
   playerSilentTrack.playScene(vowCompiled);
   const vidVow = playerSilentTrack.el.querySelector(".ib-cutscene-cinema-video");
   vidVow.audioTracks = [];
@@ -313,31 +313,31 @@ test("4. VEO_CINEMA_SUBTITLES render unconditionally across all beats (even when
   const env = createTestEnv({ audioOpts: { isMuted: true } });
   const player = new CutscenePlayer({ audio: env.audio });
   player.mount(env.root);
-  const execCompiled = compileCutsceneForUI(CUTSCENES.SCENE_01_EXECUTION);
+  const execCompiled = compileCutsceneForUI(CUTSCENES.SCENE_01B_BOARDING);
   player.playScene(execCompiled);
   assert.equal(player.isNativeVideoAudioActive(), false);
   assert.equal(findSubtitle(player), "");
   player.advanceBeat();
-  assert.equal(findSubtitle(player), "Raidriar: Enough! Leave him to me!");
+  assert.equal(findSubtitle(player), "Shingle Reeve: Wreck-taker! Over the rail!");
   player.advanceBeat();
-  assert.equal(findSubtitle(player), "Raidriar: Brave... yet foolish.");
+  assert.equal(findSubtitle(player), "Shingle Reeve: The sea collects its debt.");
   player.advanceBeat();
-  assert.equal(findSubtitle(player), "Ausar: My son... avenge us!");
+  assert.equal(findSubtitle(player), "Mate: Pilot... keep the roll!");
 
   const vid = player.el.querySelector(".ib-cutscene-cinema-video");
   vid.audioTracks = [];
   vid.dispatch("loadedmetadata");
-  assert.equal(findSubtitle(player), "Ausar: My son... avenge us!", "VEO_CINEMA_SUBTITLES must never vanish on loadedmetadata or mute");
+  assert.equal(findSubtitle(player), "Mate: Pilot... keep the roll!", "VEO_CINEMA_SUBTITLES must never vanish on loadedmetadata or mute");
   player.destroy();
 
   const envVow = createTestEnv();
   const vowPlayer = new CutscenePlayer({ audio: envVow.audio });
   vowPlayer.mount(envVow.root);
-  vowPlayer.playScene(compileCutsceneForUI(CUTSCENES.SCENE_02_BLOODLINE_VOW));
-  assert.equal(findSubtitle(vowPlayer), "", "Beat 0 of SCENE_02_BLOODLINE_VOW must be clean empty string, never leaking title card");
+  vowPlayer.playScene(compileCutsceneForUI(CUTSCENES.SCENE_02_FIRST_EBB));
+  assert.equal(findSubtitle(vowPlayer), "", "Beat 0 of SCENE_02_FIRST_EBB must be clean empty string, never leaking title card");
   vowPlayer.advanceBeat();
-  assert.equal(findSubtitle(vowPlayer), "", "Beat 1 of SCENE_02_BLOODLINE_VOW must be clean empty string");
+  assert.equal(findSubtitle(vowPlayer), "", "Beat 1 of SCENE_02_FIRST_EBB must be clean empty string");
   vowPlayer.advanceBeat();
-  assert.equal(findSubtitle(vowPlayer), "Siris: Father... I will avenge you.");
+  assert.equal(findSubtitle(vowPlayer), "Renn: Two hundred and twelve. Start again.");
   vowPlayer.destroy();
 });

@@ -278,7 +278,7 @@ function createMockDOM(viewportW = 932, viewportH = 430) {
 /* 1. Zero Auto-Walk Across Node Entry, Cutscenes, Victory & Store Return     */
 /* -------------------------------------------------------------------------- */
 
-test('1. Zero Auto-Walk Invariant: Siris stands poised in Idle_Exploration on node entry, post-cutscene, post-victory & post-store', async () => {
+test('1. Zero Auto-Walk Invariant: Renn stands poised in Idle_Exploration on node entry, post-cutscene, post-victory & post-store', async () => {
   const { canvas, uiRoot } = createMockDOM(932, 430);
   const game = new InfinityBladeGame({
     canvas,
@@ -304,7 +304,7 @@ test('1. Zero Auto-Walk Invariant: Siris stands poised in Idle_Exploration on no
     game.advanceTime(4.0);
     const afterPos = [...game.sceneActors.siris.position];
     const driftM = Math.hypot(afterPos[0] - startPos[0], afterPos[2] - startPos[2]);
-    assert.ok(driftM < 1e-4, `${nodeId} Siris must remain stationary when idle (drift=${driftM})`);
+    assert.ok(driftM < 1e-4, `${nodeId} Renn must remain stationary when idle (drift=${driftM})`);
   }
 
   // Post-Store return (`CLOSE_CHARACTER_HUB`) preserves zero auto-walk
@@ -327,10 +327,10 @@ test('1. Zero Auto-Walk Invariant: Siris stands poised in Idle_Exploration on no
 });
 
 /* -------------------------------------------------------------------------- */
-/* 2. Curated Room Vantage POIs & Guided Walking Across All 22 Castle Nodes   */
+/* 2. Curated Room Vantage POIs & Guided Walking Across All 22 Stack Nodes   */
 /* -------------------------------------------------------------------------- */
 
-test('2. All 22 Castle Nodes expose curated Vantage POIs synced with castle_nodes.json & support smooth Guided Walking + Return Vantage', async () => {
+test('2. All 22 Stack Nodes expose curated Vantage POIs synced with castle_nodes.json & support smooth Guided Walking + Return Vantage', async () => {
   const castleJson = JSON.parse(
     fs.readFileSync(path.join(ROOT_DIR, 'public/assets/data/castle_nodes.json'), 'utf8')
   );
@@ -393,13 +393,13 @@ test('2. All 22 Castle Nodes expose curated Vantage POIs synced with castle_node
   assert.ok(Vec3.distance(preClickEye, game.renderer.camera.eye) < 1e-3);
   assert.ok(Vec3.distance(preClickTarget, game.renderer.camera.target) < 1e-3);
 
-  // Step halfway -> guided walk pill visible, Siris midway along path
+  // Step halfway -> guided walk pill visible, Renn midway along path
   game.advanceTime(game._activeGuidedWalk.durationSec * 0.5);
   assert.equal(game.isGuidedWalking, true);
   const guidedPill = uiRoot.querySelector('[data-guided-walk-pill="true"]');
   assert.ok(guidedPill && !guidedPill.classList.contains('is-hidden'));
 
-  // Finish walk -> Siris arrives at vantage in Idle_Exploration, footsteps played, Entry Return POI appears!
+  // Finish walk -> Renn arrives at vantage in Idle_Exploration, footsteps played, Entry Return POI appears!
   game.advanceTime(1.2);
   assert.equal(game.isGuidedWalking, false);
   assert.equal(game.getActiveVantageId(), targetVpId);
@@ -410,7 +410,7 @@ test('2. All 22 Castle Nodes expose curated Vantage POIs synced with castle_node
       game.sceneActors.siris.position[0] - startSiris[0],
       game.sceneActors.siris.position[2] - startSiris[2]
     ) > 1.5,
-    'Siris must physically walk to the new room vantage point'
+    'Renn must physically walk to the new room vantage point'
   );
 
   const returnVantage = uiRoot.querySelector('[data-vantage-id="entry"]');
@@ -429,10 +429,10 @@ test('2. All 22 Castle Nodes expose curated Vantage POIs synced with castle_node
 });
 
 /* -------------------------------------------------------------------------- */
-/* 3. Guided Walking to Loot, Chest, Obelisk, Route & Duel Encounter POIs     */
+/* 3. Guided Walking to Loot, Chest, Tide Door, Route & Duel Encounter POIs     */
 /* -------------------------------------------------------------------------- */
 
-test('3. Selecting Loot, Wooden Chest, Obelisk, Branching Route, or Duel POIs guides Siris walking before interacting/transitioning', async () => {
+test('3. Selecting Loot, Wooden Chest, Tide Door, Branching Route, or Duel POIs guides Renn walking before interacting/transitioning', async () => {
   const { canvas, uiRoot } = createMockDOM(932, 430);
   const game = new InfinityBladeGame({
     canvas,
@@ -448,25 +448,25 @@ test('3. Selecting Loot, Wooden Chest, Obelisk, Branching Route, or Duel POIs gu
   const chestBadge = uiRoot.querySelector('[data-loot-id="chest_01"]');
   assert.ok(chestBadge, 'Expected chest_01 POI badge in NODE_02');
   chestBadge.click();
-  assert.equal(game.isGuidedWalking, true, 'Clicking chest POI must walk Siris toward chest first');
+  assert.equal(game.isGuidedWalking, true, 'Clicking chest POI must walk Renn toward chest first');
   assert.equal(
     game.slot.currentRun.openedChests.includes('chest_01'),
     false,
-    'Chest must NOT open instantaneously before Siris walks to it'
+    'Chest must NOT open instantaneously before Renn walks to it'
   );
   game.advanceTime(2.0);
   assert.equal(game.isGuidedWalking, false);
   assert.equal(
     game.slot.currentRun.openedChests.includes('chest_01'),
     true,
-    'Chest opens automatically upon Siris arriving at the chest'
+    'Chest opens automatically upon Renn arriving at the chest'
   );
 
   // B) Duel Encounter POI (`.ib-engage-reticle`) guided walk -> COMBAT
   const engageNode = uiRoot.querySelector('[data-hotspot-kind="engage"]');
-  assert.ok(engageNode, 'Expected Titan Duel POI in NODE_02');
+  assert.ok(engageNode, 'Expected Wrecker Duel POI in NODE_02');
   engageNode.click();
-  assert.equal(game.isGuidedWalking, true, 'Clicking Engage POI must walk Siris toward Titan standoff');
+  assert.equal(game.isGuidedWalking, true, 'Clicking Engage POI must walk Renn toward Wrecker standoff');
   assert.equal(game.phase, 'EXPLORATION');
   game.advanceTime(2.0);
   await new Promise((r) => setTimeout(r, 20));
@@ -476,16 +476,16 @@ test('3. Selecting Loot, Wooden Chest, Obelisk, Branching Route, or Duel POIs gu
   await game.continueAfterVictoryModal();
   assert.equal(game.phase, 'EXPLORATION');
   const routeNode = uiRoot.querySelector('[data-nav-target="NODE_03A"]');
-  assert.ok(routeNode, 'Expected Enter Main Courtyard Route POI after clearing NODE_02');
+  assert.ok(routeNode, 'Expected Enter the Stern Gate Route POI after clearing NODE_02');
   routeNode.click();
-  assert.equal(game.isGuidedWalking, true, 'Clicking Route POI must walk Siris toward doorway');
+  assert.equal(game.isGuidedWalking, true, 'Clicking Route POI must walk Renn toward doorway');
   assert.equal(game.slot.currentNodeId, 'NODE_02');
   game.advanceTime(2.0);
   await new Promise((r) => setTimeout(r, 30));
   assert.equal(game.slot.currentNodeId, 'NODE_03A', 'Arriving at Route POI transitions into NODE_03A');
   assert.equal(game.renderer.camera.isWalkingRail, false, 'Destination room enters with zero auto-walk');
 
-  // C) NODE_14A Obelisk POI guided walk
+  // C) NODE_14A Tide Door POI guided walk
   grantFreeItemDrop(game.slot, 'wpn_43');
   equipItem(game.slot, 'wpn_43');
   await game.enterNode('NODE_14A');
@@ -618,10 +618,10 @@ test('4. Camera Pan matches directional swipe (Right->Right, Left->Left, Up->Up,
       gold: 8450,
       level: 7,
       isWalkingRail: false,
-      titanPreview: { id: 'titan_01', name: 'DARK KNIGHT', level: 4, screenX: 0.50, screenY: 0.49, inFront: true },
+      titanPreview: { id: 'titan_01', name: 'SHINGLE REEVE', level: 4, screenX: 0.50, screenY: 0.49, inFront: true },
       vantageTargets: [
-        { id: 'vp_left', label: 'Gatehouse Alcove', screenX: 0.46, screenY: 0.51, inFront: true },
-        { id: 'vp_right', label: 'Stone Well Overlook', screenX: 0.54, screenY: 0.51, inFront: true },
+        { id: 'vp_left', label: 'Stern-Gate Alcove', screenX: 0.46, screenY: 0.51, inFront: true },
+        { id: 'vp_right', label: 'Tide Well Overlook', screenX: 0.54, screenY: 0.51, inFront: true },
       ],
       lootTargets: [
         { id: 'chest_01', kind: 'chest', label: 'WOODEN CHEST', screenX: 0.48, screenY: 0.53, inFront: true },

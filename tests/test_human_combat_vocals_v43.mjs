@@ -76,17 +76,17 @@ test("1. All 44 human combat & animation vocal .m4a cues exist on disk with natu
 test("2. CombatVocalDirector round-robin variety, dodge breath separation, riposte/finisher urgency & anti-spam cooldowns", () => {
   const dir = new CombatVocalDirector();
 
-  // Siris 3-way attack round-robin never repeats back-to-back
+  // Renn 3-way attack round-robin never repeats back-to-back
   const atkPicks = [];
   for (let i = 0; i < 6; i++) {
     const res = dir.selectCue(COMBAT_VOCAL_EVENTS.SIRIS_ATTACK, { nowSec: i * 1.5 });
     assert.equal(res.skipped, false);
     if (atkPicks.length > 0) {
-      assert.notEqual(res.cueId, atkPicks[atkPicks.length - 1], "Back-to-back Siris attack grunts must not repeat");
+      assert.notEqual(res.cueId, atkPicks[atkPicks.length - 1], "Back-to-back Renn attack grunts must not repeat");
     }
     atkPicks.push(res.cueId);
   }
-  assert.equal(new Set(atkPicks).size, 3, "Siris light attack pool must cycle across all 3 takes");
+  assert.equal(new Set(atkPicks).size, 3, "Renn light attack pool must cycle across all 3 takes");
 
   // Sharp dodge breath has an independent cooldown from sword swing grunts
   const swingAt10 = dir.selectCue(COMBAT_VOCAL_EVENTS.SIRIS_ATTACK, { nowSec: 10.0 });
@@ -113,7 +113,7 @@ test("2. CombatVocalDirector round-robin variety, dodge breath separation, ripos
   assert.equal(staggerGasp.skipped, false);
   assert.equal(staggerGasp.cueId, "vox_siris_stagger_01");
 
-  // All 6 Titan archetypes resolve dedicated cues
+  // All 6 Wrecker archetypes resolve dedicated cues
   for (const [spec, expectedArch] of [
     [{ titanId: "titan_07" }, TITAN_VOCAL_ARCHETYPES.RAIDRIAR],
     [{ titanId: "titan_01" }, TITAN_VOCAL_ARCHETYPES.DEATHLESS_KNIGHT],
@@ -164,7 +164,7 @@ test("3. Animation clip mapping & WebAudioMixer live combat dodge/riposte/finish
   assert.equal(finRes.eventType, COMBAT_VOCAL_EVENTS.SIRIS_FINISHER);
   assert.ok(SIRIS_CUE_POOLS.finisher.includes(finRes.cueId));
 
-  // 4) Direct playAnimationVocal helper works for both Siris and Titans
+  // 4) Direct playAnimationVocal helper works for both Renn and Wreckers
   mixer.resetCombatVocals();
   const animRes = await mixer.playAnimationVocal("Raidriar_Helio_Tempest", {
     isPlayer: false,

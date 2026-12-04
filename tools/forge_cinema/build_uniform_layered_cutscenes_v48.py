@@ -5,8 +5,8 @@ Ebbsworn v48 — Maximum-Separation Uniform Multi-Layer Cutscene Builder
 
 Exclusive Owner: @layered-cinema
 
-Decomposes every shot across `SCENE_01_PROLOGUE_INTRO.mp4` (5 beats),
-`SCENE_01_EXECUTION.mp4` (4 beats), and `SCENE_02_BLOODLINE_VOW.mp4` (3 beats)
+Decomposes every shot across `SCENE_01_FALSE_LIGHT.mp4` (5 beats),
+`SCENE_01B_BOARDING.mp4` (4 beats), and `SCENE_02_FIRST_EBB.mp4` (3 beats)
 into strict physical layers so all cuts look filmed on the exact same physical
 set with 100% uniform architecture, armor palette, lighting, weather, and color grade:
 
@@ -137,8 +137,8 @@ def _bootstrap_uv_if_needed() -> None:
 class SharedPlateVault:
     """
     Loads, cleans/inpaints, and Sanctuary-harmonizes all shared Layer 0 architectural plates once
-    so multiple shots across `SCENE_01_PROLOGUE_INTRO`, `SCENE_01_EXECUTION`, and
-    `SCENE_02_BLOODLINE_VOW` share 100% identical background plates & stone chromaticity.
+    so multiple shots across `SCENE_01_FALSE_LIGHT`, `SCENE_01B_BOARDING`, and
+    `SCENE_02_FIRST_EBB` share 100% identical background plates & stone chromaticity.
     """
 
     def __init__(self) -> None:
@@ -199,7 +199,7 @@ class SharedPlateVault:
         return self._sample_and_camera_move(self._wet_stairs_lin, frame_count, zoom_push=zoom_push, base_zoom=base_zoom)
 
     def get_citadel_storm_seq(self, frame_count: int, zoom_push: float = 0.028) -> list[np.ndarray]:
-        """Shared Citadel Storm Overlook (`Deathless_rules_mankind_c3adf646.mp4`)."""
+        """Shared Stack Storm Overlook (`Deathless_rules_mankind_c3adf646.mp4`)."""
         if self._citadel_storm_lin is None:
             raw_u8, _ = load_video_frames_rgb(
                 VEO_DIR / "Deathless_rules_mankind_c3adf646.mp4",
@@ -282,7 +282,7 @@ class SharedPlateVault:
         """
         Composites the architectural `ref_river_bridge.png` fortress & stone bridge over the live
         churning storm clouds & lightning of `Deathless_rules_mankind_c3adf646.mp4`, harmonized to
-        the shared `citadel_storm` palette (`lore_0a` + `SCENE_02_BLOODLINE_VOW`).
+        the shared `citadel_storm` palette (`lore_0a` + `SCENE_02_FIRST_EBB`).
         """
         if self._lantimor_bridge_rgba is None:
             pil = Image.open(ING_DIR / "ref_river_bridge.png").convert("RGB").resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
@@ -470,7 +470,7 @@ def render_isolated_actor_on_shared_plate(
             strength=ambient_match_strength,
         )
 
-        # Optional Dead Reckoning #40e8ff cyan strike bloom surge on Ausar's execution beat
+        # Optional Dead Reckoning #40e8ff cyan strike bloom surge on Renn's execution beat
         if extra_cyan_chest_surge_sec > 0.0 and t_local < extra_cyan_chest_surge_sec:
             u = t_local / extra_cyan_chest_surge_sec
             pulse = math.sin(math.pi * min(1.0, u * 1.15)) ** 1.4
@@ -1066,17 +1066,17 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     }
 
     # =========================================================================
-    # 1. SCENE_01_PROLOGUE_INTRO.mp4 (5 Beats, 837 frames = 34.8750s @ 24fps)
+    # 1. SCENE_01_FALSE_LIGHT.mp4 (5 Beats, 837 frames = 34.8750s @ 24fps)
     #    Beat 0 (`lore_0a`):  247f = 10.2917s (VO `lore_0a.wav`  9.915s + 0.377s margin)
     #    Beat 1 (`lore_0b`):  235f =  9.7917s (VO `lore_0b.wav`  9.410s + 0.382s margin)
     #    Beat 2 (`intro_1a`): 120f =  5.0000s (VO `intro_1a.wav` 4.625s + 0.375s margin)
     #    Beat 3 (`intro_1c`): 145f =  6.0417s (VO `intro_1c.wav` 5.675s + 0.367s margin)
-    #    Beat 4 (`intro_1d`):  90f =  3.7500s (Dark Knight descending locked stairs)
+    #    Beat 4 (`intro_1d`):  90f =  3.7500s (Shingle Reeve descending locked stairs)
     # =========================================================================
-    print("[1/3] Compositing SCENE_01_PROLOGUE_INTRO (5 beats, 837 frames)...")
+    print("[1/3] Compositing SCENE_01_FALSE_LIGHT (5 beats, 837 frames)...")
 
     # Beat 0 (`lore_0a` = 106f + 69f + 72f = 247f):
-    #   0a_s1: Dark Citadel Spire on Stormy Cliffs (`c3adf646`, 94f -> 106f = 1.1277x)
+    #   0a_s1: Garrow Stack Spire on Stormy Cliffs (`c3adf646`, 94f -> 106f = 1.1277x)
     s_0a_1 = render_hybrid_decomposed_sanctuary_shot(
         label="lore_0a_s1_citadel_storm",
         clip_path=VEO_DIR / "Deathless_rules_mankind_c3adf646.mp4",
@@ -1088,7 +1088,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
         zone="citadel_storm",
         camera_push=0.032,
     )
-    #   0a_s2: Lantimor Stone Bridge & Fortress Approach (`ref_river_bridge.png` + live `c3adf646` storm sky, 69f = 1.000x)
+    #   0a_s2: Garrow Stack Stone Bridge & Fortress Approach (`ref_river_bridge.png` + live `c3adf646` storm sky, 69f = 1.000x)
     s_0a_2 = LayeredSubShotResult(
         label="lore_0a_s2_lantimor_fortress_bridge",
         linear_frames=vault.get_lantimor_bridge_storm_seq(69, zoom_push=0.042, base_zoom=1.02, pan_x=0.025),
@@ -1112,7 +1112,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     )
 
     # Beat 1 (`lore_0b` = 103f + 132f = 235f):
-    #   0b_s1: Ausar crossing massive stone portal (`637cf4b3`, 94f -> 103f = 1.0957x)
+    #   0b_s1: Renn crossing massive stone portal (`637cf4b3`, 94f -> 103f = 1.0957x)
     s_0b_1 = render_hybrid_decomposed_sanctuary_shot(
         label="lore_0b_s1_ausar_portal",
         clip_path=VEO_DIR / "Knight_steps_inside_castle_637cf4b3.mp4",
@@ -1124,7 +1124,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
         zone="sanctuary",
         camera_push=0.022,
     )
-    #   0b_s2: Ausar striding forward up the wet Sanctuary nave (`1b757388` 0.0..5.50s, 132f -> 132f = 1.000x)
+    #   0b_s2: Renn striding forward up the wet Sanctuary nave (`1b757388` 0.0..5.50s, 132f -> 132f = 1.000x)
     s_0b_2 = render_hybrid_decomposed_sanctuary_shot(
         label="lore_0b_s2_ausar_nave_stride",
         clip_path=VEO_DIR / "Knight_confronts_king_on_throne_1b757388.mp4",
@@ -1138,7 +1138,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     )
 
     # Beat 2 (`intro_1a` = 36f + 84f = 120f = 5.0000s):
-    #   1a_s1: Ausar planting boots & drawing greatsword (`078f4f91` 0.0..1.50s, 36f = 1.000x)
+    #   1a_s1: Renn planting boots & drawing greatsword (`078f4f91` 0.0..1.50s, 36f = 1.000x)
     s_1a_1 = render_hybrid_decomposed_sanctuary_shot(
         label="intro_1a_s1_ausar_draw_blade",
         clip_path=VEO_DIR / "Knight_raising_greatsword_078f4f91.mp4",
@@ -1150,7 +1150,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
         zone="sanctuary",
         camera_push=0.015,
     )
-    #   1a_s2: Ausar thrusting greatsword high shouting challenge (`a5bddfd7` 0.25..3.79s, 85f -> 84f = 0.9882x)
+    #   1a_s2: Renn thrusting greatsword high shouting challenge (`a5bddfd7` 0.25..3.79s, 85f -> 84f = 0.9882x)
     s_1a_2 = render_hybrid_decomposed_sanctuary_shot(
         label="intro_1a_s2_ausar_shout_challenge",
         clip_path=VEO_DIR / "Knight_shouting_at_king_a5bddfd7.mp4",
@@ -1164,7 +1164,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     )
 
     # Beat 3 (`intro_1c` = 60f + 85f = 145f = 6.0417s):
-    #   1c_s1: Wide Shared Locked Obsidian Throne Dais + Isolated Slatted-Visor Raidriar (`4d9bac15` 0.0..2.30s -> 60f = 1.0909x)
+    #   1c_s1: Wide Shared Locked Obsidian Throne Dais + Isolated Slatted-Visor the Keeper (`4d9bac15` 0.0..2.30s -> 60f = 1.0909x)
     s_1c_1 = render_isolated_actor_on_shared_plate(
         label="intro_1c_s1_raidriar_throne_wide",
         fg_clip_path=VEO_DIR / "King_giving_command_in_studio_4d9bac15.mp4",
@@ -1179,7 +1179,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
         offset_xy=(0.0, 0.0),
         emissive_gain=1.25,
     )
-    #   1c_s2: 1.20x Axial Close-Up on EXACT SAME Shared Locked Throne Dais + Slatted-Visor Raidriar (`4d9bac15` 0.65..3.92s -> 85f = 1.0759x)
+    #   1c_s2: 1.20x Axial Close-Up on EXACT SAME Shared Locked Throne Dais + Slatted-Visor the Keeper (`4d9bac15` 0.65..3.92s -> 85f = 1.0759x)
     s_1c_2 = render_isolated_actor_on_shared_plate(
         label="intro_1c_s2_raidriar_command_closeup",
         fg_clip_path=VEO_DIR / "King_giving_command_in_studio_4d9bac15.mp4",
@@ -1196,7 +1196,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     )
 
     # Beat 4 (`intro_1d` = 90f = 3.7500s):
-    #   Isolated Horned Dark Knight (`f318e556` 94f -> 90f = 0.9574x) walking straight DOWN `plate_wet_stairs`!
+    #   Isolated Horned Shingle Reeve (`f318e556` 94f -> 90f = 0.9574x) walking straight DOWN `plate_wet_stairs`!
     s_1d = render_isolated_actor_on_shared_plate(
         label="intro_1d_dark_knight_stairs_vfx",
         fg_clip_path=VEO_DIR / "Knight_walking_down_stairs_f318e556.mp4",
@@ -1218,7 +1218,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     intro_lin: list[np.ndarray] = []
     for sub in intro_subs:
         intro_lin.extend(sub.linear_frames)
-    assert len(intro_lin) == 837, f"Expected 837 frames for SCENE_01_PROLOGUE_INTRO, got {len(intro_lin)}"
+    assert len(intro_lin) == 837, f"Expected 837 frames for SCENE_01_FALSE_LIGHT, got {len(intro_lin)}"
 
     intro_u8 = apply_unified_global_atmosphere_and_grade(
         intro_lin,
@@ -1265,7 +1265,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     intro_enc = encode_master_cutscene_mp4(
         intro_u8,
         intro_audio,
-        CUTSCENE_OUT_DIR / "SCENE_01_PROLOGUE_INTRO.mp4",
+        CUTSCENE_OUT_DIR / "SCENE_01_FALSE_LIGHT.mp4",
         crf=18,
         maxrate_kbps=1080,
     )
@@ -1275,7 +1275,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     manifest["standaloneVfxClips"]["intro_1d_dark_knight_stairs_vfx"] = _save_standalone_vfx_clip(
         "intro_1d_dark_knight_stairs_vfx", s_1d, "throne_stairs"
     )
-    manifest["scenes"]["SCENE_01_PROLOGUE_INTRO"] = {
+    manifest["scenes"]["SCENE_01_FALSE_LIGHT"] = {
         "beatDurationsSec": intro_beat_durs,
         "beatStartOffsetsSec": [round(x, 4) for x in intro_offsets],
         "videoDurationSec": round(837 / FPS, 4),
@@ -1298,13 +1298,13 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     gc.collect()
 
     # =========================================================================
-    # 2. SCENE_01_EXECUTION.mp4 (4 Beats, 369 frames = 15.3750s @ 24fps)
-    #    Beat 0 (`exec_2a`):  72f = 3.0000s (Disarm sword clatter & Ausar drops to knees)
+    # 2. SCENE_01B_BOARDING.mp4 (4 Beats, 369 frames = 15.3750s @ 24fps)
+    #    Beat 0 (`exec_2a`):  72f = 3.0000s (Disarm sword clatter & Renn drops to knees)
     #    Beat 1 (`exec_2b`):  99f = 4.1250s (VO `exec_2b.wav` 3.720s + 0.405s margin)
     #    Beat 2 (`exec_2c`):  84f = 3.5000s (VO `exec_2c.wav` 3.070s + 0.430s margin)
     #    Beat 3 (`exec_2d`): 114f = 4.7500s (VO `exec_2d.wav` 4.280s + 0.470s margin)
     # =========================================================================
-    print("[2/3] Compositing SCENE_01_EXECUTION (4 beats, 369 frames)...")
+    print("[2/3] Compositing SCENE_01B_BOARDING (4 beats, 369 frames)...")
 
     # Beat 0 (`exec_2a` = 72f = 3.0000s, `827986b3` 0.0..3.00s = 1.000x):
     s_2a = render_hybrid_decomposed_sanctuary_shot(
@@ -1399,7 +1399,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     exec_lin: list[np.ndarray] = []
     for sub in exec_subs:
         exec_lin.extend(sub.linear_frames)
-    assert len(exec_lin) == 369, f"Expected 369 frames for SCENE_01_EXECUTION, got {len(exec_lin)}"
+    assert len(exec_lin) == 369, f"Expected 369 frames for SCENE_01B_BOARDING, got {len(exec_lin)}"
 
     exec_u8 = apply_unified_global_atmosphere_and_grade(
         exec_lin,
@@ -1432,12 +1432,12 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
             # Speech-free steel clash & falling sword clatter on wet sanctuary flagstones
             (0.02, VEO_DIR / "Knight_drops_sword_on_floor_827986b3.mp4", 0.02, 1.56, 1.15),
             (1.38, VEO_DIR / "Broadsword_swings_and_sword_parries_ad449f3a.mp4", 1.38, 1.55, 0.92),
-            # Raidriar rising off Throne w/ Ebbsworn energy ring + lightning
+            # the Keeper rising off Throne w/ Ebbsworn energy ring + lightning
             (exec_offsets[1] + 0.15, VEO_DIR / "Creating_sound_effects_for_sword_6bb3cdf4.mp4", 4.28, 1.15, 0.65),
             (exec_offsets[1] + 0.25, VEO_DIR / "Lightning_flashes_behind_obsidia__e151359b.mp4", 0.04, 1.20, 0.55),
-            # Raidriar descending wet marble stairs
+            # the Keeper descending wet marble stairs
             (exec_offsets[2] + 0.08, VEO_DIR / "Knight_walking_down_stairs_f318e556.mp4", 0.45, 3.15, 0.82),
-            # Dead Reckoning cyan energy strike surge on Ausar
+            # Dead Reckoning cyan energy strike surge on Renn
             (exec_offsets[3] + 0.02, VEO_DIR / "Creating_sound_effects_for_sword_6bb3cdf4.mp4", 2.90, 1.45, 0.88),
         ],
         rain_bed_gain=0.98,
@@ -1446,7 +1446,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     exec_enc = encode_master_cutscene_mp4(
         exec_u8,
         exec_audio,
-        CUTSCENE_OUT_DIR / "SCENE_01_EXECUTION.mp4",
+        CUTSCENE_OUT_DIR / "SCENE_01B_BOARDING.mp4",
         crf=18,
         maxrate_kbps=1120,
     )
@@ -1459,7 +1459,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     manifest["standaloneVfxClips"]["exec_2d_ausar_execution_vfx"] = _save_standalone_vfx_clip(
         "exec_2d_ausar_execution_vfx", s_2d, "cathedral_floor", SLICED_VO_DIR / "exec_2d.wav"
     )
-    manifest["scenes"]["SCENE_01_EXECUTION"] = {
+    manifest["scenes"]["SCENE_01B_BOARDING"] = {
         "beatDurationsSec": exec_beat_durs,
         "beatStartOffsetsSec": [round(x, 4) for x in exec_offsets],
         "videoDurationSec": round(369 / FPS, 4),
@@ -1482,12 +1482,12 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     gc.collect()
 
     # =========================================================================
-    # 3. SCENE_02_BLOODLINE_VOW.mp4 (3 Beats, 216 frames = 9.0000s @ 24fps)
-    #    Beat 0 (`vow_1`):  54f = 2.2500s (Wide Storm Citadel & Lantimor Bridge)
-    #    Beat 1 (`vow_2`):  54f = 2.2500s (Isolated Siris kneeling on planted sword)
+    # 3. SCENE_02_FIRST_EBB.mp4 (3 Beats, 216 frames = 9.0000s @ 24fps)
+    #    Beat 0 (`vow_1`):  54f = 2.2500s (Wide Storm Stack & Garrow Stack Bridge)
+    #    Beat 1 (`vow_2`):  54f = 2.2500s (Isolated Renn kneeling on planted sword)
     #    Beat 2 (`vow_3`): 108f = 4.5000s (VO `vow_3.wav` 3.975s + 0.525s margin)
     # =========================================================================
-    print("[3/3] Compositing SCENE_02_BLOODLINE_VOW (3 beats, 216 frames)...")
+    print("[3/3] Compositing SCENE_02_FIRST_EBB (3 beats, 216 frames)...")
 
     # Beat 0 (`vow_1` = 54f = 2.2500s, 1.000x): Shared `plate_lantimor_bridge` + `c3adf646` storm sky!
     s_vow_1 = LayeredSubShotResult(
@@ -1502,7 +1502,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     )
 
     # Beat 1 (`vow_2` = 54f = 2.2500s, `37520119` 0.15..2.40s = 1.000x):
-    #   Isolated kneeling Siris composited onto foreground wet flagstones of `plate_lantimor_bridge`!
+    #   Isolated kneeling Renn composited onto foreground wet flagstones of `plate_lantimor_bridge`!
     s_vow_2 = render_isolated_actor_on_shared_plate(
         label="vow_2_siris_kneels_on_bridge",
         fg_clip_path=VEO_DIR / "Knight_vowing_revenge_before_for__37520119.mp4",
@@ -1523,7 +1523,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     )
 
     # Beat 2 (`vow_3` = 108f = 4.5000s, `37520119` 2.90..7.40s = 1.000x):
-    #   Isolated rising Siris in identical closed-visor helm before the Dark Citadel on `plate_lantimor_bridge`!
+    #   Isolated rising Renn in identical closed-visor helm before the Garrow Stack on `plate_lantimor_bridge`!
     s_vow_3 = render_isolated_actor_on_shared_plate(
         label="vow_3_siris_bloodline_vow_vfx",
         fg_clip_path=VEO_DIR / "Knight_vowing_revenge_before_for__37520119.mp4",
@@ -1547,7 +1547,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     vow_lin: list[np.ndarray] = []
     for sub in vow_subs:
         vow_lin.extend(sub.linear_frames)
-    assert len(vow_lin) == 216, f"Expected 216 frames for SCENE_02_BLOODLINE_VOW, got {len(vow_lin)}"
+    assert len(vow_lin) == 216, f"Expected 216 frames for SCENE_02_FIRST_EBB, got {len(vow_lin)}"
 
     vow_u8 = apply_unified_global_atmosphere_and_grade(
         vow_lin,
@@ -1585,14 +1585,14 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     vow_enc = encode_master_cutscene_mp4(
         vow_u8,
         vow_audio,
-        CUTSCENE_OUT_DIR / "SCENE_02_BLOODLINE_VOW.mp4",
+        CUTSCENE_OUT_DIR / "SCENE_02_FIRST_EBB.mp4",
         crf=18,
         maxrate_kbps=1120,
     )
     manifest["standaloneVfxClips"]["vow_3_siris_bloodline_vow_vfx"] = _save_standalone_vfx_clip(
         "vow_3_siris_bloodline_vow_vfx", s_vow_3, "river_bridge", SLICED_VO_DIR / "vow_3.wav"
     )
-    manifest["scenes"]["SCENE_02_BLOODLINE_VOW"] = {
+    manifest["scenes"]["SCENE_02_FIRST_EBB"] = {
         "beatDurationsSec": vow_beat_durs,
         "beatStartOffsetsSec": [round(x, 4) for x in vow_offsets],
         "videoDurationSec": round(216 / FPS, 4),
@@ -1655,7 +1655,7 @@ VEO_CLIPS = {
 
 # Shot kinds: "plate" (Layer 0 only), "iso" (isolated actor on shared plate), "hybrid" (decomposed nave shot)
 V49_SCENES: dict[str, dict[str, Any]] = {
-    "SCENE_02_BLOODLINE_VOW": {
+    "SCENE_02_FIRST_EBB": {
         "frames": 216,
         "beats_frames": [54, 54, 108],
         "grade": dict(preset="river_bridge", rain=0.54, ember=0.12, mist=0.18, fade_in=0.25, fade_out=0.28, seed=4803),
@@ -1670,7 +1670,7 @@ V49_SCENES: dict[str, dict[str, Any]] = {
                  anchor=(0.66, 0.50), emissive=0.0, refl=0.12, shadow=0.55, zoom=(1.130, 1.175)),
         ],
     },
-    "SCENE_01_EXECUTION": {
+    "SCENE_01B_BOARDING": {
         "frames": 369,
         "beats_frames": [72, 93, 90, 114],
         "grade": dict(preset="throne_sanctuary", rain=0.42, ember=0.54, mist=0.17, fade_in=0.15, fade_out=0.42, seed=4802),
@@ -1689,7 +1689,7 @@ V49_SCENES: dict[str, dict[str, Any]] = {
                  emissive=1.45, refl=0.22, surge=0.0, zoom=(1.150, 1.188)),
         ],
     },
-    "SCENE_01_PROLOGUE_INTRO": {
+    "SCENE_01_FALSE_LIGHT": {
         "frames": 837,
         "beats_frames": [247, 235, 120, 127, 108],
         "grade": dict(preset="throne_sanctuary", rain=0.40, ember=0.52, mist=0.16, fade_in=0.30, fade_out=0.18, seed=4801),
@@ -2264,7 +2264,7 @@ def write_v49_uniform_manifest() -> Optional[Path]:
     a1 = json.loads(a1_path.read_text(encoding="utf-8")) if a1_path.is_file() else {}
 
     scenes_out: dict[str, Any] = {}
-    for sid in ("SCENE_01_PROLOGUE_INTRO", "SCENE_01_EXECUTION", "SCENE_02_BLOODLINE_VOW"):
+    for sid in ("SCENE_01_FALSE_LIGHT", "SCENE_01B_BOARDING", "SCENE_02_FIRST_EBB"):
         cfg = V49_SCENES[sid]
         sc_ck = ckpt.get("scenes", {}).get(sid, {})
         mux_ck = sc_ck.get("mux")
@@ -2375,7 +2375,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     if args.v49 or args.mux_only:
         _bootstrap_uv_if_needed()
-        order = args.scene or ["SCENE_02_BLOODLINE_VOW", "SCENE_01_EXECUTION", "SCENE_01_PROLOGUE_INTRO"]
+        order = args.scene or ["SCENE_02_FIRST_EBB", "SCENE_01B_BOARDING", "SCENE_01_FALSE_LIGHT"]
         for sid in order:
             if not args.mux_only:
                 run_v49_scene(sid, force=args.force)

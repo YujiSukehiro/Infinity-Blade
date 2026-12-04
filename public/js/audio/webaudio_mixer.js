@@ -40,16 +40,16 @@ resolveTitanActionAudio,
 resolveTitanVocalArchetype,
 };
 export const IB1_MUSIC_TRACKS = Object.freeze({
-track_01: { id: "track_01", title: "Father, I Will Avenge You", bpm: 72, loop: false, url: "assets/audio/music/track_01.m4a", baseHz: 73.42 },
-track_02: { id: "track_02", title: "Bloodlines", bpm: 66, loop: true, url: "assets/audio/music/track_02.m4a", baseHz: 73.42 },
+track_01: { id: "track_01", title: "Two Hundred and Twelve", bpm: 72, loop: false, url: "assets/audio/music/track_01.m4a", baseHz: 73.42 },
+track_02: { id: "track_02", title: "Ebbs", bpm: 66, loop: true, url: "assets/audio/music/track_02.m4a", baseHz: 73.42 },
 track_03: { id: "track_03", title: "Guardian of the Gate", bpm: 118, loop: true, url: "assets/audio/music/track_03.m4a", baseHz: 82.41 },
 track_04: { id: "track_04", title: "Iron and Blood", bpm: 126, loop: true, url: "assets/audio/music/track_04.m4a", baseHz: 65.41 },
-track_05: { id: "track_05", title: "Citadel", bpm: 60, loop: true, url: "assets/audio/music/track_05.m4a", baseHz: 110.0 },
+track_05: { id: "track_05", title: "Stack", bpm: 60, loop: true, url: "assets/audio/music/track_05.m4a", baseHz: 110.0 },
 track_06: { id: "track_06", title: "The Blade Master", bpm: 134, loop: true, url: "assets/audio/music/track_06.m4a", baseHz: 92.50 },
-track_07: { id: "track_07", title: "Dungeon", bpm: 56, loop: true, url: "assets/audio/music/track_07.m4a", baseHz: 55.00 },
-track_08: { id: "track_08", title: "The Deathless Kings", bpm: 122, loop: true, url: "assets/audio/music/track_08.m4a", baseHz: 73.42 },
+track_07: { id: "track_07", title: "Throat", bpm: 56, loop: true, url: "assets/audio/music/track_07.m4a", baseHz: 55.00 },
+track_08: { id: "track_08", title: "The Officers Below", bpm: 122, loop: true, url: "assets/audio/music/track_08.m4a", baseHz: 73.42 },
 track_09: { id: "track_09", title: "The Tower", bpm: 68, loop: true, url: "assets/audio/music/track_09.m4a", baseHz: 110.0 },
-track_10: { id: "track_10", title: "Dark Knight", bpm: 128, loop: true, url: "assets/audio/music/track_10.m4a", baseHz: 98.00 },
+track_10: { id: "track_10", title: "Shingle Reeve", bpm: 128, loop: true, url: "assets/audio/music/track_10.m4a", baseHz: 98.00 },
 track_11: { id: "track_11", title: "They'll Be Coming for You Now", bpm: 130, loop: true, url: "assets/audio/music/track_11.m4a", baseHz: 73.42 },
 });
 export const SIDECHAIN_DUCK_GAIN = 0.78;
@@ -227,7 +227,7 @@ heelEndHz: 68,
 gritBandHz: 920,
 sabatonChinkFreqs: [440, 620],
 echoTapsMs: [],
-description: "Citadel flagstone heavy boot strike + low armored leather shift",
+description: "Wet timber deck heavy boot strike + low oilskin shift",
 }),
 WOOD: Object.freeze({
 id: "WOOD",
@@ -259,17 +259,17 @@ description: "Cavernous damp subterranean stone strike + vault slapback echo",
 export const IB1_AMBIENCE_ZONES = Object.freeze({
 citadel_wind: {
 id: "citadel_wind",
-description: "Zone A/B — Exterior & Upper Citadel mountain wind",
+description: "Zone A/B — Shingle & upper Stack sea wind",
 baseGain: AMBIENCE_BASE_GAIN,
 },
 dungeon_braziers: {
 id: "dungeon_braziers",
-description: "Zone C — Subterranean crackling dungeon braziers & distant iron chains",
+description: "Zone C — Throat whale-oil lamps & distant anchor chains",
 baseGain: AMBIENCE_BASE_GAIN,
 },
 astral_hall: {
 id: "astral_hall",
-description: "Zone D — Throne Sanctuary & Rebirth Chamber resonant astral hall drone",
+description: "Zone D — Lantern room & the Root resonant drone",
 baseGain: AMBIENCE_BASE_GAIN,
 },
 });

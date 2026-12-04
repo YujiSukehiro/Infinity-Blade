@@ -3,7 +3,7 @@
 Cycle 08 Extreme-Pose 9x6 Armor Deformation & Socket Clearance Auditor
 (`tools/qa/audit_9armors_extreme_poses.py`)
 
-Evaluates all 9 Siris Armors (`siris_arm_01..09.glb`), each equipped with representative
+Evaluates all 9 Renn Armors (`siris_arm_01..09.glb`), each equipped with representative
 helmets, blades, and shields across 6 extreme dynamic combat poses (`9 x 6 = 54` cells):
   1. `Combo_Finish_Huge`  — Deep split lunge (`t = 0.312s`)
   2. `Combo_Finish_Ultra` — Airborne leap slam (`t = 0.620s`)
@@ -52,7 +52,7 @@ ARMOR_LOADOUTS = [
     ("arm_06", "Lampwright's Rig",    "hlm_23", "wpn_43", "shd_25"),
     ("arm_07", "Dark-Lantern Rig",    "hlm_11", "wpn_44", "shd_05"),
     ("arm_08", "Omega Armor",    "hlm_30", "wpn_53", "shd_24"),
-    ("arm_09", "Dark Mech",      "hlm_31", "wpn_54", "shd_29"),
+    ("arm_09", "Drowned Bellman",      "hlm_31", "wpn_54", "shd_29"),
 ]
 
 # (requested_name, fallback_clip_names, peak_t_sec, short_label, cam_yaw_deg, cam_pitch_deg)

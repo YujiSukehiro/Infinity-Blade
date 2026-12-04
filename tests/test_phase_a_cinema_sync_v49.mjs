@@ -347,33 +347,33 @@ function createMockDOM(viewportW = 932, viewportH = 430) {
 /* -------------------------------------------------------------------------- */
 
 test("1. Canonical Phase A beat durations, offsets & VEO_CINEMA_SUBTITLES match 1:1 with zero voicedIdx->targetVoIdx corruption", () => {
-  assert.deepEqual(VEO_CINEMA_BEAT_DURATIONS.SCENE_01_PROLOGUE_INTRO, [10.2917, 9.7917, 5.0, 5.2917, 4.5]);
-  assert.deepEqual(VEO_CINEMA_BEAT_DURATIONS.SCENE_01_EXECUTION, [3.0, 3.875, 3.75, 4.75]);
-  assert.deepEqual(VEO_CINEMA_BEAT_DURATIONS.SCENE_02_BLOODLINE_VOW, [2.25, 2.25, 4.5]);
-  assert.equal(VEO_CINEMA_VIDEO_DURATIONS.SCENE_01_PROLOGUE_INTRO, 34.875);
-  assert.equal(VEO_CINEMA_VIDEO_DURATIONS.SCENE_01_EXECUTION, 15.375);
-  assert.equal(VEO_CINEMA_VIDEO_DURATIONS.SCENE_02_BLOODLINE_VOW, 9.0);
+  assert.deepEqual(VEO_CINEMA_BEAT_DURATIONS.SCENE_01_FALSE_LIGHT, [10.2917, 9.7917, 5.0, 5.2917, 4.5]);
+  assert.deepEqual(VEO_CINEMA_BEAT_DURATIONS.SCENE_01B_BOARDING, [3.0, 3.875, 3.75, 4.75]);
+  assert.deepEqual(VEO_CINEMA_BEAT_DURATIONS.SCENE_02_FIRST_EBB, [2.25, 2.25, 4.5]);
+  assert.equal(VEO_CINEMA_VIDEO_DURATIONS.SCENE_01_FALSE_LIGHT, 34.875);
+  assert.equal(VEO_CINEMA_VIDEO_DURATIONS.SCENE_01B_BOARDING, 15.375);
+  assert.equal(VEO_CINEMA_VIDEO_DURATIONS.SCENE_02_FIRST_EBB, 9.0);
 
-  assert.deepEqual(VEO_CINEMA_SUBTITLES.SCENE_02_BLOODLINE_VOW, [
+  assert.deepEqual(VEO_CINEMA_SUBTITLES.SCENE_02_FIRST_EBB, [
     { e: "" },
     { e: "" },
-    { s: "Siris", e: "Father... I will avenge you." },
+    { s: "Renn", e: "Two hundred and twelve. Start again." },
   ]);
 
-  const introSched = compileCinemaVideoBeatSchedule("SCENE_01_PROLOGUE_INTRO");
+  const introSched = compileCinemaVideoBeatSchedule("SCENE_01_FALSE_LIGHT");
   assert.deepEqual(introSched.beatStartOffsetsSec, [0, 10.2917, 20.0834, 25.0834, 30.3751].map((v, i) => introSched.beatStartOffsetsSec[i]));
   assert.ok(Math.abs(introSched.beatStartOffsetsSec[4] - 30.375) <= 0.001);
   assert.ok(introSched.beats.every((b) => b.voiceLineId === null), "Native scene beats must never inherit single-line voiceLineId");
 
-  const execSched = compileCinemaVideoBeatSchedule("SCENE_01_EXECUTION");
+  const execSched = compileCinemaVideoBeatSchedule("SCENE_01B_BOARDING");
   assert.deepEqual(execSched.beatStartOffsetsSec, [0, 3, 6.875, 10.625]);
   assert.ok(execSched.beats.every((b) => b.voiceLineId === null));
 
-  const vowSched = compileCinemaVideoBeatSchedule("SCENE_02_BLOODLINE_VOW");
+  const vowSched = compileCinemaVideoBeatSchedule("SCENE_02_FIRST_EBB");
   assert.deepEqual(vowSched.beatStartOffsetsSec, [0, 2.25, 4.5]);
   assert.ok(vowSched.beats.every((b) => b.voiceLineId === null));
 
-  for (const sid of ["SCENE_01_PROLOGUE_INTRO", "SCENE_01_EXECUTION", "SCENE_02_BLOODLINE_VOW"]) {
+  for (const sid of ["SCENE_01_FALSE_LIGHT", "SCENE_01B_BOARDING", "SCENE_02_FIRST_EBB"]) {
     const uiComp = compileCutsceneForUI(CUTSCENES[sid], { yearsLater: 20, bloodline: 1 });
     assert.ok(uiComp.lines.every((l) => l.voiceId === null), `${sid} UI lines must have voiceId=null`);
     const aligned = buildVeoAlignedLines(CUTSCENES[sid].beats, sid, false);
@@ -405,9 +405,9 @@ test("2. WebAudioMixer loads .m4a (with .mp4 fallback), trims [0.97..1.03]*speed
   };
 
   // Primary .m4a path
-  const bufPrimary = await mixer.loadSceneMasterBuffer("SCENE_01_PROLOGUE_INTRO");
+  const bufPrimary = await mixer.loadSceneMasterBuffer("SCENE_01_FALSE_LIGHT");
   assert.equal(bufPrimary.duration, 34.875);
-  assert.equal(mixer.sceneMasterTelemetry.sourceBySceneId.SCENE_01_PROLOGUE_INTRO, "m4a");
+  assert.equal(mixer.sceneMasterTelemetry.sourceBySceneId.SCENE_01_FALSE_LIGHT, "m4a");
 
   // Fallback .mp4 decode path if .m4a not staged
   const bufFallback = await mixer.loadSceneMasterBuffer("SCENE_MISSING_M4A");
@@ -415,30 +415,30 @@ test("2. WebAudioMixer loads .m4a (with .mp4 fallback), trims [0.97..1.03]*speed
   assert.equal(mixer.sceneMasterTelemetry.sourceBySceneId.SCENE_MISSING_M4A, "mp4");
 
   // Start & test 60 Hz drift controller across hold / trim / re-anchor / 2x
-  assert.equal(mixer.startSceneMaster("SCENE_01_PROLOGUE_INTRO", { offsetSec: 0, playbackRate: 1, fadeInSec: 0.18 }), true);
+  assert.equal(mixer.startSceneMaster("SCENE_01_FALSE_LIGHT", { offsetSec: 0, playbackRate: 1, fadeInSec: 0.18 }), true);
 
   // 1) Deadband (|drift| = 4 ms <= 8 ms) -> HOLD at 1.0x
   fakeCtx.currentTime = 1.004;
-  const holdRes = mixer.syncSceneMasterToVideo(1.0, { sceneId: "SCENE_01_PROLOGUE_INTRO", playbackSpeed: 1, isPlaying: true });
+  const holdRes = mixer.syncSceneMasterToVideo(1.0, { sceneId: "SCENE_01_FALSE_LIGHT", playbackSpeed: 1, isPlaying: true });
   assert.equal(holdRes.action, "HOLD");
   assert.ok(Math.abs(holdRes.rate - 1.0) < 1e-6);
 
   // 2) Soft proportional trim (drift = +24 ms in (8ms, 35ms]) -> TRIM within [0.97, 1.03] converging |drift| -> 0!
   fakeCtx.currentTime = 2.024;
-  const trimRes = mixer.syncSceneMasterToVideo(2.0, { sceneId: "SCENE_01_PROLOGUE_INTRO", playbackSpeed: 1, isPlaying: true });
+  const trimRes = mixer.syncSceneMasterToVideo(2.0, { sceneId: "SCENE_01_FALSE_LIGHT", playbackSpeed: 1, isPlaying: true });
   assert.equal(trimRes.action, "TRIM");
   assert.ok(trimRes.rate >= SCENE_CLOCK_SYNC_SPEC.trimMin && trimRes.rate < 1.0, `Expected slow-down trim in [0.97, 1.0), got ${trimRes.rate}`);
 
   // Step 40 frames at 60 Hz after a 28 ms perturbation: verify drift converges and stays <= 35 ms!
   let simVideoSec = 5.0;
   fakeCtx.currentTime = 5.0;
-  mixer.syncSceneMasterToVideo(simVideoSec, { sceneId: "SCENE_01_PROLOGUE_INTRO", playbackSpeed: 1, isPlaying: true, forceReanchor: true });
+  mixer.syncSceneMasterToVideo(simVideoSec, { sceneId: "SCENE_01_FALSE_LIGHT", playbackSpeed: 1, isPlaying: true, forceReanchor: true });
   fakeCtx.currentTime += 0.028; // +28 ms audio clock jump
   let maxObservedDriftMs = 0;
   for (let f = 0; f < 45; f += 1) {
     simVideoSec += FIXED_DT;
     fakeCtx.currentTime += FIXED_DT;
-    const step = mixer.syncSceneMasterToVideo(simVideoSec, { sceneId: "SCENE_01_PROLOGUE_INTRO", playbackSpeed: 1, isPlaying: true });
+    const step = mixer.syncSceneMasterToVideo(simVideoSec, { sceneId: "SCENE_01_FALSE_LIGHT", playbackSpeed: 1, isPlaying: true });
     maxObservedDriftMs = Math.max(maxObservedDriftMs, Math.abs(step.driftMs ?? 0));
   }
   const finalDriftSec = Math.abs(mixer.getSceneMasterPositionSec() - simVideoSec);
@@ -447,9 +447,9 @@ test("2. WebAudioMixer loads .m4a (with .mp4 fallback), trims [0.97..1.03]*speed
 
   // 3) Sustained >35 ms drift (2 consecutive frames) -> 15 ms equal-power crossfade REANCHORED!
   fakeCtx.currentTime += 0.090;
-  const pend = mixer.syncSceneMasterToVideo(simVideoSec, { sceneId: "SCENE_01_PROLOGUE_INTRO", playbackSpeed: 1, isPlaying: true });
+  const pend = mixer.syncSceneMasterToVideo(simVideoSec, { sceneId: "SCENE_01_FALSE_LIGHT", playbackSpeed: 1, isPlaying: true });
   assert.equal(pend.action, "DRIFT_PENDING");
-  const reanc = mixer.syncSceneMasterToVideo(simVideoSec, { sceneId: "SCENE_01_PROLOGUE_INTRO", playbackSpeed: 1, isPlaying: true });
+  const reanc = mixer.syncSceneMasterToVideo(simVideoSec, { sceneId: "SCENE_01_FALSE_LIGHT", playbackSpeed: 1, isPlaying: true });
   assert.equal(reanc.action, "REANCHORED");
   assert.ok(Math.abs(mixer.getSceneMasterPositionSec() - simVideoSec) < 1e-4);
   assert.ok(
@@ -458,7 +458,7 @@ test("2. WebAudioMixer loads .m4a (with .mp4 fallback), trims [0.97..1.03]*speed
   );
 
   // 4) 2x playback speed toggle -> immediate REANCHORED at rate = 2.0
-  const speed2Res = mixer.syncSceneMasterToVideo(simVideoSec, { sceneId: "SCENE_01_PROLOGUE_INTRO", playbackSpeed: 2, isPlaying: true });
+  const speed2Res = mixer.syncSceneMasterToVideo(simVideoSec, { sceneId: "SCENE_01_FALSE_LIGHT", playbackSpeed: 2, isPlaying: true });
   assert.equal(speed2Res.action, "REANCHORED");
   assert.equal(speed2Res.rate, 2);
 
@@ -499,13 +499,13 @@ test("3. CutscenePlayer shows accessible [data-cutscene-gesture-gate] only when 
   const player = new CutscenePlayer({ audio: mixer });
   t.after(() => player.destroy());
   player.mount(uiRoot);
-  player.playScene(compileCutsceneForUI(CUTSCENES.SCENE_01_PROLOGUE_INTRO));
+  player.playScene(compileCutsceneForUI(CUTSCENES.SCENE_01_FALSE_LIGHT));
 
   const gateBtn = player.el.querySelector('[data-cutscene-gesture-gate="true"]');
   assert.ok(gateBtn, "Expected [data-cutscene-gesture-gate] when audio.ctx.state === 'suspended'");
   assert.equal(gateBtn.type, "button");
   assert.ok((gateBtn.getAttribute("aria-label") || "").length > 10);
-  assert.equal(mixer.isSceneMasterPlaying("SCENE_01_PROLOGUE_INTRO"), false, "Must not start audio before gesture + readyState >= 3");
+  assert.equal(mixer.isSceneMasterPlaying("SCENE_01_FALSE_LIGHT"), false, "Must not start audio before gesture + readyState >= 3");
 
   // Verify 0 px^2 layout overlap against chapter plate (top-left), top notch (top-center), HUD bar (top-right), and subtitle ribbon (bottom-center)
   // Gate button sits centered at (466, 215) ~260x40 => y in [195, 235]; top chrome is y <= 92, bottom subtitle is y >= 340!
@@ -527,7 +527,7 @@ test("3. CutscenePlayer shows accessible [data-cutscene-gesture-gate] only when 
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(fakeCtx.state, "running");
   assert.equal(player.el.querySelector('[data-cutscene-gesture-gate="true"]'), null);
-  assert.equal(mixer.isSceneMasterPlaying("SCENE_01_PROLOGUE_INTRO"), false, "Must wait for vid.readyState >= 3 before starting master");
+  assert.equal(mixer.isSceneMasterPlaying("SCENE_01_FALSE_LIGHT"), false, "Must wait for vid.readyState >= 3 before starting master");
 
   // Promote video to readyState = 4 and fire canplay -> starts video + sceneMaster on the exact same rAF tick!
   const vid = player.el.querySelector(".ib-cutscene-cinema-video");
@@ -538,7 +538,7 @@ test("3. CutscenePlayer shows accessible [data-cutscene-gesture-gate] only when 
 
   assert.equal(vid.paused, false);
   assert.equal(vid.muted, true);
-  assert.equal(mixer.isSceneMasterPlaying("SCENE_01_PROLOGUE_INTRO"), true);
+  assert.equal(mixer.isSceneMasterPlaying("SCENE_01_FALSE_LIGHT"), true);
   player.destroy();
 });
 
@@ -591,13 +591,13 @@ test("4. Full Tutorial arc pre-warms masters, suppresses duplicate track_01, fir
   await new Promise((r) => setTimeout(r, 35));
 
   assert.equal(game.phase, "CUTSCENE");
-  assert.equal(game.activeCutsceneCompiled?.id, "SCENE_01_PROLOGUE_INTRO");
-  assert.ok(prewarmedScenes.includes("SCENE_01_PROLOGUE_INTRO"));
+  assert.equal(game.activeCutsceneCompiled?.id, "SCENE_01_FALSE_LIGHT");
+  assert.ok(prewarmedScenes.includes("SCENE_01_FALSE_LIGHT"));
   assert.ok(prewarmedTracks.includes("track_10"));
   assert.equal(
     musicCalls.some((m) => m.tid === "track_01"),
     false,
-    "Native cinema SCENE_01_PROLOGUE_INTRO must NOT start duplicate track_01 background score"
+    "Native cinema SCENE_01_FALSE_LIGHT must NOT start duplicate track_01 background score"
   );
   assert.equal(game.audio.currentAmbienceZone, "astral_hall", "NODE_00 Prologue must preserve astral_hall room-tone");
 
@@ -616,7 +616,7 @@ test("4. Full Tutorial arc pre-warms masters, suppresses duplicate track_01, fir
     musicCalls.some((m) => m.tid === "track_10" && Math.abs((m.opts?.fadeSec ?? 0) - 0.25) < 1e-3),
     "Expected 250ms track_10 J-cut at 34.625s"
   );
-  assert.equal(CINEMA_AUDIO_TRANSITIONS.SCENE_01_PROLOGUE_INTRO.tailFadeSec, 0.28);
+  assert.equal(CINEMA_AUDIO_TRANSITIONS.SCENE_01_FALSE_LIGHT.tailFadeSec, 0.28);
 
   // Finish Prologue Intro -> Seamless handoff into NODE_00 Combat (track_10 continues without restart!)
   const musicCountAfterJCut = musicCalls.filter((m) => m.tid === "track_10").length;
@@ -629,17 +629,17 @@ test("4. Full Tutorial arc pre-warms masters, suppresses duplicate track_01, fir
     "track_10 started during J-cut must continue seamlessly into NODE_00 combat with zero re-trigger"
   );
 
-  // Trigger Phase-2 Enrage -> pre-warms SCENE_01_EXECUTION + track_02
+  // Trigger Phase-2 Enrage -> pre-warms SCENE_01B_BOARDING + track_02
   game._forcePlayablePrologueEnrage = true;
   game.combatFSM._enterBreakWindow("PARRY_BREAK", 3.0, 5);
   game.combatFSM.handleIntent({ type: "SLASH_SWIPE", dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   game.combatFSM.slashBuffer.reset();
   game.combatFSM.handleIntent({ type: "SLASH_SWIPE", dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
   assert.equal(game.combatFSM.prologueEnrageActive, true);
-  assert.ok(prewarmedScenes.includes("SCENE_01_EXECUTION"));
+  assert.ok(prewarmedScenes.includes("SCENE_01B_BOARDING"));
   assert.ok(prewarmedTracks.includes("track_02"));
 
-  // Trigger Disarm Climax -> _prologueDisarmPendingSec = 0.80s, +0.60s fires 200ms J-cut into SCENE_01_EXECUTION!
+  // Trigger Disarm Climax -> _prologueDisarmPendingSec = 0.80s, +0.60s fires 200ms J-cut into SCENE_01B_BOARDING!
   game.combatFSM._triggerPrologueDisarmClimax("UNSTOPPABLE_DISARM_CLEAVE");
   assert.ok(Math.abs(game._prologueDisarmPendingSec - 0.80) < 1e-6);
 
@@ -647,32 +647,32 @@ test("4. Full Tutorial arc pre-warms masters, suppresses duplicate track_01, fir
   for (let i = 0; i < 38; i += 1) game.stepFrame(FIXED_DT); // ~0.633s elapsed -> remaining <= 0.20s!
   assert.equal(game.phase, "COMBAT", "At +0.63s post-disarm, Combat HUD is still finishing its 0.80s read");
   assert.ok(
-    masterStarts.some((s) => s.id === "SCENE_01_EXECUTION" && Math.abs((s.opts?.fadeInSec ?? 0) - 0.20) < 1e-3),
-    "Expected 200ms SCENE_01_EXECUTION audio J-cut at +0.60s post-disarm"
+    masterStarts.some((s) => s.id === "SCENE_01B_BOARDING" && Math.abs((s.opts?.fadeInSec ?? 0) - 0.20) < 1e-3),
+    "Expected 200ms SCENE_01B_BOARDING audio J-cut at +0.60s post-disarm"
   );
 
-  for (let i = 0; i < 15; i += 1) game.stepFrame(FIXED_DT); // Finish remaining 0.20s -> enters SCENE_01_EXECUTION!
+  for (let i = 0; i < 15; i += 1) game.stepFrame(FIXED_DT); // Finish remaining 0.20s -> enters SCENE_01B_BOARDING!
   assert.equal(game.phase, "CUTSCENE");
-  assert.equal(game.activeCutsceneCompiled?.id, "SCENE_01_EXECUTION");
+  assert.equal(game.activeCutsceneCompiled?.id, "SCENE_01B_BOARDING");
 
-  // Complete Execution -> Bloodline 1 Card (450ms track_02 + citadel_wind, background pre-warm of SCENE_02_BLOODLINE_VOW + track_05)
+  // Complete Execution -> Ebb 1 Card (450ms track_02 + citadel_wind, background pre-warm of SCENE_02_FIRST_EBB + track_05)
   game.ui.emit("CUTSCENE_COMPLETE", {});
   await new Promise((r) => setTimeout(r, 35));
   assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
   assert.ok(musicCalls.some((m) => m.tid === "track_02" && Math.abs((m.opts?.fadeSec ?? 0) - 0.45) < 1e-3));
-  assert.ok(prewarmedScenes.includes("SCENE_02_BLOODLINE_VOW"));
+  assert.ok(prewarmedScenes.includes("SCENE_02_FIRST_EBB"));
   assert.ok(prewarmedTracks.includes("track_05"));
 
-  // Complete Card -> SCENE_02_BLOODLINE_VOW -> NODE_01 Exploration with skipWalk: false!
+  // Complete Card -> SCENE_02_FIRST_EBB -> NODE_01 Exploration with skipWalk: false!
   game.ui.emit("BLOODLINE_CARD_COMPLETE", {});
   await new Promise((r) => setTimeout(r, 30));
-  assert.equal(game.activeCutsceneCompiled?.id, "SCENE_02_BLOODLINE_VOW");
+  assert.equal(game.activeCutsceneCompiled?.id, "SCENE_02_FIRST_EBB");
 
   game.ui.emit("CUTSCENE_COMPLETE", {});
   await new Promise((r) => setTimeout(r, 30));
   assert.equal(game.phase, "EXPLORATION");
   assert.equal(game.slot.currentNodeId, "NODE_01");
-  assert.equal(game.renderer.camera.isWalkingRail, true, "NODE_01 entry after Bloodline Vow must use skipWalk: false");
+  assert.equal(game.renderer.camera.isWalkingRail, true, "NODE_01 entry after Ebb Vow must use skipWalk: false");
   assert.equal(game.renderer.camera.railProgress, 0);
   game.destroy();
 });
@@ -706,7 +706,7 @@ test("5. sw.js serves consecutive HTTP 206 Range probes from 1-entry 12s hot Arr
       },
     });
   };
-  putCachedVideo("https://ib.test/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4");
+  putCachedVideo("https://ib.test/assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4");
 
   const sandbox = {
     URL,
@@ -782,7 +782,7 @@ test("5. sw.js serves consecutive HTTP 206 Range probes from 1-entry 12s hot Arr
 
   // 5 consecutive WebKit Range probes within 12s -> only 1 fullResponse.arrayBuffer() read!
   for (const [start, end] of [[0, 63], [64, 511], [512, 1023], [1024, 2047], [2048, 4095]]) {
-    const r = await dispatchRange("https://ib.test/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4", `bytes=${start}-${end}`);
+    const r = await dispatchRange("https://ib.test/assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4", `bytes=${start}-${end}`);
     assert.equal(r.status, 206);
     assert.equal(r.headers.get("Content-Range"), `bytes ${start}-${end}/4096`);
     const slice = new Uint8Array(await r.arrayBuffer());
@@ -793,13 +793,13 @@ test("5. sw.js serves consecutive HTTP 206 Range probes from 1-entry 12s hot Arr
 
   // Advance clock past 12s TTL -> refreshes hot entry cleanly
   fakeNowMs += 13_000;
-  const rAfterTtl = await dispatchRange("https://ib.test/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4", "bytes=0-31");
+  const rAfterTtl = await dispatchRange("https://ib.test/assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4", "bytes=0-31");
   assert.equal(rAfterTtl.status, 206);
   assert.equal(arrayBufferReads, 2);
 
   // Cold uncached Range request -> passes Range straight through to fetch(req) (206) without blocking on full download first!
   networkFetches = [];
-  const rCold = await dispatchRange("https://ib.test/assets/video/cutscenes/SCENE_01_EXECUTION.mp4", "bytes=0-255");
+  const rCold = await dispatchRange("https://ib.test/assets/video/cutscenes/SCENE_01B_BOARDING.mp4", "bytes=0-255");
   assert.equal(rCold.status, 206);
   assert.equal(networkFetches[0]?.range, "bytes=0-255", "First network fetch on cold Range request must preserve Range header");
 });

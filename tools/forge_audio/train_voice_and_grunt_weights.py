@@ -308,15 +308,15 @@ def curate_all_9_role_voice_references() -> Dict[str, str]:
 # ============================================================================
 
 ROLE_TRAINING_PROBES: Dict[str, str] = {
-    "SIRIS_DESCENDANT": "Father, I will avenge you. Today your reign ends!",
-    "PROLOGUE_ANCESTOR": "God King! Your tyranny ends today!",
-    "RAIDRIAR_GOD_KING": "Kneel before the God King! Predictable, mortal!",
-    "ARCHARIN_BLOOD_SLAVE": "Our kin have served the God King well.",
-    "EALOSEUM_KING": "Come then, it is time for one of us to truly die.",
-    "KUERO_KING": "Freedom, bought in blood!",
-    "GORTOEL_GIANT": "Crush the mortal! I will crush your bones!",
-    "ZERO_MECH_SYNTH": "Zero Mech protocol active. Eliminate target.",
-    "TITAN_KNIGHT_TAUNT": "You cannot break the Deathless! Stand and fight!",
+    "HERO_PILOT": "Two hundred and twelve. Start again. Today your reign ends!",
+    "WREN_MATE": "Pilot. The chart shows nothing on that bearing.",
+    "KEEPER_VOICE": "Eyes to the Light! Predictable, pilot!",
+    "CANTOR_VOICE": "Our kin have served the Keeper well.",
+    "BRINER_VOICE": "Come then, it is time for one of us to truly die.",
+    "TALLYWIFE_VOICE": "Freedom, bought in blood!",
+    "WINDLASS_VOICE": "Crush the mortal! I will crush your bones!",
+    "BELLMAN_VOICE": "Bellman protocol active. Eliminate target.",
+    "WRECKER_BARK": "You cannot break the Lamp Court! Stand and fight!",
 }
 
 
@@ -957,8 +957,8 @@ def optimize_tangoflux_grunt_projection_weights(subspace_steps: int = 18, e2e_wa
 V44_TAUNT_CANDIDATE_SPECS: List[dict] = [
     {
         "id": "vox_taunt_raidriar_01",
-        "role": "RAIDRIAR_GOD_KING",
-        "text": "Kneel before the God King!",
+        "role": "KEEPER_VOICE",
+        "text": "Eyes to the Light!",
         "speed": 0.90,
         "f0_scale_mul": 1.00,
         "f0_bias_add": 0.0,
@@ -967,8 +967,8 @@ V44_TAUNT_CANDIDATE_SPECS: List[dict] = [
     },
     {
         "id": "vox_taunt_raidriar_03",
-        "role": "RAIDRIAR_GOD_KING",
-        "text": "Predictable, mortal!",
+        "role": "KEEPER_VOICE",
+        "text": "Predictable, pilot!",
         "speed": 0.89,
         "f0_scale_mul": 1.00,
         "f0_bias_add": 0.0,
@@ -977,7 +977,7 @@ V44_TAUNT_CANDIDATE_SPECS: List[dict] = [
     },
     {
         "id": "vox_taunt_raidriar_04",
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "text": "Face Ebbsworn!",
         "speed": 0.90,
         "f0_scale_mul": 1.00,
@@ -987,8 +987,8 @@ V44_TAUNT_CANDIDATE_SPECS: List[dict] = [
     },
     {
         "id": "vox_taunt_knight_03",
-        "role": "TITAN_KNIGHT_TAUNT",
-        "text": "You cannot break the Deathless!",
+        "role": "WRECKER_BARK",
+        "text": "You cannot break the Lamp Court!",
         "speed": 0.92,
         "f0_scale_mul": 1.00,
         "f0_bias_add": 0.0,
@@ -997,7 +997,7 @@ V44_TAUNT_CANDIDATE_SPECS: List[dict] = [
     },
     {
         "id": "vox_taunt_knight_04",
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "text": "Stand, and fight!",
         "speed": 0.92,
         "f0_scale_mul": 1.00,
@@ -1007,7 +1007,7 @@ V44_TAUNT_CANDIDATE_SPECS: List[dict] = [
     },
     {
         "id": "vox_taunt_brute_01",
-        "role": "GORTOEL_GIANT",
+        "role": "WINDLASS_VOICE",
         "text": "I will crush your bones!",
         "speed": 0.88,
         "f0_scale_mul": 0.96,
@@ -1017,8 +1017,8 @@ V44_TAUNT_CANDIDATE_SPECS: List[dict] = [
     },
     {
         "id": "vox_taunt_brute_02",
-        "role": "RAIDRIAR_GOD_KING",
-        "text": "Bleed for the Citadel!",
+        "role": "KEEPER_VOICE",
+        "text": "Bleed for the Stack!",
         "speed": 0.90,
         "f0_scale_mul": 0.98,
         "f0_bias_add": -1.5,
@@ -1103,10 +1103,10 @@ V44_GRUNT_CANDIDATE_SPECS: List[dict] = [
 
 # Campaign English VO lines where v43 exhibited trailing choke hallucinations or weak role timbre/F0:
 V44_VO_CANDIDATE_IDS: List[Tuple[str, str]] = [
-    ("vo_24_zeromech_engage", "Trailing 'ha-' hallucination choke at end + high 164.3Hz pitch (score=71.41)"),
-    ("vo_20_gortoel_roar", "Whispery ASMR delivery instead of deep ferocious giant roar (score=78.82)"),
-    ("vo_19_kuero_warcry", "Calm 173.4Hz documentary tone instead of lethal shadow-blade warcry (score=82.43)"),
-    ("vo_05_titan_taunt_stones", "Elevated 134.3Hz pitch on visored sentinel taunt (score=75.41)"),
+    ("vo_24_bellman_nine_bells", "Trailing 'ha-' hallucination choke at end + high 164.3Hz pitch (score=71.41)"),
+    ("vo_20_windlass_ebb_flood", "Whispery ASMR delivery instead of deep ferocious giant roar (score=78.82)"),
+    ("vo_19_tallywife_lot_213", "Calm 173.4Hz documentary tone instead of lethal shadow-blade warcry (score=82.43)"),
+    ("vo_05_wrecker_bark_flood_coming", "Elevated 134.3Hz pitch on visored sentinel taunt (score=75.41)"),
 ]
 
 
@@ -1182,7 +1182,7 @@ def stage_ab_candidates(staging_dir: Path, tf_eng=None, skip_grunts: bool = Fals
             b_eq, a_eq = _peaking_biquad(fc, q_val, gdb, sr=SR)
             w44 = signal.filtfilt(b_eq, a_eq, w44)
 
-        # Preserve 100% of initial & final consonants ('K' in Kneel, 'tal' in mortal, 'de' in Blade, 'ss' in Deathless)!
+        # Preserve 100% of initial & final consonants ('K' in Kneel, 'tal' in mortal, 'de' in Blade, 'ss' in Lamp Court)!
         win = int(0.010 * SR)
         nf = max(1, len(w44) // win)
         frms = np.sqrt(np.mean(w44[: nf * win].reshape(nf, win) ** 2, axis=1) + 1e-16)

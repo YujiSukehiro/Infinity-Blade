@@ -11,7 +11,7 @@ Audits all 11 canonical rendered master verification & showcase sheets (`285` in
   4. `build/previews/iter06_all_28_titans_roster.png`          (`7 x 4` = 28 cells)
   5. `build/previews/iter17_siris_9armors_turntable.png`       (`3 x 9` = 27 cells)
   6–11. All 41 Helms, 54 Weapons + 29 Shields, 23 Rings + 8 Spells, 12 Signature Actions,
-        4 Bloodline Atmospheres, and Master 6-Pillar Showcase (`180` extended cells).
+        4 Ebb Atmospheres, and Master 6-Pillar Showcase (`180` extended cells).
 
 Cycle 43 (`v44`) Upgrades:
   - Preserves 100% backward compatibility with the `11`-sheet / `285`-cell JSON schema & `compute_cell_perceptual_metrics`.
@@ -848,7 +848,7 @@ def run_visual_pbr_critic(
         },
         {
             "priority": 2,
-            "target": "Dark Dungeon / Soul-Cell Midtone Fill (`NODE_13`, `NODE_15..17`)",
+            "target": "Dark Throat / Soul-Cell Midtone Fill (`NODE_13`, `NODE_15..17`)",
             "evidence": (
                 f"Lowest-luminance arena cells show elevated crushedShadowPct up to "
                 f"{max(c['crushedShadowPct'] for c in sheets_report['all_22_arenas']['cells']):.1f}% in deep vaults"
@@ -860,7 +860,7 @@ def run_visual_pbr_critic(
         },
         {
             "priority": 3,
-            "target": "Endgame Sci-Fi Two-Tone Chamfer Contrast (`siris_arm_08` Omega & `siris_arm_09` Dark Mech)",
+            "target": "Endgame Sci-Fi Two-Tone Chamfer Contrast (`siris_arm_08` Omega & `siris_arm_09` Drowned Bellman)",
             "evidence": (
                 f"Turntable meanQualityScore100={sheets_report['siris_9armors_turntable']['meanQualityScore100']:.1f} "
                 f"(maxSurfaceHighlightClipPct={sheets_report['siris_9armors_turntable']['maxSurfaceHighlightClipPct']:.4f}% < 1.2%)"

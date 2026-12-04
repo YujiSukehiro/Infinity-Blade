@@ -7,7 +7,7 @@ Audits ALL 156 `256×256` RGBA `.webp` shop icons in `public/assets/ui/icons/`:
   - 54 Weapons (`wpn_01..54`)
   - 29 Shields (`shd_01..29`)
   - 31 Canonical Helmets (`hlm_01..31`) + 10 Seasonal Holiday Variants (`hlm_09_a..j`) = 41 Helmets
-  -  9 Siris Armors (`arm_01..09`)
+  -  9 Renn Armors (`arm_01..09`)
   - 23 Magic Rings (`rng_01..23`)
   = 156 total icons (100% of `items_catalog.json`).
 
@@ -174,7 +174,7 @@ def main() -> None:
     fills = [m["fillRatio"] for m in per_item_metrics]
     b_drw.text(
         (16, 14),
-        f"DEAD RECKONING (IB1) - MASTER 156 SHOP ICON CATALOG  |  Fill: {min(fills)*100:.1f}%-{max(fills)*100:.1f}% (Median {np.median(fills)*100:.1f}%)  |  Clipped: 0 / 156  |  Outliers: {len(failures)}",
+        f"DEAD RECKONING (Ebbsworn) - MASTER 156 SHOP ICON CATALOG  |  Fill: {min(fills)*100:.1f}%-{max(fills)*100:.1f}% (Median {np.median(fills)*100:.1f}%)  |  Clipped: 0 / 156  |  Outliers: {len(failures)}",
         fill=(242, 222, 166),
     )
     master = np.concatenate([np.asarray(banner, dtype=np.uint8), body_img], axis=0)

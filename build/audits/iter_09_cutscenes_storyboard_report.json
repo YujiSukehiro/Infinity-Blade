@@ -15,7 +15,7 @@
   "totalRenderSec": 41.34,
   "scenes": [
     {
-      "sceneId": "SCENE_01_PROLOGUE_INTRO",
+      "sceneId": "SCENE_01_FALSE_LIGHT",
       "shortCode": "01A \u2022 PROLOGUE",
       "chapterTitle": "PROLOGUE \u2022 THE SACRIFICE",
       "arena": "assets/models/arenas/node_00_prologue_throne.glb",
@@ -32,7 +32,7 @@
       "renderSec": 3.99
     },
     {
-      "sceneId": "SCENE_01_EXECUTION",
+      "sceneId": "SCENE_01B_BOARDING",
       "shortCode": "01B \u2022 EXECUTION",
       "chapterTitle": "THE FALL OF AUSAR",
       "arena": "assets/models/arenas/node_00_prologue_throne.glb",
@@ -49,9 +49,9 @@
       "renderSec": 0.71
     },
     {
-      "sceneId": "SCENE_02_BLOODLINE_VOW",
-      "shortCode": "02 \u2022 BLOODLINE VOW",
-      "chapterTitle": "THE BLOODLINE AWAKENS",
+      "sceneId": "SCENE_02_FIRST_EBB",
+      "shortCode": "02 \u2022 EBB VOW",
+      "chapterTitle": "THE EBB AWAKENS",
       "arena": "assets/models/arenas/node_01_river_bridge.glb",
       "zone": "ZONE_A",
       "sirisAnim": "skill_sovereign_wrath",
@@ -68,9 +68,9 @@
       "renderSec": 4.47
     },
     {
-      "sceneId": "SCENE_03_PLAYER_DEATH_MIDCASTLE",
+      "sceneId": "SCENE_03_THE_FLOOD",
       "shortCode": "03 \u2022 FALLEN SCION",
-      "chapterTitle": "A BLOODLINE BROKEN",
+      "chapterTitle": "A EBB BROKEN",
       "arena": "assets/models/arenas/node_02_drawbridge_tree.glb",
       "zone": "ZONE_A",
       "sirisAnim": "Death_Collapse",
@@ -85,9 +85,9 @@
       "renderSec": 4.31
     },
     {
-      "sceneId": "SCENE_04A_THRONE_CONFRONTATION_FIRST",
+      "sceneId": "SCENE_04A_LANTERN_FIRST",
       "shortCode": "04A \u2022 THRONE FIRST",
-      "chapterTitle": "THE THRONE OF THE GOD KING",
+      "chapterTitle": "THE THRONE OF THE KEEPER",
       "arena": "assets/models/arenas/node_11_throne_room.glb",
       "zone": "ZONE_C_STORM",
       "sirisAnim": "idle_marshal_stand",
@@ -104,9 +104,9 @@
       "renderSec": 2.86
     },
     {
-      "sceneId": "SCENE_04B_THRONE_CONFRONTATION_REBORN",
+      "sceneId": "SCENE_04B_LANTERN_NEW_KEEPER",
       "shortCode": "04B \u2022 RAIDRIAR REBORN",
-      "chapterTitle": "THE DEATHLESS SOVEREIGN",
+      "chapterTitle": "THE LAMP COURT SOVEREIGN",
       "arena": "assets/models/arenas/node_11_throne_room.glb",
       "zone": "ZONE_C_STORM",
       "sirisAnim": "Stepback_Retreat",
@@ -123,7 +123,7 @@
       "renderSec": 0.46
     },
     {
-      "sceneId": "SCENE_04C_THRONE_PLAYER_DEFEAT",
+      "sceneId": "SCENE_04C_BLEACHED",
       "shortCode": "04C \u2022 THRONE DEFEAT",
       "chapterTitle": "THE CYCLE ENDURES",
       "arena": "assets/models/arenas/node_11_throne_room.glb",
@@ -142,7 +142,7 @@
       "renderSec": 0.52
     },
     {
-      "sceneId": "SCENE_05_JOIN_ME_DISARM_PROMPT",
+      "sceneId": "SCENE_05_THE_LENS",
       "shortCode": "05 \u2022 JOIN ME CHOICE",
       "chapterTitle": "THE SOVEREIGN'S GAMBIT",
       "arena": "assets/models/arenas/node_11_throne_room.glb",
@@ -161,9 +161,9 @@
       "renderSec": 0.49
     },
     {
-      "sceneId": "SCENE_05A_ENDING_A_COMPLIANCE",
-      "shortCode": "05A \u2022 ENDING A",
-      "chapterTitle": "ENDING A \u2022 CHAMPION OF THE THRONE",
+      "sceneId": "SCENE_05A_ENDING_TEND",
+      "shortCode": "05A \u2022 ENDING: TEND",
+      "chapterTitle": "ENDING: TEND \u2022 CHAMPION OF THE THRONE",
       "arena": "assets/models/arenas/node_11_throne_room.glb",
       "zone": "ZONE_C",
       "sirisAnim": "talk_nod_listen",
@@ -180,7 +180,7 @@
       "renderSec": 0.53
     },
     {
-      "sceneId": "SCENE_05B_REFUSE_JOIN_PHASE_2",
+      "sceneId": "SCENE_05B_BREAK_PHASE_2",
       "shortCode": "05B \u2022 DEFIANCE",
       "chapterTitle": "DEFIANCE OF THE SACRIFICE",
       "arena": "assets/models/arenas/node_11_throne_room.glb",
@@ -199,9 +199,9 @@
       "renderSec": 0.47
     },
     {
-      "sceneId": "SCENE_06_ENDING_B_USURPER",
-      "shortCode": "06 \u2022 ENDING B",
-      "chapterTitle": "ENDING B \u2022 THE USURPER",
+      "sceneId": "SCENE_06_ENDING_BREAK",
+      "shortCode": "06 \u2022 ENDING: BREAK",
+      "chapterTitle": "ENDING: BREAK \u2022 THE LENS-BREAKER",
       "arena": "assets/models/arenas/node_11_throne_room.glb",
       "zone": "ZONE_C",
       "sirisAnim": "skill_sovereign_wrath",
@@ -219,8 +219,8 @@
       "renderSec": 0.86
     },
     {
-      "sceneId": "SCENE_07A_OBELISK_ACTIVATE",
-      "shortCode": "07A \u2022 OBELISK SEAL",
+      "sceneId": "SCENE_07A_TIDE_DOOR",
+      "shortCode": "07A \u2022 TIDE DOOR SEAL",
       "chapterTitle": "THE SUBTERRANEAN SEAL",
       "arena": "assets/models/arenas/node_14a_obelisk_rotunda.glb",
       "zone": "ZONE_D",
@@ -240,9 +240,9 @@
       "renderSec": 3.08
     },
     {
-      "sceneId": "SCENE_07B_KUERO_INTRO",
-      "shortCode": "07B \u2022 SOUL CELL I",
-      "chapterTitle": "SOUL CELL I \u2022 KUERO",
+      "sceneId": "SCENE_07B_TALLYWIFE",
+      "shortCode": "07B \u2022 THROAT VAULT I",
+      "chapterTitle": "THROAT VAULT I \u2022 KUERO",
       "arena": "assets/models/arenas/node_15_soul_cell_kuero.glb",
       "zone": "ZONE_D_SOUL_CELL",
       "sirisAnim": "Draw_Unsheathe",
@@ -257,9 +257,9 @@
       "renderSec": 2.56
     },
     {
-      "sceneId": "SCENE_07C_GORTOEL_INTRO",
-      "shortCode": "07C \u2022 SOUL CELL II",
-      "chapterTitle": "SOUL CELL II \u2022 GORTOEL",
+      "sceneId": "SCENE_07C_WINDLASS",
+      "shortCode": "07C \u2022 THROAT VAULT II",
+      "chapterTitle": "THROAT VAULT II \u2022 GORTOEL",
       "arena": "assets/models/arenas/node_16_soul_cell_gortoel.glb",
       "zone": "ZONE_D_SOUL_CELL",
       "sirisAnim": "Equip_Shield_Brace",
@@ -274,9 +274,9 @@
       "renderSec": 2.74
     },
     {
-      "sceneId": "SCENE_07D_EALOSEUM",
-      "shortCode": "07D \u2022 SOUL CELL III",
-      "chapterTitle": "SOUL CELL III \u2022 EALOSEUM",
+      "sceneId": "SCENE_07D_BRINER",
+      "shortCode": "07D \u2022 THROAT VAULT III",
+      "chapterTitle": "THROAT VAULT III \u2022 EALOSEUM",
       "arena": "assets/models/arenas/node_17_soul_cell_ealoseum.glb",
       "zone": "ZONE_D_SOUL_CELL",
       "sirisAnim": "talk_emphatic",
@@ -291,9 +291,9 @@
       "renderSec": 2.63
     },
     {
-      "sceneId": "SCENE_08A_ZEROMECH_INTRO",
-      "shortCode": "08A \u2022 ZERO MECH",
-      "chapterTitle": "THE REBIRTH CHAMBER",
+      "sceneId": "SCENE_08A_BELLMAN",
+      "shortCode": "08A \u2022 BELLMAN",
+      "chapterTitle": "THE ROOT",
       "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
       "zone": "ZONE_D_REBIRTH",
       "sirisAnim": "Idle_Combat",
@@ -308,7 +308,7 @@
       "renderSec": 2.46
     },
     {
-      "sceneId": "SCENE_08B_ARCHARIN_REVEAL",
+      "sceneId": "SCENE_08B_THE_ROOT",
       "shortCode": "08B \u2022 ARCHARIN",
       "chapterTitle": "BLOOD OF THE ANCESTOR",
       "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
@@ -325,9 +325,9 @@
       "renderSec": 1.51
     },
     {
-      "sceneId": "SCENE_08C_EARTH_MOON_HOLOGRAM",
+      "sceneId": "SCENE_08C_DAWN_CAUSEWAY",
       "shortCode": "08C \u2022 TRUE AWAKENING",
-      "chapterTitle": "ENDING C \u2022 AWAKENING",
+      "chapterTitle": "ENDING: THE ROOT \u2022 AWAKENING",
       "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
       "zone": "ZONE_D_DAWN",
       "sirisAnim": "talk_explain",

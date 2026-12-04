@@ -31,20 +31,20 @@
   - `Magic_Cast_Rune`: arcane left-hand channel + torso recoil + elemental projection burst!
   - `Stab` (`STAB_OPPORTUNITY`): committed lunging two-step thrust + clean extraction!
   - `Draw_Unsheathe` / `Sheathe_Stow` / `Equip_*`: crisp blade flourish, shield forearm lock, helm visor check, armor shoulder roll.
-  - Titan Heavies, Shield Bashes, Kicks, Grabs, Disarms (`Giant` 1st & 2nd weapon drop!), and Boss Intros/Deaths (`Raidriar`, `Zero Mech`, `Archarin`).
+  - Wrecker Heavies, Shield Bashes, Kicks, Grabs, Disarms (`Giant` 1st & 2nd weapon drop!), and Boss Intros/Deaths (`the Keeper`, `Bellman`, `the Cantor`).
 
 ### Pillar B — Human-Playable Speed, Reaction Windows & Tactile Pacing
 - **Human Reaction Benchmark (`220ms–280ms` visual-motor reaction floor)**:
-  - No Titan attack may go from neutral to unreactable damage faster than a real human can read its telegraph (`>= 480ms` light / `>= 680ms` medium / `>= 900ms` heavy windups, with clear silhouette windup separation between Left, Right, Overhead, Underhand, Shield Bash, and Stepback!).
+  - No Wrecker attack may go from neutral to unreactable damage faster than a real human can read its telegraph (`>= 480ms` light / `>= 680ms` medium / `>= 900ms` heavy windups, with clear silhouette windup separation between Left, Right, Overhead, Underhand, Shield Bash, and Stepback!).
   - Parry window, Dodge commitment/invulnerability overlap, Shield block responsiveness, `SWORD_CLASH_QTE` tap rate (`<= 5.5 taps/sec` required to win comfortably), `STAB_OPPORTUNITY` reticle duration (`>= 1.35s`) & radius (`>= 48px`), and `MAGIC_RUNE_CANVAS` stroke tolerance must all pass a **Human-Constrained Bot Mode (`?bot=human&human_latency=250`)** that enforces a `250ms` perceptual delay + realistic swipe/tap cadence!
 
 ### Pillar C — AAA Dark-Fantasy Environment, Sky, Architecture & Individual Item Craft
 - **Sky & Atmosphere**: Crisp `2048+` equirectangular dark-fantasy storm/sunset/eclipse skies with horizon depth, subtle atmospheric fog, shadow-casting directional sun, rim separation, and warm/cool point-light contrast (zero washed-out bloom or flat grey stone).
-- **Buildings & Arenas (`NODE_00..NODE_18`)**: Beveled Gothic arches, weathered ashlar mortar relief, carved columns, cracked flagstones with specular puddle/wear variation, banners, chains, dungeon obelisk & glowing soul cages, Throne Room solar/astral dais, and Sci-Fi Rebirth Chamber vault.
+- **Buildings & Arenas (`NODE_00..NODE_18`)**: Beveled Gothic arches, weathered ashlar mortar relief, carved columns, cracked flagstones with specular puddle/wear variation, banners, chains, dungeon obelisk & glowing soul cages, Lantern solar/astral dais, and Sci-Fi Root vault.
 - **Individual Props & 156 Gear Meshes**: Distinct silhouettes, metallic/roughness contrast between polished blade edges, fuller grooves, engraved crossguards, leather-wrapped grips,宝石/emissive runes, chests, potions, keys, and gold bags.
 
 ### Pillar D — 100% Modular Armor & Socket Integrity (Zero Overlay / Clipping Glitches)
-- Every one of Siris's **9 modular headless armors (`siris_arm_01..09.glb`)** paired across all **41 helmets (`hlm_01..41.glb`)**, **54 weapons (`wpn_01..54.glb`)**, and **29 shields (`shd_01..29.glb`)** must:
+- Every one of Renn's **9 modular headless armors (`siris_arm_01..09.glb`)** paired across all **41 helmets (`hlm_01..41.glb`)**, **54 weapons (`wpn_01..54.glb`)**, and **29 shields (`shd_01..29.glb`)** must:
   - Swap cleanly in-place with **zero double-armor or double-helmet rendering**,
   - Seat `HeadMount` flush into the dark-maille gorget collar (`0` floating neck gap, `0` chin/cheek penetration),
   - Grip `WeaponMountR` inside closed curled fingers behind the crossguard (`0` blade-in-forearm),
@@ -53,25 +53,25 @@
   - Exhibit `0` limb/bicep/thigh twist-tearing across extreme combat poses.
 
 ### Pillar E — Crisp, Zero-Bug UI Across All 14 Screens
-- Zero overlapping HUD pills/buttons, readable dark-gold/cyan IB1 AAA framing, smooth transitions, accurate stat/mastery/XP bars, working turntable drag, working audio/options controls, and clean touch hitboxes at both `932x430` iPhone landscape and desktop viewports.
+- Zero overlapping HUD pills/buttons, readable dark-gold/cyan Ebbsworn AAA framing, smooth transitions, accurate stat/mastery/XP bars, working turntable drag, working audio/options controls, and clean touch hitboxes at both `932x430` iPhone landscape and desktop viewports.
 
 ### Pillar F — Complete Playable Story & Every Baked Cutscene (`0.0s` to Credits)
-- Every single story beat, Pangean dialogue subtitle + synthesized dark-fantasy voice line, camera rail, and 3D character acting animation baked and verified:
-  1. `SCENE_01` Prologue Approach & Tutorial Dark Knight -> `SCENE_02` Raidriar Execution (`NODE_00`),
-  2. Secret Negative Bloodline (`-1`) if defeated in Prologue -> `RESTART CASTLE`,
-  3. `"20 YEARS LATER — BLOODLINE X"` generational transition & Siris's vow at Citadel Gate (`NODE_01`),
-  4. All Upper Castle & Dungeon forks, 3D chests/gold/potions/keys,
-  5. Dungeon Ebbsworn Obelisk (`NODE_13`) -> 3 Deathless Soul Cells (`Kuero`, `Gortoel`, `Ealoseum` intros & duels),
-  6. Throne Room (`NODE_11`): Raidriar taunt -> Phase 1 duel -> `<= 33% HP` Disarm Cutscene -> Diegetic 3D Choice (**Ending A**: Tap Raidriar `"Join Me"` vs **Ending B**: Tap Fallen Sword -> Phase 2 duel -> Raidriar execution -> `BEACONS` planetary hologram -> Credits -> Store Dead Reckoning unlock),
-  7. Rebirth Chamber (`NODE_18`): Dead Reckoning pedestal unlock -> `Zero Mech` reveal & duel -> Zero-Heal `Archarin` reveal & duel -> Ancestor lineage twist -> **Ending C** `EARTH_MOON` shattered moon hologram -> New Game+ vs Continue Cycle,
+- Every single story beat, Skerrant dialogue subtitle + synthesized dark-fantasy voice line, camera rail, and 3D character acting animation baked and verified:
+  1. `SCENE_01` Prologue Approach & Tutorial Shingle Reeve -> `SCENE_02` the Keeper Execution (`NODE_00`),
+  2. Secret Spring Tides (`-1`) if defeated in Prologue -> `RESTART CLIMB`,
+  3. `"20 TIDES UNDER — EBB X"` generational transition & Renn's vow at Stack Gate (`NODE_01`),
+  4. All Upper Stack & Throat forks, 3D chests/gold/potions/keys,
+  5. Throat Ebbsworn Tide Door (`NODE_13`) -> 3 Lamp Court Throat vaults (`the Tallywife`, `the Windlass`, `the Briner` intros & duels),
+  6. Lantern (`NODE_11`): the Keeper taunt -> Phase 1 duel -> `<= 33% HP` Disarm Cutscene -> Diegetic 3D Choice (**Ending: Tend**: Tap the Keeper `TEND` vs **Ending: Break**: Tap Fallen Sword -> Phase 2 duel -> the Keeper execution -> `FLOOR_GLOW` planetary hologram -> Credits -> Store Dead Reckoning unlock),
+  7. Root (`NODE_18`): Dead Reckoning pedestal unlock -> `Bellman` reveal & duel -> Zero-Heal `the Cantor` reveal & duel -> Ancestor lineage twist -> **Ending: The Root** `COAST_LIGHT` shattered moon hologram -> New Game+ vs Continue Cycle,
   8. `v1.2` Survivor Arena waves & `v1.3` 1v1 Play-as-Titan Arena PvP.
 
 ---
 
 ## 2. 24-Cycle Escalating Depth Schedule (30-Min Cron x 24 = 12 Hours)
 - **Cycles 01–04 (Hours 0–2)**: Gold Reference Benchmark Plates + Full V5.2 Live `22/22 PASS` Baseline + Deep Biomechanical Combat Animation Overhaul (hip/spine torque, weight shifts, `HY-Motion-1.0` / `Kimodo` motion synthesis experiments, heavy combo/Super/Magic/Stab spectacle & pizzazz).
-- **Cycles 05–08 (Hours 2–4)**: Human Reaction & Speed Calibration (`250ms` human-latency playtest bot mode, Titan windup silhouette readability, hitstop/camera shake/slash arc feel, clash/stab/rune tuning).
+- **Cycles 05–08 (Hours 2–4)**: Human Reaction & Speed Calibration (`250ms` human-latency playtest bot mode, Wrecker windup silhouette readability, hitstop/camera shake/slash arc feel, clash/stab/rune tuning).
 - **Cycles 09–12 (Hours 4–6)**: Exhaustive `9 x 41` Modular Armor/Helmet/Weapon/Shield Matrix Audit & Mesh/PBR Craft Upgrade (inspecting all 9 armors, 41 helms, hero blades & shields, fixing any micro-seam or proportion weak spot).
 - **Cycles 13–16 (Hours 6–8)**: AAA Dark-Fantasy Environments, Skies, Lighting & Props (`NODE_00..NODE_18` architecture bevels, stone/floor/metal 4K-grade normal/ORM detail, sky panoramas, volumetric/rim lighting, interactive 3D chests/potions/pedestals).
-- **Cycles 17–20 (Hours 8–10)**: Full Story, Baked Cutscene Choreography & Local Neural Pangean Voice/Audio Pass (upgrading every cutscene camera & 3D character performance, synthesizing expressive Pangean voice lines with cached local TTS models, verifying Endings A, B, C, Negative Bloodline, Dungeon Soul Cells, Survivor & PvP).
+- **Cycles 17–20 (Hours 8–10)**: Full Story, Baked Cutscene Choreography & Local Neural Skerrant Voice/Audio Pass (upgrading every cutscene camera & 3D character performance, synthesizing expressive Skerrant voice lines with cached local TTS models, verifying Endings A, B, C, Spring Tide, Throat Throat vaults, Survivor & PvP).
 - **Cycles 21–24 (Hours 10–12)**: Ultra-Fine Micro-Polish, Cross-Viewport (`932x430` iPhone + `1440x900` Mac) UI/UX Audit, Performance (`60–120fps` budget), & Final Back-to-Back Full Human Bot Marathon Sign-Off on `main`.

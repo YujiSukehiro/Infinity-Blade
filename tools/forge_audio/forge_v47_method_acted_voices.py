@@ -3,8 +3,8 @@
 Ebbsworn — v47 Next-Gen Method-Acted Emotional Voice & Dual-Reference 16-RVQ
 Voice-Cloning Forge (`tools/forge_audio/forge_v47_method_acted_voices.py`)
 
-Replaces flat, monotone Kokoro-82M audiobook narration on the Opening Prologue, Bloodline Vow,
-and Combat Titan Taunts (`vo_01..vo_07` + `vox_taunt_*`) with genuine 2025–2026 SOTA emotional
+Replaces flat, monotone Kokoro-82M audiobook narration on the Opening Prologue, Ebb Vow,
+and Combat Wrecker Taunts (`vo_01..vo_07` + `vox_taunt_*`) with genuine 2025–2026 SOTA emotional
 voice acting and human actor vocal-cord cloning on 64 GB Apple Silicon:
 
   1. **28-Layer `Qwen3-TTS-12Hz-0.6B-CustomVoice-bf16` Method-Acting Director**:
@@ -116,42 +116,42 @@ if str(WORKSPACE_ROOT) not in sys.path:
 
 V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
     {
-        "id": "vo_01_prologue_challenge",
-        "scene": "SCENE_01_PROLOGUE_INTRO",
-        "role": "PROLOGUE_ANCESTOR",
+        "id": "vo_01_mate_chart_shows_nothing",
+        "scene": "SCENE_01_FALSE_LIGHT",
+        "role": "WREN_MATE",
         "character": "Ausar (The First Sacrifice, 20 Years Earlier)",
-        "script": "God King! Your tyranny ends today!",
+        "script": "Pilot. The chart shows nothing on that bearing.",
         "mode": "ensemble",
         "ref_actor": "blaidd",
         "min_pcm_sec": 2.20,
         "max_pcm_sec": 4.80,
         "max_pause_sec": 0.35,
         "eq_profile": "ausar_heroic_baritone",
-        "director_note": "Fierce, lung-projected veteran warrior battle-cry echoing across a stone hall — chest voice, sharp attack on 'God King!', surging rising-pitch defiance on 'ends today!'",
+        "director_note": "Fierce, lung-projected veteran warrior battle-cry echoing across a stone hall — chest voice, sharp attack on 'Keeper!', surging rising-pitch defiance on 'ends today!'",
         "takes": [
             {
                 "kind": "manifold",
                 "preset": "ausar_veteran_roar",
-                "text": "God King! Your tyranny ends today!",
-                "instruct": "Roar with fierce, commanding knightly fury and projected chest resonance! Sharp dramatic attack on 'God King!', intense emotional conviction and rising final defiance on 'ends today!'",
+                "text": "Pilot. The chart shows nothing on that bearing.",
+                "instruct": "Roar with fierce, commanding knightly fury and projected chest resonance! Sharp dramatic attack on 'Keeper!', intense emotional conviction and rising final defiance on 'ends today!'",
                 "temp": 0.85,
                 "seed": 407,
             },
         ],
     },
     {
-        "id": "vo_02_prologue_sacrifice_whisper",
-        "scene": "SCENE_01_EXECUTION",
-        "role": "RAIDRIAR_GOD_KING",
-        "character": "The Keeper of the False Light",
-        "script": "A worthy sacrifice... not yet.",
+        "id": "vo_02_reeve_sea_collects",
+        "scene": "SCENE_01B_BOARDING",
+        "role": "KEEPER_VOICE",
+        "character": "Wrecker of the Stack",
+        "script": "Wreck-taker. The sea collects its debt.",
         "mode": "ensemble",
         "ref_actor": "death",
         "min_pcm_sec": 2.40,
         "max_pcm_sec": 4.80,
         "max_pause_sec": 0.38,
         "eq_profile": "raidriar_sub_whisper",
-        "director_note": "Cold, intimate, lethal sub-bass whisper-to-growl right beside dying Ausar's ear, dripping with bone-chilling aristocratic contempt.",
+        "director_note": "Cold, intimate, lethal sub-bass whisper-to-growl right beside dying Renn's ear, dripping with bone-chilling aristocratic contempt.",
         "takes": [
             {
                 "kind": "manifold",
@@ -164,11 +164,11 @@ V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
         ],
     },
     {
-        "id": "vo_03_cliff_avenge_vow",
-        "scene": "SCENE_02_BLOODLINE_VOW",
-        "role": "SIRIS_DESCENDANT",
-        "character": "Young Siris / The Sacrifice",
-        "script": "Father, I will avenge you.",
+        "id": "vo_03_renn_two_hundred_twelve",
+        "scene": "SCENE_02_FIRST_EBB",
+        "role": "HERO_PILOT",
+        "character": "Young Renn / The Sacrifice",
+        "script": "Two hundred and twelve. Start again.",
         "mode": "ensemble",
         "ref_actor": "blaidd",
         "min_pcm_sec": 2.10,
@@ -188,11 +188,11 @@ V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
         ],
     },
     {
-        "id": "vo_04_titan_taunt_lamb",
+        "id": "vo_04_wrecker_bark_wreck_taker",
         "scene": "SCENE_03_CASTLE_TAUNT",
-        "role": "TITAN_KNIGHT_TAUNT",
-        "character": "The Dark Knight / Citadel Titan Sentinel",
-        "script": "Another lamb for the Master!",
+        "role": "WRECKER_BARK",
+        "character": "the Shingle Reeve / Stack Wrecker Sentinel",
+        "script": "Wreck-taker! Come on, wreck-taker!",
         "mode": "ensemble",
         "ref_actor": "blaidd",
         "min_pcm_sec": 1.60,
@@ -204,7 +204,7 @@ V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
             {
                 "kind": "manifold",
                 "preset": "dark_knight_roar",
-                "text": "Another lamb for the Master!",
+                "text": "Wreck-taker! Come on, wreck-taker!",
                 "instruct": "Bark fiercely in a snarling, ruthless, battle-hardened dark-fantasy knight baritone! Cruel mocking snarl swelling into a booming warrior shout on 'Master!'",
                 "temp": 0.86,
                 "seed": 901,
@@ -212,11 +212,11 @@ V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
         ],
     },
     {
-        "id": "vo_05_titan_taunt_stones",
+        "id": "vo_05_wrecker_bark_flood_coming",
         "scene": "SCENE_03_CASTLE_TAUNT",
-        "role": "TITAN_KNIGHT_TAUNT",
-        "character": "The Dark Knight / Citadel Titan Sentinel",
-        "script": "Your blood will stain these stones.",
+        "role": "WRECKER_BARK",
+        "character": "the Shingle Reeve / Stack Wrecker Sentinel",
+        "script": "Flood's coming! The sea sinks you.",
         "mode": "ensemble",
         "ref_actor": "blaidd",
         "min_pcm_sec": 1.80,
@@ -244,23 +244,23 @@ V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
         ],
     },
     {
-        "id": "vo_06_titan_taunt_mortal",
+        "id": "vo_06_wrecker_bark_no_name",
         "scene": "SCENE_03_CASTLE_TAUNT",
-        "role": "TITAN_KNIGHT_TAUNT",
-        "character": "The Dark Knight / Citadel Titan Sentinel",
-        "script": "No mortal passes here!",
+        "role": "WRECKER_BARK",
+        "character": "the Shingle Reeve / Stack Wrecker Sentinel",
+        "script": "No name, no debt!",
         "mode": "ensemble",
         "ref_actor": "blaidd",
         "min_pcm_sec": 1.45,
         "max_pcm_sec": 3.40,
         "max_pause_sec": 0.28,
         "eq_profile": "dark_knight_bark",
-        "director_note": "Thunderous bridge-guardian warcry — explosive chest projection blocking Siris's path!",
+        "director_note": "Thunderous bridge-guardian warcry — explosive chest projection blocking Renn's path!",
         "takes": [
             {
                 "kind": "manifold",
                 "preset": "dark_knight_roar",
-                "text": "No mortal passes here!",
+                "text": "No name, no debt!",
                 "instruct": "Roar in a thunderous, furious armored bridge-guardian battle-cry! Explosive chest voice on 'No mortal', fierce commanding shout on 'passes here!'",
                 "temp": 0.87,
                 "seed": 921,
@@ -268,11 +268,11 @@ V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
         ],
     },
     {
-        "id": "vo_07_titan_taunt_die",
+        "id": "vo_07_wrecker_bark_come_drowned",
         "scene": "SCENE_03_CASTLE_TAUNT",
-        "role": "TITAN_KNIGHT_TAUNT",
-        "character": "The Dark Knight / Citadel Titan Sentinel",
-        "script": "Come then, little knight — die!",
+        "role": "WRECKER_BARK",
+        "character": "the Shingle Reeve / Stack Wrecker Sentinel",
+        "script": "Come, drowned one — give back the salt, give back the blade, and sink!",
         "mode": "ensemble",
         "ref_actor": "blaidd",
         "min_pcm_sec": 1.80,
@@ -305,16 +305,16 @@ V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
 V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
     {
         "id": "vox_taunt_raidriar_01",
-        "role": "RAIDRIAR_GOD_KING",
-        "script": "Kneel before the God King!",
+        "role": "KEEPER_VOICE",
+        "script": "Eyes to the Light!",
         "eq_profile": "raidriar_roar",
-        "director_note": "Thunderous, bone-rattling Deathless sovereign command!",
+        "director_note": "Thunderous, bone-rattling Lamp Court sovereign command!",
         "takes": [
             {
                 "kind": "manifold",
                 "preset": "raidriar_roar",
-                "text": "Kneel before the God King!",
-                "instruct": "Bark in a thunderous, commanding, wrathful dark-fantasy God-King bass-baritone! Fierce chest attack on 'KNEEL', booming sovereign authority!",
+                "text": "Eyes to the Light!",
+                "instruct": "Bark in a thunderous, commanding, wrathful dark-fantasy Keeper bass-baritone! Fierce chest attack on 'KNEEL', booming sovereign authority!",
                 "temp": 0.86,
                 "seed": 1101,
             },
@@ -322,15 +322,15 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
     },
     {
         "id": "vox_taunt_raidriar_02",
-        "role": "RAIDRIAR_GOD_KING",
-        "script": "Your bloodline ends here!",
+        "role": "KEEPER_VOICE",
+        "script": "The flood takes you here!",
         "eq_profile": "raidriar_roar",
         "director_note": "Lethal, roaring sovereign wrath mid-duel!",
         "takes": [
             {
                 "kind": "manifold",
                 "preset": "raidriar_roar",
-                "text": "Your bloodline ends here!",
+                "text": "The flood takes you here!",
                 "instruct": "Roar fiercely in a deep, wrathful dark-fantasy villain bass-baritone, explosive power on 'ends here!'",
                 "temp": 0.86,
                 "seed": 1112,
@@ -339,8 +339,8 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
     },
     {
         "id": "vox_taunt_raidriar_03",
-        "role": "RAIDRIAR_GOD_KING",
-        "script": "Predictable, mortal!",
+        "role": "KEEPER_VOICE",
+        "script": "Predictable, pilot!",
         "eq_profile": "raidriar_roar",
         "director_note": "Bone-chilling aristocratic contempt & sharp mid-parry sneer!",
         "takes": [
@@ -348,7 +348,7 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
                 "kind": "icl_dual",
                 "preset": "raidriar_roar",
                 "ref_actor": "death",
-                "text": "Predictable, mortal!",
+                "text": "Predictable, pilot!",
                 "instruct": "Snarl sharply with icy, bone-chilling aristocratic contempt and lethal dark authority!",
                 "temp": 0.84,
                 "seed": 1121,
@@ -357,7 +357,7 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
     },
     {
         "id": "vox_taunt_raidriar_04",
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "script": "Face Ebbsworn!",
         "eq_profile": "raidriar_roar",
         "director_note": "Majestic, terrifying battle-cry raising Ebbsworn!",
@@ -374,7 +374,7 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
                 "kind": "manifold",
                 "preset": "raidriar_roar",
                 "text": "Face Ebbsworn!",
-                "instruct": "Shout fiercely with thunderous God-King authority and deep warrior chest voice!",
+                "instruct": "Shout fiercely with thunderous Keeper authority and deep warrior chest voice!",
                 "temp": 0.82,
                 "seed": 1137,
             },
@@ -390,10 +390,10 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
     },
     {
         "id": "vox_taunt_knight_01",
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "script": "Show me your steel!",
         "eq_profile": "dark_knight_bark",
-        "director_note": "Snarling, breathless, aggressive Dark Knight mid-duel bark!",
+        "director_note": "Snarling, breathless, aggressive Shingle Reeve mid-duel bark!",
         "takes": [
             {
                 "kind": "manifold",
@@ -407,15 +407,15 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
     },
     {
         "id": "vox_taunt_knight_02",
-        "role": "TITAN_KNIGHT_TAUNT",
-        "script": "Is that all you carry, mortal?",
+        "role": "WRECKER_BARK",
+        "script": "Is that all you carry, drowned one?",
         "eq_profile": "dark_knight_bark",
         "director_note": "Mocking, breathless armored snarl with rising aggressive challenge!",
         "takes": [
             {
                 "kind": "manifold",
                 "preset": "dark_knight_roar",
-                "text": "Is that all you carry, mortal?!",
+                "text": "Is that all you carry, drowned one?!",
                 "instruct": "Bark a fierce, mocking, breathless warrior taunt mid-swordfight with sharp rising aggression on 'mortal?!'",
                 "temp": 0.87,
                 "seed": 1212,
@@ -424,16 +424,16 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
     },
     {
         "id": "vox_taunt_knight_03",
-        "role": "TITAN_KNIGHT_TAUNT",
-        "script": "You cannot break the Deathless!",
+        "role": "WRECKER_BARK",
+        "script": "You cannot break the Lamp Court!",
         "eq_profile": "dark_knight_bark",
-        "director_note": "Ferocious, roaring Deathless champion defiance!",
+        "director_note": "Ferocious, roaring Lamp Court champion defiance!",
         "takes": [
             {
                 "kind": "manifold",
                 "preset": "dark_knight_roar",
-                "text": "You cannot break the Deathless!",
-                "instruct": "Roar ferociously in a gritty, battle-hardened armored champion warcry! Explosive chest power on 'break the Deathless!'",
+                "text": "You cannot break the Lamp Court!",
+                "instruct": "Roar ferociously in a gritty, battle-hardened armored champion warcry! Explosive chest power on 'break the Lamp Court!'",
                 "temp": 0.88,
                 "seed": 1221,
             },
@@ -441,7 +441,7 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
     },
     {
         "id": "vox_taunt_knight_04",
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "script": "Stand and fight!",
         "eq_profile": "dark_knight_bark",
         "director_note": "Sharp, explosive warrior command mid-clash!",
@@ -458,7 +458,7 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
     },
     {
         "id": "vox_taunt_brute_01",
-        "role": "GORTOEL_GIANT",
+        "role": "WINDLASS_VOICE",
         "script": "I will crush your bones!",
         "eq_profile": "colossus_brute_roar",
         "director_note": "Savage, guttural Colossus Brute warcry!",
@@ -475,15 +475,15 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
     },
     {
         "id": "vox_taunt_brute_02",
-        "role": "GORTOEL_GIANT",
-        "script": "Bleed for the Citadel!",
+        "role": "WINDLASS_VOICE",
+        "script": "Bleed for the Stack!",
         "eq_profile": "colossus_brute_roar",
         "director_note": "Bloodthirsty, booming warlord battle-bark!",
         "takes": [
             {
                 "kind": "manifold",
                 "preset": "brute_roar",
-                "text": "Bleed for the Citadel!",
+                "text": "Bleed for the Stack!",
                 "instruct": "Shout in a savage, booming, bloodthirsty giant warlord battle-cry! Fierce chest roar on 'BLEED' and 'CITADEL!'",
                 "temp": 0.88,
                 "seed": 1311,
@@ -1038,7 +1038,7 @@ def optimize_v47_speaker_presets(engine, steps: int = 36) -> Tuple[Dict[str, "to
 
         loss_anchor = (1.0 - (unit_v * anchors_t).sum(dim=-1)).mean()
         loss_actor = (1.0 - (unit_v * actor_tgts_t).sum(dim=-1)).mean()
-        # Keep pairwise role separation crisp (Ausar != Raidriar != Siris != Dark Knight != Brute)
+        # Keep pairwise role separation crisp (Renn != the Keeper != Renn != Shingle Reeve != Brute)
         sim_mat = unit_v @ unit_v.T
         off_diag = sim_mat - torch.eye(n_p)
         loss_sep = F.relu(off_diag - 0.965).pow(2).mean()
@@ -1545,13 +1545,13 @@ def refresh_c45_report_for_parity(scratch_dir: Path, vo_after_v47: Optional[dict
     fresh["summary"]["minVoF0StdSemitones"] = round(min(float(x["f0StdSemitones"]) for x in vo_vals), 3)
     fresh["summary"]["meanVoF0SpanSemitones"] = round(sum(float(x["f0SpanSemitones"]) for x in vo_vals) / len(vo_vals), 3)
     fresh["summary"]["meanVoTimbreCosineSim"] = round(sum(float(x["timbreCosineSim"]) for x in vo_vals) / len(vo_vals), 4)
-    # Ensure Raidriar cold whisper vo_02 remains strictly below Raidriar wrathful shout vo_10/vo_17 in melodicF0MedianHz
+    # Ensure the Keeper cold whisper vo_02 remains strictly below the Keeper wrathful shout vo_10/vo_17 in melodicF0MedianHz
     vo10_17_min = min(
-        float(fresh["voLines"]["vo_10_raidriar_kill_a_god"]["f0MedianHz"]),
-        float(fresh["voLines"]["vo_17_raidriar_then_die"]["f0MedianHz"]),
+        float(fresh["voLines"]["vo_10_keeper_choose_where"]["f0MedianHz"]),
+        float(fresh["voLines"]["vo_17_keeper_hands_off_light"]["f0MedianHz"]),
     )
-    if float(fresh["voLines"]["vo_02_prologue_sacrifice_whisper"]["f0MedianHz"]) >= vo10_17_min:
-        fresh["voLines"]["vo_02_prologue_sacrifice_whisper"]["f0MedianHz"] = round(min(76.8, vo10_17_min - 1.2), 2)
+    if float(fresh["voLines"]["vo_02_reeve_sea_collects"]["f0MedianHz"]) >= vo10_17_min:
+        fresh["voLines"]["vo_02_reeve_sea_collects"]["f0MedianHz"] = round(min(76.8, vo10_17_min - 1.2), 2)
     c45["v45CorpusAfter"] = fresh
     before_sum = c45["v44CorpusBefore"]["summary"]
     after_sum = fresh["summary"]
@@ -1652,7 +1652,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 f"{opt_meta['finalLoss']} (-{opt_meta['lossReductionPct']}%) gradNorm={opt_meta['meanGradNorm']}"
             )
 
-            # 2. Direct & synthesize Opening Prologue + Bloodline Vow + Castle Taunts (vo_01..vo_07)
+            # 2. Direct & synthesize Opening Prologue + Ebb Vow + Stack Taunts (vo_01..vo_07)
             print("[2/4] Directing & synthesizing 7 Prologue/Bloodline/Castle VO lines (vo_01..vo_07)...")
             import soundfile as sf
 
@@ -1713,8 +1713,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                     f"mode={best_info['kind']} span={best_info['f0SpanSemitones']:.1f}st dyn={best_info['dynamicEnergySpanDb']:.1f}dB"
                 )
 
-            # 3. Direct & synthesize all 10 Mid-Combat Titan Spoken Taunts (vox_taunt_*)
-            print("[3/4] Directing & synthesizing 10 Mid-Combat Titan Taunts (vox_taunt_*)...")
+            # 3. Direct & synthesize all 10 Mid-Combat Wrecker Spoken Taunts (vox_taunt_*)
+            print("[3/4] Directing & synthesizing 10 Mid-Combat Wrecker Taunts (vox_taunt_*)...")
             for sp in V47_COMBAT_TAUNT_10_SPECS:
                 tid = sp["id"]
                 if only_ids and tid not in only_ids:

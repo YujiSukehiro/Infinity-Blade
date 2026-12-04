@@ -1,5 +1,5 @@
 /**
- * Ebbsworn v48 — Playable Prologue Phase-2 Dark Knight Enrage Overdrive
+ * Ebbsworn v48 — Playable Prologue Phase-2 Shingle Reeve Enrage Overdrive
  * & Video-Clock-Locked Cutscene Voice Sync Suite (`tests/test_prologue_enrage_and_cutscene_sync_v48.mjs`)
  * Exclusive Owner: @prologue-enrage
  */
@@ -279,10 +279,10 @@ function chooseParryDir(swing) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 1. Playable Phase-2 Dark Knight Enrage Overdrive & Shield-Shatter Disarm   */
+/* 1. Playable Phase-2 Shingle Reeve Enrage Overdrive & Shield-Shatter Disarm   */
 /* -------------------------------------------------------------------------- */
 
-test('1. Landing 2 real parry counter-hits in NODE_00 triggers Playable Dark Knight Enrage Overdrive, shatters shield, disarms Ausar at 1 HP, and launches SCENE_01_EXECUTION', async () => {
+test('1. Landing 2 real parry counter-hits in NODE_00 triggers Playable Shingle Reeve Enrage Overdrive, shatters shield, disarms Renn at 1 HP, and launches SCENE_01B_BOARDING', async () => {
   const { canvas, uiRoot } = createMockDOM();
   const game = new InfinityBladeGame({
     canvas,
@@ -308,7 +308,7 @@ test('1. Landing 2 real parry counter-hits in NODE_00 triggers Playable Dark Kni
   game.ui.emit('START_CAMPAIGN', {});
   await new Promise((r) => setTimeout(r, 30));
   assert.equal(game.phase, 'CUTSCENE');
-  assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_01_PROLOGUE_INTRO');
+  assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_01_FALSE_LIGHT');
 
   game.ui.emit('CUTSCENE_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 30));
@@ -316,7 +316,7 @@ test('1. Landing 2 real parry counter-hits in NODE_00 triggers Playable Dark Kni
   assert.equal(game.slot.currentNodeId, 'NODE_00');
   assert.equal(game._prologueEnrageTriggered, false);
 
-  // Genuine Phase-1 combat: parry/dodge Dark Knight's chain until BREAK_STUN_WINDOW opens!
+  // Genuine Phase-1 combat: parry/dodge Shingle Reeve's chain until BREAK_STUN_WINDOW opens!
   let guardFrames = 0;
   let handledSwing = null;
   while (game.combatFSM.state !== DUEL_STATES.BREAK_STUN_WINDOW && guardFrames < 900) {
@@ -351,7 +351,7 @@ test('1. Landing 2 real parry counter-hits in NODE_00 triggers Playable Dark Kni
 
   const shockwavesBeforeEnrage = game._groundShockwavesTriggered;
 
-  // Land 2 counter slashes -> MUST NOT abruptly end fight; MUST trigger Dark Knight Enrage Overdrive!
+  // Land 2 counter slashes -> MUST NOT abruptly end fight; MUST trigger Shingle Reeve Enrage Overdrive!
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   game.combatFSM.slashBuffer.reset();
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
@@ -359,19 +359,19 @@ test('1. Landing 2 real parry counter-hits in NODE_00 triggers Playable Dark Kni
   assert.equal(game.phase, 'COMBAT', 'NODE_00 must stay in live playable COMBAT when Enrage Overdrive begins');
   assert.equal(game._prologueEnrageTriggered, true);
   assert.equal(game.combatFSM.prologueEnrageActive, true);
-  assert.equal(game.combatFSM.titan.minHP, 1, 'Enraged Dark Knight must have minHP = 1');
+  assert.equal(game.combatFSM.titan.minHP, 1, 'Enraged Shingle Reeve must have minHP = 1');
   assert.equal(game._lastBossEnrageAura?.intensity, 1.0);
   assert.equal(game._lastBossEnrageAura?.palette, 'RAGE_CRIMSON');
-  assert.equal(game._lastPrologueEnrageBanner, 'DARK KNIGHT ENRAGED — UNSTOPPABLE FURY!');
+  assert.equal(game._lastPrologueEnrageBanner, 'THE REEVE IS ROUSED — UNSTOPPABLE FURY!');
   assert.ok(game._groundShockwavesTriggered > shockwavesBeforeEnrage, 'Enrage roar must spawn a ground shockwave');
   assert.ok(vocalLog.includes('TITAN_ENRAGE'), 'Enrage roar must fire TITAN_ENRAGE vocal');
   assert.ok(sfxLog.includes('titan_swing_colossus'), 'Enrage roar must fire titan_swing_colossus SFX');
 
-  // Verify Dark Knight is unkillable & stagger-immune during Enrage Overdrive
+  // Verify Shingle Reeve is unkillable & stagger-immune during Enrage Overdrive
   game.combatFSM._applyDamageToTitan(999_999, { source: 'SLASH' });
-  assert.ok(game.combatFSM.titan.hp >= 1, 'Enraged Dark Knight must remain unkillable (hp >= 1)');
+  assert.ok(game.combatFSM.titan.hp >= 1, 'Enraged Shingle Reeve must remain unkillable (hp >= 1)');
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 5);
-  assert.notEqual(game.combatFSM.state, DUEL_STATES.BREAK_STUN_WINDOW, 'Enraged Dark Knight must be stagger-immune');
+  assert.notEqual(game.combatFSM.state, DUEL_STATES.BREAK_STUN_WINDOW, 'Enraged Shingle Reeve must be stagger-immune');
 
   // Verify PROLOGUE_ENRAGE_OVERDRIVE_CHAIN speeds (1.45x..1.65x) & GUARD_CRUSH_UNBLOCKABLE crimson glints
   assert.equal(PROLOGUE_ENRAGE_OVERDRIVE_CHAIN.length, 3);
@@ -380,7 +380,7 @@ test('1. Landing 2 real parry counter-hits in NODE_00 triggers Playable Dark Kni
     assert.equal(strike.blockBehavior, 'GUARD_CRUSH_UNBLOCKABLE');
   }
 
-  // Hold Shield Block into the Enraged Greatsword Combo -> shatters shield, batters Ausar to 1 HP, triggers "DISARMED!" + 0.35s hitstop -> SCENE_01_EXECUTION!
+  // Hold Shield Block into the Enraged Greatsword Combo -> shatters shield, batters Renn to 1 HP, triggers "DISARMED!" + 0.35s hitstop -> SCENE_01B_BOARDING!
   game.combatFSM.handleIntent({ type: 'BLOCK_START' });
   let sawCrimsonGlint = false;
   let sawShieldShattered = false;
@@ -397,7 +397,7 @@ test('1. Landing 2 real parry counter-hits in NODE_00 triggers Playable Dark Kni
       sawShieldShattered = true;
     }
     if (game.combatFSM?.prologueDisarmTriggered) {
-      assert.equal(game.combatFSM.player.hp, 1, 'Ausar must drop to 1 HP (never 0 / generic defeat) on Disarm Climax');
+      assert.equal(game.combatFSM.player.hp, 1, 'Renn must drop to 1 HP (never 0 / generic defeat) on Disarm Climax');
       assert.equal(game._lastPrologueDisarmCallout, 'DISARMED!');
       sawDisarmedAt1HP = true;
     }
@@ -407,12 +407,12 @@ test('1. Landing 2 real parry counter-hits in NODE_00 triggers Playable Dark Kni
   assert.equal(sawShieldShattered, true, 'Holding block against Enrage Overdrive must shatter shield');
   assert.equal(sawDisarmedAt1HP, true, 'Expected 1 HP DISARMED! climax before cutscene transition');
   assert.ok(enrageFrames * FIXED_DT <= 5.5, `Enrage Overdrive + 0.35s disarm must finish in <= 5.5s (got ${(enrageFrames * FIXED_DT).toFixed(2)}s)`);
-  assert.equal(game.phase, 'CUTSCENE', 'Disarm climax must transition cleanly into SCENE_01_EXECUTION');
-  assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_01_EXECUTION');
+  assert.equal(game.phase, 'CUTSCENE', 'Disarm climax must transition cleanly into SCENE_01B_BOARDING');
+  assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_01B_BOARDING');
   assert.equal(game.ui.activeScreen, UI_SCREENS.CUTSCENE);
   assert.notEqual(game.ui.activeScreen, UI_SCREENS.DEFEAT, 'Must NEVER show generic DEFEAT modal after Enrage starts');
   assert.equal(game.slot.prologueCompleted, true);
-  assert.equal(game._lastBossEnrageAura?.intensity, 0.0, 'Enrage aura must reset cleanly when SCENE_01_EXECUTION starts');
+  assert.equal(game._lastBossEnrageAura?.intensity, 0.0, 'Enrage aura must reset cleanly when SCENE_01B_BOARDING starts');
 
   game.destroy();
 });
@@ -421,8 +421,8 @@ test('1. Landing 2 real parry counter-hits in NODE_00 triggers Playable Dark Kni
 /* 2. God-Tier Player Dodging Early Swings + Pre-Enrage Defeat Preservation   */
 /* -------------------------------------------------------------------------- */
 
-test('2. God-tier player dodging first 2 enraged swings still gets overwhelmed & disarmed on Swing 3 (<=5.5s), while pre-enrage NODE_00 defeat preserves Negative Bloodline contract', async () => {
-  // Part A: Pre-enrage lethal hit in NODE_00 still triggers BATTLE_DEFEAT (Negative Bloodline -1 contract)
+test('2. God-tier player dodging first 2 enraged swings still gets overwhelmed & disarmed on Swing 3 (<=5.5s), while pre-enrage NODE_00 defeat preserves Spring Tide contract', async () => {
+  // Part A: Pre-enrage lethal hit in NODE_00 still triggers BATTLE_DEFEAT (Spring Tide -1 contract)
   const { canvas: cPre, uiRoot: uPre } = createMockDOM();
   const preGame = new InfinityBladeGame({
     canvas: cPre,
@@ -487,7 +487,7 @@ test('2. God-tier player dodging first 2 enraged swings still gets overwhelmed &
   assert.ok(frames * FIXED_DT <= 5.5, `Expected disarm climax within <= 5.5s, got ${(frames * FIXED_DT).toFixed(2)}s`);
   assert.equal(game._lastPrologueDisarmCallout, 'DISARMED!');
   assert.equal(game.phase, 'CUTSCENE');
-  assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_01_EXECUTION');
+  assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_01B_BOARDING');
 
   // Re-entering NODE_00 resets _prologueEnrageTriggered to false
   game.slot.prologueCompleted = false;
@@ -541,11 +541,11 @@ test('3. CutscenePlayer pauses beat timers while <video> buffers over Wi-Fi, loc
   player.mount(root);
 
   player.playScene({
-    id: 'SCENE_01_EXECUTION',
+    id: 'SCENE_01B_BOARDING',
     preserveLineDurations: true,
     lines: [
-      { voiceId: null, speaker: 'Raidriar', pangean: '', english: 'Enough!', durationSec: 0.32 },
-      { voiceId: null, speaker: 'Ausar', pangean: '', english: 'My son... avenge us!', durationSec: 0.32 },
+      { voiceId: null, speaker: 'the Keeper', pangean: '', english: 'Enough!', durationSec: 0.32 },
+      { voiceId: null, speaker: 'Renn', pangean: '', english: 'Pilot... keep the roll!', durationSec: 0.32 },
     ],
   });
 
@@ -564,7 +564,7 @@ test('3. CutscenePlayer pauses beat timers while <video> buffers over Wi-Fi, loc
   vid.paused = false;
   vid.dispatchEvent({ type: 'playing' });
 
-  // Advance video clock past Beat 0 (0.32s) -> Beat 1 ("My son... avenge us!")
+  // Advance video clock past Beat 0 (0.32s) -> Beat 1 ("Pilot... keep the roll!")
   vid.currentTime = 0.36;
   vid.dispatchEvent({ type: 'timeupdate' });
   assert.equal(player.lineIndex, 1, 'timeupdate past beatStartOffsets[1] must advance cleanly to Beat 1');
@@ -586,38 +586,38 @@ test('3. CutscenePlayer pauses beat timers while <video> buffers over Wi-Fi, loc
   assert.equal(events.some((e) => e.act === 'CUTSCENE_COMPLETE' && e.payload.skipped === false), true);
   player.destroy();
 
-  // Also verify clean 5-shot SCENE_01_PROLOGUE_INTRO & 4-shot SCENE_01_EXECUTION hook configuration & restore
-  const savedIntroDurs = [...VEO_CINEMA_BEAT_DURATIONS.SCENE_01_PROLOGUE_INTRO];
-  const savedIntroSubs = [...VEO_CINEMA_SUBTITLES.SCENE_01_PROLOGUE_INTRO];
-  const savedIntroVidDur = VEO_CINEMA_VIDEO_DURATIONS.SCENE_01_PROLOGUE_INTRO;
-  const savedExecDurs = [...VEO_CINEMA_BEAT_DURATIONS.SCENE_01_EXECUTION];
-  const savedExecSubs = [...VEO_CINEMA_SUBTITLES.SCENE_01_EXECUTION];
-  const savedExecVidDur = VEO_CINEMA_VIDEO_DURATIONS.SCENE_01_EXECUTION;
+  // Also verify clean 5-shot SCENE_01_FALSE_LIGHT & 4-shot SCENE_01B_BOARDING hook configuration & restore
+  const savedIntroDurs = [...VEO_CINEMA_BEAT_DURATIONS.SCENE_01_FALSE_LIGHT];
+  const savedIntroSubs = [...VEO_CINEMA_SUBTITLES.SCENE_01_FALSE_LIGHT];
+  const savedIntroVidDur = VEO_CINEMA_VIDEO_DURATIONS.SCENE_01_FALSE_LIGHT;
+  const savedExecDurs = [...VEO_CINEMA_BEAT_DURATIONS.SCENE_01B_BOARDING];
+  const savedExecSubs = [...VEO_CINEMA_SUBTITLES.SCENE_01B_BOARDING];
+  const savedExecVidDur = VEO_CINEMA_VIDEO_DURATIONS.SCENE_01B_BOARDING;
 
   try {
-    configureVeoCinemaScene('SCENE_01_PROLOGUE_INTRO', {
+    configureVeoCinemaScene('SCENE_01_FALSE_LIGHT', {
       beatDurations: [2.5, 2.5, 2.8, 2.4, 2.3],
       subtitles: [
-        { e: 'For ages, the Deathless ruled over mortals...' },
-        { e: 'Until one warrior dared enter the Dark Citadel.' },
-        { s: 'Ausar', e: 'God King! Your tyranny ends today!' },
-        { s: 'Raidriar', e: 'Dark Knight — break him.' },
+        { e: 'For ages, the Lamp Court ruled over mortals...' },
+        { e: 'Until one warrior dared enter the Garrow Stack.' },
+        { s: 'Renn', e: 'Pilot. The chart shows nothing on that bearing.' },
+        { s: 'the Keeper', e: 'Shingle Reeve — break him.' },
         { e: '' },
       ],
       videoDurationSec: 12.5,
     });
-    configureVeoCinemaScene('SCENE_01_EXECUTION', {
+    configureVeoCinemaScene('SCENE_01B_BOARDING', {
       beatDurations: [1.8, 2.2, 2.6, 3.4],
       subtitles: [
         { e: '' },
-        { s: 'Raidriar', e: 'Enough!' },
-        { s: 'Raidriar', e: 'Brave... yet foolish.' },
-        { s: 'Ausar', e: 'My son... avenge us!' },
+        { s: 'the Keeper', e: 'Enough!' },
+        { s: 'the Keeper', e: 'The sea collects its debt.' },
+        { s: 'Renn', e: 'Pilot... keep the roll!' },
       ],
       videoDurationSec: 10.0,
     });
 
-    for (const sid of ['SCENE_01_PROLOGUE_INTRO', 'SCENE_01_EXECUTION']) {
+    for (const sid of ['SCENE_01_FALSE_LIGHT', 'SCENE_01B_BOARDING']) {
       const sched = compileCinemaVideoBeatSchedule(sid);
       const uiComp = compileCutsceneForUI(CUTSCENES[sid]);
       assert.equal(sched.beats.length, VEO_CINEMA_BEAT_DURATIONS[sid].length);
@@ -634,12 +634,12 @@ test('3. CutscenePlayer pauses beat timers while <video> buffers over Wi-Fi, loc
       p2.destroy();
     }
   } finally {
-    configureVeoCinemaScene('SCENE_01_PROLOGUE_INTRO', {
+    configureVeoCinemaScene('SCENE_01_FALSE_LIGHT', {
       beatDurations: savedIntroDurs,
       subtitles: savedIntroSubs,
       videoDurationSec: savedIntroVidDur,
     });
-    configureVeoCinemaScene('SCENE_01_EXECUTION', {
+    configureVeoCinemaScene('SCENE_01B_BOARDING', {
       beatDurations: savedExecDurs,
       subtitles: savedExecSubs,
       videoDurationSec: savedExecVidDur,
@@ -761,9 +761,9 @@ test('4. All 18 cutscenes (SCENE_01..SCENE_08C) activate native master audio, en
   });
   holdPlayer.mount(holdRoot);
   holdPlayer.playScene({
-    id: 'SCENE_04C_THRONE_PLAYER_DEFEAT',
+    id: 'SCENE_04C_BLEACHED',
     hasNativeVideoAudio: false,
-    lines: [{ voiceId: 'custom_wifi_vo', speaker: 'Raidriar', pangean: 'Test', english: 'Test', durationSec: 0.31 }],
+    lines: [{ voiceId: 'custom_wifi_vo', speaker: 'the Keeper', pangean: 'Test', english: 'Test', durationSec: 0.31 }],
   });
   await new Promise((r) => setTimeout(r, 420));
   assert.equal(completed, false, 'Must NOT chop off opt-out cutscene while WebAudio _activeVoiceSrc is still speaking');

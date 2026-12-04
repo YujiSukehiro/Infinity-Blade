@@ -28,7 +28,7 @@ const routes=getBranchRouteDescriptors(nodeId,saveSlot,{onlyUnlocked:true}).filt
 for(const rt of routes){pois.push({id:rt.targetNodeId,linkId:rt.linkId,category:POI_CATEGORIES.ROUTE,subKind:rt.iconCategory,label:rt.label,destinationTitle:rt.destinationTitle,worldAnchor:[...rt.worldAnchor],isUnlocked:rt.isUnlocked,});
 }
 if(encounterAlive&&node.encounter){const tPos=node.encounter.titanSpawnPos||[0,0,-1.2];
-pois.push({id:node.encounter.fixedTitanId||node.encounter.fixedTitanIdBL1||node.encounter.titanPool?.[0]||'titan',category:POI_CATEGORIES.DUEL,subKind:node.encounter.isBoss?'boss_duel':'titan_duel',label:'Challenge Titan',worldAnchor:[tPos[0],tPos[1]+1.35,tPos[2]],titanSpawnPos:[...tPos],playerCombatPos:[...(node.encounter.playerCombatPos||[0,0,0.85])],isUnlocked:true,});
+pois.push({id:node.encounter.fixedTitanId||node.encounter.fixedTitanIdBL1||node.encounter.titanPool?.[0]||'titan',category:POI_CATEGORIES.DUEL,subKind:node.encounter.isBoss?'boss_duel':'titan_duel',label:'Challenge Wrecker',worldAnchor:[tPos[0],tPos[1]+1.35,tPos[2]],titanSpawnPos:[...tPos],playerCombatPos:[...(node.encounter.playerCombatPos||[0,0,0.85])],isUnlocked:true,});
 }
 return pois;
 }
@@ -163,7 +163,7 @@ if(enforceGuardCleared&&
 chestCategory==='ornate'&&
 node.encounter&&
 !run.clearedEncounterNodes.includes(nodeId)
-){const msg='DEFEAT GUARDIAN TITAN FIRST';
+){const msg='DEFEAT GUARDIAN WRECKER FIRST';
 onFeedback?.(msg,{chestId:chest.id,nodeId,chestCategory,reason:'GUARD_ALIVE'});
 return{opened:false,reason:'GUARD_ALIVE',feedback:msg,chestId:chest.id,chestCategory,keyConsumed:0,remainingKeys:getSkeletonKeyCount(slot),reward:null,};
 }
@@ -203,7 +203,7 @@ if(node.chest&&!openedChests.has(node.chest.id)){const chestCategory=normalizeCh
 const requiresSkeletonKey=chestCategory==='ornate';
 out.push({id:node.chest.id,kind:'chest',chestCategory,label:requiresSkeletonKey?'ORNATE CHEST':'WOODEN CHEST',position:[...node.chest.position],panHint:node.chest.panHint||'',requiresSkeletonKey,canOpenNow:!requiresSkeletonKey||keyCount>=1,lockHint:requiresSkeletonKey&&keyCount<1?LOCKED_ORNATE_CHEST_FEEDBACK:null,});
 }
-if(node.obelisk&&!obeliskUnlocked){out.push({id:node.obelisk.id||'obelisk_14a',kind:'obelisk',chestCategory:null,label:ownsIB?'INSERT DEAD RECKONING':'ANCIENT OBELISK SLOT',position:[...node.obelisk.position],panHint:'Center of The Tide Door',requiresSkeletonKey:false,requiresInfinityBlade:true,canOpenNow:ownsIB,lockHint:ownsIB?null:'Requires Dead Reckoning (wpn_43) to unseal the Ancient Obelisk',});
+if(node.obelisk&&!obeliskUnlocked){out.push({id:node.obelisk.id||'obelisk_14a',kind:'obelisk',chestCategory:null,label:ownsIB?'INSERT DEAD RECKONING':'TIDE DOOR KEYWAY',position:[...node.obelisk.position],panHint:'Center of The Tide Door',requiresSkeletonKey:false,requiresInfinityBlade:true,canOpenNow:ownsIB,lockHint:ownsIB?null:'Requires Dead Reckoning (wpn_43) to open the Tide Door',});
 }
 const spawned=saveSlot?.currentRun?.spawnedPickupsByNode?.[nodeId]||[];
 for(const p of spawned){if(p.collected)continue;
@@ -237,22 +237,22 @@ let lockHint=null;
 let requiresInfinityBlade=false;
 if(link.targetNodeId==='NODE_14A'){if(!runState.obeliskUnlocked){requiresInfinityBlade=true;
 lockHint=ownsIB
-?'Insert Dead Reckoning at the Obelisk Pedestal to unseal Soul Cells'
-:'Dead Reckoning required to unseal the Obelisk seal';
+?'Fit Dead Reckoning to the Tide Door to open the Throat'
+:'Dead Reckoning required to open the Tide Door';
 }
 }else if(link.condition==='obelisk_unlocked_and_kuero_alive'||
 link.condition==='obelisk_unlocked_and_gortoel_alive'||
 link.condition==='obelisk_unlocked_and_ealoseum_alive'
 ){if(!runState.obeliskUnlocked){requiresInfinityBlade=true;
-lockHint='Locked — Dead Reckoning required for Obelisk seal';
-}else if(isCleared){lockHint='Soul Cell Deathless King already slain';
+lockHint='Locked — Dead Reckoning required for the Tide Door';
+}else if(isCleared){lockHint='Throat officer already slain';
 }
 }else if(link.condition==='all_soul_cells_cleared'){if(!runState.obeliskUnlocked){requiresInfinityBlade=true;
-lockHint='Locked — Dead Reckoning required for Obelisk seal & all 3 Soul Cells';
-}else if(!(cells.kuero&&cells.gortoel&&cells.ealoseum)){lockHint='Locked — Defeat Kuero, Gortoel, and Ealoseum in the 3 Soul Cells';
+lockHint='Locked — Dead Reckoning required for the Tide Door & all 3 Throat vaults';
+}else if(!(cells.kuero&&cells.gortoel&&cells.ealoseum)){lockHint='Locked — Defeat the Tallywife, the Windlass, and the Briner in the 3 Throat vaults';
 }
-}else if(link.condition==='bloodline_gte_2'&&!isUnlocked){lockHint='Locked on Bloodline 1 — Unlocks on Bloodline 2+ (Stone Well Dungeon route)';
-}else if(link.condition==='balcony1_not_visited_this_run'&&visitedSet.has('NODE_03B')){lockHint='Quarter Gallery already visited this Bloodline';
+}else if(link.condition==='bloodline_gte_2'&&!isUnlocked){lockHint='Locked on Ebb 1 — Unlocks on Ebb 2+ (Tide Well route to the Throat)';
+}else if(link.condition==='balcony1_not_visited_this_run'&&visitedSet.has('NODE_03B')){lockHint='Quarter Gallery already visited this Ebb';
 }
 return Object.freeze({linkId:link.id,sourceNodeId:node.id,targetNodeId:link.targetNodeId,label:link.label,destinationTitle:targetNode?targetNode.name:link.targetNodeId,roomTitle:targetNode?targetNode.name:link.targetNodeId,destinationZone:targetNode?targetNode.zone:null,iconCategory,emblemGlyph,forkId:link.forkId||null,condition:link.condition,worldAnchor:Object.freeze([...(link.worldAnchor||[0,1.4,-6.0])]),isUnlocked,isCleared,requiresInfinityBlade,lockHint,});
 });
@@ -296,31 +296,31 @@ let requiredMilestone=null;
 if(type==='default_starter'){primaryPath='STARTER_LOADOUT';
 secondaryPaths=['STORE_PURCHASE','WOODEN_CHEST_DROP','ORNATE_CHEST_DROP'];
 sourceNodeId='NODE_01';
-requiredMilestone='Bloodline 1 Start (equipped automatically; re-purchasable in Store)';
+requiredMilestone='Ebb 1 Start (equipped automatically; re-purchasable in Store)';
 }else if(type==='store'){primaryPath='STORE_PURCHASE';
 secondaryPaths=[];
 if(item.price<=85_000)secondaryPaths.push('WOODEN_CHEST_DROP');
 if(item.price<=350_000)secondaryPaths.push('ORNATE_CHEST_DROP');
-requiredMilestone='Bloodline 1+ Standard Store';
+requiredMilestone='Ebb 1+ Standard Store';
 }else if(type==='boss_kill_store'){primaryPath='GOD_KING_BOSS_STORE_UNLOCK';
 sourceNodeId='NODE_11';
-requiredMilestone='Defeat God King Raidriar (titan_07) in NODE_11 -> Store (514,900 Gold)';
+requiredMilestone='Defeat the Keeper (titan_07) in NODE_11 -> Store (514,900 Gold)';
 }else if(type==='boss_drop_free'){const cellMeta=SOUL_CELL_DROP_BY_BOSS_ID[rule.bossId]||null;
 primaryPath='SOUL_CELL_BOSS_FREE_DROP';
 sourceNodeId=cellMeta?.nodeId||null;
 requiredMilestone=cellMeta
-?`Unseal NODE_14A Obelisk with wpn_43 -> Defeat ${cellMeta.bossName} (${rule.bossId}) in ${cellMeta.nodeId}`
-:'Soul Cell Boss Drop';
+?`Open NODE_14A Tide Door with wpn_43 -> Defeat ${cellMeta.bossName} (${rule.bossId}) in ${cellMeta.nodeId}`
+:'Throat Boss Drop';
 }else if(type==='negative_bloodline_10'){primaryPath='NEGATIVE_BLOODLINE_10_STORE_UNLOCK';
 secondaryPaths=['NEGATIVE_BLOODLINE_LOANOUT'];
 sourceNodeId='NODE_00';
-requiredMilestone='Prologue Death -> Negative Bloodlines -1..-10 (loaned -1..-10; permanently in Store at BL -10)';
+requiredMilestone='Prologue Death -> Spring Tides -1..-10 (loaned -1..-10; permanently in Store at BL -10)';
 }else if(type==='ng_plus'){primaryPath='NEW_GAME_PLUS_1_STORE_UNLOCK';
 sourceNodeId='NODE_18';
-requiredMilestone='Defeat Zero Mech & Archarin in NODE_18 (Ending C) -> Enter NewGame+ (ngPlusCycle >= 1)';
+requiredMilestone='Defeat the Bellman & the Cantor in NODE_18 (Ending: The Root) -> Enter NewGame+ (ngPlusCycle >= 1)';
 }else if(type==='ng_plus_2'){primaryPath='NEW_GAME_PLUS_2_STORE_UNLOCK';
 sourceNodeId='NODE_18';
-requiredMilestone='Complete NewGame+ Ending C -> Enter NewGame++ (ngPlusCycle >= 2)';
+requiredMilestone='Complete NewGame+ Ending: The Root -> Enter NewGame++ (ngPlusCycle >= 2)';
 }
 const isOrphan=!primaryPath;
 const isOwned=slot
@@ -401,7 +401,7 @@ collectPickup(anchorId,nodeId=this.slot?.currentNodeId){return collectExploratio
 activateObelisk(){syncSlotOwnedItemTables(this.slot);
 const res=activateObeliskInDungeon(this.slot);
 if(res.unlocked){this.renderer?.animatePropOpen?.('obelisk_14a','obelisk');
-this._emitFeedback('ANCIENT OBELISK UNSEALED',{unlockedNodeIds:res.unlockedNodeIds});
+this._emitFeedback('TIDE DOOR OPENED',{unlockedNodeIds:res.unlockedNodeIds});
 }else{this._emitFeedback(res.message,{reason:'REQUIRES_INFINITY_BLADE'});
 }
 return res;

@@ -313,7 +313,7 @@ NEURAL_MATERIAL_SPECS: List[NeuralMaterialSpec] = [
         seed=4713,
         prompt=(
             "Seamless tileable PBR texture scan, 90-degree top-down orthographic view, "
-            "carved black volcanic obsidian Deathless armor surface, glassy conchoidal facets with glowing crimson ember fissures"
+            "carved black volcanic obsidian Lamp Court armor surface, glassy conchoidal facets with glowing crimson ember fissures"
         ),
         rough_range=(0.09, 0.48),
         metal_range=(0.70, 0.94),
@@ -370,7 +370,7 @@ NEURAL_MATERIAL_SPECS: List[NeuralMaterialSpec] = [
         seed=4717,
         prompt=(
             "Seamless tileable PBR texture scan, 90-degree top-down orthographic view, "
-            "brushed Deathless titanium-ivory ballistic ceramic plating with precision micro-bevel seams"
+            "brushed Lamp Court titanium-ivory ballistic ceramic plating with precision micro-bevel seams"
         ),
         rough_range=(0.14, 0.54),
         metal_range=(0.22, 0.82),

@@ -18,42 +18,42 @@
       "zeroRawVeoSpeechBleed": true,
       "maxPostAacPeakAcrossAll8Files": 0.8285,
       "files": {
-        "public/assets/audio/cutscenes/SCENE_01_PROLOGUE_INTRO.m4a": {
+        "public/assets/audio/cutscenes/SCENE_01_FALSE_LIGHT.m4a": {
           "durationSec": 34.875,
           "postAacPeak": 0.8151,
           "rmsDbfs": -15.59,
           "faststartMoovBeforeMdat": true,
           "pass": true
         },
-        "public/assets/audio/cutscenes/SCENE_01_EXECUTION.m4a": {
+        "public/assets/audio/cutscenes/SCENE_01B_BOARDING.m4a": {
           "durationSec": 15.375,
           "postAacPeak": 0.7873,
           "rmsDbfs": -16.35,
           "faststartMoovBeforeMdat": true,
           "pass": true
         },
-        "public/assets/audio/cutscenes/SCENE_02_BLOODLINE_VOW.m4a": {
+        "public/assets/audio/cutscenes/SCENE_02_FIRST_EBB.m4a": {
           "durationSec": 9.0,
           "postAacPeak": 0.7971,
           "rmsDbfs": -17.41,
           "faststartMoovBeforeMdat": true,
           "pass": true
         },
-        "public/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4": {
+        "public/assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4": {
           "durationSec": 34.875,
           "postAacPeak": 0.8161,
           "rmsDbfs": -15.59,
           "faststartMoovBeforeMdat": true,
           "pass": true
         },
-        "public/assets/video/cutscenes/SCENE_01_EXECUTION.mp4": {
+        "public/assets/video/cutscenes/SCENE_01B_BOARDING.mp4": {
           "durationSec": 15.375,
           "postAacPeak": 0.8129,
           "rmsDbfs": -16.01,
           "faststartMoovBeforeMdat": true,
           "pass": true
         },
-        "public/assets/video/cutscenes/SCENE_02_BLOODLINE_VOW.mp4": {
+        "public/assets/video/cutscenes/SCENE_02_FIRST_EBB.mp4": {
           "durationSec": 9.0,
           "postAacPeak": 0.8285,
           "rmsDbfs": -17.4,
@@ -91,14 +91,14 @@
     "A3_layerUniformityAndOptics": {
       "passed": true,
       "sceneFrames": {
-        "SCENE_01_PROLOGUE_INTRO": 837,
-        "SCENE_01_EXECUTION": 369,
-        "SCENE_02_BLOODLINE_VOW": 216
+        "SCENE_01_FALSE_LIGHT": 837,
+        "SCENE_01B_BOARDING": 369,
+        "SCENE_02_FIRST_EBB": 216
       },
       "maxFootContactJitterPx": {
-        "SCENE_01_PROLOGUE_INTRO": 0.7792,
-        "SCENE_01_EXECUTION": 0.8196,
-        "SCENE_02_BLOODLINE_VOW": 0.3641
+        "SCENE_01_FALSE_LIGHT": 0.7792,
+        "SCENE_01B_BOARDING": 0.8196,
+        "SCENE_02_FIRST_EBB": 0.3641
       },
       "maxGreyHaloRatio": 0.0,
       "sameAxisZoomResets": 0,
@@ -137,12 +137,12 @@
     }
   },
   "sha256": {
-    "public/assets/audio/cutscenes/SCENE_01_PROLOGUE_INTRO.m4a": "4e1ff46282237605770ec377e786be93e5e2993182d3e4cacdeebbe4673fc037",
-    "public/assets/audio/cutscenes/SCENE_01_EXECUTION.m4a": "eee6849acf71ebe57475211cf3af43f2f2ac776a266df888d514be851d6f136c",
-    "public/assets/audio/cutscenes/SCENE_02_BLOODLINE_VOW.m4a": "d71bd934e01f8ecf99a6582e6b8c182a2e0308a21befc57c84dcccee0d5786de",
-    "public/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4": "2c2fa3b2968768b081d199c9d90a5d2b607029f017930419352d88c0552a9fb2",
-    "public/assets/video/cutscenes/SCENE_01_EXECUTION.mp4": "b4a4a16303dcb3e51e4beca5fcba8384dda639ad51f0dc220419ae80e6109a0f",
-    "public/assets/video/cutscenes/SCENE_02_BLOODLINE_VOW.mp4": "93e778d5f97c4cbff9fd3cc8a498b46e347167076410be3f9ed1aea0c02787f4",
+    "public/assets/audio/cutscenes/SCENE_01_FALSE_LIGHT.m4a": "4e1ff46282237605770ec377e786be93e5e2993182d3e4cacdeebbe4673fc037",
+    "public/assets/audio/cutscenes/SCENE_01B_BOARDING.m4a": "eee6849acf71ebe57475211cf3af43f2f2ac776a266df888d514be851d6f136c",
+    "public/assets/audio/cutscenes/SCENE_02_FIRST_EBB.m4a": "d71bd934e01f8ecf99a6582e6b8c182a2e0308a21befc57c84dcccee0d5786de",
+    "public/assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4": "2c2fa3b2968768b081d199c9d90a5d2b607029f017930419352d88c0552a9fb2",
+    "public/assets/video/cutscenes/SCENE_01B_BOARDING.mp4": "b4a4a16303dcb3e51e4beca5fcba8384dda639ad51f0dc220419ae80e6109a0f",
+    "public/assets/video/cutscenes/SCENE_02_FIRST_EBB.mp4": "93e778d5f97c4cbff9fd3cc8a498b46e347167076410be3f9ed1aea0c02787f4",
     "public/assets/audio/music/track_10.m4a": "9eba93147c51d9c030a4b80e0d4fd3ebca83f109b54689f775d060034c9bc8fa",
     "public/assets/audio/music/track_11.m4a": "800882ad8e08428f8e194e4af3e75a7fe6ffac8a54431a0e73b0d364bce50b3c",
     "public/assets/asset_manifest.json": "8816c82322b8476844f581fb1fcbbe28669a690a3f8bc89c032d85c067541b8f",

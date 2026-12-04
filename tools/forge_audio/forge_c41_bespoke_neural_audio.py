@@ -154,7 +154,7 @@ C39_RESTORED_VOX_28: Tuple[str, ...] = (
 NEW_ARCHETYPE_VOX_3: List[dict] = [
     {
         "id": "vox_assassin_atk_01",
-        "role": "ARCHARIN_BLOOD_SLAVE",
+        "role": "CANTOR_VOICE",
         "utterance": "Hyah!",
         "target_dur": 0.46,
         "pitch_ratio": 1.07,
@@ -164,7 +164,7 @@ NEW_ARCHETYPE_VOX_3: List[dict] = [
     },
     {
         "id": "vox_assassin_hit_01",
-        "role": "ARCHARIN_BLOOD_SLAVE",
+        "role": "CANTOR_VOICE",
         "utterance": "Khah!",
         "target_dur": 0.48,
         "pitch_ratio": 1.05,
@@ -174,7 +174,7 @@ NEW_ARCHETYPE_VOX_3: List[dict] = [
     },
     {
         "id": "vox_mech_hit_01",
-        "role": "ZERO_MECH_SYNTH",
+        "role": "BELLMAN_VOICE",
         "utterance": "Grrgh!",
         "target_dur": 0.68,
         "pitch_ratio": 0.82,
@@ -276,7 +276,7 @@ TANGOFLUX_68_FOLEY_SPECS: Dict[str, Tuple[float, float, float, str]] = {
         "Single playful hollow rubber balloon bounce squeak thump, clean dry studio foley recording",
     ),
 
-    # --- D. Bespoke Titan Archetype Swings & Hits (5) ---
+    # --- D. Bespoke Wrecker Archetype Swings & Hits (5) ---
     "titan_swing_colossus": (
         0.84, 4.0, 0.78,
         "Giant colossus swinging a massive heavy wooden tree-trunk club through air with a deep rushing wind whoosh, clean dry studio foley recording",
@@ -525,7 +525,7 @@ TANGOFLUX_11_MUSIC_SPECS: List[Tuple[str, float, bool, float, str]] = [
     ),
     (
         "track_11", 22.0, True, -14.5,
-        "Climactic final God King boss battle symphony orchestra, soaring dramatic epic choir, thunderous war drums, heroic brass and intense fast strings, masterpiece film score",
+        "Climactic final Keeper boss battle symphony orchestra, soaring dramatic epic choir, thunderous war drums, heroic brass and intense fast strings, masterpiece film score",
     ),
 ]
 
@@ -1227,8 +1227,8 @@ def export_ear_verification_wavs() -> List[str]:
     shutil.rmtree(EAR_AUDIT_DIR, ignore_errors=True)
     EAR_AUDIT_DIR.mkdir(parents=True, exist_ok=True)
     samples = [
-        VO_OUT_DIR / "vo_01_prologue_challenge.m4a",
-        VO_OUT_DIR / "vo_08_raidriar_cycle.m4a",
+        VO_OUT_DIR / "vo_01_mate_chart_shows_nothing.m4a",
+        VO_OUT_DIR / "vo_08_keeper_youre_early.m4a",
         SFX_OUT_DIR / "vox_taunt_raidriar_01.m4a",
         SFX_OUT_DIR / "vox_assassin_atk_01.m4a",
         SFX_OUT_DIR / "vox_mech_hit_01.m4a",

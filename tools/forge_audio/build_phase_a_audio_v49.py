@@ -127,7 +127,7 @@ VOW_TAKE = "Knight_vowing_revenge_before_for__37520119.mp4"
 # ============================================================================
 
 SCENES: Dict[str, Dict[str, Any]] = {
-    "SCENE_01_PROLOGUE_INTRO": {
+    "SCENE_01_FALSE_LIGHT": {
         "frames": 837,
         "fadeInSec": 0.25,
         "fadeOutSec": 0.28,
@@ -153,7 +153,7 @@ SCENES: Dict[str, Dict[str, Any]] = {
             ("final_guard_slash", 34.588, SWORDS, 0.02, 0.86, 0.70, "onset"),
         ],
     },
-    "SCENE_01_EXECUTION": {
+    "SCENE_01B_BOARDING": {
         "frames": 369,
         "fadeInSec": 0.15,
         "fadeOutSec": 0.32,
@@ -176,7 +176,7 @@ SCENES: Dict[str, Dict[str, Any]] = {
             ("gauntlet_brace", 13.350, VOW_TAKE, 1.22, 1.72, 0.60, "peak"),
         ],
     },
-    "SCENE_02_BLOODLINE_VOW": {
+    "SCENE_02_FIRST_EBB": {
         "frames": 216,
         "fadeInSec": 0.20,
         "fadeOutSec": 0.28,

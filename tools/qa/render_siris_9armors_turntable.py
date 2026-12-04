@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Cycle 09 Canonical 9-Set Siris Full-Panoply 9x3 Studio Turntable Auditor
+Cycle 09 Canonical 9-Set Renn Full-Panoply 9x3 Studio Turntable Auditor
 (`tools/qa/render_siris_9armors_turntable.py`)
 
-Renders all 9 Siris Armors (`siris_arm_01..09.glb`, read-only), each equipped with its
+Renders all 9 Renn Armors (`siris_arm_01..09.glb`, read-only), each equipped with its
 canonical lore-matched Helmet (`HeadMount`), Sword (`WeaponMountR`), Shield (`ShieldMountL`),
 and Magic Ring (`ring_01_r` finger attachment + high-res corner studio inset) across:
   - Col 1: `Front` (`0 deg` Turntable — Visor, Gorget, Breastplate, Sword Bevels & Runes)
@@ -39,15 +39,15 @@ PREVIEW_ITER15_OUT = WORKSPACE / "build" / "previews" / "iter15_siris_9armors_tu
 PREVIEW_ITER17_OUT = WORKSPACE / "build" / "previews" / "iter17_siris_9armors_turntable.png"
 REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_09_siris_9armors_turntable_report.json"
 
-# Canonical 9-Panoply IB1 Progression Sets (Armor, Set Title, Helm, Weapon, Shield, Ring)
+# Canonical 9-Panoply Ebbsworn Progression Sets (Armor, Set Title, Helm, Weapon, Shield, Ring)
 CANONICAL_PANOPLIES = [
     ("arm_01", "Set 01: Original Gunmetal",   "hlm_01", "wpn_01", "shd_01", "rng_01"),
     ("arm_02", "Set 02: Classical Bronze",    "hlm_12", "wpn_04", "shd_21", "rng_02"),
     ("arm_03", "Set 03: Forged Iron",         "hlm_08", "wpn_10", "shd_02", "rng_06"),
     ("arm_04", "Set 04: Royal Crusader",      "hlm_26", "wpn_09", "shd_14", "rng_12"),
     ("arm_05", "Set 05: Adamantine Master",   "hlm_18", "wpn_45", "shd_10", "rng_14"),
-    ("arm_06", "Set 06: Helio God-King",      "hlm_23", "wpn_43", "shd_12", "rng_20"),
-    ("arm_07", "Set 07: Night Dragoor",       "hlm_11", "wpn_44", "shd_25", "rng_17"),
+    ("arm_06", "Set 06: Helio Keeper",      "hlm_23", "wpn_43", "shd_12", "rng_20"),
+    ("arm_07", "Set 07: Night Leviathan",       "hlm_11", "wpn_44", "shd_25", "rng_17"),
     ("arm_08", "Set 08: Omega XOS-7",         "hlm_30", "wpn_53", "shd_28", "rng_21"),
     ("arm_09", "Set 09: Dark Omega (-BL 10)", "hlm_31", "wpn_54", "shd_29", "rng_23"),
 ]
@@ -211,7 +211,7 @@ def main() -> None:
         if blade_head_clear_m < 0.22:
             failures.append(f"{arm_id}: bladeHeadClearanceM={blade_head_clear_m:.4f}m < 0.22m")
 
-        # Scale studio ring (`~8cm` diameter) by `0.24x` (`~19mm` true finger scale) onto Siris's right ring finger!
+        # Scale studio ring (`~8cm` diameter) by `0.24x` (`~19mm` true finger scale) onto Renn's right ring finger!
         ring_scale_mat = np.diag([0.24, 0.24, 0.24, 1.0]).astype(np.float32)
         m_ring_world = m_ring_finger @ ring_scale_mat
 

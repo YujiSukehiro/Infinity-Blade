@@ -212,7 +212,7 @@ test('All 30 canonical HUGE, MEGA, and ULTRA combo patterns evaluate with zero p
 /* 3. All 8 Magic Runes (`Ice ┐/|`, `Shield ||/∩`, `Thorne` Disambiguation)   */
 /* -------------------------------------------------------------------------- */
 
-test('MagicRuneRecognizer matches all 8 IB1 spells, alternate glyphs & disambiguates Thorne (#22)', () => {
+test('MagicRuneRecognizer matches all 8 Ebbsworn spells, alternate glyphs & disambiguates Thorne (#22)', () => {
   const rec = new MagicRuneRecognizer();
 
   const makeCircle = () => {
@@ -227,7 +227,7 @@ test('MagicRuneRecognizer matches all 8 IB1 spells, alternate glyphs & disambigu
   // 1) Fire `O`
   assert.equal(rec.recognize(makeCircle()).spellId, 'fire');
 
-  // 2) Ice: BOTH straight vertical `|` AND official IB1 Ring UI hooked corner `┐` (`Right -> Down`)
+  // 2) Ice: BOTH straight vertical `|` AND official Ebbsworn Ring UI hooked corner `┐` (`Right -> Down`)
   const iceVert = [[{ x: 240, yUp: 240 }, { x: 242, yUp: 100 }]];
   const iceHook = [[{ x: 210, yUp: 230 }, { x: 255, yUp: 230 }, { x: 255, yUp: 100 }]];
   assert.equal(rec.recognize(iceVert).spellId, 'ice');
@@ -337,7 +337,7 @@ test('Directional Dodge Matrix, Zero Stamina, Shield Bleed/Break/Repair & Parry 
   assert.deepEqual(resolveValidDodgesForSwing({ trajectory: 'Up -> Down' }), ['LEFT', 'RIGHT']);
   assert.deepEqual(resolveValidDodgesForSwing({ trajectory: 'Center (Tracking Fist)' }), []);
 
-  // Parry vector math: Opposing (`180°`) and Colinear (`0°`) pass in IB1 mode; Perpendicular (`90°`) fails!
+  // Parry vector math: Opposing (`180°`) and Colinear (`0°`) pass in Ebbsworn mode; Perpendicular (`90°`) fails!
   const lrSwing = { attackCategory: 'WEAPON_LIGHT', trajectory: 'L -> R', parryable: true };
   assert.equal(isValidParryVector(DIR_VECTORS[DIR.L], lrSwing, false), true); // Opposing
   assert.equal(isValidParryVector(DIR_VECTORS[DIR.R], lrSwing, false), true); // Colinear "Freak" parry
@@ -550,11 +550,11 @@ test('Scratch chip hit, Multi-Parry chain, Giant 1st & 2nd Weapon Disarm, Clash 
 });
 
 /* -------------------------------------------------------------------------- */
-/* 6. Raidriar Lv 100+ Immunity & 33% Choice, Finishing Bonus, 1/N XP & PvP   */
+/* 6. the Keeper Lv 100+ Immunity & 33% Choice, Finishing Bonus, 1/N XP & PvP   */
 /* -------------------------------------------------------------------------- */
 
-test('Raidriar 33% Throne Choice & Lv100+ Immunity, 1.75s Finishing Bonus, 1/N XP Split & Arena Titan PvP', () => {
-  // 1) Raidriar Lv 100+ 100% Magic & Elemental Immunity
+test('the Keeper 33% Throne Choice & Lv100+ Immunity, 1.75s Finishing Bonus, 1/N XP Split & Arena Wrecker PvP', () => {
+  // 1) the Keeper Lv 100+ 100% Magic & Elemental Immunity
   assert.equal(
     computeTitanElementMultiplier('fire', { isRaidriar: true, level: 100 }),
     0.0
@@ -564,7 +564,7 @@ test('Raidriar 33% Throne Choice & Lv100+ Immunity, 1.75s Finishing Bonus, 1/N X
     1.0
   );
 
-  // 2) Raidriar First-Kill `<= 33% HP` Throne Choice + `FINISHING BONUS!` Overkill -> Victory XP
+  // 2) the Keeper First-Kill `<= 33% HP` Throne Choice + `FINISHING BONUS!` Overkill -> Victory XP
   const bossFsm = new CombatFSM({
     playerSpec: {
       maxHP: 1800,
@@ -580,7 +580,7 @@ test('Raidriar 33% Throne Choice & Lv100+ Immunity, 1.75s Finishing Bonus, 1/N X
     },
     titanSpec: {
       id: 'titan_07',
-      name: 'Raidriar',
+      name: 'the Keeper',
       isRaidriar: true,
       isFirstRaidriarKillRun: true,
       level: 50,
@@ -590,14 +590,14 @@ test('Raidriar 33% Throne Choice & Lv100+ Immunity, 1.75s Finishing Bonus, 1/N X
   });
   bossFsm.engageCombat(true);
   bossFsm._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-  // 2 hits of 250 dmg drops Raidriar 600 -> 100 HP (`<= 33%` of 600) -> triggers Diegetic Throne Choice!
+  // 2 hits of 250 dmg drops the Keeper 600 -> 100 HP (`<= 33%` of 600) -> triggers Diegetic Throne Choice!
   bossFsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   bossFsm.slashBuffer.reset();
   bossFsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
-  assert.equal(bossFsm.state, DUEL_STATES.RAIDRIAR_THRONE_CHOICE);
+  assert.equal(bossFsm.state, DUEL_STATES.KEEPER_LENS_CHOICE);
 
   // Tap Fallen Sword to refuse servitude & enter Phase 2!
-  assert.equal(bossFsm.chooseReclaimFallenSword(), true);
+  assert.equal(bossFsm.chooseBreakTheLens(), true);
   assert.equal(bossFsm.titan.raidriarPhase2, true);
 
   // Deal finishing blow -> enters `1.75s` `FINISHING BONUS!` at `0.35x` speed!
@@ -623,7 +623,7 @@ test('Raidriar 33% Throne Choice & Lv100+ Immunity, 1.75s Finishing Bonus, 1/N X
   assert.equal(rewards.characterXPGained, 3 * expectedShare);
   assert.equal(rewards.totalDiscardedRedXP, 2 * expectedShare);
 
-  // 3) Zero Mech -> Archarin Zero-Heal Mirror-Stat Transition & Survival Armor Full-Heal
+  // 3) Bellman -> the Cantor Zero-Heal Mirror-Stat Transition & Survival Armor Full-Heal
   bossFsm.player.hp = 420;
   bossFsm.player.shieldHP = 11;
   bossFsm.initBattle(
@@ -638,7 +638,7 @@ test('Raidriar 33% Throne Choice & Lv100+ Immunity, 1.75s Finishing Bonus, 1/N X
   bossFsm.applySurvivalArmorUpgrade(34, 2); // Equip Lampwright's Rig (+34 HP) -> Full Heal!
   assert.equal(bossFsm.player.hp, 60 * 36);
 
-  // 4) Update 1.3 Human-Controlled Titan PvP Controller (`ArenaTitanController`)
+  // 4) Update 1.3 Human-Controlled Wrecker PvP Controller (`ArenaTitanController`)
   const pvpTitan = new ArenaTitanController(6, () => 0.5); // Tier 6: The God King (6 pips)
   assert.equal(pvpTitan.maxPips, 6);
   pvpTitan.setSlider(0.90); // Heavy Chop setting
@@ -782,7 +782,7 @@ test('V4 CombatFSM emits Dodge/Block lifecycle, Directional Parry clips & Guard-
   const parryCenterEvt = events.find((e) => e.type === 'PLAYER_PARRY_SUCCESS' && e.parryClip === 'Parry_Deflect');
   assert.ok(parryCenterEvt, 'Swiping Up (X=0) to parry must select Parry_Deflect');
 
-  // 5) Kill Titan -> `FINISHING_BONUS_SLASH` carries `dir`, `animClip`, and positive `damage`!
+  // 5) Kill Wrecker -> `FINISHING_BONUS_SLASH` carries `dir`, `animClip`, and positive `damage`!
   fsm.titan.hp = 10;
   fsm.hitstopTimerSec = 0;
   fsm.slashBuffer.reset();
@@ -835,11 +835,11 @@ test('V4 CombatFSM emits Dodge/Block lifecycle, Directional Parry clips & Guard-
   assert.equal(v41Fsm.state, DUEL_STATES.BREAK_STUN_WINDOW);
 });
 
-test('Cycle 01 Human-Speed Floors across all 16 ATTACK_CHAINS × 28 Titans, <=5.5 taps/s Clash, >=1.35s Stab & 3-Tier Finishers', async () => {
+test('Cycle 01 Human-Speed Floors across all 16 ATTACK_CHAINS × 28 Wreckers, <=5.5 taps/s Clash, >=1.35s Stab & 3-Tier Finishers', async () => {
   const { ATTACK_CHAINS } = await import('../public/js/combat/enemy_ai.js');
   const { TITANS_DB } = await import('../public/js/data/enemies_db.js');
 
-  // 1) Every single strike across all 16 chains × 28 Titans (including <35% HP Enrage + NG+ Bloodline 10)
+  // 1) Every single strike across all 16 chains × 28 Wreckers (including <35% HP Enrage + NG+ Ebb 10)
   //    MUST satisfy human choice-reaction floors (`>=450ms` mid-flurry / `>=480ms` lead / `>=680ms` unparryable / `>=820ms` heavy)!
   for (const titan of TITANS_DB) {
     for (const chain of Object.values(ATTACK_CHAINS)) {
@@ -886,7 +886,7 @@ test('Cycle 01 Human-Speed Floors across all 16 ATTACK_CHAINS × 28 Titans, <=5.
     }
   }
 
-  // 2) Lv 200 Zero Mech Sword Clash MUST be winnable at comfortable human `5.2 taps/sec` (`<= 5.5 taps/sec`)!
+  // 2) Lv 200 Bellman Sword Clash MUST be winnable at comfortable human `5.2 taps/sec` (`<= 5.5 taps/sec`)!
   const clashFsm = new CombatFSM({
     rng: () => 0.01,
     playerSpec: { maxHP: 2000, totalAttackStat: 100, totalShieldStat: 30 },
@@ -1008,7 +1008,7 @@ test('Cycle 03 Weapon-Weight Feel (42ms/58ms/78ms Hitstop, Ribbon Span, SFX Pitc
     assert.equal(hugeHs, expectedHs, `${wpn.name} HUGE finisher hitstop must be ${expectedHs}s`);
   }
 
-  // 2) Dual-Blade `RIG_C_DUAL` (`Kuero` `titan_21`) emits BOTH `titan_sword` AND `titan_offhand` 120Hz ribbons!
+  // 2) Dual-Blade `RIG_C_DUAL` (`the Tallywife` `titan_21`) emits BOTH `titan_sword` AND `titan_offhand` 120Hz ribbons!
   const dualGame = new InfinityBladeGame({ rng: () => 0.5 });
   await dualGame.boot({ searchParams: '?autostart=rebirth' });
   await dualGame.enterNode('NODE_15', { autoEngage: true, skipIntro: true });
@@ -1025,8 +1025,8 @@ test('Cycle 03 Weapon-Weight Feel (42ms/58ms/78ms Hitstop, Ribbon Span, SFX Pitc
     },
   ]);
   dualGame.advanceTime(0.30); // Past 35% windup -> active dual blade swing!
-  assert.equal(dualGame.renderer.vfx.trails.has('titan_sword'), true, 'Kuero must emit main-hand titan_sword ribbon');
-  assert.equal(dualGame.renderer.vfx.trails.has('titan_offhand'), true, 'Kuero must emit off-hand titan_offhand ribbon');
+  assert.equal(dualGame.renderer.vfx.trails.has('titan_sword'), true, 'the Tallywife must emit main-hand titan_sword ribbon');
+  assert.equal(dualGame.renderer.vfx.trails.has('titan_offhand'), true, 'the Tallywife must emit off-hand titan_offhand ribbon');
   dualGame.destroy();
 
   // 3) Play-as-Titan `ARENA_PVP` (`speedPowerSlider >= 0.65`) emits `titan_sword` ribbon + `spawnGroundShockwave`!
@@ -1046,7 +1046,7 @@ test('Cycle 03 Weapon-Weight Feel (42ms/58ms/78ms Hitstop, Ribbon Span, SFX Pitc
   pvpGame.destroy();
 });
 
-test('Cycle 04 First-Class Mac Keyboard + Right-Mouse Controls, spawnLootFountain & Deathless Boss Signature Clips', async () => {
+test('Cycle 04 First-Class Mac Keyboard + Right-Mouse Controls, spawnLootFountain & Lamp Court Boss Signature Clips', async () => {
   const { InfinityBladeGame, resolveTitanSwingAnimAndSpeed } = await import('../public/js/main.js');
   const { getTitanById } = await import('../public/js/data/enemies_db.js');
 
@@ -1140,7 +1140,7 @@ test('Cycle 04 First-Class Mac Keyboard + Right-Mouse Controls, spawnLootFountai
   emitWinKey('keydown', 'Escape', 'Escape');
   assert.notEqual(game.combatFSM.state, DUEL_STATES.MAGIC_RUNE_CANVAS, 'Escape inside Magic Rune Canvas must cancel cleanly');
 
-  // 2) `spawnLootFountain(pos, kind)` fires on Exploration Chest, Gold/Potion Pickup, & Obelisk!
+  // 2) `spawnLootFountain(pos, kind)` fires on Exploration Chest, Gold/Potion Pickup, & Tide Door!
   const fountains = [];
   game.renderer.vfx.spawnLootFountain = (pos, kind) => {
     fountains.push({ pos: [...pos], kind });
@@ -1155,7 +1155,7 @@ test('Cycle 04 First-Class Mac Keyboard + Right-Mouse Controls, spawnLootFountai
   }
   game.destroy();
 
-  // 3) Deathless Boss Signature Clip Priority Mapping (`Raidriar_Helio_Tempest`, `ZeroMech_Hydraulic_Slam`, `Archarin_Mirror_Fury`)
+  // 3) Lamp Court Boss Signature Clip Priority Mapping (`Raidriar_Helio_Tempest`, `ZeroMech_Hydraulic_Slam`, `Archarin_Mirror_Fury`)
   const heavyFinisher = {
     attackCategory: 'WEAPON_HEAVY',
     trajectory: 'Up -> Down',
@@ -1184,7 +1184,7 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
   const { DIR, DIR_ANIM_CLIPS, DIR_VECTORS } = await import('../public/js/combat/gestures.js');
 
   // 1) Verify canonical forward-kinematics `STRIKE_CLIP_APEX_SPECS` covers all 8 directional `Slash_*` clips,
-  //    3-tier `Combo_Finish_Huge/Mega/Ultra`, `Stab_Thrust`, `Super_Strike`, and all 3 Deathless Boss Signatures!
+  //    3-tier `Combo_Finish_Huge/Mega/Ultra`, `Stab_Thrust`, `Super_Strike`, and all 3 Lamp Court Boss Signatures!
   const requiredClips = [
     ...DIR_ANIM_CLIPS,
     'Combo_Finish_Huge',
@@ -1209,7 +1209,7 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
     );
   }
 
-  // 2) Verify `resolveTitanSwingAnimAndSpeed` tempo-syncs full-duration Deathless Boss Signature clips
+  // 2) Verify `resolveTitanSwingAnimAndSpeed` tempo-syncs full-duration Lamp Court Boss Signature clips
   //    (`Raidriar_Helio_Tempest` 1.68s @ 0.655, `ZeroMech_Hydraulic_Slam` 1.82s @ 0.605, `Archarin_Mirror_Fury` 1.62s @ 0.680)
   //    so `clipDurationSec * apexFrac` aligns 1:1 with `scaledWindupSec + 0.5 * activeWindowSec`!
   const bossMockInst = {
@@ -1269,7 +1269,7 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
     assert.equal(siris.activeAnim?.name?.replace('_Diag_', '_'), expectedClip.replace('_Diag_', '_'));
     assert.ok(
       Math.abs(siris.animTime - siris.activeAnim.duration * expectedApex) < 1e-4,
-      `${expectedClip} must pose Siris directly at blade-extension apex (${expectedApex}) on impact`
+      `${expectedClip} must pose Renn directly at blade-extension apex (${expectedApex}) on impact`
     );
     assert.ok(game.renderer.camera.hitstopRemaining > 0, `${expectedClip} must arm camera visual hitstop at apex`);
     assert.ok(
@@ -1282,7 +1282,7 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
       cp[0] >= titanBox.min[0] - 1e-4 && cp[0] <= titanBox.max[0] + 1e-4 &&
       cp[1] >= titanBox.min[1] - 1e-4 && cp[1] <= titanBox.max[1] + 1e-4 &&
       cp[2] >= titanBox.min[2] - 1e-4 && cp[2] <= titanBox.max[2] + 1e-4,
-      `${expectedClip} apex contactPos must clamp cleanly onto Titan 3D hurtbox AABB`
+      `${expectedClip} apex contactPos must clamp cleanly onto Wrecker 3D hurtbox AABB`
     );
   }
 
@@ -1313,7 +1313,7 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
       game.sceneActors.siris.animTime -
         game.sceneActors.siris.activeAnim.duration * STRIKE_CLIP_APEX_SPECS.Stab_Thrust.apexFrac
     ) < 1e-4,
-    'Stab_Thrust must pose Siris at 0.450 maximum fencing pierce extension on Stab!'
+    'Stab_Thrust must pose Renn at 0.450 maximum fencing pierce extension on Stab!'
   );
 
   // Test `Super_Strike` apex frame sync (`0.167` / `0.850`)!
@@ -1328,7 +1328,7 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
       game.sceneActors.siris.animTime -
         game.sceneActors.siris.activeAnim.duration * STRIKE_CLIP_APEX_SPECS.Super_Strike.apexFrac
     ) < 1e-4,
-    'Super_Strike must pose Siris at 0.167 primary cleave apex during Super flurry'
+    'Super_Strike must pose Renn at 0.167 primary cleave apex during Super flurry'
   );
 
   // 4) Test `MAGIC_CAST_SUCCESS` -> `vfx.spawnSpellCastEffect(spellId, sirisCastOrigin, titanChestPos)` + fallback!
@@ -1351,7 +1351,7 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
   );
   assert.ok(
     spellVfxCalls[0].casterPos[2] > spellVfxCalls[0].targetPos[2],
-    'sirisCastOrigin (+Z) and titanChestPos (-Z) must pass 3D world-space caster -> Titan chest coordinates'
+    'sirisCastOrigin (+Z) and titanChestPos (-Z) must pass 3D world-space caster -> Wrecker chest coordinates'
   );
 
   // Fallback check when `spawnSpellCastEffect` is absent: falls back cleanly to `spawnElementalBurst`!
@@ -1397,7 +1397,7 @@ test('Cycle 06 Physical Shield Block-Skid Knockback (-0.14m/-0.28m + 0.68m Boot-
 
   const baseAnchorZ = game.combatPlayerAnchor[2];
 
-  // 1) Light Titan blow blocked -> `SHIELD_BLOCKED` (`-0.14m` backward skid + `radius: 0.68` boot-dust shockwave!)
+  // 1) Light Wrecker blow blocked -> `SHIELD_BLOCKED` (`-0.14m` backward skid + `radius: 0.68` boot-dust shockwave!)
   fsm.handleIntent({ type: 'BLOCK_START' });
   game.advanceTime(0.06); // Complete 2-frame shield raise
   fsm.startTitanChain([
@@ -1411,21 +1411,21 @@ test('Cycle 06 Physical Shield Block-Skid Knockback (-0.14m/-0.28m + 0.68m Boot-
     },
   ]);
   game.advanceTime(0.65);
-  assert.ok(game._lastShieldBlockSkid, 'Blocking an intact Titan strike must record _lastShieldBlockSkid');
+  assert.ok(game._lastShieldBlockSkid, 'Blocking an intact Wrecker strike must record _lastShieldBlockSkid');
   assert.equal(game._lastShieldBlockSkid.isHeavy, false);
   assert.equal(game._lastShieldBlockSkid.knockbackSkidM, -0.14);
   assert.equal(game.playerLungeSpring.target, -0.14, 'Light block must set playerLungeSpring target to -0.14m');
   assert.ok(
     game.sceneActors.siris.position[2] > baseAnchorZ + 0.05,
-    `Light block skid must push Siris backward (+Z away from Titan), got ${game.sceneActors.siris.position[2]} vs ${baseAnchorZ}`
+    `Light block skid must push Renn backward (+Z away from Wrecker), got ${game.sceneActors.siris.position[2]} vs ${baseAnchorZ}`
   );
   assert.equal(
     shockwaves.some((s) => Math.abs((s.opts.radius ?? 0) - 0.68) < 1e-6),
     true,
-    'Shield block must emit subtle 0.68m boot-dust shockwave at Siris feet'
+    'Shield block must emit subtle 0.68m boot-dust shockwave at Renn feet'
   );
 
-  // 2) Heavy Titan chop blocked -> `SHIELD_BLOCKED` (`-0.28m` heavy backward skid + `radius: 0.68` boot-dust shockwave!)
+  // 2) Heavy Wrecker chop blocked -> `SHIELD_BLOCKED` (`-0.28m` heavy backward skid + `radius: 0.68` boot-dust shockwave!)
   shockwaves.length = 0;
   game.advanceTime(0.30); // Let previous skid settle
   fsm.handleIntent({ type: 'BLOCK_START' });
@@ -1448,7 +1448,7 @@ test('Cycle 06 Physical Shield Block-Skid Knockback (-0.14m/-0.28m + 0.68m Boot-
   assert.equal(
     shockwaves.some((s) => Math.abs((s.opts.radius ?? 0) - 0.68) < 1e-6),
     true,
-    'Heavy shield block must also emit 0.68m boot-dust shockwave at Siris feet'
+    'Heavy shield block must also emit 0.68m boot-dust shockwave at Renn feet'
   );
 
   // 3) Wrong-Angle Parry Swipe (`DIR.U` vertical swipe against `L -> R` horizontal parryable swing) ->
@@ -1639,7 +1639,7 @@ test('Cycle 08 6-Titan Playable 1v1 PvP Roster (`MP_PLAYABLE_TITANS`) & Escalati
   const { MP_PLAYABLE_TITANS, MultiplayerArenaMatch } = await import('../public/js/game/bloodlines.js');
   const { createFreshSaveSlot } = await import('../public/js/game/save_system.js');
 
-  // 1) Verify `MP_PLAYABLE_TITANS` has all 6 iconic Titans with `titan_01` (*Shingle-Picker*) first (`unlockGold: 0`)!
+  // 1) Verify `MP_PLAYABLE_TITANS` has all 6 iconic Wreckers with `titan_01` (*Shingle-Picker*) first (`unlockGold: 0`)!
   assert.deepEqual(
     MP_PLAYABLE_TITANS.map((t) => t.titanId),
     ['titan_01', 'titan_09', 'titan_11', 'titan_14', 'titan_17', 'titan_26']
@@ -1655,7 +1655,7 @@ test('Cycle 08 6-Titan Playable 1v1 PvP Roster (`MP_PLAYABLE_TITANS`) & Escalati
     assert.equal(mp.getActivePlayableTitanSpec().titanId, t.titanId);
   }
 
-  // 2) Verify spawning all 6 playable Titans in `InfinityBladeGame` (`ARENA_PVP`) attaches authentic `.glb` gear
+  // 2) Verify spawning all 6 playable Wreckers in `InfinityBladeGame` (`ARENA_PVP`) attaches authentic `.glb` gear
   //    and exercises escalating `T1` (Unblockable Bash + Amber Shockwave), `T2` (`1.30x` Blazing Flurry),
   //    and `T3` (`2.2m` Crimson Cataclysm Slam + Heavy Camera Punch) via both `Space` key and `[data-titan-special]`!
   const winListeners = new Map();
@@ -1715,9 +1715,9 @@ test('Cycle 08 6-Titan Playable 1v1 PvP Roster (`MP_PLAYABLE_TITANS`) & Escalati
   assert.equal(t2.tier, 2);
   assert.equal(t2.speedMultiplier, 1.30);
   assert.equal(t2.swingCount, 3);
-  assert.ok(game.sceneActors.titan.animSpeed >= 1.30, 'T2 Blazing Fury Flurry must accelerate Titan animSpeed to >=1.30x');
+  assert.ok(game.sceneActors.titan.animSpeed >= 1.30, 'T2 Blazing Fury Flurry must accelerate Wrecker animSpeed to >=1.30x');
 
-  // T3 Special via Mac `Space` key: Deathless Cataclysm Slam (`2.2m` Crimson Shockwave + `1.18` Heavy Camera Punch)!
+  // T3 Special via Mac `Space` key: Spring Tide Cataclysm Slam (`2.2m` Crimson Shockwave + `1.18` Heavy Camera Punch)!
   shockwaves.length = 0;
   punches.length = 0;
   game.arenaTitanCtrl.furyPoints = 9;
@@ -1726,7 +1726,7 @@ test('Cycle 08 6-Titan Playable 1v1 PvP Roster (`MP_PLAYABLE_TITANS`) & Escalati
     fn({ code: 'Space', key: ' ', repeat: false, target: { tagName: 'BODY' }, preventDefault() {} });
   }
   assert.equal(game._lastTitanFurySpecial?.tier, 3);
-  assert.equal(game._lastTitanFurySpecial?.specialName, 'Deathless Cataclysm Slam');
+  assert.equal(game._lastTitanFurySpecial?.specialName, 'Spring Tide Cataclysm Slam');
   assert.equal(shockwaves.some((s) => Math.abs((s.opts.radius ?? 0) - 2.2) < 1e-6), true, 'T3 Cataclysm Slam must emit 2.2m crimson shockwave');
   assert.ok(punches.some((p) => p.strength >= 1.15), 'T3 Cataclysm Slam must trigger heavy camera punch');
 
@@ -1756,7 +1756,7 @@ test('Cycle 09 Directional Hit-React Routing (`Hit_React_Left`/`Right`/`Heavy`),
   fsm.player.maxHP = 99999;
   fsm.player.hp = 99999;
 
-  // 1) Directional Hit-React Routing on Titan (`DIR.L -> Hit_React_Left`, `DIR.R -> Hit_React_Right`, `DIR.D -> Hit_React_Heavy`)
+  // 1) Directional Hit-React Routing on Wrecker (`DIR.L -> Hit_React_Left`, `DIR.R -> Hit_React_Right`, `DIR.D -> Hit_React_Heavy`)
   fsm._enterBreakWindow('PARRY_BREAK', 5.0, 8);
   fsm.comboTracker.resetChain();
   fsm.slashBuffer.reset();
@@ -1774,7 +1774,7 @@ test('Cycle 09 Directional Hit-React Routing (`Hit_React_Left`/`Right`/`Heavy`),
   fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.D, vector: DIR_VECTORS[DIR.D] });
   assert.equal(game.sceneActors.titan.activeAnim?.name, 'Hit_React_Heavy');
 
-  // Directional Hit-React Routing on Siris (`R -> L` -> `Hit_React_Left`, `L -> R` -> `Hit_React_Right`, Heavy -> `Hit_React_Heavy`)
+  // Directional Hit-React Routing on Renn (`R -> L` -> `Hit_React_Left`, `L -> R` -> `Hit_React_Right`, Heavy -> `Hit_React_Heavy`)
   fsm._enterNeutralStandoff(0.1);
   fsm.startTitanChain([{ moveName: 'Right-to-Left Cut', attackCategory: 'WEAPON_LIGHT', trajectory: 'R -> L', windupDurationSec: 0.48 }]);
   game.advanceTime(0.65);
@@ -1833,12 +1833,12 @@ test('Cycle 09 Directional Hit-React Routing (`Hit_React_Left`/`Right`/`Heavy`),
   assert.equal(game.sceneActors.siris.activeAnim?.name, 'Clash_Strain_Loop');
   assert.equal(game.sceneActors.titan.activeAnim?.name, 'Clash_Strain_Loop');
 
-  // Step a few frames at neutral 0.50, then tap at human 4.0 taps/sec (`250ms` interval <= 5.2 taps/sec) to drive Siris forward!
+  // Step a few frames at neutral 0.50, then tap at human 4.0 taps/sec (`250ms` interval <= 5.2 taps/sec) to drive Renn forward!
   game.advanceTime(0.10);
   const zAtNeutral = game.sceneActors.siris.position[2];
   assert.ok(grindCalls.length >= 4, 'SWORD_CLASH_QTE must continuously emit spawnClashGrindSparks at blade crosspoint');
 
-  // Drive balance up toward 0.85+ (`playerForward` is `-Z`, so advancing Siris toward Titan decreases `siris.position[2]`!)
+  // Drive balance up toward 0.85+ (`playerForward` is `-Z`, so advancing Renn toward Wrecker decreases `siris.position[2]`!)
   fsm.handleIntent({ type: 'CLASH_TAP' });
   fsm.handleIntent({ type: 'CLASH_TAP' });
   fsm.handleIntent({ type: 'CLASH_TAP' });
@@ -1846,7 +1846,7 @@ test('Cycle 09 Directional Hit-React Routing (`Hit_React_Left`/`Right`/`Heavy`),
   game.advanceTime(0.18);
   assert.ok(
     game.sceneActors.siris.position[2] < zAtNeutral - 0.06,
-    `Winning Clash Tug-of-War must physically drive Siris forward toward Titan (-Z): ${game.sceneActors.siris.position[2]} vs ${zAtNeutral}`
+    `Winning Clash Tug-of-War must physically drive Renn forward toward Titan (-Z): ${game.sceneActors.siris.position[2]} vs ${zAtNeutral}`
   );
   assert.ok(
     Math.abs(game._lastClashTugTelemetry?.clashTugShiftM ?? 0) <= 0.1801,
@@ -1868,14 +1868,14 @@ test('Cycle 09 Directional Hit-React Routing (`Hit_React_Left`/`Right`/`Heavy`),
   game.destroy();
 });
 
-test('Cycle 10 Bloodline Atmospheres (`setBloodlineAtmosphere`), Material-Aware Shield Foley (`classifyShieldMaterial` -> `WOOD`/`BONE`/`STEEL`/`ENERGY`) & `0.52s` Exploration Rail Footsteps', async () => {
+test('Cycle 10 Ebb Atmospheres (`setBloodlineAtmosphere`), Material-Aware Shield Foley (`classifyShieldMaterial` -> `WOOD`/`BONE`/`STEEL`/`ENERGY`) & `0.52s` Exploration Rail Footsteps', async () => {
   const { InfinityBladeGame, classifyShieldMaterial, resolveExplorationSurfaceType } = await import(
     '../public/js/main.js'
   );
   const { ITEMS_BY_ID } = await import('../public/js/data/items_db.js');
   const { grantFreeItemDrop, equipItem } = await import('../public/js/game/progression_xp.js');
 
-  // 1) `classifyShieldMaterial` across all 4 canonical IB1 shield material families (`WOOD` / `BONE` / `STEEL` / `ENERGY`)
+  // 1) `classifyShieldMaterial` across all 4 canonical Ebbsworn shield material families (`WOOD` / `BONE` / `STEEL` / `ENERGY`)
   assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_01), 'WOOD');   // Hatch Cover
   assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_05), 'BONE');   // Osseous
   assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_25), 'BONE');   // Leviathan Scale
@@ -1907,7 +1907,7 @@ test('Cycle 10 Bloodline Atmospheres (`setBloodlineAtmosphere`), Material-Aware 
   };
 
   await game.boot({ searchParams: '?autostart=prologue' });
-  assert.equal(atmoCalls.at(-1)?.bloodline, 0, 'Prologue NODE_00 must request Bloodline 0 atmosphere');
+  assert.equal(atmoCalls.at(-1)?.bloodline, 0, 'Prologue NODE_00 must request Ebb 0 atmosphere');
   assert.equal(atmoCalls.at(-1)?.zone, 'ZONE_C_THRONE_PEAK');
 
   game.slot.prologueCompleted = true;
@@ -1934,11 +1934,11 @@ test('Cycle 10 Bloodline Atmospheres (`setBloodlineAtmosphere`), Material-Aware 
   assert.equal(footsteps.length, 2);
 
   footsteps.length = 0;
-  game.slot.bloodline = -3; // Negative Bloodline Blood-Eclipse!
+  game.slot.bloodline = -3; // Spring Tide Blood-Eclipse!
   await game.enterNode('NODE_13', { skipWalk: false });
   assert.deepEqual(atmoCalls.at(-1), { bloodline: -3, zone: 'ZONE_D_DUNGEON_SCIFI' });
   game.advanceTime(1.10);
-  assert.equal(footsteps[0]?.surfaceType, 'DUNGEON', 'ZONE_D Dungeon must play DUNGEON footsteps');
+  assert.equal(footsteps[0]?.surfaceType, 'DUNGEON', 'ZONE_D Throat must play DUNGEON footsteps');
 
   // 4) Verify `SHIELD_BLOCKED` routes equipped shields (`shd_01` WOOD -> `shd_25` BONE -> `shd_28` ENERGY -> `shd_14` STEEL)
   //    directly to `audio.playMaterialShieldBlock(matClass, isHeavy)`!
@@ -1979,7 +1979,7 @@ test('Cycle 10 Bloodline Atmospheres (`setBloodlineAtmosphere`), Material-Aware 
   game.destroy();
 });
 
-test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) & Exhaustive 28 Titans × BL 1/10/50 + Survivor Wave 25 Human-Windup Floor Gate', async () => {
+test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) & Exhaustive 28 Wreckers × BL 1/10/50 + Survivor Wave 25 Human-Windup Floor Gate', async () => {
   const {
     InfinityBladeGame,
     BOSS_INTRO_TAUNT_BY_TITAN_ID,
@@ -2035,7 +2035,7 @@ test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) 
   );
   game.destroy();
 
-  // 2) Exhaustive `28 Titans × BL 1 / BL 10 / BL 50 / BL -10` + `Survivor Wave 25` + `ArenaTitanController`
+  // 2) Exhaustive `28 Wreckers × BL 1 / BL 10 / BL 50 / BL -10` + `Survivor Wave 25` + `ArenaTitanController`
   //    Human-Playable Windup Floor Cap (`>= 420ms` light, `>= 520ms` shield-break kick, `>= 620ms` unblockable heavy)!
   assert.equal(HUMAN_PLAYABLE_WINDUP_CAPS_SEC.LIGHT_MIN_SEC, 0.42);
   assert.equal(HUMAN_PLAYABLE_WINDUP_CAPS_SEC.SHIELD_BREAK_KICK_MIN_SEC, 0.52);
@@ -2075,7 +2075,7 @@ test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) 
           },
         });
         fsm.engageCombat(true);
-        // Stress worst-case speed stacking: <35% HP Enrage + Raidriar Phase 2!
+        // Stress worst-case speed stacking: <35% HP Enrage + the Keeper Phase 2!
         fsm.titan.hp = Math.max(1, Math.floor(fsm.titan.maxHP * 0.25));
         if (titan.id === 'titan_07') fsm.titan.raidriarPhase2 = true;
 
@@ -2105,7 +2105,7 @@ test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) 
       }
     }
   }
-  assert.ok(checkedStrikeCount >= 28 * 5 * 16 * 3, `Audited ${checkedStrikeCount} high-BL/Wave Titan strikes`);
+  assert.ok(checkedStrikeCount >= 28 * 5 * 16 * 3, `Audited ${checkedStrikeCount} high-BL/Wave Wrecker strikes`);
 
   // Also verify ArenaPvP Play-as-Titan Tiers 1..6 at fastest slider (`0.0`), heavy (`1.0`), & Fury Tiers 1..3!
   for (let tierNum = 1; tierNum <= 6; tierNum += 1) {
@@ -2153,7 +2153,7 @@ test('Cycle 11b 300-Step Deterministic Chaos/Monkey Input Fuzz Across Mid-Frame 
   const randInt = (n) => Math.floor(rand() * n);
 
   const game = new InfinityBladeGame({ rng: rand });
-  await game.boot({ searchParams: '?autostart=throne' }); // Raidriar w/ Magic Ring & Infinity Kit!
+  await game.boot({ searchParams: '?autostart=throne' }); // the Keeper w/ Magic Ring & Infinity Kit!
 
   const makeChaosIntent = (fsm) => {
     const roll = randInt(14);
@@ -2245,8 +2245,8 @@ test('Cycle 11b 300-Step Deterministic Chaos/Monkey Input Fuzz Across Mid-Frame 
     // Fire 2..5 overlapping intents mid-frame BEFORE stepping, plus 1..2 intents right after!
     const burstBefore = 2 + randInt(4);
     for (let b = 0; b < burstBefore; b += 1) {
-      if (fsm.state === DUEL_STATES.RAIDRIAR_THRONE_CHOICE && rand() < 0.4) {
-        fsm.chooseReclaimFallenSword();
+      if (fsm.state === DUEL_STATES.KEEPER_LENS_CHOICE && rand() < 0.4) {
+        fsm.chooseBreakTheLens();
       } else {
         fsm.handleIntent(makeChaosIntent(fsm));
       }
@@ -2290,20 +2290,20 @@ test('Cycle 11b 300-Step Deterministic Chaos/Monkey Input Fuzz Across Mid-Frame 
         `Step ${stepIdx}: invalid timers stateTimer=${snap.stateTimerSec} worldTimeScale=${snap.worldTimeScale}`
       );
       for (const coord of game.sceneActors.siris?.position || []) {
-        assert.ok(Number.isFinite(coord), `Step ${stepIdx}: NaN in Siris 3D position`);
+        assert.ok(Number.isFinite(coord), `Step ${stepIdx}: NaN in Renn 3D position`);
       }
       for (const coord of game.sceneActors.titan?.position || []) {
-        assert.ok(Number.isFinite(coord), `Step ${stepIdx}: NaN in Titan 3D position`);
+        assert.ok(Number.isFinite(coord), `Step ${stepIdx}: NaN in Wrecker 3D position`);
       }
 
-      // Strict Zero-Deadlock Gate (longest legal state is 8.0s Raidriar Choice = 480 frames; all others <= 240 frames)
+      // Strict Zero-Deadlock Gate (longest legal state is 8.0s the Keeper Choice = 480 frames; all others <= 240 frames)
       if (snap.state === lastState) {
         framesInSameState += 1;
       } else {
         lastState = snap.state;
         framesInSameState = 0;
       }
-      const maxLegalFrames = snap.state === DUEL_STATES.RAIDRIAR_THRONE_CHOICE ? 490 : 255;
+      const maxLegalFrames = snap.state === DUEL_STATES.KEEPER_LENS_CHOICE ? 490 : 255;
       assert.ok(
         framesInSameState <= maxLegalFrames,
         `Step ${stepIdx}: deadlock detected in state "${snap.state}" after ${framesInSameState} frames!`
@@ -2415,7 +2415,7 @@ test('Cycle 12 Perfect-Parry `1.35x` `RIPOSTE!` Counter-Slash (`Parry_Counter_Sl
   assert.equal(
     game.sceneActors.siris.activeAnim?.name,
     'Parry_Counter_Slash',
-    'Riposte counter-slash must route Siris to Parry_Counter_Slash'
+    'Riposte counter-slash must route Renn to Parry_Counter_Slash'
   );
   assert.ok(
     fsm.hitstopTimerSec >= 0.099 && game.renderer.camera.hitstopRemaining >= 0.099,
@@ -2782,7 +2782,7 @@ test('Cycle 14 All-8-Spells Noisy Human-Jitter (±22°, Uneven Speed, 0.44s Lift
       case 'ice':
         return trialIdx % 2 === 0
           ? [[[240, 235], [240, 95]]] // `|` straight vertical
-          : [[[205, 232], [258, 232], [258, 95]]]; // `┐` official IB1 hooked corner
+          : [[[205, 232], [258, 232], [258, 95]]]; // `┐` official Ebbsworn hooked corner
       case 'shock':
         return trialIdx % 2 === 0
           ? [[[272, 238], [202, 166], [276, 166], [206, 92]]] // `/_/` lightning bolt
@@ -2900,7 +2900,7 @@ test('Cycle 14 All-8-Spells Noisy Human-Jitter (±22°, Uneven Speed, 0.44s Lift
     `Overall 8-spell noisy recognition accuracy must be >= 98%, got ${(overallAccuracy * 100).toFixed(2)}% (${totalMatches}/${totalTrials})`
   );
 
-  // 2) End-to-End 8-Spell Mechanical Combat Effects + Raidriar Lv 100+ Deflection (`InfinityBladeGame` + `CombatFSM`)
+  // 2) End-to-End 8-Spell Mechanical Combat Effects + the Keeper Lv 100+ Deflection (`InfinityBladeGame` + `CombatFSM`)
   const callouts = [];
   const subAlerts = [];
   const shieldRatios = [];
@@ -2993,17 +2993,17 @@ test('Cycle 14 All-8-Spells Noisy Human-Jitter (±22°, Uneven Speed, 0.44s Lift
   assert.equal(fsm.activeDots.length, 0);
   game.advanceTime(0.95);
 
-  // (B) ICE (Tier 4 = 480 * 1.20 = 576 instant burst + 5.0s 0.85x Titan chill slow!)
+  // (B) ICE (Tier 4 = 480 * 1.20 = 576 instant burst + 5.0s 0.85x Wrecker chill slow!)
   const unchilledSpeed = fsm._computeEffectiveTitanAnimSpeed();
   equipTestRing([{ id: 'ice', tier: 4 }], 30);
   hpBefore = fsm.titan.hp;
   drawNoisySpellInCombat('ice', 1); // `┐` hooked Ice!
   assert.equal(hpBefore - fsm.titan.hp, 576, 'Ice Tier 4 @ 30 Magic must deal 576 instant burst damage');
-  assert.equal(fsm.getSnapshot().titanChilled, true, 'Ice must chill Titan');
+  assert.equal(fsm.getSnapshot().titanChilled, true, 'Ice must chill Wrecker');
   assert.ok(fsm.chillRemainingSec >= 4.9, 'Ice chill duration must start at 5.0s');
   assert.ok(
     Math.abs(fsm._computeEffectiveTitanAnimSpeed() - unchilledSpeed * 0.85) < 1e-6,
-    'Ice chill must slow Titan effective speed by 0.85x'
+    'Ice chill must slow Wrecker effective speed by 0.85x'
   );
   game.advanceTime(0.95);
 
@@ -3014,10 +3014,10 @@ test('Cycle 14 All-8-Spells Noisy Human-Jitter (±22°, Uneven Speed, 0.44s Lift
   hpBefore = fsm.titan.hp;
   drawNoisySpellInCombat('shock', 0);
   assert.equal(hpBefore - fsm.titan.hp, 336, 'Shock Tier 4 upfront must deal 336 lightning damage');
-  assert.equal(fsm.getSnapshot().titanShockStunned, true, 'Shock must immediately mark Titan shock-stunned');
+  assert.equal(fsm.getSnapshot().titanShockStunned, true, 'Shock must immediately mark Wrecker shock-stunned');
   // Complete 0.90s cast animation -> must transition directly into BREAK_STUN_WINDOW (`MAGIC_STUN`, `Shock Stun!`)!
   game.advanceTime(0.92);
-  assert.equal(fsm.state, DUEL_STATES.BREAK_STUN_WINDOW, 'Shock must stun Titan into BREAK_STUN_WINDOW');
+  assert.equal(fsm.state, DUEL_STATES.BREAK_STUN_WINDOW, 'Shock must stun Wrecker into BREAK_STUN_WINDOW');
   assert.equal(fsm.activeBreakKey, 'MAGIC_STUN');
   assert.equal(
     callouts.some((c) => c.text === 'Shock Stun!'),
@@ -3027,9 +3027,9 @@ test('Cycle 14 All-8-Spells Noisy Human-Jitter (±22°, Uneven Speed, 0.44s Lift
   assert.equal(
     game.sceneActors.titan.activeAnim?.name,
     'Dizzy_Stun_Open',
-    'Shock stun must play Dizzy_Stun_Open on Titan'
+    'Shock stun must play Dizzy_Stun_Open on Wrecker'
   );
-  // Advance 5.2s (keeping Titan passive) so all 5 electric DoT ticks resolve (`5 * 100 = 500`)
+  // Advance 5.2s (keeping Wrecker passive) so all 5 electric DoT ticks resolve (`5 * 100 = 500`)
   fsm.enemyChainProvider = () => [
     { moveName: 'Slow Test Windup', attackCategory: 'WEAPON_LIGHT', trajectory: 'L -> R', windupDurationSec: 5.0 },
   ];
@@ -3048,21 +3048,21 @@ test('Cycle 14 All-8-Spells Noisy Human-Jitter (±22°, Uneven Speed, 0.44s Lift
   assert.equal(hpBefore - fsm.titan.hp, 252 + 8 * 90, 'Poison must resolve 252 upfront + 8 * 90 DoT ticks = 972 total');
   assert.equal(fsm.activeDots.length, 0);
 
-  // (E) LIGHT (Tier 5 = 800 * 1.20 * 2.0x vs Dark Titan = 1920 -> 960 upfront + 5 * 288 solar DoTs = 2400!)
+  // (E) LIGHT (Tier 5 = 800 * 1.20 * 2.0x vs Dark Wrecker = 1920 -> 960 upfront + 5 * 288 solar DoTs = 2400!)
   fsm.titan.innateElement = 'dark';
   equipTestRing([{ id: 'light', tier: 5 }], 30);
   hpBefore = fsm.titan.hp;
   drawNoisySpellInCombat('light', 1);
-  assert.equal(hpBefore - fsm.titan.hp, 960, 'Light Tier 5 vs Dark Titan must deal 960 upfront damage');
+  assert.equal(hpBefore - fsm.titan.hp, 960, 'Light Tier 5 vs Dark Wrecker must deal 960 upfront damage');
   game.advanceTime(5.5);
-  assert.equal(hpBefore - fsm.titan.hp, 960 + 5 * 288, 'Light Tier 5 vs Dark Titan must total 2400 solar damage');
+  assert.equal(hpBefore - fsm.titan.hp, 960 + 5 * 288, 'Light Tier 5 vs Dark Wrecker must total 2400 solar damage');
 
-  // (F) DARK (Tier 6 = 1160 * 1.20 * 2.0x vs Light Titan = 2784 pure 100% upfront void burst!)
+  // (F) DARK (Tier 6 = 1160 * 1.20 * 2.0x vs Light Wrecker = 2784 pure 100% upfront void burst!)
   fsm.titan.innateElement = 'light';
   equipTestRing([{ id: 'dark', tier: 6 }], 30);
   hpBefore = fsm.titan.hp;
   drawNoisySpellInCombat('dark', 0);
-  assert.equal(hpBefore - fsm.titan.hp, 2784, 'Dark Tier 6 vs Light Titan must deal 2784 instant void burst');
+  assert.equal(hpBefore - fsm.titan.hp, 2784, 'Dark Tier 6 vs Light Wrecker must deal 2784 instant void burst');
   assert.equal(fsm.activeDots.length, 0);
   fsm.titan.innateElement = null;
   game.advanceTime(0.95);
@@ -3101,20 +3101,20 @@ test('Cycle 14 All-8-Spells Noisy Human-Jitter (±22°, Uneven Speed, 0.44s Lift
     subAlerts.length = 0;
     const raidriarHPBefore = fsm.titan.hp;
     drawNoisySpellInCombat(offensiveSpell, 1);
-    assert.equal(fsm.titan.hp, raidriarHPBefore, `Raidriar Lv 100+ must take 0 damage from ${offensiveSpell}`);
-    assert.equal(fsm.activeDots.length, 0, `Raidriar Lv 100+ must ignore DoTs from ${offensiveSpell}`);
-    assert.equal(fsm.chillRemainingSec, 0, `Raidriar Lv 100+ must ignore chill from ${offensiveSpell}`);
-    assert.equal(fsm.getSnapshot().titanShockStunned, false, `Raidriar Lv 100+ must ignore Shock stun`);
+    assert.equal(fsm.titan.hp, raidriarHPBefore, `the Keeper Lv 100+ must take 0 damage from ${offensiveSpell}`);
+    assert.equal(fsm.activeDots.length, 0, `the Keeper Lv 100+ must ignore DoTs from ${offensiveSpell}`);
+    assert.equal(fsm.chillRemainingSec, 0, `the Keeper Lv 100+ must ignore chill from ${offensiveSpell}`);
+    assert.equal(fsm.getSnapshot().titanShockStunned, false, `the Keeper Lv 100+ must ignore Shock stun`);
     assert.equal(
       callouts.some((c) => c.text === 'IMMUNE!') || subAlerts.some((s) => s.text === 'IMMUNE!'),
       true,
-      `Raidriar Lv 100+ deflecting ${offensiveSpell} must emit IMMUNE!`
+      `the Keeper Lv 100+ deflecting ${offensiveSpell} must emit IMMUNE!`
     );
     game.advanceTime(0.95);
     assert.notEqual(
       fsm.state,
       DUEL_STATES.BREAK_STUN_WINDOW,
-      `Raidriar Lv 100+ must NEVER enter BREAK_STUN_WINDOW from ${offensiveSpell}`
+      `the Keeper Lv 100+ must NEVER enter BREAK_STUN_WINDOW from ${offensiveSpell}`
     );
   }
 
@@ -3365,7 +3365,7 @@ test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Gr
     game.stepFrame(FIXED_DT);
   }
   assert.equal(fsm.metrics.dodges, dodgesBeforeHit2 + 1, 'Buffered DODGE_LEFT must cleanly evade Hit 2');
-  assert.equal(fsm.player.hp, hpAfterShatter, 'Siris must take 0 damage when evading Hit 2 with broken shield');
+  assert.equal(fsm.player.hp, hpAfterShatter, 'Renn must take 0 damage when evading Hit 2 with broken shield');
 
   // Step B: On Hit 3 (`BODY_KICK` `R -> L`, requires `RIGHT`), tap `BLOCK_START` (must emit `SHIELD BROKEN!` sub-alert
   //         with 0ms lockout) and immediately switch/chain into `DODGE_RIGHT`!
@@ -3377,7 +3377,7 @@ test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Gr
     'Pressing Block with shattered shield must emit SHIELD BROKEN! sub-alert without locking controls'
   );
   fsm.handleIntent({ type: 'DODGE_RIGHT' });
-  assert.equal(fsm.dodge.side, 'RIGHT', 'Siris must immediately switch/chain into DODGE_RIGHT with zero lockout');
+  assert.equal(fsm.dodge.side, 'RIGHT', 'Renn must immediately switch/chain into DODGE_RIGHT with zero lockout');
   assert.equal(
     game._lastTitanSwingRouting?.playedClip,
     'Titan_Shield_Bash_Kick',
@@ -3399,7 +3399,7 @@ test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Gr
   assert.equal(
     fsm.state,
     DUEL_STATES.BREAK_STUN_WINDOW,
-    'Sword PARRY must remain 100% responsive even when Siris shield is shattered (shieldHP === 0)'
+    'Sword PARRY must remain 100% responsive even when Renn shield is shattered (shieldHP === 0)'
   );
   assert.equal(fsm.parryCounterWindow.active, true);
 
@@ -3442,7 +3442,7 @@ test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Gr
     game.stepFrame(FIXED_DT);
   }
   assert.equal(fsm.state, DUEL_STATES.BREAK_STUN_WINDOW, 'Evading Titan_Unblockable_Sky_Cleave must open DODGE_BREAK');
-  assert.equal(fsm.player.hp, hpAfterShatter, 'Siris must survive entire shattered-shield gauntlet with 0 damage taken');
+  assert.equal(fsm.player.hp, hpAfterShatter, 'Renn must survive entire shattered-shield gauntlet with 0 damage taken');
 
   game.destroy();
 });
@@ -3644,7 +3644,7 @@ test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura
   const fsm = game.combatFSM;
   fsm.titan.maxHP = 1000;
 
-  // (a) Standard Titan >= 35% HP -> `0.0` -> drops `< 35%` HP -> `'RAGE_CRIMSON'`!
+  // (a) Standard Wrecker >= 35% HP -> `0.0` -> drops `< 35%` HP -> `'RAGE_CRIMSON'`!
   fsm.titan.id = 'titan_09';
   fsm.titan.isRaidriar = false;
   fsm.titan.hp = 500;
@@ -3656,21 +3656,21 @@ test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura
   assert.equal(auraCalls.at(-1)?.palette, 'RAGE_CRIMSON');
   assert.ok((auraCalls.at(-1)?.intensity ?? 0) > 0.62);
 
-  // (b) `titan_28` Zero Mech `< 50%` HP -> `'MECH_ARC'`!
+  // (b) `titan_28` Bellman `< 50%` HP -> `'MECH_ARC'`!
   fsm.titan.id = 'titan_28';
   fsm.titan.hp = 420; // 42% < 50%
   game.stepFrame(FIXED_DT);
   assert.equal(auraCalls.at(-1)?.palette, 'MECH_ARC');
   assert.ok((auraCalls.at(-1)?.intensity ?? 0) > 0.68);
 
-  // (c) `titan_08` Archarin `< 50%` HP -> `'VOID_VIOLET'`!
+  // (c) `titan_08` the Cantor `< 50%` HP -> `'VOID_VIOLET'`!
   fsm.titan.id = 'titan_08';
   fsm.titan.hp = 400; // 40% < 50%
   game.stepFrame(FIXED_DT);
   assert.equal(auraCalls.at(-1)?.palette, 'VOID_VIOLET');
   assert.ok((auraCalls.at(-1)?.intensity ?? 0) > 0.68);
 
-  // (d) `titan_07` Raidriar Phase 2 -> `'HELIO_AEGIS'`!
+  // (d) `titan_07` the Keeper Phase 2 -> `'HELIO_AEGIS'`!
   fsm.titan.id = 'titan_07';
   fsm.titan.isRaidriar = true;
   fsm.titan.raidriarPhase2 = true;
@@ -3697,7 +3697,7 @@ test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura
   game.stepFrame(FIXED_DT);
   assert.equal(auraCalls.at(-1)?.palette, 'RAGE_CRIMSON');
   game.combatFSM._emit('TITAN_DEFEATED', { titanId: 'titan_09', rigClass: 'RIG_B_BRUTE' });
-  assert.equal(auraCalls.at(-1)?.intensity, 0.0, 'Titan defeat / victory must reset boss enrage aura to 0.0');
+  assert.equal(auraCalls.at(-1)?.intensity, 0.0, 'Wrecker defeat / victory must reset boss enrage aura to 0.0');
 
   // 3) 5-Hit `ULTRA` Combo Escalation (`L -> R -> U -> D -> L`) & 3-Hit `BIG`/`HUGE` + 4-Hit `MEGA` Escalation!
   await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
@@ -4174,7 +4174,7 @@ test('Cycle 19 8-Octant Swipe Classification & Human-Angle (±22°) Opposing Par
   // 1) Exhaustive 8-Octant Swipe Classification (`L2R`, `R2L`, `U2D`, `D2U`, `UL2DR`, `UR2DL`, `DL2UR`, `DR2UL`)
   //    across 11 human thumb-angle offsets per octant (`[-22.4°, -22°, -18°, -12°, -6°, 0°, +6°, +12°, +18°, +22°, +22.4°]`):
   //    Both pure `classifySwipeVectorToOctant` AND live `CombatInputController` touch drags (`pointerDown -> pointerMove`)
-  //    AND 3D `.glb` clip selection on Siris must succeed `88 / 88 (100%)`!
+  //    AND 3D `.glb` clip selection on Renn must succeed `88 / 88 (100%)`!
   const humanOffsetsDeg = [-22.4, -22, -18, -12, -6, 0, 6, 12, 18, 22, 22.4];
   const touchInput = new CombatInputController({ viewportWidth: 960, viewportHeight: 540 });
 
@@ -4236,7 +4236,7 @@ test('Cycle 19 8-Octant Swipe Classification & Human-Angle (±22°) Opposing Par
       assert.equal(intents[0].type, 'SLASH_SWIPE');
       assert.equal(intents[0].dir, oct.dir);
 
-      // (c) Verify Siris plays the exact corresponding 8-way directional `.glb` slash clip in open stun window!
+      // (c) Verify Renn plays the exact corresponding 8-way directional `.glb` slash clip in open stun window!
       const fsm = game.combatFSM;
       fsm.titan.maxHP = 500000;
       fsm.titan.hp = 500000;
@@ -4248,7 +4248,7 @@ test('Cycle 19 8-Octant Swipe Classification & Human-Angle (±22°) Opposing Par
       assert.equal(
         game.sceneActors.siris.activeAnim?.name,
         oct.resolvedGlbClip,
-        `Siris must play ${oct.resolvedGlbClip} for ${oct.slashCode} (${deltaDeg}° offset)`
+        `Renn must play ${oct.resolvedGlbClip} for ${oct.slashCode} (${deltaDeg}° offset)`
       );
 
       octantTrials += 1;
@@ -4538,7 +4538,7 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
   assert.equal(fsm._buildDefaultTitanChain().id, 'D3', 'Stage 2 UNARMED must select D3 chain');
 
   // Verify ALL unblockable heavy strikes across ALL 3 Giant stages (`CLUB`, `PILLAR`, `UNARMED` — both `ATTACK_CHAINS.D1..D3`
-  // AND built-in dodge-only fallback slams) at Bloodline 50 + Enraged (`<35%` HP) strictly respect `>= 620ms` windup floor!
+  // AND built-in dodge-only fallback slams) at Ebb 50 + Enraged (`<35%` HP) strictly respect `>= 620ms` windup floor!
   for (const useBuiltInChains of [false, true]) {
     for (const stageIdx of [0, 1, 2]) {
       const gFsm = new CombatFSM({
@@ -4585,7 +4585,7 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
     }
   }
 
-  // Verify Gortoel (`titan_25`, `undisarmable: true`) never disarms even at `<= 20%` HP!
+  // Verify the Windlass (`titan_25`, `undisarmable: true`) never disarms even at `<= 20%` HP!
   const gortoelFsm = new CombatFSM({
     rng: () => 0.5,
     titanSpec: { id: 'titan_25', rig: 'RIG_D_GIANT', maxHP: 5000, currentHP: 900, undisarmable: true },
@@ -4615,7 +4615,7 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
   const HUMAN_LATENCY_SEC = 0.25; // 250ms human reaction time
 
   for (const { label, chain } of dualCombosToAudit) {
-    // (a) Simulate `250ms`-latency human PARRYING both twin strikes cleanly at Bloodline 50!
+    // (a) Simulate `250ms`-latency human PARRYING both twin strikes cleanly at Ebb 50!
     const dualParryFsm = new CombatFSM({
       rng: () => 0.99,
       bloodlineIndex: 50,
@@ -4907,7 +4907,7 @@ test('Cycle 21 Full HTML5 Standard Gamepad Duel (8-Way Right-Stick Slashes, Oppo
   game.gamepad.rumbleHistory.length = 0;
   fsm.startTitanChain([
     {
-      moveName: 'Titan L->R Slash',
+      moveName: 'Wrecker L->R Slash',
       attackCategory: 'WEAPON_LIGHT',
       trajectory: 'L -> R',
       windupDurationSec: 0.56,
@@ -5742,7 +5742,7 @@ test('Cycle 24 Post-Duel Combat Craft Telemetry & Rank Evaluator (S+ Flawless / 
   const expectedFlawlessBonus = Math.round(expectedBaseGold * 0.15);
   assert.ok(expectedFlawlessBonus > 0);
 
-  // Parry and defeat `NODE_01` Titan cleanly with `0` damage taken!
+  // Parry and defeat `NODE_01` Wrecker cleanly with `0` damage taken!
   game.combatFSM.titan.parriesRequiredToBreak = 1;
   game.combatFSM.titan.hp = 10;
   game.combatFSM.startTitanChain([
@@ -5815,7 +5815,7 @@ test('Cycle 24 Post-Duel Combat Craft Telemetry & Rank Evaluator (S+ Flawless / 
     goldPlusBonus: computePlayerTotals(game.slot).enchantments.goldBonus,
   });
 
-  // Let Titan land 2 unblocked hits first, then parry & defeat
+  // Let Wrecker land 2 unblocked hits first, then parry & defeat
   for (let h = 0; h < 2; h += 1) {
     game.combatFSM.startTitanChain([
       {
@@ -5894,7 +5894,7 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
   const { InfinityBladeGame, HeadlessSceneRenderer } = await import('../public/js/main.js');
   const { completePrologueNormal } = await import('../public/js/game/bloodlines.js');
 
-  // 1) All 54 IB1 weapons classify cleanly into the 4 canonical `WEAPON_WEIGHT_CLASSES`
+  // 1) All 54 Ebbsworn weapons classify cleanly into the 4 canonical `WEAPON_WEIGHT_CLASSES`
   assert.deepEqual(WEAPON_WEIGHT_CLASSES, [
     'LIGHT_AGILE',
     'BALANCED_SWORD',
@@ -5980,7 +5980,7 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
     );
   }
 
-  // Verify 100% of enemy Titan windups stay strictly >= 420 / 520 / 620ms across all 4 player weapon tiers!
+  // Verify 100% of enemy Wrecker windups stay strictly >= 420 / 520 / 620ms across all 4 player weapon tiers!
   for (const wpn of [ITEMS_BY_ID.wpn_20, ITEMS_BY_ID.wpn_01, ITEMS_BY_ID.wpn_31, ITEMS_BY_ID.wpn_43]) {
     const fsm = new CombatFSM({
       autoEngage: true,
@@ -6088,20 +6088,20 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
   assert.equal(cs.flawlessVictories, 1);
   assert.equal(cs.highestComboChain, 3);
 
-  // Trigger Ending A (`THRONE_CHOICE_JOIN`), Ending B (`NODE_11`), and Ending C (`NODE_18` Phase 2)
+  // Trigger Ending: Tend (`LENS_CHOICE_TEND`), Ending: Break (`NODE_11`), and Ending: The Root (`NODE_18` Phase 2)
   await game.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
-  game.combatFSM._enterState(DUEL_STATES.RAIDRIAR_THRONE_CHOICE, 8.0);
-  await game._testUiHandler('THRONE_CHOICE_JOIN', {});
-  assert.deepEqual(game.getCareerStats().endingsUnlocked, ['ENDING_A']);
+  game.combatFSM._enterState(DUEL_STATES.KEEPER_LENS_CHOICE, 8.0);
+  await game._testUiHandler('LENS_CHOICE_TEND', {});
+  assert.deepEqual(game.getCareerStats().endingsUnlocked, ['ENDING_TEND']);
 
   game.slot.currentNodeId = 'NODE_11';
   await game.continueAfterVictoryModal();
-  assert.deepEqual(game.getCareerStats().endingsUnlocked, ['ENDING_A', 'ENDING_B']);
+  assert.deepEqual(game.getCareerStats().endingsUnlocked, ['ENDING_TEND', 'ENDING_BREAK']);
 
   game.slot.currentNodeId = 'NODE_18';
   game.rebirthPhase = 2;
   await game.continueAfterVictoryModal();
-  assert.deepEqual(game.getCareerStats().endingsUnlocked, ['ENDING_A', 'ENDING_B', 'ENDING_C']);
+  assert.deepEqual(game.getCareerStats().endingsUnlocked, ['ENDING_TEND', 'ENDING_BREAK', 'ENDING_ROOT']);
 
   // Survivor Mode Wave 1 Victory -> increments `titansSlain` (`2`) & `survivorBestWave` (`1`)
   await game.startSurvivorMode();
@@ -6133,7 +6133,7 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
   assert.equal(cs.flawlessVictories, 2);
   assert.equal(cs.highestComboChain, 3);
   assert.equal(cs.survivorBestWave, 1);
-  assert.deepEqual(cs.endingsUnlocked, ['ENDING_A', 'ENDING_B', 'ENDING_C']);
+  assert.deepEqual(cs.endingsUnlocked, ['ENDING_TEND', 'ENDING_BREAK', 'ENDING_ROOT']);
 
   // Verify `openCharacterStore()` passes `careerStats` into Character `STATS` UI payload!
   await game.openCharacterStore({ category: 'weapon' });
@@ -6145,9 +6145,9 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
   assert.equal(lastStoreUpdatePayload.careerStats.totalItems, 146);
   assert.equal(lastStoreUpdatePayload.careerStats.totalAchievements, 15);
   assert.deepEqual(lastStoreUpdatePayload.careerStats.endingsUnlocked, [
-    'ENDING_A',
-    'ENDING_B',
-    'ENDING_C',
+    'ENDING_TEND',
+    'ENDING_BREAK',
+    'ENDING_ROOT',
   ]);
   game.destroy();
 
@@ -6161,7 +6161,7 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
   assert.equal(rebootCs.flawlessVictories, 2);
   assert.equal(rebootCs.highestComboChain, 3);
   assert.equal(rebootCs.survivorBestWave, 1);
-  assert.deepEqual(rebootCs.endingsUnlocked, ['ENDING_A', 'ENDING_B', 'ENDING_C']);
+  assert.deepEqual(rebootCs.endingsUnlocked, ['ENDING_TEND', 'ENDING_BREAK', 'ENDING_ROOT']);
   rebootedGame.destroy();
 });
 
@@ -6182,7 +6182,7 @@ test('Cycle 26 Update 1.3 Play-as-Titan 6-Titan 1v1 Arena PvP Deep Balance, T1 <
   assert.equal(ARENA_MULTIPLAYER_TITANS, MP_PLAYABLE_TITANS);
   assert.equal(ARENA_MULTIPLAYER_TITANS.length, 6);
 
-  // Deterministic RNG sequence exercising AI Siris Parry (<0.38), Dodge (<0.72), Block (>=0.72), & Magic (<0.35)
+  // Deterministic RNG sequence exercising AI Renn Parry (<0.38), Dodge (<0.72), Block (>=0.72), & Magic (<0.35)
   const rngPool = [0.18, 0.55, 0.85, 0.22, 0.48, 0.12, 0.62, 0.90];
   let rngIdx = 0;
   const detRng = () => {
@@ -6225,17 +6225,17 @@ test('Cycle 26 Update 1.3 Play-as-Titan 6-Titan 1v1 Arena PvP Deep Balance, T1 <
   let cumulativeAiMagicCasts = 0;
   let cumulativeGuardDeflects = 0;
 
-  // 1) Live 1v1 Play-as-Titan duel across ALL 6 / 6 playable Arena Titans!
+  // 1) Live 1v1 Play-as-Titan duel across ALL 6 / 6 playable Arena Wreckers!
   for (let idx = 0; idx < ARENA_MULTIPLAYER_TITANS.length; idx += 1) {
     const titanSpec = ARENA_MULTIPLAYER_TITANS[idx];
-    // Reset match wins mid-loop if needed so we can test all 6 Titans live in active rounds
+    // Reset match wins mid-loop if needed so we can test all 6 Wreckers live in active rounds
     if (game.mpMatch.matchWinner) {
       await game.startMultiplayerMode();
       game.mpMatch.titanGold = 50_000;
     }
 
     const sel = game.mpMatch.selectPlayableTitan(titanSpec.titanId);
-    assert.equal(sel.unlocked, true, `Must unlock playable Titan ${titanSpec.titanId}`);
+    assert.equal(sel.unlocked, true, `Must unlock playable Wrecker ${titanSpec.titanId}`);
     await game._launchMultiplayerRound();
 
     assert.equal(game.phase, 'ARENA_PVP');
@@ -6245,22 +6245,22 @@ test('Cycle 26 Update 1.3 Play-as-Titan 6-Titan 1v1 Arena PvP Deep Balance, T1 <
     assert.equal(
       game.combatFSM.magicController.hasCastableSpells(),
       true,
-      'Opposing AI Siris Knight must carry a castable Magic Ring in 1v1 PvP'
+      'Opposing AI Renn Knight must carry a castable Magic Ring in 1v1 PvP'
     );
 
-    // (a) Playable Titan Guard Brace (`TITAN_GUARD_DEFLECT`) -> AI Siris probe deflects for 0 damage!
+    // (a) Playable Wrecker Guard Brace (`TITAN_GUARD_DEFLECT`) -> AI Renn probe deflects for 0 damage!
     const titanHpBeforeGuard = game.combatFSM.titan.hp;
     const guardAct = game.commandPlayableTitanDefense('GUARD');
     assert.equal(guardAct?.kind, 'GUARD');
     assert.equal(game.combatFSM.state, DUEL_STATES.TITAN_GUARD_DEFLECT);
     game.aiKnightCooldownSec = 0;
     game.stepFrame(FIXED_DT);
-    assert.equal(game.combatFSM.titan.hp, titanHpBeforeGuard, 'Playable Titan Guard must deflect AI probe with 0 damage');
+    assert.equal(game.combatFSM.titan.hp, titanHpBeforeGuard, 'Playable Wrecker Guard must deflect AI probe with 0 damage');
     while (game.combatFSM.state === DUEL_STATES.TITAN_GUARD_DEFLECT) {
       game.stepFrame(FIXED_DT);
     }
 
-    // (b) Playable Titan Stepback Evade (`TITAN_STEPBACK`) -> steps back -0.42m & restores full chain pips!
+    // (b) Playable Wrecker Stepback Evade (`TITAN_STEPBACK`) -> steps back -0.42m & restores full chain pips!
     const evadeAct = game.commandPlayableTitanDefense('EVADE', 'LEFT');
     assert.equal(evadeAct?.kind, 'EVADE');
     assert.equal(game.combatFSM.state, DUEL_STATES.TITAN_STEPBACK);
@@ -6270,7 +6270,7 @@ test('Cycle 26 Update 1.3 Play-as-Titan 6-Titan 1v1 Arena PvP Deep Balance, T1 <
     assert.equal(game.combatFSM.state, DUEL_STATES.NEUTRAL_STANDOFF);
     assert.equal(game.arenaTitanCtrl.remainingPips, titanSpec.maxChainDots);
 
-    // (c) Opposing AI Siris Magic Cast in `NEUTRAL_STANDOFF` when ready!
+    // (c) Opposing AI Renn Magic Cast in `NEUTRAL_STANDOFF` when ready!
     game.aiKnightMagicCooldownSec = 0;
     game.aiKnightCooldownSec = 0;
     rngIdx = 3; // 0.22 < 0.35 -> casts primary spell!
@@ -6283,7 +6283,7 @@ test('Cycle 26 Update 1.3 Play-as-Titan 6-Titan 1v1 Arena PvP Deep Balance, T1 <
       game.stepFrame(FIXED_DT);
     }
 
-    // (d) Player-Controlled Titan Light Slash (`slider = 0.15`) vs Heavy Chop (`slider = 0.85`)
+    // (d) Player-Controlled Wrecker Light Slash (`slider = 0.15`) vs Heavy Chop (`slider = 0.85`)
     game.arenaTitanCtrl.resetRound();
     game.arenaTitanCtrl.setSlider(0.15);
     const lightSw = game.commandPlayableTitanSlash(DIR.R);
@@ -6306,7 +6306,7 @@ test('Cycle 26 Update 1.3 Play-as-Titan 6-Titan 1v1 Arena PvP Deep Balance, T1 <
       game.stepFrame(FIXED_DT);
     }
 
-    // (e) Escalating `T1 < T2 < T3` Fury Tier Specials: verify both raw potential AND live Siris HP damage escalation!
+    // (e) Escalating `T1 < T2 < T3` Fury Tier Specials: verify both raw potential AND live Renn HP damage escalation!
     const furySummaries = [];
     const liveFuryDamages = [];
     for (const tier of [1, 2, 3]) {
@@ -6322,7 +6322,7 @@ test('Cycle 26 Update 1.3 Play-as-Titan 6-Titan 1v1 Arena PvP Deep Balance, T1 <
       assert.equal(specSummary?.tier, tier);
       furySummaries.push(specSummary);
 
-      // Hold AI Siris still so all swings of T1 / T2 / T3 connect cleanly for exact damage measurement
+      // Hold AI Renn still so all swings of T1 / T2 / T3 connect cleanly for exact damage measurement
       const hpBeforeFury = game.combatFSM.player.hp;
       while (
         game.combatFSM &&
@@ -6355,12 +6355,12 @@ test('Cycle 26 Update 1.3 Play-as-Titan 6-Titan 1v1 Arena PvP Deep Balance, T1 <
     cumulativeAiMagicCasts += aiTel.magicCasts;
     cumulativeGuardDeflects += aiTel.guardProbesDeflected;
 
-    // Finish round cleanly: Round 0 = Defeat (Comeback Gold check!), Rounds 1..5 = Titan Victory!
+    // Finish round cleanly: Round 0 = Defeat (Comeback Gold check!), Rounds 1..5 = Wrecker Victory!
     const slotGoldBeforeRound = game.slot.gold;
     const titanArenaGoldBefore = game.mpMatch.titanGold;
     const knightArenaGoldBefore = game.mpMatch.knightGold;
     if (idx === 0) {
-      // Simulate Titan defeat -> verify BOTH intra-match Comeback Gold AND campaign Comeback Stipend Gold!
+      // Simulate Wrecker defeat -> verify BOTH intra-match Comeback Gold AND campaign Comeback Stipend Gold!
       game.combatFSM.titan.hp = 1;
       game.combatFSM._applyDamageToTitan(999, { source: 'SLASH' });
       while (game.combatFSM && game.combatFSM.state === DUEL_STATES.FINISHING_BONUS_PHASE) {
@@ -6374,14 +6374,14 @@ test('Cycle 26 Update 1.3 Play-as-Titan 6-Titan 1v1 Arena PvP Deep Balance, T1 <
       assert.ok(
         game.mpMatch.titanGold - titanArenaGoldBefore >
           (game.mpMatch.knightGold - knightArenaGoldBefore) * 1.24,
-        'Defeated Titan must receive ~25% higher intra-match Comeback Gold'
+        'Defeated Wrecker must receive ~25% higher intra-match Comeback Gold'
       );
       assert.ok(
         game.slot.gold - slotGoldBeforeRound >= 120,
-        'Defeated Titan must still earn positive campaign Comeback Stipend Gold'
+        'Defeated Wrecker must still earn positive campaign Comeback Stipend Gold'
       );
     } else {
-      // Simulate Titan victory!
+      // Simulate Wrecker victory!
       game.aiKnightCooldownSec = 99;
       game.combatFSM._applyTitanHitToPlayer(999_999, 0, null, 'PVP_TITAN_FINISHER');
       await new Promise((r) => setTimeout(r, 10));
@@ -6392,12 +6392,12 @@ test('Cycle 26 Update 1.3 Play-as-Titan 6-Titan 1v1 Arena PvP Deep Balance, T1 <
     }
   }
 
-  // Verify AI Siris actively exercised Parry, Dodge/Block, Guard-Probe, and Magic across the 6-Titan gauntlet
+  // Verify AI Renn actively exercised Parry, Dodge/Block, Guard-Probe, and Magic across the 6-Titan gauntlet
   assert.ok(cumulativeAiParries + cumulativeAiDodges + cumulativeAiBlocks >= 4);
-  assert.ok(cumulativeAiMagicCasts >= 4, 'AI Siris must cast Magic spells during neutral PvP openings');
-  assert.ok(cumulativeGuardDeflects >= 6, 'All 6 Titans must verify 0-damage Guard Deflect');
+  assert.ok(cumulativeAiMagicCasts >= 4, 'AI Renn must cast Magic spells during neutral PvP openings');
+  assert.ok(cumulativeGuardDeflects >= 6, 'All 6 Wreckers must verify 0-damage Guard Deflect');
 
-  // Verify 4 Titan round wins unlocked `ach_wreckers_bane`!
+  // Verify 4 Wrecker round wins unlocked `ach_wreckers_bane`!
   assert.ok(game.slot.unlockedAchievements.ach_wreckers_bane);
   assert.ok(game.slot.multiplayerMatchesWon >= 1);
 
@@ -6840,7 +6840,7 @@ test('Cycle 27 1,000-Step Seeded Multi-Device Adversarial / Boundary-Frame Chaos
       game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
       stepDt = 0.0001;
     } else if (stepIdx === 480 || stepIdx === 780) {
-      // Boundary Gate 4: `MID_FIGHT_DISARM_CHOICE` (`RAIDRIAR_THRONE_CHOICE` on `NODE_11` at `0.00005s` boundary)
+      // Boundary Gate 4: `MID_FIGHT_DISARM_CHOICE` (`KEEPER_LENS_CHOICE` on `NODE_11` at `0.00005s` boundary)
       await game.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
       game.combatFSM.titan.isRaidriar = true;
       game.combatFSM.titan.isFirstRaidriarKillRun = true;
@@ -6849,7 +6849,7 @@ test('Cycle 27 1,000-Step Seeded Multi-Device Adversarial / Boundary-Frame Chaos
       game.combatFSM.titan.hp = 335;
       game.combatFSM._enterBreakWindow('PARRY_BREAK', 1.5, 4);
       game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
-      if (game.combatFSM.state === DUEL_STATES.RAIDRIAR_THRONE_CHOICE) {
+      if (game.combatFSM.state === DUEL_STATES.KEEPER_LENS_CHOICE) {
         observedBoundaryGates.add('MID_FIGHT_DISARM_CHOICE');
         game.combatFSM.stateTimerSec = 0.00005;
       }

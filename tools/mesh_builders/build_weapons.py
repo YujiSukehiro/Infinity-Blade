@@ -2,7 +2,7 @@
 """
 Ebbsworn — Parametric & Bespoke 3D Weapon Mesh Builder (`tools/mesh_builders/build_weapons.py`)
 
-Generates all 54 canonical IB1 weapons (`wpn_01.glb` .. `wpn_54.glb`) from `public/assets/data/items_catalog.json`
+Generates all 54 canonical Ebbsworn weapons (`wpn_01.glb` .. `wpn_54.glb`) from `public/assets/data/items_catalog.json`
 plus the 3 Giant Disarm backup weapons (`wpn_giant_club.glb`, `wpn_giant_trunk.glb`, `wpn_giant_pillar.glb`),
 and optionally renders all 54 transparent 256x256 RGBA `.webp` shop icons + hero turnaround sheets.
 
@@ -563,7 +563,7 @@ def build_sculpted_hilt(
             menuki.apply_translation([0.004 * zs_k, -0.018 + 0.016 * zs_k, zs_k * (grip_rz * 1.06)])
             trim_parts.append(menuki)
     elif guard_style in ("angular_mech_handguard", "architectural_hex", "minimal_emitter_collar", "forked_energy_prongs", "counterweight_angled"):
-        # Deathless Rebirth Tech Hexagonal Reactor-Ring Pommel (`wpn_52` *Shard*, `wpn_53` *Bellman's Clapper*, `wpn_54` *Drowned Clapper*)!
+        # Lamp Court Rebirth Tech Hexagonal Reactor-Ring Pommel (`wpn_52` *Shard*, `wpn_53` *Bellman's Clapper*, `wpn_54` *Drowned Clapper*)!
         hex_pom = trimesh.creation.annulus(r_min=0.016, r_max=0.038, height=0.024, sections=6)
         hex_pom.apply_translation([0.0, y_pom, 0.0])
         guard_parts.append(hex_pom)
@@ -583,7 +583,7 @@ def build_sculpted_hilt(
             claw_p.apply_translation([sgn_c * 0.020, y_pom - 0.006, 0.0])
             trim_parts.append(claw_p)
     elif guard_style in ("swept_basket_filigree", "swept_finger_loop") or any(k in pommel_style for k in ("plummet", "teardrop", "faceted", "skull", "spire", "claw")):
-        # Sculpted 8-flute Gothic / Renaissance Pear Plummet Pommel (`wpn_20` *Fid and Needle*, `wpn_26` *Brightwater Steel*, `wpn_44` *Dragoor*)!
+        # Sculpted 8-flute Gothic / Renaissance Pear Plummet Pommel (`wpn_20` *Fid and Needle*, `wpn_26` *Brightwater Steel*, `wpn_44` *Leviathan*)!
         n_py, n_pa = 16, 24
         pys = np.linspace(y_pom - 0.042, y_pom + 0.030, n_py)
         pas = np.linspace(0.0, 2.0 * math.pi, n_pa, endpoint=False)
@@ -730,7 +730,7 @@ def build_sculpted_hilt(
             prong.apply_translation([sign * (half_gw * 0.84), 0.140, 0.0])
             guard_parts.append(prong)
     elif guard_style in ("angular_mech_handguard", "architectural_hex"):
-        # Deathless Rebirth Tech Chamfered Emitter Shroud + Louvered Aerodynamic D-Bow (`wpn_53` *Bellman's Clapper*, `wpn_54` *Drowned Clapper*)!
+        # Lamp Court Rebirth Tech Chamfered Emitter Shroud + Louvered Aerodynamic D-Bow (`wpn_53` *Bellman's Clapper*, `wpn_54` *Drowned Clapper*)!
         em_shroud = trimesh.creation.cylinder(radius=0.044, height=guard_width * 0.82, sections=6)
         em_shroud.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [0, 1, 0]))
         em_shroud.apply_scale([1.0, 0.54, 0.48])
@@ -954,7 +954,7 @@ def build_the_infinity_blade(item: dict) -> MultiMatGLBBuilder:
     """
     Exact 1:1 geometric reconstruction of Dead Reckoning (`wpn_43`) verified against
     `step_42.png`, `step_44.png`, and `spec_05_infinity_blade_and_god_king_ortho.png`:
-      1. Broad forged platinum-silver Deathless double-edged blade (NOT a lightsaber!) widening ~10 inches
+      1. Broad forged platinum-silver Lamp Court double-edged blade (NOT a lightsaber!) widening ~10 inches
          above the keyhole ring before tapering smoothly to a sharp point at Y = 1.28m.
       2. Recessed bronzed-titanium inner circuitry channel pierced by 6 TRUE 3D through-holes:
          3 graduated circular holes in the wide lower blade + 3 smaller micro-perforations toward the tip!
@@ -1000,7 +1000,7 @@ def build_the_infinity_blade(item: dict) -> MultiMatGLBBuilder:
         tex_set=None,
     )
 
-    # 1. Precision 16-Rib Deathless Titanium & Leather Grip (-0.175 .. +0.064) + 3 Recessed Cyan Circuit Collets!
+    # 1. Precision 16-Rib Lamp Court Titanium & Leather Grip (-0.175 .. +0.064) + 3 Recessed Cyan Circuit Collets!
     ys_g = np.linspace(-0.175, 0.064, 68)
     segs_g = 24
     th_g = np.linspace(0, 2 * math.pi, segs_g, endpoint=False)
@@ -1284,7 +1284,7 @@ SHAPES['ib_bronze_core'] = (core_loft, 0.0042)
         rim.apply_translation([0.0, hy, 0.0])
         glow_rim_meshes.append(rim)
 
-    # Hairline cyan Aegis circuit traces + lateral Pangean micro-chevrons connecting adjacent fuller holes (recessed inside fuller!)
+    # Hairline cyan Aegis circuit traces + lateral Skerrant micro-chevrons connecting adjacent fuller holes (recessed inside fuller!)
     for idx_h in range(len(hole_specs) - 1):
         hy0, hr0 = hole_specs[idx_h]
         hy1, hr1 = hole_specs[idx_h + 1]
@@ -1333,9 +1333,9 @@ def build_dragoor_blade(item: dict) -> MultiMatGLBBuilder:
     """
     Hero Centerpiece Builder for `wpn_44` (*Leviathan Tooth* — Vile/Draconic Dark-Obsidian Greatsword):
       - Swept volcanic-obsidian scalloped double-bevel blade with 7 sculpted draconic wing-barbs & dorsal talon hook.
-      - Deep crimson-bronze fuller channel (`roughness=0.42`) housing 14 discrete glowing molten-ember Pangean runes
+      - Deep crimson-bronze fuller channel (`roughness=0.42`) housing 14 discrete glowing molten-ember Skerrant runes
         plus lateral magma vein fissures radiating toward each wing-barb (recessed strictly inside `±ht`).
-      - Sculpted ribbed golden dragon-wing crossguard (`#D4AF37`) with crimson Deathless dragon-eye collet & clawed plummet pommel!
+      - Sculpted ribbed golden dragon-wing crossguard (`#D4AF37`) with crimson Lamp Court dragon-eye collet & clawed plummet pommel!
     """
     b = MultiMatGLBBuilder("wpn_44_Dragoor_Blade")
     mat_obsidian = MatSpec(
@@ -1433,7 +1433,7 @@ def build_dragoor_blade(item: dict) -> MultiMatGLBBuilder:
     if fuller_m is not None:
         b.add_mesh(fuller_m, mat_crimson_fuller, crease_deg=36.0)
 
-    # 14 Discrete Molten-Ember Pangean Rune Glyphs + Lateral Magma Vein Ticks inside the Recessed Fuller!
+    # 14 Discrete Molten-Ember Skerrant Rune Glyphs + Lateral Magma Vein Ticks inside the Recessed Fuller!
     for rg in build_etched_pangean_rune_glyphs(ys, x_curve, half_ws, half_ts, length, n_glyphs=14):
         b.add_mesh(rg, mat_ember, crease_deg=30.0)
 
@@ -1572,7 +1572,7 @@ def build_balloon_of_war(item: dict) -> MultiMatGLBBuilder:
 
 
 def build_touch_of_death(item: dict) -> MultiMatGLBBuilder:
-    """Giant severed grey god-finger & clenched anatomical hand mounted on a gilded Deathless cuff hilt (`wpn_35`)."""
+    """Giant severed grey god-finger & clenched anatomical hand mounted on a gilded Lamp Court cuff hilt (`wpn_35`)."""
     b = MultiMatGLBBuilder("wpn_35_Touch_of_Death")
     mat_skin = MatSpec(
         name="GodFingerStoneFlesh",
@@ -1725,7 +1725,7 @@ def build_touch_of_death(item: dict) -> MultiMatGLBBuilder:
         mcp_dome.apply_translation([mx_k, my_k, -0.028])
         b.add_mesh(mcp_dome, mat_skin, crease_deg=60.0)
 
-    # 6 Embossed Pangean Golden Finial Spikes around the gilded Deathless wrist-cuff!
+    # 6 Embossed Skerrant Golden Finial Spikes around the gilded Lamp Court wrist-cuff!
     for ci_w in range(6):
         ca_w = ci_w * math.pi / 3.0
         c_fin = make_octahedron(radius=0.016)
@@ -1734,7 +1734,7 @@ def build_touch_of_death(item: dict) -> MultiMatGLBBuilder:
         c_fin.apply_translation([0.078 * math.sin(ca_w), 0.125, 0.064 * math.cos(ca_w)])
         b.add_mesh(c_fin, mat_cuff, crease_deg=26.0)
 
-    # Ornate Deathless Golden Signet Ring on the giant index finger's proximal phalanx (`y = 0.455`)!
+    # Ornate Lamp Court Golden Signet Ring on the giant index finger's proximal phalanx (`y = 0.455`)!
     knuckle_band = trimesh.creation.annulus(r_min=0.033, r_max=0.043, height=0.028, sections=28)
     knuckle_band.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
     knuckle_band.apply_scale([1.0, 1.0, 0.94])
@@ -1831,7 +1831,7 @@ def build_etched_pangean_rune_glyphs(
         [(-0.58, -0.80, +0.58, +0.06, 0.26), (+0.58, +0.06, -0.58, +0.18, 0.24), (-0.58, +0.18, +0.58, +0.82, 0.26)],
         # 4: Tiwaz / Double-Chevron Spearhead + cross-tick
         [(0.0, -0.84, 0.0, +0.84, 0.25), (0.0, +0.84, -0.68, +0.16, 0.24), (0.0, +0.84, +0.68, +0.16, 0.24), (-0.52, -0.32, +0.52, -0.12, 0.21)],
-        # 5: Raidho / Angular Pangean Sigil
+        # 5: Raidho / Angular Skerrant Sigil
         [(-0.48, -0.84, -0.48, +0.84, 0.24), (-0.48, +0.84, +0.58, +0.32, 0.23), (+0.58, +0.32, -0.48, -0.06, 0.23), (-0.42, -0.06, +0.62, -0.80, 0.24)],
     ]
 
@@ -2236,7 +2236,7 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
     serr_specs = (serr, 0.105 + length * 0.16, 0.105 + length * 0.78, width * 0.14) if serr > 0 else None
 
     if rec.get("splitCore"):
-        # Deathless Split-Rail Tech / Plasma Blades (`wpn_27` Nexus, `wpn_53` Bellman's Clapper, `wpn_54` Drowned Clapper, `Gemini`, `Long Watch`):
+        # Lamp Court Split-Rail Tech / Plasma Blades (`wpn_27` Nexus, `wpn_53` Bellman's Clapper, `wpn_54` Drowned Clapper, `Gemini`, `Long Watch`):
         # Twin chamfered ceramic/titanium outer rail-prongs + 5 hexagonal magnetic containment bridges + twin plasma filaments!
         for sign in (-1.0, 1.0):
             rail_offset = sign * (width * 0.36) * (1.0 - 0.68 * (t_norm ** 2.3))
@@ -2330,7 +2330,7 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
                 shard_sp.apply_translation([sgn_c * width * 0.42, 0.135, 0.0])
                 b.add_mesh(shard_sp, mat_emissive, crease_deg=22.0)
         elif "power_sword" in profile or wid == "wpn_50":
-            # `wpn_50` (*Iron Margaret*): Symmetrical Deathless Power-Field Emitter Nodes along ricasso!
+            # `wpn_50` (*Iron Margaret*): Symmetrical Lamp Court Power-Field Emitter Nodes along ricasso!
             mat_pwr = MatSpec(f"{wid}_PowerNode", [0.22, 0.88, 1.0, 1.0], 0.12, 0.10, emissive=[0.08, 0.55, 0.85], tex_set=None)
             for py_n in (0.18, 0.28, 0.38):
                 ht_p = float(np.interp(py_n, ys, half_ts))
@@ -2395,7 +2395,7 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
                     arc_b.apply_translation([sgn_s * width * 0.14, 0.140 + 0.032 * ai_s, 0.0])
                     b.add_mesh(arc_b, mat_emissive, crease_deg=24.0)
             elif el_type == "light":
-                # 4-Ray Radiant Pangean Solar Starburst Escutcheon (`wpn_40` Cook's Cleaver)!
+                # 4-Ray Radiant Skerrant Solar Starburst Escutcheon (`wpn_40` Cook's Cleaver)!
                 for ra_l in (0.0, math.pi * 0.5, math.pi, math.pi * 1.5):
                     s_ray = trimesh.creation.cone(radius=0.012, height=0.064 if abs(math.cos(ra_l)) < 0.5 else 0.046, sections=4)
                     s_ray.apply_transform(trimesh.transformations.rotation_matrix(-math.pi * 0.5, [1, 0, 0]))
@@ -2410,7 +2410,7 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
                 b.add_mesh(sig_gem, mat_emissive, crease_deg=22.0)
         elif float(pal["metallic"]) > 0.62 and length >= 0.82:
             # Starter & mid-tier forged knightly blades (`wpn_01` Ship's Cutlass, `wpn_09` Articles Signed, `wpn_10` Keelson, `wpn_42` Ricochet)
-            # get subtle non-emissive damascene/trim-metal etched Pangean maker's runes inside the deep fuller!
+            # get subtle non-emissive damascene/trim-metal etched Skerrant maker's runes inside the deep fuller!
             for rg in build_etched_pangean_rune_glyphs(ys, x_curve, half_ws, half_ts, length, n_glyphs=9):
                 b.add_mesh(rg, mat_trim, crease_deg=32.0)
 
@@ -2454,7 +2454,7 @@ def build_giant_backup_weapons() -> list[tuple[str, MultiMatGLBBuilder]]:
             b_club.add_mesh(sp, m_iron, crease_deg=25.0)
     out.append(("wpn_giant_club", b_club))
 
-    # 2. wpn_giant_trunk (Uprooted gnarled Citadel tree trunk with snapped heartwood splinters & rusted iron shackle chains)
+    # 2. wpn_giant_trunk (Uprooted gnarled Stack tree trunk with snapped heartwood splinters & rusted iron shackle chains)
     b_trunk = MultiMatGLBBuilder("wpn_giant_trunk")
     m_bark = MatSpec("TreeTrunkBark", [0.44, 0.33, 0.23, 1.0], 0.04, 0.86, tex_set="env_heavy_wood", use_albedo_tex=True)
     m_heartwood = MatSpec("TrunkHeartwood", [0.74, 0.60, 0.41, 1.0], 0.04, 0.52, tex_set="env_heavy_wood", use_albedo_tex=False, normal_scale=0.35)
@@ -2628,7 +2628,7 @@ def render_weapon_icons_and_sheets(render_icons: bool, preview_tag: str | None) 
             wid = f"wpn_{i:02d}"
             scene = rprev.load_scene_from_path_or_bytes(EQUIP_OUT_DIR / f"{wid}.glb")
             dcs, _, _ = scene.collect_posed_drawcalls(None, 0.0)
-            # Frame sword along 38° diagonal across 256x256 shop card just like Chair's IB1 store icons!
+            # Frame sword along 38° diagonal across 256x256 shop card just like Chair's Ebbsworn store icons!
             diag_dcs = []
             bmin = np.array([1e9, 1e9, 1e9], dtype=np.float32)
             bmax = np.array([-1e9, -1e9, -1e9], dtype=np.float32)
@@ -2650,7 +2650,7 @@ def render_weapon_icons_and_sheets(render_icons: bool, preview_tag: str | None) 
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build all 54 IB1 weapons + 3 Giant backup weapons (.glb & .webp)")
+    parser = argparse.ArgumentParser(description="Build all 54 Ebbsworn weapons + 3 Giant backup weapons (.glb & .webp)")
     parser.add_argument("--icons", action="store_true", help="Render 256x256 RGBA .webp shop icons for all 54 weapons")
     parser.add_argument("--preview-tag", default=None, help="Render hero turnaround sheets (e.g. v1, v2) to build/previews/")
     args = parser.parse_args()

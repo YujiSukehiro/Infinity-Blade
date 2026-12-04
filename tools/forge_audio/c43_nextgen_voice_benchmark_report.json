@@ -3,15 +3,15 @@
   "version": "v44",
   "totalTrainingAndStagingSec": 467.78,
   "curatedActorReferences": {
-    "SIRIS_DESCENDANT": "assets_src/voices/siris/actor_ref_blaidd.wav",
-    "PROLOGUE_ANCESTOR": "assets_src/voices/father/actor_ref_morgan_freeman.wav",
-    "RAIDRIAR_GOD_KING": "assets_src/voices/raidriar/actor_ref_death.wav",
-    "ARCHARIN_BLOOD_SLAVE": "assets_src/voices/worker/actor_ref_gandalf.wav",
-    "EALOSEUM_KING": "assets_src/voices/ealoseum/actor_ref_gandalf.wav",
-    "KUERO_KING": "assets_src/voices/kuero/actor_ref_attenborough.wav",
-    "GORTOEL_GIANT": "assets_src/voices/gortoel/actor_ref_john_butler.wav",
-    "ZERO_MECH_SYNTH": "assets_src/voices/zero_mech/actor_ref_blaidd.wav",
-    "TITAN_KNIGHT_TAUNT": "assets_src/voices/titan/actor_ref_blaidd.wav"
+    "HERO_PILOT": "assets_src/voices/siris/actor_ref_blaidd.wav",
+    "WREN_MATE": "assets_src/voices/father/actor_ref_morgan_freeman.wav",
+    "KEEPER_VOICE": "assets_src/voices/raidriar/actor_ref_death.wav",
+    "CANTOR_VOICE": "assets_src/voices/worker/actor_ref_gandalf.wav",
+    "BRINER_VOICE": "assets_src/voices/ealoseum/actor_ref_gandalf.wav",
+    "TALLYWIFE_VOICE": "assets_src/voices/kuero/actor_ref_attenborough.wav",
+    "WINDLASS_VOICE": "assets_src/voices/gortoel/actor_ref_john_butler.wav",
+    "BELLMAN_VOICE": "assets_src/voices/zero_mech/actor_ref_blaidd.wav",
+    "WRECKER_BARK": "assets_src/voices/titan/actor_ref_blaidd.wav"
   },
   "sota2026Survey": [
     {
@@ -166,8 +166,8 @@
       "meanUntunedScore": 79.536,
       "meanV44TunedScore": 80.914,
       "roles": {
-        "SIRIS_DESCENDANT": {
-          "probeText": "Father, I will avenge you. Today your reign ends!",
+        "HERO_PILOT": {
+          "probeText": "Two hundred and twelve. Start again. Today your reign ends!",
           "gradientSteps": 10,
           "initialLoss": 0.69042,
           "finalLoss": 0.33298,
@@ -185,8 +185,8 @@
           "learnedF0Scale": 0.9289,
           "learnedF0BiasHz": -2.313
         },
-        "PROLOGUE_ANCESTOR": {
-          "probeText": "God King! Your tyranny ends today!",
+        "WREN_MATE": {
+          "probeText": "Pilot. The chart shows nothing on that bearing.",
           "gradientSteps": 10,
           "initialLoss": 0.63658,
           "finalLoss": 1.03318,
@@ -204,8 +204,8 @@
           "learnedF0Scale": 0.8726,
           "learnedF0BiasHz": -3.404
         },
-        "RAIDRIAR_GOD_KING": {
-          "probeText": "Kneel before the God King! Predictable, mortal!",
+        "KEEPER_VOICE": {
+          "probeText": "Eyes to the Light! Predictable, pilot!",
           "gradientSteps": 10,
           "initialLoss": 0.66728,
           "finalLoss": 0.27945,
@@ -223,7 +223,7 @@
           "learnedF0Scale": 0.84,
           "learnedF0BiasHz": -4.357
         },
-        "EALOSEUM_KING": {
+        "BRINER_VOICE": {
           "probeText": "Come then, it is time for one of us to truly die.",
           "gradientSteps": 10,
           "initialLoss": 1.15211,
@@ -242,7 +242,7 @@
           "learnedF0Scale": 0.84,
           "learnedF0BiasHz": -4.5
         },
-        "KUERO_KING": {
+        "TALLYWIFE_VOICE": {
           "probeText": "Freedom, bought in blood!",
           "gradientSteps": 10,
           "initialLoss": 2.37777,
@@ -261,8 +261,8 @@
           "learnedF0Scale": 0.8905,
           "learnedF0BiasHz": -2.625
         },
-        "GORTOEL_GIANT": {
-          "probeText": "Crush the mortal! I will crush your bones!",
+        "WINDLASS_VOICE": {
+          "probeText": "Ebb... flood... ebb... I will crush your bones!",
           "gradientSteps": 10,
           "initialLoss": 2.08023,
           "finalLoss": 1.8044,
@@ -280,8 +280,8 @@
           "learnedF0Scale": 0.84,
           "learnedF0BiasHz": -4.5
         },
-        "ZERO_MECH_SYNTH": {
-          "probeText": "Zero Mech protocol active. Eliminate target.",
+        "BELLMAN_VOICE": {
+          "probeText": "Bellman protocol active. Eliminate target.",
           "gradientSteps": 10,
           "initialLoss": 0.76935,
           "finalLoss": 0.22257,
@@ -299,8 +299,8 @@
           "learnedF0Scale": 0.8985,
           "learnedF0BiasHz": -2.72
         },
-        "ARCHARIN_BLOOD_SLAVE": {
-          "probeText": "Our kin have served the God King well.",
+        "CANTOR_VOICE": {
+          "probeText": "Our kin have served the Keeper well.",
           "gradientSteps": 10,
           "initialLoss": 0.65119,
           "finalLoss": 0.50933,
@@ -318,8 +318,8 @@
           "learnedF0Scale": 0.8879,
           "learnedF0BiasHz": -2.676
         },
-        "TITAN_KNIGHT_TAUNT": {
-          "probeText": "You cannot break the Deathless! Stand and fight!",
+        "WRECKER_BARK": {
+          "probeText": "You cannot break the Lamp Court! Stand and fight!",
           "gradientSteps": 10,
           "initialLoss": 0.6829,
           "finalLoss": 0.88047,
@@ -361,47 +361,47 @@
       "meanGradNorm": 1.57377,
       "meanRoleAcousticAlignmentCos": 0.9968,
       "perRoleExaggerationTrajectory": {
-        "SIRIS_DESCENDANT": [
+        "HERO_PILOT": [
           0.386,
           0.478,
           0.402
         ],
-        "PROLOGUE_ANCESTOR": [
+        "WREN_MATE": [
           0.404,
           0.501,
           0.422
         ],
-        "RAIDRIAR_GOD_KING": [
+        "KEEPER_VOICE": [
           0.422,
           0.523,
           0.441
         ],
-        "ARCHARIN_BLOOD_SLAVE": [
+        "CANTOR_VOICE": [
           0.367,
           0.455,
           0.383
         ],
-        "EALOSEUM_KING": [
+        "BRINER_VOICE": [
           0.404,
           0.501,
           0.422
         ],
-        "KUERO_KING": [
+        "TALLYWIFE_VOICE": [
           0.349,
           0.432,
           0.364
         ],
-        "GORTOEL_GIANT": [
+        "WINDLASS_VOICE": [
           0.459,
           0.569,
           0.479
         ],
-        "ZERO_MECH_SYNTH": [
+        "BELLMAN_VOICE": [
           0.257,
           0.319,
           0.268
         ],
-        "TITAN_KNIGHT_TAUNT": [
+        "WRECKER_BARK": [
           0.441,
           0.546,
           0.46
@@ -434,8 +434,8 @@
     "tauntCandidates": [
       {
         "id": "vox_taunt_raidriar_01",
-        "role": "RAIDRIAR_GOD_KING",
-        "text": "Kneel before the God King!",
+        "role": "KEEPER_VOICE",
+        "text": "Eyes to the Light!",
         "v43Issue": "Initial 'K' of 'Kneel' and final 'g' of 'King' clipped; closed_mouth_hum(cent=579Hz)",
         "v43VocalScore": 87.97,
         "v44VocalScore": 103.03,
@@ -449,8 +449,8 @@
       },
       {
         "id": "vox_taunt_raidriar_03",
-        "role": "RAIDRIAR_GOD_KING",
-        "text": "Predictable, mortal!",
+        "role": "KEEPER_VOICE",
+        "text": "Predictable, pilot!",
         "v43Issue": "Truncated mid-word ('Predictable, mor-') and muffled (score=57.91, cent=304Hz)",
         "v43VocalScore": 57.91,
         "v44VocalScore": 112.71,
@@ -464,7 +464,7 @@
       },
       {
         "id": "vox_taunt_raidriar_04",
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "text": "Face Ebbsworn!",
         "v43Issue": "Truncated final syllable ('Face the Infinity Bla-')",
         "v43VocalScore": 102.61,
@@ -479,8 +479,8 @@
       },
       {
         "id": "vox_taunt_knight_03",
-        "role": "TITAN_KNIGHT_TAUNT",
-        "text": "You cannot break the Deathless!",
+        "role": "WRECKER_BARK",
+        "text": "You cannot break the Lamp Court!",
         "v43Issue": "Truncated final syllable ('Deathle-') and muffled (cent=430Hz, clean=False)",
         "v43VocalScore": 93.94,
         "v44VocalScore": 114.1,
@@ -494,7 +494,7 @@
       },
       {
         "id": "vox_taunt_knight_04",
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "text": "Stand, and fight!",
         "v43Issue": "v43 fell back to untuned bm_george because <role>.acoustic key was missing",
         "v43VocalScore": 106.24,
@@ -509,7 +509,7 @@
       },
       {
         "id": "vox_taunt_brute_01",
-        "role": "GORTOEL_GIANT",
+        "role": "WINDLASS_VOICE",
         "text": "I will crush your bones!",
         "v43Issue": "v43 fell back to polite untuned bm_george instead of deep colossus warlord bass",
         "v43VocalScore": 104.04,
@@ -524,8 +524,8 @@
       },
       {
         "id": "vox_taunt_brute_02",
-        "role": "RAIDRIAR_GOD_KING",
-        "text": "Bleed for the Citadel!",
+        "role": "KEEPER_VOICE",
+        "text": "Bleed for the Stack!",
         "v43Issue": "v43 fell back to untuned bm_george instead of gradient-tuned dark warlord baritone",
         "v43VocalScore": 103.93,
         "v44VocalScore": 97.01,
@@ -540,9 +540,9 @@
     ],
     "voCandidates": [
       {
-        "id": "vo_24_zeromech_engage",
-        "speakerProfileId": "ZERO_MECH_SYNTH",
-        "spokenText": "Zero Mech protocol active. Eliminate target.",
+        "id": "vo_24_bellman_nine_bells",
+        "speakerProfileId": "BELLMAN_VOICE",
+        "spokenText": "Bellman protocol active. Eliminate target.",
         "v43Issue": "Trailing 'ha-' hallucination choke at end + high 164.3Hz pitch (score=71.41)",
         "declaredDurationSec": 4.76,
         "v43CompositeScore": 71.411,
@@ -557,9 +557,9 @@
         "postAacMaxAbsSample": 0.711001
       },
       {
-        "id": "vo_20_gortoel_roar",
-        "speakerProfileId": "GORTOEL_GIANT",
-        "spokenText": "Crush the mortal!",
+        "id": "vo_20_windlass_ebb_flood",
+        "speakerProfileId": "WINDLASS_VOICE",
+        "spokenText": "Ebb... flood... ebb...",
         "v43Issue": "Whispery ASMR delivery instead of deep ferocious giant roar (score=78.82)",
         "declaredDurationSec": 1.94,
         "v43CompositeScore": 78.05,
@@ -574,9 +574,9 @@
         "postAacMaxAbsSample": 0.635936
       },
       {
-        "id": "vo_19_kuero_warcry",
-        "speakerProfileId": "KUERO_KING",
-        "spokenText": "Freedom... bought in blood!",
+        "id": "vo_19_tallywife_lot_213",
+        "speakerProfileId": "TALLYWIFE_VOICE",
+        "spokenText": "Lot two-thirteen. One pilot, water-damaged. Do I hear an opening bid?",
         "v43Issue": "Calm 173.4Hz documentary tone instead of lethal shadow-blade warcry (score=82.43)",
         "declaredDurationSec": 2.34,
         "v43CompositeScore": 83.696,
@@ -591,9 +591,9 @@
         "postAacMaxAbsSample": 0.708373
       },
       {
-        "id": "vo_05_titan_taunt_stones",
-        "speakerProfileId": "TITAN_KNIGHT_TAUNT",
-        "spokenText": "Your blood will stain these stones.",
+        "id": "vo_05_wrecker_bark_flood_coming",
+        "speakerProfileId": "WRECKER_BARK",
+        "spokenText": "Flood's coming! The sea sinks you.",
         "v43Issue": "Elevated 134.3Hz pitch on visored sentinel taunt (score=75.41)",
         "declaredDurationSec": 3.12,
         "v43CompositeScore": 75.411,
@@ -736,8 +736,8 @@
       "vox_assassin_atk_02"
     ],
     "promotedVoCues": [
-      "vo_24_zeromech_engage",
-      "vo_05_titan_taunt_stones"
+      "vo_24_bellman_nine_bells",
+      "vo_05_wrecker_bark_flood_coming"
     ],
     "totalPromotedCount": 11
   },

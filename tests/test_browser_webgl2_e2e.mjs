@@ -684,7 +684,7 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     assert.ok(harness.uiRoot.querySelector(".ib-portrait-guard"), "Portrait Rotate Guard must mount in DOM");
 
     harness.stepRafFrames(4);
-    assert.ok(harness.stats.pbrSkinnedDraws > 0, "Title screen 3D Siris must submit skinned WebGL2 draws");
+    assert.ok(harness.stats.pbrSkinnedDraws > 0, "Title screen 3D Renn must submit skinned WebGL2 draws");
     assert.equal(harness.stats.unknownUniformQueries.length, 0, `Unknown uniforms: ${harness.stats.unknownUniformQueries}`);
 
     // Open & verify 15-entry Game Center Achievements Modal on Title Screen
@@ -695,7 +695,7 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
       "Achievements modal must render on OPEN_ACHIEVEMENTS"
     );
 
-    // 2. Boot Prologue (`?autostart=prologue`) -> 2 Counter-Hits -> Playable Dark Knight Enrage -> Execution Cutscene -> 20 Years Later Card
+    // 2. Boot Prologue (`?autostart=prologue`) -> 2 Counter-Hits -> Playable Shingle Reeve Enrage -> Execution Cutscene -> The First Ebb Card
     await game.boot({ searchParams: "?autostart=prologue" });
     assert.equal(game.slot.currentNodeId, "NODE_00");
     assert.equal(game.phase, "COMBAT");
@@ -715,12 +715,12 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     game.ui.emit("CUTSCENE_COMPLETE");
     assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
 
-    // 3. 3rd-Person Over-the-Shoulder Castle Exploration (`NODE_02`), Zero Auto-Walk, Guided POI Walk & 3D Chest Pick
+    // 3. 3rd-Person Over-the-Shoulder Stack Exploration (`NODE_02`), Zero Auto-Walk, Guided POI Walk & 3D Chest Pick
     await game.enterNode("NODE_02", { autoEngage: false });
     assert.equal(game.phase, "EXPLORATION");
-    assert.equal(game.sceneActors.siris.visible, true, "3rd-person Exploration keeps Siris visible in foreground");
-    assert.equal(game.sceneActors.siris._gearStowedOnBack, true, "Sword & Shield must stow on Siris's Chest back mounts");
-    assert.equal(game.renderer.camera.isWalkingRail, false, "Siris must never auto-walk on room entry");
+    assert.equal(game.sceneActors.siris.visible, true, "3rd-person Exploration keeps Renn visible in foreground");
+    assert.equal(game.sceneActors.siris._gearStowedOnBack, true, "Sword & Shield must stow on Renn's Chest back mounts");
+    assert.equal(game.renderer.camera.isWalkingRail, false, "Renn must never auto-walk on room entry");
     game.panExplorationCamera(-30, -6);
     game.advanceTime(0.6);
     const chest = game.sceneActors.worldProps.find((p) => p.kind === "chest");
@@ -805,15 +805,15 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     game.ui.emit("SUBMIT_MAGIC_RUNE_STROKES", { strokes: [circlePts] });
     harness.stepRafFrames(2);
 
-    // 6. Raidriar Throne Room (`?autostart=throne`, NODE_11) -> <=33% HP Choice -> Ending A & Ending B (`BEACONS` hologram)
+    // 6. the Keeper Lantern (`?autostart=throne`, NODE_11) -> <=33% HP Choice -> Ending: Tend & Ending: Break (`FLOOR_GLOW` hologram)
     await game.boot({ searchParams: "?autostart=throne" });
     harness.stepRafFrames(2);
     game.combatFSM.titan.isFirstRaidriarKillRun = true;
     game._showDiegeticThroneChoice();
-    assert.equal(game.ui.activeScreen, UI_SCREENS.THRONE_CHOICE);
+    assert.equal(game.ui.activeScreen, UI_SCREENS.LENS_CHOICE);
 
-    // Choose Fight On -> Cutscene -> slay Raidriar -> Ending B (`BEACONS` hologram)
-    game.ui.emit("THRONE_CHOICE_FIGHT");
+    // Choose Fight On -> Cutscene -> slay the Keeper -> Ending: Break (`FLOOR_GLOW` hologram)
+    game.ui.emit("LENS_CHOICE_BREAK");
     if (game.ui.activeScreen === UI_SCREENS.CUTSCENE) game.ui.emit("CUTSCENE_COMPLETE");
     game.combatFSM._enterBreakWindow("PARRY_BREAK", 4.0, 5);
     game.combatFSM.titan.hp = 1;
@@ -822,25 +822,25 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     await new Promise((r) => setTimeout(r, 20));
     game.ui.emit("VICTORY_CONTINUE");
     await new Promise((r) => setTimeout(r, 20));
-    assert.equal(game.renderer.hologramMode, "BEACONS");
+    assert.equal(game.renderer.hologramMode, "FLOOR_GLOW");
     harness.stepRafFrames(3);
-    assert.ok(harness.stats.hologramDraws > 0, "Ending B BEACONS hologram must render through HOLOGRAM_FS");
+    assert.ok(harness.stats.hologramDraws > 0, "Ending: Break BEACONS hologram must render through HOLOGRAM_FS");
 
-    // Also verify Ending A branch cleanly
+    // Also verify Ending: Tend branch cleanly
     await game.boot({ searchParams: "?autostart=throne" });
     game._showDiegeticThroneChoice();
-    game.ui.emit("THRONE_CHOICE_JOIN");
+    game.ui.emit("LENS_CHOICE_TEND");
     assert.equal(game.ui.activeScreen, UI_SCREENS.CUTSCENE);
     game.ui.emit("CUTSCENE_COMPLETE");
     assert.equal(game.ui.activeScreen, UI_SCREENS.CREDITS);
 
-    // 7. Rebirth Chamber (`?autostart=rebirth`, NODE_18) -> Zero Mech -> Archarin -> Ending C (`EARTH_MOON` hologram)
+    // 7. Root (`?autostart=rebirth`, NODE_18) -> Bellman -> the Cantor -> Ending: The Root (`COAST_LIGHT` hologram)
     await game.boot({ searchParams: "?autostart=rebirth" });
     assert.equal(game.slot.currentNodeId, "NODE_18");
     assert.equal(
       game.sceneActors.titan.scale[1],
       1.0,
-      "Titan .glb already bakes canonical height scale; runtime instance scale must be 1.0"
+      "Wrecker .glb already bakes canonical height scale; runtime instance scale must be 1.0"
     );
     harness.stepRafFrames(2);
     game.combatFSM._enterBreakWindow("PARRY_BREAK", 4.0, 5);
@@ -850,9 +850,9 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     await new Promise((r) => setTimeout(r, 25));
     if (game.ui.activeScreen === UI_SCREENS.CUTSCENE) game.ui.emit("CUTSCENE_COMPLETE");
     await new Promise((r) => setTimeout(r, 25));
-    assert.equal(game.combatFSM.titan.id, "titan_08", "Zero Mech defeat must immediately spawn Archarin");
+    assert.equal(game.combatFSM.titan.id, "titan_08", "Bellman defeat must immediately spawn the Cantor");
 
-    // Slay Archarin -> Ending C `EARTH_MOON` hologram!
+    // Slay the Cantor -> Ending: The Root `COAST_LIGHT` hologram!
     game.combatFSM._enterBreakWindow("PARRY_BREAK", 4.0, 5);
     game.combatFSM.titan.hp = 1;
     game.combatFSM.handleIntent({ type: "SLASH_SWIPE", dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
@@ -860,10 +860,10 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     await new Promise((r) => setTimeout(r, 25));
     game.ui.emit("VICTORY_CONTINUE");
     await new Promise((r) => setTimeout(r, 25));
-    assert.equal(game.renderer.hologramMode, "EARTH_MOON");
+    assert.equal(game.renderer.hologramMode, "COAST_LIGHT");
     const prevHolo = harness.stats.hologramDraws;
     harness.stepRafFrames(3);
-    assert.ok(harness.stats.hologramDraws > prevHolo, "Ending C EARTH_MOON hologram + shattered moon shards must render");
+    assert.ok(harness.stats.hologramDraws > prevHolo, "Ending: The Root COAST_LIGHT hologram + shattered moon shards must render");
 
     // 8. Update 1.3 Survivor Mode (`?autostart=survivor`)
     await game.boot({ searchParams: "?autostart=survivor" });

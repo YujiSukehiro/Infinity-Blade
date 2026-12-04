@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Ebbsworn — Neural Pangean Voice Builder (`tools/audio_builders/build_pangean_voices.py`)
+Ebbsworn — Neural Skerrant Voice Builder (`tools/audio_builders/build_pangean_voices.py`)
 
 Routes through Pillar 4 Dedicated Voice Forge (`tools/forge_audio/voice_forge.py`):
   - `--engine kokoro` (default): 100% offline `Kokoro-82M-bf16` neural TTS with split `[510, 128]`

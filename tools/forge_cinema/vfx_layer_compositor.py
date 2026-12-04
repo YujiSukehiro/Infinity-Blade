@@ -8,7 +8,7 @@ Exclusive Owner: @vfx-compositor
 Solves generative multi-cut scene & boss drift by decomposing cinema shots into
 physically integrated, architecturally locked layers:
   - Layer 0 (`SceneBackgroundSpec` — `scene_bg.mp4` or locked high-res `scene_bg.png` plate):
-      100% architecturally consistent room plate (Throne Sanctuary, Throne Stairs,
+      100% architecturally consistent room plate (Lantern Room, Throne Stairs,
       Cathedral Floor, River Bridge) with sub-pixel cinema camera push/pan/breath
       and linear-light brazier/lightning exposure flicker — zero warping arches!
   - Layer 1..N (`CharacterLayerSpec` — `char_fg.mp4` isolated character video(s)):
@@ -515,7 +515,7 @@ def lock_character_armor_chromaticity(
     """
     Locks isolated character armor steel chromaticity & midtone/specular luminance curve across
     heterogeneous Veo shots in scene-referred linear light while preserving glowing cyan/crimson
-    weapon runes and Raidriar's deep crimson royal cape.
+    weapon runes and the Keeper's deep crimson royal cape.
     """
     if not profile_id or profile_id not in CANONICAL_ARMOR_PROFILES or strength <= 1e-4:
         return fg_lin
@@ -569,7 +569,7 @@ def harmonize_background_plate_to_sanctuary(
     strength: float = 0.85,
 ) -> np.ndarray:
     """
-    Harmonizes heterogeneous room/exterior background plates into one canonical Dark Citadel
+    Harmonizes heterogeneous room/exterior background plates into one canonical Garrow Stack
     cobalt-obsidian architectural stone palette while preserving localized #ff8428 brazier flames
     and storm lightning highlights so cuts across angles never shift wall hue or exposure.
     """

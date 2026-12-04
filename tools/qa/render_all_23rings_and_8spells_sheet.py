@@ -5,13 +5,13 @@ All `23 / 23` Magic Rings (`rng_01..23`) + All `8 / 8` 3D Spell Constructs (`8 x
 (`tools/qa/render_all_23rings_and_8spells_sheet.py`)
 
 Together with `41 / 41` Helmets (`iter19`) and `54 / 54` Weapons + `29 / 29` Shields (`iter20`),
-completes 100% 3D PBR visual verification of all `146 + 10 = 156` equipment models + `8 / 8` IB1 spells:
+completes 100% 3D PBR visual verification of all `146 + 10 = 156` equipment models + `8 / 8` Ebbsworn spells:
   - Cells `01..23`: All `23` canonical Magic Rings (`rng_01..23`) macro-rendered at `2x SSAA`, with
     live `112x112` `Equip_Ring_Check @ 0.35s` left-hand `RingMountL` finger-socket picture-in-picture
     inset, pixel-sampled ORM `effRSpan >= 0.55` verification, inner finger-bore clearance check, and
     cabochon gem / arcane rune emission audit across all `9 x 23 = 207` ring x armor pairings!
   - Cells `24..31`: All `8` canonical 3D Spell Cast Constructs (`vfx_spell_01_fire` .. `vfx_spell_08_shield`:
-    `Fire`, `Ice`, `Shock`, `Poison`, `Light`, `Dark`, `Heal`, `Shield`) rendered at `2x SSAA` with Siris in
+    `Fire`, `Ice`, `Shock`, `Poison`, `Light`, `Dark`, `Heal`, `Shield`) rendered at `2x SSAA` with Renn in
     `Magic_Cast_Rune @ 0.45s` + 3D glowing Arcane Rune Glyph at casting hand + full 3D volumetric spell geometry!
   - Cell  `32`:     Emerald-green `100% GREEN` 146-Item Complete Trilogy Telemetry Summary Card!
 
@@ -53,7 +53,7 @@ ARMOR_COMPANIONS = {
     "arm_09": ("hlm_31", "wpn_54", "shd_29"),
 }
 
-# Canonical 8 IB1 Spells (`public/js/data/spells_db.js` + `public/js/engine/vfx_trails.js` & `renderer_pbr.js`)
+# Canonical 8 Ebbsworn Spells (`public/js/data/spells_db.js` + `public/js/engine/vfx_trails.js` & `renderer_pbr.js`)
 CANONICAL_8_SPELLS = [
     {
         "constructId": "vfx_spell_01_fire",
@@ -248,7 +248,7 @@ def make_polyline_tube(pts: list[np.ndarray], radius: float, sections: int = 8) 
 
 
 def compute_ring_mount_matrix(wm: list[np.ndarray], asc: rprev.LoadedGLBScene, ring_scale: float = 0.135) -> tuple[np.ndarray, dict]:
-    """Computes `RingMountL` 4x4 socket matrix centered on Siris's left proximal ring-finger phalanx (`ring_01_l -> ring_02_l`)."""
+    """Computes `RingMountL` 4x4 socket matrix centered on Renn's left proximal ring-finger phalanx (`ring_01_l -> ring_02_l`)."""
     p_r1 = wm[find_node_index(asc, "ring_01_l")][:3, 3]
     p_r2 = wm[find_node_index(asc, "ring_02_l")][:3, 3]
     p_m1 = wm[find_node_index(asc, "middle_01_l")][:3, 3]
@@ -303,7 +303,7 @@ def build_3d_spell_construct_dcs(spec: dict, cast_hand_pos: np.ndarray) -> tuple
     pri_parts: list[trimesh.Trimesh] = []
     sec_parts: list[trimesh.Trimesh] = []
 
-    # 1. Floating 3D Glowing Arcane Rune Glyph right in front of Siris's raised `Magic_Cast_Rune` left hand!
+    # 1. Floating 3D Glowing Arcane Rune Glyph right in front of Renn's raised `Magic_Cast_Rune` left hand!
     glyph_center = cast_hand_pos + np.array([0.06, 0.02, 0.18], dtype=np.float32)
     g_pts_3d = [
         glyph_center + np.array([(px - 0.5) * 0.28, (0.5 - py) * 0.28, 0.0], dtype=np.float32)
@@ -314,7 +314,7 @@ def build_3d_spell_construct_dcs(spec: dict, cast_hand_pos: np.ndarray) -> tuple
     glyph_halo.apply_translation(glyph_center)
     pri_parts.append(glyph_halo)
 
-    # Target locus positioned tightly beside Siris for dramatic 1-frame 3D duel composition
+    # Target locus positioned tightly beside Renn for dramatic 1-frame 3D duel composition
     siris_center = np.array([0.0, 0.0, 0.0], dtype=np.float32)
     target_locus = np.array([-0.68, 0.96, 0.48], dtype=np.float32)
 
@@ -453,7 +453,7 @@ def build_3d_spell_construct_dcs(spec: dict, cast_hand_pos: np.ndarray) -> tuple
             (sec_parts if i % 2 == 0 else pri_parts).append(make_tube_segment(p_out, p_in, radius=0.012, sections=5))
 
     elif sid == "heal":
-        # Rising Intertwined Emerald & Champagne-Gold 3D Double-Helix Ribbons spiraling around Siris!
+        # Rising Intertwined Emerald & Champagne-Gold 3D Double-Helix Ribbons spiraling around Renn!
         for strand in (0, 1):
             h_pts = []
             for k in range(32):
@@ -475,7 +475,7 @@ def build_3d_spell_construct_dcs(spec: dict, cast_hand_pos: np.ndarray) -> tuple
         pri_parts.append(base_halo)
 
     elif sid == "shield":
-        # 3D Hexagonal Geodesic Aegis Ward Dome Cage + 18 Orbiting Cyan-Silver Ward Prisms encircling Siris!
+        # 3D Hexagonal Geodesic Aegis Ward Dome Cage + 18 Orbiting Cyan-Silver Ward Prisms encircling Renn!
         hex_verts_top, hex_verts_mid, hex_verts_bot = [], [], []
         apex_top = np.array([0.0, 1.78, 0.0], dtype=np.float32)
         for hi in range(6):
@@ -512,13 +512,13 @@ def main() -> None:
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
     rings = catalog["rings"]
     assert len(rings) == 23, f"Expected 23 rings, got {len(rings)}"
-    assert len(CANONICAL_8_SPELLS) == 8, "Expected 8 canonical IB1 spells"
+    assert len(CANONICAL_8_SPELLS) == 8, "Expected 8 canonical Ebbsworn spells"
 
     # Inverse of `rot_show = euler_matrix(radians(24.0), radians(-28.0), 0.0)` in `build_shields_helms_rings.py`
     rot_show = trimesh.transformations.euler_matrix(math.radians(24.0), math.radians(-28.0), 0.0).astype(np.float32)
     inv_rot_show = np.linalg.inv(rot_show).astype(np.float32)
 
-    # 1. Preload all 9 Siris Armors in `Equip_Ring_Check @ 0.35s` AND `Magic_Cast_Rune @ 0.45s` + companion gear
+    # 1. Preload all 9 Renn Armors in `Equip_Ring_Check @ 0.35s` AND `Magic_Cast_Rune @ 0.45s` + companion gear
     equip_ring_armors: dict[str, tuple[list[dict], np.ndarray, dict, dict[str, np.ndarray]]] = {}
     magic_cast_armors: dict[str, tuple[list[dict], np.ndarray, np.ndarray, dict[str, np.ndarray]]] = {}
     comp_gear_cache: dict[str, list[dict]] = {}
@@ -635,7 +635,7 @@ def main() -> None:
         arm_dcs_eq, m_ring_eq, rinfo_vis, eq_mats = equip_ring_armors[aid_vis]
         ring_on_hand = transform_dcs(dcs_canonical, m_ring_eq)
         hand_c = rinfo_vis["pos"]
-        # Crop tightly around Siris's left hand + mounted ring in `Equip_Ring_Check`
+        # Crop tightly around Renn's left hand + mounted ring in `Equip_Ring_Check`
         bmin_hand = hand_c - np.array([0.105, 0.105, 0.105], dtype=np.float32)
         bmax_hand = hand_c + np.array([0.105, 0.105, 0.105], dtype=np.float32)
         rgba_inset = rprev.render_single_view(
@@ -718,7 +718,7 @@ def main() -> None:
     d32.text((12, 10), "146-ITEM COMPLETE TRILOGY AUDIT", fill=(250, 232, 160))
     d32.text((12, 25), "Cycles 19 + 20 + 21 Visual Capstone", fill=(144, 238, 190))
     summary_rows = [
-        ("Siris Armors (arm_01..09):", "9 / 9 PASS"),
+        ("Renn Armors (arm_01..09):", "9 / 9 PASS"),
         ("Helmets (31 + 10 Holiday):", "41 / 41 PASS (iter19)"),
         ("Weapons (Idle_Combat):", "54 / 54 PASS (iter20)"),
         ("Shields (Block_Idle):", "29 / 29 PASS (iter20)"),

@@ -12,8 +12,8 @@
   "elapsedSec": 5.83,
   "cutscenesMastered": [
     {
-      "sceneId": "SCENE_01_PROLOGUE_INTRO",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4",
+      "sceneId": "SCENE_01_FALSE_LIGHT",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4",
       "sizeBytes": 5521535,
       "sizeMiB": 5.266,
       "totalFrames": 837,
@@ -49,7 +49,7 @@
           "endSec": 10.2917,
           "durationSec": 10.2917,
           "speaker": "",
-          "subtitle": "For ages untold, the immortal Deathless have ruled mankind from the Dark Citadel."
+          "subtitle": "On the Vennar Reach stands a steady light that is on no chart."
         },
         {
           "shotIndex": 1,
@@ -58,7 +58,7 @@
           "endSec": 20.0834,
           "durationSec": 9.7917,
           "speaker": "",
-          "subtitle": "Above them all sits the God King \u2014 until one lone mortal dares to break the cycle."
+          "subtitle": "Above them all sits the Keeper \u2014 until one lone mortal dares to break the cycle."
         },
         {
           "shotIndex": 2,
@@ -66,8 +66,8 @@
           "startSec": 20.0834,
           "endSec": 25.0834,
           "durationSec": 5.0,
-          "speaker": "Ausar",
-          "subtitle": "God King! Your tyranny ends today!"
+          "speaker": "Renn",
+          "subtitle": "Pilot. The chart shows nothing on that bearing."
         },
         {
           "shotIndex": 3,
@@ -75,8 +75,8 @@
           "startSec": 25.0834,
           "endSec": 31.1251,
           "durationSec": 6.0417,
-          "speaker": "Raidriar",
-          "subtitle": "Pathetic mortal. Dark Knight \u2014 break him!"
+          "speaker": "the Keeper",
+          "subtitle": "Pathetic mortal. Shingle Reeve \u2014 break him!"
         },
         {
           "shotIndex": 4,
@@ -90,8 +90,8 @@
       ]
     },
     {
-      "sceneId": "SCENE_01_EXECUTION",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_01_EXECUTION.mp4",
+      "sceneId": "SCENE_01B_BOARDING",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_01B_BOARDING.mp4",
       "sizeBytes": 2612112,
       "sizeMiB": 2.491,
       "totalFrames": 369,
@@ -132,8 +132,8 @@
           "startSec": 3.0,
           "endSec": 7.125,
           "durationSec": 4.125,
-          "speaker": "Raidriar",
-          "subtitle": "Enough! Leave him to me!"
+          "speaker": "the Keeper",
+          "subtitle": "Wreck-taker! Over the rail!"
         },
         {
           "shotIndex": 2,
@@ -141,8 +141,8 @@
           "startSec": 7.125,
           "endSec": 10.625,
           "durationSec": 3.5,
-          "speaker": "Raidriar",
-          "subtitle": "Brave... yet foolish."
+          "speaker": "the Keeper",
+          "subtitle": "The sea collects its debt."
         },
         {
           "shotIndex": 3,
@@ -150,14 +150,14 @@
           "startSec": 10.625,
           "endSec": 15.375,
           "durationSec": 4.75,
-          "speaker": "Ausar",
-          "subtitle": "My son... avenge us!"
+          "speaker": "Renn",
+          "subtitle": "Pilot... keep the roll!"
         }
       ]
     },
     {
-      "sceneId": "SCENE_02_BLOODLINE_VOW",
-      "outputMp4": "public/assets/video/cutscenes/SCENE_02_BLOODLINE_VOW.mp4",
+      "sceneId": "SCENE_02_FIRST_EBB",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_02_FIRST_EBB.mp4",
       "sizeBytes": 1398333,
       "sizeMiB": 1.334,
       "totalFrames": 216,
@@ -204,8 +204,8 @@
           "startSec": 4.5,
           "endSec": 9.0,
           "durationSec": 4.5,
-          "speaker": "Siris",
-          "subtitle": "Father... I will avenge you."
+          "speaker": "Renn",
+          "subtitle": "Two hundred and twelve. Start again."
         }
       ]
     }
@@ -1895,7 +1895,7 @@
   ],
   "voLines": [
     {
-      "file": "vo_01_prologue_challenge.m4a",
+      "file": "vo_01_mate_chart_shows_nothing.m4a",
       "sizeBytes": 112709,
       "pcmDurationSec": 4.625,
       "postAacMaxAbsSample": 0.838412,
@@ -1903,7 +1903,7 @@
       "overallRmsDbfs": -15.96
     },
     {
-      "file": "vo_02_prologue_sacrifice_whisper.m4a",
+      "file": "vo_02_reeve_sea_collects.m4a",
       "sizeBytes": 92998,
       "pcmDurationSec": 3.795,
       "postAacMaxAbsSample": 0.811768,
@@ -1911,7 +1911,7 @@
       "overallRmsDbfs": -16.66
     },
     {
-      "file": "vo_03_cliff_avenge_vow.m4a",
+      "file": "vo_03_renn_two_hundred_twelve.m4a",
       "sizeBytes": 96827,
       "pcmDurationSec": 3.975,
       "postAacMaxAbsSample": 0.658119,
@@ -1919,7 +1919,7 @@
       "overallRmsDbfs": -18.21
     },
     {
-      "file": "vo_04_titan_taunt_lamb.m4a",
+      "file": "vo_04_wrecker_bark_wreck_taker.m4a",
       "sizeBytes": 91617,
       "pcmDurationSec": 3.88,
       "postAacMaxAbsSample": 0.742012,
@@ -1927,7 +1927,7 @@
       "overallRmsDbfs": -15.88
     },
     {
-      "file": "vo_05_titan_taunt_stones.m4a",
+      "file": "vo_05_wrecker_bark_flood_coming.m4a",
       "sizeBytes": 57312,
       "pcmDurationSec": 2.3014,
       "postAacMaxAbsSample": 0.806516,
@@ -1935,7 +1935,7 @@
       "overallRmsDbfs": -15.35
     },
     {
-      "file": "vo_06_titan_taunt_mortal.m4a",
+      "file": "vo_06_wrecker_bark_no_name.m4a",
       "sizeBytes": 61844,
       "pcmDurationSec": 2.4372,
       "postAacMaxAbsSample": 0.811675,
@@ -1943,7 +1943,7 @@
       "overallRmsDbfs": -15.66
     },
     {
-      "file": "vo_07_titan_taunt_die.m4a",
+      "file": "vo_07_wrecker_bark_come_drowned.m4a",
       "sizeBytes": 129669,
       "pcmDurationSec": 5.3023,
       "postAacMaxAbsSample": 0.806477,
@@ -1951,7 +1951,7 @@
       "overallRmsDbfs": -15.37
     },
     {
-      "file": "vo_08_raidriar_cycle.m4a",
+      "file": "vo_08_keeper_youre_early.m4a",
       "sizeBytes": 237137,
       "pcmDurationSec": 9.7,
       "postAacMaxAbsSample": 0.813921,
@@ -1959,7 +1959,7 @@
       "overallRmsDbfs": -16.29
     },
     {
-      "file": "vo_09_siris_reign_ends.m4a",
+      "file": "vo_09_renn_steering_at_you.m4a",
       "sizeBytes": 78245,
       "pcmDurationSec": 3.18,
       "postAacMaxAbsSample": 0.723861,
@@ -1967,7 +1967,7 @@
       "overallRmsDbfs": -16.14
     },
     {
-      "file": "vo_10_raidriar_kill_a_god.m4a",
+      "file": "vo_10_keeper_choose_where.m4a",
       "sizeBytes": 143482,
       "pcmDurationSec": 5.86,
       "postAacMaxAbsSample": 0.81807,
@@ -1975,7 +1975,7 @@
       "overallRmsDbfs": -15.98
     },
     {
-      "file": "vo_11_siris_how_killed_you.m4a",
+      "file": "vo_11_renn_marl_is_dead.m4a",
       "sizeBytes": 94449,
       "pcmDurationSec": 3.87,
       "postAacMaxAbsSample": 0.770579,
@@ -1983,7 +1983,7 @@
       "overallRmsDbfs": -16.99
     },
     {
-      "file": "vo_12_raidriar_death_cannot_hold.m4a",
+      "file": "vo_12_keeper_light_isnt.m4a",
       "sizeBytes": 186895,
       "pcmDurationSec": 7.68,
       "postAacMaxAbsSample": 0.819763,
@@ -1991,7 +1991,7 @@
       "overallRmsDbfs": -16.85
     },
     {
-      "file": "vo_13_raidriar_ancestors_end.m4a",
+      "file": "vo_13_keeper_not_one_ship.m4a",
       "sizeBytes": 186281,
       "pcmDurationSec": 7.62,
       "postAacMaxAbsSample": 0.839876,
@@ -1999,7 +1999,7 @@
       "overallRmsDbfs": -15.78
     },
     {
-      "file": "vo_14_raidriar_join_me_offer.m4a",
+      "file": "vo_14_keeper_want_trimming.m4a",
       "sizeBytes": 164477,
       "pcmDurationSec": 6.75,
       "postAacMaxAbsSample": 0.835493,
@@ -2007,7 +2007,7 @@
       "overallRmsDbfs": -16.99
     },
     {
-      "file": "vo_15_raidriar_ending_a_champion.m4a",
+      "file": "vo_15_keeper_false_light_true_light.m4a",
       "sizeBytes": 363136,
       "pcmDurationSec": 14.975,
       "postAacMaxAbsSample": 0.816392,
@@ -2015,7 +2015,7 @@
       "overallRmsDbfs": -16.72
     },
     {
-      "file": "vo_16_siris_refuse_join.m4a",
+      "file": "vo_16_renn_its_warm.m4a",
       "sizeBytes": 76522,
       "pcmDurationSec": 3.14,
       "postAacMaxAbsSample": 0.748277,
@@ -2023,7 +2023,7 @@
       "overallRmsDbfs": -17.07
     },
     {
-      "file": "vo_17_raidriar_then_die.m4a",
+      "file": "vo_17_keeper_hands_off_light.m4a",
       "sizeBytes": 72660,
       "pcmDurationSec": 2.94,
       "postAacMaxAbsSample": 0.822279,
@@ -2031,7 +2031,7 @@
       "overallRmsDbfs": -16.8
     },
     {
-      "file": "vo_18_raidriar_victor_spoils.m4a",
+      "file": "vo_18_keeper_look_down.m4a",
       "sizeBytes": 150862,
       "pcmDurationSec": 6.17,
       "postAacMaxAbsSample": 0.813314,
@@ -2039,7 +2039,7 @@
       "overallRmsDbfs": -17.56
     },
     {
-      "file": "vo_19_kuero_warcry.m4a",
+      "file": "vo_19_tallywife_lot_213.m4a",
       "sizeBytes": 61844,
       "pcmDurationSec": 2.4372,
       "postAacMaxAbsSample": 0.811675,
@@ -2047,7 +2047,7 @@
       "overallRmsDbfs": -15.66
     },
     {
-      "file": "vo_20_gortoel_roar.m4a",
+      "file": "vo_20_windlass_ebb_flood.m4a",
       "sizeBytes": 68003,
       "pcmDurationSec": 2.767,
       "postAacMaxAbsSample": 0.818563,
@@ -2055,7 +2055,7 @@
       "overallRmsDbfs": -15.08
     },
     {
-      "file": "vo_21_ealoseum_found_a_way.m4a",
+      "file": "vo_21_briner_piece_of_it.m4a",
       "sizeBytes": 70137,
       "pcmDurationSec": 2.8577,
       "postAacMaxAbsSample": 0.819301,
@@ -2063,7 +2063,7 @@
       "overallRmsDbfs": -15.07
     },
     {
-      "file": "vo_22_siris_who_imprisoned.m4a",
+      "file": "vo_22_renn_what_is_kept.m4a",
       "sizeBytes": 71305,
       "pcmDurationSec": 2.91,
       "postAacMaxAbsSample": 0.719269,
@@ -2071,7 +2071,7 @@
       "overallRmsDbfs": -17.22
     },
     {
-      "file": "vo_23_ealoseum_puppet_truly_die.m4a",
+      "file": "vo_23_briner_kept_in_salt.m4a",
       "sizeBytes": 193180,
       "pcmDurationSec": 7.963,
       "postAacMaxAbsSample": 0.75701,
@@ -2079,7 +2079,7 @@
       "overallRmsDbfs": -15.76
     },
     {
-      "file": "vo_24_zeromech_engage.m4a",
+      "file": "vo_24_bellman_nine_bells.m4a",
       "sizeBytes": 78865,
       "pcmDurationSec": 3.3128,
       "postAacMaxAbsSample": 0.751356,
@@ -2087,7 +2087,7 @@
       "overallRmsDbfs": -16.21
     },
     {
-      "file": "vo_25_archarin_bloodline_strong.m4a",
+      "file": "vo_25_cantor_true_eye.m4a",
       "sizeBytes": 109567,
       "pcmDurationSec": 4.5965,
       "postAacMaxAbsSample": 0.754774,
@@ -2095,7 +2095,7 @@
       "overallRmsDbfs": -15.89
     },
     {
-      "file": "vo_26_siris_wha_who.m4a",
+      "file": "vo_26_renn_what_is_it.m4a",
       "sizeBytes": 61250,
       "pcmDurationSec": 2.5,
       "postAacMaxAbsSample": 0.803446,
@@ -2103,7 +2103,7 @@
       "overallRmsDbfs": -18.58
     },
     {
-      "file": "vo_27_archarin_our_kin_served.m4a",
+      "file": "vo_27_cantor_where_its_feeding.m4a",
       "sizeBytes": 139679,
       "pcmDurationSec": 5.6853,
       "postAacMaxAbsSample": 0.808243,
@@ -2111,7 +2111,7 @@
       "overallRmsDbfs": -15.36
     },
     {
-      "file": "vo_28_siris_who_are_you_shout.m4a",
+      "file": "vo_28_renn_name_it.m4a",
       "sizeBytes": 27206,
       "pcmDurationSec": 1.25,
       "postAacMaxAbsSample": 0.496976,
@@ -2119,7 +2119,7 @@
       "overallRmsDbfs": -18.19
     },
     {
-      "file": "vo_29_archarin_chose_to_serve.m4a",
+      "file": "vo_29_cantor_sing_the_bearing.m4a",
       "sizeBytes": 196297,
       "pcmDurationSec": 8.0923,
       "postAacMaxAbsSample": 0.755339,
@@ -2127,7 +2127,7 @@
       "overallRmsDbfs": -15.92
     },
     {
-      "file": "vo_30_siris_god_king_dead.m4a",
+      "file": "vo_30_renn_answer_for_them.m4a",
       "sizeBytes": 103371,
       "pcmDurationSec": 4.19,
       "postAacMaxAbsSample": 0.703644,
@@ -2135,7 +2135,7 @@
       "overallRmsDbfs": -16.54
     },
     {
-      "file": "vo_31_archarin_blind_fool.m4a",
+      "file": "vo_31_cantor_read_the_flags.m4a",
       "sizeBytes": 91377,
       "pcmDurationSec": 3.8866,
       "postAacMaxAbsSample": 0.750655,
@@ -2143,7 +2143,7 @@
       "overallRmsDbfs": -16.01
     },
     {
-      "file": "vo_32_archarin_master_avenge.m4a",
+      "file": "vo_32_cantor_another_light.m4a",
       "sizeBytes": 87712,
       "pcmDurationSec": 3.714,
       "postAacMaxAbsSample": 0.754209,
@@ -2151,7 +2151,7 @@
       "overallRmsDbfs": -16.4
     },
     {
-      "file": "vo_33_siris_ill_be_waiting.m4a",
+      "file": "vo_33_renn_then_ill_walk.m4a",
       "sizeBytes": 52373,
       "pcmDurationSec": 2.13,
       "postAacMaxAbsSample": 0.829543,

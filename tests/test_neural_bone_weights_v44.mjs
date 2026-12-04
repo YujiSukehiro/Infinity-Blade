@@ -147,7 +147,7 @@ test('3. All 37 Character/Armor GLBs: Zero Cross-Limb Leakage, Zero Twist Weight
     ...itemsCatalog.armors.map((a) => a.modelPath),
     ...enemiesCatalog.titans.map((t) => t.modelPath),
   ];
-  assert.equal(allPaths.length, 37, 'Expected 9 Siris armors + 28 Titans = 37 rigged GLBs');
+  assert.equal(allPaths.length, 37, 'Expected 9 Renn armors + 28 Titans = 37 rigged GLBs');
 
   for (const rel of allPaths) {
     const inst = loadGLBInstance(rel);
@@ -258,7 +258,7 @@ test('5. Physics 3,118-Clip Suite & Scapulohumeral Overhead Clavicle Elevation V
   assert.ok(rep.physics150ClipSuiteGate.maxHumerusTwistDeg <= 82.0, `maxHumerusTwistDeg (${rep.physics150ClipSuiteGate.maxHumerusTwistDeg}) <= 82.0°`);
   assert.ok(rep.physics150ClipSuiteGate.maxWristBendDeg <= 68.0, `maxWristBendDeg (${rep.physics150ClipSuiteGate.maxWristBendDeg}) <= 68.0°`);
 
-  // Verify Raidriar (`titan_07`) & Siris (`siris_arm_06`) actively elevate `clavicle_r` shoulder socket on overhead apex!
+  // Verify the Keeper (`titan_07`) & Renn (`siris_arm_06`) actively elevate `clavicle_r` shoulder socket on overhead apex!
   for (const [rel, clip, tApex] of [
     ['assets/models/characters/titan_07.glb', 'Raidriar_Helio_Tempest', 0.85],
     ['assets/models/equipment/siris_arm_06.glb', 'Combo_Finish_Ultra', 0.62],

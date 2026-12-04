@@ -2,7 +2,7 @@
  * Ebbsworn - Slow-Mo Magic Rune Canvas & Hybrid
  * Topological + `$P` Point-Cloud Multi-Stroke Gesture Recognizer.
  *
- * Implements all 8 canonical IB1 castable spells (`fire`, `ice`, `shock`,
+ * Implements all 8 canonical Ebbsworn castable spells (`fire`, `ice`, `shock`,
  * `poison`, `light`, `dark`, `heal`, `shield`) across Tiers 1..6:
  *   - Fire:   `O` (Closed circle loop)
  *   - Ice:    `┐` (Right -> Down hooked corner) OR `|` (Straight vertical line)
@@ -30,7 +30,7 @@ export const RUNE_CONSTANTS = Object.freeze({
 });
 
 /**
- * Canonical IB1 8-spell Tier 1..6 potency & status table (`02` Sec 5.2 & `01` Sec 6.4).
+ * Canonical Ebbsworn 8-spell Tier 1..6 potency & status table (`02` Sec 5.2 & `01` Sec 6.4).
  */
 export const CANONICAL_SPELLS = Object.freeze({
   fire: Object.freeze({
@@ -332,7 +332,7 @@ function buildTemplates() {
   return [
     { spell: 'fire', ...poly([circlePts]) },
     { spell: 'ice', ...poly([[[0, 100], [0, 0]]]) },
-    { spell: 'ice', ...poly([[[0, 100], [32, 100], [32, 0]]]) }, // Official IB1 `┐` hook
+    { spell: 'ice', ...poly([[[0, 100], [32, 100], [32, 0]]]) }, // Official Ebbsworn `┐` hook
     { spell: 'shock', ...poly([[[70, 100], [10, 52], [80, 52], [15, 0]]]) },
     { spell: 'shock', ...poly([[[10, 100], [85, 100], [15, 0], [90, 0]]]) },
     { spell: 'poison', ...poly([[[0, 100], [100, 0]], [[100, 100], [0, 0]]]) },
@@ -351,12 +351,12 @@ function buildTemplates() {
 const TEMPLATES = buildTemplates();
 
 /**
- * Recognizes IB1 Magic Rune drawings with exact geometric disambiguation
+ * Recognizes Ebbsworn Magic Rune drawings with exact geometric disambiguation
  * (including `Thorne` #22 `Heal |_|` vs `Dark \/` vs `Shock /_/`) + `$P` fallback.
  */
 export class MagicRuneRecognizer {
   /**
-   * Score all 8 IB1 spells against `strokes` (`Array<Array<{x, yUp}>>`).
+   * Score all 8 Ebbsworn spells against `strokes` (`Array<Array<{x, yUp}>>`).
    * If `allowedSpells` (`Array<string>`) is provided, restricts the winner to spells
    * actually present on the equipped Ring.
    */
@@ -538,7 +538,7 @@ export class MagicRuneRecognizer {
         isUnfinishedSingleSlash = true;
       }
 
-      // A) ICE: Straight vertical line `|` OR Official IB1 hooked corner `┐` (`Right -> Down` through top-right vertex!)
+      // A) ICE: Straight vertical line `|` OR Official Ebbsworn hooked corner `┐` (`Right -> Down` through top-right vertex!)
       if (aspect < 0.31 && straightness >= 0.80) {
         scores.ice = 0.97;
       } else if (

@@ -4,7 +4,7 @@
   "codeRev": "v49-a2-r1",
   "cacheDir": "build/forge_raw/vfx_composited/checkpoint_v49",
   "scenes": {
-    "SCENE_02_BLOODLINE_VOW": {
+    "SCENE_02_FIRST_EBB": {
       "status": "graded",
       "frames": 216,
       "subShots": {
@@ -51,7 +51,7 @@
       },
       "gradedVideo": {
         "status": "encoded",
-        "path": "build/forge_raw/vfx_composited/checkpoint_v49/scenes/SCENE_02_BLOODLINE_VOW_video.mp4",
+        "path": "build/forge_raw/vfx_composited/checkpoint_v49/scenes/SCENE_02_FIRST_EBB_video.mp4",
         "frameCount": 216,
         "cutFrames": [
           0,
@@ -67,8 +67,8 @@
       ],
       "mux": {
         "status": "muxed",
-        "outputMp4": "public/assets/video/cutscenes/SCENE_02_BLOODLINE_VOW.mp4",
-        "audioMasterWav": "build/forge_raw/phase_a_audio_masters/SCENE_02_BLOODLINE_VOW.wav",
+        "outputMp4": "public/assets/video/cutscenes/SCENE_02_FIRST_EBB.mp4",
+        "audioMasterWav": "build/forge_raw/phase_a_audio_masters/SCENE_02_FIRST_EBB.wav",
         "audioMasterSampleRate": 44100,
         "audioMasterChannels": 2,
         "audioMasterDurationSec": 9.0,
@@ -85,7 +85,7 @@
         "moovBeforeMdat": true
       }
     },
-    "SCENE_01_EXECUTION": {
+    "SCENE_01B_BOARDING": {
       "status": "graded",
       "frames": 369,
       "subShots": {
@@ -155,7 +155,7 @@
       },
       "gradedVideo": {
         "status": "encoded",
-        "path": "build/forge_raw/vfx_composited/checkpoint_v49/scenes/SCENE_01_EXECUTION_video.mp4",
+        "path": "build/forge_raw/vfx_composited/checkpoint_v49/scenes/SCENE_01B_BOARDING_video.mp4",
         "frameCount": 369,
         "cutFrames": [
           0,
@@ -173,8 +173,8 @@
       ],
       "mux": {
         "status": "muxed",
-        "outputMp4": "public/assets/video/cutscenes/SCENE_01_EXECUTION.mp4",
-        "audioMasterWav": "build/forge_raw/phase_a_audio_masters/SCENE_01_EXECUTION.wav",
+        "outputMp4": "public/assets/video/cutscenes/SCENE_01B_BOARDING.mp4",
+        "audioMasterWav": "build/forge_raw/phase_a_audio_masters/SCENE_01B_BOARDING.wav",
         "audioMasterSampleRate": 44100,
         "audioMasterChannels": 2,
         "audioMasterDurationSec": 15.375,
@@ -191,7 +191,7 @@
         "moovBeforeMdat": true
       }
     },
-    "SCENE_01_PROLOGUE_INTRO": {
+    "SCENE_01_FALSE_LIGHT": {
       "status": "graded",
       "frames": 837,
       "subShots": {
@@ -328,7 +328,7 @@
       },
       "gradedVideo": {
         "status": "encoded",
-        "path": "build/forge_raw/vfx_composited/checkpoint_v49/scenes/SCENE_01_PROLOGUE_INTRO_video.mp4",
+        "path": "build/forge_raw/vfx_composited/checkpoint_v49/scenes/SCENE_01_FALSE_LIGHT_video.mp4",
         "frameCount": 837,
         "cutFrames": [
           0,
@@ -353,8 +353,8 @@
       ],
       "mux": {
         "status": "muxed",
-        "outputMp4": "public/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4",
-        "audioMasterWav": "build/forge_raw/phase_a_audio_masters/SCENE_01_PROLOGUE_INTRO.wav",
+        "outputMp4": "public/assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4",
+        "audioMasterWav": "build/forge_raw/phase_a_audio_masters/SCENE_01_FALSE_LIGHT.wav",
         "audioMasterSampleRate": 44100,
         "audioMasterChannels": 2,
         "audioMasterDurationSec": 34.875,
@@ -375,15 +375,15 @@
   "updatedAt": "2026-12-03T00:08:35-0700",
   "status": "done",
   "outputs": {
-    "public/assets/video/cutscenes/SCENE_02_BLOODLINE_VOW.mp4": {
+    "public/assets/video/cutscenes/SCENE_02_FIRST_EBB.mp4": {
       "sha256": "93e778d5f97c4cbff9fd3cc8a498b46e347167076410be3f9ed1aea0c02787f4",
       "sizeBytes": 1388787
     },
-    "public/assets/video/cutscenes/SCENE_01_EXECUTION.mp4": {
+    "public/assets/video/cutscenes/SCENE_01B_BOARDING.mp4": {
       "sha256": "b4a4a16303dcb3e51e4beca5fcba8384dda639ad51f0dc220419ae80e6109a0f",
       "sizeBytes": 2543906
     },
-    "public/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4": {
+    "public/assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4": {
       "sha256": "2c2fa3b2968768b081d199c9d90a5d2b607029f017930419352d88c0552a9fb2",
       "sizeBytes": 5527069
     },
@@ -397,7 +397,7 @@
     "failures": [],
     "syllableApexPairs": [
       {
-        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "scene": "SCENE_01_FALSE_LIGHT",
         "pair": "0a-3 CIT- <-> bolt2",
         "syllableSec": 9.112,
         "apexSec": 9.125,
@@ -405,7 +405,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "scene": "SCENE_01_FALSE_LIGHT",
         "pair": "0b-3 CY-cle <-> guard_lift",
         "syllableSec": 18.822,
         "apexSec": 18.8144,
@@ -413,7 +413,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "scene": "SCENE_01_FALSE_LIGHT",
         "pair": "1a ENDS <-> slash_end",
         "syllableSec": 23.345,
         "apexSec": 23.3429,
@@ -421,7 +421,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "scene": "SCENE_01_FALSE_LIGHT",
         "pair": "1a to-DAY <-> point_lock",
         "syllableSec": 24.095,
         "apexSec": 24.0775,
@@ -429,7 +429,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "scene": "SCENE_01_FALSE_LIGHT",
         "pair": "1c-2 Dark <-> arm_lift",
         "syllableSec": 28.1253,
         "apexSec": 28.0834,
@@ -437,7 +437,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "scene": "SCENE_01_FALSE_LIGHT",
         "pair": "1c-2 KNIGHT <-> open_palm",
         "syllableSec": 28.5853,
         "apexSec": 28.625,
@@ -445,7 +445,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "scene": "SCENE_01_FALSE_LIGHT",
         "pair": "1c-2 BREAK <-> fist_chop",
         "syllableSec": 29.6353,
         "apexSec": 29.6667,
@@ -453,7 +453,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_EXECUTION",
+        "scene": "SCENE_01B_BOARDING",
         "pair": "2a crush_sfx <-> spark",
         "syllableSec": 0.82,
         "apexSec": 0.8423,
@@ -461,7 +461,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_EXECUTION",
+        "scene": "SCENE_01B_BOARDING",
         "pair": "2b -NOUGH <-> slam",
         "syllableSec": 3.16,
         "apexSec": 3.1893,
@@ -469,7 +469,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_EXECUTION",
+        "scene": "SCENE_01B_BOARDING",
         "pair": "2b LEAVE <-> push",
         "syllableSec": 4.59,
         "apexSec": 4.5617,
@@ -477,7 +477,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_EXECUTION",
+        "scene": "SCENE_01B_BOARDING",
         "pair": "2b HIM <-> torso",
         "syllableSec": 5.1,
         "apexSec": 5.1296,
@@ -485,7 +485,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_EXECUTION",
+        "scene": "SCENE_01B_BOARDING",
         "pair": "2b ME! <-> blade_lock",
         "syllableSec": 5.42,
         "apexSec": 5.4136,
@@ -493,7 +493,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_EXECUTION",
+        "scene": "SCENE_01B_BOARDING",
         "pair": "2c FOO-lish <-> shoulder_cock",
         "syllableSec": 8.795,
         "apexSec": 8.7917,
@@ -501,7 +501,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_EXECUTION",
+        "scene": "SCENE_01B_BOARDING",
         "pair": "2d gasp <-> native_cyan_erupt",
         "syllableSec": 11.185,
         "apexSec": 11.1957,
@@ -509,7 +509,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_EXECUTION",
+        "scene": "SCENE_01B_BOARDING",
         "pair": "2d My_SON <-> head_bow",
         "syllableSec": 12.515,
         "apexSec": 12.5274,
@@ -517,7 +517,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_02_BLOODLINE_VOW",
+        "scene": "SCENE_02_FIRST_EBB",
         "pair": "v3 FA-ther <-> cut_f108",
         "syllableSec": 4.49,
         "apexSec": 4.5,
@@ -525,7 +525,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_02_BLOODLINE_VOW",
+        "scene": "SCENE_02_FIRST_EBB",
         "pair": "v3 a-VENGE <-> grip_f096",
         "syllableSec": 6.53,
         "apexSec": 6.5265,
@@ -533,7 +533,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_02_BLOODLINE_VOW",
+        "scene": "SCENE_02_FIRST_EBB",
         "pair": "v3 YOU <-> visor_lock_f102",
         "syllableSec": 6.8,
         "apexSec": 6.7967,
@@ -543,7 +543,7 @@
     ],
     "flashThunderPairs": [
       {
-        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "scene": "SCENE_01_FALSE_LIGHT",
         "flashSec": 1.15,
         "thunderSec": 1.28,
         "lagMs": 130.0,
@@ -551,7 +551,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "scene": "SCENE_01_FALSE_LIGHT",
         "flashSec": 8.042,
         "thunderSec": 8.172,
         "lagMs": 130.0,
@@ -559,7 +559,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "scene": "SCENE_01_FALSE_LIGHT",
         "flashSec": 9.125,
         "thunderSec": 9.255,
         "lagMs": 130.0,
@@ -567,7 +567,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_EXECUTION",
+        "scene": "SCENE_01B_BOARDING",
         "flashSec": 3.19,
         "thunderSec": 3.32,
         "lagMs": 130.0,
@@ -575,7 +575,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_01_EXECUTION",
+        "scene": "SCENE_01B_BOARDING",
         "flashSec": 11.2,
         "thunderSec": 11.33,
         "lagMs": 130.0,
@@ -583,7 +583,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_02_BLOODLINE_VOW",
+        "scene": "SCENE_02_FIRST_EBB",
         "flashSec": 0.55,
         "thunderSec": 0.68,
         "lagMs": 130.0,
@@ -591,7 +591,7 @@
         "ok": true
       },
       {
-        "scene": "SCENE_02_BLOODLINE_VOW",
+        "scene": "SCENE_02_FIRST_EBB",
         "flashSec": 6.53,
         "thunderSec": 6.66,
         "lagMs": 130.0,
@@ -601,79 +601,79 @@
     ],
     "jlCutLeads": [
       {
-        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "scene": "SCENE_01_FALSE_LIGHT",
         "cut": "0a-1->0a-2 rumble J",
         "leadMs": 200.0,
         "ok": true
       },
       {
-        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "scene": "SCENE_01_FALSE_LIGHT",
         "cut": "0a-3->0b-1 VO J",
         "leadMs": 199.7,
         "ok": true
       },
       {
-        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "scene": "SCENE_01_FALSE_LIGHT",
         "cut": "0b-1->0b-2 boot J",
         "leadMs": 199.7,
         "ok": true
       },
       {
-        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "scene": "SCENE_01_FALSE_LIGHT",
         "cut": "0b-3->1a draw J",
         "leadMs": 200.3,
         "ok": true
       },
       {
-        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "scene": "SCENE_01_FALSE_LIGHT",
         "cut": "1a->1c-1 ClauseA VO J",
         "leadMs": 180.0,
         "ok": true
       },
       {
-        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "scene": "SCENE_01_FALSE_LIGHT",
         "cut": "1c-2->1d him! VO L",
         "leadMs": 280.3,
         "ok": true
       },
       {
-        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "scene": "SCENE_01_FALSE_LIGHT",
         "cut": "1c-2->1d boot J",
         "leadMs": 220.0,
         "ok": true
       },
       {
-        "scene": "SCENE_01_EXECUTION",
+        "scene": "SCENE_01B_BOARDING",
         "cut": "2a->2b VO J",
         "leadMs": 180.0,
         "ok": true
       },
       {
-        "scene": "SCENE_01_EXECUTION",
+        "scene": "SCENE_01B_BOARDING",
         "cut": "2b->2c VO J",
         "leadMs": 180.0,
         "ok": true
       },
       {
-        "scene": "SCENE_01_EXECUTION",
+        "scene": "SCENE_01B_BOARDING",
         "cut": "2b->2c boot J",
         "leadMs": 200.0,
         "ok": true
       },
       {
-        "scene": "SCENE_01_EXECUTION",
+        "scene": "SCENE_01B_BOARDING",
         "cut": "2c->2d VO intake J",
         "leadMs": 150.0,
         "ok": true
       },
       {
-        "scene": "SCENE_01_EXECUTION",
+        "scene": "SCENE_01B_BOARDING",
         "cut": "2c->2d cyan SFX J",
         "leadMs": 220.0,
         "ok": true
       },
       {
-        "scene": "SCENE_02_BLOODLINE_VOW",
+        "scene": "SCENE_02_FIRST_EBB",
         "cut": "v2->v3 VO J",
         "leadMs": 180.0,
         "ok": true
@@ -682,7 +682,7 @@
   },
   "gateA3": {
     "scenes": {
-      "SCENE_01_PROLOGUE_INTRO": {
+      "SCENE_01_FALSE_LIGHT": {
         "decodedFrames": 837,
         "expectedFrames": 837,
         "decodedAudioDurSec": 34.875,
@@ -739,7 +739,7 @@
           ]
         ]
       },
-      "SCENE_01_EXECUTION": {
+      "SCENE_01B_BOARDING": {
         "decodedFrames": 369,
         "expectedFrames": 369,
         "decodedAudioDurSec": 15.375,
@@ -772,7 +772,7 @@
           ]
         ]
       },
-      "SCENE_02_BLOODLINE_VOW": {
+      "SCENE_02_FIRST_EBB": {
         "decodedFrames": 216,
         "expectedFrames": 216,
         "decodedAudioDurSec": 9.0,

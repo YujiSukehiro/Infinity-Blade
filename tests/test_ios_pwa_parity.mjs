@@ -133,7 +133,7 @@ test('2. index.html & style.css iOS Safari viewport-fit=cover, Dynamic Island sa
   assert.match(css, /\.ib-portrait-guard/);
 });
 
-test('3. sw.js CORE_SHELL_ASSETS & Full public/ Tree Coverage (156 Icons, 22 Arenas, 28 Titans, 9 Armors, 81 .m4a)', () => {
+test('3. sw.js CORE_SHELL_ASSETS & Full public/ Tree Coverage (156 Icons, 22 Arenas, 28 Wreckers, 9 Armors, 81 .m4a)', () => {
   const swSource = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
   const listMatch = swSource.match(/const\s+CORE_SHELL_ASSETS\s*=\s*\[([\s\S]*?)\];/);
   assert.ok(listMatch, 'sw.js must define CORE_SHELL_ASSETS');
@@ -153,7 +153,7 @@ test('3. sw.js CORE_SHELL_ASSETS & Full public/ Tree Coverage (156 Icons, 22 Are
     assert.ok(coreSet.has(relUrl), `ES module missing from sw.js CORE_SHELL_ASSETS: ${relUrl}`);
   }
 
-  // Verify full offline-cacheable `public/assets/` counts match canonical IB1 inventory
+  // Verify full offline-cacheable `public/assets/` counts match canonical Ebbsworn inventory
   const shopIcons = walkFiles(path.join(PUBLIC_DIR, 'assets/ui/icons'), (n) => n.endsWith('.webp'));
   const arenas = walkFiles(path.join(PUBLIC_DIR, 'assets/models/arenas'), (n) => n.endsWith('.glb'));
   const titans = walkFiles(path.join(PUBLIC_DIR, 'assets/models/characters'), (n) => /^titan_\d+\.glb$/.test(n));
@@ -161,9 +161,9 @@ test('3. sw.js CORE_SHELL_ASSETS & Full public/ Tree Coverage (156 Icons, 22 Are
   const audioTracks = walkFiles(path.join(PUBLIC_DIR, 'assets/audio'), (n) => n.endsWith('.m4a'));
 
   assert.equal(shopIcons.length, 156, 'Expected all 156 .webp shop icons');
-  assert.equal(arenas.length, 22, 'Expected all 22 Citadel & Coliseum arena .glb stages');
-  assert.equal(titans.length, 28, 'Expected all 28 bespoke Titan .glb models');
-  assert.equal(sirisArmors.length, 9, 'Expected all 9 Siris armor .glb rigs');
+  assert.equal(arenas.length, 22, 'Expected all 22 Stack & Coliseum arena .glb stages');
+  assert.equal(titans.length, 28, 'Expected all 28 bespoke Wrecker .glb models');
+  assert.equal(sirisArmors.length, 9, 'Expected all 9 Renn armor .glb rigs');
   assert.ok(audioTracks.length >= 113, `Expected >= 113 .m4a VO/SFX/Music/Vocal audio tracks, got ${audioTracks.length}`);
 });
 
@@ -299,8 +299,8 @@ test('4. Live sw.js Execution: Install Pre-Cache, Stale Purge, Network-First Dev
   assert.match(await onlineHtmlResp.text(), /LIVE_DEV_UPDATE_MARKER/);
 
   // Warm one real `.m4a` VO track and one `.glb` arena while online
-  const voTrackUrl = '/assets/audio/vo/vo_03_cliff_avenge_vow.m4a';
-  const realVoBytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a'));
+  const voTrackUrl = '/assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a';
+  const realVoBytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a'));
   const warmVo = await dispatchSwFetch(voTrackUrl);
   assert.equal(warmVo.status, 200);
   const warmArena = await dispatchSwFetch('/assets/models/arenas/node_01_river_bridge.glb');
@@ -617,8 +617,8 @@ test('6. Cycle 25 Live Ephemeral-Port serve_https_lan.py HTTP 200 / 206 Partial 
     assert.equal(Number(headRange.headers['content-length']), 1024);
     assert.equal(headRange.body.length, 0);
 
-    const diskVo = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a'));
-    const midVo = await rawHttpRequest(port, 'GET', '/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+    const diskVo = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a'));
+    const midVo = await rawHttpRequest(port, 'GET', '/assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a', {
       Range: 'bytes=256-767',
     });
     assert.equal(midVo.status, 206);
@@ -626,7 +626,7 @@ test('6. Cycle 25 Live Ephemeral-Port serve_https_lan.py HTTP 200 / 206 Partial 
     assert.equal(midVo.body.length, 512);
     assert.deepEqual(midVo.body, diskVo.subarray(256, 768));
 
-    const suffixVo = await rawHttpRequest(port, 'GET', '/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+    const suffixVo = await rawHttpRequest(port, 'GET', '/assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a', {
       Range: 'bytes=-128',
     });
     assert.equal(suffixVo.status, 206);
@@ -636,7 +636,7 @@ test('6. Cycle 25 Live Ephemeral-Port serve_https_lan.py HTTP 200 / 206 Partial 
     );
     assert.deepEqual(suffixVo.body, diskVo.subarray(diskVo.length - 128));
 
-    const invalidRange = await rawHttpRequest(port, 'GET', '/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+    const invalidRange = await rawHttpRequest(port, 'GET', '/assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a', {
       Range: `bytes=${diskVo.length + 1000}-${diskVo.length + 2000}`,
     });
     assert.equal(invalidRange.status, 416);
@@ -966,7 +966,7 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   });
 
   const evictedCount = mobileRenderer.evictUnusedAssets();
-  assert.equal(evictedCount, 2, 'evictUnusedAssets() on mobile must evict unreferenced arena + Titan while keeping active scene & gear');
+  assert.equal(evictedCount, 2, 'evictUnusedAssets() on mobile must evict unreferenced arena + Wrecker while keeping active scene & gear');
   assert.equal(closedBitmaps, 2, 'evictUnusedAssets() must call ImageBitmap.close() on evicted embedded textures');
   assert.equal(disposedTextures, 2);
   assert.equal(disposedGeoms, 2);
@@ -993,7 +993,7 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   assert.match(mainSrc, /installGameOnDevice/, 'main.js must expose installGameOnDevice() for persistent on-device installation');
   assert.match(mainSrc, /warmSceneGPU/, 'main.js must pre-warm shaders and textures via warmSceneGPU() during scene loads');
   assert.match(mainSrc, /_prefetchUrlsParallel/, 'main.js must prefetch .glb URLs in parallel BEFORE clearScene()');
-  assert.match(mainSrc, /_bloodlineVowStagePromise/, 'main.js must synchronize Bloodline 1 card background staging with BLOODLINE_CARD_COMPLETE');
+  assert.match(mainSrc, /_bloodlineVowStagePromise/, 'main.js must synchronize Ebb 1 card background staging with BLOODLINE_CARD_COMPLETE');
   assert.match(mainSrc, /\/__ib_telemetry/, 'main.js must stream mobile diagnostics beacons to /__ib_telemetry');
 
   const lanServerSrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'serve_https_lan.py'), 'utf8');
@@ -1012,7 +1012,7 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   const htmlSource = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
   const origin = 'https://127.0.0.1:8443';
 
-  const realVoBytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a'));
+  const realVoBytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a'));
   const realGlbBytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/models/equipment/wpn_43.glb'));
   const realWebpBytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/ui/icons/wpn_43.webp'));
 
@@ -1130,7 +1130,7 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
     totalFiles: 3,
     totalBytes: legacyVoAb.byteLength + glbAb.byteLength + webpAb.byteLength,
     files: [
-      { path: 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a', hash: 'h_vo', bytes: legacyVoAb.byteLength, mime: 'audio/mp4' },
+      { path: 'assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a', hash: 'h_vo', bytes: legacyVoAb.byteLength, mime: 'audio/mp4' },
       { path: 'assets/models/equipment/wpn_43.glb', hash: 'h_glb', bytes: glbAb.byteLength, mime: 'model/gltf-binary' },
       { path: 'assets/ui/icons/wpn_43.webp', hash: 'h_webp', bytes: webpAb.byteLength, mime: 'image/webp' },
     ],
@@ -1140,9 +1140,9 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
     initialVersion: 1,
     preseedLegacyBlobs: new Map([
       [
-        'assets/audio/vo/vo_03_cliff_avenge_vow.m4a',
+        'assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a',
         {
-          path: 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a',
+          path: 'assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a',
           hash: 'h_vo',
           bytes: legacyVoAb.byteLength,
           mime: 'application/octet-stream', // generic mime -> sw.js must infer `audio/mp4`!
@@ -1157,7 +1157,7 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
           key: 'install_state_v1',
           packVersion: 'v35-unit-test',
           installedHashes: {
-            'assets/audio/vo/vo_03_cliff_avenge_vow.m4a': 'h_vo',
+            'assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a': 'h_vo',
             'assets/models/equipment/wpn_43.glb': 'h_glb',
             'assets/ui/icons/wpn_43.webp': 'h_webp',
           },
@@ -1308,7 +1308,7 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   fetchCallCount = 0;
   swIdbSim.resetTxCount();
 
-  const legacyVoFull = await dispatchFetch('/assets/audio/vo/vo_03_cliff_avenge_vow.m4a?v=35');
+  const legacyVoFull = await dispatchFetch('/assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a?v=35');
   assert.equal(legacyVoFull.status, 200);
   assert.equal(legacyVoFull.headers.get('Content-Type'), 'audio/mp4', 'sw.js must infer audio/mp4 for .m4a when rec.mime is application/octet-stream');
   assert.deepEqual(Buffer.from(await legacyVoFull.arrayBuffer()), realVoBytes);
@@ -1345,7 +1345,7 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   assert.deepEqual(Buffer.from(await idbWebpResp.arrayBuffer()), realWebpBytes);
 
   // HTTP 206 Partial Content Range requests (`bytes=start-end`, `bytes=start-`, `bytes=-N`, `416`) directly from IndexedDB!
-  const idbRangeMid = await dispatchFetch('/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+  const idbRangeMid = await dispatchFetch('/assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a', {
     headers: { Range: 'bytes=128-639' },
   });
   assert.equal(idbRangeMid.status, 206);
@@ -1353,7 +1353,7 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   assert.equal(idbRangeMid.headers.get('Content-Range'), `bytes 128-639/${realVoBytes.length}`);
   assert.deepEqual(Buffer.from(await idbRangeMid.arrayBuffer()), realVoBytes.subarray(128, 640));
 
-  const idbRangeOpen = await dispatchFetch('/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+  const idbRangeOpen = await dispatchFetch('/assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a', {
     headers: { Range: `bytes=${realVoBytes.length - 200}-` },
   });
   assert.equal(idbRangeOpen.status, 206);
@@ -1363,28 +1363,28 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   );
   assert.deepEqual(Buffer.from(await idbRangeOpen.arrayBuffer()), realVoBytes.subarray(realVoBytes.length - 200));
 
-  const idbRangeSuffix = await dispatchFetch('/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+  const idbRangeSuffix = await dispatchFetch('/assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a', {
     headers: { Range: 'bytes=-96' },
   });
   assert.equal(idbRangeSuffix.status, 206);
   assert.deepEqual(Buffer.from(await idbRangeSuffix.arrayBuffer()), realVoBytes.subarray(realVoBytes.length - 96));
 
-  const idbRange416 = await dispatchFetch('/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+  const idbRange416 = await dispatchFetch('/assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a', {
     headers: { Range: `bytes=${realVoBytes.length + 10}-${realVoBytes.length + 50}` },
   });
   assert.equal(idbRange416.status, 416);
 
   // Verify `.mp4` cinema cutscene HTTP 206 Partial Content (`video/mp4`) directly from IndexedDB when offline
-  const realMp4Bytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4'));
+  const realMp4Bytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4'));
   const mp4Ab = realMp4Bytes.buffer.slice(realMp4Bytes.byteOffset, realMp4Bytes.byteOffset + realMp4Bytes.byteLength);
-  swIdbSim.stores.get('assets').set('assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4', {
-    path: 'assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4',
+  swIdbSim.stores.get('assets').set('assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4', {
+    path: 'assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4',
     hash: 'h_mp4',
     bytes: mp4Ab.byteLength,
     mime: 'application/octet-stream', // generic mime -> sw.js must infer `video/mp4`!
     data: mp4Ab,
   });
-  const idbMp4Range = await dispatchFetch('/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4', {
+  const idbMp4Range = await dispatchFetch('/assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4', {
     headers: { Range: 'bytes=0-1023' },
   });
   assert.equal(idbMp4Range.status, 206);
@@ -1748,8 +1748,8 @@ test('11. Cycle 34 End-to-End Integration: PBRTexturePool Deduplication, <=135 M
     const raidriarTpl = await loadRealGlb('assets/models/characters/titan_07.glb');
     assert.ok(throneTpl.pooledTextureKeys.size > 0, 'Arena GLB must track pooledTextureKeys');
     assert.ok(bridgeTpl.pooledTextureKeys.size > 0, 'Second Arena GLB must track pooledTextureKeys');
-    assert.ok(sirisTpl.pooledTextureKeys.size > 0, 'Siris armor GLB must track pooledTextureKeys');
-    assert.ok(raidriarTpl.pooledTextureKeys.size > 0, 'Raidriar GLB must track pooledTextureKeys');
+    assert.ok(sirisTpl.pooledTextureKeys.size > 0, 'Renn armor GLB must track pooledTextureKeys');
+    assert.ok(raidriarTpl.pooledTextureKeys.size > 0, 'the Keeper GLB must track pooledTextureKeys');
     assert.ok(observedResizeWidths.includes(512), 'Mobile Nyquist sizing must decode shared tiled PBR maps at 512x512');
     assert.ok(observedResizeWidths.includes(256), 'Mobile Nyquist sizing must decode scalar ORM maps at 256x256');
 
@@ -1822,9 +1822,9 @@ test('11. Cycle 34 End-to-End Integration: PBRTexturePool Deduplication, <=135 M
   // Recover in EXPLORATION (`NODE_11`)
   await game._handleWebGLContextRestored();
   assert.equal(game.phase, 'EXPLORATION');
-  assert.ok(game.sceneActors.arena && game.sceneActors.siris, 'EXPLORATION context restore must rebuild arena & Siris');
+  assert.ok(game.sceneActors.arena && game.sceneActors.siris, 'EXPLORATION context restore must rebuild arena & Renn');
 
-  // Enter COMBAT (`NODE_11` Raidriar duel), damage Titan slightly, and verify exact HP & actor preservation across context restore!
+  // Enter COMBAT (`NODE_11` the Keeper duel), damage Wrecker slightly, and verify exact HP & actor preservation across context restore!
   await game.engageCurrentEncounter({ skipIntro: true });
   assert.equal(game.phase, 'COMBAT');
   assert.ok(game.combatFSM && game.sceneActors.titan);
@@ -1834,8 +1834,8 @@ test('11. Cycle 34 End-to-End Integration: PBRTexturePool Deduplication, <=135 M
 
   await game._handleWebGLContextRestored();
   assert.equal(game.phase, 'COMBAT');
-  assert.ok(game.sceneActors.arena && game.sceneActors.siris && game.sceneActors.titan, 'COMBAT context restore must rebuild arena, Siris & Titan');
-  assert.equal(game.combatFSM.titan.hp, expectedTitanHp, 'COMBAT context restore must preserve exact Titan HP');
+  assert.ok(game.sceneActors.arena && game.sceneActors.siris && game.sceneActors.titan, 'COMBAT context restore must rebuild arena, Renn & Wrecker');
+  assert.equal(game.combatFSM.titan.hp, expectedTitanHp, 'COMBAT context restore must preserve exact Wrecker HP');
   assert.equal(game.combatFSM.player.hp, expectedPlayerHp, 'COMBAT context restore must preserve exact Player HP');
   const diag = game.getMobileDiagnosticsSnapshot();
   assert.ok(diag.contextRestoredCount >= 2, `Expected contextRestoredCount >= 2, got ${diag.contextRestoredCount}`);
@@ -1885,7 +1885,7 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/ebbswo
   const ghOrigin = 'https://connor.github.io';
   const ghSubpathBase = `${ghOrigin}/ebbsworn/`;
 
-  const realVoBytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a'));
+  const realVoBytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a'));
   const realGlbBytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/models/equipment/wpn_43.glb'));
   const voAb = realVoBytes.buffer.slice(realVoBytes.byteOffset, realVoBytes.byteOffset + realVoBytes.byteLength);
   const glbAb = realGlbBytes.buffer.slice(realGlbBytes.byteOffset, realGlbBytes.byteOffset + realGlbBytes.byteLength);
@@ -1897,8 +1897,8 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/ebbswo
       { path: 'assets/models/equipment/wpn_43.glb', hash: 'h_glb', bytes: glbAb.byteLength, mime: 'model/gltf-binary', data: glbAb },
     ],
     [
-      'assets/audio/vo/vo_03_cliff_avenge_vow.m4a',
-      { path: 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a', hash: 'h_vo', bytes: voAb.byteLength, mime: 'audio/mp4', data: voAb },
+      'assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a',
+      { path: 'assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a', hash: 'h_vo', bytes: voAb.byteLength, mime: 'audio/mp4', data: voAb },
     ],
   ]);
   const idbMetaMap = new Map([
@@ -1909,7 +1909,7 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/ebbswo
         packVersion: 'v37-gh-pages',
         installedHashes: {
           'assets/models/equipment/wpn_43.glb': 'h_glb',
-          'assets/audio/vo/vo_03_cliff_avenge_vow.m4a': 'h_vo',
+          'assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a': 'h_vo',
         },
         manifest: {
           packVersion: 'v37-gh-pages',
@@ -1917,7 +1917,7 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/ebbswo
           totalBytes: glbAb.byteLength + voAb.byteLength,
           files: [
             { path: 'assets/models/equipment/wpn_43.glb', hash: 'h_glb', bytes: glbAb.byteLength, mime: 'model/gltf-binary' },
-            { path: 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a', hash: 'h_vo', bytes: voAb.byteLength, mime: 'audio/mp4' },
+            { path: 'assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a', hash: 'h_vo', bytes: voAb.byteLength, mime: 'audio/mp4' },
           ],
         },
       },
@@ -2086,7 +2086,7 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/ebbswo
   assert.deepEqual(Buffer.from(await subGlb.arrayBuffer()), realGlbBytes);
   assert.equal(netRequests, 0, 'Subpath IndexedDB asset hit must issue 0 network calls');
 
-  const subVoRange = await dispatchGhFetch('https://connor.github.io/ebbsworn/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+  const subVoRange = await dispatchGhFetch('https://connor.github.io/ebbsworn/assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a', {
     headers: { Range: 'bytes=64-319' },
   });
   assert.equal(subVoRange.status, 206);
@@ -2094,7 +2094,7 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/ebbswo
   assert.equal(subVoRange.headers.get('Content-Range'), `bytes 64-319/${realVoBytes.length}`);
   assert.deepEqual(Buffer.from(await subVoRange.arrayBuffer()), realVoBytes.subarray(64, 320));
 
-  const subVoSuffix = await dispatchGhFetch('https://connor.github.io/ebbsworn/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+  const subVoSuffix = await dispatchGhFetch('https://connor.github.io/ebbsworn/assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a', {
     headers: { Range: 'bytes=-80' },
   });
   assert.equal(subVoSuffix.status, 206);
@@ -2108,7 +2108,7 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/ebbswo
     packVersion: 'v38-gh-pages',
     installedHashes: {
       'assets/models/equipment/wpn_43.glb': 'h_glb',
-      'assets/audio/vo/vo_03_cliff_avenge_vow.m4a': 'h_vo',
+      'assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a': 'h_vo',
     },
     manifest: {
       packVersion: 'v38-gh-pages',
@@ -2116,7 +2116,7 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/ebbswo
       totalBytes: glbAb.byteLength + voAb.byteLength,
       files: [
         { path: 'assets/models/equipment/wpn_43.glb', hash: 'h_glb_v38_updated', bytes: glbAb.byteLength, mime: 'model/gltf-binary' },
-        { path: 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a', hash: 'h_vo', bytes: voAb.byteLength, mime: 'audio/mp4' },
+        { path: 'assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a', hash: 'h_vo', bytes: voAb.byteLength, mime: 'audio/mp4' },
       ],
     },
   });

@@ -5,8 +5,8 @@ Ebbsworn — Cycle 42 (`v43`) Human Fighting Grunts & Animation Voices Forge
 
 Eliminates robotic TTS letter-reading (`"Hyah!" -> "Hi"`, `"Argh!" -> "Are"`, `"Guh!" -> "Good"`)
 across all combat & animation vocalizations (`44` `vox_*.m4a` cues = `31` upgraded/preserved existing
-+ `13` new animation-vocal cues for Siris dodge breaths, riposte shouts, combo finisher warcries,
-stagger gasps, and expanded archetype round-robin pools across Raidriar, Deathless Knight,
++ `13` new animation-vocal cues for Renn dodge breaths, riposte shouts, combo finisher warcries,
+stagger gasps, and expanded archetype round-robin pools across the Keeper, Lamp Court Knight,
 Colossus Brute, Feral Assassin, Monster, and Exo-Mech):
 
   - **ZERO** `np.sin`, `sawtooth`, `tanh`, synthetic oscillators, `AudioLDM2`, `MusicGen`, or reverb.
@@ -135,7 +135,7 @@ PRESERVED_CLEAN_TAUNTS_7: Tuple[str, ...] = (
 UPGRADED_SPOKEN_TAUNTS_3: List[dict] = [
     {
         "id": "vox_taunt_knight_04",
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "text": "Stand, and fight!",
         "f0_scale": 0.90,
         "f0_bias_hz": -4.0,
@@ -144,7 +144,7 @@ UPGRADED_SPOKEN_TAUNTS_3: List[dict] = [
     },
     {
         "id": "vox_taunt_brute_01",
-        "role": "GORTOEL_GIANT",
+        "role": "WINDLASS_VOICE",
         "text": "I will crush your bones!",
         "f0_scale": 0.82,
         "f0_bias_hz": -5.0,
@@ -153,8 +153,8 @@ UPGRADED_SPOKEN_TAUNTS_3: List[dict] = [
     },
     {
         "id": "vox_taunt_brute_02",
-        "role": "RAIDRIAR_GOD_KING",
-        "text": "Bleed for the Citadel!",
+        "role": "KEEPER_VOICE",
+        "text": "Bleed for the Stack!",
         "f0_scale": 0.86,
         "f0_bias_hz": -4.5,
         "speed": 0.93,
@@ -169,7 +169,7 @@ UPGRADED_SPOKEN_TAUNTS_3: List[dict] = [
 # ============================================================================
 
 HUMAN_COMBAT_VOCALS_34: List[dict] = [
-    # --- A. Siris Player Combat & Animation Vocals (10: 4 upgraded + 6 new) ---
+    # --- A. Renn Player Combat & Animation Vocals (10: 4 upgraded + 6 new) ---
     {
         "id": "vox_siris_atk_01",
         "kind": "grunt",
@@ -261,7 +261,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
         "prompt": "A wounded man groans in heavy pain and gasps sharply for breath",
     },
 
-    # --- B. Raidriar / God King Combat & Heavy Vocals (3: 2 upgraded + 1 new) ---
+    # --- B. the Keeper / Keeper Combat & Heavy Vocals (3: 2 upgraded + 1 new) ---
     {
         "id": "vox_raidriar_atk_01",
         "kind": "grunt",
@@ -290,7 +290,7 @@ HUMAN_COMBAT_VOCALS_34: List[dict] = [
         "prompt": "A deep-voiced male weightlifter grunts and growls loudly with intense straining effort",
     },
 
-    # --- C. Deathless Knight Attack, Hit & Stagger Vocals (8: 7 upgraded + 1 new) ---
+    # --- C. Lamp Court Knight Attack, Hit & Stagger Vocals (8: 7 upgraded + 1 new) ---
     {
         "id": "vox_knight_atk_01",
         "kind": "grunt",

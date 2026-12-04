@@ -317,7 +317,7 @@
     },
     {
       "id": "wpn_44",
-      "name": "Dragoor Blade",
+      "name": "Leviathan Blade",
       "armorId": "arm_07",
       "triangles": 6860,
       "gripCentroidOffsetCm": 1.58
@@ -588,7 +588,7 @@
     },
     {
       "id": "shd_25",
-      "name": "Dragoor Bone",
+      "name": "Leviathan Bone",
       "armorId": "arm_07",
       "triangles": 15550,
       "outwardDot": 0.999,

@@ -5,11 +5,11 @@ Cycle 12 Complete 23 Magic Rings (`rng_01..23`) + All 6 Interactive 3D World Pro
 
 Renders a comprehensive `2400 x 2000` (`6 cols x 5 rows = 30 cells` of `400 x 400` @ `2x SSAA`)
 studio macro inspection sheet:
-  - Cells 1..23: All 23 canonical IB1 Magic Rings (`rng_01` .. `rng_23`) at macro jewelry zoom!
+  - Cells 1..23: All 23 canonical Ebbsworn Magic Rings (`rng_01` .. `rng_23`) at macro jewelry zoom!
   - Cells 24..29: All 6 interactive 3D World Props (`prop_potion_vial`, `prop_gold_bag`,
                   `prop_chest_wooden`, `prop_chest_ornate`, `prop_key_skeleton`, `prop_obelisk`),
                   verifying `|yMin| <= 0.005m` ground contact!
-  - Cell 30: Combined `Obelisk + Reliquary Chest + Potion + Gold Bag + Skeleton Key` Treasure Ensemble!
+  - Cell 30: Combined `Tide Door + Reliquary Chest + Potion + Gold Bag + Skeleton Key` Treasure Ensemble!
 
 Outputs:
   - `build/previews/iter12_rings_and_props_macro_sheet.png`
@@ -94,7 +94,7 @@ def main() -> None:
         ("prop_chest_wooden", "Wooden Chest",    "Oak + 36 Iron Rivets + Padlock",       24.0, 18.0, 1.16),
         ("prop_chest_ornate", "Ornate Chest",    "Reliquary + Gold Studs + Sun-Lock",    24.0, 18.0, 1.16),
         ("prop_key_skeleton", "Skeleton Key",    "Quatrefoil Bow + 5-Tooth Bit + Glow",  28.0, 28.0, 1.20),
-        ("prop_obelisk",      "Ancient Obelisk", "B-Rep Slot + Etched Runes + Pyramid",  22.0, 14.0, 1.16),
+        ("prop_obelisk",      "Ancient Tide Door", "B-Rep Slot + Etched Runes + Pyramid",  22.0, 14.0, 1.16),
     ]
     prop_dcs_cache: dict[str, list[dict]] = {}
     for pid, ptitle, psub, yaw, pitch, zm in prop_specs:
@@ -110,7 +110,7 @@ def main() -> None:
         cells.append(label_tile(rgba, f"{pid} | {ptitle}", f"{psub} [yMin={y_min:.3f}m | {tris:,}t]", cw=cw))
         prop_reports.append({"id": pid, "triangles": tris, "yMin": round(y_min, 4), "bmax": [round(float(x), 4) for x in bmax]})
 
-    # 3. Cell 30: Combined Grounded Treasure & Obelisk Ensemble (`y = 0.000m` stone floor!)
+    # 3. Cell 30: Combined Grounded Treasure & Tide Door Ensemble (`y = 0.000m` stone floor!)
     ens_dcs = (
         translate_dcs(prop_dcs_cache["prop_obelisk"], (0.0, 0.0, -0.55), scale=0.85)
         + translate_dcs(prop_dcs_cache["prop_chest_ornate"], (-0.62, 0.0, 0.22), scale=0.82)
@@ -121,7 +121,7 @@ def main() -> None:
     )
     ev_all = np.vstack([dc["v_world"] for dc in ens_dcs])
     ens_rgba = rprev.render_single_view(ens_dcs, ev_all.min(axis=0), ev_all.max(axis=0), cw, ch, yaw_deg=16.0, pitch_deg=18.0, zoom=1.18, ssaa=2)
-    cells.append(label_tile(ens_rgba, "Ensemble: All 6 Grounded Props", "yMin=0.000m Obelisk + Chests + Pickups", cw=cw))
+    cells.append(label_tile(ens_rgba, "Ensemble: All 6 Grounded Props", "yMin=0.000m Tide Door + Chests + Pickups", cw=cw))
 
     rows = [np.concatenate(cells[r * 6:(r + 1) * 6], axis=1) for r in range(5)]
     sheet = np.concatenate(rows, axis=0)

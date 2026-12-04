@@ -415,7 +415,7 @@ def main() -> int:
                     const tapStart = document.querySelector('.ib-tap-start-prompt');
                     if (tapStart) { tapStart.click(); await sleep(160); continue; }
                     if (g.phase === 'TITLE') {
-                      const soloBtn = findBtnByText('SOLO CAMPAIGN') || findBtnByText('CONTINUE BLOODLINE');
+                      const soloBtn = findBtnByText('SOLO CAMPAIGN') || findBtnByText('CONTINUE EBB');
                       if (soloBtn) { soloBtn.click(); await sleep(220); continue; }
                     }
                     if (g.phase === 'CUTSCENE' || g.ui?.activeScreen === 'CUTSCENE') {
@@ -443,7 +443,7 @@ def main() -> int:
             page.wait_for_timeout(400)
 
             # Record all emitted GestureRecognizer intents during our 8-octant real iOS Touch Swipes!
-            # Keep Titan HP high during the swipe/multitouch/magic drill so 9 slashes don't end the duel early!
+            # Keep Wrecker HP high during the swipe/multitouch/magic drill so 9 slashes don't end the duel early!
             page.evaluate(
                 """() => {
                   const g = window.ibGame || window.__IB_GAME__;

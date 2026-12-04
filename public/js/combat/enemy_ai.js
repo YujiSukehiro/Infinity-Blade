@@ -144,7 +144,7 @@ export const ATTACK_CHAINS = Object.freeze({
   A1: Object.freeze({
     id: 'A1',
     rigClass: 'RIG_A_KNIGHT',
-    name: 'Standard Knight Cross-Combo',
+    name: 'Standard Wrecker Cross-Combo',
     isFuryStepback: false,
     stepbackMs: 0,
     strikes: Object.freeze([
@@ -872,11 +872,11 @@ export const ATTACK_CHAINS = Object.freeze({
   E2: Object.freeze({
     id: 'E2',
     rigClass: 'RIG_E_MECH',
-    name: 'Zero-Mech Servo Overdrive',
+    name: 'Bellman Double-Tempo',
     isFuryStepback: true,
     stepbackMs: 400,
     turretSpinYawDeg: 360,
-    stepbackDescription: 'Booster vents hiss white steam as Zero Mech glides back into combat stance',
+    stepbackDescription: 'Bellows vent white steam as the Bellman settles back into stance',
     strikes: Object.freeze([
       swing({
         hitIndex: 1,
@@ -953,7 +953,7 @@ export const ATTACK_CHAINS = Object.freeze({
       swing({
         hitIndex: 1,
         name: 'Fast Royal Forehand',
-        telegraph: 'Raidriar snaps the Snuffer high-left into diagonal cut',
+        telegraph: 'The Keeper snaps the Snuffer high-left into a diagonal cut',
         attackCategory: 'WEAPON_LIGHT',
         trajectory: 'UL->DR',
         windupMs: 560,
@@ -985,7 +985,7 @@ export const ATTACK_CHAINS = Object.freeze({
       }),
       swing({
         hitIndex: 4,
-        name: 'Delayed Overhead Infinity Slam',
+        name: 'Delayed Overhead Snuffer Slam',
         telegraph: 'Elevates glowing blue-arc the Snuffer overhead, cleaves downward',
         attackCategory: 'WEAPON_HEAVY',
         trajectory: 'Up->Down',
@@ -1010,7 +1010,7 @@ export const ATTACK_CHAINS = Object.freeze({
     strikes: Object.freeze([
       swing({
         hitIndex: 1,
-        name: 'Low Rising Infinity Cut',
+        name: 'Low Rising Snuffer Cut',
         telegraph: 'Scoops the Snuffer low-right to high-left',
         attackCategory: 'WEAPON_LIGHT',
         trajectory: 'DR->UL',
@@ -1073,10 +1073,10 @@ export const ATTACK_CHAINS = Object.freeze({
   'GK-3': Object.freeze({
     id: 'GK-3',
     rigClass: 'RIG_A_KNIGHT',
-    name: 'Phase 2 "Infinity Flurry"',
+    name: 'Phase 2 "Lens Flurry"',
     isFuryStepback: true,
     stepbackMs: 350,
-    stepbackDescription: 'Raidriar flourishes the Snuffer in a glowing cyan arc as he steps back',
+    stepbackDescription: 'The Keeper sweeps the Snuffer in a tallow-lit arc as she steps back',
     strikes: Object.freeze([
       swing({
         hitIndex: 1,
@@ -1136,7 +1136,7 @@ export const ATTACK_CHAINS = Object.freeze({
       }),
       swing({
         hitIndex: 6,
-        name: 'Leaping Two-Handed Infinity Cleave',
+        name: 'Leaping Two-Handed Snuffer Cleave',
         telegraph: 'Soars into air and cleaves the Snuffer straight down',
         attackCategory: 'WEAPON_HEAVY',
         trajectory: 'Up->Down',
@@ -1165,7 +1165,7 @@ export const AI_STATES = Object.freeze({
   PROLOGUE_SCRIPTED_EXECUTION: 'PROLOGUE_SCRIPTED_EXECUTION',
   FINISHING_BONUS: 'FINISHING_BONUS',
   DEFEATED: 'DEFEATED',
-  DARK_ENDING_JOINED: 'DARK_ENDING_JOINED',
+  ENDING_TEND_REACHED: 'ENDING_TEND_REACHED',
 });
 
 export const BREAK_SPECS = Object.freeze({
@@ -1318,7 +1318,7 @@ export class EnemyAIController {
       this.midFightDisarmTriggered = true;
       this.activeChain = null;
       this.activeStabPrompt = null;
-      if (this.stats.offersJoinChoiceAtDisarm) {
+      if (this.stats.offersLensChoiceAtDisarm) {
         this.state = AI_STATES.MID_FIGHT_DISARM_CHOICE;
         this.stateTimerSec = 8.0; // 8s diegetic choice timer
         return;
@@ -1339,15 +1339,15 @@ export class EnemyAIController {
     this.aiCooldownSec = 0.25;
   }
 
-  chooseJoinGodKing() {
+  chooseTendTheLight() {
     if (this.state !== AI_STATES.MID_FIGHT_DISARM_CHOICE) {
       return { accepted: false };
     }
-    this.state = AI_STATES.DARK_ENDING_JOINED;
-    return { accepted: true, ending: 'ENDING_A_JOINED_GOD_KING' };
+    this.state = AI_STATES.ENDING_TEND_REACHED;
+    return { accepted: true, ending: 'ENDING_TEND_LIGHT_TENDED' };
   }
 
-  chooseReclaimSword() {
+  chooseBreakLens() {
     if (this.state !== AI_STATES.MID_FIGHT_DISARM_CHOICE) {
       return { accepted: false };
     }
@@ -1566,7 +1566,7 @@ export class EnemyAIController {
       case AI_STATES.MID_FIGHT_DISARM_CHOICE: {
         this.stateTimerSec -= dt;
         if (this.stateTimerSec <= 0) {
-          this.chooseReclaimSword();
+          this.chooseBreakLens();
           events.push({ type: 'RAIDRIAR_PHASE_2_AUTO_START' });
         }
         break;
@@ -1892,7 +1892,7 @@ export class EnemyAIController {
     isStab = false,
     isSuperSlash = false,
   } = {}) {
-    if (this.state === AI_STATES.DEFEATED || this.state === AI_STATES.DARK_ENDING_JOINED) {
+    if (this.state === AI_STATES.DEFEATED || this.state === AI_STATES.ENDING_TEND_REACHED) {
       return { outcome: 'ALREADY_ENDED', damageDealt: 0 };
     }
 
@@ -2159,7 +2159,7 @@ export class RebirthChamberSequenceController {
 
   transitionAfterZeroMechVictory(endOfZeroMechPlayerState = {}) {
     if (this.stage !== 'ZERO_MECH' || this.activeController.hp > 0) {
-      throw new Error('Cannot spawn Archarin before Zero Mech HP reaches 0');
+      throw new Error('Cannot spawn the Cantor before the Bellman HP reaches 0');
     }
 
     this.playerSnapshot = {

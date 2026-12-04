@@ -6,7 +6,7 @@ Cycle 18 Equipped-on-Siris Seasonal Holiday Helms (`hlm_09_a..j`) & Secret Novel
 
 Renders a high-resolution `3136 x 1024` (`7 cols x 2 rows = 14` cells of `448 x 512` @ `2x SSAA`)
 studio inspection sheet mounting ALL 10 seasonal Holiday Helms (`HeadMount`) and ALL 4 secret
-Easter-egg Novelty Weapons (`WeaponMountR`) directly onto Siris's 9 two-tone 3D armors in the
+Easter-egg Novelty Weapons (`WeaponMountR`) directly onto Renn's 9 two-tone 3D armors in the
 `41.8 deg` visor-clearing `Idle_Store_Portrait` pose (each cell featuring a `108 x 108` high-res
 corner studio close-up inset of the featured Feast-Day Hood or Novelty Weapon!):
 
@@ -51,7 +51,7 @@ REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_18_holiday_and_novelty_equip
 
 # (featured_id, kind, arm_id, hlm_id, wpn_id, shd_id, title, subtitle)
 EQUIPPED_SHOWCASE_14 = [
-    # 10 Seasonal Holiday Helms (`hlm_09_a..j`) across all 9 two-tone Siris armors!
+    # 10 Seasonal Holiday Helms (`hlm_09_a..j`) across all 9 two-tone Renn armors!
     ("hlm_09_a", "helm", "arm_08", "hlm_09_a", "wpn_41", "shd_13", "01. Frosted (hlm_09_a)",      "Omega Silver + Shiver + Hailstone"),
     ("hlm_09_b", "helm", "arm_04", "hlm_09_b", "wpn_20", "shd_11", "02. Sweetheart Knot (hlm_09_b)",     "Royal Bronze + Fid and Needle + Ruby"),
     ("hlm_09_c", "helm", "arm_05", "hlm_09_c", "wpn_25", "shd_19", "03. Greenweed Top-Hat (hlm_09_c)", "Emerald/Gold + Glimmer + Gnash"),
@@ -59,9 +59,9 @@ EQUIPPED_SHOWCASE_14 = [
     ("hlm_09_e", "helm", "arm_01", "hlm_09_e", "wpn_05", "shd_01", "05. Sprung Wreath (hlm_09_e)","Brass Original + Wormwood + Oak"),
     ("hlm_09_f", "helm", "arm_06", "hlm_09_f", "wpn_40", "shd_12", "06. Midsummer Glare Halo (hlm_09_f)","Helio Gold + Cook's Cleaver + Sunstorm"),
     ("hlm_09_g", "helm", "arm_03", "hlm_09_g", "wpn_28", "shd_18", "07. Tarpaulin (hlm_09_g)",  "Silver-Iron + Kraken + Patriot"),
-    ("hlm_09_h", "helm", "arm_07", "hlm_09_h", "wpn_44", "shd_25", "08. Hallow Pumpkin (hlm_09_h)","Crimson Night + Dragoor Set"),
+    ("hlm_09_h", "helm", "arm_07", "hlm_09_h", "wpn_44", "shd_25", "08. Hallow Pumpkin (hlm_09_h)","Crimson Night + Leviathan Set"),
     ("hlm_09_i", "helm", "arm_04", "hlm_09_i", "wpn_18", "shd_16", "09. Gobble Turkey (hlm_09_i)", "Royal Bronze + Fang + Sternboard of the Constant Anne"),
-    ("hlm_09_j", "helm", "arm_09", "hlm_09_j", "wpn_48", "shd_11", "10. Yule Lantern Santa (hlm_09_j)",  "Dark Mech + Halcyon Debt + Port Lamp"),
+    ("hlm_09_j", "helm", "arm_09", "hlm_09_j", "wpn_48", "shd_11", "10. Yule Lantern Santa (hlm_09_j)",  "Drowned Bellman + Halcyon Debt + Port Lamp"),
     # 4 Secret Novelty Weapons (`wpn_20`, `wpn_30`, `wpn_31`, `wpn_35`)!
     ("wpn_20", "weapon", "arm_04", "hlm_21",   "wpn_20", "shd_10", "11. Fid and Needle (wpn_20)",    "Cup-Hilt Heart Estoc + Libertine"),
     ("wpn_30", "weapon", "arm_06", "hlm_09_j", "wpn_30", "shd_18", "12. Bladder Buoy (wpn_30)", "260Q Twist-Latex Sword + Yule Lantern"),

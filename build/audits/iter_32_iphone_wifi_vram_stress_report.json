@@ -51,7 +51,7 @@
       "domMounted": true,
       "dataVisible": "true",
       "display": "flex",
-      "titleText": "THE CITADEL \u2014 PREPARING DUEL",
+      "titleText": "THE STACK \u2014 PREPARING DUEL",
       "pctText": "68%",
       "progressPct": 68
     },
@@ -193,7 +193,7 @@
           "darkKnightMountedInCutscene": true,
           "sameDarkKnightInstance": true,
           "singleTitanInNode00": true,
-          "championCallout": "THE DARK KNIGHT \u2014 GOD KING'S CHAMPION"
+          "championCallout": "THE SHINGLE REEVE \u2014 KEEPER'S CHAMPION"
         },
         "programsBeforeFlash": 90,
         "programsAfterFlash": 90,

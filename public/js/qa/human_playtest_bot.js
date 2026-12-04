@@ -70,7 +70,7 @@ export const PLAYTEST_STAGES = Object.freeze([
   '13_COMBAT_MAGIC_RUNE_DRAW',
   '14_COMBAT_STAB_SUPER_AND_PAUSE',
   '15_MULTI_ROOM_CASTLE_CLIMB',
-  '16_BOSS_THRONE_AND_ENDING_B',
+  '16_BOSS_LANTERN_AND_ENDING_BREAK',
   '17_RETURN_TO_TITLE_SCREEN',
   '18_SURVIVOR_ARENA_WAVE',
   '19_MULTIPLAYER_1V1_LOBBY',
@@ -1201,7 +1201,7 @@ export class HumanPlaytestBot {
         );
         if (!Number.isFinite(effWindupSec) || effWindupSec + 1e-6 < minPhysioSec) {
           this.impossibleWindupsObserved += 1;
-          const moveLabel = activeSwing.name || activeSwing.moveName || 'Titan Strike';
+          const moveLabel = activeSwing.name || activeSwing.moveName || 'Wrecker Strike';
           const detail = `${moveLabel} (${tier}) scaledWindupSec=${effWindupSec.toFixed(3)}s < ${minPhysioSec.toFixed(2)}s floor`;
           this.impossibleWindupDetails.push(detail);
           this._recordAnomaly('IMPOSSIBLE_WINDUP', detail);
@@ -1223,7 +1223,7 @@ export class HumanPlaytestBot {
       const minReactableSec = this.humanLatencySec + 0.06;
       if (impactElapsedSec < minReactableSec) {
         const moveLabel =
-          this._trackedSwingRef.name || this._trackedSwingRef.moveName || 'Titan Strike';
+          this._trackedSwingRef.name || this._trackedSwingRef.moveName || 'Wrecker Strike';
         const msg = `${moveLabel} impacted in ${Math.round(impactElapsedSec * 1000)}ms (< ${Math.round(minReactableSec * 1000)}ms human floor)`;
         this.unreactableStrikes.push(msg);
         this.impossibleWindupsObserved += 1;
@@ -1331,7 +1331,7 @@ export class HumanPlaytestBot {
       }
 
       if (this.game.phase === 'EXPLORATION' && !siris._gearStowedOnBack) {
-        const v = 'Exploration phase has Siris gear unstowed';
+        const v = 'Exploration phase has Renn gear unstowed';
         if (!this.socketViolations.includes(v)) this.socketViolations.push(v);
       }
     }
@@ -1377,19 +1377,19 @@ export class HumanPlaytestBot {
       return;
     }
 
-    // 1) Handle Throne Room <= 33% HP Diegetic Choice (`RECLAIM SWORD & FIGHT!`)
+    // 1) Handle Lantern <= 33% HP Diegetic Choice (`BREAK THE LENS & FIGHT!`)
     if (
-      this.game.ui?.activeScreen === UI_SCREENS.THRONE_CHOICE ||
-      fsm.state === DUEL_STATES.RAIDRIAR_THRONE_CHOICE
+      this.game.ui?.activeScreen === UI_SCREENS.LENS_CHOICE ||
+      fsm.state === DUEL_STATES.KEEPER_LENS_CHOICE
     ) {
       if (this.isGamepadProfile) {
-        this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'throne_reclaim_sword');
+        this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'lens_break_blade');
         this.cooldownSec = 0.20;
         return;
       }
-      const swordBtn = this._findButtonByText('RECLAIM SWORD');
+      const swordBtn = this._findButtonByText('BREAK THE LENS');
       if (swordBtn) {
-        this.clickElement(swordBtn, 'throne_reclaim_sword');
+        this.clickElement(swordBtn, 'lens_break_blade');
         this.cooldownSec = 0.20;
       }
       return;
@@ -1576,7 +1576,7 @@ export class HumanPlaytestBot {
       }
     }
 
-    // 9) Active Defense against Titan Windup / Active Swing!
+    // 9) Active Defense against Wrecker Windup / Active Swing!
     if (
       (fsm.state === DUEL_STATES.TITAN_WINDUP || fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) &&
       fsm.currentSwing
@@ -1847,7 +1847,7 @@ export class HumanPlaytestBot {
             this.cooldownSec = 0.10;
             break;
           }
-          const soloBtn = this._findButtonByText('SOLO CAMPAIGN') || this._findButtonByText('CONTINUE BLOODLINE');
+          const soloBtn = this._findButtonByText('SOLO CAMPAIGN') || this._findButtonByText('CONTINUE EBB');
           if (soloBtn) {
             if (this.isGamepadProfile) {
               if ((this.game._gamepadTitleMenuIndex ?? 0) !== 0) {
@@ -1955,7 +1955,7 @@ export class HumanPlaytestBot {
           if (this.isGamepadProfile) {
             this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'prologue_retry');
           } else {
-            const retry = this._findButtonByText('RESTART BATTLE') || this._findButtonByText('SAVE & NEXT BLOODLINE');
+            const retry = this._findButtonByText('RESTART BATTLE') || this._findButtonByText('SAVE & NEXT EBB');
             if (retry) this.clickElement(retry, 'prologue_retry');
           }
           this.cooldownSec = 0.20;
@@ -1973,7 +1973,7 @@ export class HumanPlaytestBot {
 
       case '05_NODE_01_EXPLORATION_AND_3D_LOOT': {
         if (this.game.isGuidedWalking || (this.game.renderer.camera.isWalkingRail && this.stageElapsedSec < 4.2)) {
-          // Let Siris complete his guided POI walk so `Walk_Exploration` & footsteps play out naturally!
+          // Let Renn complete his guided POI walk so `Walk_Exploration` & footsteps play out naturally!
           break;
         }
         // Toggle `!` inspect modal once
@@ -2138,7 +2138,7 @@ export class HumanPlaytestBot {
               this.cooldownSec = 0.28;
             } else {
               if (Math.abs(this.game.storePortraitYawDeg - this._yawBeforeGamepadTurntable) < 1.0) {
-                this._recordAnomaly('TURNTABLE_DRAG', 'Store right-stick turntable did not rotate Siris yaw');
+                this._recordAnomaly('TURNTABLE_DRAG', 'Store right-stick turntable did not rotate Renn yaw');
               }
               this._turntableVerifyPending = false;
               this._storeStep += 1;
@@ -2150,7 +2150,7 @@ export class HumanPlaytestBot {
             const yawBeforeWheel = this.game.storePortraitYawDeg;
             this.wheelCanvas({ deltaX: 160, deltaY: 0 }, 'store_turntable_drag');
             if (Math.abs(this.game.storePortraitYawDeg - yawBeforeWheel) < 1.0) {
-              this._recordAnomaly('TURNTABLE_DRAG', 'Store wheel scroll did not rotate Siris yaw');
+              this._recordAnomaly('TURNTABLE_DRAG', 'Store wheel scroll did not rotate Renn yaw');
             }
             this._storeStep += 1;
             this.cooldownSec = 0.15;
@@ -2160,14 +2160,14 @@ export class HumanPlaytestBot {
           const yawBefore = this.game.storePortraitYawDeg;
           this.dragElementHorizontal(rightStage, 85, 'store_turntable_drag');
           if (Math.abs(this.game.storePortraitYawDeg - yawBefore) < 1.0) {
-            this._recordAnomaly('TURNTABLE_DRAG', 'Store right-stage drag did not rotate Siris yaw');
+            this._recordAnomaly('TURNTABLE_DRAG', 'Store right-stage drag did not rotate Renn yaw');
           }
           this._storeStep += 1;
           this.cooldownSec = 0.15;
           break;
         }
 
-        // Return to `NODE_01` Exploration (re-syncing Siris's actual equipped starter gear on `ChestMount`)!
+        // Return to `NODE_01` Exploration (re-syncing Renn's actual equipped starter gear on `ChestMount`)!
         if (this.isGamepadProfile) {
           this.tapGamepadButton(GAMEPAD_BUTTONS.B_CIRCLE, 'store_return');
           this.cooldownSec = 0.22;
@@ -2236,7 +2236,7 @@ export class HumanPlaytestBot {
         const fsm = this.game.combatFSM;
         if (!fsm) break;
 
-        // If Titan starts swinging mid-drill, defend cleanly first!
+        // If Wrecker starts swinging mid-drill, defend cleanly first!
         if (fsm.state === DUEL_STATES.TITAN_WINDUP || fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) {
           const swingPerceived =
             this.humanLatencySec <= 0 ||
@@ -2257,7 +2257,7 @@ export class HumanPlaytestBot {
               this.cooldownSec = 0.60;
               break;
             }
-            // Hold Shield Block right into a real Titan strike to verify `Block_Idle` + `Block_Impact`!
+            // Hold Shield Block right into a real Wrecker strike to verify `Block_Idle` + `Block_Impact`!
             const shdBtn = this._q('[data-shield-btn]');
             if (shdBtn && !this._activeHold) {
               this.beginHoldElement(shdBtn, 0.58, 'shield_block_hold', 14);
@@ -2279,7 +2279,7 @@ export class HumanPlaytestBot {
         }
 
         if (this._combatDrillStep === 0) {
-          // Drill 0: Swipe / Right-Stick flick against guarded Titan -> `Slash_*` + `"Deflected!"` + `Block_Impact_Light`
+          // Drill 0: Swipe / Right-Stick flick against guarded Wrecker -> `Slash_*` + `"Deflected!"` + `Block_Impact_Light`
           this.swipeCanvasDir(DIR.L);
           this.buttonsVerified.add('guarded_deflect_swipe');
           this._combatDrillStep = 1;
@@ -2360,7 +2360,7 @@ export class HumanPlaytestBot {
           break;
         }
         if (phase === 'VICTORY_SHEATHE') {
-          // Watch Siris's `0.95s` `Sheathe_Stow` (`WeaponMountR -> ChestMount`) complete over the fallen Titan!
+          // Watch Renn's `0.95s` `Sheathe_Stow` (`WeaponMountR -> ChestMount`) complete over the fallen Wrecker!
           break;
         }
         if (screen === UI_SCREENS.VICTORY) {
@@ -2477,7 +2477,7 @@ export class HumanPlaytestBot {
         if (screen !== UI_SCREENS.CHARACTER_STORE) break;
 
         if (this._storePhase2Step === 0) {
-          // Drink potion via top-bar `POTION x...` pill (`Y` on Gamepad) if Siris took chip damage -> verifies `Use_Potion_Drink`!
+          // Drink potion via top-bar `POTION x...` pill (`Y` on Gamepad) if Renn took chip damage -> verifies `Use_Potion_Drink`!
           const quickPot = this._findButtonByText('POTION X');
           if (quickPot) {
             if (this.isGamepadProfile) {
@@ -2695,8 +2695,8 @@ export class HumanPlaytestBot {
           break;
         }
 
-        if (screen === UI_SCREENS.THRONE_CHOICE) {
-          this._advanceStage('16_BOSS_THRONE_AND_ENDING_B');
+        if (screen === UI_SCREENS.LENS_CHOICE) {
+          this._advanceStage('16_BOSS_LANTERN_AND_ENDING_BREAK');
           break;
         }
 
@@ -2720,7 +2720,7 @@ export class HumanPlaytestBot {
             this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'defeat_recover');
             this.cooldownSec = 0.25;
           } else {
-            const retry = this._findButtonByText('RESTART BATTLE') || this._findButtonByText('SAVE & NEXT BLOODLINE');
+            const retry = this._findButtonByText('RESTART BATTLE') || this._findButtonByText('SAVE & NEXT EBB');
             if (retry) {
               this.clickElement(retry, 'defeat_recover');
               this.cooldownSec = 0.25;
@@ -2789,11 +2789,11 @@ export class HumanPlaytestBot {
             }
           }
 
-          // Engage room Titan if alive!
+          // Engage room Wrecker if alive!
           const engageOrb = this._q('.ib-engage-reticle');
           if (engageOrb) {
             if (this.game.slot.currentNodeId === 'NODE_11') {
-              this._advanceStage('16_BOSS_THRONE_AND_ENDING_B');
+              this._advanceStage('16_BOSS_LANTERN_AND_ENDING_BREAK');
             }
             if (this.isGamepadProfile) {
               this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'engage_titan_orb');
@@ -2804,13 +2804,13 @@ export class HumanPlaytestBot {
             break;
           }
 
-          // Otherwise advance along the upper Castle Boss route (Courtyard -> Brute NODE_04 -> Giant NODE_06 -> Dark Knight NODE_10 -> Raidriar NODE_11)!
+          // Otherwise advance along the upper Stack Boss route (Courtyard -> Brute NODE_04 -> Giant NODE_06 -> Shingle Reeve NODE_10 -> the Keeper NODE_11)!
           const pathBadges = this._qAll('.ib-world-node').filter((n) =>
             Boolean(n.querySelector('.ib-blue-path-ring'))
           );
           if (pathBadges.length > 0) {
             let targetIdx = pathBadges.findIndex((n) =>
-              /GOD KING|THRONE ROOM|MASSIVE CENTRAL GATE|CHALLENGE COURTYARD|MAIN COURTYARD|ATRIUM & ELEVATOR|INNER HALL/i.test(
+              /GOD KING|LANTERN|MASSIVE CENTRAL GATE|CHALLENGE COURTYARD|MAIN COURTYARD|ATRIUM & ELEVATOR|INNER HALL/i.test(
                 this._elementTextUpper(n)
               )
             );
@@ -2834,7 +2834,7 @@ export class HumanPlaytestBot {
 
         if (phase === 'COMBAT') {
           if (this.game.slot.currentNodeId === 'NODE_11') {
-            this._advanceStage('16_BOSS_THRONE_AND_ENDING_B');
+            this._advanceStage('16_BOSS_LANTERN_AND_ENDING_BREAK');
             break;
           }
           this._stepTacticalCombat(dt, { allowSpecialDrills: true });
@@ -2842,12 +2842,12 @@ export class HumanPlaytestBot {
         break;
       }
 
-      case '16_BOSS_THRONE_AND_ENDING_B': {
+      case '16_BOSS_LANTERN_AND_ENDING_BREAK': {
         if (screen === UI_SCREENS.DEFEAT) {
           if (this.isGamepadProfile) {
             this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'defeat_recover');
           } else {
-            const retry = this._findButtonByText('RESTART BATTLE') || this._findButtonByText('SAVE & NEXT BLOODLINE');
+            const retry = this._findButtonByText('RESTART BATTLE') || this._findButtonByText('SAVE & NEXT EBB');
             if (retry) this.clickElement(retry, 'defeat_recover');
           }
           this.cooldownSec = 0.25;
@@ -2867,14 +2867,14 @@ export class HumanPlaytestBot {
           }
           break;
         }
-        if (screen === UI_SCREENS.THRONE_CHOICE) {
+        if (screen === UI_SCREENS.LENS_CHOICE) {
           if (this.isGamepadProfile) {
-            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'throne_reclaim_sword');
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'lens_break_blade');
             this.cooldownSec = 0.20;
           } else {
-            const fightBtn = this._findButtonByText('RECLAIM SWORD');
+            const fightBtn = this._findButtonByText('BREAK THE LENS');
             if (fightBtn) {
-              this.clickElement(fightBtn, 'throne_reclaim_sword');
+              this.clickElement(fightBtn, 'lens_break_blade');
               this.cooldownSec = 0.20;
             }
           }
@@ -3002,7 +3002,7 @@ export class HumanPlaytestBot {
             this.cooldownSec = 0.20;
             break;
           }
-          // Engage room Titan briefly so we can use the authentic Combat Pause -> `EXIT TO TITLE` button!
+          // Engage room Wrecker briefly so we can use the authentic Combat Pause -> `EXIT TO TITLE` button!
           const engageOrb = this._q('.ib-engage-reticle');
           if (engageOrb) {
             this.clickElement(this._parentOrSelf(engageOrb));
@@ -3164,7 +3164,7 @@ export class HumanPlaytestBot {
             }
           }
 
-          // Pop any floating Fury Skulls if Knight stunned Titan
+          // Pop any floating Fury Skulls if Knight stunned Wrecker
           const skullEl = this._q('.ib-fury-skull-pop');
           if (skullEl) {
             if (this.isGamepadProfile) {

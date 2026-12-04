@@ -13,7 +13,7 @@ import hashlib
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_DIR = ROOT / "public"
 ASSETS_DIR = PUBLIC_DIR / "assets"
 MANIFEST_PATH = ASSETS_DIR / "asset_manifest.json"
@@ -33,7 +33,7 @@ MIME_BY_EXT = {
 
 def classify_priority(rel_path: str) -> int:
     # 0 = Core Boot & Prologue/Act 1 + UI Icons + Shared Animations (download first!)
-    # 1 = Full Castle Arenas, Titans, Cutscene Videos & Audio
+    # 1 = Full Stack Arenas, Wreckers, Cutscene Videos & Audio
     # 2 = Extended Store Equipment & Rings
     if rel_path.startswith("assets/ui/") or rel_path.startswith("assets/textures/"):
         return 0
@@ -100,7 +100,7 @@ def main() -> int:
     entries.sort(key=lambda e: (e["priority"], e["path"]))
 
     manifest = {
-        "packVersion": f"ib1-ondevice-{overall_hasher.hexdigest()[:12]}",
+        "packVersion": f"ebb-ondevice-{overall_hasher.hexdigest()[:12]}",
         "totalFiles": len(entries),
         "totalBytes": total_bytes,
         "totalMiB": round(total_bytes / (1024 * 1024), 2),

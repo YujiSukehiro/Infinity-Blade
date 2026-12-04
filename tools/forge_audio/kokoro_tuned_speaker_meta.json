@@ -2,7 +2,7 @@
   "version": "v44",
   "optimizer": "PyTorch AdamW End-to-End Waveform STFT + ProsodyPredictor + Rank-8 LoRA",
   "roleProvenance": {
-    "SIRIS_DESCENDANT": {
+    "HERO_PILOT": {
       "dropInFolder": "assets_src/voices/siris/",
       "referenceSources": [
         {
@@ -15,7 +15,7 @@
       ],
       "targetF0Hz": 115.173
     },
-    "PROLOGUE_ANCESTOR": {
+    "WREN_MATE": {
       "dropInFolder": "assets_src/voices/father/",
       "referenceSources": [
         {
@@ -28,7 +28,7 @@
       ],
       "targetF0Hz": 118.656
     },
-    "RAIDRIAR_GOD_KING": {
+    "KEEPER_VOICE": {
       "dropInFolder": "assets_src/voices/raidriar/",
       "referenceSources": [
         {
@@ -41,7 +41,7 @@
       ],
       "targetF0Hz": 84.808
     },
-    "ARCHARIN_BLOOD_SLAVE": {
+    "CANTOR_VOICE": {
       "dropInFolder": "assets_src/voices/worker/",
       "referenceSources": [
         {
@@ -54,7 +54,7 @@
       ],
       "targetF0Hz": 103.189
     },
-    "EALOSEUM_KING": {
+    "BRINER_VOICE": {
       "dropInFolder": "assets_src/voices/ealoseum/",
       "referenceSources": [
         {
@@ -67,7 +67,7 @@
       ],
       "targetF0Hz": 101.077
     },
-    "KUERO_KING": {
+    "TALLYWIFE_VOICE": {
       "dropInFolder": "assets_src/voices/kuero/",
       "referenceSources": [
         {
@@ -80,7 +80,7 @@
       ],
       "targetF0Hz": 154.196
     },
-    "GORTOEL_GIANT": {
+    "WINDLASS_VOICE": {
       "dropInFolder": "assets_src/voices/gortoel/",
       "referenceSources": [
         {
@@ -93,7 +93,7 @@
       ],
       "targetF0Hz": 114.259
     },
-    "ZERO_MECH_SYNTH": {
+    "BELLMAN_VOICE": {
       "dropInFolder": "assets_src/voices/zero_mech/",
       "referenceSources": [
         {
@@ -106,7 +106,7 @@
       ],
       "targetF0Hz": 110.673
     },
-    "TITAN_KNIGHT_TAUNT": {
+    "WRECKER_BARK": {
       "dropInFolder": "assets_src/voices/titan/",
       "referenceSources": [
         {
@@ -121,7 +121,7 @@
     }
   },
   "tunedRecipes": {
-    "SIRIS_DESCENDANT": {
+    "HERO_PILOT": {
       "acoustic_voices": [
         [
           "bm_george",
@@ -155,7 +155,7 @@
       "human_double": false,
       "timbre_dir_alpha": 0.08
     },
-    "PROLOGUE_ANCESTOR": {
+    "WREN_MATE": {
       "acoustic_voices": [
         [
           "bm_daniel",
@@ -189,7 +189,7 @@
       "human_double": false,
       "timbre_dir_alpha": 0.08
     },
-    "RAIDRIAR_GOD_KING": {
+    "KEEPER_VOICE": {
       "acoustic_voices": [
         [
           "am_onyx",
@@ -223,7 +223,7 @@
       "human_double": false,
       "timbre_dir_alpha": 0.18
     },
-    "EALOSEUM_KING": {
+    "BRINER_VOICE": {
       "acoustic_voices": [
         [
           "am_fenrir",
@@ -257,7 +257,7 @@
       "human_double": false,
       "timbre_dir_alpha": 0.18
     },
-    "KUERO_KING": {
+    "TALLYWIFE_VOICE": {
       "acoustic_voices": [
         [
           "bm_fable",
@@ -291,7 +291,7 @@
       "human_double": false,
       "timbre_dir_alpha": 0.08
     },
-    "GORTOEL_GIANT": {
+    "WINDLASS_VOICE": {
       "acoustic_voices": [
         [
           "am_onyx",
@@ -325,7 +325,7 @@
       "human_double": false,
       "timbre_dir_alpha": 0.18
     },
-    "ZERO_MECH_SYNTH": {
+    "BELLMAN_VOICE": {
       "acoustic_voices": [
         [
           "am_michael",
@@ -359,7 +359,7 @@
       "human_double": true,
       "timbre_dir_alpha": 0.18
     },
-    "ARCHARIN_BLOOD_SLAVE": {
+    "CANTOR_VOICE": {
       "acoustic_voices": [
         [
           "bm_lewis",
@@ -393,7 +393,7 @@
       "human_double": false,
       "timbre_dir_alpha": 0.18
     },
-    "TITAN_KNIGHT_TAUNT": {
+    "WRECKER_BARK": {
       "acoustic_voices": [
         [
           "am_fenrir",
@@ -429,8 +429,8 @@
     }
   },
   "searchLog": {
-    "SIRIS_DESCENDANT": {
-      "probeText": "Father, I will avenge you. Today your reign ends!",
+    "HERO_PILOT": {
+      "probeText": "Two hundred and twelve. Start again. Today your reign ends!",
       "gradientSteps": 10,
       "initialLoss": 0.69042,
       "finalLoss": 0.33298,
@@ -448,8 +448,8 @@
       "learnedF0Scale": 0.9289,
       "learnedF0BiasHz": -2.313
     },
-    "PROLOGUE_ANCESTOR": {
-      "probeText": "God King! Your tyranny ends today!",
+    "WREN_MATE": {
+      "probeText": "Pilot. The chart shows nothing on that bearing.",
       "gradientSteps": 10,
       "initialLoss": 0.63658,
       "finalLoss": 1.03318,
@@ -467,8 +467,8 @@
       "learnedF0Scale": 0.8726,
       "learnedF0BiasHz": -3.404
     },
-    "RAIDRIAR_GOD_KING": {
-      "probeText": "Kneel before the God King! Predictable, mortal!",
+    "KEEPER_VOICE": {
+      "probeText": "Eyes to the Light! Predictable, pilot!",
       "gradientSteps": 10,
       "initialLoss": 0.66728,
       "finalLoss": 0.27945,
@@ -486,7 +486,7 @@
       "learnedF0Scale": 0.84,
       "learnedF0BiasHz": -4.357
     },
-    "EALOSEUM_KING": {
+    "BRINER_VOICE": {
       "probeText": "Come then, it is time for one of us to truly die.",
       "gradientSteps": 10,
       "initialLoss": 1.15211,
@@ -505,7 +505,7 @@
       "learnedF0Scale": 0.84,
       "learnedF0BiasHz": -4.5
     },
-    "KUERO_KING": {
+    "TALLYWIFE_VOICE": {
       "probeText": "Freedom, bought in blood!",
       "gradientSteps": 10,
       "initialLoss": 2.37777,
@@ -524,8 +524,8 @@
       "learnedF0Scale": 0.8905,
       "learnedF0BiasHz": -2.625
     },
-    "GORTOEL_GIANT": {
-      "probeText": "Crush the mortal! I will crush your bones!",
+    "WINDLASS_VOICE": {
+      "probeText": "Ebb... flood... ebb... I will crush your bones!",
       "gradientSteps": 10,
       "initialLoss": 2.08023,
       "finalLoss": 1.8044,
@@ -543,8 +543,8 @@
       "learnedF0Scale": 0.84,
       "learnedF0BiasHz": -4.5
     },
-    "ZERO_MECH_SYNTH": {
-      "probeText": "Zero Mech protocol active. Eliminate target.",
+    "BELLMAN_VOICE": {
+      "probeText": "Bellman protocol active. Eliminate target.",
       "gradientSteps": 10,
       "initialLoss": 0.76935,
       "finalLoss": 0.22257,
@@ -562,8 +562,8 @@
       "learnedF0Scale": 0.8985,
       "learnedF0BiasHz": -2.72
     },
-    "ARCHARIN_BLOOD_SLAVE": {
-      "probeText": "Our kin have served the God King well.",
+    "CANTOR_VOICE": {
+      "probeText": "Our kin have served the Keeper well.",
       "gradientSteps": 10,
       "initialLoss": 0.65119,
       "finalLoss": 0.50933,
@@ -581,8 +581,8 @@
       "learnedF0Scale": 0.8879,
       "learnedF0BiasHz": -2.676
     },
-    "TITAN_KNIGHT_TAUNT": {
-      "probeText": "You cannot break the Deathless! Stand and fight!",
+    "WRECKER_BARK": {
+      "probeText": "You cannot break the Lamp Court! Stand and fight!",
       "gradientSteps": 10,
       "initialLoss": 0.6829,
       "finalLoss": 0.88047,

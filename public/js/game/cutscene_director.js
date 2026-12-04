@@ -3,19 +3,19 @@
  *
  * Manages:
  *   1. Rule-of-Thirds Over-The-Shoulder (OTS) Cinematography (`±0.56m..0.64m` lateral shoulder offset + `+0.14m..0.18m`
- *      elevation) guaranteeing 100% unobstructed sightlines (`>= 0.42m` ray clearance) to Raidriar, the Throne,
- *      and every 3D stage prop across all 18 canonical cutscenes (`SCENE_01_PROLOGUE_INTRO` .. `SCENE_08C_EARTH_MOON_HOLOGRAM`).
+ *      elevation) guaranteeing 100% unobstructed sightlines (`>= 0.42m` ray clearance) to the Keeper, the Throne,
+ *      and every 3D stage prop across all 18 canonical cutscenes (`SCENE_01_FALSE_LIGHT` .. `SCENE_08C_DAWN_CAUSEWAY`).
  *   2. Authentic 3D Cutscene Stage Props:
  *      - `SCENE_02` / `SCENE_04*` / `SCENE_05*`: Fallen / Pedestal *Dead Reckoning* (`wpn_43.glb`) gleaming in the open
- *        sightline corridor between Siris and Raidriar.
+ *        sightline corridor between Renn and the Keeper.
  *      - `SCENE_06`: Throne Console *Dead Reckoning* (`wpn_43.glb`) + Translucent Sapphire/Continent Holographic Globe
- *        with Latitude/Longitude Meridians & **8 Crimson-Gold Deathless Citadel Beacon Pins** (`BEACONS`).
- *      - `SCENE_07A` (*Obelisk Unlock*): Plunged *Dead Reckoning* (`wpn_43.glb`) in `prop_obelisk.glb` + glowing cyan/gold
+ *        with Latitude/Longitude Meridians & **8 Crimson-Gold Lamp Court Stack Beacon Pins** (`FLOOR_GLOW`).
+ *      - `SCENE_07A` (*Tide Door Unlock*): Plunged *Dead Reckoning* (`wpn_43.glb`) in `prop_obelisk.glb` + glowing cyan/gold
  *        activation beam column & radial floor veins in `NODE_14A`.
- *      - `SCENE_08C` (*Ending C — The True Awakening*): Iconic 2010 IB1 **Translucent Sapphire Ocean (`opacity: 0.24`) +
+ *      - `SCENE_08C` (*Ending: The Root — The True Awakening*): Iconic 2010 Ebbsworn **Translucent Sapphire Ocean (`opacity: 0.24`) +
  *        Raised `#40F4FF` 3D Continents (Americas, Eurasia, Africa, Australia) + Glowing Meridian Wireframe Rings +
- *        Crescent Shattered Moon with Dark Crater Scar & 9 Orbiting Glowing Debris Shards** (`EARTH_MOON`,
- *        `"Look at what he guards..."`).
+ *        Scarred crescent with Dark Crater Scar & 9 Orbiting Glowing Debris Shards** (`COAST_LIGHT`,
+ *        `"Another light, further up the coast..."`).
  */
 
 import { CASTLE_NODES } from '../data/castle_graph.js';
@@ -37,24 +37,24 @@ export {
 };
 
 export const ALL_18_CUTSCENE_IDS = Object.freeze([
-  'SCENE_01_PROLOGUE_INTRO',
-  'SCENE_01_EXECUTION',
-  'SCENE_02_BLOODLINE_VOW',
-  'SCENE_03_PLAYER_DEATH_MIDCASTLE',
-  'SCENE_04A_THRONE_CONFRONTATION_FIRST',
-  'SCENE_04B_THRONE_CONFRONTATION_REBORN',
-  'SCENE_04C_THRONE_PLAYER_DEFEAT',
-  'SCENE_05_JOIN_ME_DISARM_PROMPT',
-  'SCENE_05A_ENDING_A_COMPLIANCE',
-  'SCENE_05B_REFUSE_JOIN_PHASE_2',
-  'SCENE_06_ENDING_B_USURPER',
-  'SCENE_07A_OBELISK_ACTIVATE',
-  'SCENE_07B_KUERO_INTRO',
-  'SCENE_07C_GORTOEL_INTRO',
-  'SCENE_07D_EALOSEUM',
-  'SCENE_08A_ZEROMECH_INTRO',
-  'SCENE_08B_ARCHARIN_REVEAL',
-  'SCENE_08C_EARTH_MOON_HOLOGRAM',
+  'SCENE_01_FALSE_LIGHT',
+  'SCENE_01B_BOARDING',
+  'SCENE_02_FIRST_EBB',
+  'SCENE_03_THE_FLOOD',
+  'SCENE_04A_LANTERN_FIRST',
+  'SCENE_04B_LANTERN_NEW_KEEPER',
+  'SCENE_04C_BLEACHED',
+  'SCENE_05_THE_LENS',
+  'SCENE_05A_ENDING_TEND',
+  'SCENE_05B_BREAK_PHASE_2',
+  'SCENE_06_ENDING_BREAK',
+  'SCENE_07A_TIDE_DOOR',
+  'SCENE_07B_TALLYWIFE',
+  'SCENE_07C_WINDLASS',
+  'SCENE_07D_BRINER',
+  'SCENE_08A_BELLMAN',
+  'SCENE_08B_THE_ROOT',
+  'SCENE_08C_DAWN_CAUSEWAY',
 ]);
 
 function eulerXYZToQuat(rx = 0, ry = 0, rz = 0) {
@@ -70,7 +70,7 @@ export function smoothstep01(t) {
   return u * u * (3.0 - 2.0 * u);
 }
 
-const SIRIS_SPEAKER_PROFILES = new Set(['SIRIS_DESCENDANT', 'PROLOGUE_ANCESTOR']);
+const SIRIS_SPEAKER_PROFILES = new Set(['HERO_PILOT', 'WREN_MATE']);
 export const TOTAL_CANONICAL_CUTSCENE_BEATS = 57;
 export const MIN_VO_TAIL_MARGIN_SEC = 0.38;
 
@@ -179,7 +179,7 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
     const cueOffsetSec = typeof beat.cueOffsetSec === 'number' && Number.isFinite(beat.cueOffsetSec) ? Math.max(0, beat.cueOffsetSec) : 0.0;
     let durationSec = 2.0;
     if (beat.kind === 'dialogue' && vl) {
-      // Guarantee >= 0.28s (>= 0.25s floor) breathing/reverb tail margin so zero Pangean VO lines clip mid-word!
+      // Guarantee >= 0.28s (>= 0.25s floor) breathing/reverb tail margin so zero Skerrant VO lines clip mid-word!
       const rawBeatDur = typeof beat.durationSec === 'number' && Number.isFinite(beat.durationSec) ? beat.durationSec : 0;
       durationSec = Number(Math.max(rawBeatDur, cueOffsetSec + vl.durationSec + MIN_VO_TAIL_MARGIN_SEC).toFixed(4));
     } else if (typeof beat.durationSec === 'number' && Number.isFinite(beat.durationSec) && beat.durationSec > 0) {
@@ -233,59 +233,59 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
     let titanClip = beat.titanAnim || 'idle_marshal_stand';
     let useRaidriarSkywardChallenge = false;
 
-    // Cycle 14: Route Raidriar's iconic Throne challenge beats + expressive boss/story beats
-    if (canonicalId === 'SCENE_01_PROLOGUE_INTRO' && (beatIndex === 0 || beatIndex === 2)) {
+    // Cycle 14: Route the Keeper's iconic Throne challenge beats + expressive boss/story beats
+    if (canonicalId === 'SCENE_01_FALSE_LIGHT' && (beatIndex === 0 || beatIndex === 2)) {
       speakerActor = 'titan';
       titanClip = 'Raidriar_Blade_Skyward';
       useRaidriarSkywardChallenge = true;
-    } else if (canonicalId === 'SCENE_01_PROLOGUE_INTRO' && beatIndex === 1) {
+    } else if (canonicalId === 'SCENE_01_FALSE_LIGHT' && beatIndex === 1) {
       speakerActor = 'siris';
       titanClip = 'Raidriar_Blade_Skyward';
       useRaidriarSkywardChallenge = true;
     } else if (
-      canonicalId === 'SCENE_04A_THRONE_CONFRONTATION_FIRST' &&
-      (beat.voiceLineId === 'vo_08_raidriar_cycle' || beat.voiceLineId === 'vo_10_raidriar_kill_a_god')
+      canonicalId === 'SCENE_04A_LANTERN_FIRST' &&
+      (beat.voiceLineId === 'vo_08_keeper_youre_early' || beat.voiceLineId === 'vo_10_keeper_choose_where')
     ) {
       speakerActor = 'titan';
       titanClip = 'Raidriar_Blade_Skyward';
       useRaidriarSkywardChallenge = true;
-    } else if (canonicalId === 'SCENE_04B_THRONE_CONFRONTATION_REBORN' && beat.voiceLineId === 'vo_12_raidriar_death_cannot_hold') {
+    } else if (canonicalId === 'SCENE_04B_LANTERN_NEW_KEEPER' && beat.voiceLineId === 'vo_12_keeper_light_isnt') {
       speakerActor = 'titan';
       titanClip = 'Raidriar_Blade_Skyward';
       useRaidriarSkywardChallenge = true;
-    } else if (beat.voiceLineId === 'vo_14_raidriar_join_me_offer') {
+    } else if (beat.voiceLineId === 'vo_14_keeper_want_trimming') {
       speakerActor = 'titan';
       titanClip = 'talk_explain';
       sirisClip = 'Dizzy_Stun_Open';
-    } else if (beat.voiceLineId === 'vo_16_siris_refuse_join') {
+    } else if (beat.voiceLineId === 'vo_16_renn_its_warm') {
       speakerActor = 'siris';
       sirisClip = 'Equip_Weapon_Flourish';
       titanClip = 'Idle_Combat';
-    } else if (beat.voiceLineId === 'vo_17_raidriar_then_die') {
-      // "Then die like all the rest!" (`SCENE_05B_REFUSE_JOIN_PHASE_2` Beat 2)
+    } else if (beat.voiceLineId === 'vo_17_keeper_hands_off_light') {
+      // "Hands off the Light! Back to the sea, drowned one!" (`SCENE_05B_BREAK_PHASE_2` Beat 2)
       speakerActor = 'titan';
       titanClip = 'Raidriar_Blade_Skyward';
       sirisClip = 'Idle_Combat';
       useRaidriarSkywardChallenge = true;
-    } else if (canonicalId === 'SCENE_07B_KUERO_INTRO' && beatIndex === 1) {
+    } else if (canonicalId === 'SCENE_07B_TALLYWIFE' && beatIndex === 1) {
       speakerActor = 'titan';
       titanClip = 'Intro_Taunt_Kuero';
       sirisClip = 'Idle_Combat';
-    } else if (canonicalId === 'SCENE_07C_GORTOEL_INTRO' && beatIndex === 1) {
+    } else if (canonicalId === 'SCENE_07C_WINDLASS' && beatIndex === 1) {
       speakerActor = 'titan';
       titanClip = 'Intro_Taunt_Gortoel';
       sirisClip = 'Equip_Shield_Brace';
-    } else if (canonicalId === 'SCENE_07D_EALOSEUM' && beatIndex === 2) {
+    } else if (canonicalId === 'SCENE_07D_BRINER' && beatIndex === 2) {
       speakerActor = 'titan';
       titanClip = 'Intro_Taunt_Ealoseum';
       sirisClip = 'Draw_Unsheathe';
-    } else if (canonicalId === 'SCENE_08A_ZEROMECH_INTRO' && beatIndex === 0) {
+    } else if (canonicalId === 'SCENE_08A_BELLMAN' && beatIndex === 0) {
       speakerActor = 'titan';
       titanClip = 'Intro_Taunt_ZeroMech';
       sirisClip = 'Draw_Unsheathe';
-    } else if (canonicalId === 'SCENE_08C_EARTH_MOON_HOLOGRAM' && beatIndex === cs.beats.length - 1) {
+    } else if (canonicalId === 'SCENE_08C_DAWN_CAUSEWAY' && beatIndex === cs.beats.length - 1) {
       speakerActor = 'siris';
-      sirisClip = 'talk_explain'; // Gazing & gesturing toward Planet Earth & Shattered Moon ("Look at what he guards...")
+      sirisClip = 'talk_explain'; // Gazing & gesturing toward the far coast light ("Another light, further up the coast...")
       titanClip = 'Death_Collapse';
     } else if (beat.kind === 'diegetic_3d_choice') {
       speakerActor = 'titan';
@@ -297,7 +297,7 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       titanClip = 'idle_marshal_stand';
     } else if (beat.kind === 'roll_credits') {
       sirisClip = 'idle_marshal_stand';
-      titanClip = canonicalId === 'SCENE_05A_ENDING_A_COMPLIANCE' ? 'idle_marshal_stand' : 'Death_Collapse';
+      titanClip = canonicalId === 'SCENE_05A_ENDING_TEND' ? 'idle_marshal_stand' : 'Death_Collapse';
     }
 
     const sirisClipFallbacks = Object.freeze(
@@ -319,44 +319,44 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
     let thematicCue = null;
 
     if (
-      canonicalId === 'SCENE_07B_KUERO_INTRO' ||
-      canonicalId === 'SCENE_07C_GORTOEL_INTRO' ||
-      canonicalId === 'SCENE_07D_EALOSEUM'
+      canonicalId === 'SCENE_07B_TALLYWIFE' ||
+      canonicalId === 'SCENE_07C_WINDLASS' ||
+      canonicalId === 'SCENE_07D_BRINER'
     ) {
       beatLightingMood = 'SOUL_CELL_EMERALD_CYAN';
-    } else if (canonicalId === 'SCENE_08C_EARTH_MOON_HOLOGRAM') {
+    } else if (canonicalId === 'SCENE_08C_DAWN_CAUSEWAY') {
       beatLightingMood = 'HOLOGRAPHIC_DAWN_SWELL';
       if (beatIndex === cs.beats.length - 1) thematicCue = 'LOOK_AT_WHAT_HE_GUARDS';
-    } else if (canonicalId === 'SCENE_06_ENDING_B_USURPER') {
+    } else if (canonicalId === 'SCENE_06_ENDING_BREAK') {
       beatLightingMood = 'BEACON_CRIMSON_GOLD';
-    } else if (canonicalId === 'SCENE_07A_OBELISK_ACTIVATE') {
+    } else if (canonicalId === 'SCENE_07A_TIDE_DOOR') {
       beatLightingMood = 'OBELISK_CYAN_SEAL';
-    } else if (canonicalId === 'SCENE_08A_ZEROMECH_INTRO' || canonicalId === 'SCENE_08B_ARCHARIN_REVEAL') {
+    } else if (canonicalId === 'SCENE_08A_BELLMAN' || canonicalId === 'SCENE_08B_THE_ROOT') {
       beatLightingMood = 'REBIRTH_STEEL_CRYO';
-    } else if (beat.voiceLineId === 'vo_03_cliff_avenge_vow') {
-      // "Father, I will avenge you."
+    } else if (beat.voiceLineId === 'vo_03_renn_two_hundred_twelve') {
+      // "Two hundred and twelve. Start again."
       beatLightingMood = 'STORM_TEMPEST_CLIMAX';
       stormFlashTrigger = true;
-      thematicCue = 'FATHER_I_WILL_AVENGE_YOU';
-    } else if (canonicalId === 'SCENE_04A_THRONE_CONFRONTATION_FIRST' && beat.voiceLineId === 'vo_08_raidriar_cycle') {
-      // `gold_04` Throne Confrontation ("Your bloodline ends here" / "So, the cycle continues...")
+      thematicCue = 'TWO_HUNDRED_AND_TWELVE';
+    } else if (canonicalId === 'SCENE_04A_LANTERN_FIRST' && beat.voiceLineId === 'vo_08_keeper_youre_early') {
+      // `gold_04` Throne Confrontation ("The flood takes you here" / "So, the cycle continues...")
       beatLightingMood = 'STORM_TEMPEST_CLIMAX';
       stormFlashTrigger = true;
       thematicCue = 'YOUR_BLOODLINE_ENDS_HERE';
-    } else if (canonicalId === 'SCENE_04A_THRONE_CONFRONTATION_FIRST' && beat.voiceLineId === 'vo_10_raidriar_kill_a_god') {
+    } else if (canonicalId === 'SCENE_04A_LANTERN_FIRST' && beat.voiceLineId === 'vo_10_keeper_choose_where') {
       beatLightingMood = 'STORM_TEMPEST_CLIMAX';
       stormFlashTrigger = true;
       thematicCue = 'KILL_A_GOD_CHALLENGE';
-    } else if (canonicalId === 'SCENE_04B_THRONE_CONFRONTATION_REBORN' && beat.voiceLineId === 'vo_12_raidriar_death_cannot_hold') {
+    } else if (canonicalId === 'SCENE_04B_LANTERN_NEW_KEEPER' && beat.voiceLineId === 'vo_12_keeper_light_isnt') {
       beatLightingMood = 'STORM_TEMPEST_CLIMAX';
       stormFlashTrigger = true;
       thematicCue = 'DEATH_CANNOT_HOLD_ME';
-    } else if (beat.voiceLineId === 'vo_17_raidriar_then_die') {
-      // "Then die like all the rest!"
+    } else if (beat.voiceLineId === 'vo_17_keeper_hands_off_light') {
+      // "Hands off the Light! Back to the sea, drowned one!"
       beatLightingMood = 'STORM_TEMPEST_CLIMAX';
       stormFlashTrigger = true;
       thematicCue = 'THEN_DIE_LIKE_ALL_THE_REST';
-    } else if (canonicalId === 'SCENE_01_PROLOGUE_INTRO' && beatIndex === 0) {
+    } else if (canonicalId === 'SCENE_01_FALSE_LIGHT' && beatIndex === 0) {
       beatLightingMood = 'STORM_TEMPEST_CLIMAX';
       stormFlashTrigger = true;
       thematicCue = 'PROLOGUE_THRONE_CHALLENGE';
@@ -379,8 +379,8 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       englishSubtitle: vl?.englishSubtitle || '',
       thematicCue,
       subtitle:
-        canonicalId === 'SCENE_08C_EARTH_MOON_HOLOGRAM' && beatIndex === cs.beats.length - 1
-          ? 'Look at what he guards...'
+        canonicalId === 'SCENE_08C_DAWN_CAUSEWAY' && beatIndex === cs.beats.length - 1
+          ? 'Another light, further up the coast...'
           : (vl?.englishSubtitle || vl?.pangeanText || ''),
       startSec,
       endSec,
@@ -437,17 +437,17 @@ export const HOLOGRAM_CONTINENT_REGIONS = Object.freeze([
 ]);
 
 /**
- * Canonical 8 Crimson-Gold Deathless Citadel Beacon Coordinates (`SCENE_06_ENDING_B_USURPER`).
+ * Canonical 8 Crimson-Gold Lamp Court Stack Beacon Coordinates (`SCENE_06_ENDING_BREAK`).
  */
 export const CITADEL_BEACON_PINS = Object.freeze([
-  Object.freeze({ id: 'beacon_lantimor', label: 'Citadel of Lantimor', latDeg: 42, lonDeg: 12, colorHex: '#FF6A24' }),
+  Object.freeze({ id: 'beacon_lantimor', label: 'Garrow Stack', latDeg: 42, lonDeg: 12, colorHex: '#FF6A24' }),
   Object.freeze({ id: 'beacon_americas_n', label: 'Western Spire', latDeg: 40, lonDeg: -46, colorHex: '#FFD24C' }),
   Object.freeze({ id: 'beacon_americas_s', label: 'Andean Vault', latDeg: -15, lonDeg: -26, colorHex: '#FF6A24' }),
-  Object.freeze({ id: 'beacon_africa', label: 'Sands of Ausar', latDeg: 16, lonDeg: 18, colorHex: '#FFD24C' }),
+  Object.freeze({ id: 'beacon_africa', label: 'Wreck of the Patient Wren', latDeg: 16, lonDeg: 18, colorHex: '#FFD24C' }),
   Object.freeze({ id: 'beacon_south_africa', label: 'Southern Bastion', latDeg: -18, lonDeg: 23, colorHex: '#FF6A24' }),
   Object.freeze({ id: 'beacon_eurasia', label: 'Northern Keep', latDeg: 54, lonDeg: 58, colorHex: '#FFD24C' }),
-  Object.freeze({ id: 'beacon_east_asia', label: 'Eastern Sanctuary', latDeg: 34, lonDeg: 104, colorHex: '#FF6A24' }),
-  Object.freeze({ id: 'beacon_oceania', label: 'Outland Citadel', latDeg: -25, lonDeg: 132, colorHex: '#FFD24C' }),
+  Object.freeze({ id: 'beacon_east_asia', label: 'Eastern Gallery', latDeg: 34, lonDeg: 104, colorHex: '#FF6A24' }),
+  Object.freeze({ id: 'beacon_oceania', label: 'Outer Stack', latDeg: -25, lonDeg: 132, colorHex: '#FFD24C' }),
 ]);
 
 /**
@@ -475,11 +475,11 @@ export function isHologramContinentLatLon(latDeg, lonDeg) {
 
 /**
  * Rule-of-Thirds Over-The-Shoulder (OTS) Camera & Blocking Table across all 18 canonical cutscenes.
- * Guarantees Siris sits cleanly in the left (`18%..33%`) or right (`67%..82%`) third while the opponent
- * Titan, Throne, and 3D Stage Props sit completely unobstructed in the opposite two-thirds!
+ * Guarantees Renn sits cleanly in the left (`18%..33%`) or right (`67%..82%`) third while the opponent
+ * Wrecker, Throne, and 3D Stage Props sit completely unobstructed in the opposite two-thirds!
  */
 export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
-  SCENE_01_PROLOGUE_INTRO: Object.freeze({
+  SCENE_01_FALSE_LIGHT: Object.freeze({
     otsSide: 'LEFT_THIRD',
     eye: Object.freeze([0.06, 1.56, 2.68]),
     lookAt: Object.freeze([-0.06, 1.34, -0.95]),
@@ -487,7 +487,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     sirisPos: Object.freeze([-0.62, 0.0, 1.28]),
     titanPos: Object.freeze([0.36, 0.0, -1.55]),
   }),
-  SCENE_01_EXECUTION: Object.freeze({
+  SCENE_01B_BOARDING: Object.freeze({
     otsSide: 'PROFILE_WIDE',
     eye: Object.freeze([1.48, 1.38, 1.18]),
     lookAt: Object.freeze([0.0, 1.18, -0.35]),
@@ -495,7 +495,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     sirisPos: Object.freeze([-0.10, 0.0, 0.42]),
     titanPos: Object.freeze([0.12, 0.0, -0.95]),
   }),
-  SCENE_02_BLOODLINE_VOW: Object.freeze({
+  SCENE_02_FIRST_EBB: Object.freeze({
     otsSide: 'LEFT_THIRD',
     eye: Object.freeze([0.18, 1.38, 7.65]),
     lookAt: Object.freeze([0.22, 4.65, -14.5]),
@@ -503,7 +503,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     sirisPos: Object.freeze([-0.95, 0.0, 5.20]),
     titanPos: null,
   }),
-  SCENE_03_PLAYER_DEATH_MIDCASTLE: Object.freeze({
+  SCENE_03_THE_FLOOD: Object.freeze({
     otsSide: 'LEFT_THIRD',
     eye: Object.freeze([0.12, 1.48, 2.25]),
     lookAt: Object.freeze([-0.04, 1.18, -0.75]),
@@ -511,7 +511,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     sirisPos: Object.freeze([-0.54, 0.0, 0.85]),
     titanPos: Object.freeze([0.34, 0.0, -1.05]),
   }),
-  SCENE_04A_THRONE_CONFRONTATION_FIRST: Object.freeze({
+  SCENE_04A_LANTERN_FIRST: Object.freeze({
     otsSide: 'LEFT_THIRD',
     eye: Object.freeze([0.08, 1.56, 2.68]),
     lookAt: Object.freeze([-0.04, 1.32, -0.95]),
@@ -519,7 +519,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     sirisPos: Object.freeze([-0.64, 0.0, 1.25]),
     titanPos: Object.freeze([0.40, 0.0, -1.55]),
   }),
-  SCENE_04B_THRONE_CONFRONTATION_REBORN: Object.freeze({
+  SCENE_04B_LANTERN_NEW_KEEPER: Object.freeze({
     otsSide: 'RIGHT_THIRD',
     eye: Object.freeze([-0.08, 1.56, 2.62]),
     lookAt: Object.freeze([0.04, 1.32, -0.92]),
@@ -527,7 +527,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     sirisPos: Object.freeze([0.64, 0.0, 1.22]),
     titanPos: Object.freeze([-0.40, 0.0, -1.50]),
   }),
-  SCENE_04C_THRONE_PLAYER_DEFEAT: Object.freeze({
+  SCENE_04C_BLEACHED: Object.freeze({
     otsSide: 'LEFT_THIRD',
     eye: Object.freeze([0.10, 1.48, 2.32]),
     lookAt: Object.freeze([-0.02, 1.22, -0.85]),
@@ -535,7 +535,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     sirisPos: Object.freeze([-0.58, 0.0, 0.92]),
     titanPos: Object.freeze([0.38, 0.0, -1.25]),
   }),
-  SCENE_05_JOIN_ME_DISARM_PROMPT: Object.freeze({
+  SCENE_05_THE_LENS: Object.freeze({
     otsSide: 'LEFT_THIRD',
     eye: Object.freeze([0.08, 1.56, 2.52]),
     lookAt: Object.freeze([0.02, 1.16, -0.78]),
@@ -543,7 +543,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     sirisPos: Object.freeze([-0.64, 0.0, 1.15]),
     titanPos: Object.freeze([0.42, 0.0, -1.35]),
   }),
-  SCENE_05A_ENDING_A_COMPLIANCE: Object.freeze({
+  SCENE_05A_ENDING_TEND: Object.freeze({
     otsSide: 'RIGHT_THIRD',
     eye: Object.freeze([-0.08, 1.54, 2.48]),
     lookAt: Object.freeze([0.02, 1.28, -0.85]),
@@ -551,7 +551,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     sirisPos: Object.freeze([0.62, 0.0, 1.12]),
     titanPos: Object.freeze([-0.38, 0.0, -1.32]),
   }),
-  SCENE_05B_REFUSE_JOIN_PHASE_2: Object.freeze({
+  SCENE_05B_BREAK_PHASE_2: Object.freeze({
     otsSide: 'LEFT_THIRD',
     eye: Object.freeze([0.08, 1.52, 2.48]),
     lookAt: Object.freeze([0.0, 1.26, -0.82]),
@@ -559,7 +559,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     sirisPos: Object.freeze([-0.62, 0.0, 1.12]),
     titanPos: Object.freeze([0.40, 0.0, -1.32]),
   }),
-  SCENE_06_ENDING_B_USURPER: Object.freeze({
+  SCENE_06_ENDING_BREAK: Object.freeze({
     otsSide: 'LEFT_THIRD',
     eye: Object.freeze([0.12, 1.66, 2.82]),
     lookAt: Object.freeze([0.04, 1.62, -1.25]),
@@ -567,7 +567,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     sirisPos: Object.freeze([-0.68, 0.0, 1.15]),
     titanPos: Object.freeze([0.76, 0.0, -1.05]),
   }),
-  SCENE_07A_OBELISK_ACTIVATE: Object.freeze({
+  SCENE_07A_TIDE_DOOR: Object.freeze({
     otsSide: 'RIGHT_THIRD',
     eye: Object.freeze([-0.12, 1.62, 1.45]),
     lookAt: Object.freeze([-0.04, 1.42, -1.50]),
@@ -575,7 +575,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     sirisPos: Object.freeze([0.64, 0.22, -0.15]),
     titanPos: null,
   }),
-  SCENE_07B_KUERO_INTRO: Object.freeze({
+  SCENE_07B_TALLYWIFE: Object.freeze({
     otsSide: 'LEFT_THIRD',
     eye: Object.freeze([0.06, 1.52, 2.38]),
     lookAt: Object.freeze([-0.02, 1.34, -0.95]),
@@ -583,7 +583,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     sirisPos: Object.freeze([-0.58, 0.0, 1.05]),
     titanPos: Object.freeze([0.34, 0.0, -1.30]),
   }),
-  SCENE_07C_GORTOEL_INTRO: Object.freeze({
+  SCENE_07C_WINDLASS: Object.freeze({
     otsSide: 'RIGHT_THIRD',
     eye: Object.freeze([-0.08, 1.26, 2.65]),
     lookAt: Object.freeze([0.04, 1.82, -1.55]),
@@ -591,7 +591,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     sirisPos: Object.freeze([0.64, 0.0, 1.18]),
     titanPos: Object.freeze([-0.34, 0.0, -1.68]),
   }),
-  SCENE_07D_EALOSEUM: Object.freeze({
+  SCENE_07D_BRINER: Object.freeze({
     otsSide: 'LEFT_THIRD',
     eye: Object.freeze([0.06, 1.52, 2.38]),
     lookAt: Object.freeze([-0.02, 1.40, -1.05]),
@@ -599,7 +599,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     sirisPos: Object.freeze([-0.58, 0.0, 1.05]),
     titanPos: Object.freeze([0.36, 0.0, -1.35]),
   }),
-  SCENE_08A_ZEROMECH_INTRO: Object.freeze({
+  SCENE_08A_BELLMAN: Object.freeze({
     otsSide: 'LEFT_THIRD',
     eye: Object.freeze([0.08, 1.32, 2.75]),
     lookAt: Object.freeze([-0.02, 1.95, -1.55]),
@@ -607,7 +607,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     sirisPos: Object.freeze([-0.66, 0.0, 1.22]),
     titanPos: Object.freeze([0.34, 0.0, -1.68]),
   }),
-  SCENE_08B_ARCHARIN_REVEAL: Object.freeze({
+  SCENE_08B_THE_ROOT: Object.freeze({
     otsSide: 'RIGHT_THIRD',
     eye: Object.freeze([-0.06, 1.52, 2.42]),
     lookAt: Object.freeze([0.02, 1.38, -1.10]),
@@ -615,7 +615,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     sirisPos: Object.freeze([0.60, 0.0, 1.08]),
     titanPos: Object.freeze([-0.36, 0.0, -1.42]),
   }),
-  SCENE_08C_EARTH_MOON_HOLOGRAM: Object.freeze({
+  SCENE_08C_DAWN_CAUSEWAY: Object.freeze({
     otsSide: 'LEFT_THIRD',
     eye: Object.freeze([0.14, 1.62, 2.78]),
     lookAt: Object.freeze([0.16, 1.72, -0.75]),
@@ -673,7 +673,7 @@ export function evaluateSightlineAndProjection({
  * Declarative 3D stage prop descriptors per iconic cutscene (`SCENE_02`, `SCENE_04*`, `SCENE_05*`, `SCENE_06`, `SCENE_07A`, `SCENE_08C`).
  */
 export const CUTSCENE_STAGE_PROPS = Object.freeze({
-  SCENE_02_BLOODLINE_VOW: Object.freeze([
+  SCENE_02_FIRST_EBB: Object.freeze([
     Object.freeze({
       propId: 'prop_scene02_vow_infinity_blade_pedestal',
       kind: 'INFINITY_BLADE_PEDESTAL',
@@ -685,11 +685,11 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       pedestalStoneHeight: 0.22,
       emissiveColor: Object.freeze([0.26, 0.86, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.82, 0.34]),
-      description: 'Ancestral Dead Reckoning gleaming beside open Gothic bridge balustrade facing Lantimor Belfry Spire',
+      description: 'Ship cutlass lying beside the open ropewalk rail facing the Garrowlight',
     }),
   ]),
 
-  SCENE_04A_THRONE_CONFRONTATION_FIRST: Object.freeze([
+  SCENE_04A_LANTERN_FIRST: Object.freeze([
     Object.freeze({
       propId: 'prop_scene04a_throne_pedestal_blade',
       kind: 'INFINITY_BLADE_PEDESTAL',
@@ -701,11 +701,11 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       pedestalStoneHeight: 0.24,
       emissiveColor: Object.freeze([0.30, 0.90, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.84, 0.36]),
-      description: 'Pedestal Dead Reckoning gleaming unobstructed between Siris and Raidriar in the Throne Sanctuary',
+      description: 'Blade gleaming unobstructed between Renn and the Keeper in the lantern room',
     }),
   ]),
 
-  SCENE_04B_THRONE_CONFRONTATION_REBORN: Object.freeze([
+  SCENE_04B_LANTERN_NEW_KEEPER: Object.freeze([
     Object.freeze({
       propId: 'prop_scene04b_throne_pedestal_blade',
       kind: 'INFINITY_BLADE_PEDESTAL',
@@ -717,11 +717,11 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       pedestalStoneHeight: 0.24,
       emissiveColor: Object.freeze([0.30, 0.90, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.84, 0.36]),
-      description: 'Dead Reckoning gleaming unobstructed between Siris and Reborn Raidriar',
+      description: 'Dead Reckoning gleaming unobstructed between Renn and the new Keeper',
     }),
   ]),
 
-  SCENE_04C_THRONE_PLAYER_DEFEAT: Object.freeze([
+  SCENE_04C_BLEACHED: Object.freeze([
     Object.freeze({
       propId: 'prop_scene04c_judgment_blade',
       kind: 'INFINITY_BLADE_PEDESTAL',
@@ -733,11 +733,11 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       pedestalStoneHeight: 0.18,
       emissiveColor: Object.freeze([0.28, 0.86, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.78, 0.30]),
-      description: 'Dead Reckoning planted beside fallen Siris in the Throne Sanctuary',
+      description: 'Blade left beside fallen Renn on the lens gallery',
     }),
   ]),
 
-  SCENE_05_JOIN_ME_DISARM_PROMPT: Object.freeze([
+  SCENE_05_THE_LENS: Object.freeze([
     Object.freeze({
       propId: 'prop_scene05_fallen_infinity_blade',
       kind: 'FALLEN_INFINITY_BLADE',
@@ -747,12 +747,12 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       scale: 1.12,
       emissiveColor: Object.freeze([0.34, 0.92, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.85, 0.36]),
-      interactiveChoiceId: 'CHOICE_RECLAIM_SWORD',
-      description: 'Fallen gleaming blade resting unobstructed on the sunlit flagstones between Siris and Raidriar',
+      interactiveChoiceId: 'CHOICE_BREAK_LENS',
+      description: 'Fallen blade resting unobstructed on the gallery boards between Renn and the Keeper',
     }),
   ]),
 
-  SCENE_05A_ENDING_A_COMPLIANCE: Object.freeze([
+  SCENE_05A_ENDING_TEND: Object.freeze([
     Object.freeze({
       propId: 'prop_scene05a_throne_oath_blade',
       kind: 'INFINITY_BLADE_PEDESTAL',
@@ -764,11 +764,11 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       pedestalStoneHeight: 0.24,
       emissiveColor: Object.freeze([0.26, 0.84, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.80, 0.32]),
-      description: 'Pedestal Dead Reckoning standing unobstructed before the Throne as Siris joins Raidriar',
+      description: 'Blade standing unobstructed before the lamp as Renn lifts the crown',
     }),
   ]),
 
-  SCENE_05B_REFUSE_JOIN_PHASE_2: Object.freeze([
+  SCENE_05B_BREAK_PHASE_2: Object.freeze([
     Object.freeze({
       propId: 'prop_scene05b_reclaimed_blade_glint',
       kind: 'FALLEN_INFINITY_BLADE',
@@ -778,11 +778,11 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       scale: 1.10,
       emissiveColor: Object.freeze([0.38, 0.94, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.86, 0.38]),
-      description: 'Fallen gleaming blade snatched from the Throne flagstones as Siris defies Raidriar',
+      description: 'Fallen blade taken up from the gallery boards as Renn turns on the lens',
     }),
   ]),
 
-  SCENE_06_ENDING_B_USURPER: Object.freeze([
+  SCENE_06_ENDING_BREAK: Object.freeze([
     Object.freeze({
       propId: 'prop_scene06_throne_console_blade',
       kind: 'INFINITY_BLADE_PEDESTAL',
@@ -794,13 +794,13 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       pedestalStoneHeight: 0.30,
       emissiveColor: Object.freeze([0.28, 0.92, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.72, 0.24]),
-      description: 'Dead Reckoning slotted into the Throne Sanctuary holographic console',
+      description: 'Dead Reckoning standing in the splintered lens',
     }),
     Object.freeze({
       propId: 'prop_scene06_citadel_beacons_hologram',
-      kind: 'CITADEL_BEACONS_HOLOGRAM',
+      kind: 'FLOOR_GLOW_PROJECTION',
       modelPath: null,
-      hologramMode: 'BEACONS',
+      hologramMode: 'FLOOR_GLOW',
       position: Object.freeze([0.08, 2.02, -1.25]),
       globeRadius: 0.62,
       oceanShellOpacity: 0.24,
@@ -813,11 +813,11 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       spinSpeedRadPerSec: 0.38,
       emissiveColor: Object.freeze([0.25, 0.96, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.42, 0.14]),
-      description: 'Translucent Sapphire/Continent Holographic Globe with Meridians & 8 Crimson-Gold Citadel Beacon Pins',
+      description: 'Translucent projection globe with meridians & 8 tallow-gold light pins',
     }),
   ]),
 
-  SCENE_07A_OBELISK_ACTIVATE: Object.freeze([
+  SCENE_07A_TIDE_DOOR: Object.freeze([
     Object.freeze({
       propId: 'prop_scene07a_dungeon_obelisk',
       kind: 'OBELISK_PEDESTAL',
@@ -827,7 +827,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       scale: 1.0,
       emissiveColor: Object.freeze([0.20, 0.90, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.82, 0.34]),
-      description: 'Ancient subterranean Obelisk monolith in NODE_14A',
+      description: 'Weeded bronze Tide Door lock in NODE_14A',
     }),
     Object.freeze({
       propId: 'prop_scene07a_slotted_infinity_blade',
@@ -838,7 +838,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       scale: 1.08,
       emissiveColor: Object.freeze([0.32, 0.96, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.86, 0.38]),
-      description: 'Dead Reckoning plunged hilt-up into the Obelisk keyway',
+      description: 'Dead Reckoning set hilt-up in the Tide Door keyway',
     }),
     Object.freeze({
       propId: 'prop_scene07a_obelisk_activation_beam',
@@ -851,11 +851,11 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       floorVeinCount: 3,
       emissiveColor: Object.freeze([0.20, 0.92, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.84, 0.34]),
-      description: 'Glowing cyan/gold Dead Reckoning slot activation column & 3 Soul Cell floor veins in NODE_14A',
+      description: 'Dead Reckoning keyway column & three weed-parted floor channels in NODE_14A',
     }),
   ]),
 
-  SCENE_08C_EARTH_MOON_HOLOGRAM: Object.freeze([
+  SCENE_08C_DAWN_CAUSEWAY: Object.freeze([
     Object.freeze({
       propId: 'prop_scene08c_awakened_blade_pedestal',
       kind: 'INFINITY_BLADE_PEDESTAL',
@@ -867,13 +867,13 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       pedestalStoneHeight: 0.28,
       emissiveColor: Object.freeze([0.30, 0.95, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.86, 0.40]),
-      description: 'Fully awakened Dead Reckoning anchored in the Rebirth Console',
+      description: 'Dead Reckoning standing in the cut stalk at the Root',
     }),
     Object.freeze({
       propId: 'prop_scene08c_earth_shattered_moon_hologram',
-      kind: 'PLANETARY_EARTH_MOON_HOLOGRAM',
+      kind: 'COAST_LIGHT_PROJECTION',
       modelPath: null,
-      hologramMode: 'EARTH_MOON',
+      hologramMode: 'COAST_LIGHT',
       position: Object.freeze([0.0, 1.92, -0.78]),
       originStart: Object.freeze([0.0, 1.28, -0.78]),
       originPeak: Object.freeze([0.0, 1.96, -0.78]),
@@ -899,37 +899,37 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       shatteredMoonShardCount: 9,
       emissiveColor: Object.freeze([0.25, 0.96, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.82, 0.32]),
-      narrativeBeatCaption: 'Look at what he guards...',
+      narrativeBeatCaption: 'Another light, further up the coast...',
       description:
-        'Translucent Sapphire Ocean (0.24) + Raised #40F4FF 3D Continents + Meridian Wireframe Rings + Crescent Shattered Moon w/ Dark Crater Scar & 9 Debris Shards',
+        'Translucent projection globe (0.24) + raised #40F4FF relief + meridian wireframe rings + scarred crescent & 9 drifting shards',
     }),
   ]),
 });
 
 const PREFIX_ALIASES = Object.freeze({
-  SCENE_01: 'SCENE_01_PROLOGUE_INTRO',
-  SCENE_02: 'SCENE_02_BLOODLINE_VOW',
-  SCENE_03: 'SCENE_03_PLAYER_DEATH_MIDCASTLE',
-  SCENE_04: 'SCENE_04A_THRONE_CONFRONTATION_FIRST',
-  SCENE_04_THRONE_CONFRONTATION: 'SCENE_04A_THRONE_CONFRONTATION_FIRST',
-  SCENE_05: 'SCENE_05_JOIN_ME_DISARM_PROMPT',
-  SCENE_05_JOIN_ME_CHOICE: 'SCENE_05_JOIN_ME_DISARM_PROMPT',
-  SCENE_05B_REFUSE_JOIN: 'SCENE_05B_REFUSE_JOIN_PHASE_2',
-  SCENE_06: 'SCENE_06_ENDING_B_USURPER',
-  SCENE_07A: 'SCENE_07A_OBELISK_ACTIVATE',
-  SCENE_07B: 'SCENE_07B_KUERO_INTRO',
-  SCENE_07C: 'SCENE_07C_GORTOEL_INTRO',
-  SCENE_07D: 'SCENE_07D_EALOSEUM',
-  SCENE_08A: 'SCENE_08A_ZEROMECH_INTRO',
-  SCENE_08B: 'SCENE_08B_ARCHARIN_REVEAL',
-  SCENE_08C: 'SCENE_08C_EARTH_MOON_HOLOGRAM',
+  SCENE_01: 'SCENE_01_FALSE_LIGHT',
+  SCENE_02: 'SCENE_02_FIRST_EBB',
+  SCENE_03: 'SCENE_03_THE_FLOOD',
+  SCENE_04: 'SCENE_04A_LANTERN_FIRST',
+  SCENE_04_THRONE_CONFRONTATION: 'SCENE_04A_LANTERN_FIRST',
+  SCENE_05: 'SCENE_05_THE_LENS',
+  SCENE_05_THE_LENS_CHOICE: 'SCENE_05_THE_LENS',
+  SCENE_05B_BREAK: 'SCENE_05B_BREAK_PHASE_2',
+  SCENE_06: 'SCENE_06_ENDING_BREAK',
+  SCENE_07A: 'SCENE_07A_TIDE_DOOR',
+  SCENE_07B: 'SCENE_07B_TALLYWIFE',
+  SCENE_07C: 'SCENE_07C_WINDLASS',
+  SCENE_07D: 'SCENE_07D_BRINER',
+  SCENE_08A: 'SCENE_08A_BELLMAN',
+  SCENE_08B: 'SCENE_08B_THE_ROOT',
+  SCENE_08C: 'SCENE_08C_DAWN_CAUSEWAY',
 });
 
 export function resolveCanonicalCutsceneId(sceneIdOrSpec) {
   const rawId = typeof sceneIdOrSpec === 'string' ? sceneIdOrSpec : sceneIdOrSpec?.id || '';
   if (CUTSCENES[rawId]) return rawId;
   if (PREFIX_ALIASES[rawId]) return PREFIX_ALIASES[rawId];
-  if (rawId === 'SCENE_VOW') return 'SCENE_02_BLOODLINE_VOW';
+  if (rawId === 'SCENE_VOW') return 'SCENE_02_FIRST_EBB';
   const matched = ALL_18_CUTSCENE_IDS.find((id) => id.startsWith(rawId));
   return matched || rawId;
 }
@@ -997,12 +997,12 @@ export function compileCinemaVideoBeatSchedule(sceneIdOrSpec) {
     const voiceLineId = isNativeMaster ? null : rawVoiceId;
     const vSub = veoSubs && i < veoSubs.length ? (veoSubs[i] ?? { e: '' }) : null;
     const isEarthMoonReveal =
-      canonicalId === 'SCENE_08C_EARTH_MOON_HOLOGRAM' &&
-      base.anim === 'PostCredits_EmptyRaidriarPod_ActivateEarthShatteredMoonHologram';
+      canonicalId === 'SCENE_08C_DAWN_CAUSEWAY' &&
+      base.anim === 'PostCredits_DawnCauseway_AnotherLightUpTheCoast';
     const subtitle = vSub
       ? (vSub.e ? (vSub.s ? `${vSub.s}: ${vSub.e}` : vSub.e) : '')
       : isEarthMoonReveal
-        ? 'Look at what he guards...'
+        ? 'Another light, further up the coast...'
         : (rawVoiceId && VOICE_LINES[rawVoiceId] ? (VOICE_LINES[rawVoiceId].englishSubtitle || VOICE_LINES[rawVoiceId].pangeanText || '') : '');
     const startSec = Number(cursor.toFixed(4));
     const endSec = Number((cursor + dur).toFixed(4));
@@ -1049,20 +1049,20 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
 
     const playableBeats = cs.beats.filter((b) => b.eyeFrom && b.lookAt);
     let keyBeat = playableBeats[0] || cs.beats[0];
-    if (sceneId === 'SCENE_01_EXECUTION') keyBeat = playableBeats[1] || keyBeat;
-    else if (sceneId === 'SCENE_02_BLOODLINE_VOW') keyBeat = playableBeats[2] || keyBeat;
-    else if (sceneId === 'SCENE_04C_THRONE_PLAYER_DEFEAT') keyBeat = playableBeats[1] || keyBeat;
-    else if (sceneId === 'SCENE_05_JOIN_ME_DISARM_PROMPT') keyBeat = playableBeats[1] || keyBeat;
-    else if (sceneId === 'SCENE_05A_ENDING_A_COMPLIANCE') keyBeat = playableBeats[1] || keyBeat;
-    else if (sceneId === 'SCENE_05B_REFUSE_JOIN_PHASE_2') keyBeat = playableBeats[1] || keyBeat;
-    else if (sceneId === 'SCENE_06_ENDING_B_USURPER') keyBeat = playableBeats[2] || keyBeat;
-    else if (sceneId === 'SCENE_07A_OBELISK_ACTIVATE') keyBeat = playableBeats[0] || keyBeat;
-    else if (sceneId === 'SCENE_07B_KUERO_INTRO') keyBeat = playableBeats[1] || keyBeat;
-    else if (sceneId === 'SCENE_07C_GORTOEL_INTRO') keyBeat = playableBeats[1] || keyBeat;
-    else if (sceneId === 'SCENE_07D_EALOSEUM') keyBeat = playableBeats[2] || keyBeat;
-    else if (sceneId === 'SCENE_08A_ZEROMECH_INTRO') keyBeat = playableBeats[1] || keyBeat;
-    else if (sceneId === 'SCENE_08B_ARCHARIN_REVEAL') keyBeat = playableBeats[5] || playableBeats[1] || keyBeat;
-    else if (sceneId === 'SCENE_08C_EARTH_MOON_HOLOGRAM') keyBeat = playableBeats[playableBeats.length - 1] || keyBeat;
+    if (sceneId === 'SCENE_01B_BOARDING') keyBeat = playableBeats[1] || keyBeat;
+    else if (sceneId === 'SCENE_02_FIRST_EBB') keyBeat = playableBeats[2] || keyBeat;
+    else if (sceneId === 'SCENE_04C_BLEACHED') keyBeat = playableBeats[1] || keyBeat;
+    else if (sceneId === 'SCENE_05_THE_LENS') keyBeat = playableBeats[1] || keyBeat;
+    else if (sceneId === 'SCENE_05A_ENDING_TEND') keyBeat = playableBeats[1] || keyBeat;
+    else if (sceneId === 'SCENE_05B_BREAK_PHASE_2') keyBeat = playableBeats[1] || keyBeat;
+    else if (sceneId === 'SCENE_06_ENDING_BREAK') keyBeat = playableBeats[2] || keyBeat;
+    else if (sceneId === 'SCENE_07A_TIDE_DOOR') keyBeat = playableBeats[0] || keyBeat;
+    else if (sceneId === 'SCENE_07B_TALLYWIFE') keyBeat = playableBeats[1] || keyBeat;
+    else if (sceneId === 'SCENE_07C_WINDLASS') keyBeat = playableBeats[1] || keyBeat;
+    else if (sceneId === 'SCENE_07D_BRINER') keyBeat = playableBeats[2] || keyBeat;
+    else if (sceneId === 'SCENE_08A_BELLMAN') keyBeat = playableBeats[1] || keyBeat;
+    else if (sceneId === 'SCENE_08B_THE_ROOT') keyBeat = playableBeats[5] || playableBeats[1] || keyBeat;
+    else if (sceneId === 'SCENE_08C_DAWN_CAUSEWAY') keyBeat = playableBeats[playableBeats.length - 1] || keyBeat;
 
     const dialogueBeat =
       cs.beats.find((b) => b.voiceLineId && VOICE_LINES[b.voiceLineId]?.englishSubtitle) ||
@@ -1074,8 +1074,8 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
 
     let subtitleLine = vl?.englishSubtitle || '';
     const pangeanLine = vl?.pangeanText || '';
-    if (sceneId === 'SCENE_08C_EARTH_MOON_HOLOGRAM') {
-      subtitleLine = 'Look at what he guards... — "Tell him I\'ll be waiting."';
+    if (sceneId === 'SCENE_08C_DAWN_CAUSEWAY') {
+      subtitleLine = 'Another light, further up the coast... — "Then I\'ll walk."';
     } else if (!subtitleLine && pangeanLine) {
       subtitleLine = pangeanLine;
     } else if (!subtitleLine) {
@@ -1100,7 +1100,7 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
         armorModel: 'assets/models/equipment/siris_arm_04.glb',
         helmModel: 'assets/models/equipment/hlm_18.glb',
         weaponModel:
-          sceneId === 'SCENE_06_ENDING_B_USURPER'
+          sceneId === 'SCENE_06_ENDING_BREAK'
             ? 'assets/models/equipment/wpn_43.glb'
             : 'assets/models/equipment/wpn_10.glb',
         shieldModel: 'assets/models/equipment/shd_09.glb',
@@ -1116,11 +1116,11 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
 
     let titanActor = null;
     if (
-      sceneId === 'SCENE_01_PROLOGUE_INTRO' ||
-      sceneId === 'SCENE_01_EXECUTION' ||
+      sceneId === 'SCENE_01_FALSE_LIGHT' ||
+      sceneId === 'SCENE_01B_BOARDING' ||
       sceneId.startsWith('SCENE_04') ||
       sceneId.startsWith('SCENE_05') ||
-      sceneId === 'SCENE_06_ENDING_B_USURPER'
+      sceneId === 'SCENE_06_ENDING_BREAK'
     ) {
       titanActor = {
         titanId: 'titan_07',
@@ -1130,7 +1130,7 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
         offhandModel: null,
         scale: 1.08,
       };
-    } else if (sceneId === 'SCENE_03_PLAYER_DEATH_MIDCASTLE') {
+    } else if (sceneId === 'SCENE_03_THE_FLOOD') {
       titanActor = {
         titanId: 'titan_15',
         bodyModel: 'assets/models/characters/titan_15.glb',
@@ -1139,7 +1139,7 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
         offhandModel: null,
         scale: 1.28,
       };
-    } else if (sceneId === 'SCENE_07B_KUERO_INTRO') {
+    } else if (sceneId === 'SCENE_07B_TALLYWIFE') {
       titanActor = {
         titanId: 'titan_21',
         bodyModel: 'assets/models/characters/titan_21.glb',
@@ -1148,7 +1148,7 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
         offhandModel: 'assets/models/equipment/wpn_36.glb',
         scale: 1.06,
       };
-    } else if (sceneId === 'SCENE_07C_GORTOEL_INTRO') {
+    } else if (sceneId === 'SCENE_07C_WINDLASS') {
       titanActor = {
         titanId: 'titan_25',
         bodyModel: 'assets/models/characters/titan_25.glb',
@@ -1157,7 +1157,7 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
         offhandModel: null,
         scale: 1.0,
       };
-    } else if (sceneId === 'SCENE_07D_EALOSEUM') {
+    } else if (sceneId === 'SCENE_07D_BRINER') {
       titanActor = {
         titanId: 'titan_18',
         bodyModel: 'assets/models/characters/titan_18.glb',
@@ -1166,7 +1166,7 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
         offhandModel: 'assets/models/equipment/wpn_39.glb',
         scale: 1.0,
       };
-    } else if (sceneId === 'SCENE_08A_ZEROMECH_INTRO') {
+    } else if (sceneId === 'SCENE_08A_BELLMAN') {
       titanActor = {
         titanId: 'titan_28',
         bodyModel: 'assets/models/characters/titan_28.glb',
@@ -1175,7 +1175,7 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
         offhandModel: null,
         scale: 1.0,
       };
-    } else if (sceneId === 'SCENE_08B_ARCHARIN_REVEAL' || sceneId === 'SCENE_08C_EARTH_MOON_HOLOGRAM') {
+    } else if (sceneId === 'SCENE_08B_THE_ROOT' || sceneId === 'SCENE_08C_DAWN_CAUSEWAY') {
       titanActor = {
         titanId: 'titan_08',
         bodyModel: 'assets/models/characters/titan_08.glb',
@@ -1230,8 +1230,8 @@ export function computeShatteredMoonShardPositions(moonCenter, orbitPhaseRad = 0
  *   - Translucent Sapphire Ocean (`opacity: 0.24`)
  *   - Raised `#40F4FF` 3D Continent Landmass Patches
  *   - Latitude / Longitude Wireframe Meridian Rings
- *   - Crescent Shattered Moon w/ Dark Crater Scar + 9 Orbiting Debris Shards (`EARTH_MOON`)
- *   - 8 Crimson-Gold Deathless Citadel Beacon Pins (`BEACONS`)
+ *   - Scarred crescent w/ Dark Crater Scar + 9 Orbiting Debris Shards (`COAST_LIGHT`)
+ *   - 8 Crimson-Gold Lamp Court Stack Beacon Pins (`FLOOR_GLOW`)
  */
 export function buildThreeStagePropObject(threeLib, propSpec) {
   if (!threeLib || typeof threeLib.Group !== 'function') return null;
@@ -1262,7 +1262,7 @@ export function buildThreeStagePropObject(threeLib, propSpec) {
     return mesh;
   };
 
-  if (propSpec.kind === 'PLANETARY_EARTH_MOON_HOLOGRAM' || propSpec.kind === 'CITADEL_BEACONS_HOLOGRAM') {
+  if (propSpec.kind === 'COAST_LIGHT_PROJECTION' || propSpec.kind === 'FLOOR_GLOW_PROJECTION') {
     const rEarth = propSpec.earthRadius || propSpec.globeRadius || 0.62;
     const oceanOpacity = propSpec.oceanShellOpacity ?? 0.24;
 
@@ -1319,8 +1319,8 @@ export function buildThreeStagePropObject(threeLib, propSpec) {
       );
     }
 
-    if (propSpec.kind === 'PLANETARY_EARTH_MOON_HOLOGRAM' && typeof threeLib.SphereGeometry === 'function') {
-      // 4) Crescent Shattered Moon + Dark Crater Scar + 9 Debris Shards
+    if (propSpec.kind === 'COAST_LIGHT_PROJECTION' && typeof threeLib.SphereGeometry === 'function') {
+      // 4) Scarred crescent + Dark Crater Scar + 9 Debris Shards
       const moonR = propSpec.moonRadius || 0.24;
       const orbitR = propSpec.moonOrbitRadius || 1.02;
       const moonMesh = addMesh(
@@ -1352,8 +1352,8 @@ export function buildThreeStagePropObject(threeLib, propSpec) {
         );
         if (sh) sh.position?.set?.(sp[0], sp[1], sp[2]);
       });
-    } else if (propSpec.kind === 'CITADEL_BEACONS_HOLOGRAM' && typeof threeLib.CylinderGeometry === 'function') {
-      // 5) 8 Crimson-Gold Deathless Citadel Beacon Pins
+    } else if (propSpec.kind === 'FLOOR_GLOW_PROJECTION' && typeof threeLib.CylinderGeometry === 'function') {
+      // 5) 8 Crimson-Gold Lamp Court Stack Beacon Pins
       for (const pin of CITADEL_BEACON_PINS) {
         const latR = (pin.latDeg * Math.PI) / 180;
         const lonR = (pin.lonDeg * Math.PI) / 180;
@@ -1399,7 +1399,7 @@ export function buildThreeStagePropObject(threeLib, propSpec) {
 }
 
 /**
- * Exhaustive 33/33 Canonical Pangean Voiceover Catalog, Beat Duration Sync & Subtitle Auditor.
+ * Exhaustive 33/33 Canonical Skerrant Voiceover Catalog, Beat Duration Sync & Subtitle Auditor.
  */
 export function auditAll33VoiceLinesCatalog(voiceLinesJson = null) {
   const voiceIds = Object.keys(VOICE_LINES);
@@ -1543,7 +1543,7 @@ export class CutsceneDirector {
   }
 
   /**
-   * Plays one of the 4 canonical pre-combat Titan Pangean taunts (`vo_04..vo_07`) with `-8 dB` sidechain ducking,
+   * Plays one of the 4 canonical pre-combat Wrecker Skerrant taunts (`vo_04..vo_07`) with `-8 dB` sidechain ducking,
    * returning a deterministic release handle (`release()`).
    */
   playCombatTauntVoiceLine(voiceLineId) {
@@ -1631,7 +1631,7 @@ export class CutsceneDirector {
       this.renderer?.triggerStormLightning?.(this._stormFlashDurationSec);
     }
 
-    // Cycle 18: Engage `-8 dB` sidechain music/ambience ducking + Pangean VO playback on voiced beats,
+    // Cycle 18: Engage `-8 dB` sidechain music/ambience ducking + Skerrant VO playback on voiced beats,
     // and cleanly release ducking when transitioning onto unvoiced beats!
     if (beatSpec.voiceLineId) {
       this.activeVoiceLineId = beatSpec.voiceLineId;
@@ -1709,7 +1709,7 @@ export class CutsceneDirector {
     let ambientBoost = moodSpec.baseAmbientBoost + stormFlashIntensity * 0.54;
 
     if (moodId === 'SOUL_CELL_EMERALD_CYAN') {
-      // Eerie emerald-cyan QIP Soul-Cell containment breath + unseal roar surge (`SCENE_07B..07D`)
+      // Eerie emerald-cyan QIP Throat vault containment breath + unseal roar surge (`SCENE_07B..07D`)
       const osc = 0.5 + 0.5 * Math.sin(this.elapsedSec * 4.8 + beatSpec.beatIndex * 1.15);
       const roarSurge = beatSpec.beatIndex >= 1 ? 0.16 * Math.sin(Math.PI * smoothstep01(localBeatProgress01)) : 0.0;
       soulCellGlowPulse = Math.max(0.0, Math.min(1.0, 0.32 + 0.56 * osc + roarSurge));
@@ -1720,7 +1720,7 @@ export class CutsceneDirector {
       ];
       ambientBoost = Number((moodSpec.baseAmbientBoost + 0.22 * soulCellGlowPulse).toFixed(4));
     } else if (moodId === 'HOLOGRAPHIC_DAWN_SWELL') {
-      // Rising golden-cyan holographic dawn swell across `SCENE_08C` ("Look at what he guards...")
+      // Rising golden-cyan holographic dawn swell across `SCENE_08C` ("Another light, further up the coast...")
       const totalDur = Math.max(0.001, this.activeTimeline?.totalDurationSec || 1.0);
       dawnSwellProgress01 = smoothstep01(this.elapsedSec / totalDur);
       const c0 = moodSpec.dawnCyanRGB;
@@ -1806,7 +1806,7 @@ export class CutsceneDirector {
   }
 
   /**
-   * Resolves an interactive `diegetic_3d_choice` beat (e.g. `SCENE_05` `'CHOICE_JOIN_RAIDRIAR'` or `'CHOICE_RECLAIM_SWORD'`).
+   * Resolves an interactive `diegetic_3d_choice` beat (e.g. `SCENE_05` `'CHOICE_TEND_LIGHT'` or `'CHOICE_BREAK_LENS'`).
    */
   resolveChoice(choiceId) {
     const beat = this.activeTimeline?.beats?.[this.activeBeatIndex] || null;
@@ -1816,9 +1816,9 @@ export class CutsceneDirector {
     }
     this.selectedChoiceOutcome = matched.outcome;
     const followUpSceneId =
-      matched.outcome === 'ENDING_A'
-        ? 'SCENE_05A_ENDING_A_COMPLIANCE'
-        : 'SCENE_05B_REFUSE_JOIN_PHASE_2';
+      matched.outcome === 'ENDING_TEND'
+        ? 'SCENE_05A_ENDING_TEND'
+        : 'SCENE_05B_BREAK_PHASE_2';
     return {
       ok: true,
       choiceId: matched.id,
@@ -1891,8 +1891,8 @@ export class CutsceneDirector {
         }
       }
 
-      // 2) Translucent Continent Planet Earth + Shattered Moon (`SCENE_08C`) or Citadel Beacons (`SCENE_06`)
-      if (prop.kind === 'PLANETARY_EARTH_MOON_HOLOGRAM') {
+      // 2) Translucent Continent Planet far coast light (`SCENE_08C`) or Stack Beacons (`SCENE_06`)
+      if (prop.kind === 'COAST_LIGHT_PROJECTION') {
         const startOrigin = prop.originStart ? [...prop.originStart] : [...prop.position];
         const moonCenter = [
           startOrigin[0] + prop.moonOrbitRadius,
@@ -1901,7 +1901,7 @@ export class CutsceneDirector {
         ];
         this.activeHologramState = {
           propId: prop.propId,
-          mode: 'EARTH_MOON',
+          mode: 'COAST_LIGHT',
           narrativeBeatCaption: prop.narrativeBeatCaption,
           oceanShellOpacity: prop.oceanShellOpacity,
           continentColorHex: prop.continentColorHex,
@@ -1928,18 +1928,18 @@ export class CutsceneDirector {
           ),
         };
         if (this.renderer) {
-          this.renderer.hologramMode = 'EARTH_MOON';
+          this.renderer.hologramMode = 'COAST_LIGHT';
           if (this.renderer.hologramOrigin) {
             Vec3.copy(this.renderer.hologramOrigin, startOrigin);
           }
           this.renderer.vfx?.spawnElementalBurst?.(startOrigin, 'ice', 28);
         }
         this.totalMountedCount += 1;
-      } else if (prop.kind === 'CITADEL_BEACONS_HOLOGRAM') {
+      } else if (prop.kind === 'FLOOR_GLOW_PROJECTION') {
         const origin = [...prop.position];
         this.activeHologramState = {
           propId: prop.propId,
-          mode: 'BEACONS',
+          mode: 'FLOOR_GLOW',
           oceanShellOpacity: prop.oceanShellOpacity,
           continentColorHex: prop.continentColorHex,
           latitudeRingCount: prop.latitudeRingCount,
@@ -1954,7 +1954,7 @@ export class CutsceneDirector {
           beaconCount: prop.beaconCount || 8,
         };
         if (this.renderer) {
-          this.renderer.hologramMode = 'BEACONS';
+          this.renderer.hologramMode = 'FLOOR_GLOW';
           if (this.renderer.hologramOrigin) {
             Vec3.copy(this.renderer.hologramOrigin, origin);
           }
@@ -1994,7 +1994,7 @@ export class CutsceneDirector {
 
   /**
    * Advances per-beat smoothstep camera dolly/FOV breathing, speaker/listener beat-acting hooks,
-   * and 3D stage prop animations (rising Earth/Shattered Moon hologram, orbital rotation, Obelisk beam pulse).
+   * and 3D stage prop animations (rising Earth/Shattered Moon hologram, orbital rotation, Tide Door beam pulse).
    */
   update(dt) {
     const step = Math.max(0, Number(dt) || 0);
@@ -2039,7 +2039,7 @@ export class CutsceneDirector {
       ];
       h.earthYawRad += (h.earthSpinRadPerSec || 0.44) * step;
 
-      if (h.mode === 'EARTH_MOON') {
+      if (h.mode === 'COAST_LIGHT') {
         h.moonOrbitRad += (h.moonOrbitRadPerSec || 0.36) * step;
         const r = h.moonOrbitRadius || 1.02;
         h.moonCenter = [
@@ -2065,21 +2065,21 @@ export class CutsceneDirector {
 
     for (const p of this.activeProps) {
       p.pulseIntensity = 0.88 + 0.18 * Math.sin(this.elapsedSec * 3.6);
-      if (p.kind === 'PLANETARY_EARTH_MOON_HOLOGRAM' && this.activeHologramState) {
+      if (p.kind === 'COAST_LIGHT_PROJECTION' && this.activeHologramState) {
         p.currentPosition = [...this.activeHologramState.origin];
       }
     }
 
     for (const obj of this.activeThreeObjects) {
       const kind = obj.userData?.kind;
-      if (kind === 'PLANETARY_EARTH_MOON_HOLOGRAM' && this.activeHologramState) {
+      if (kind === 'COAST_LIGHT_PROJECTION' && this.activeHologramState) {
         obj.position?.set?.(
           this.activeHologramState.origin[0],
           this.activeHologramState.origin[1],
           this.activeHologramState.origin[2]
         );
         if (obj.rotation) obj.rotation.y = this.activeHologramState.earthYawRad;
-      } else if (kind === 'CITADEL_BEACONS_HOLOGRAM' && this.activeHologramState) {
+      } else if (kind === 'FLOOR_GLOW_PROJECTION' && this.activeHologramState) {
         if (obj.rotation) obj.rotation.y = this.activeHologramState.earthYawRad;
       }
     }
@@ -2247,7 +2247,7 @@ export class CutsceneDirector {
     game.playCutscene = function wrappedPlayCutscene(cutsceneSpec, onComplete, cameraShot = null) {
       const canonicalId = resolveCanonicalCutsceneId(cutsceneSpec);
       const keepHoloAfter =
-        canonicalId === 'SCENE_08C_EARTH_MOON_HOLOGRAM' || canonicalId === 'SCENE_06_ENDING_B_USURPER';
+        canonicalId === 'SCENE_08C_DAWN_CAUSEWAY' || canonicalId === 'SCENE_06_ENDING_BREAK';
       director.actors = game.sceneActors || director.actors;
       director.mountScene(canonicalId);
       const wrappedComplete = async (...args) => {

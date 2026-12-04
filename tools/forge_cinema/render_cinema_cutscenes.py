@@ -3,7 +3,7 @@
 Ebbsworn v46 — Apple GPU Metal + Three.js 0.187.0 PBR Cinema Cutscene Studio
 (`tools/forge_cinema/render_cinema_cutscenes.py`)
 
-Renders all 18 canonical story cutscenes (`SCENE_01_PROLOGUE_INTRO` .. `SCENE_08C_EARTH_MOON_HOLOGRAM`)
+Renders all 18 canonical story cutscenes (`SCENE_01_FALSE_LIGHT` .. `SCENE_08C_DAWN_CAUSEWAY`)
 through genuine Apple Metal WebGL2 + Three.js `0.187.0` `MeshPhysicalMaterial` PBR (`4096x4096`
 `PCFSoftShadowMap`, PMREM environment reflections, GTAO, UnrealBloom, SMAA, AgX tone mapping) at
 1.5x supersampled `1920x1080 -> 1280x720` @ `30 fps`, streaming lossless RGBA frames directly into
@@ -51,45 +51,45 @@ PHASE_B_CKPT_OUT = WORKSPACE / "build" / "audits" / "checkpoint_slice_b2_cinema.
 FFMPEG_BIN = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"
 
 ALL_18_SCENE_IDS = [
-    "SCENE_01_PROLOGUE_INTRO",
-    "SCENE_01_EXECUTION",
-    "SCENE_02_BLOODLINE_VOW",
-    "SCENE_03_PLAYER_DEATH_MIDCASTLE",
-    "SCENE_04A_THRONE_CONFRONTATION_FIRST",
-    "SCENE_04B_THRONE_CONFRONTATION_REBORN",
-    "SCENE_04C_THRONE_PLAYER_DEFEAT",
-    "SCENE_05_JOIN_ME_DISARM_PROMPT",
-    "SCENE_05A_ENDING_A_COMPLIANCE",
-    "SCENE_05B_REFUSE_JOIN_PHASE_2",
-    "SCENE_06_ENDING_B_USURPER",
-    "SCENE_07A_OBELISK_ACTIVATE",
-    "SCENE_07B_KUERO_INTRO",
-    "SCENE_07C_GORTOEL_INTRO",
-    "SCENE_07D_EALOSEUM",
-    "SCENE_08A_ZEROMECH_INTRO",
-    "SCENE_08B_ARCHARIN_REVEAL",
-    "SCENE_08C_EARTH_MOON_HOLOGRAM",
+    "SCENE_01_FALSE_LIGHT",
+    "SCENE_01B_BOARDING",
+    "SCENE_02_FIRST_EBB",
+    "SCENE_03_THE_FLOOD",
+    "SCENE_04A_LANTERN_FIRST",
+    "SCENE_04B_LANTERN_NEW_KEEPER",
+    "SCENE_04C_BLEACHED",
+    "SCENE_05_THE_LENS",
+    "SCENE_05A_ENDING_TEND",
+    "SCENE_05B_BREAK_PHASE_2",
+    "SCENE_06_ENDING_BREAK",
+    "SCENE_07A_TIDE_DOOR",
+    "SCENE_07B_TALLYWIFE",
+    "SCENE_07C_WINDLASS",
+    "SCENE_07D_BRINER",
+    "SCENE_08A_BELLMAN",
+    "SCENE_08B_THE_ROOT",
+    "SCENE_08C_DAWN_CAUSEWAY",
 ]
 
 SCENE_TITLES = {
-    "SCENE_01_PROLOGUE_INTRO": "01A • PROLOGUE: DARK KNIGHT ORDERED FORWARD",
-    "SCENE_01_EXECUTION": "01B • THE FALL OF AUSAR",
-    "SCENE_02_BLOODLINE_VOW": "02 • THE BLOODLINE VOW (20 YEARS LATER)",
-    "SCENE_03_PLAYER_DEATH_MIDCASTLE": "03 • A FALLEN SCION",
-    "SCENE_04A_THRONE_CONFRONTATION_FIRST": "04A • THRONE OF THE GOD KING",
-    "SCENE_04B_THRONE_CONFRONTATION_REBORN": "04B • RAIDRIAR REBORN",
-    "SCENE_04C_THRONE_PLAYER_DEFEAT": "04C • THRONE DEFEAT",
-    "SCENE_05_JOIN_ME_DISARM_PROMPT": "05 • DISARMED & JOIN ME OFFER",
-    "SCENE_05A_ENDING_A_COMPLIANCE": "05A • ENDING A: KNEEL IN FEALTY",
-    "SCENE_05B_REFUSE_JOIN_PHASE_2": "05B • RECLAIM SWORD & HELIO FURY",
-    "SCENE_06_ENDING_B_USURPER": "06 • ENDING B: USURPER & 8 BEACONS",
-    "SCENE_07A_OBELISK_ACTIVATE": "07A • OBELISK PLUNGE & SEAL BEAM",
-    "SCENE_07B_KUERO_INTRO": "07B • SOUL CELL I: KUERO",
-    "SCENE_07C_GORTOEL_INTRO": "07C • SOUL CELL II: GORTOEL",
-    "SCENE_07D_EALOSEUM": "07D • SOUL CELL III: EALOSEUM",
-    "SCENE_08A_ZEROMECH_INTRO": "08A • SYSTEMA ZERO MECH",
-    "SCENE_08B_ARCHARIN_REVEAL": "08B • ARCHARIN CRYO-POD AWAKENING",
-    "SCENE_08C_EARTH_MOON_HOLOGRAM": "08C • ENDING C: EARTH & SHATTERED MOON",
+    "SCENE_01_FALSE_LIGHT": "01A • PROLOGUE: SHINGLE REEVE ORDERED FORWARD",
+    "SCENE_01B_BOARDING": "01B • THE FALL OF AUSAR",
+    "SCENE_02_FIRST_EBB": "02 • THE EBB VOW (20 TIDES UNDER)",
+    "SCENE_03_THE_FLOOD": "03 • A FALLEN SCION",
+    "SCENE_04A_LANTERN_FIRST": "04A • THRONE OF THE KEEPER",
+    "SCENE_04B_LANTERN_NEW_KEEPER": "04B • RAIDRIAR REBORN",
+    "SCENE_04C_BLEACHED": "04C • THRONE DEFEAT",
+    "SCENE_05_THE_LENS": "05 • DISARMED & JOIN ME OFFER",
+    "SCENE_05A_ENDING_TEND": "05A • ENDING: TEND: KNEEL IN FEALTY",
+    "SCENE_05B_BREAK_PHASE_2": "05B • BREAK THE LENS & HELIO FURY",
+    "SCENE_06_ENDING_BREAK": "06 • ENDING: BREAK: LENS-BREAKER & 8 BEACONS",
+    "SCENE_07A_TIDE_DOOR": "07A • TIDE DOOR PLUNGE & SEAL BEAM",
+    "SCENE_07B_TALLYWIFE": "07B • THROAT VAULT I: KUERO",
+    "SCENE_07C_WINDLASS": "07C • THROAT VAULT II: GORTOEL",
+    "SCENE_07D_BRINER": "07D • THROAT VAULT III: EALOSEUM",
+    "SCENE_08A_BELLMAN": "08A • SYSTEMA BELLMAN",
+    "SCENE_08B_THE_ROOT": "08B • ARCHARIN CRYO-POD AWAKENING",
+    "SCENE_08C_DAWN_CAUSEWAY": "08C • ENDING: THE ROOT: EARTH & SHATTERED MOON",
 }
 
 MIME_BY_EXT = {
@@ -232,7 +232,7 @@ class CinemaPipeState:
                 raise RuntimeError(f"ffmpeg failed on {sid}: {stderr_bytes.decode('utf-8', errors='replace')}")
 
             os.replace(self.tmp_mp4, self.final_mp4)
-            if sid not in ("SCENE_01_PROLOGUE_INTRO", "SCENE_01_EXECUTION", "SCENE_02_BLOODLINE_VOW"):
+            if sid not in ("SCENE_01_FALSE_LIGHT", "SCENE_01B_BOARDING", "SCENE_02_FIRST_EBB"):
                 PHASE_B_VIDEO_ONLY_DIR.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(self.final_mp4, PHASE_B_VIDEO_ONLY_DIR / f"{sid}.mp4")
             size_bytes = self.final_mp4.stat().st_size
@@ -395,7 +395,7 @@ def build_showcase_sheets(
         x0 = pad + c * (tw + pad)
         y0 = hdr_h + pad + r * (th + pad)
         samples = captured_samples.get(sid, {})
-        pick_key = "climax" if sid in ("SCENE_01_PROLOGUE_INTRO", "SCENE_05_JOIN_ME_DISARM_PROMPT", "SCENE_06_ENDING_B_USURPER", "SCENE_07A_OBELISK_ACTIVATE", "SCENE_08C_EARTH_MOON_HOLOGRAM") else "mid"
+        pick_key = "climax" if sid in ("SCENE_01_FALSE_LIGHT", "SCENE_05_THE_LENS", "SCENE_06_ENDING_BREAK", "SCENE_07A_TIDE_DOOR", "SCENE_08C_DAWN_CAUSEWAY") else "mid"
         rgb = samples.get(pick_key) if samples.get(pick_key) is not None else samples.get("mid")
         if rgb is not None:
             tile = Image.fromarray(rgb).resize((tw, th), Image.Resampling.LANCZOS)
@@ -413,16 +413,16 @@ def build_showcase_sheets(
 
     # 2. Multi-Beat Story Progression Contact Sheet (Start -> Middle -> Climax across 10 Key Narrative Scenes)
     key_scenes = [
-        "SCENE_01_PROLOGUE_INTRO",
-        "SCENE_01_EXECUTION",
-        "SCENE_02_BLOODLINE_VOW",
-        "SCENE_05_JOIN_ME_DISARM_PROMPT",
-        "SCENE_05A_ENDING_A_COMPLIANCE",
-        "SCENE_05B_REFUSE_JOIN_PHASE_2",
-        "SCENE_06_ENDING_B_USURPER",
-        "SCENE_07A_OBELISK_ACTIVATE",
-        "SCENE_08B_ARCHARIN_REVEAL",
-        "SCENE_08C_EARTH_MOON_HOLOGRAM",
+        "SCENE_01_FALSE_LIGHT",
+        "SCENE_01B_BOARDING",
+        "SCENE_02_FIRST_EBB",
+        "SCENE_05_THE_LENS",
+        "SCENE_05A_ENDING_TEND",
+        "SCENE_05B_BREAK_PHASE_2",
+        "SCENE_06_ENDING_BREAK",
+        "SCENE_07A_TIDE_DOOR",
+        "SCENE_08B_THE_ROOT",
+        "SCENE_08C_DAWN_CAUSEWAY",
     ]
     bw, bh = 384, 216
     b_cols = 6  # 2 scenes per row x 3 beats each = 6 columns x 5 rows!

@@ -5,14 +5,14 @@
   "completedAt": "2026-12-02T23:53:00-07:00",
   "gatePassed": true,
   "canonicalBeatDurationsSec": {
-    "SCENE_01_PROLOGUE_INTRO": [10.2917, 9.7917, 5.0, 5.2917, 4.5],
-    "SCENE_01_EXECUTION": [3.0, 3.875, 3.75, 4.75],
-    "SCENE_02_BLOODLINE_VOW": [2.25, 2.25, 4.5]
+    "SCENE_01_FALSE_LIGHT": [10.2917, 9.7917, 5.0, 5.2917, 4.5],
+    "SCENE_01B_BOARDING": [3.0, 3.875, 3.75, 4.75],
+    "SCENE_02_FIRST_EBB": [2.25, 2.25, 4.5]
   },
   "canonicalVideoDurationsSec": {
-    "SCENE_01_PROLOGUE_INTRO": 34.875,
-    "SCENE_01_EXECUTION": 15.375,
-    "SCENE_02_BLOODLINE_VOW": 9.0
+    "SCENE_01_FALSE_LIGHT": 34.875,
+    "SCENE_01B_BOARDING": 15.375,
+    "SCENE_02_FIRST_EBB": 9.0
   },
   "sceneClockSyncSpec": {
     "holdSec": 0.008,
@@ -26,7 +26,7 @@
     "endGuardSec": 0.02
   },
   "cinemaAudioTransitions": {
-    "SCENE_01_PROLOGUE_INTRO": {
+    "SCENE_01_FALSE_LIGHT": {
       "headFadeSec": 0.18,
       "tailFadeSec": 0.28,
       "leadInSec": 0.25,
@@ -35,7 +35,7 @@
       "nextNodeId": "NODE_00",
       "nextInCombat": true
     },
-    "SCENE_01_EXECUTION": {
+    "SCENE_01B_BOARDING": {
       "headFadeSec": 0.2,
       "tailFadeSec": 0.32,
       "leadInSec": 0.32,
@@ -44,7 +44,7 @@
       "nextZone": "citadel_wind",
       "nextInCombat": false
     },
-    "SCENE_02_BLOODLINE_VOW": {
+    "SCENE_02_FIRST_EBB": {
       "headFadeSec": 0.25,
       "tailFadeSec": 0.25,
       "leadInSec": 0.25,
@@ -55,12 +55,12 @@
     }
   },
   "tutorialContinuity": {
-    "node00Prewarm": ["SCENE_01_PROLOGUE_INTRO", "track_10"],
-    "enragePrewarm": ["SCENE_01_EXECUTION", "track_02"],
+    "node00Prewarm": ["SCENE_01_FALSE_LIGHT", "track_10"],
+    "enragePrewarm": ["SCENE_01B_BOARDING", "track_02"],
     "prologueDisarmPendingSec": 0.8,
     "prologueDisarmExecutionJCutAtSec": 0.6,
     "prologueDisarmExecutionJCutFadeSec": 0.2,
-    "bloodlineCardStagePrewarm": ["SCENE_02_BLOODLINE_VOW", "track_05"],
+    "bloodlineCardStagePrewarm": ["SCENE_02_FIRST_EBB", "track_05"],
     "node01AfterBloodlineVow": {
       "reuseStagedScene": true,
       "skipWalk": false

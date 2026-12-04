@@ -4074,13 +4074,13 @@
     },
     {
       "priority": 2,
-      "target": "Dark Dungeon / Soul-Cell Midtone Fill (`NODE_13`, `NODE_15..17`)",
+      "target": "Dark Throat / Soul-Cell Midtone Fill (`NODE_13`, `NODE_15..17`)",
       "evidence": "Lowest-luminance arena cells show elevated crushedShadowPct up to 1.2% in deep vaults",
       "recommendation": "Lift subtle cyan/amber point-light bounce in deep dungeon vaults by +8-12% to preserve chiseled stone micro-relief readability on mobile OLED displays at 50% brightness."
     },
     {
       "priority": 3,
-      "target": "Endgame Sci-Fi Two-Tone Chamfer Contrast (`siris_arm_08` Omega & `siris_arm_09` Dark Mech)",
+      "target": "Endgame Sci-Fi Two-Tone Chamfer Contrast (`siris_arm_08` Omega & `siris_arm_09` Drowned Bellman)",
       "evidence": "Turntable meanQualityScore100=98.5 (maxSurfaceHighlightClipPct=0.0130% < 1.2%)",
       "recommendation": "Add brushed titanium-silver (#9ABED4) and gunmetal-crimson (#A82842) bevel borders on Sets 08 & 09 to match Sets 01-07's crisp silhouette edge density."
     },

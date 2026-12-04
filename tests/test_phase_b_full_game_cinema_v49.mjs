@@ -289,7 +289,7 @@ test("1. All 18 canonical cutscenes enroll in NATIVE_AUDIO_VIDEO_SCENES + CINEMA
 /* 2. Clean Subtitles Across All 18 Scenes & SCENE_08C Hologram Parity        */
 /* -------------------------------------------------------------------------- */
 
-test("2. Pure-action/camera/fade beats render empty subtitles with zero titleCard leaks, while dialogue beats and SCENE_08C 'Look at what he guards...' render crisply", (t) => {
+test("2. Pure-action/camera/fade beats render empty subtitles with zero titleCard leaks, while dialogue beats and SCENE_08C 'Another light, further up the coast...' render crisply", (t) => {
   const { uiRoot } = createMockDOM();
   const player = new CutscenePlayer({
     audio: {
@@ -309,7 +309,7 @@ test("2. Pure-action/camera/fade beats render empty subtitles with zero titleCar
   player.mount(uiRoot);
 
   // Pure-action scenes SCENE_03 and SCENE_07A must render "" on every beat
-  for (const pureActionId of ["SCENE_03_PLAYER_DEATH_MIDCASTLE", "SCENE_07A_OBELISK_ACTIVATE"]) {
+  for (const pureActionId of ["SCENE_03_THE_FLOOD", "SCENE_07A_TIDE_DOOR"]) {
     const comp = compileCutsceneForUI({ ...CUTSCENES[pureActionId], titleCard: "SHOULD_NEVER_LEAK" });
     player.playScene(comp);
     for (let b = 0; b < comp.lines.length; b += 1) {
@@ -321,16 +321,16 @@ test("2. Pure-action/camera/fade beats render empty subtitles with zero titleCar
 
   // Opening action beats on 04C, 05, 05A, 05B, 06, 07B, 07C, 08A, 08B, 08C must render ""
   for (const sid of [
-    "SCENE_04C_THRONE_PLAYER_DEFEAT",
-    "SCENE_05_JOIN_ME_DISARM_PROMPT",
-    "SCENE_05A_ENDING_A_COMPLIANCE",
-    "SCENE_05B_REFUSE_JOIN_PHASE_2",
-    "SCENE_06_ENDING_B_USURPER",
-    "SCENE_07B_KUERO_INTRO",
-    "SCENE_07C_GORTOEL_INTRO",
-    "SCENE_08A_ZEROMECH_INTRO",
-    "SCENE_08B_ARCHARIN_REVEAL",
-    "SCENE_08C_EARTH_MOON_HOLOGRAM",
+    "SCENE_04C_BLEACHED",
+    "SCENE_05_THE_LENS",
+    "SCENE_05A_ENDING_TEND",
+    "SCENE_05B_BREAK_PHASE_2",
+    "SCENE_06_ENDING_BREAK",
+    "SCENE_07B_TALLYWIFE",
+    "SCENE_07C_WINDLASS",
+    "SCENE_08A_BELLMAN",
+    "SCENE_08B_THE_ROOT",
+    "SCENE_08C_DAWN_CAUSEWAY",
   ]) {
     const comp = compileCutsceneForUI(CUTSCENES[sid]);
     player.playScene(comp);
@@ -338,27 +338,27 @@ test("2. Pure-action/camera/fade beats render empty subtitles with zero titleCar
     assert.equal(b0Text, "", `${sid} action beat 0 must render empty subtitle, got "${b0Text}"`);
   }
 
-  // SCENE_08C: Beat 0 "", Beat 1 Archarin, Beat 2 Siris, Final Hologram Beat "Look at what he guards..."
-  const c08c = compileCutsceneForUI(CUTSCENES.SCENE_08C_EARTH_MOON_HOLOGRAM);
-  const sched08c = compileCinemaVideoBeatSchedule("SCENE_08C_EARTH_MOON_HOLOGRAM");
-  assert.equal(sched08c.beats[sched08c.beats.length - 1].subtitle, "Look at what he guards...");
+  // SCENE_08C: Beat 0 "", Beat 1 the Cantor, Beat 2 Renn, Final Hologram Beat "Another light, further up the coast..."
+  const c08c = compileCutsceneForUI(CUTSCENES.SCENE_08C_DAWN_CAUSEWAY);
+  const sched08c = compileCinemaVideoBeatSchedule("SCENE_08C_DAWN_CAUSEWAY");
+  assert.equal(sched08c.beats[sched08c.beats.length - 1].subtitle, "Another light, further up the coast...");
 
   player.playScene(c08c);
   assert.equal(player.el.querySelector(".ib-subtitle-text")?.textContent, "");
   player.advanceBeat();
-  assert.match(player.el.querySelector(".ib-subtitle-text")?.textContent || "", /My Master\.\.\. will avenge me/i);
-  assert.match(player.el.querySelector(".ib-subtitle-pangean")?.textContent || "", /Dominus meus/i);
+  assert.match(player.el.querySelector(".ib-subtitle-text")?.textContent || "", /there is always another light/i);
+  assert.match(player.el.querySelector(".ib-subtitle-pangean")?.textContent || "", /skar-harr lum ve/i);
   player.advanceBeat();
-  assert.match(player.el.querySelector(".ib-subtitle-text")?.textContent || "", /Tell him I'll be waiting/i);
+  assert.match(player.el.querySelector(".ib-subtitle-text")?.textContent || "", /Then I'll walk/i);
   player.advanceBeat();
-  assert.equal(player.el.querySelector(".ib-subtitle-text")?.textContent, "Look at what he guards...");
+  assert.equal(player.el.querySelector(".ib-subtitle-text")?.textContent, "Another light, further up the coast...");
 });
 
 /* -------------------------------------------------------------------------- */
 /* 3. SCENE_05 Interactive Choice Lock & Smooth 220ms Fade Into 05A / 05B     */
 /* -------------------------------------------------------------------------- */
 
-test("3. SCENE_05_JOIN_ME_DISARM_PROMPT locks onto [data-cutscene-choice-bar] on Beat 2 and vid.ended without auto-completing, and fades stopSceneMaster(0.22) on Join / Reclaim", async (t) => {
+test("3. SCENE_05_THE_LENS locks onto [data-cutscene-choice-bar] on Beat 2 and vid.ended without auto-completing, and fades stopSceneMaster(0.22) on Join / Reclaim", async (t) => {
   const { doc, uiRoot } = createMockDOM();
   const origCreate = doc.createElement.bind(doc);
   doc.createElement = (tag) => {
@@ -395,7 +395,7 @@ test("3. SCENE_05_JOIN_ME_DISARM_PROMPT locks onto [data-cutscene-choice-bar] on
   player.mount(uiRoot);
 
   // Play compiled SCENE_05 and simulate <video> reaching end -> locks onto choice bar without firing CUTSCENE_COMPLETE!
-  const compiled05 = compileCutsceneForUI(CUTSCENES.SCENE_05_JOIN_ME_DISARM_PROMPT);
+  const compiled05 = compileCutsceneForUI(CUTSCENES.SCENE_05_THE_LENS);
   player.playScene(compiled05);
   stopFadeCalls.length = 0;
   emittedActions.length = 0;
@@ -416,36 +416,36 @@ test("3. SCENE_05_JOIN_ME_DISARM_PROMPT locks onto [data-cutscene-choice-bar] on
 
   const choiceBar = player.el.querySelector('[data-cutscene-choice-bar="true"]');
   assert.ok(choiceBar, "Expected [data-cutscene-choice-bar='true'] to stay mounted and visible");
-  const joinBtn = choiceBar.querySelector('[data-cutscene-choice="CHOICE_JOIN_RAIDRIAR"]');
-  const fightBtn = choiceBar.querySelector('[data-cutscene-choice="CHOICE_RECLAIM_SWORD"]');
-  assert.ok(joinBtn && fightBtn);
-  assert.equal(joinBtn.textContent, "JOIN THE GOD KING");
-  assert.equal(fightBtn.textContent, "RECLAIM SWORD");
+  const tendBtn = choiceBar.querySelector('[data-cutscene-choice="CHOICE_TEND_LIGHT"]');
+  const fightBtn = choiceBar.querySelector('[data-cutscene-choice="CHOICE_BREAK_LENS"]');
+  assert.ok(tendBtn && fightBtn);
+  assert.equal(tendBtn.textContent, "TEND THE LIGHT");
+  assert.equal(fightBtn.textContent, "BREAK THE LENS");
 
-  // Click "JOIN THE GOD KING" -> fades stopSceneMaster(0.22) and emits THRONE_CHOICE_JOIN!
+  // Click "TEND THE LIGHT" -> fades stopSceneMaster(0.22) and emits LENS_CHOICE_TEND!
   stopFadeCalls.length = 0;
-  joinBtn.dispatchEvent({ type: "click" });
+  tendBtn.dispatchEvent({ type: "click" });
   assert.ok(stopFadeCalls.some((f) => Math.abs(f - 0.22) < 1e-4), `Expected stopSceneMaster(0.22), got ${stopFadeCalls}`);
-  assert.ok(emittedActions.some((e) => e.act === "THRONE_CHOICE_JOIN"));
+  assert.ok(emittedActions.some((e) => e.act === "LENS_CHOICE_TEND"));
 
-  // Re-mount SCENE_05 and click "RECLAIM SWORD" -> fades stopSceneMaster(0.22) and emits THRONE_CHOICE_FIGHT!
-  player.playScene(CUTSCENES.SCENE_05_JOIN_ME_DISARM_PROMPT);
+  // Re-mount SCENE_05 and click "BREAK THE LENS" -> fades stopSceneMaster(0.22) and emits LENS_CHOICE_BREAK!
+  player.playScene(CUTSCENES.SCENE_05_THE_LENS);
   player.advanceBeat();
   player.advanceBeat(); // Beat 2 choice bar
   stopFadeCalls.length = 0;
   emittedActions.length = 0;
-  const fightBtn2 = player.el.querySelector('[data-cutscene-choice="CHOICE_RECLAIM_SWORD"]');
+  const fightBtn2 = player.el.querySelector('[data-cutscene-choice="CHOICE_BREAK_LENS"]');
   assert.ok(fightBtn2);
   fightBtn2.dispatchEvent({ type: "click" });
   assert.ok(stopFadeCalls.some((f) => Math.abs(f - 0.22) < 1e-4));
-  assert.ok(emittedActions.some((e) => e.act === "THRONE_CHOICE_FIGHT"));
+  assert.ok(emittedActions.some((e) => e.act === "LENS_CHOICE_BREAK"));
 });
 
 /* -------------------------------------------------------------------------- */
 /* 4. NODE_10..18 Pre-Warms, Boss J/L-Cuts & Zero Duplicate VO w/ Director    */
 /* -------------------------------------------------------------------------- */
 
-test("4. NODE_10..NODE_18 pre-warm cutscene masters + boss tracks, preserve ambience zones, J-cut Zero Mech -> SCENE_08B -> Archarin -> SCENE_08C -> Credits, and suppress duplicate CutsceneDirector VO", async (t) => {
+test("4. NODE_10..NODE_18 pre-warm cutscene masters + boss tracks, preserve ambience zones, J-cut Bellman -> SCENE_08B -> the Cantor -> SCENE_08C -> Credits, and suppress duplicate CutsceneDirector VO", async (t) => {
   const { canvas, uiRoot } = createMockDOM();
   const storage = new Map();
   const game = new InfinityBladeGame({
@@ -495,24 +495,24 @@ test("4. NODE_10..NODE_18 pre-warm cutscene masters + boss tracks, preserve ambi
   game.slot.prologueCompleted = true;
   game.slot.bloodline = 2;
 
-  // 1) NODE_10 & NODE_11 Throne Sanctuary pre-warms + Raidriar SCENE_04A -> track_11 J-cut + astral_hall continuity
+  // 1) NODE_10 & NODE_11 Lantern Room pre-warms + the Keeper SCENE_04A -> track_11 J-cut + astral_hall continuity
   await game.enterNode("NODE_10", { autoEngage: false, skipWalk: true });
-  assert.ok(prewarmedScenes.includes("SCENE_04A_THRONE_CONFRONTATION_FIRST"));
+  assert.ok(prewarmedScenes.includes("SCENE_04A_LANTERN_FIRST"));
   assert.ok(prewarmedTracks.includes("track_10") && prewarmedTracks.includes("track_11"));
 
   await game.enterNode("NODE_11", { autoEngage: false, skipWalk: true });
-  assert.ok(prewarmedScenes.includes("SCENE_04C_THRONE_PLAYER_DEFEAT"));
-  assert.ok(prewarmedScenes.includes("SCENE_05_JOIN_ME_DISARM_PROMPT"));
+  assert.ok(prewarmedScenes.includes("SCENE_04C_BLEACHED"));
+  assert.ok(prewarmedScenes.includes("SCENE_05_THE_LENS"));
 
   singleLineVoCalls.length = 0;
   game.ui.emit("ENGAGE_TITAN", {});
   await new Promise((r) => setTimeout(r, 25));
-  assert.equal(game.activeCutsceneCompiled?.id, "SCENE_04A_THRONE_CONFRONTATION_FIRST");
+  assert.equal(game.activeCutsceneCompiled?.id, "SCENE_04A_LANTERN_FIRST");
   assert.equal(game.audio.currentAmbienceZone, "astral_hall");
   for (let i = 0; i < 12; i += 1) game.stepFrame(FIXED_DT);
   assert.equal(singleLineVoCalls.length, 0, "Attached CutsceneDirector must not fire duplicate playVoiceLine during native cutscene");
 
-  // Simulate SCENE_04A tail -> 260ms track_11 J-cut -> seamless Raidriar combat entry!
+  // Simulate SCENE_04A tail -> 260ms track_11 J-cut -> seamless the Keeper combat entry!
   const vid04a = game.ui.cutscenePlayer._videoEl;
   vid04a.duration = 20.833;
   vid04a.currentTime = 20.62;
@@ -522,23 +522,23 @@ test("4. NODE_10..NODE_18 pre-warm cutscene masters + boss tracks, preserve ambi
   game.ui.emit("CUTSCENE_COMPLETE", {});
   await new Promise((r) => setTimeout(r, 25));
   assert.equal(game.phase, "COMBAT");
-  assert.equal(musicCalls.filter((m) => m.tid === "track_11").length, 1, "track_11 must continue seamlessly into Raidriar duel without restart");
+  assert.equal(musicCalls.filter((m) => m.tid === "track_11").length, 1, "track_11 must continue seamlessly into the Keeper duel without restart");
 
-  // 2) NODE_14A Obelisk + Soul Cells NODE_15 (Kuero), NODE_16 (Gortoel), NODE_17 (Ealoseum) -> dungeon_braziers continuity
+  // 2) NODE_14A Tide Door + Throat vaults NODE_15 (the Tallywife), NODE_16 (the Windlass), NODE_17 (the Briner) -> dungeon_braziers continuity
   game.slot.itemProgress.wpn_43.owned = true;
   game.slot.equipped.weapon = "wpn_43";
   await game.enterNode("NODE_14A", { autoEngage: false, skipWalk: true });
-  assert.ok(prewarmedScenes.includes("SCENE_07A_OBELISK_ACTIVATE"));
+  assert.ok(prewarmedScenes.includes("SCENE_07A_TIDE_DOOR"));
   game.handleCollectWorldLoot("obelisk_14a", "obelisk");
-  assert.equal(game.activeCutsceneCompiled?.id, "SCENE_07A_OBELISK_ACTIVATE");
+  assert.equal(game.activeCutsceneCompiled?.id, "SCENE_07A_TIDE_DOOR");
   assert.equal(game.audio.currentAmbienceZone, "dungeon_braziers");
   game.ui.emit("CUTSCENE_COMPLETE", {});
   await new Promise((r) => setTimeout(r, 20));
 
   for (const [cellNode, expectedScene, expectedTrack] of [
-    ["NODE_15", "SCENE_07B_KUERO_INTRO", "track_06"],
-    ["NODE_16", "SCENE_07C_GORTOEL_INTRO", "track_08"],
-    ["NODE_17", "SCENE_07D_EALOSEUM", "track_08"],
+    ["NODE_15", "SCENE_07B_TALLYWIFE", "track_06"],
+    ["NODE_16", "SCENE_07C_WINDLASS", "track_08"],
+    ["NODE_17", "SCENE_07D_BRINER", "track_08"],
   ]) {
     await game.enterNode(cellNode, { autoEngage: false, skipWalk: true });
     assert.ok(prewarmedScenes.includes(expectedScene), `${cellNode} must pre-warm ${expectedScene}`);
@@ -560,34 +560,34 @@ test("4. NODE_10..NODE_18 pre-warm cutscene masters + boss tracks, preserve ambi
     game.slot.soulCellsCleared[cellNode === "NODE_15" ? "kuero" : cellNode === "NODE_16" ? "gortoel" : "ealoseum"] = true;
   }
 
-  // 3) NODE_18 Rebirth Chamber: SCENE_08A -> Zero Mech -> 220ms SCENE_08B J-cut -> Archarin -> SCENE_08C -> Credits track_11!
+  // 3) NODE_18 Root: SCENE_08A -> Bellman -> 220ms SCENE_08B J-cut -> the Cantor -> SCENE_08C -> Credits track_11!
   await game.enterNode("NODE_18", { autoEngage: false, skipWalk: true });
-  assert.ok(prewarmedScenes.includes("SCENE_08A_ZEROMECH_INTRO"));
-  assert.ok(prewarmedScenes.includes("SCENE_08B_ARCHARIN_REVEAL"));
-  assert.ok(prewarmedScenes.includes("SCENE_08C_EARTH_MOON_HOLOGRAM"));
+  assert.ok(prewarmedScenes.includes("SCENE_08A_BELLMAN"));
+  assert.ok(prewarmedScenes.includes("SCENE_08B_THE_ROOT"));
+  assert.ok(prewarmedScenes.includes("SCENE_08C_DAWN_CAUSEWAY"));
 
   game.ui.emit("ENGAGE_TITAN", {});
   await new Promise((r) => setTimeout(r, 20));
-  assert.equal(game.activeCutsceneCompiled?.id, "SCENE_08A_ZEROMECH_INTRO");
+  assert.equal(game.activeCutsceneCompiled?.id, "SCENE_08A_BELLMAN");
   assert.equal(game.audio.currentAmbienceZone, "astral_hall");
   game.ui.emit("CUTSCENE_COMPLETE", {});
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(game.combatFSM.titan.id, "titan_28");
 
-  // Slay Zero Mech -> fires 220ms SCENE_08B J-cut before spawning Archarin!
+  // Slay Bellman -> fires 220ms SCENE_08B J-cut before spawning the Cantor!
   masterStarts.length = 0;
   game.combatFSM._enterBreakWindow("PARRY_BREAK", 3.0, 6);
   game.combatFSM.titan.hp = 5;
   game.combatFSM.handleIntent({ type: "SLASH_SWIPE", dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   game.advanceTime(2.90);
   await new Promise((r) => setTimeout(r, 25));
-  assert.equal(game.activeCutsceneCompiled?.id, "SCENE_08B_ARCHARIN_REVEAL");
+  assert.equal(game.activeCutsceneCompiled?.id, "SCENE_08B_THE_ROOT");
   assert.ok(
-    masterStarts.some((s) => s.id === "SCENE_08B_ARCHARIN_REVEAL" && Math.abs((s.opts?.fadeInSec ?? 0) - 0.22) < 1e-3),
-    "Expected 220ms SCENE_08B_ARCHARIN_REVEAL J-cut on Zero Mech defeat"
+    masterStarts.some((s) => s.id === "SCENE_08B_THE_ROOT" && Math.abs((s.opts?.fadeInSec ?? 0) - 0.22) < 1e-3),
+    "Expected 220ms SCENE_08B_THE_ROOT J-cut on Bellman defeat"
   );
 
-  // Slay Archarin -> SCENE_08C tail J-cuts track_11 -> Credits continues track_11 seamlessly with 0 restarts!
+  // Slay the Cantor -> SCENE_08C tail J-cuts track_11 -> Credits continues track_11 seamlessly with 0 restarts!
   game.ui.emit("CUTSCENE_COMPLETE", {});
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(game.combatFSM.titan.id, "titan_08");
@@ -597,7 +597,7 @@ test("4. NODE_10..NODE_18 pre-warm cutscene masters + boss tracks, preserve ambi
   game.advanceTime(2.90);
   await new Promise((r) => setTimeout(r, 20));
   await game.continueAfterVictoryModal();
-  assert.equal(game.activeCutsceneCompiled?.id, "SCENE_08C_EARTH_MOON_HOLOGRAM");
+  assert.equal(game.activeCutsceneCompiled?.id, "SCENE_08C_DAWN_CAUSEWAY");
 
   const vid08c = game.ui.cutscenePlayer._videoEl;
   vid08c.duration = 17.333;

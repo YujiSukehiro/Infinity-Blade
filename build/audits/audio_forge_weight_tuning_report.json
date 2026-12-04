@@ -26,11 +26,11 @@
     "meanWer": 0.15,
     "lines": [
       {
-        "id": "vo_01_prologue_challenge",
-        "speakerProfileId": "PROLOGUE_ANCESTOR",
-        "spokenText": "God King! Your tyranny ends today!",
+        "id": "vo_01_mate_chart_shows_nothing",
+        "speakerProfileId": "WREN_MATE",
+        "spokenText": "Pilot. The chart shows nothing on that bearing.",
         "durationSec": 2.676,
-        "lineId": "vo_01_prologue_challenge",
+        "lineId": "vo_01_mate_chart_shows_nothing",
         "postAacMaxAbsSample": 0.642776,
         "pcmDurationSec": 2.6762,
         "selection": {
@@ -54,11 +54,11 @@
         }
       },
       {
-        "id": "vo_02_prologue_sacrifice_whisper",
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
-        "spokenText": "A worthy sacrifice... not yet.",
+        "id": "vo_02_reeve_sea_collects",
+        "speakerProfileId": "KEEPER_VOICE",
+        "spokenText": "Wreck-taker. The sea collects its debt.",
         "durationSec": 2.64,
-        "lineId": "vo_02_prologue_sacrifice_whisper",
+        "lineId": "vo_02_reeve_sea_collects",
         "postAacMaxAbsSample": 0.677571,
         "pcmDurationSec": 2.64,
         "selection": {
@@ -82,11 +82,11 @@
         }
       },
       {
-        "id": "vo_03_cliff_avenge_vow",
-        "speakerProfileId": "SIRIS_DESCENDANT",
-        "spokenText": "Father, I will avenge you.",
+        "id": "vo_03_renn_two_hundred_twelve",
+        "speakerProfileId": "HERO_PILOT",
+        "spokenText": "Two hundred and twelve. Start again.",
         "durationSec": 2.48,
-        "lineId": "vo_03_cliff_avenge_vow",
+        "lineId": "vo_03_renn_two_hundred_twelve",
         "postAacMaxAbsSample": 0.665388,
         "pcmDurationSec": 2.48,
         "selection": {
@@ -110,11 +110,11 @@
         }
       },
       {
-        "id": "vo_04_titan_taunt_lamb",
-        "speakerProfileId": "TITAN_KNIGHT_TAUNT",
-        "spokenText": "Another lamb for the Master!",
+        "id": "vo_04_wrecker_bark_wreck_taker",
+        "speakerProfileId": "WRECKER_BARK",
+        "spokenText": "Wreck-taker! Come on, wreck-taker!",
         "durationSec": 1.689,
-        "lineId": "vo_04_titan_taunt_lamb",
+        "lineId": "vo_04_wrecker_bark_wreck_taker",
         "postAacMaxAbsSample": 0.645101,
         "pcmDurationSec": 1.6889,
         "selection": {
@@ -138,11 +138,11 @@
         }
       },
       {
-        "id": "vo_05_titan_taunt_stones",
-        "speakerProfileId": "TITAN_KNIGHT_TAUNT",
-        "spokenText": "Your blood will stain these stones.",
+        "id": "vo_05_wrecker_bark_flood_coming",
+        "speakerProfileId": "WRECKER_BARK",
+        "spokenText": "Flood's coming! The sea sinks you.",
         "durationSec": 2.84,
-        "lineId": "vo_05_titan_taunt_stones",
+        "lineId": "vo_05_wrecker_bark_flood_coming",
         "postAacMaxAbsSample": 0.812229,
         "pcmDurationSec": 2.84,
         "selection": {
@@ -166,11 +166,11 @@
         }
       },
       {
-        "id": "vo_06_titan_taunt_mortal",
-        "speakerProfileId": "TITAN_KNIGHT_TAUNT",
-        "spokenText": "No mortal passes here!",
+        "id": "vo_06_wrecker_bark_no_name",
+        "speakerProfileId": "WRECKER_BARK",
+        "spokenText": "No name, no debt!",
         "durationSec": 2.0,
-        "lineId": "vo_06_titan_taunt_mortal",
+        "lineId": "vo_06_wrecker_bark_no_name",
         "postAacMaxAbsSample": 0.663092,
         "pcmDurationSec": 2.0,
         "selection": {
@@ -194,11 +194,11 @@
         }
       },
       {
-        "id": "vo_07_titan_taunt_die",
-        "speakerProfileId": "TITAN_KNIGHT_TAUNT",
+        "id": "vo_07_wrecker_bark_come_drowned",
+        "speakerProfileId": "WRECKER_BARK",
         "spokenText": "Come then, little knight, die!",
         "durationSec": 2.36,
-        "lineId": "vo_07_titan_taunt_die",
+        "lineId": "vo_07_wrecker_bark_come_drowned",
         "postAacMaxAbsSample": 0.679866,
         "pcmDurationSec": 2.36,
         "selection": {
@@ -222,11 +222,11 @@
         }
       },
       {
-        "id": "vo_08_raidriar_cycle",
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
-        "spokenText": "So, the cycle continues. Your bloodline has grown strong... yet you remain mortal.",
+        "id": "vo_08_keeper_youre_early",
+        "speakerProfileId": "KEEPER_VOICE",
+        "spokenText": "Come in, drowned one. Have you counted right? You're early. The sea usually takes longer to send the bill.",
         "durationSec": 5.417,
-        "lineId": "vo_08_raidriar_cycle",
+        "lineId": "vo_08_keeper_youre_early",
         "postAacMaxAbsSample": 0.765511,
         "pcmDurationSec": 5.4171,
         "selection": {
@@ -250,11 +250,11 @@
         }
       },
       {
-        "id": "vo_09_siris_reign_ends",
-        "speakerProfileId": "SIRIS_DESCENDANT",
-        "spokenText": "Today your reign ends, God King!",
+        "id": "vo_09_renn_steering_at_you",
+        "speakerProfileId": "HERO_PILOT",
+        "spokenText": "Today your reign ends, Keeper!",
         "durationSec": 3.2,
-        "lineId": "vo_09_siris_reign_ends",
+        "lineId": "vo_09_renn_steering_at_you",
         "postAacMaxAbsSample": 0.693326,
         "pcmDurationSec": 3.2,
         "selection": {
@@ -278,11 +278,11 @@
         }
       },
       {
-        "id": "vo_10_raidriar_kill_a_god",
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
-        "spokenText": "It is not for one such as you to kill a god. Come!",
+        "id": "vo_10_keeper_choose_where",
+        "speakerProfileId": "KEEPER_VOICE",
+        "spokenText": "The sea was always going to have them. I only choose where. Eyes to the light!",
         "durationSec": 3.583,
-        "lineId": "vo_10_raidriar_kill_a_god",
+        "lineId": "vo_10_keeper_choose_where",
         "postAacMaxAbsSample": 0.698807,
         "pcmDurationSec": 3.5826,
         "selection": {
@@ -306,11 +306,11 @@
         }
       },
       {
-        "id": "vo_11_siris_how_killed_you",
-        "speakerProfileId": "SIRIS_DESCENDANT",
-        "spokenText": "How?! I killed you with my own hands!",
+        "id": "vo_11_renn_marl_is_dead",
+        "speakerProfileId": "HERO_PILOT",
+        "spokenText": "Marl is dead. I put her down myself.",
         "durationSec": 2.95,
-        "lineId": "vo_11_siris_how_killed_you",
+        "lineId": "vo_11_renn_marl_is_dead",
         "postAacMaxAbsSample": 0.665607,
         "pcmDurationSec": 2.9497,
         "selection": {
@@ -334,11 +334,11 @@
         }
       },
       {
-        "id": "vo_12_raidriar_death_cannot_hold",
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
-        "spokenText": "Foolish mortal. Death cannot hold me! Now return what belongs to me!",
+        "id": "vo_12_keeper_light_isnt",
+        "speakerProfileId": "KEEPER_VOICE",
+        "spokenText": "Marl's dead. The Light isn't. What did you think you were killing? A keeper. There is always another keeper.",
         "durationSec": 4.135,
-        "lineId": "vo_12_raidriar_death_cannot_hold",
+        "lineId": "vo_12_keeper_light_isnt",
         "postAacMaxAbsSample": 0.667854,
         "pcmDurationSec": 4.1354,
         "selection": {
@@ -362,11 +362,11 @@
         }
       },
       {
-        "id": "vo_13_raidriar_ancestors_end",
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
-        "spokenText": "The same end as your ancestors before you. Perhaps the next generation will prove worthy...",
+        "id": "vo_13_keeper_not_one_ship",
+        "speakerProfileId": "KEEPER_VOICE",
+        "spokenText": "Not one ship I didn't weep for. Not one I'd give back. Down you go — the ebb will hand you up again.",
         "durationSec": 5.88,
-        "lineId": "vo_13_raidriar_ancestors_end",
+        "lineId": "vo_13_keeper_not_one_ship",
         "postAacMaxAbsSample": 0.800795,
         "pcmDurationSec": 5.88,
         "selection": {
@@ -390,11 +390,11 @@
         }
       },
       {
-        "id": "vo_14_raidriar_join_me_offer",
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+        "id": "vo_14_keeper_want_trimming",
+        "speakerProfileId": "KEEPER_VOICE",
         "spokenText": "Wait! You have proven your worth. Join me, serve at my side!",
         "durationSec": 4.146,
-        "lineId": "vo_14_raidriar_join_me_offer",
+        "lineId": "vo_14_keeper_want_trimming",
         "postAacMaxAbsSample": 0.677272,
         "pcmDurationSec": 4.1465,
         "selection": {
@@ -418,11 +418,11 @@
         }
       },
       {
-        "id": "vo_15_raidriar_ending_a_champion",
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
-        "spokenText": "I was once a mortal, much like you. But there are things out there... worse than me. To fight them, I need a strong champion by my side.",
+        "id": "vo_15_keeper_false_light_true_light",
+        "speakerProfileId": "KEEPER_VOICE",
+        "spokenText": "False light, true light: light. Lift the crown. There — a ship is already altering course toward you. Count them as they come, Keeper. You won't need the names any more.",
         "durationSec": 7.186,
-        "lineId": "vo_15_raidriar_ending_a_champion",
+        "lineId": "vo_15_keeper_false_light_true_light",
         "postAacMaxAbsSample": 0.693042,
         "pcmDurationSec": 7.1859,
         "selection": {
@@ -446,11 +446,11 @@
         }
       },
       {
-        "id": "vo_16_siris_refuse_join",
-        "speakerProfileId": "SIRIS_DESCENDANT",
-        "spokenText": "Never! I will only see you dead!",
+        "id": "vo_16_renn_its_warm",
+        "speakerProfileId": "HERO_PILOT",
+        "spokenText": "It's warm. Of course it's warm.",
         "durationSec": 2.75,
-        "lineId": "vo_16_siris_refuse_join",
+        "lineId": "vo_16_renn_its_warm",
         "postAacMaxAbsSample": 0.822493,
         "pcmDurationSec": 2.7503,
         "selection": {
@@ -474,11 +474,11 @@
         }
       },
       {
-        "id": "vo_17_raidriar_then_die",
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
-        "spokenText": "Then die like all the rest!",
+        "id": "vo_17_keeper_hands_off_light",
+        "speakerProfileId": "KEEPER_VOICE",
+        "spokenText": "Hands off the Light! Back to the sea, drowned one!",
         "durationSec": 1.945,
-        "lineId": "vo_17_raidriar_then_die",
+        "lineId": "vo_17_keeper_hands_off_light",
         "postAacMaxAbsSample": 0.694158,
         "pcmDurationSec": 1.9446,
         "selection": {
@@ -502,11 +502,11 @@
         }
       },
       {
-        "id": "vo_18_raidriar_victor_spoils",
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
-        "spokenText": "To the victor go the spoils. We will meet again.",
+        "id": "vo_18_keeper_look_down",
+        "speakerProfileId": "KEEPER_VOICE",
+        "spokenText": "Break the lens... the Light does not sink. Look down, drowned one. Look below.",
         "durationSec": 2.72,
-        "lineId": "vo_18_raidriar_victor_spoils",
+        "lineId": "vo_18_keeper_look_down",
         "postAacMaxAbsSample": 0.657692,
         "pcmDurationSec": 2.72,
         "selection": {
@@ -530,11 +530,11 @@
         }
       },
       {
-        "id": "vo_19_kuero_warcry",
-        "speakerProfileId": "KUERO_KING",
-        "spokenText": "Freedom... bought in blood!",
+        "id": "vo_19_tallywife_lot_213",
+        "speakerProfileId": "TALLYWIFE_VOICE",
+        "spokenText": "Lot two-thirteen. One pilot, water-damaged. Do I hear an opening bid?",
         "durationSec": 2.06,
-        "lineId": "vo_19_kuero_warcry",
+        "lineId": "vo_19_tallywife_lot_213",
         "postAacMaxAbsSample": 0.640928,
         "pcmDurationSec": 2.06,
         "selection": {
@@ -558,11 +558,11 @@
         }
       },
       {
-        "id": "vo_20_gortoel_roar",
-        "speakerProfileId": "GORTOEL_GIANT",
-        "spokenText": "Crush the mortal!",
+        "id": "vo_20_windlass_ebb_flood",
+        "speakerProfileId": "WINDLASS_VOICE",
+        "spokenText": "Ebb... flood... ebb...",
         "durationSec": 1.66,
-        "lineId": "vo_20_gortoel_roar",
+        "lineId": "vo_20_windlass_ebb_flood",
         "postAacMaxAbsSample": 0.668714,
         "pcmDurationSec": 1.66,
         "selection": {
@@ -586,11 +586,11 @@
         }
       },
       {
-        "id": "vo_21_ealoseum_found_a_way",
-        "speakerProfileId": "EALOSEUM_KING",
-        "spokenText": "He's found a way, hasn't he?",
+        "id": "vo_21_briner_piece_of_it",
+        "speakerProfileId": "BRINER_VOICE",
+        "spokenText": "You're carrying a piece of it, aren't you?",
         "durationSec": 1.965,
-        "lineId": "vo_21_ealoseum_found_a_way",
+        "lineId": "vo_21_briner_piece_of_it",
         "postAacMaxAbsSample": 0.668144,
         "pcmDurationSec": 1.9647,
         "selection": {
@@ -614,11 +614,11 @@
         }
       },
       {
-        "id": "vo_22_siris_who_imprisoned",
-        "speakerProfileId": "SIRIS_DESCENDANT",
-        "spokenText": "Who are you? Why are you imprisoned here?",
+        "id": "vo_22_renn_what_is_kept",
+        "speakerProfileId": "HERO_PILOT",
+        "spokenText": "What are you keeping down here?",
         "durationSec": 3.239,
-        "lineId": "vo_22_siris_who_imprisoned",
+        "lineId": "vo_22_renn_what_is_kept",
         "postAacMaxAbsSample": 0.660014,
         "pcmDurationSec": 3.239,
         "selection": {
@@ -642,11 +642,11 @@
         }
       },
       {
-        "id": "vo_23_ealoseum_puppet_truly_die",
-        "speakerProfileId": "EALOSEUM_KING",
+        "id": "vo_23_briner_kept_in_salt",
+        "speakerProfileId": "BRINER_VOICE",
         "spokenText": "The blade you hold, do you know what it means? What it's capable of? No, I see you are merely a puppet. Come then, it is time for one of us to truly die.",
         "durationSec": 6.568,
-        "lineId": "vo_23_ealoseum_puppet_truly_die",
+        "lineId": "vo_23_briner_kept_in_salt",
         "postAacMaxAbsSample": 0.672204,
         "pcmDurationSec": 6.5683,
         "selection": {
@@ -670,11 +670,11 @@
         }
       },
       {
-        "id": "vo_24_zeromech_engage",
-        "speakerProfileId": "ZERO_MECH_SYNTH",
-        "spokenText": "Zero Mech protocol active. Eliminate target.",
+        "id": "vo_24_bellman_nine_bells",
+        "speakerProfileId": "BELLMAN_VOICE",
+        "spokenText": "Bellman protocol active. Eliminate target.",
         "durationSec": 4.48,
-        "lineId": "vo_24_zeromech_engage",
+        "lineId": "vo_24_bellman_nine_bells",
         "postAacMaxAbsSample": 0.685749,
         "pcmDurationSec": 4.48,
         "selection": {
@@ -698,11 +698,11 @@
         }
       },
       {
-        "id": "vo_25_archarin_bloodline_strong",
-        "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
+        "id": "vo_25_cantor_true_eye",
+        "speakerProfileId": "CANTOR_VOICE",
         "spokenText": "Heh, the bloodline has indeed grown strong. You are most impressive.",
         "durationSec": 3.86,
-        "lineId": "vo_25_archarin_bloodline_strong",
+        "lineId": "vo_25_cantor_true_eye",
         "postAacMaxAbsSample": 0.661219,
         "pcmDurationSec": 3.86,
         "selection": {
@@ -726,11 +726,11 @@
         }
       },
       {
-        "id": "vo_26_siris_wha_who",
-        "speakerProfileId": "SIRIS_DESCENDANT",
-        "spokenText": "Wha... Who are you?",
+        "id": "vo_26_renn_what_is_it",
+        "speakerProfileId": "HERO_PILOT",
+        "spokenText": "That stalk. What is it?",
         "durationSec": 1.84,
-        "lineId": "vo_26_siris_wha_who",
+        "lineId": "vo_26_renn_what_is_it",
         "postAacMaxAbsSample": 0.67645,
         "pcmDurationSec": 1.8398,
         "selection": {
@@ -754,11 +754,11 @@
         }
       },
       {
-        "id": "vo_27_archarin_our_kin_served",
-        "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
-        "spokenText": "Our kin have served the God King well. We have tempered the Blade, and proven its power by killing the Deathless imprisoned here.",
+        "id": "vo_27_cantor_where_its_feeding",
+        "speakerProfileId": "CANTOR_VOICE",
+        "spokenText": "Our kin have served the Keeper well. We have tempered the Blade, and proven its power by killing the Lamp Court imprisoned here.",
         "durationSec": 6.02,
-        "lineId": "vo_27_archarin_our_kin_served",
+        "lineId": "vo_27_cantor_where_its_feeding",
         "postAacMaxAbsSample": 0.6801,
         "pcmDurationSec": 6.02,
         "selection": {
@@ -782,11 +782,11 @@
         }
       },
       {
-        "id": "vo_28_siris_who_are_you_shout",
-        "speakerProfileId": "SIRIS_DESCENDANT",
-        "spokenText": "WHO ARE YOU!",
+        "id": "vo_28_renn_name_it",
+        "speakerProfileId": "HERO_PILOT",
+        "spokenText": "Give it a name.",
         "durationSec": 2.647,
-        "lineId": "vo_28_siris_who_are_you_shout",
+        "lineId": "vo_28_renn_name_it",
         "postAacMaxAbsSample": 0.683933,
         "pcmDurationSec": 2.6474,
         "selection": {
@@ -810,11 +810,11 @@
         }
       },
       {
-        "id": "vo_29_archarin_chose_to_serve",
-        "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
+        "id": "vo_29_cantor_sing_the_bearing",
+        "speakerProfileId": "CANTOR_VOICE",
         "spokenText": "I was... chosen. Offered a choice. I chose to serve, to taste immortality, to unlock the power of the sword and return it to our Master.",
         "durationSec": 6.641,
-        "lineId": "vo_29_archarin_chose_to_serve",
+        "lineId": "vo_29_cantor_sing_the_bearing",
         "postAacMaxAbsSample": 0.678031,
         "pcmDurationSec": 6.6406,
         "selection": {
@@ -838,11 +838,11 @@
         }
       },
       {
-        "id": "vo_30_siris_god_king_dead",
-        "speakerProfileId": "SIRIS_DESCENDANT",
-        "spokenText": "The God King is dead, killed by this very blade!",
+        "id": "vo_30_renn_answer_for_them",
+        "speakerProfileId": "HERO_PILOT",
+        "spokenText": "the Keeper is dead, killed by this very blade!",
         "durationSec": 3.64,
-        "lineId": "vo_30_siris_god_king_dead",
+        "lineId": "vo_30_renn_answer_for_them",
         "postAacMaxAbsSample": 0.678628,
         "pcmDurationSec": 3.64,
         "selection": {
@@ -866,11 +866,11 @@
         }
       },
       {
-        "id": "vo_31_archarin_blind_fool",
-        "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
-        "spokenText": "Hmph. You are a fool, blind to the truth of the world around you.",
+        "id": "vo_31_cantor_read_the_flags",
+        "speakerProfileId": "CANTOR_VOICE",
+        "spokenText": "Then read my flags, pilot. Some of them are true.",
         "durationSec": 3.874,
-        "lineId": "vo_31_archarin_blind_fool",
+        "lineId": "vo_31_cantor_read_the_flags",
         "postAacMaxAbsSample": 0.65857,
         "pcmDurationSec": 3.874,
         "selection": {
@@ -894,11 +894,11 @@
         }
       },
       {
-        "id": "vo_32_archarin_master_avenge",
-        "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
-        "spokenText": "My Master... will avenge me... He lives even now...",
+        "id": "vo_32_cantor_another_light",
+        "speakerProfileId": "CANTOR_VOICE",
+        "spokenText": "Cut it, then... there is always another light, further up the coast...",
         "durationSec": 2.392,
-        "lineId": "vo_32_archarin_master_avenge",
+        "lineId": "vo_32_cantor_another_light",
         "postAacMaxAbsSample": 0.689337,
         "pcmDurationSec": 2.3918,
         "selection": {
@@ -922,11 +922,11 @@
         }
       },
       {
-        "id": "vo_33_siris_ill_be_waiting",
-        "speakerProfileId": "SIRIS_DESCENDANT",
-        "spokenText": "Tell him I'll be waiting.",
+        "id": "vo_33_renn_then_ill_walk",
+        "speakerProfileId": "HERO_PILOT",
+        "spokenText": "Then I'll walk.",
         "durationSec": 1.72,
-        "lineId": "vo_33_siris_ill_be_waiting",
+        "lineId": "vo_33_renn_then_ill_walk",
         "postAacMaxAbsSample": 0.654683,
         "pcmDurationSec": 1.72,
         "selection": {

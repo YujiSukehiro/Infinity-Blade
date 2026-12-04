@@ -8,11 +8,11 @@ against Gate B1, and records SHA-256 digests in `build/audits/checkpoint_slice_b
 Re-running skips any step/scene whose outputs match recorded SHA-256s and passed Gate B1 (`--force` rebuilds).
 
 Steps:
-  1. vo     : Replace duplicate `public/assets/audio/vo/vo_06_titan_taunt_mortal.m4a` (`!= vo_19_kuero_warcry`)
+  1. vo     : Replace duplicate `public/assets/audio/vo/vo_06_wrecker_bark_no_name.m4a` (`!= vo_19_tallywife_lot_213`)
               with a fierce acted armored-knight slice (`2.76s +/- 0.03s`, `-15.0 dBFS` active RMS,
               dual-decoder post-AAC peak <= 0.83), and apply 1st-gen pure-linear Butterworth spectral-tilt
-              warmth alignment on `vo_21_ealoseum_found_a_way.m4a` (matching `vo_23`) and
-              `vo_27_archarin_our_kin_served.m4a` (matching `vo_25/29/31/32`).
+              warmth alignment on `vo_21_briner_piece_of_it.m4a` (matching `vo_23`) and
+              `vo_27_cantor_where_its_feeding.m4a` (matching `vo_25/29/31/32`).
   2. scenes : Build all 15 Phase B (`SCENE_03`..`SCENE_08C`) 3-stem `44.1 kHz` stereo masters locked 1:1
               to `compileCutsceneBeatTimeline(sceneId)` @ `30 fps` (`frames * 1470` samples):
                 - Stem 1: Mastered VO (`-14.5 dBFS` active speech, J-cut breath leads on multi-beat cuts)
@@ -169,7 +169,7 @@ ZONE_BEDS: Dict[str, List[Tuple[str, float, float, float]]] = {
 # ============================================================================
 
 PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
-    "SCENE_03_PLAYER_DEATH_MIDCASTLE": {
+    "SCENE_03_THE_FLOOD": {
         "frames": 105,  # 3.5000s
         "zoneBed": "COURTYARD_STORM",
         "scoreMode": "gothic",
@@ -185,16 +185,16 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("storm_mourning_roll", 2.150, "thunder_rumble", 0.65, "onset"),
         ],
     },
-    "SCENE_04A_THRONE_CONFRONTATION_FIRST": {
+    "SCENE_04A_LANTERN_FIRST": {
         "frames": 625,  # 20.8333s
         "zoneBed": "SANCTUARY_STORM",
         "scoreMode": "hybrid_boss",
         "fadeInSec": 0.20,
         "fadeOutSec": 0.26,
         "voice": [
-            (0.000, 10.400, "vo_08_raidriar_cycle"),
-            (10.400, 14.280, "vo_09_siris_reign_ends"),
-            (14.280, 20.8333, "vo_10_raidriar_kill_a_god"),
+            (0.000, 10.400, "vo_08_keeper_youre_early"),
+            (10.400, 14.280, "vo_09_renn_steering_at_you"),
+            (14.280, 20.8333, "vo_10_keeper_choose_where"),
         ],
         "flashThunderPairs": [(1.540, 1.670), (15.807, 15.937)],
         "foley": [
@@ -207,15 +207,15 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("pre_duel_guard_jcut", 20.250, "sword_raise_shift", 0.75, "onset"),
         ],
     },
-    "SCENE_04B_THRONE_CONFRONTATION_REBORN": {
+    "SCENE_04B_LANTERN_NEW_KEEPER": {
         "frames": 389,  # 12.9667s
         "zoneBed": "SANCTUARY_GOLDEN",
         "scoreMode": "hybrid_boss",
         "fadeInSec": 0.20,
         "fadeOutSec": 0.26,
         "voice": [
-            (0.000, 4.570, "vo_11_siris_how_killed_you"),
-            (4.570, 12.9667, "vo_12_raidriar_death_cannot_hold"),
+            (0.000, 4.570, "vo_11_renn_marl_is_dead"),
+            (4.570, 12.9667, "vo_12_keeper_light_isnt"),
         ],
         "flashThunderPairs": [(6.749, 6.879)],
         "foley": [
@@ -225,14 +225,14 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("duel_ready_shing_jcut", 12.350, "sword_draw_shing", 0.82, "onset"),
         ],
     },
-    "SCENE_04C_THRONE_PLAYER_DEFEAT": {
+    "SCENE_04C_BLEACHED": {
         "frames": 349,  # 11.6333s
         "zoneBed": "SANCTUARY_STORM",
         "scoreMode": "gothic",
         "fadeInSec": 0.16,
         "fadeOutSec": 0.30,
         "voice": [
-            (2.300, 11.6333, "vo_13_raidriar_ancestors_end"),
+            (2.300, 11.6333, "vo_13_keeper_not_one_ship"),
         ],
         "flashThunderPairs": [],
         "foley": [
@@ -244,14 +244,14 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("cycle_thunder_tail", 10.250, "thunder_rumble", 0.60, "onset"),
         ],
     },
-    "SCENE_05_JOIN_ME_DISARM_PROMPT": {
+    "SCENE_05_THE_LENS": {
         "frames": 338,  # 11.2667s
         "zoneBed": "SANCTUARY_GOLDEN",
         "scoreMode": "gothic",
         "fadeInSec": 0.16,
         "fadeOutSec": 0.24,
         "voice": [
-            (2.000, 11.2667, "vo_14_raidriar_join_me_offer"),
+            (2.000, 11.2667, "vo_14_keeper_want_trimming"),
         ],
         "flashThunderPairs": [],
         "foley": [
@@ -262,14 +262,14 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("fallen_blade_glint_hum", 9.350, "qip_surge_charge", 0.52, "onset"),
         ],
     },
-    "SCENE_05A_ENDING_A_COMPLIANCE": {
+    "SCENE_05A_ENDING_TEND": {
         "frames": 614,  # 20.4667s
         "zoneBed": "SANCTUARY_GOLDEN",
         "scoreMode": "gothic",
         "fadeInSec": 0.22,
         "fadeOutSec": 0.35,
         "voice": [
-            (2.800, 20.4667, "vo_15_raidriar_ending_a_champion"),
+            (2.800, 20.4667, "vo_15_keeper_false_light_true_light"),
         ],
         "flashThunderPairs": [],
         "foley": [
@@ -280,15 +280,15 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("dominion_rumble_close", 18.200, "thunder_rumble", 0.58, "onset"),
         ],
     },
-    "SCENE_05B_REFUSE_JOIN_PHASE_2": {
+    "SCENE_05B_BREAK_PHASE_2": {
         "frames": 263,  # 8.7667s
         "zoneBed": "SANCTUARY_STORM",
         "scoreMode": "boss",
         "fadeInSec": 0.14,
         "fadeOutSec": 0.22,
         "voice": [
-            (1.300, 5.140, "vo_16_siris_refuse_join"),
-            (5.140, 8.7667, "vo_17_raidriar_then_die"),
+            (1.300, 5.140, "vo_16_renn_its_warm"),
+            (5.140, 8.7667, "vo_17_keeper_hands_off_light"),
         ],
         "flashThunderPairs": [(5.806, 5.936)],
         "foley": [
@@ -301,7 +301,7 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("phase2_shockwave", 6.014, "cathedral_shock", 0.80, "peak"),
         ],
     },
-    "SCENE_06_ENDING_B_USURPER": {
+    "SCENE_06_ENDING_BREAK": {
         "frames": 488,  # 16.2667s
         "zoneBed": "SANCTUARY_GOLDEN",
         "scoreMode": "awakening_swell",
@@ -309,11 +309,11 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
         "fadeInSec": 0.18,
         "fadeOutSec": 0.34,
         "voice": [
-            (2.900, 9.770, "vo_18_raidriar_victor_spoils"),
+            (2.900, 9.770, "vo_18_keeper_look_down"),
         ],
         "flashThunderPairs": [],
         "foley": [
-            ("usurper_plunge_whoosh", 0.550, "slash_whoosh", 0.78, "onset"),
+            ("lens_plunge_whoosh", 0.550, "slash_whoosh", 0.78, "onset"),
             ("raidriar_impale_hit", 1.595, "impale_stab", 0.92, "peak"),
             ("raidriar_qip_shockwave", 1.624, "qip_burst_discharge", 0.88, "peak"),
             ("dying_king_brace_jcut", 2.690, "armor_brace_kneel", 0.72, "onset"),
@@ -324,7 +324,7 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("orbital_beacon_rumble", 13.200, "thunder_rumble", 0.58, "onset"),
         ],
     },
-    "SCENE_07A_OBELISK_ACTIVATE": {
+    "SCENE_07A_TIDE_DOOR": {
         "frames": 150,  # 5.0000s
         "zoneBed": "DUNGEON_STONE",
         "scoreMode": "gothic",
@@ -342,14 +342,14 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("soul_seals_unseal_doors", 3.150, "stone_doors_heavy", 0.96, "onset"),
         ],
     },
-    "SCENE_07B_KUERO_INTRO": {
+    "SCENE_07B_TALLYWIFE": {
         "frames": 136,  # 4.5333s
         "zoneBed": "DUNGEON_STONE",
         "scoreMode": "boss",
         "fadeInSec": 0.15,
         "fadeOutSec": 0.22,
         "voice": [
-            (1.400, 4.5333, "vo_19_kuero_warcry"),
+            (1.400, 4.5333, "vo_19_tallywife_lot_213"),
         ],
         "flashThunderPairs": [],
         "foley": [
@@ -359,14 +359,14 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("kuero_katana_cross", 1.420, "blade_clash_twin", 0.84, "peak"),
         ],
     },
-    "SCENE_07C_GORTOEL_INTRO": {
+    "SCENE_07C_WINDLASS": {
         "frames": 149,  # 4.9667s
         "zoneBed": "DUNGEON_STONE",
         "scoreMode": "boss",
         "fadeInSec": 0.15,
         "fadeOutSec": 0.22,
         "voice": [
-            (1.500, 4.9667, "vo_20_gortoel_roar"),
+            (1.500, 4.9667, "vo_20_windlass_ebb_flood"),
         ],
         "flashThunderPairs": [],
         "foley": [
@@ -376,16 +376,16 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("colossus_ground_stomp", 2.957, "heavy_stomp_impact", 0.96, "peak"),
         ],
     },
-    "SCENE_07D_EALOSEUM": {
+    "SCENE_07D_BRINER": {
         "frames": 475,  # 15.8333s
         "zoneBed": "DUNGEON_STONE",
         "scoreMode": "hybrid_boss",
         "fadeInSec": 0.20,
         "fadeOutSec": 0.26,
         "voice": [
-            (0.000, 3.560, "vo_21_ealoseum_found_a_way"),
-            (3.560, 7.170, "vo_22_siris_who_imprisoned"),
-            (7.170, 15.8333, "vo_23_ealoseum_puppet_truly_die"),
+            (0.000, 3.560, "vo_21_briner_piece_of_it"),
+            (3.560, 7.170, "vo_22_renn_what_is_kept"),
+            (7.170, 15.8333, "vo_23_briner_kept_in_salt"),
         ],
         "flashThunderPairs": [],
         "foley": [
@@ -396,14 +396,14 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("ealoseum_qip_flare", 12.545, "qip_surge_charge", 0.82, "peak"),
         ],
     },
-    "SCENE_08A_ZEROMECH_INTRO": {
+    "SCENE_08A_BELLMAN": {
         "frames": 165,  # 5.5000s
         "zoneBed": "REBIRTH_LAB",
         "scoreMode": "boss",
         "fadeInSec": 0.15,
         "fadeOutSec": 0.22,
         "voice": [
-            (1.500, 5.5000, "vo_24_zeromech_engage"),
+            (1.500, 5.5000, "vo_24_bellman_nine_bells"),
         ],
         "flashThunderPairs": [],
         "foley": [
@@ -414,20 +414,20 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("mech_stomp_shockwave", 3.590, "cathedral_shock", 0.82, "peak"),
         ],
     },
-    "SCENE_08B_ARCHARIN_REVEAL": {
+    "SCENE_08B_THE_ROOT": {
         "frames": 1140,  # 38.0000s
         "zoneBed": "REBIRTH_LAB",
         "scoreMode": "hybrid_boss",
         "fadeInSec": 0.22,
         "fadeOutSec": 0.26,
         "voice": [
-            (2.800, 8.130, "vo_25_archarin_bloodline_strong"),
-            (8.130, 11.330, "vo_26_siris_wha_who"),
-            (11.330, 17.720, "vo_27_archarin_our_kin_served"),
-            (17.720, 19.670, "vo_28_siris_who_are_you_shout"),
-            (19.670, 28.440, "vo_29_archarin_chose_to_serve"),
-            (28.440, 33.330, "vo_30_siris_god_king_dead"),
-            (33.330, 38.000, "vo_31_archarin_blind_fool"),
+            (2.800, 8.130, "vo_25_cantor_true_eye"),
+            (8.130, 11.330, "vo_26_renn_what_is_it"),
+            (11.330, 17.720, "vo_27_cantor_where_its_feeding"),
+            (17.720, 19.670, "vo_28_renn_name_it"),
+            (19.670, 28.440, "vo_29_cantor_sing_the_bearing"),
+            (28.440, 33.330, "vo_30_renn_answer_for_them"),
+            (33.330, 38.000, "vo_31_cantor_read_the_flags"),
         ],
         "flashThunderPairs": [],
         "foley": [
@@ -446,7 +446,7 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("final_duel_lunge_jcut", 37.350, "slash_whoosh", 0.78, "onset"),
         ],
     },
-    "SCENE_08C_EARTH_MOON_HOLOGRAM": {
+    "SCENE_08C_DAWN_CAUSEWAY": {
         "frames": 520,  # 17.3333s
         "zoneBed": "REBIRTH_AWAKENING",
         "scoreMode": "awakening_swell",
@@ -454,8 +454,8 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
         "fadeInSec": 0.20,
         "fadeOutSec": 0.36,
         "voice": [
-            (2.600, 6.990, "vo_32_archarin_master_avenge"),
-            (6.990, 9.820, "vo_33_siris_ill_be_waiting"),
+            (2.600, 6.990, "vo_32_cantor_another_light"),
+            (6.990, 9.820, "vo_33_renn_then_ill_walk"),
         ],
         "flashThunderPairs": [],
         "foley": [
@@ -739,10 +739,10 @@ def fit_exact_samples(pcm: np.ndarray, target_samples: int) -> np.ndarray:
 
 def step_vo(cp: Dict[str, Any], force: bool) -> Dict[str, Any]:
     key = "vo_dedup_and_timbre"
-    vo_06 = VO_DIR / "vo_06_titan_taunt_mortal.m4a"
-    vo_19 = VO_DIR / "vo_19_kuero_warcry.m4a"
-    vo_21 = VO_DIR / "vo_21_ealoseum_found_a_way.m4a"
-    vo_27 = VO_DIR / "vo_27_archarin_our_kin_served.m4a"
+    vo_06 = VO_DIR / "vo_06_wrecker_bark_no_name.m4a"
+    vo_19 = VO_DIR / "vo_19_tallywife_lot_213.m4a"
+    vo_21 = VO_DIR / "vo_21_briner_piece_of_it.m4a"
+    vo_27 = VO_DIR / "vo_27_cantor_where_its_feeding.m4a"
 
     if not force and step_is_done(cp, key) and md5_file(vo_06) != md5_file(vo_19):
         print("[B1.1] vo: already verified & deduplicated, skipping")
@@ -751,7 +751,7 @@ def step_vo(cp: Dict[str, Any], force: bool) -> Dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix="ib_v49_b1_vo_") as td:
         scratch = Path(td)
 
-        # 1a. Distinct fierce armored-knight taunt for `vo_06_titan_taunt_mortal` ("No mortal passes here!")
+        # 1a. Distinct fierce armored-knight taunt for `vo_06_wrecker_bark_no_name` ("No name, no debt!")
         # Raw Veo acted take `Armored_knight_confronts_God_King_faef3b0d.mp4` [4.98..7.72s] (unused across all 33 VO).
         # Target input length 120,614 samples (2.7350s) -> AAC decoded duration ~2.758s (within 2.76s +/- 0.03s
         # AND padSec = 2.76 - pcmDur in [-0.06, 0.75] so dialogue_pangean.js requires zero edits).
@@ -765,8 +765,8 @@ def step_vo(cp: Dict[str, Any], force: bool) -> Dict[str, Any]:
         lev_06 = smooth_peak_ceiling(cosine_fades(lev_06, 0.015, 0.035), 0.78)
         res_06 = encode_dual_verified_m4a(lev_06, vo_06, scratch, bitrate="192k", peak_max=M4A_DUAL_DECODER_PEAK_MAX)
 
-        # 1b. Ealoseum timbre alignment (`vo_21` 1st-gen from `Warlord_confronts_Ausar_22f166cc.mp4` [0.05..2.91s]
-        # warmed via pure-linear Butterworth tilt to match `vo_23`'s royal Deathless baritone warmth ~1850 Hz).
+        # 1b. the Briner timbre alignment (`vo_21` 1st-gen from `Warlord_confronts_Ausar_22f166cc.mp4` [0.05..2.91s]
+        # warmed via pure-linear Butterworth tilt to match `vo_23`'s royal Lamp Court baritone warmth ~1850 Hz).
         src_22f = decode_media_to_stereo_44k(VEO_DIR / "Warlord_confronts_Ausar_22f166cc.mp4", scratch_dir=scratch)
         raw_21 = extract_valley_snapped_window(src_22f, 0.05, 2.91, sr=SR, snap_ms=12.0, fade_in_ms=12.0, fade_out_ms=25.0, hp_hz=45.0)
         tilted_21 = apply_linear_warmth_tilt(raw_21, low_boost_db=3.8, low_cutoff_hz=390.0, hi_cut_db=-7.5, hi_cutoff_hz=1400.0)
@@ -777,7 +777,7 @@ def step_vo(cp: Dict[str, Any], force: bool) -> Dict[str, Any]:
         lev_21 = smooth_peak_ceiling(cosine_fades(lev_21, 0.015, 0.030), 0.78)
         res_21 = encode_dual_verified_m4a(lev_21, vo_21, scratch, bitrate="192k", peak_max=M4A_DUAL_DECODER_PEAK_MAX)
 
-        # 1c. Archarin timbre alignment (`vo_27` 1st-gen from `Ancient_lord_speaks_of_death_ab8d2b67.mp4` [1.75..7.44s]
+        # 1c. the Cantor timbre alignment (`vo_27` 1st-gen from `Ancient_lord_speaks_of_death_ab8d2b67.mp4` [1.75..7.44s]
         # warmed via pure-linear Butterworth tilt to match `vo_25/29/31/32` dark clone-lord register ~1680 Hz).
         src_ab8 = decode_media_to_stereo_44k(VEO_DIR / "Ancient_lord_speaks_of_death_ab8d2b67.mp4", scratch_dir=scratch)
         raw_27 = extract_valley_snapped_window(src_ab8, 1.75, 7.44, sr=SR, snap_ms=12.0, fade_in_ms=12.0, fade_out_ms=28.0, hp_hz=45.0)
@@ -791,11 +791,11 @@ def step_vo(cp: Dict[str, Any], force: bool) -> Dict[str, Any]:
 
         md5_06 = md5_file(vo_06)
         md5_19 = md5_file(vo_19)
-        vo23_cent = round(spectral_centroid_hz(np.mean(decode_with_afconvert(VO_DIR / "vo_23_ealoseum_puppet_truly_die.m4a", scratch), axis=1)), 1)
-        vo25_cent = round(spectral_centroid_hz(np.mean(decode_with_afconvert(VO_DIR / "vo_25_archarin_bloodline_strong.m4a", scratch), axis=1)), 1)
+        vo23_cent = round(spectral_centroid_hz(np.mean(decode_with_afconvert(VO_DIR / "vo_23_briner_kept_in_salt.m4a", scratch), axis=1)), 1)
+        vo25_cent = round(spectral_centroid_hz(np.mean(decode_with_afconvert(VO_DIR / "vo_25_cantor_true_eye.m4a", scratch), axis=1)), 1)
 
         details = {
-            "vo_06_titan_taunt_mortal": {
+            "vo_06_wrecker_bark_no_name": {
                 **res_06,
                 "source": "Armored_knight_confronts_God_King_faef3b0d.mp4 [4.98..7.72s]",
                 "declaredDurationSec": 2.76,
@@ -803,11 +803,11 @@ def step_vo(cp: Dict[str, Any], force: bool) -> Dict[str, Any]:
                 "vo19Md5": md5_19,
                 "distinctFromVo19": md5_06 != md5_19,
             },
-            "vo_21_ealoseum_found_a_way": {
+            "vo_21_briner_piece_of_it": {
                 **res_21,
                 "pairedVo23CentroidHz": vo23_cent,
             },
-            "vo_27_archarin_our_kin_served": {
+            "vo_27_cantor_where_its_feeding": {
                 **res_27,
                 "pairedVo25CentroidHz": vo25_cent,
             },
@@ -1110,8 +1110,8 @@ def step_scenes(cp: Dict[str, Any], force: bool) -> Dict[str, Any]:
 
 def step_gate(cp: Dict[str, Any]) -> Dict[str, Any]:
     summary: Dict[str, Any] = {"files": {}, "passed": True, "maxPostAacPeak": 0.0}
-    vo_06 = VO_DIR / "vo_06_titan_taunt_mortal.m4a"
-    vo_19 = VO_DIR / "vo_19_kuero_warcry.m4a"
+    vo_06 = VO_DIR / "vo_06_wrecker_bark_no_name.m4a"
+    vo_19 = VO_DIR / "vo_19_tallywife_lot_213.m4a"
     vo06_distinct = vo_06.is_file() and vo_19.is_file() and md5_file(vo_06) != md5_file(vo_19)
     summary["vo06DistinctFromVo19"] = vo06_distinct
     summary["passed"] = summary["passed"] and vo06_distinct

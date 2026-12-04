@@ -1170,7 +1170,7 @@
   ],
   "campaignVo33": [
     {
-      "id": "vo_01_prologue_challenge",
+      "id": "vo_01_mate_chart_shows_nothing",
       "group": "campaign_vo",
       "durationSec": 2.676,
       "overallRmsDbfs": -15.24,
@@ -1187,7 +1187,7 @@
       "postAacMaxAbsSample": 0.81429
     },
     {
-      "id": "vo_02_prologue_sacrifice_whisper",
+      "id": "vo_02_reeve_sea_collects",
       "group": "campaign_vo",
       "durationSec": 2.64,
       "overallRmsDbfs": -15.61,
@@ -1204,7 +1204,7 @@
       "postAacMaxAbsSample": 0.77764
     },
     {
-      "id": "vo_03_cliff_avenge_vow",
+      "id": "vo_03_renn_two_hundred_twelve",
       "group": "campaign_vo",
       "durationSec": 2.48,
       "overallRmsDbfs": -15.79,
@@ -1221,7 +1221,7 @@
       "postAacMaxAbsSample": 0.81698
     },
     {
-      "id": "vo_04_titan_taunt_lamb",
+      "id": "vo_04_wrecker_bark_wreck_taker",
       "group": "campaign_vo",
       "durationSec": 1.689,
       "overallRmsDbfs": -15.52,
@@ -1238,7 +1238,7 @@
       "postAacMaxAbsSample": 0.79303
     },
     {
-      "id": "vo_05_titan_taunt_stones",
+      "id": "vo_05_wrecker_bark_flood_coming",
       "group": "campaign_vo",
       "durationSec": 2.84,
       "overallRmsDbfs": -16.07,
@@ -1255,7 +1255,7 @@
       "postAacMaxAbsSample": 0.75588
     },
     {
-      "id": "vo_06_titan_taunt_mortal",
+      "id": "vo_06_wrecker_bark_no_name",
       "group": "campaign_vo",
       "durationSec": 2.0,
       "overallRmsDbfs": -16.17,
@@ -1272,7 +1272,7 @@
       "postAacMaxAbsSample": 0.81433
     },
     {
-      "id": "vo_07_titan_taunt_die",
+      "id": "vo_07_wrecker_bark_come_drowned",
       "group": "campaign_vo",
       "durationSec": 2.36,
       "overallRmsDbfs": -15.65,
@@ -1289,7 +1289,7 @@
       "postAacMaxAbsSample": 0.84073
     },
     {
-      "id": "vo_08_raidriar_cycle",
+      "id": "vo_08_keeper_youre_early",
       "group": "campaign_vo",
       "durationSec": 5.417,
       "overallRmsDbfs": -15.43,
@@ -1306,7 +1306,7 @@
       "postAacMaxAbsSample": 0.68741
     },
     {
-      "id": "vo_09_siris_reign_ends",
+      "id": "vo_09_renn_steering_at_you",
       "group": "campaign_vo",
       "durationSec": 3.2,
       "overallRmsDbfs": -15.85,
@@ -1323,7 +1323,7 @@
       "postAacMaxAbsSample": 0.86907
     },
     {
-      "id": "vo_10_raidriar_kill_a_god",
+      "id": "vo_10_keeper_choose_where",
       "group": "campaign_vo",
       "durationSec": 3.583,
       "overallRmsDbfs": -15.58,
@@ -1340,7 +1340,7 @@
       "postAacMaxAbsSample": 0.77518
     },
     {
-      "id": "vo_11_siris_how_killed_you",
+      "id": "vo_11_renn_marl_is_dead",
       "group": "campaign_vo",
       "durationSec": 2.95,
       "overallRmsDbfs": -14.95,
@@ -1357,7 +1357,7 @@
       "postAacMaxAbsSample": 0.82843
     },
     {
-      "id": "vo_12_raidriar_death_cannot_hold",
+      "id": "vo_12_keeper_light_isnt",
       "group": "campaign_vo",
       "durationSec": 4.135,
       "overallRmsDbfs": -15.92,
@@ -1374,7 +1374,7 @@
       "postAacMaxAbsSample": 0.79851
     },
     {
-      "id": "vo_13_raidriar_ancestors_end",
+      "id": "vo_13_keeper_not_one_ship",
       "group": "campaign_vo",
       "durationSec": 5.88,
       "overallRmsDbfs": -15.43,
@@ -1391,7 +1391,7 @@
       "postAacMaxAbsSample": 0.72451
     },
     {
-      "id": "vo_14_raidriar_join_me_offer",
+      "id": "vo_14_keeper_want_trimming",
       "group": "campaign_vo",
       "durationSec": 4.147,
       "overallRmsDbfs": -15.77,
@@ -1408,7 +1408,7 @@
       "postAacMaxAbsSample": 0.87132
     },
     {
-      "id": "vo_15_raidriar_ending_a_champion",
+      "id": "vo_15_keeper_false_light_true_light",
       "group": "campaign_vo",
       "durationSec": 7.186,
       "overallRmsDbfs": -15.31,
@@ -1425,7 +1425,7 @@
       "postAacMaxAbsSample": 0.79705
     },
     {
-      "id": "vo_16_siris_refuse_join",
+      "id": "vo_16_renn_its_warm",
       "group": "campaign_vo",
       "durationSec": 2.75,
       "overallRmsDbfs": -15.99,
@@ -1442,7 +1442,7 @@
       "postAacMaxAbsSample": 0.83828
     },
     {
-      "id": "vo_17_raidriar_then_die",
+      "id": "vo_17_keeper_hands_off_light",
       "group": "campaign_vo",
       "durationSec": 1.945,
       "overallRmsDbfs": -14.99,
@@ -1459,7 +1459,7 @@
       "postAacMaxAbsSample": 0.79313
     },
     {
-      "id": "vo_18_raidriar_victor_spoils",
+      "id": "vo_18_keeper_look_down",
       "group": "campaign_vo",
       "durationSec": 2.72,
       "overallRmsDbfs": -15.53,
@@ -1476,7 +1476,7 @@
       "postAacMaxAbsSample": 0.82998
     },
     {
-      "id": "vo_19_kuero_warcry",
+      "id": "vo_19_tallywife_lot_213",
       "group": "campaign_vo",
       "durationSec": 2.06,
       "overallRmsDbfs": -15.94,
@@ -1493,7 +1493,7 @@
       "postAacMaxAbsSample": 0.77171
     },
     {
-      "id": "vo_20_gortoel_roar",
+      "id": "vo_20_windlass_ebb_flood",
       "group": "campaign_vo",
       "durationSec": 1.66,
       "overallRmsDbfs": -14.85,
@@ -1510,7 +1510,7 @@
       "postAacMaxAbsSample": 0.71894
     },
     {
-      "id": "vo_21_ealoseum_found_a_way",
+      "id": "vo_21_briner_piece_of_it",
       "group": "campaign_vo",
       "durationSec": 1.965,
       "overallRmsDbfs": -15.99,
@@ -1527,7 +1527,7 @@
       "postAacMaxAbsSample": 0.83028
     },
     {
-      "id": "vo_22_siris_who_imprisoned",
+      "id": "vo_22_renn_what_is_kept",
       "group": "campaign_vo",
       "durationSec": 3.239,
       "overallRmsDbfs": -14.81,
@@ -1544,7 +1544,7 @@
       "postAacMaxAbsSample": 0.85055
     },
     {
-      "id": "vo_23_ealoseum_puppet_truly_die",
+      "id": "vo_23_briner_kept_in_salt",
       "group": "campaign_vo",
       "durationSec": 6.568,
       "overallRmsDbfs": -15.03,
@@ -1561,7 +1561,7 @@
       "postAacMaxAbsSample": 0.83569
     },
     {
-      "id": "vo_24_zeromech_engage",
+      "id": "vo_24_bellman_nine_bells",
       "group": "campaign_vo",
       "durationSec": 4.48,
       "overallRmsDbfs": -15.53,
@@ -1578,7 +1578,7 @@
       "postAacMaxAbsSample": 0.82538
     },
     {
-      "id": "vo_25_archarin_bloodline_strong",
+      "id": "vo_25_cantor_true_eye",
       "group": "campaign_vo",
       "durationSec": 3.86,
       "overallRmsDbfs": -15.24,
@@ -1595,7 +1595,7 @@
       "postAacMaxAbsSample": 0.85824
     },
     {
-      "id": "vo_26_siris_wha_who",
+      "id": "vo_26_renn_what_is_it",
       "group": "campaign_vo",
       "durationSec": 1.84,
       "overallRmsDbfs": -15.13,
@@ -1612,7 +1612,7 @@
       "postAacMaxAbsSample": 0.83575
     },
     {
-      "id": "vo_27_archarin_our_kin_served",
+      "id": "vo_27_cantor_where_its_feeding",
       "group": "campaign_vo",
       "durationSec": 6.02,
       "overallRmsDbfs": -15.28,
@@ -1629,7 +1629,7 @@
       "postAacMaxAbsSample": 0.85596
     },
     {
-      "id": "vo_28_siris_who_are_you_shout",
+      "id": "vo_28_renn_name_it",
       "group": "campaign_vo",
       "durationSec": 2.647,
       "overallRmsDbfs": -16.12,
@@ -1646,7 +1646,7 @@
       "postAacMaxAbsSample": 0.86169
     },
     {
-      "id": "vo_29_archarin_chose_to_serve",
+      "id": "vo_29_cantor_sing_the_bearing",
       "group": "campaign_vo",
       "durationSec": 6.641,
       "overallRmsDbfs": -15.6,
@@ -1663,7 +1663,7 @@
       "postAacMaxAbsSample": 0.53427
     },
     {
-      "id": "vo_30_siris_god_king_dead",
+      "id": "vo_30_renn_answer_for_them",
       "group": "campaign_vo",
       "durationSec": 3.64,
       "overallRmsDbfs": -15.88,
@@ -1680,7 +1680,7 @@
       "postAacMaxAbsSample": 0.78496
     },
     {
-      "id": "vo_31_archarin_blind_fool",
+      "id": "vo_31_cantor_read_the_flags",
       "group": "campaign_vo",
       "durationSec": 3.874,
       "overallRmsDbfs": -15.21,
@@ -1697,7 +1697,7 @@
       "postAacMaxAbsSample": 0.80213
     },
     {
-      "id": "vo_32_archarin_master_avenge",
+      "id": "vo_32_cantor_another_light",
       "group": "campaign_vo",
       "durationSec": 2.392,
       "overallRmsDbfs": -15.23,
@@ -1714,7 +1714,7 @@
       "postAacMaxAbsSample": 0.84011
     },
     {
-      "id": "vo_33_siris_ill_be_waiting",
+      "id": "vo_33_renn_then_ill_walk",
       "group": "campaign_vo",
       "durationSec": 1.72,
       "overallRmsDbfs": -16.67,

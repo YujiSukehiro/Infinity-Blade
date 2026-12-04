@@ -4,10 +4,10 @@ Cycle 19 Master `7 x 6` All-41-Helmets Equipped-on-Siris Bust/Shoulders Visual C
 & Zero-Artifact / Zero-Neck-Gap / Zero-Pauldron-Clip Auditor (`tools/qa/render_all_41_helms_equipped.py`)
 
 Mounts EVERY SINGLE ONE of all 41 helmets in *Ebbsworn* (`hlm_01..31` + `10` seasonal
-`hlm_09_a..j` variants = `41 / 41` helmets) onto Siris's headless two-tone 3D armors
+`hlm_09_a..j` variants = `41 / 41` helmets) onto Renn's headless two-tone 3D armors
 (`siris_arm_01..09.glb`, strictly read-only) in `7 cols x 6 rows = 42` high-detail `384 x 384`
 (`2688 x 2304` @ `2x SSAA`) bust/gorget/pauldron close-up cells:
-  - Cells 01..31: All 31 canonical base IB1 helmets (`hlm_01` *Watch Cap* .. `hlm_31` *Drowned Dome*)
+  - Cells 01..31: All 31 canonical base Ebbsworn helmets (`hlm_01` *Watch Cap* .. `hlm_31` *Drowned Dome*)
   - Cells 32..41: All 10 seasonal Holiday variants (`hlm_09_a` *Frosted* .. `hlm_09_j` *Yule Lantern*)
   - Cell 42:      `2 x 2` 180-deg Rear Nape & Gorget Seal Verification Quad (`hlm_22`, `hlm_23`, `hlm_26`, `hlm_30`)
 
@@ -78,7 +78,7 @@ def make_y_rot_mat4(deg: float) -> np.ndarray:
 
 
 def select_lore_matched_armor(hid: str, idx: int) -> str:
-    """Pairs each of the 41 helmets with a lore-matched two-tone Siris armor (`arm_01..09`)."""
+    """Pairs each of the 41 helmets with a lore-matched two-tone Renn armor (`arm_01..09`)."""
     explicit = {
         "hlm_01": "arm_01", "hlm_02": "arm_02", "hlm_03": "arm_03", "hlm_04": "arm_03",
         "hlm_05": "arm_02", "hlm_06": "arm_05", "hlm_07": "arm_06", "hlm_08": "arm_03",
@@ -107,7 +107,7 @@ def main() -> None:
     ]
     assert len(all_helm_entries) == 41
 
-    # Load all 9 read-only Siris two-tone armors in `Idle_Store_Portrait`
+    # Load all 9 read-only Renn two-tone armors in `Idle_Store_Portrait`
     armor_cache: dict[str, tuple[rprev.LoadedGLBScene, np.ndarray, list[dict], np.ndarray]] = {}
     failures: list[str] = []
     cranium_residual_counts: dict[str, int] = {}
@@ -165,7 +165,7 @@ def main() -> None:
                 f"siris_{aid}.glb: hunchback/turtle-neck posture (kyphBow={kyph_bow:.4f}m, headForwardZ={turtle_z:.4f}m)"
             )
 
-        # Gate 1: Verify Siris armor is 100% cleanly headless above gorget (`r_xz < 0.082m, y > HeadMount.y + 0.060m`)
+        # Gate 1: Verify Renn armor is 100% cleanly headless above gorget (`r_xz < 0.082m, y > HeadMount.y + 0.060m`)
         # so NO built-in inner head/helmet ever double-renders or pokes through open visors!
         r_xz = np.hypot(averts[:, 0] - h_orig[0], averts[:, 2] - h_orig[2])
         res_cnt = int(np.count_nonzero((r_xz < 0.082) & (averts[:, 1] > h_orig[1] + 0.060)))
@@ -192,7 +192,7 @@ def main() -> None:
         if y_min_loc > 0.0055 or y_min_loc < -0.0120:
             failures.append(f"{hid} ({hname}): neck gap yMin_local={y_min_loc:.4f}m outside [-0.0120, +0.0055]m")
 
-        # Gate 3: Zero pauldron collision across ALL 9 Siris armors (`369` pairings)
+        # Gate 3: Zero pauldron collision across ALL 9 Renn armors (`369` pairings)
         vh = np.concatenate([hverts, np.ones((len(hverts), 1), dtype=np.float32)], axis=-1)
         for aid, (_, m_head, _, siris_verts) in armor_cache.items():
             h_orig = m_head[:3, 3]

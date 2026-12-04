@@ -149,12 +149,12 @@ test('3. All 5 Rebuilt Hero Characters Carry High-to-Low Baked Normal/Cavity/ORM
 
     if (spec.headless) {
       const posAcc = gltf.accessors[gltf.meshes[0].primitives[0].attributes.POSITION];
-      assert.ok(posAcc.max[1] < 1.62, `${spec.rel} headless Siris suit must keep yMax < 1.62m (got ${posAcc.max[1]})`);
+      assert.ok(posAcc.max[1] < 1.62, `${spec.rel} headless Renn suit must keep yMax < 1.62m (got ${posAcc.max[1]})`);
     }
   }
 });
 
-test('4. Rebuilt Prologue Throne Room & River Bridge Arenas Embed Neural Sculpted Kits & Respect <45,000 Triangle Budget', async () => {
+test('4. Rebuilt Prologue Lantern & River Bridge Arenas Embed Neural Sculpted Kits & Respect <45,000 Triangle Budget', async () => {
   for (const rel of [
     'assets/models/arenas/node_00_prologue_throne.glb',
     'assets/models/arenas/node_01_river_bridge.glb',

@@ -42,7 +42,7 @@ export const DIR_CODES = Object.freeze([
 const INV_SQRT2 = Math.SQRT1_2;
 
 /**
- * Unit vectors in IB1 logical combat coordinates (+X = Screen Right, +Y = Screen Up).
+ * Unit vectors in Ebbsworn logical combat coordinates (+X = Screen Right, +Y = Screen Up).
  */
 export const DIR_VECTORS = Object.freeze([
   Object.freeze({ x: 1, y: 0 }),
@@ -276,7 +276,7 @@ export function parseEnemyTrajectory(trajectory) {
 }
 
 /**
- * Compute responsive IB1 HUD hitboxes in bottom-left logical coordinates (+Y Up).
+ * Compute responsive Ebbsworn HUD hitboxes in bottom-left logical coordinates (+Y Up).
  * Scales proportionally from 480x320 pt baseline and honors safe-area insets + v1.2 Dodge Size Slider.
  */
 export function computeCombatHudRegions(
@@ -366,7 +366,7 @@ export function pointInRegion(x, yUp, region, useHoldPadding = false) {
 }
 
 /**
- * 1-Slot Late-Cancel Input Buffer for IB1 Knight Slashes (`0.38s` swing).
+ * 1-Slot Late-Cancel Input Buffer for Ebbsworn Knight Slashes (`0.38s` swing).
  * - Ignores spam swipes before `0.18s`.
  * - Buffers 1 next swipe in `[0.18s, 0.38s]` (latest wins) and dispatches at `0.24s`.
  * - Allows `Dodge` / `Block` defensive cancels 4 frames earlier at `0.20s`.
@@ -580,7 +580,7 @@ export class StabReticleManager {
 }
 
 /**
- * Unified IB1 Touch / Pointer / Keyboard Input Recognizer.
+ * Unified Ebbsworn Touch / Pointer / Keyboard Input Recognizer.
  * Emits deterministic combat intents consumed by `CombatFSM` or `ArenaTitanController`:
  *   - { type: 'DODGE_START', side: 'LEFT' | 'RIGHT' }
  *   - { type: 'DODGE_END', side: 'LEFT' | 'RIGHT' }
@@ -692,7 +692,7 @@ export class CombatInputController {
   }
 
   /**
-   * Convert DOM top-left coordinates (clientX, clientYDown) to IB1 bottom-left (x, yUp).
+   * Convert DOM top-left coordinates (clientX, clientYDown) to Ebbsworn bottom-left (x, yUp).
    */
   domToLogical(clientX, clientYDown, rect = { left: 0, top: 0, width: this.viewportWidth, height: this.viewportHeight }) {
     const x = clientX - rect.left;
@@ -704,7 +704,7 @@ export class CombatInputController {
   }
 
   /**
-   * Feed a pointer/touch down event in IB1 bottom-left coordinates (x, yUp) and timeSec.
+   * Feed a pointer/touch down event in Ebbsworn bottom-left coordinates (x, yUp) and timeSec.
    */
   pointerDown(pointerId, x, yUp, timeSec) {
     if (this.mode === 'MAGIC_RUNE') {

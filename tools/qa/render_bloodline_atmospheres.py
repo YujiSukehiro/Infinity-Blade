@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Cycle 10 Generational Bloodline 4-Way 3D PBR Atmosphere Showcase Renderer
+Cycle 10 Generational Ebb 4-Way 3D PBR Atmosphere Showcase Renderer
 (`tools/qa/render_bloodline_atmospheres.py`)
 
 Renders `build/previews/iter10_bloodline_atmospheres_4way.png` (`2048 x 1188` 2x2 sheet @ 2x2 SSAA):
-  1. Bloodline 1 (`GOLDEN_STORM_BREAK`) on `NODE_01` River & Cobblestone Bridge
-  2. Bloodline 2 (`CRIMSON_DUSK`, `0xffa860`) on `NODE_01` River & Cobblestone Bridge
-  3. Bloodline 3 (`SILVER_MOONLIGHT_TEMPEST`) on `NODE_11` God King's Throne Room
-  4. Bloodline -1 (`BLOOD_ECLIPSE`) on `NODE_11` God King's Throne Room (w/ crimson solar eclipse corona!)
+  1. Ebb 1 (`GOLDEN_STORM_BREAK`) on `NODE_01` River & Cobblestone Bridge
+  2. Ebb 2 (`CRIMSON_DUSK`, `0xffa860`) on `NODE_01` River & Cobblestone Bridge
+  3. Ebb 3 (`SILVER_MOONLIGHT_TEMPEST`) on `NODE_11` Keeper's Lantern
+  4. Ebb -1 (`BLOOD_ECLIPSE`) on `NODE_11` Keeper's Throne Room (w/ crimson solar eclipse corona!)
 
 Quantitatively asserts `min_actor_p10_lum >= 0.08` & `ambient_readability >= 0.28` (`0` crushed black silhouettes!).
 """
@@ -40,7 +40,7 @@ from render_scene_composite import (
 ATMO_PANEL_SPECS = [
     {
         "id": "BL1_GOLDEN_STORM",
-        "title": "1. BLOODLINE 1 - Classic Golden Storm-Break (NODE_01 Bridge)",
+        "title": "1. EBB 1 - Classic Golden Storm-Break (NODE_01 Bridge)",
         "subtitle": "Sun [2.40, 2.18, 1.82] | Slate-Gold Storm Break | AmbientFloor = 0.34 (>=0.28)",
         "arena_rel": "assets/models/arenas/node_01_river_bridge.glb",
         "node_id": "NODE_01",
@@ -69,7 +69,7 @@ ATMO_PANEL_SPECS = [
     },
     {
         "id": "BL2_CRIMSON_DUSK",
-        "title": "2. BLOODLINE 2 - Amber-Crimson Dusk Sunset (0xffa860, NODE_01)",
+        "title": "2. EBB 2 - Amber-Crimson Dusk Sunset (0xffa860, NODE_01)",
         "subtitle": "Low Dusk Key 0xffa860 (+30deg Azimuth) | Deep Violet-Slate Zenith | AmbientFloor = 0.32",
         "arena_rel": "assets/models/arenas/node_01_river_bridge.glb",
         "node_id": "NODE_01",
@@ -98,7 +98,7 @@ ATMO_PANEL_SPECS = [
     },
     {
         "id": "BL3_SILVER_TEMPEST",
-        "title": "3. BLOODLINE 3 - Silver-Blue Moonlight Tempest (NODE_11 Throne)",
+        "title": "3. EBB 3 - Silver-Blue Moonlight Tempest (NODE_11 Throne)",
         "subtitle": "Cobalt-Silver Moon Key [1.72, 2.12, 2.88] | Sapphire Fill & Rim | AmbientFloor = 0.33",
         "arena_rel": "assets/models/arenas/node_11_throne_room.glb",
         "node_id": "NODE_11",
@@ -127,7 +127,7 @@ ATMO_PANEL_SPECS = [
     },
     {
         "id": "BL_NEG1_BLOOD_ECLIPSE",
-        "title": "4. BLOODLINE -1 - Dark Deathless Blood-Eclipse (NODE_11 Throne)",
+        "title": "4. EBB -1 - Spring Tide Blood-Eclipse (NODE_11 Throne)",
         "subtitle": "Crimson Eclipse Corona + Obsidian-Indigo Fill (0 Crushed Blacks, Readability = 0.36 >= 0.28)",
         "arena_rel": "assets/models/arenas/node_11_throne_room.glb",
         "node_id": "NODE_11",
@@ -169,7 +169,7 @@ def stamp_blood_eclipse_corona_into_sky(fb_hdr: np.ndarray, view_rot: np.ndarray
     world_rays = np.stack([rx_c, ry_c, rz_c], axis=-1) @ view_rot
     world_rays /= np.linalg.norm(world_rays, axis=-1, keepdims=True) + 1e-8
 
-    # Position Blood-Eclipse disc cleanly inside the upper Throne Room astronomical arch (`[0.16, 0.34, -0.92]`)
+    # Position Blood-Eclipse disc cleanly inside the upper Lantern astronomical arch (`[0.16, 0.34, -0.92]`)
     ec_dir = np.array([0.15, 0.34, -0.928], dtype=np.float32)
     ec_dir /= np.linalg.norm(ec_dir)
     cos_a = np.clip(np.sum(world_rays * ec_dir[None, None, :], axis=-1), -1.0, 1.0)
@@ -341,7 +341,7 @@ def main() -> None:
         draw.text((ox + 18, oy + ph - 26), sub, fill=(244, 204, 114))
 
     footer = (
-        "CYCLE 10 GENERATIONAL BLOODLINE ATMOSPHERES (2x2 @ 2x2 SSAA) | BL 1 Golden Storm | BL 2 0xffa860 Crimson Dusk | "
+        "CYCLE 10 GENERATIONAL EBB ATMOSPHERES (2x2 @ 2x2 SSAA) | BL 1 Golden Storm | BL 2 0xffa860 Crimson Dusk | "
         "BL 3 Silver Moonlight Tempest | BL -1 Dark Blood-Eclipse (0 Crushed Blacks, Readability >= 0.28)"
     )
     draw.text((18, ph * 2 + 11), footer, fill=(168, 230, 255))

@@ -4,10 +4,10 @@ V2 AAA Multi-Actor 3D Gameplay & Store Portrait Scene Compositor (`tools/render_
 
 Renders 4 high-definition 1280x720 (2x2 SSAA = 2560x1440 internal) frames matching V2 `Three.js`
 + `CameraChoreographer` (`camera_rails.js`) + AI Equirectangular Skybox Panoramas (`2048x1024`):
-  1. `build/previews/final_scene_01_throne_duel.png` (`NODE_11` Throne Room: Lower-Left Siris vs Raidriar)
-  2. `build/previews/final_scene_02_courtyard_brute.png` (`NODE_02` Courtyard Bridge: Siris vs Ballast-Bearer w/ Storm Cliffs & Wet Flagstone Puddles)
-  3. `build/previews/final_scene_03_rebirth_zeromech.png` (`NODE_18` Rebirth Bay: Low-Angle 50deg FOV Siris vs Towering Zero Mech)
-  4. `build/previews/final_scene_04_store_portrait.png` (Full-Bleed Right-58% 3D Inventory/Store Portrait of Siris against Storm Cliffs Skybox)
+  1. `build/previews/final_scene_01_throne_duel.png` (`NODE_11` Throne Room: Lower-Left Renn vs the Keeper)
+  2. `build/previews/final_scene_02_courtyard_brute.png` (`NODE_02` Courtyard Bridge: Renn vs Ballast-Bearer w/ Storm Cliffs & Wet Flagstone Puddles)
+  3. `build/previews/final_scene_03_rebirth_zeromech.png` (`NODE_18` Rebirth Bay: Low-Angle 50deg FOV Renn vs Towering Bellman)
+  4. `build/previews/final_scene_04_store_portrait.png` (Full-Bleed Right-58% 3D Inventory/Store Portrait of Renn against Storm Cliffs Skybox)
 """
 from __future__ import annotations
 
@@ -766,7 +766,7 @@ def render_gameplay_composite(
     t_root = np.array(titan_pos, dtype=np.float32)
 
     if is_store_portrait:
-        # Exact V3.1 `STORE_PORTRAIT` framing (`camera_rails.js`): Siris upper-right w/ full crown headroom
+        # Exact V3.1 `STORE_PORTRAIT` framing (`camera_rails.js`): Renn upper-right w/ full crown headroom
         fov_deg = 38.0
         cam_pos = np.array([p_root[0], p_root[1] + 1.24, p_root[2] + 2.68], dtype=np.float32)
         look_target = np.array([p_root[0] - 0.55, p_root[1] + 1.16, p_root[2]], dtype=np.float32)
@@ -917,7 +917,7 @@ def load_node_combat_anchors(
 def _stamp_finisher_slash_arc_and_sparks_hdr(fb_hdr: np.ndarray, zbuf: np.ndarray, cam_pos: np.ndarray, view_rot: np.ndarray, fov_scale: float) -> None:
     """
     Composites a depth-aware HDR dual-filament Catmull-Rom sword finisher arc (`gold_01` white-gold outer + `#00E5FF`
-    cyan inner filament) and 48 razor-tapered 360deg radial impact lance sparks erupting from the Titan's cuirass!
+    cyan inner filament) and 48 razor-tapered 360deg radial impact lance sparks erupting from the Wrecker's cuirass!
     """
     H, W, _ = fb_hdr.shape
     aspect = float(W) / float(H)
@@ -983,7 +983,7 @@ def _stamp_finisher_slash_arc_and_sparks_hdr(fb_hdr: np.ndarray, zbuf: np.ndarra
         fb_hdr[y0:y1, x0:x1, 1] += w_cyan * 3.65
         fb_hdr[y0:y1, x0:x1, 2] += w_cyan * 5.30
 
-    # Explosive 360deg radial white-gold impact lance sparks off Titan's chest (`[-0.30, 1.32, -0.96]`)
+    # Explosive 360deg radial white-gold impact lance sparks off Wrecker's chest (`[-0.30, 1.32, -0.96]`)
     hx, hy, hz = project_pt([-0.30, 1.32, -0.96])
     rng = np.random.default_rng(1301)
     for i in range(52):
@@ -1011,7 +1011,7 @@ def _stamp_throne_godrays_and_lightning_hdr(fb_hdr: np.ndarray, zbuf: np.ndarray
     H, W, _ = fb_hdr.shape
     yy = np.linspace(0.0, 1.0, H, dtype=np.float32)[:, None]
     xx = np.linspace(0.0, 1.0, W, dtype=np.float32)[None, :]
-    # Diagonal volumetric shaft streaming from upper-right arch `(0.70, 0.12)` toward Raidriar `(0.56, 0.56)`
+    # Diagonal volumetric shaft streaming from upper-right arch `(0.70, 0.12)` toward the Keeper `(0.56, 0.56)`
     diag = (xx - 0.68) + (yy - 0.18) * 0.42
     shaft_a = np.exp(-((diag / 0.075) ** 2)) * np.clip(1.18 - yy * 1.15, 0.0, 1.0)
     shaft_b = np.exp(-(((diag + 0.11) / 0.055) ** 2)) * np.clip(1.12 - yy * 1.20, 0.0, 1.0)
@@ -1031,7 +1031,7 @@ def _stamp_throne_godrays_and_lightning_hdr(fb_hdr: np.ndarray, zbuf: np.ndarray
 
 
 def _stamp_cutscene_subtitle_ribbon(pil_img: Image.Image, text_line: str) -> None:
-    """Renders the sleek obsidian-and-gold IB1 cinema subtitle plate at bottom-center (`gold_04`)."""
+    """Renders the sleek obsidian-and-gold Ebbsworn cinema subtitle plate at bottom-center (`gold_04`)."""
     out_w, out_h = pil_img.size
     overlay = Image.new("RGBA", (out_w, out_h), (0, 0, 0, 0))
     odraw = ImageDraw.Draw(overlay)
@@ -1390,7 +1390,7 @@ def main() -> None:
         sky_tint=np.array([1.14, 1.04, 0.88], dtype=np.float32),
     )
 
-    # 2. Master Live Plate 02 (`gold_02`: Citadel Exterior Golden-Hour Sunset Chroma, 5-Bay Open Colonnade & Specular Rainwater Puddles!)
+    # 2. Master Live Plate 02 (`gold_02`: Stack Exterior Golden-Hour Sunset Chroma, 5-Bay Open Colonnade & Specular Rainwater Puddles!)
     z_gold02 = {
         **ZONE_LIGHTING["ZONE_A"],
         "sun_dir": np.array([0.74, 0.26, -0.62], dtype=np.float32),
@@ -1442,12 +1442,12 @@ def main() -> None:
         sky_tint=np.array([0.34, 0.44, 0.60], dtype=np.float32),
     )
 
-    # 4. Master Live Plate 04 (`gold_04`: Throne Cutscene Rule-of-Thirds OTS vs Raidriar Raising Dead Reckoning (`Raidriar_Blade_Skyward`) + Open Ocular Storm Vista!)
+    # 4. Master Live Plate 04 (`gold_04`: Throne Cutscene Rule-of-Thirds OTS vs the Keeper Raising Dead Reckoning (`Raidriar_Blade_Skyward`) + Open Ocular Storm Vista!)
     raidriar_scene_probe = load_scene_from_path_or_bytes(WORKSPACE / "public/assets/models/characters/titan_07.glb")
     has_skyward_clip = any(a.name == "Raidriar_Blade_Skyward" for a in (raidriar_scene_probe.gltf.animations or []))
     raidriar_clip = "Raidriar_Blade_Skyward" if has_skyward_clip else "Magic_Cast_Rune"
     raidriar_time = 0.95 if has_skyward_clip else 0.44
-    print(f"[render_scene_composite] Plate 04 Raidriar clip={raidriar_clip} (t={raidriar_time}s)")
+    print(f"[render_scene_composite] Plate 04 the Keeper clip={raidriar_clip} (t={raidriar_time}s)")
 
     z_gold04 = {
         **ZONE_LIGHTING["ZONE_C"],
@@ -1486,13 +1486,13 @@ def main() -> None:
         },
         sky_yaw=-0.42,
         sky_tint=np.array([0.24, 0.44, 0.88], dtype=np.float32),
-        throne_cinema_fx="Your bloodline ends here.",
+        throne_cinema_fx="The flood takes you here.",
     )
 
     # 5. Assemble `4 x 2` Side-by-Side Sheet (`build/previews/iter13_gold_reference_vs_live_4plates.png`)
     pairs = [
         ("01. COMBAT FINISHER FLOURISH", "gold_01_combat_finisher_flourish.jpg", live_01, m01),
-        ("02. CITADEL EXTERIOR SKY & WET MASONRY", "gold_02_citadel_sky_architecture.jpg", live_02, m02),
+        ("02. STACK EXTERIOR SKY & WET MASONRY", "gold_02_citadel_sky_architecture.jpg", live_02, m02),
         ("03. MODULAR ARMOR & SOCKET STUDIO PORTRAIT", "gold_03_modular_armor_socket_craft.jpg", live_03, m03),
         ("04. THRONE CUTSCENE OTS & SUBTITLE UI", "gold_04_cutscene_throne_and_ui.jpg", live_04, m04),
     ]

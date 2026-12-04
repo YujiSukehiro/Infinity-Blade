@@ -326,7 +326,7 @@
       "lowUnder600Pct": 71.9,
       "mid600To2500Pct": 27.2,
       "kind": "spoken_taunt",
-      "transcript": "Kneel before the God King!",
+      "transcript": "Eyes to the Light!",
       "asrTranscript": "",
       "wer": 0.15
     },
@@ -339,7 +339,7 @@
       "lowUnder600Pct": 75.7,
       "mid600To2500Pct": 17.2,
       "kind": "spoken_taunt",
-      "transcript": "Your bloodline ends here!",
+      "transcript": "The flood takes you here!",
       "asrTranscript": "",
       "wer": 0.15
     },
@@ -352,7 +352,7 @@
       "lowUnder600Pct": 94.6,
       "mid600To2500Pct": 5.4,
       "kind": "spoken_taunt",
-      "transcript": "Predictable, mortal!",
+      "transcript": "Predictable, pilot!",
       "asrTranscript": "",
       "wer": 0.15
     },
@@ -391,7 +391,7 @@
       "lowUnder600Pct": 88.5,
       "mid600To2500Pct": 11.1,
       "kind": "spoken_taunt",
-      "transcript": "Is that all you carry, mortal?",
+      "transcript": "Is that all you carry, drowned one?",
       "asrTranscript": "",
       "wer": 0.15
     },
@@ -404,7 +404,7 @@
       "lowUnder600Pct": 90.0,
       "mid600To2500Pct": 8.0,
       "kind": "spoken_taunt",
-      "transcript": "You cannot break the Deathless!",
+      "transcript": "You cannot break the Lamp Court!",
       "asrTranscript": "",
       "wer": 0.15
     },
@@ -443,7 +443,7 @@
       "lowUnder600Pct": 52.6,
       "mid600To2500Pct": 4.7,
       "kind": "spoken_taunt",
-      "transcript": "Bleed for the Citadel!",
+      "transcript": "Bleed for the Stack!",
       "asrTranscript": "",
       "wer": 0.15
     },

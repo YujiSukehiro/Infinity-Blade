@@ -38,199 +38,199 @@
   "errors": [],
   "voDurationSync": [
     {
-      "id": "vo_01_prologue_challenge",
+      "id": "vo_01_mate_chart_shows_nothing",
       "declaredSec": 4.95,
       "pcmSec": 4.625,
       "padSec": 0.325
     },
     {
-      "id": "vo_02_prologue_sacrifice_whisper",
+      "id": "vo_02_reeve_sea_collects",
       "declaredSec": 4.12,
       "pcmSec": 3.795,
       "padSec": 0.325
     },
     {
-      "id": "vo_03_cliff_avenge_vow",
+      "id": "vo_03_renn_two_hundred_twelve",
       "declaredSec": 4.3,
       "pcmSec": 3.975,
       "padSec": 0.325
     },
     {
-      "id": "vo_04_titan_taunt_lamb",
+      "id": "vo_04_wrecker_bark_wreck_taker",
       "declaredSec": 4.18,
       "pcmSec": 3.88,
       "padSec": 0.3
     },
     {
-      "id": "vo_05_titan_taunt_stones",
+      "id": "vo_05_wrecker_bark_flood_coming",
       "declaredSec": 2.62,
       "pcmSec": 2.301,
       "padSec": 0.319
     },
     {
-      "id": "vo_06_titan_taunt_mortal",
+      "id": "vo_06_wrecker_bark_no_name",
       "declaredSec": 2.76,
       "pcmSec": 2.756,
       "padSec": 0.004
     },
     {
-      "id": "vo_07_titan_taunt_die",
+      "id": "vo_07_wrecker_bark_come_drowned",
       "declaredSec": 5.62,
       "pcmSec": 5.302,
       "padSec": 0.318
     },
     {
-      "id": "vo_08_raidriar_cycle",
+      "id": "vo_08_keeper_youre_early",
       "declaredSec": 10.02,
       "pcmSec": 9.7,
       "padSec": 0.32
     },
     {
-      "id": "vo_09_siris_reign_ends",
+      "id": "vo_09_renn_steering_at_you",
       "declaredSec": 3.5,
       "pcmSec": 3.18,
       "padSec": 0.32
     },
     {
-      "id": "vo_10_raidriar_kill_a_god",
+      "id": "vo_10_keeper_choose_where",
       "declaredSec": 6.18,
       "pcmSec": 5.86,
       "padSec": 0.32
     },
     {
-      "id": "vo_11_siris_how_killed_you",
+      "id": "vo_11_renn_marl_is_dead",
       "declaredSec": 4.19,
       "pcmSec": 3.87,
       "padSec": 0.32
     },
     {
-      "id": "vo_12_raidriar_death_cannot_hold",
+      "id": "vo_12_keeper_light_isnt",
       "declaredSec": 8.0,
       "pcmSec": 7.68,
       "padSec": 0.32
     },
     {
-      "id": "vo_13_raidriar_ancestors_end",
+      "id": "vo_13_keeper_not_one_ship",
       "declaredSec": 7.94,
       "pcmSec": 7.62,
       "padSec": 0.32
     },
     {
-      "id": "vo_14_raidriar_join_me_offer",
+      "id": "vo_14_keeper_want_trimming",
       "declaredSec": 7.07,
       "pcmSec": 6.75,
       "padSec": 0.32
     },
     {
-      "id": "vo_15_raidriar_ending_a_champion",
+      "id": "vo_15_keeper_false_light_true_light",
       "declaredSec": 15.3,
       "pcmSec": 14.975,
       "padSec": 0.325
     },
     {
-      "id": "vo_16_siris_refuse_join",
+      "id": "vo_16_renn_its_warm",
       "declaredSec": 3.46,
       "pcmSec": 3.14,
       "padSec": 0.32
     },
     {
-      "id": "vo_17_raidriar_then_die",
+      "id": "vo_17_keeper_hands_off_light",
       "declaredSec": 3.26,
       "pcmSec": 2.94,
       "padSec": 0.32
     },
     {
-      "id": "vo_18_raidriar_victor_spoils",
+      "id": "vo_18_keeper_look_down",
       "declaredSec": 6.49,
       "pcmSec": 6.17,
       "padSec": 0.32
     },
     {
-      "id": "vo_19_kuero_warcry",
+      "id": "vo_19_tallywife_lot_213",
       "declaredSec": 2.76,
       "pcmSec": 2.437,
       "padSec": 0.323
     },
     {
-      "id": "vo_20_gortoel_roar",
+      "id": "vo_20_windlass_ebb_flood",
       "declaredSec": 3.09,
       "pcmSec": 2.767,
       "padSec": 0.323
     },
     {
-      "id": "vo_21_ealoseum_found_a_way",
+      "id": "vo_21_briner_piece_of_it",
       "declaredSec": 3.18,
       "pcmSec": 2.858,
       "padSec": 0.322
     },
     {
-      "id": "vo_22_siris_who_imprisoned",
+      "id": "vo_22_renn_what_is_kept",
       "declaredSec": 3.23,
       "pcmSec": 2.91,
       "padSec": 0.32
     },
     {
-      "id": "vo_23_ealoseum_puppet_truly_die",
+      "id": "vo_23_briner_kept_in_salt",
       "declaredSec": 8.28,
       "pcmSec": 7.963,
       "padSec": 0.317
     },
     {
-      "id": "vo_24_zeromech_engage",
+      "id": "vo_24_bellman_nine_bells",
       "declaredSec": 3.63,
       "pcmSec": 3.313,
       "padSec": 0.317
     },
     {
-      "id": "vo_25_archarin_bloodline_strong",
+      "id": "vo_25_cantor_true_eye",
       "declaredSec": 4.95,
       "pcmSec": 4.596,
       "padSec": 0.353
     },
     {
-      "id": "vo_26_siris_wha_who",
+      "id": "vo_26_renn_what_is_it",
       "declaredSec": 2.82,
       "pcmSec": 2.5,
       "padSec": 0.32
     },
     {
-      "id": "vo_27_archarin_our_kin_served",
+      "id": "vo_27_cantor_where_its_feeding",
       "declaredSec": 6.01,
       "pcmSec": 5.685,
       "padSec": 0.325
     },
     {
-      "id": "vo_28_siris_who_are_you_shout",
+      "id": "vo_28_renn_name_it",
       "declaredSec": 1.57,
       "pcmSec": 1.25,
       "padSec": 0.32
     },
     {
-      "id": "vo_29_archarin_chose_to_serve",
+      "id": "vo_29_cantor_sing_the_bearing",
       "declaredSec": 8.39,
       "pcmSec": 8.092,
       "padSec": 0.298
     },
     {
-      "id": "vo_30_siris_god_king_dead",
+      "id": "vo_30_renn_answer_for_them",
       "declaredSec": 4.51,
       "pcmSec": 4.19,
       "padSec": 0.32
     },
     {
-      "id": "vo_31_archarin_blind_fool",
+      "id": "vo_31_cantor_read_the_flags",
       "declaredSec": 4.3,
       "pcmSec": 3.887,
       "padSec": 0.413
     },
     {
-      "id": "vo_32_archarin_master_avenge",
+      "id": "vo_32_cantor_another_light",
       "declaredSec": 4.01,
       "pcmSec": 3.714,
       "padSec": 0.296
     },
     {
-      "id": "vo_33_siris_ill_be_waiting",
+      "id": "vo_33_renn_then_ill_walk",
       "declaredSec": 2.45,
       "pcmSec": 2.13,
       "padSec": 0.32
@@ -238,118 +238,118 @@
   ],
   "cutscenes": [
     {
-      "id": "SCENE_01_PROLOGUE_INTRO",
+      "id": "SCENE_01_FALSE_LIGHT",
       "chapterTitle": "PROLOGUE \u2022 THE SACRIFICE",
       "beatCount": 3,
       "totalDurationSec": 7.75
     },
     {
-      "id": "SCENE_01_EXECUTION",
+      "id": "SCENE_01B_BOARDING",
       "chapterTitle": "THE FALL OF AUSAR",
       "beatCount": 4,
       "totalDurationSec": 7.52
     },
     {
-      "id": "SCENE_02_BLOODLINE_VOW",
-      "chapterTitle": "THE BLOODLINE AWAKENS",
+      "id": "SCENE_02_FIRST_EBB",
+      "chapterTitle": "THE EBB AWAKENS",
       "beatCount": 3,
       "totalDurationSec": 7.4
     },
     {
-      "id": "SCENE_03_PLAYER_DEATH_MIDCASTLE",
-      "chapterTitle": "A BLOODLINE BROKEN",
+      "id": "SCENE_03_THE_FLOOD",
+      "chapterTitle": "A EBB BROKEN",
       "beatCount": 2,
       "totalDurationSec": 3.5
     },
     {
-      "id": "SCENE_04A_THRONE_CONFRONTATION_FIRST",
-      "chapterTitle": "THE THRONE OF THE GOD KING",
+      "id": "SCENE_04A_LANTERN_FIRST",
+      "chapterTitle": "THE THRONE OF THE KEEPER",
       "beatCount": 3,
       "totalDurationSec": 19.7
     },
     {
-      "id": "SCENE_04B_THRONE_CONFRONTATION_REBORN",
-      "chapterTitle": "THE DEATHLESS SOVEREIGN",
+      "id": "SCENE_04B_LANTERN_NEW_KEEPER",
+      "chapterTitle": "THE LAMP COURT SOVEREIGN",
       "beatCount": 2,
       "totalDurationSec": 12.19
     },
     {
-      "id": "SCENE_04C_THRONE_PLAYER_DEFEAT",
+      "id": "SCENE_04C_BLEACHED",
       "chapterTitle": "THE CYCLE ENDURES",
       "beatCount": 3,
       "totalDurationSec": 11.24
     },
     {
-      "id": "SCENE_05_JOIN_ME_DISARM_PROMPT",
+      "id": "SCENE_05_THE_LENS",
       "chapterTitle": "THE SOVEREIGN'S GAMBIT",
       "beatCount": 3,
       "totalDurationSec": 9.07
     },
     {
-      "id": "SCENE_05A_ENDING_A_COMPLIANCE",
-      "chapterTitle": "ENDING A \u2022 CHAMPION OF THE THRONE",
+      "id": "SCENE_05A_ENDING_TEND",
+      "chapterTitle": "ENDING: TEND \u2022 CHAMPION OF THE THRONE",
       "beatCount": 3,
       "totalDurationSec": 18.1
     },
     {
-      "id": "SCENE_05B_REFUSE_JOIN_PHASE_2",
+      "id": "SCENE_05B_BREAK_PHASE_2",
       "chapterTitle": "DEFIANCE OF THE SACRIFICE",
       "beatCount": 3,
       "totalDurationSec": 8.02
     },
     {
-      "id": "SCENE_06_ENDING_B_USURPER",
-      "chapterTitle": "ENDING B \u2022 THE USURPER",
+      "id": "SCENE_06_ENDING_BREAK",
+      "chapterTitle": "ENDING: BREAK \u2022 THE LENS-BREAKER",
       "beatCount": 4,
       "totalDurationSec": 13.89
     },
     {
-      "id": "SCENE_07A_OBELISK_ACTIVATE",
+      "id": "SCENE_07A_TIDE_DOOR",
       "chapterTitle": "THE SUBTERRANEAN SEAL",
       "beatCount": 2,
       "totalDurationSec": 5.0
     },
     {
-      "id": "SCENE_07B_KUERO_INTRO",
-      "chapterTitle": "SOUL CELL I \u2022 KUERO",
+      "id": "SCENE_07B_TALLYWIFE",
+      "chapterTitle": "THROAT VAULT I \u2022 KUERO",
       "beatCount": 2,
       "totalDurationSec": 4.16
     },
     {
-      "id": "SCENE_07C_GORTOEL_INTRO",
-      "chapterTitle": "SOUL CELL II \u2022 GORTOEL",
+      "id": "SCENE_07C_WINDLASS",
+      "chapterTitle": "THROAT VAULT II \u2022 GORTOEL",
       "beatCount": 2,
       "totalDurationSec": 4.59
     },
     {
-      "id": "SCENE_07D_EALOSEUM",
-      "chapterTitle": "SOUL CELL III \u2022 EALOSEUM",
+      "id": "SCENE_07D_BRINER",
+      "chapterTitle": "THROAT VAULT III \u2022 EALOSEUM",
       "beatCount": 3,
       "totalDurationSec": 14.69
     },
     {
-      "id": "SCENE_08A_ZEROMECH_INTRO",
-      "chapterTitle": "THE REBIRTH CHAMBER",
+      "id": "SCENE_08A_BELLMAN",
+      "chapterTitle": "THE ROOT",
       "beatCount": 2,
       "totalDurationSec": 5.13
     },
     {
-      "id": "SCENE_08B_ARCHARIN_REVEAL",
+      "id": "SCENE_08B_THE_ROOT",
       "chapterTitle": "BLOOD OF THE ANCESTOR",
       "beatCount": 8,
       "totalDurationSec": 35.78
     },
     {
-      "id": "SCENE_08C_EARTH_MOON_HOLOGRAM",
-      "chapterTitle": "ENDING C \u2022 AWAKENING",
+      "id": "SCENE_08C_DAWN_CAUSEWAY",
+      "chapterTitle": "ENDING: THE ROOT \u2022 AWAKENING",
       "beatCount": 5,
       "totalDurationSec": 14.56
     }
   ],
   "cinemaVideos": [
     {
-      "id": "SCENE_01_PROLOGUE_INTRO",
-      "file": "SCENE_01_PROLOGUE_INTRO.mp4",
+      "id": "SCENE_01_FALSE_LIGHT",
+      "file": "SCENE_01_FALSE_LIGHT.mp4",
       "bytes": 5527069,
       "sizeMiB": 5.271,
       "faststart": true,
@@ -366,8 +366,8 @@
       "valid": true
     },
     {
-      "id": "SCENE_01_EXECUTION",
-      "file": "SCENE_01_EXECUTION.mp4",
+      "id": "SCENE_01B_BOARDING",
+      "file": "SCENE_01B_BOARDING.mp4",
       "bytes": 2543906,
       "sizeMiB": 2.426,
       "faststart": true,
@@ -384,8 +384,8 @@
       "valid": true
     },
     {
-      "id": "SCENE_02_BLOODLINE_VOW",
-      "file": "SCENE_02_BLOODLINE_VOW.mp4",
+      "id": "SCENE_02_FIRST_EBB",
+      "file": "SCENE_02_FIRST_EBB.mp4",
       "bytes": 1388787,
       "sizeMiB": 1.324,
       "faststart": true,
@@ -402,8 +402,8 @@
       "valid": true
     },
     {
-      "id": "SCENE_03_PLAYER_DEATH_MIDCASTLE",
-      "file": "SCENE_03_PLAYER_DEATH_MIDCASTLE.mp4",
+      "id": "SCENE_03_THE_FLOOD",
+      "file": "SCENE_03_THE_FLOOD.mp4",
       "bytes": 1097266,
       "sizeMiB": 1.046,
       "faststart": true,
@@ -420,8 +420,8 @@
       "valid": true
     },
     {
-      "id": "SCENE_04A_THRONE_CONFRONTATION_FIRST",
-      "file": "SCENE_04A_THRONE_CONFRONTATION_FIRST.mp4",
+      "id": "SCENE_04A_LANTERN_FIRST",
+      "file": "SCENE_04A_LANTERN_FIRST.mp4",
       "bytes": 4505644,
       "sizeMiB": 4.297,
       "faststart": true,
@@ -438,8 +438,8 @@
       "valid": true
     },
     {
-      "id": "SCENE_04B_THRONE_CONFRONTATION_REBORN",
-      "file": "SCENE_04B_THRONE_CONFRONTATION_REBORN.mp4",
+      "id": "SCENE_04B_LANTERN_NEW_KEEPER",
+      "file": "SCENE_04B_LANTERN_NEW_KEEPER.mp4",
       "bytes": 3763028,
       "sizeMiB": 3.589,
       "faststart": true,
@@ -456,8 +456,8 @@
       "valid": true
     },
     {
-      "id": "SCENE_04C_THRONE_PLAYER_DEFEAT",
-      "file": "SCENE_04C_THRONE_PLAYER_DEFEAT.mp4",
+      "id": "SCENE_04C_BLEACHED",
+      "file": "SCENE_04C_BLEACHED.mp4",
       "bytes": 3405962,
       "sizeMiB": 3.248,
       "faststart": true,
@@ -474,8 +474,8 @@
       "valid": true
     },
     {
-      "id": "SCENE_05_JOIN_ME_DISARM_PROMPT",
-      "file": "SCENE_05_JOIN_ME_DISARM_PROMPT.mp4",
+      "id": "SCENE_05_THE_LENS",
+      "file": "SCENE_05_THE_LENS.mp4",
       "bytes": 3281943,
       "sizeMiB": 3.13,
       "faststart": true,
@@ -492,8 +492,8 @@
       "valid": true
     },
     {
-      "id": "SCENE_05A_ENDING_A_COMPLIANCE",
-      "file": "SCENE_05A_ENDING_A_COMPLIANCE.mp4",
+      "id": "SCENE_05A_ENDING_TEND",
+      "file": "SCENE_05A_ENDING_TEND.mp4",
       "bytes": 4431839,
       "sizeMiB": 4.227,
       "faststart": true,
@@ -510,8 +510,8 @@
       "valid": true
     },
     {
-      "id": "SCENE_05B_REFUSE_JOIN_PHASE_2",
-      "file": "SCENE_05B_REFUSE_JOIN_PHASE_2.mp4",
+      "id": "SCENE_05B_BREAK_PHASE_2",
+      "file": "SCENE_05B_BREAK_PHASE_2.mp4",
       "bytes": 2597569,
       "sizeMiB": 2.477,
       "faststart": true,
@@ -528,8 +528,8 @@
       "valid": true
     },
     {
-      "id": "SCENE_06_ENDING_B_USURPER",
-      "file": "SCENE_06_ENDING_B_USURPER.mp4",
+      "id": "SCENE_06_ENDING_BREAK",
+      "file": "SCENE_06_ENDING_BREAK.mp4",
       "bytes": 3552065,
       "sizeMiB": 3.388,
       "faststart": true,
@@ -546,8 +546,8 @@
       "valid": true
     },
     {
-      "id": "SCENE_07A_OBELISK_ACTIVATE",
-      "file": "SCENE_07A_OBELISK_ACTIVATE.mp4",
+      "id": "SCENE_07A_TIDE_DOOR",
+      "file": "SCENE_07A_TIDE_DOOR.mp4",
       "bytes": 1616050,
       "sizeMiB": 1.541,
       "faststart": true,
@@ -564,8 +564,8 @@
       "valid": true
     },
     {
-      "id": "SCENE_07B_KUERO_INTRO",
-      "file": "SCENE_07B_KUERO_INTRO.mp4",
+      "id": "SCENE_07B_TALLYWIFE",
+      "file": "SCENE_07B_TALLYWIFE.mp4",
       "bytes": 1392571,
       "sizeMiB": 1.328,
       "faststart": true,
@@ -582,8 +582,8 @@
       "valid": true
     },
     {
-      "id": "SCENE_07C_GORTOEL_INTRO",
-      "file": "SCENE_07C_GORTOEL_INTRO.mp4",
+      "id": "SCENE_07C_WINDLASS",
+      "file": "SCENE_07C_WINDLASS.mp4",
       "bytes": 1531933,
       "sizeMiB": 1.461,
       "faststart": true,
@@ -600,8 +600,8 @@
       "valid": true
     },
     {
-      "id": "SCENE_07D_EALOSEUM",
-      "file": "SCENE_07D_EALOSEUM.mp4",
+      "id": "SCENE_07D_BRINER",
+      "file": "SCENE_07D_BRINER.mp4",
       "bytes": 4508778,
       "sizeMiB": 4.3,
       "faststart": true,
@@ -618,8 +618,8 @@
       "valid": true
     },
     {
-      "id": "SCENE_08A_ZEROMECH_INTRO",
-      "file": "SCENE_08A_ZEROMECH_INTRO.mp4",
+      "id": "SCENE_08A_BELLMAN",
+      "file": "SCENE_08A_BELLMAN.mp4",
       "bytes": 1668143,
       "sizeMiB": 1.591,
       "faststart": true,
@@ -636,8 +636,8 @@
       "valid": true
     },
     {
-      "id": "SCENE_08B_ARCHARIN_REVEAL",
-      "file": "SCENE_08B_ARCHARIN_REVEAL.mp4",
+      "id": "SCENE_08B_THE_ROOT",
+      "file": "SCENE_08B_THE_ROOT.mp4",
       "bytes": 8044966,
       "sizeMiB": 7.672,
       "faststart": true,
@@ -654,8 +654,8 @@
       "valid": true
     },
     {
-      "id": "SCENE_08C_EARTH_MOON_HOLOGRAM",
-      "file": "SCENE_08C_EARTH_MOON_HOLOGRAM.mp4",
+      "id": "SCENE_08C_DAWN_CAUSEWAY",
+      "file": "SCENE_08C_DAWN_CAUSEWAY.mp4",
       "bytes": 3752686,
       "sizeMiB": 3.579,
       "faststart": true,
@@ -675,7 +675,7 @@
   "audioMetrics": {
     "vo": [
       {
-        "file": "vo_01_prologue_challenge.m4a",
+        "file": "vo_01_mate_chart_shows_nothing.m4a",
         "category": "vo",
         "sizeBytes": 112709,
         "codec": "AAC-LC",
@@ -702,7 +702,7 @@
         "valid": true
       },
       {
-        "file": "vo_02_prologue_sacrifice_whisper.m4a",
+        "file": "vo_02_reeve_sea_collects.m4a",
         "category": "vo",
         "sizeBytes": 92998,
         "codec": "AAC-LC",
@@ -729,7 +729,7 @@
         "valid": true
       },
       {
-        "file": "vo_03_cliff_avenge_vow.m4a",
+        "file": "vo_03_renn_two_hundred_twelve.m4a",
         "category": "vo",
         "sizeBytes": 96827,
         "codec": "AAC-LC",
@@ -756,7 +756,7 @@
         "valid": true
       },
       {
-        "file": "vo_04_titan_taunt_lamb.m4a",
+        "file": "vo_04_wrecker_bark_wreck_taker.m4a",
         "category": "vo",
         "sizeBytes": 91617,
         "codec": "AAC-LC",
@@ -783,7 +783,7 @@
         "valid": true
       },
       {
-        "file": "vo_05_titan_taunt_stones.m4a",
+        "file": "vo_05_wrecker_bark_flood_coming.m4a",
         "category": "vo",
         "sizeBytes": 57312,
         "codec": "AAC-LC",
@@ -810,7 +810,7 @@
         "valid": true
       },
       {
-        "file": "vo_06_titan_taunt_mortal.m4a",
+        "file": "vo_06_wrecker_bark_no_name.m4a",
         "category": "vo",
         "sizeBytes": 67684,
         "codec": "AAC-LC",
@@ -837,7 +837,7 @@
         "valid": true
       },
       {
-        "file": "vo_07_titan_taunt_die.m4a",
+        "file": "vo_07_wrecker_bark_come_drowned.m4a",
         "category": "vo",
         "sizeBytes": 129669,
         "codec": "AAC-LC",
@@ -864,7 +864,7 @@
         "valid": true
       },
       {
-        "file": "vo_08_raidriar_cycle.m4a",
+        "file": "vo_08_keeper_youre_early.m4a",
         "category": "vo",
         "sizeBytes": 237137,
         "codec": "AAC-LC",
@@ -891,7 +891,7 @@
         "valid": true
       },
       {
-        "file": "vo_09_siris_reign_ends.m4a",
+        "file": "vo_09_renn_steering_at_you.m4a",
         "category": "vo",
         "sizeBytes": 78245,
         "codec": "AAC-LC",
@@ -918,7 +918,7 @@
         "valid": true
       },
       {
-        "file": "vo_10_raidriar_kill_a_god.m4a",
+        "file": "vo_10_keeper_choose_where.m4a",
         "category": "vo",
         "sizeBytes": 143482,
         "codec": "AAC-LC",
@@ -945,7 +945,7 @@
         "valid": true
       },
       {
-        "file": "vo_11_siris_how_killed_you.m4a",
+        "file": "vo_11_renn_marl_is_dead.m4a",
         "category": "vo",
         "sizeBytes": 94449,
         "codec": "AAC-LC",
@@ -972,7 +972,7 @@
         "valid": true
       },
       {
-        "file": "vo_12_raidriar_death_cannot_hold.m4a",
+        "file": "vo_12_keeper_light_isnt.m4a",
         "category": "vo",
         "sizeBytes": 186895,
         "codec": "AAC-LC",
@@ -999,7 +999,7 @@
         "valid": true
       },
       {
-        "file": "vo_13_raidriar_ancestors_end.m4a",
+        "file": "vo_13_keeper_not_one_ship.m4a",
         "category": "vo",
         "sizeBytes": 186281,
         "codec": "AAC-LC",
@@ -1026,7 +1026,7 @@
         "valid": true
       },
       {
-        "file": "vo_14_raidriar_join_me_offer.m4a",
+        "file": "vo_14_keeper_want_trimming.m4a",
         "category": "vo",
         "sizeBytes": 164477,
         "codec": "AAC-LC",
@@ -1053,7 +1053,7 @@
         "valid": true
       },
       {
-        "file": "vo_15_raidriar_ending_a_champion.m4a",
+        "file": "vo_15_keeper_false_light_true_light.m4a",
         "category": "vo",
         "sizeBytes": 363136,
         "codec": "AAC-LC",
@@ -1080,7 +1080,7 @@
         "valid": true
       },
       {
-        "file": "vo_16_siris_refuse_join.m4a",
+        "file": "vo_16_renn_its_warm.m4a",
         "category": "vo",
         "sizeBytes": 76522,
         "codec": "AAC-LC",
@@ -1107,7 +1107,7 @@
         "valid": true
       },
       {
-        "file": "vo_17_raidriar_then_die.m4a",
+        "file": "vo_17_keeper_hands_off_light.m4a",
         "category": "vo",
         "sizeBytes": 72660,
         "codec": "AAC-LC",
@@ -1134,7 +1134,7 @@
         "valid": true
       },
       {
-        "file": "vo_18_raidriar_victor_spoils.m4a",
+        "file": "vo_18_keeper_look_down.m4a",
         "category": "vo",
         "sizeBytes": 150862,
         "codec": "AAC-LC",
@@ -1161,7 +1161,7 @@
         "valid": true
       },
       {
-        "file": "vo_19_kuero_warcry.m4a",
+        "file": "vo_19_tallywife_lot_213.m4a",
         "category": "vo",
         "sizeBytes": 61844,
         "codec": "AAC-LC",
@@ -1188,7 +1188,7 @@
         "valid": true
       },
       {
-        "file": "vo_20_gortoel_roar.m4a",
+        "file": "vo_20_windlass_ebb_flood.m4a",
         "category": "vo",
         "sizeBytes": 68003,
         "codec": "AAC-LC",
@@ -1215,7 +1215,7 @@
         "valid": true
       },
       {
-        "file": "vo_21_ealoseum_found_a_way.m4a",
+        "file": "vo_21_briner_piece_of_it.m4a",
         "category": "vo",
         "sizeBytes": 71462,
         "codec": "AAC-LC",
@@ -1242,7 +1242,7 @@
         "valid": true
       },
       {
-        "file": "vo_22_siris_who_imprisoned.m4a",
+        "file": "vo_22_renn_what_is_kept.m4a",
         "category": "vo",
         "sizeBytes": 71305,
         "codec": "AAC-LC",
@@ -1269,7 +1269,7 @@
         "valid": true
       },
       {
-        "file": "vo_23_ealoseum_puppet_truly_die.m4a",
+        "file": "vo_23_briner_kept_in_salt.m4a",
         "category": "vo",
         "sizeBytes": 193180,
         "codec": "AAC-LC",
@@ -1296,7 +1296,7 @@
         "valid": true
       },
       {
-        "file": "vo_24_zeromech_engage.m4a",
+        "file": "vo_24_bellman_nine_bells.m4a",
         "category": "vo",
         "sizeBytes": 78865,
         "codec": "AAC-LC",
@@ -1323,7 +1323,7 @@
         "valid": true
       },
       {
-        "file": "vo_25_archarin_bloodline_strong.m4a",
+        "file": "vo_25_cantor_true_eye.m4a",
         "category": "vo",
         "sizeBytes": 109567,
         "codec": "AAC-LC",
@@ -1350,7 +1350,7 @@
         "valid": true
       },
       {
-        "file": "vo_26_siris_wha_who.m4a",
+        "file": "vo_26_renn_what_is_it.m4a",
         "category": "vo",
         "sizeBytes": 61250,
         "codec": "AAC-LC",
@@ -1377,7 +1377,7 @@
         "valid": true
       },
       {
-        "file": "vo_27_archarin_our_kin_served.m4a",
+        "file": "vo_27_cantor_where_its_feeding.m4a",
         "category": "vo",
         "sizeBytes": 139538,
         "codec": "AAC-LC",
@@ -1404,7 +1404,7 @@
         "valid": true
       },
       {
-        "file": "vo_28_siris_who_are_you_shout.m4a",
+        "file": "vo_28_renn_name_it.m4a",
         "category": "vo",
         "sizeBytes": 27206,
         "codec": "AAC-LC",
@@ -1431,7 +1431,7 @@
         "valid": true
       },
       {
-        "file": "vo_29_archarin_chose_to_serve.m4a",
+        "file": "vo_29_cantor_sing_the_bearing.m4a",
         "category": "vo",
         "sizeBytes": 196297,
         "codec": "AAC-LC",
@@ -1458,7 +1458,7 @@
         "valid": true
       },
       {
-        "file": "vo_30_siris_god_king_dead.m4a",
+        "file": "vo_30_renn_answer_for_them.m4a",
         "category": "vo",
         "sizeBytes": 103371,
         "codec": "AAC-LC",
@@ -1485,7 +1485,7 @@
         "valid": true
       },
       {
-        "file": "vo_31_archarin_blind_fool.m4a",
+        "file": "vo_31_cantor_read_the_flags.m4a",
         "category": "vo",
         "sizeBytes": 91377,
         "codec": "AAC-LC",
@@ -1512,7 +1512,7 @@
         "valid": true
       },
       {
-        "file": "vo_32_archarin_master_avenge.m4a",
+        "file": "vo_32_cantor_another_light.m4a",
         "category": "vo",
         "sizeBytes": 87712,
         "codec": "AAC-LC",
@@ -1539,7 +1539,7 @@
         "valid": true
       },
       {
-        "file": "vo_33_siris_ill_be_waiting.m4a",
+        "file": "vo_33_renn_then_ill_walk.m4a",
         "category": "vo",
         "sizeBytes": 52373,
         "codec": "AAC-LC",

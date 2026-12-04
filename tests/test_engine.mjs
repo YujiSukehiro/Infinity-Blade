@@ -232,7 +232,7 @@ test("math.js: Mat4 invert, projection, unprojection & ray-sphere picking round-
   assert.ok(Math.abs(ident[10] - 1) < 1e-4);
   assert.ok(Math.abs(ident[15] - 1) < 1e-4);
 
-  // Project Titan sternum weak-point socket & pick back with ray-sphere
+  // Project Wrecker sternum weak-point socket & pick back with ray-sphere
   const screen = projectWorldToScreen(center, vp, 960, 540);
   assert.equal(screen.visible, true);
   assert.ok(screen.x > 300 && screen.x < 750);
@@ -315,7 +315,7 @@ test("gltf_loader.js: 24-bone binary GLB parse, animation slerp & Weapon/Shield/
   assert.ok(Math.abs(sword.modelMatrix[4] - (-1.0)) < 1e-3);
 });
 
-test("pbr_shaders.js: Canonical IB1 Zone palettes & WebGL2 #version 300 es 128-joint shader contracts", () => {
+test("pbr_shaders.js: Canonical Ebbsworn Zone palettes & WebGL2 #version 300 es 128-joint shader contracts", () => {
   assert.equal(MAX_SKIN_JOINTS, 128);
   assert.ok(PBR_SKINNED_VS.startsWith("#version 300 es"));
   assert.ok(PBR_SKINNED_FS.startsWith("#version 300 es"));
@@ -328,7 +328,7 @@ test("pbr_shaders.js: Canonical IB1 Zone palettes & WebGL2 #version 300 es 128-j
   assert.equal(paletteForNodeId("NODE_08").id, "ZONE_A"); // Upper Balcony 2 exterior
   assert.equal(paletteForNodeId("NODE_09").id, "ZONE_B");
   assert.equal(paletteForNodeId("NODE_11").id, "ZONE_C");
-  assert.equal(paletteForNodeId("NODE_14B").id, "ZONE_B"); // Dungeon Stairs Up -> Great Hall
+  assert.equal(paletteForNodeId("NODE_14B").id, "ZONE_B"); // Throat Stairs Up -> Great Hall
   assert.equal(paletteForNodeId("NODE_15").id, "ZONE_D_DUNGEON");
   assert.equal(paletteForNodeId("NODE_18").id, "ZONE_D_REBIRTH");
   for (const pal of Object.values(ZONE_PALETTES)) {
@@ -338,7 +338,7 @@ test("pbr_shaders.js: Canonical IB1 Zone palettes & WebGL2 #version 300 es 128-j
 });
 
 test("vfx_trails.js: 120Hz Catmull-Rom sword trails (#FF5A1F default vs #00D8FF Dead Reckoning) & particle physics", () => {
-  // Verify canonical V2 white-hot core + IB1 physical red-orange (#FF5A1F) vs Dead Reckoning cyan (#00D8FF) edges
+  // Verify canonical V2 white-hot core + Ebbsworn physical red-orange (#FF5A1F) vs Dead Reckoning cyan (#00D8FF) edges
   assert.ok(TRAIL_PALETTES.physical.core[0] > 0.95 && TRAIL_PALETTES.physical.core[2] > 0.85);
   assert.ok(TRAIL_PALETTES.physical.edge[0] > 0.95 && TRAIL_PALETTES.physical.edge[2] < 0.2);
   assert.ok(TRAIL_PALETTES.infinity.edge[0] < 0.05 && TRAIL_PALETTES.infinity.edge[2] > 0.95);
@@ -372,15 +372,15 @@ test("camera_rails.js: Cycle 39 932x430 tight over-the-right-shoulder standoff (
   cam.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
   assert.ok(Math.abs(cam.fovSpring.value - 53.5) < 1e-3);
 
-  // Siris torso sits at far left edge (nx <= 0.14), pelvis/legs below frustum (ny > 1.0), Titan commands center stage [0.48..0.55]!
+  // Renn torso sits at far left edge (nx <= 0.14), pelvis/legs below frustum (ny > 1.0), Wrecker commands center stage [0.48..0.55]!
   const sirisScreen = cam.projectToViewport([0, 1.15, 1.16], 932, 430);
   const sirisPelvis = cam.projectToViewport([0, 0.96, 1.16], 932, 430);
   const titanScreen = cam.projectToViewport([0, 1.18, -1.16], 932, 430);
   const sirisNx = sirisScreen.x / 932;
   const titanNx = titanScreen.x / 932;
-  assert.ok(sirisNx <= 0.14, `Expected Siris over-the-shoulder edge <= 0.14, got ${sirisNx}`);
-  assert.ok(sirisPelvis.y / 430 > 1.0 && sirisPelvis.visible === false, "Siris hips/pelvis must stay below/outside the frustum");
-  assert.ok(titanNx >= 0.48 && titanNx <= 0.56, `Expected Titan commanding center stage [0.48..0.56], got ${titanNx}`);
+  assert.ok(sirisNx <= 0.14, `Expected Renn over-the-shoulder edge <= 0.14, got ${sirisNx}`);
+  assert.ok(sirisPelvis.y / 430 > 1.0 && sirisPelvis.visible === false, "Renn hips/pelvis must stay below/outside the frustum");
+  assert.ok(titanNx >= 0.48 && titanNx <= 0.56, `Expected Wrecker commanding center stage [0.48..0.56], got ${titanNx}`);
 
   // Giant rig auto-widens NeutralStandoff FOV to 56° and drops to low-angle upward tilt (eye.y=0.94 -> target.y=1.88)
   cam.setCombatAnchors([0, 0, 2.3], [0, 0, -2.9], { rigClass: "RIG_D_GIANT", titanScale: 2.05 });
@@ -388,14 +388,14 @@ test("camera_rails.js: Cycle 39 932x430 tight over-the-right-shoulder standoff (
   assert.ok(Math.abs(cam.fovSpring.value - 56.0) < 1e-3);
   assert.ok(cam.eye[1] < 1.0 && cam.target[1] > 1.85, "Giant/Mech camera must tilt upward from low eye height");
 
-  // Full-bleed StorePortrait anchors Siris in the upper-right 58% (nx ~ 0.68)
+  // Full-bleed StorePortrait anchors Renn in the upper-right 58% (nx ~ 0.68)
   cam.setCombatAnchors([0, 8.0, 0], [0, 8.0, 2.5]);
   cam.setState(CAMERA_STATES.STORE_PORTRAIT, { snap: true });
   const storeProj = cam.projectToViewport([0, 9.4, 0], 932, 430);
   const storeNx = storeProj.x / 932;
   const storeNy = storeProj.y / 430;
-  assert.ok(storeNx > 0.60 && storeNx < 0.78, `Expected Store Siris on right 58%, got ${storeNx}`);
-  assert.ok(storeNy > 0.05 && storeNy < 0.55, `Expected Store Siris torso/head in upper half, got ${storeNy}`);
+  assert.ok(storeNx > 0.60 && storeNx < 0.78, `Expected Store Renn on right 58%, got ${storeNx}`);
+  assert.ok(storeNy > 0.05 && storeNy < 0.55, `Expected Store Renn torso/head in upper half, got ${storeNy}`);
 
   // Parry! triggers 50ms hitstop (worldTimeScale === 0), Parry Break!! triggers 90ms hitstop
   cam.setState(CAMERA_STATES.PARRY_BREAK);
@@ -629,13 +629,13 @@ test("V4 Three.js Socket Mount Resolution (dot-stripped & dot-free), One-Shot Au
   const wpnBox = wpnInst.computeWorldMeshAABB(0.08);
   assert.ok(wpnBox.max[1] > wpnBox.min[1], "Weapon world mesh AABB must have positive extent");
 
-  // Ray cast straight at Siris chest hurtbox from Z = 4.0 -> -Z
+  // Ray cast straight at Renn chest hurtbox from Z = 4.0 -> -Z
   const tHit = intersectRayAABB([hurtbox.center[0], hurtbox.center[1], 4.0], [0, 0, -1], hurtbox.min, hurtbox.max, 0.02);
   assert.ok(tHit > 1.5 && tHit < 3.5, `Expected ray-AABB hit at ~2.5m, got ${tHit}`);
   const tMiss = intersectRayAABB([hurtbox.center[0] + 3.0, hurtbox.center[1], 4.0], [0, 0, -1], hurtbox.min, hurtbox.max, 0.0);
   assert.equal(tMiss, -1, "Offset ray must miss hurtbox AABB");
 
-  // Sword blade segment sweeping right through Siris chest hurtbox -> clamped contact point === hurtbox.center
+  // Sword blade segment sweeping right through Renn chest hurtbox -> clamped contact point === hurtbox.center
   const hitPt = closestPointSegmentAABB(
     [hurtbox.center[0] - 0.6, hurtbox.center[1], hurtbox.center[2]],
     [hurtbox.center[0] + 0.6, hurtbox.center[1], hurtbox.center[2]],
@@ -1292,7 +1292,7 @@ test("Cycle 05: 8-Element 3D spawnSpellCastEffect choreography & 20-flute broken
   const sirisPos = [0, 0, 1.15];
   const titanPos = [0, 1.25, -1.10];
 
-  // 1. Verify all 8 canonical IB1 spells produce distinct 3D constructs, particles & shockwaves
+  // 1. Verify all 8 canonical Ebbsworn spells produce distinct 3D constructs, particles & shockwaves
   const allSpells = ["fire", "ice", "shock", "poison", "light", "dark", "heal", "shield"];
   for (const sp of allSpells) {
     vfx.particles.length = 0;
@@ -1324,7 +1324,7 @@ test("Cycle 05: 8-Element 3D spawnSpellCastEffect choreography & 20-flute broken
       const yBefore = s0[0].y;
       const aBefore = s0[0].helixAngle;
       vfx.update(0.16, 0.16);
-      assert.ok(s0[0].y > yBefore + 0.20 && s0[0].helixAngle > aBefore + 0.8, "Heal double-helix must spiral upward around Siris");
+      assert.ok(s0[0].y > yBefore + 0.20 && s0[0].helixAngle > aBefore + 0.8, "Heal double-helix must spiral upward around Renn");
     } else if (sp === "shield") {
       assert.ok(vfx.spellConstructs.some((c) => c.kind === "hex_ward"), "Shield spell must spawn 3D hexagonal Aegis ward construct");
     } else if (sp === "ice") {
@@ -1374,7 +1374,7 @@ test("Cycle 05: 8-Element 3D spawnSpellCastEffect choreography & 20-flute broken
   assert.equal(pillarMesh.visible, true, "3D Light solar pillar beam Mesh must be visible");
   assert.equal(wardMesh.visible, true, "3D Shield hexagonal Aegis ward Mesh must be visible");
 
-  // 3. Verify NODE_11 Throne Room includes `fluted_ashlar_stone` 20-flute broken column drum and stays < 45k tris
+  // 3. Verify NODE_11 Lantern includes `fluted_ashlar_stone` 20-flute broken column drum and stays < 45k tris
   const n11Buf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/arenas/node_11_throne_room.glb"));
   const n11Parsed = parseGLB(n11Buf.buffer.slice(n11Buf.byteOffset, n11Buf.byteOffset + n11Buf.byteLength));
   const matNames = n11Parsed.materials.map((m) => m.name);
@@ -1402,7 +1402,7 @@ test("Cycle 07: gold_02 Gothic lancet keep facades, weathered ashlar mortar & gr
   arenaMat.onBeforeCompile(mockShader);
   assert.ok(mockShader.vertexShader.includes("vIbWorldPos") && mockShader.fragmentShader.includes("ibMossTint"), "Ground-contact moss/AO shader injection must populate world pos & moss tint");
 
-  // Sterile Rebirth Chamber (`node_18`) must skip ground moss weathering
+  // Sterile Root (`node_18`) must skip ground moss weathering
   const rebirthMat = upgradeToPhysicalMaterial(
     new THREE.MeshStandardMaterial({ name: "scifi_rebirth_white", metalness: 0.1, roughness: 0.35 }),
     "assets/models/arenas/node_18_rebirth_chamber.glb"
@@ -1439,7 +1439,7 @@ test("Cycle 08: Wet drawbridge timber bolts, woven banner linen normal threads, 
   );
   assert.ok(plankMat.clearcoat >= 0.20, "Wet drawbridge timber planks must enable rainwater clearcoat sheen");
 
-  // 2. Verify NODE_04 Deathless Angel / Sovereign Statue carries `statue_verdigris_patina` & stays < 45k tris
+  // 2. Verify NODE_04 Lamp Court Angel / Sovereign Statue carries `statue_verdigris_patina` & stays < 45k tris
   const n04Buf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/arenas/node_04_statue_courtyard.glb"));
   const n04Parsed = parseGLB(n04Buf.buffer.slice(n04Buf.byteOffset, n04Buf.byteOffset + n04Buf.byteLength));
   const n04Mats = n04Parsed.materials.map((m) => m.name);
@@ -1603,7 +1603,7 @@ test("Cycle 09: Progressive 3D shield battle-damage (setShieldDamageRatio), 14+ 
   assert.ok(energyShards[0].b > energyShards[0].r * 2.5, "Energy shield shards must glow bright Aegis cyan");
 });
 
-test("Cycle 10: Generational Bloodline Atmospheres (setBloodlineAtmosphere, >=0.28 shadow readability & Blood-Eclipse lightning)", async () => {
+test("Cycle 10: Generational Ebb Atmospheres (setBloodlineAtmosphere, >=0.28 shadow readability & Blood-Eclipse lightning)", async () => {
   const { InfinityBladeRenderer, computeBloodlineAtmosphereProfile } = await import("../public/js/engine/renderer_pbr.js");
 
   // 1. Verify all 5 generational profiles & `(bl - 1) % 4` cycling + `>= 0.28` shadow/ambient readability floor!
@@ -1619,14 +1619,14 @@ test("Cycle 10: Generational Bloodline Atmospheres (setBloodlineAtmosphere, >=0.
   assert.equal(pPrologue.presetId, "GOLDEN_STORM_BREAK");
   assert.equal(pBL1.presetId, "GOLDEN_STORM_BREAK");
   assert.equal(pBL2.presetId, "CRIMSON_DUSK");
-  assert.equal(pBL2.sunHex, 0xffa860, "Bloodline 2 must use 0xffa860 Amber-Crimson Dusk key light");
-  assert.ok(pBL2.sunColorRGB[0] > pBL2.sunColorRGB[2] * 2.0, "Bloodline 2 sun must be warm golden-crimson");
+  assert.equal(pBL2.sunHex, 0xffa860, "Ebb 2 must use 0xffa860 Amber-Crimson Dusk key light");
+  assert.ok(pBL2.sunColorRGB[0] > pBL2.sunColorRGB[2] * 2.0, "Ebb 2 sun must be warm golden-crimson");
 
   assert.equal(pBL3.presetId, "SILVER_MOONLIGHT_TEMPEST");
-  assert.ok(pBL3.sunColorRGB[2] > pBL3.sunColorRGB[0] * 1.4, "Bloodline 3 moonlight must be silver-blue");
+  assert.ok(pBL3.sunColorRGB[2] > pBL3.sunColorRGB[0] * 1.4, "Ebb 3 moonlight must be silver-blue");
 
   assert.equal(pBL4.presetId, "HIGH_GOLD_ZENITH");
-  assert.equal(pBL5.presetId, "GOLDEN_STORM_BREAK", "Bloodline 5 must cycle `(5-1)%4 === 0` back to Golden Storm-Break");
+  assert.equal(pBL5.presetId, "GOLDEN_STORM_BREAK", "Ebb 5 must cycle `(5-1)%4 === 0` back to Golden Storm-Break");
 
   assert.equal(pNeg1.presetId, "BLOOD_ECLIPSE");
   assert.equal(pNeg1.heightenedEclipseLightning, true);
@@ -1672,10 +1672,10 @@ test("Cycle 10: Generational Bloodline Atmospheres (setBloodlineAtmosphere, >=0.
   assert.ok(pulse > 0.0, "ZONE_C Throne Peak must trigger distant eclipse lightning when bloodline < 0");
 });
 
-test("Cycle 11: Citadel micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor GPU zero-leak endurance gate (getResourceTelemetry)", async () => {
+test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor GPU zero-leak endurance gate (getResourceTelemetry)", async () => {
   const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
 
-  // 1. Verify exact 73 .webp texture count preserved & Citadel hero normal maps exist with non-empty byte sizes
+  // 1. Verify exact 73 .webp texture count preserved & Stack hero normal maps exist with non-empty byte sizes
   const texDir = path.join(WORKSPACE, "public/assets/textures");
   const webpFiles = fs.readdirSync(texDir).filter((f) => f.endsWith(".webp"));
   assert.equal(webpFiles.length, 73, `Expected exact 73 .webp texture count, got ${webpFiles.length}`);
@@ -1694,7 +1694,7 @@ test("Cycle 11: Citadel micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor
     assert.ok(st.size > 12000, `Expected high-detail micro-relief texture ${heroTex} > 12KB, got ${st.size}B`);
   }
 
-  // 2. Build real headless Three.js renderer and preload all 22 arenas, 28 Titans, 9 Siris Armors, gear & props
+  // 2. Build real headless Three.js renderer and preload all 22 arenas, 28 Wreckers, 9 Renn Armors, gear & props
   const renderer = new InfinityBladeRenderer(null, { headlessThree: true });
   const initialTel = renderer.getResourceTelemetry();
   assert.equal(initialTel.activeArenaMeshes, 0);
@@ -1740,7 +1740,7 @@ test("Cycle 11: Citadel micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor
     "assets/models/props/prop_obelisk.glb",
   ];
 
-  // Run 50 consecutive Room swaps cycling all 22 Arenas, all 28 Titans, all 9 Siris Armors, shield fractures & hot-swaps!
+  // Run 50 consecutive Room swaps cycling all 22 Arenas, all 28 Wreckers, all 9 Renn Armors, shield fractures & hot-swaps!
   let maxArenaMeshes = 0;
   let maxActorMeshes = 0;
   let maxClonedMatsInRoom = 0;
@@ -1804,14 +1804,14 @@ test("Cycle 11: Citadel micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor
 
     const midTel = renderer.getResourceTelemetry();
     assert.ok(midTel.activeArenaMeshes > 0, "Spawned arena + props must report > 0 activeArenaMeshes");
-    assert.ok(midTel.activeActorMeshes >= 5, "Spawned Siris + Titan + gear must report >= 5 activeActorMeshes");
+    assert.ok(midTel.activeActorMeshes >= 5, "Spawned Renn + Wrecker + gear must report >= 5 activeActorMeshes");
     assert.ok(midTel.clonedMaterials >= 1, "Fractured shield (<0.50) must track >= 1 clonedMaterial");
 
     maxArenaMeshes = Math.max(maxArenaMeshes, midTel.activeArenaMeshes);
     maxActorMeshes = Math.max(maxActorMeshes, midTel.activeActorMeshes);
     maxClonedMatsInRoom = Math.max(maxClonedMatsInRoom, midTel.clonedMaterials);
 
-    // Hot-swap Siris shield in-room & loot a world prop -> must immediately dispose replaced shield's cloned material!
+    // Hot-swap Renn shield in-room & loot a world prop -> must immediately dispose replaced shield's cloned material!
     const disposedBeforeSwap = midTel.disposedCount;
     siris.attachEquipment("shield", new GLTFInstance(shdAssetB));
     renderer.removeInstance(propInstA);
@@ -1830,7 +1830,7 @@ test("Cycle 11: Citadel micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor
     }
   }
 
-  // Final teardown after 50 rooms x 28 Titans x 9 Armors
+  // Final teardown after 50 rooms x 28 Wreckers x 9 Armors
   renderer.clearScene();
   const finalTel = renderer.getResourceTelemetry();
   assert.equal(finalTel.activeArenaMeshes, 0);
@@ -1866,7 +1866,7 @@ test("Cycle 11: Citadel micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor
   renderer.dispose();
 });
 
-test("Cycle 12: NODE_14A Pangean rune conduits, NODE_18 QIP cryo-stasis pods & ARENA_COLISEUM gladiator standards (<45k tris)", async () => {
+test("Cycle 12: NODE_14A Skerrant rune conduits, NODE_18 QIP cryo-stasis pods & ARENA_COLISEUM gladiator standards (<45k tris)", async () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(WORKSPACE, "public/assets/data/castle_nodes.json"), "utf8"));
   const nodes = catalog.nodes;
   assert.equal(Object.keys(nodes).length, 22);
@@ -1891,7 +1891,7 @@ test("Cycle 12: NODE_14A Pangean rune conduits, NODE_18 QIP cryo-stasis pods & A
 
     if (nodeId === "NODE_14A") {
       for (const req of ["aegis_cyan_glow", "brazier_ember", "royal_gold", "obsidian_matte"]) {
-        assert.ok(mats.has(req), `NODE_14A must include Pangean rune & Soul-Cell conduit material '${req}'`);
+        assert.ok(mats.has(req), `NODE_14A must include Skerrant rune & Soul-Cell conduit material '${req}'`);
       }
     } else if (nodeId === "NODE_18") {
       for (const req of ["bio_emerald_cyan_core", "cloning_vat_green", "scifi_silver_metal", "aegis_cyan_glow"]) {
@@ -1973,7 +1973,7 @@ test("Cycle 13: 6-Element vfx.spawnElementalHitBurst (+ isResisted steel puff), 
   assert.ok(vfx.particles.length >= 12 && vfx.particles.every((p) => p.isResistedPuff === true && p.r < 1.1 && p.g < 1.1 && p.b < 1.1));
 });
 
-test("Cycle 14: Distant Citadel spire skylines & misty mountains, NODE_03B 5-bay open Gothic colonnade (<45k tris) & <=0.11 clamped Fresnel rim", async () => {
+test("Cycle 14: Distant Stack spire skylines & misty mountains, NODE_03B 5-bay open Gothic colonnade (<45k tris) & <=0.11 clamped Fresnel rim", async () => {
   const { upgradeToPhysicalMaterial, MAX_FRESNEL_RIM_LINEAR } = await import("../public/js/engine/renderer_pbr.js");
   const { parseGLB } = await import("../public/js/engine/gltf_loader.js");
 
@@ -1989,7 +1989,7 @@ test("Cycle 14: Distant Citadel spire skylines & misty mountains, NODE_03B 5-bay
   assert.ok(mockShader.fragmentShader.includes("1.0 - roughnessFactor"), "Fresnel rim shader must modulate by (1.0 - roughnessFactor)");
   assert.ok(mockShader.fragmentShader.includes("min( vec3( 0.11 )"), "Fresnel rim shader must clamp additive contribution <= 0.11 linear");
 
-  // 2. Verify all 7 exterior Citadel arenas include distant Cathedral spire & misty mountain materials within < 45k tris!
+  // 2. Verify all 7 exterior Stack arenas include distant Cathedral spire & misty mountain materials within < 45k tris!
   const castleData = JSON.parse(fs.readFileSync(path.join(WORKSPACE, "public/assets/data/castle_nodes.json"), "utf-8"));
   const spireNodes = ["NODE_01", "NODE_02", "NODE_03A", "NODE_03B", "NODE_04", "NODE_05", "NODE_08"];
   for (const nodeId of spireNodes) {
@@ -2005,7 +2005,7 @@ test("Cycle 14: Distant Citadel spire skylines & misty mountains, NODE_03B 5-bay
     assert.ok(tris >= 25000 && tris < 45000, `${nodeId} tris out of [25k, 45k) budget: ${tris}`);
     const mats = new Set((parsed.materials || []).map((m) => m.name));
     for (const req of ["misty_distant_mountain", "distant_citadel_stone", "roof_slate"]) {
-      assert.ok(mats.has(req), `${nodeId} must include distant Citadel spire & misty mountain material '${req}'`);
+      assert.ok(mats.has(req), `${nodeId} must include distant Stack spire & misty mountain material '${req}'`);
     }
     if (nodeId === "NODE_03B") {
       for (const req03b of ["vault_marble", "courtyard_stone", "brazier_ember"]) {
@@ -2125,7 +2125,7 @@ test("Cycle 16: Exterior rainwater puddle drop-ripples (vfx.updateRainwaterRippl
     assert.ok(rp.b > rp.r, "Rainwater ripple must have silver-cyan sky reflection tint");
   }
 
-  // Switch to indoor Throne Room (`NODE_11` / `ZONE_C`) -> all ripples age out cleanly to 0 with 0 leaked cloned materials!
+  // Switch to indoor Lantern (`NODE_11` / `ZONE_C`) -> all ripples age out cleanly to 0 with 0 leaked cloned materials!
   renderer.setZoneByNode("NODE_11");
   for (let step = 0; step < 30; step++) {
     renderer.renderFrame(0.05);
@@ -2396,7 +2396,7 @@ test("Cycle 20: NODE_03B wet flagstone sunset puddle reflections, setTitanWeapon
   const plate02 = critic.goldVsLive4PlatesComparison.find((p) => p.plateIndex === 2);
   assert.ok(
     plate02.liveQualityScore100 >= 90.0,
-    `Expected Plate 02 (NODE_03B Citadel Colonnade) liveQualityScore100 >= 90.0, got ${plate02.liveQualityScore100}`
+    `Expected Plate 02 (NODE_03B Stack Colonnade) liveQualityScore100 >= 90.0, got ${plate02.liveQualityScore100}`
   );
 });
 
@@ -2604,7 +2604,7 @@ test("Cycle 22: 6-Element Sword-Slash Ribbon Tinting (setWeaponTrailElement) & d
     const playerMesh = renderer._ribbonMeshes.get("player_sword");
     const titanMesh = renderer._ribbonMeshes.get("titan_sword");
     assert.ok(playerMesh && playerMesh.visible, `Player slash ribbon must be visible for element ${el}`);
-    assert.ok(titanMesh && titanMesh.visible, `Titan slash ribbon must stay visible for element ${el}`);
+    assert.ok(titanMesh && titanMesh.visible, `Wrecker slash ribbon must stay visible for element ${el}`);
 
     const colAttr = playerMesh.geometry.attributes.position && playerMesh.geometry.attributes.color;
     const posAttr = playerMesh.geometry.attributes.position;
@@ -2837,7 +2837,7 @@ test("Cycle 24: Diegetic 3D Back Scabbard Throat/Baldric Bracket on ChestMount a
   assert.equal(telCombat.visible, false, "Scabbard must hide cleanly during active COMBAT when sword is drawn in hand");
   assert.equal(telCombat.weaponState, "DRAWN_IN_HAND");
   assert.equal(telCombat.isWeaponStowedOnBack, false);
-  assert.equal(telCombat.isEmptyScabbardOnBack, false, "No empty scabbard cylinder should protrude from Siris's back during COMBAT");
+  assert.equal(telCombat.isEmptyScabbardOnBack, false, "No empty scabbard cylinder should protrude from Renn's back during COMBAT");
   assert.equal(telCombat.attachedWeaponCount, 1);
   assert.equal(telCombat.duplicateWeaponMeshes, 0, "Must have 0 duplicate weapon meshes in COMBAT");
 
@@ -2866,7 +2866,7 @@ test("Cycle 24: Diegetic 3D Back Scabbard Throat/Baldric Bracket on ChestMount a
   assert.equal(resCleared.clonedMaterials, 0, "clearScene() must leave 0 clonedMaterials");
 });
 
-test("Cycle 25: Organic Castle Torch/Brazier Micro-Flicker (±6% intensity, ±1.2cm sway, 0.0 motionless lock) & AdaptiveQualityGovernor hysteresis", async () => {
+test("Cycle 25: Organic Stack Torch/Brazier Micro-Flicker (±6% intensity, ±1.2cm sway, 0.0 motionless lock) & AdaptiveQualityGovernor hysteresis", async () => {
   const {
     InfinityBladeRenderer,
     ADAPTIVE_DPR_TIERS,
@@ -2990,7 +2990,7 @@ test("Cycle 25: Organic Castle Torch/Brazier Micro-Flicker (±6% intensity, ±1.
   assert.equal(renderer.getAdaptiveQualityTelemetry().stepUpCount, 3);
 });
 
-test("Cycle 26: Generational Bloodline 4-Atmospheres 2x2 Showcase Sheet (pairwiseLabDistance >= 14.0, <= 1.2% clip) & setBloodlineAtmosphere parity", async () => {
+test("Cycle 26: Generational Ebb 4-Atmospheres 2x2 Showcase Sheet (pairwiseLabDistance >= 14.0, <= 1.2% clip) & setBloodlineAtmosphere parity", async () => {
   const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
 
   // 1. Verify live renderer.setBloodlineAtmosphere across BL 1 (Golden Storm), BL 2 (Crimson Dusk), BL 3+ (Silver Moonlight) & BL -1..-10 (Blood-Eclipse)
@@ -3125,7 +3125,7 @@ test("Cycle 28: Expanded 11-Sheet / 285-Cell Blind Perceptual Quality Critic Aud
   }
 });
 
-test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelemetry upright spine lock across Siris + titan_07 + titan_09", async () => {
+test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelemetry upright spine lock across Renn + titan_07 + titan_09", async () => {
   const {
     InfinityBladeRenderer,
     CANONICAL_SPINE_CHAIN,
@@ -3214,7 +3214,7 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
   );
   assert.equal(partialGuarded.userData.ibSpineRestTracksAdded, 6, "Expected all 6 omitted spine/neck/head rest tracks restored");
 
-  // 2. Verify live `renderer.getActorSpinePostureTelemetry` upright spine lock across Siris + titan_07 + titan_09 + repaired Titans!
+  // 2. Verify live `renderer.getActorSpinePostureTelemetry` upright spine lock across Renn + titan_07 + titan_09 + repaired Wreckers!
   const sirisChecks = [
     "assets/models/equipment/siris_arm_01.glb",
     "assets/models/equipment/siris_arm_04.glb",
@@ -3227,7 +3227,7 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
     const asset = await renderer.loadGLBFromArrayBuffer(relUrl, buf);
     const inst = renderer.spawnInstance(asset);
     inst.actorId = "player";
-    // Place Siris in combat duel yaw (180 deg around Y facing -Z) to verify yaw-invariance of sagittal posture math!
+    // Place Renn in combat duel yaw (180 deg around Y facing -Z) to verify yaw-invariance of sagittal posture math!
     inst.setTransform([0, 0, 1.85], [0, 1, 0, 0], 1.0);
 
     for (const clipName of clipsToVerify) {
@@ -3254,7 +3254,7 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
     renderer.removeInstance(inst);
   }
 
-  // Verify `titan_07` (Raidriar), `titan_09` (Figurehead-Bearer), and the other repaired ForgeV2 Titans (`14, 21, 26, 27`)!
+  // Verify `titan_07` (the Keeper), `titan_09` (Figurehead-Bearer), and the other repaired ForgeV2 Wreckers (`14, 21, 26, 27`)!
   const titanChecks = [
     "assets/models/characters/titan_07.glb",
     "assets/models/characters/titan_09.glb",
@@ -3301,7 +3301,7 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
       );
     }
 
-    // 3. Negative detector sanity check on the final Titan instance: synthetic severe dorsal hunch MUST trip `isHeroicUpright === false`!
+    // 3. Negative detector sanity check on the final Wrecker instance: synthetic severe dorsal hunch MUST trip `isHeroicUpright === false`!
     if (relUrl.endsWith("titan_09.glb")) {
       const sp2Bone = titanInst._threeBoneByName.get("spine_02");
       const neckBone = titanInst._threeBoneByName.get("neck_01");
@@ -3487,7 +3487,7 @@ test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -
   assert.equal(resolveTitanVocalArchetype({ titanId: "titan_28", rigClass: "RIG_E_MECH" }), TITAN_VOCAL_ARCHETYPES.EXO_MECH);
   assert.equal(resolveTitanVocalArchetype({ titanId: "titan_07" }), TITAN_VOCAL_ARCHETYPES.RAIDRIAR);
 
-  // 2) Verify bespoke weapon-class & elemental resolvers + Titan archetype action resolvers
+  // 2) Verify bespoke weapon-class & elemental resolvers + Wrecker archetype action resolvers
   assert.equal(resolvePlayerWeaponAudio("wpn_43").swingCue, "infinity_blade_swing");
   assert.equal(resolvePlayerWeaponAudio("wpn_30").swingCue, "balloon_of_war_squeak");
   assert.equal(resolvePlayerWeaponAudio("wpn_20").swingCue, "lady_finger_clack");
@@ -3622,7 +3622,7 @@ test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -
     const duckEvents = mixer.sidechainDuckGain.gain.events;
     assert.ok(duckEvents.some(([op, v, t]) => op === "linRamp" && Math.abs(v - 0.78) < 1e-6 && Math.abs(t - 2.508) < 1e-6));
 
-    // 5) Convenience weapon & Titan playback helpers + subtle <=3% pitch round-robin without shelf filter coloration
+    // 5) Convenience weapon & Wrecker playback helpers + subtle <=3% pitch round-robin without shelf filter coloration
     const swRes = await mixer.playWeaponSwing("wpn_44"); // Leviathan Tooth (heavy + fire)
     assert.equal(swRes.cueId, "wpn_swing_heavy");
     const hitRes = await mixer.playWeaponHit("wpn_44");

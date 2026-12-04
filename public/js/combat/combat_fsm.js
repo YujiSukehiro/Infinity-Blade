@@ -1,6 +1,6 @@
 /**
  * Ebbsworn - 60 Hz Deterministic 1v1 Duel State Machine,
- * Damage/Elemental/XP Engine, Survival Mode Rules & v1.3 Human-Controlled Titan PvP.
+ * Damage/Elemental/XP Engine, Survival Mode Rules & v1.3 Human-Controlled Wrecker PvP.
  *
  * Pure ES2024 module with zero external dependencies. Synchronized 1:1 with:
  *   - `docs/research/00_MASTER_GAME_DESIGN_BIBLE.md`
@@ -121,7 +121,7 @@ const COS_45_DEG = Math.SQRT1_2; // 0.7071067811865476
 
 /**
  * Cycle 11 Physiological Human-Playable Windup Floor Caps (`BL 1..50+` & `Survivor Wave 1..25+`):
- * Guarantees effective Titan windups NEVER compress below human visual-motor reaction thresholds:
+ * Guarantees effective Wrecker windups NEVER compress below human visual-motor reaction thresholds:
  *   - Light / standard strikes: `>= 420ms` (`0.420s`)
  *   - Shield-break kicks / bashes / unparryable body strikes: `>= 520ms` (`0.520s`)
  *   - Unblockable heavies / slams / chops: `>= 620ms` (`0.620s`)
@@ -320,7 +320,7 @@ export const DUEL_STATES = Object.freeze({
   SUPER_SEQUENCE: 'SUPER_SEQUENCE',
   MAGIC_RUNE_CANVAS: 'MAGIC_RUNE_CANVAS',
   MAGIC_CAST_EFFECT: 'MAGIC_CAST_EFFECT',
-  RAIDRIAR_THRONE_CHOICE: 'RAIDRIAR_THRONE_CHOICE',
+  KEEPER_LENS_CHOICE: 'KEEPER_LENS_CHOICE',
   FINISHING_BONUS_PHASE: 'FINISHING_BONUS_PHASE',
   VICTORY_SUMMARY: 'VICTORY_SUMMARY',
   PLAYER_DEFEAT: 'PLAYER_DEFEAT',
@@ -393,14 +393,14 @@ export function resolveWeaponTrailAndFoley(weapon = {}) {
 }
 
 /**
- * Cycle 03 + Cycle 25 4-Tier Weapon-Weight Feel Differentiation across all 54 IB1 Weapons:
+ * Cycle 03 + Cycle 25 4-Tier Weapon-Weight Feel Differentiation across all 54 Ebbsworn Weapons:
  *   - `'LIGHT_AGILE'`    : nimble daggers/rapiers/sabers/katanas (`Fid and Needle`, `Talon`, `Ruin`, `Shiver`, `Silver`)
  *                          -> `30ms` (`0.030s`) strike hitstop (`42ms` finisher base), `0.85x` camera punch, `0.85x` sparks
  *   - `'BALANCED_SWORD'` : canonical arming/broadswords/longswords (`Ship's Cutlass`, `First Light`, `Articles Signed`)
  *                          -> `44ms` (`0.044s`) strike hitstop (`58ms` finisher base), `1.00x` camera punch, `1.00x` sparks
  *   - `'HEAVY_CLEAVER'`  : maces/axes/clubs/scythes/greatswords (`Brunt`, `Kraken`, `Forge`, `Wrecking Adze`, `Keelson`)
  *                          -> `64ms` (`0.064s`) strike hitstop (`78ms` finisher base), `1.22x` camera punch, `1.18x + 6` sparks
- *   - `'INFINITY_RELIC'` : mythic Deathless relics (`wpn_43` *Dead Reckoning*, `wpn_44` *Leviathan Tooth*, `wpn_52` *Shard*)
+ *   - `'INFINITY_RELIC'` : mythic Lamp Court relics (`wpn_43` *Dead Reckoning*, `wpn_44` *Leviathan Tooth*, `wpn_52` *Shard*)
  *                          -> `58ms` (`0.058s`) resonant strike & finisher hitstop, `1.18x` camera punch, `1.25x + 10` spark flare
  */
 export const WEAPON_WEIGHT_CLASSES = Object.freeze([
@@ -604,12 +604,12 @@ export function resolveWeaponWeightProfile(weaponOrId = {}) {
 /**
  * Cycle 05 Forward-Kinematics 3D Blade-to-Hurtbox Apex Frame Sync Table:
  * Maps every player directional `Slash_*` clip, 3-tier `Combo_Finish_*`, `Stab_Thrust`, `Super_Strike`,
- * and Deathless Boss signature clip (`Raidriar_Helio_Tempest`, `ZeroMech_Hydraulic_Slam`, `Archarin_Mirror_Fury`)
+ * and Lamp Court Boss signature clip (`Raidriar_Helio_Tempest`, `ZeroMech_Hydraulic_Slam`, `Archarin_Mirror_Fury`)
  * to its exact measured maximum forward 3D blade-extension fraction (`apexFrac = t_apex / clipDur`)
  * and pre-apex ribbon sweep lead fraction (`leadFrac`).
  */
 export const STRIKE_CLIP_APEX_SPECS = Object.freeze({
-  // 8-Way Player & Titan Directional Slashes (Elden Ring 0.289 chamber -> 0.436 whip apex -> 0.672 pose-hold)
+  // 8-Way Player & Wrecker Directional Slashes (Elden Ring 0.289 chamber -> 0.436 whip apex -> 0.672 pose-hold)
   Slash_L2R: Object.freeze({ apexFrac: 0.436, leadFrac: 0.289, overshootHoldFrac: 0.672, hitstopScale: 0.52 }),
   Slash_R2L: Object.freeze({ apexFrac: 0.436, leadFrac: 0.289, overshootHoldFrac: 0.672, hitstopScale: 0.52 }),
   Slash_U2D: Object.freeze({ apexFrac: 0.436, leadFrac: 0.289, overshootHoldFrac: 0.672, hitstopScale: 0.52 }),
@@ -633,7 +633,7 @@ export const STRIKE_CLIP_APEX_SPECS = Object.freeze({
   Super_Strike: Object.freeze({ apexFrac: 0.167, altApexFrac: 0.850, leadFrac: 0.055, overshootHoldFrac: 0.890, hitstopScale: 0.72 }),
   Magic_Cast_Rune: Object.freeze({ apexFrac: 0.320, leadFrac: 0.140, overshootHoldFrac: 0.620, hitstopScale: 0.0 }),
 
-  // Deathless Boss Signature Finisher Clips & Titan Attacks (`titan_01..28.glb`)
+  // Lamp Court Boss Signature Finisher Clips & Wrecker Attacks (`titan_01..28.glb`)
   Titan_Shield_Bash_Kick: Object.freeze({ apexFrac: 0.580, leadFrac: 0.406, overshootHoldFrac: 0.725, hitstopScale: 0.95 }),
   Titan_Unblockable_Sky_Cleave: Object.freeze({ apexFrac: 0.642, leadFrac: 0.420, overshootHoldFrac: 0.790, hitstopScale: 1.35 }),
   Raidriar_Helio_Tempest: Object.freeze({ apexFrac: 0.655, leadFrac: 0.480, overshootHoldFrac: 0.785, hitstopScale: 1.25 }),
@@ -869,11 +869,11 @@ export function computeComboEscalationProfile(
 }
 
 /**
- * Cycle 17 3D Boss `<35%` Rage / Phase-2 Deathless Enrage Aura Resolver (`setBossEnrageAura`):
+ * Cycle 17 3D Boss `<35%` Rage / Phase-2 Lamp Court Enrage Aura Resolver (`setBossEnrageAura`):
  *   - `titan_07` Phase 2 -> `'HELIO_AEGIS'`
  *   - `titan_28` `<50%` HP -> `'MECH_ARC'`
  *   - `titan_08` `<50%` HP -> `'VOID_VIOLET'`
- *   - Any Titan `<35%` HP -> `'RAGE_CRIMSON'`
+ *   - Any Wrecker `<35%` HP -> `'RAGE_CRIMSON'`
  *   - Otherwise (or defeated / post-KO / victory / defeat) -> `{ intensity: 0.0, palette: null }`
  */
 export const BOSS_ENRAGE_AURA_PALETTES = Object.freeze({
@@ -919,7 +919,7 @@ export const PROLOGUE_ENRAGE_OVERDRIVE_CHAIN = Object.freeze([
     triggersBreakOnDefense: Object.freeze({ parry: false, dodge: false, block: false }),
   }),
   Object.freeze({
-    moveName: 'Unstoppable Sovereign Disarm Cleave',
+    moveName: 'Unstoppable Snuffer Disarm Sweep',
     animClip: 'Combo_Finish_Heavy',
     attackCategory: 'WEAPON_HEAVY',
     trajectory: 'Up -> Down',
@@ -1001,7 +1001,7 @@ export function resolveBossEnrageAuraState(titan = {}, fsmState = null) {
 
 /**
  * Cycle 10 Material-Aware Shield Impact Foley Classifier (`'WOOD' | 'BONE' | 'STEEL' | 'ENERGY'`):
- * Infers acoustic material class across all 29 canonical IB1 shields (`shd_01..shd_29`) from ID,
+ * Infers acoustic material class across all 29 canonical Ebbsworn shields (`shd_01..shd_29`) from ID,
  * name, tags, and `visualRecipe` (`reliefMotif` / `shieldShape` / `emissiveIntensity`).
  */
 export function classifyShieldMaterial(shieldItem) {
@@ -1053,7 +1053,7 @@ export function classifyShieldMaterial(shieldItem) {
 }
 
 /**
- * Exact IB1 Directional Dodge Matrix (`01` Sec 4.1 & `04` Sec 4.2).
+ * Exact Ebbsworn Directional Dodge Matrix (`01` Sec 4.1 & `04` Sec 4.2).
  * - High-origin swings (`L -> R`, `UL -> DR`): Dodge LEFT (toward high origin)
  * - High-origin swings (`R -> L`, `UR -> DL`): Dodge RIGHT (toward high origin)
  * - Low rising scoops (`DL -> UR`, `L -> Center` stomp): Dodge RIGHT (away from low scoop)
@@ -1285,7 +1285,7 @@ export function resolveEnemySwingTrajectory(swingOrTrajectory) {
 }
 
 /**
- * Exact IB1 Parry Vector & Human-Angle (`±22°` inside `±45°` cone) Evaluator (`01` Sec 4.3):
+ * Exact Ebbsworn Parry Vector & Human-Angle (`±22°` inside `±45°` cone) Evaluator (`01` Sec 4.3):
  * - Canonical Opposing Parry (`strictOpposingOnly = true` default):
  *     `dot(norm(U_player), norm(U_enemy)) <= -cos(45°)` (`<= 45°` off exact opposing counter-vector).
  *     Guarantees `100%` success across all `±22°` human thumb-angle variance on all 8 octants while
@@ -1440,11 +1440,11 @@ export function computeTitanElementMultiplier(element, titan = {}) {
   if (!element) return 0.0;
   const elem = String(element).toLowerCase();
 
-  // Raidriar Lv 100+ is 100% IMMUNE to ALL Magic & Elemental damage!
+  // the Keeper Lv 100+ is 100% IMMUNE to ALL Magic & Elemental damage!
   if (titan.immuneToAllElements || (titan.isRaidriar && (titan.level ?? 50) >= 100)) {
     return 0.0;
   }
-  // Construct immunity: Lamp-Engine / Buoy-Walker / Zero Mech immune to Poison & Drain (and Zero Mech to Ice/Shock)
+  // Construct immunity: Lamp-Engine / Buoy-Walker / Bellman immune to Poison & Drain (and Bellman to Ice/Shock)
   const immunities = (titan.immunities || []).map((e) => String(e).toLowerCase());
   if (immunities.includes(elem) || immunities.includes('all')) {
     return 0.0;
@@ -1452,7 +1452,7 @@ export function computeTitanElementMultiplier(element, titan = {}) {
 
   const weaknesses = (titan.weaknesses || []).map((e) => String(e).toLowerCase());
   if (weaknesses.includes(elem)) {
-    // Allow explicit override (e.g. Gortoel 1.5x or standard 2.0x)
+    // Allow explicit override (e.g. the Windlass 1.5x or standard 2.0x)
     if (titan.weaknessMultipliers && typeof titan.weaknessMultipliers[elem] === 'number') {
       return titan.weaknessMultipliers[elem];
     }
@@ -1491,7 +1491,7 @@ export function computeFlatShieldDrain(
 }
 
 /**
- * Compute IB1 Post-Battle Victory XP & Canonical `1/N` Equipped-Slot Mastery Split (`01` Sec 7.3 & `02` Sec 6.1).
+ * Compute Ebbsworn Post-Battle Victory XP & Canonical `1/N` Equipped-Slot Mastery Split (`01` Sec 7.3 & `02` Sec 6.1).
  */
 export function computeVictoryRewards({
   titanLevel = 1,
@@ -1524,7 +1524,7 @@ export function computeVictoryRewards({
   );
   const totalXP = Math.floor((baseBattleXP + battleBonusXP) * xpGearMultiplier);
 
-  // Canonical IB1 1/N Slot Split (N = 4 without Ring, N = 5 with Ring)
+  // Canonical Ebbsworn 1/N Slot Split (N = 4 without Ring, N = 5 with Ring)
   const activeSlots = equippedItems.filter(Boolean);
   const N = Math.max(1, activeSlots.length || 5);
   const baseSlotShare = Math.floor(totalXP / N);
@@ -1755,13 +1755,13 @@ export function computeDuelPerformanceReport(metrics = {}) {
 }
 
 /**
- * Update 1.3 the Dry Dock Human-Controlled Titan PvP Controller.
+ * Update 1.3 the Dry Dock Human-Controlled Wrecker PvP Controller.
  * Implements:
  *   - 8-directional swipe-to-attack + 1-slot next-swing buffer
  *   - Left vertical Attack Speed / Power Slider `[0.0 Fast/Light .. 1.0 Slow/Heavy Chop]`
  *   - Attack Chain Pips (`3..6` pips; `0.85s` voluntary pause resets chain before break!)
- *   - `4.0s` Idle Exhaustion Timer -> forces Titan self-Dizzy if turtling
- *   - Damage-popping Fury Skulls when Knight hits stunned Titan (`-0.12s` stun shave + Fury Tier 1..3)
+ *   - `4.0s` Idle Exhaustion Timer -> forces Wrecker self-Dizzy if turtling
+ *   - Damage-popping Fury Skulls when Knight hits stunned Wrecker (`-0.12s` stun shave + Fury Tier 1..3)
  */
 export class ArenaTitanController {
   constructor(titanTierNumber = 1, rng = Math.random) {
@@ -1793,7 +1793,7 @@ export class ArenaTitanController {
   }
 
   /**
-   * Spawn a glowing Fury Skull on the Titan's body when the Knight lands a hit during stun.
+   * Spawn a glowing Fury Skull on the Wrecker's body when the Knight lands a hit during stun.
    */
   spawnDamageSkull(viewportWidth = 480, viewportHeight = 320) {
     this._skullSeq += 1;
@@ -1809,7 +1809,7 @@ export class ArenaTitanController {
   }
 
   /**
-   * Human Titan taps screen at (x, yUp) during stun to pop a Fury Skull.
+   * Human Wrecker taps screen at (x, yUp) during stun to pop a Fury Skull.
    */
   tapSkull(x, yUp) {
     for (let i = this.activeSkulls.length - 1; i >= 0; i -= 1) {
@@ -1830,7 +1830,7 @@ export class ArenaTitanController {
   }
 
   /**
-   * Build a `TitanSwingSpec` from a human Titan's 8-directional swipe + current Slider setting.
+   * Build a `TitanSwingSpec` from a human Wrecker's 8-directional swipe + current Slider setting.
    */
   commandSwipeAttack(dir8) {
     if (this.remainingPips <= 0) return null;
@@ -1867,7 +1867,7 @@ export class ArenaTitanController {
     const baseWindupSec = Math.max(pvpFloorSec, rawWindupSec);
 
     return {
-      moveName: isHeavyChop ? 'Titan Heavy Chop' : 'Titan Arena Slash',
+      moveName: isHeavyChop ? 'Wrecker Heavy Chop' : 'Wrecker Arena Slash',
       attackCategory: isHeavyChop ? 'WEAPON_HEAVY' : 'WEAPON_LIGHT',
       isChop: isHeavyChop,
       isArenaPvpSwipe: true,
@@ -1924,7 +1924,7 @@ export class ArenaTitanController {
       );
       const windupDurationSec = Math.max(furyFloorSec, (isLast ? 0.66 : 0.54) / tierSpd);
       swings.push({
-        moveName: isLast ? 'Titan Fury Finisher Slam' : `Titan Fury Kick/Bash ${i + 1}`,
+        moveName: isLast ? 'Wrecker Fury Finisher Slam' : `Wrecker Fury Kick/Bash ${i + 1}`,
         attackCategory,
         trajectory: isLast ? 'Up -> Down' : i % 2 === 0 ? 'Center' : 'L -> R',
         windupDurationSec,
@@ -1949,7 +1949,7 @@ export class ArenaTitanController {
   }
 
   /**
-   * Update Titan timers while in neutral/between-swings (`isTitanNeutral`) or stunned (`isTitanStunned`).
+   * Update Wrecker timers while in neutral/between-swings (`isTitanNeutral`) or stunned (`isTitanStunned`).
    */
   update(dt, { isTitanNeutral = false } = {}) {
     // Tick active Fury Skulls
@@ -1979,7 +1979,7 @@ export class ArenaTitanController {
 }
 
 /**
- * Master 60 Hz Deterministic IB1 Combat Duel Engine (`CombatFSM`).
+ * Master 60 Hz Deterministic Ebbsworn Combat Duel Engine (`CombatFSM`).
  */
 export class CombatFSM {
   constructor(options = {}) {
@@ -2007,7 +2007,7 @@ export class CombatFSM {
           this.stabManager.hitTest(x, yUp, bullseyeOnly),
       });
 
-    this.superMeter = options.initialSuperMeter ?? 0; // Persists across battles in a Bloodline!
+    this.superMeter = options.initialSuperMeter ?? 0; // Persists across battles in a Ebb!
     this.initBattle(options.playerSpec, options.titanSpec, { autoEngage: false });
   }
 
@@ -2028,7 +2028,7 @@ export class CombatFSM {
    * Supports:
    *   - Standard Campaign (`ShieldHP` resets 100%, `SuperMeter` persists)
    *   - Survival Mode (`PlayerHP` persists unless Armor upgraded, `ShieldHP` resets 100%)
-   *   - Zero Mech -> Archarin (`preserveAllState: true` = zero heal, zero shield refill!)
+   *   - Bellman -> the Cantor (`preserveAllState: true` = zero heal, zero shield refill!)
    */
   initBattle(playerSpec = {}, titanSpec = {}, opts = {}) {
     const baseHealth = playerSpec.baseHealth ?? 2;
@@ -2087,7 +2087,7 @@ export class CombatFSM {
       weightProfile: resolveWeaponWeightProfile(playerSpec.weapon),
     };
 
-    // Archarin mirror-stat support (`04` Sec 6.6)
+    // the Cantor mirror-stat support (`04` Sec 6.6)
     const isArcharin = Boolean(titanSpec.isArcharin || titanSpec.id === 'titan_08');
     const titanMaxHP = isArcharin
       ? Math.max(12000, this.player.maxHP)
@@ -2119,7 +2119,7 @@ export class CombatFSM {
       isFastBoss: Boolean(titanSpec.isFastBoss || titanSpec.rig === 'RIG_C_DUAL'),
       parriesRequiredToBreak: titanSpec.parriesRequiredToBreak ?? 1,
       disarmStage: titanSpec.disarmStage ?? 0, // For RIG_D_GIANT: 0=CLUB, 1=PILLAR, 2=UNARMED
-      undisarmable: Boolean(titanSpec.undisarmable || titanSpec.id === 'titan_25'), // Gortoel
+      undisarmable: Boolean(titanSpec.undisarmable || titanSpec.id === 'titan_25'), // the Windlass
       hpGatedDisarmOnly: Boolean(titanSpec.hpGatedDisarmOnly),
       weaponStage: getGiantWeaponStage({
         id: titanSpec.id ?? 'titan_09',
@@ -2156,7 +2156,7 @@ export class CombatFSM {
     this.hitstopTimerSec = 0;
     this.clashCooldownSec = 0;
 
-    // Dodge & Block state (Zero Dodge Stamina in IB1!)
+    // Dodge & Block state (Zero Dodge Stamina in Ebbsworn!)
     this.dodge = {
       phase: 'NONE', // 'NONE' | 'STARTUP' | 'ACTIVE' | 'RECOVERY'
       side: null, // 'LEFT' | 'RIGHT'
@@ -2170,7 +2170,7 @@ export class CombatFSM {
       releaseTimerSec: 0,
     };
 
-    // Active Titan chain & swing state
+    // Active Wrecker chain & swing state
     this.activeChain = [];
     this.chainIndex = 0;
     this.currentSwing = null;
@@ -2382,7 +2382,7 @@ export class CombatFSM {
     this._emit('PROLOGUE_DARK_KNIGHT_ENRAGE', {
       titanId: this.titan.id,
       titanHP: this.titan.hp,
-      banner: 'DARK KNIGHT ENRAGED — UNSTOPPABLE FURY!',
+      banner: 'THE REEVE IS ROUSED — UNSTOPPABLE FURY!',
     });
     this.startTitanChain(PROLOGUE_ENRAGE_OVERDRIVE_CHAIN);
     return true;
@@ -2671,7 +2671,7 @@ export class CombatFSM {
   }
 
   /**
-   * Explicitly launch a specific Titan chain (accepts either a raw Array of swings
+   * Explicitly launch a specific Wrecker chain (accepts either a raw Array of swings
    * OR an `ATTACK_CHAINS` object `{ isFuryStepback, stepbackMs, strikes }` from `enemy_ai.js`).
    */
   startTitanChain(chainInput) {
@@ -2836,14 +2836,14 @@ export class CombatFSM {
     this.titan.hp = Math.max(minTitanHP, this.titan.hp - totalDmg);
     this.metrics.counterHitsLanded += 1;
 
-    // Weapon `Drain` passive life-steal (`100%` of actual Drain elem damage dealt heals Siris!)
+    // Weapon `Drain` passive life-steal (`100%` of actual Drain elem damage dealt heals Renn!)
     if (weaponElement === 'drain' && elemHitDmg > 0 && actualDealt > 0) {
       const drainHeal = Math.min(elemHitDmg, actualDealt);
       this.player.hp = Math.min(this.player.maxHP, this.player.hp + drainHeal);
       this._emit('PLAYER_DRAIN_HEAL', { amount: drainHeal, playerHP: this.player.hp });
     }
 
-    // Arena PvP: spawn floating Fury Skulls on Titan screen when Knight hits stunned Titan!
+    // Arena PvP: spawn floating Fury Skulls on Wrecker screen when Knight hits stunned Wrecker!
     if (this.arenaTitanController && source === 'SLASH') {
       this.arenaTitanController.spawnDamageSkull(
         this.input.viewportWidth,
@@ -2851,7 +2851,7 @@ export class CombatFSM {
       );
     }
 
-    // Check Raidriar <= 33% HP Mid-Fight Disarm Choice (`04` Sec 6.3 & `03` Sec 4.2)
+    // Check the Keeper <= 33% HP Mid-Fight Disarm Choice (`04` Sec 6.3 & `03` Sec 4.2)
     if (
       this.titan.isRaidriar &&
       !this.titan.raidriarPhase2 &&
@@ -2861,7 +2861,7 @@ export class CombatFSM {
       if (this.titan.isFirstRaidriarKillRun && !this.titan.raidriarChoiceTriggered) {
         this.titan.raidriarChoiceTriggered = true;
         this.slashBuffer.reset();
-        this._enterState(DUEL_STATES.RAIDRIAR_THRONE_CHOICE, 8.0);
+        this._enterState(DUEL_STATES.KEEPER_LENS_CHOICE, 8.0);
         return { killed: false, raidriarChoice: true };
       }
       this.titan.raidriarPhase2 = true;
@@ -2895,22 +2895,22 @@ export class CombatFSM {
   }
 
   /**
-   * Diegetic 3D Throne Choice (`<= 33%` Raidriar HP on First Kill Run):
-   * - `chooseRaidriarJoin()` -> Ending A ("Not In Kansas")
-   * - `chooseReclaimFallenSword()` -> Enraged Phase 2 duel!
+   * Diegetic 3D Throne Choice (`<= 33%` the Keeper HP on First Kill Run):
+   * - `chooseTendLight()` -> Ending: Tend ("Off the Chart")
+   * - `chooseBreakTheLens()` -> Enraged Phase 2 duel!
    */
-  chooseRaidriarJoin() {
-    if (this.state !== DUEL_STATES.RAIDRIAR_THRONE_CHOICE) return false;
-    this.endingTriggered = 'ENDING_A_JOIN_GOD_KING';
+  chooseTendLight() {
+    if (this.state !== DUEL_STATES.KEEPER_LENS_CHOICE) return false;
+    this.endingTriggered = 'ENDING_TEND_LIGHT_KEPT';
     this._emit('ENDING_TRIGGERED', { ending: this.endingTriggered });
     this._enterState(DUEL_STATES.VICTORY_SUMMARY, 0);
     return true;
   }
 
-  chooseReclaimFallenSword() {
-    if (this.state !== DUEL_STATES.RAIDRIAR_THRONE_CHOICE) return false;
+  chooseBreakTheLens() {
+    if (this.state !== DUEL_STATES.KEEPER_LENS_CHOICE) return false;
     this.titan.raidriarPhase2 = true;
-    this._emit('RAIDRIAR_SWORD_RECLAIMED', {});
+    this._emit('LENS_BREAK_CHOSEN', {});
     this._enterNeutralStandoff(0.35);
     return true;
   }
@@ -2976,7 +2976,7 @@ export class CombatFSM {
       this._emit('BANNER_CALLOUT', { banner: spec.banner, breakKey });
     }
 
-    // Giant 1st (`CLUB -> PILLAR`) & 2nd (`PILLAR -> UNARMED`) Weapon Disarm (`RIG_D_GIANT` except Gortoel `undisarmable`)
+    // Giant 1st (`CLUB -> PILLAR`) & 2nd (`PILLAR -> UNARMED`) Weapon Disarm (`RIG_D_GIANT` except the Windlass `undisarmable`)
     if (
       this.titan.rig === 'RIG_D_GIANT' &&
       !this.titan.undisarmable &&
@@ -3103,7 +3103,7 @@ export class CombatFSM {
     // Taking direct HP damage charges Super (`+35% * (DmgTaken / MaxHP)`)
     this._addSuper(35.0 * (totalDmg / Math.max(1, this.player.maxHP)));
 
-    // Enemy LifeDrain (Dark Knight `50%`, Ealoseum / Zero Mech `100%` of Drain portion)
+    // Enemy LifeDrain (Shingle Reeve `50%`, the Briner / Bellman `100%` of Drain portion)
     if (String(elemType).toLowerCase() === 'drain' && finalElemDmg > 0 && this.titan.hp > 0) {
       const drainScale = this.titan.id === 'titan_17' ? 0.5 : 1.0;
       const healAmt = Math.floor(finalElemDmg * drainScale);
@@ -3491,7 +3491,7 @@ export class CombatFSM {
   _onDodgeStart(side) {
     const normSide = String(side || '').toUpperCase() === 'LEFT' ? 'LEFT' : 'RIGHT';
     if (this.state === DUEL_STATES.PLAYER_HIT_STAGGER) {
-      // Buffer forced-dodge pressed during hit/shield-break stagger so Siris evades on frame 1 of recovery!
+      // Buffer forced-dodge pressed during hit/shield-break stagger so Renn evades on frame 1 of recovery!
       this.queuedDodge = {
         side: normSide,
         held: true,
@@ -3504,7 +3504,7 @@ export class CombatFSM {
       this.state === DUEL_STATES.MAGIC_RUNE_CANVAS ||
       this.state === DUEL_STATES.MAGIC_CAST_EFFECT ||
       this.state === DUEL_STATES.SUPER_SEQUENCE ||
-      this.state === DUEL_STATES.RAIDRIAR_THRONE_CHOICE ||
+      this.state === DUEL_STATES.KEEPER_LENS_CHOICE ||
       this.state === DUEL_STATES.FINISHING_BONUS_PHASE
     ) {
       return;
@@ -3560,7 +3560,7 @@ export class CombatFSM {
       this.state === DUEL_STATES.MAGIC_CAST_EFFECT ||
       this.state === DUEL_STATES.SUPER_SEQUENCE ||
       this.state === DUEL_STATES.PLAYER_HIT_STAGGER ||
-      this.state === DUEL_STATES.RAIDRIAR_THRONE_CHOICE ||
+      this.state === DUEL_STATES.KEEPER_LENS_CHOICE ||
       this.state === DUEL_STATES.FINISHING_BONUS_PHASE
     ) {
       return;
@@ -3608,7 +3608,7 @@ export class CombatFSM {
       this.state === DUEL_STATES.SWORD_CLASH_QTE ||
       this.state === DUEL_STATES.SUPER_SEQUENCE ||
       this.state === DUEL_STATES.PLAYER_HIT_STAGGER ||
-      this.state === DUEL_STATES.RAIDRIAR_THRONE_CHOICE ||
+      this.state === DUEL_STATES.KEEPER_LENS_CHOICE ||
       this.state === DUEL_STATES.FINISHING_BONUS_PHASE ||
       this.state === DUEL_STATES.PRE_COMBAT_INSPECT ||
       this.state === DUEL_STATES.VICTORY_SUMMARY ||
@@ -3617,7 +3617,7 @@ export class CombatFSM {
       return false;
     }
 
-    // Authentic IB1 Super Carryover check (`±0.08s` of an Ultra Hit finisher!)
+    // Authentic Ebbsworn Super Carryover check (`±0.08s` of an Ultra Hit finisher!)
     this.superCarryoverActive =
       Math.abs(this.battleTimeSec - this.lastUltraFinisherTimeSec) <= 0.085;
 
@@ -3646,7 +3646,7 @@ export class CombatFSM {
       this.state === DUEL_STATES.SUPER_SEQUENCE ||
       this.state === DUEL_STATES.MAGIC_RUNE_CANVAS ||
       this.state === DUEL_STATES.MAGIC_CAST_EFFECT ||
-      this.state === DUEL_STATES.RAIDRIAR_THRONE_CHOICE ||
+      this.state === DUEL_STATES.KEEPER_LENS_CHOICE ||
       this.state === DUEL_STATES.FINISHING_BONUS_PHASE ||
       this.state === DUEL_STATES.VICTORY_SUMMARY ||
       this.state === DUEL_STATES.PLAYER_DEFEAT
@@ -3682,7 +3682,7 @@ export class CombatFSM {
     this.metrics.magicCasts += 1;
     const def = res.spellDef;
 
-    // Interrupt Titan swing & resolve spell effect!
+    // Interrupt Wrecker swing & resolve spell effect!
     this.currentSwing = null;
     this.activeChain = [];
     this.slashBuffer.reset();
@@ -3889,7 +3889,7 @@ export class CombatFSM {
     this._addSuper(8.0);
     this._emit('BANNER_CALLOUT', { banner: 'Stab!', socket: hitInfo.socket });
 
-    // Official IB1 Stab rule: 2.0x Raw Physical ONLY (`0.0x` weapon elemental)
+    // Official Ebbsworn Stab rule: 2.0x Raw Physical ONLY (`0.0x` weapon elemental)
     const dmg = this._calculatePlayerSlashDamage(2.0, 0.0);
     const killCheck = this._applyDamageToTitan(dmg.physHitDmg, { source: 'STAB' });
     if (killCheck.killed || killCheck.raidriarChoice) return;
@@ -3948,7 +3948,7 @@ export class CombatFSM {
           reason: parryEval.reason,
         });
       }
-      // Wrong parry angle or unparryable body strike -> Siris swings & blow lands!
+      // Wrong parry angle or unparryable body strike -> Renn swings & blow lands!
       this._emit('PLAYER_WHIFF_SLASH', {
         dir,
         animClip: DIR_ANIM_CLIPS[dir],
@@ -3958,7 +3958,7 @@ export class CombatFSM {
       return;
     }
 
-    // 3. Titan Wind-Up -> `Scratch!` chip, Generous Late-Windup Parry Lead Window (`NORMAL_PARRY`), or Whiff!
+    // 3. Wrecker Wind-Up -> `Scratch!` chip, Generous Late-Windup Parry Lead Window (`NORMAL_PARRY`), or Whiff!
     if (this.state === DUEL_STATES.TITAN_WINDUP && this.currentSwing) {
       const totalWindup = this.currentSwing.scaledWindupSec;
       const elapsedInSwing = this.swingElapsedSec;
@@ -3986,7 +3986,7 @@ export class CombatFSM {
         return;
       }
 
-      // Authentic IB1 proportional late-windup parry lead window (`max(0.38s, min(0.48s, 0.52 * windup))`):
+      // Authentic Ebbsworn proportional late-windup parry lead window (`max(0.38s, min(0.48s, 0.52 * windup))`):
       // swiping within the opposing parry cone parries cleanly (`NORMAL_PARRY`) instead of taking damage!
       const lateParryLead = this.currentSwing.lateWindupParryLeadSec ?? 0.38;
       if (remainingToImpact <= lateParryLead) {
@@ -4011,7 +4011,7 @@ export class CombatFSM {
         }
       }
 
-      // Wrong-direction or unparryable swipe in the final `0.28s` leaves Siris open when the blow lands!
+      // Wrong-direction or unparryable swipe in the final `0.28s` leaves Renn open when the blow lands!
       if (remainingToImpact <= 0.28) {
         this._emit('PLAYER_WHIFF_SLASH', {
           dir,
@@ -4036,7 +4036,7 @@ export class CombatFSM {
       return;
     }
 
-    // 4. Titan Stepback Retreat -> `"Missed!"`
+    // 4. Wrecker Stepback Retreat -> `"Missed!"`
     if (this.state === DUEL_STATES.TITAN_STEPBACK) {
       this._emit('BANNER_CALLOUT', {
         banner: 'Missed!',
@@ -4046,7 +4046,7 @@ export class CombatFSM {
       return;
     }
 
-    // 5. Neutral Guarded Titan -> Deflected (`0` damage) + immediate `0.15s` counter-chain!
+    // 5. Neutral Guarded Wrecker -> Deflected (`0` damage) + immediate `0.15s` counter-chain!
     if (this.state === DUEL_STATES.NEUTRAL_STANDOFF) {
       this._emit('TITAN_GUARD_DEFLECTED', {
         dir,
@@ -4210,7 +4210,7 @@ export class CombatFSM {
       return;
     }
 
-    // Multi-parry chain continues (`Parry!` sparks + clang, Titan swings strike k+1!)
+    // Multi-parry chain continues (`Parry!` sparks + clang, Wrecker swings strike k+1!)
     this.hitstopTimerSec = 0.050; // 50ms crisp deflect hitstop
     this._emit('PLAYER_PARRY_SUCCESS', {
       dir,
@@ -4610,7 +4610,7 @@ export class CombatFSM {
       this.comboTracker.update(dtRealSec);
     }
 
-    // Update Arena PvP Titan Controller if active
+    // Update Arena PvP Wrecker Controller if active
     if (this.arenaTitanController) {
       const pvpRes = this.arenaTitanController.update(dtRealSec, {
         isTitanNeutral: this.state === DUEL_STATES.NEUTRAL_STANDOFF,
@@ -4634,7 +4634,7 @@ export class CombatFSM {
 
       case DUEL_STATES.NEUTRAL_STANDOFF: {
         if (this.mode === 'ARENA_PVP') {
-          // Human Titan drives swings; wait for commandSwipeAttack / self-dizzy
+          // Human Wrecker drives swings; wait for commandSwipeAttack / self-dizzy
           break;
         }
         this.stateTimerSec -= dtWorld;
@@ -4823,11 +4823,11 @@ export class CombatFSM {
         break;
       }
 
-      case DUEL_STATES.RAIDRIAR_THRONE_CHOICE: {
+      case DUEL_STATES.KEEPER_LENS_CHOICE: {
         this.stateTimerSec -= dtRealSec;
         if (this.stateTimerSec <= 0) {
-          // Default to reclaiming sword if 8s timer expires without tapping Raidriar
-          this.chooseReclaimFallenSword();
+          // Default to reclaiming sword if 8s timer expires without tapping the Keeper
+          this.chooseBreakTheLens();
         }
         break;
       }
@@ -4865,7 +4865,7 @@ export class CombatFSM {
       hitstopTimerSec: this.hitstopTimerSec,
       playerHP: this.player.hp,
       maxPlayerHP: this.player.maxHP,
-      playerHPBarHex: '#1B6BFF', // Canonical IB1 electric cobalt-blue Player HP bar
+      playerHPBarHex: '#1B6BFF', // Canonical Ebbsworn electric cobalt-blue Player HP bar
       shieldHP: this.player.shieldHP,
       maxShieldHP: this.player.maxShieldHP,
       shieldRatio:
@@ -4881,7 +4881,7 @@ export class CombatFSM {
       magicStrokes: this.magicController.strokes,
       titanHP: this.titan.hp,
       maxTitanHP: this.titan.maxHP,
-      titanHPBarHex: '#D92B20', // Canonical IB1 crimson-red Enemy HP bar
+      titanHPBarHex: '#D92B20', // Canonical Ebbsworn crimson-red Enemy HP bar
       titanName: this.titan.name,
       titanLevel: this.titan.level,
       giantWeaponStage: this.getGiantWeaponStage(),

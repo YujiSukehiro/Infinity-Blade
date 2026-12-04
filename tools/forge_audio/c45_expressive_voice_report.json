@@ -28,7 +28,7 @@
       "meanInitialLoss": 0.8062,
       "meanFinalLoss": 0.1468,
       "roles": {
-        "SIRIS_DESCENDANT": {
+        "HERO_PILOT": {
           "referenceWav": "assets_src/voices/siris/actor_ref_blaidd.wav",
           "gradientSteps": 18,
           "initialLoss": 0.61484,
@@ -37,7 +37,7 @@
           "meanGradNorm": 116.03325,
           "baseF0Hz": 118.0
         },
-        "PROLOGUE_ANCESTOR": {
+        "WREN_MATE": {
           "referenceWav": "assets_src/voices/father/actor_ref_morgan_freeman.wav",
           "gradientSteps": 18,
           "initialLoss": 0.88779,
@@ -46,7 +46,7 @@
           "meanGradNorm": 147.88721,
           "baseF0Hz": 112.0
         },
-        "RAIDRIAR_GOD_KING": {
+        "KEEPER_VOICE": {
           "referenceWav": "assets_src/voices/raidriar/actor_ref_death.wav",
           "gradientSteps": 18,
           "initialLoss": 0.99389,
@@ -55,7 +55,7 @@
           "meanGradNorm": 46.57548,
           "baseF0Hz": 90.0
         },
-        "EALOSEUM_KING": {
+        "BRINER_VOICE": {
           "referenceWav": "assets_src/voices/ealoseum/actor_ref_gandalf.wav",
           "gradientSteps": 18,
           "initialLoss": 0.50702,
@@ -64,7 +64,7 @@
           "meanGradNorm": 62.6237,
           "baseF0Hz": 90.0
         },
-        "KUERO_KING": {
+        "TALLYWIFE_VOICE": {
           "referenceWav": "assets_src/voices/kuero/actor_ref_attenborough.wav",
           "gradientSteps": 18,
           "initialLoss": 1.15637,
@@ -73,7 +73,7 @@
           "meanGradNorm": 76.92725,
           "baseF0Hz": 120.0
         },
-        "GORTOEL_GIANT": {
+        "WINDLASS_VOICE": {
           "referenceWav": "assets_src/voices/gortoel/actor_ref_john_butler.wav",
           "gradientSteps": 18,
           "initialLoss": 0.86881,
@@ -82,7 +82,7 @@
           "meanGradNorm": 37.4456,
           "baseF0Hz": 84.0
         },
-        "ZERO_MECH_SYNTH": {
+        "BELLMAN_VOICE": {
           "referenceWav": "assets_src/voices/zero_mech/actor_ref_blaidd.wav",
           "gradientSteps": 18,
           "initialLoss": 0.95232,
@@ -91,7 +91,7 @@
           "meanGradNorm": 121.19055,
           "baseF0Hz": 98.0
         },
-        "ARCHARIN_BLOOD_SLAVE": {
+        "CANTOR_VOICE": {
           "referenceWav": "assets_src/voices/worker/actor_ref_gandalf.wav",
           "gradientSteps": 18,
           "initialLoss": 0.61674,
@@ -100,7 +100,7 @@
           "meanGradNorm": 119.82823,
           "baseF0Hz": 100.0
         },
-        "TITAN_KNIGHT_TAUNT": {
+        "WRECKER_BARK": {
           "referenceWav": "assets_src/voices/titan/actor_ref_blaidd.wav",
           "gradientSteps": 18,
           "initialLoss": 0.6578,
@@ -144,8 +144,8 @@
       "meanTauntF0SpanSemitones": 10.981
     },
     "voLines": {
-      "vo_01_prologue_challenge": {
-        "speakerProfileId": "PROLOGUE_ANCESTOR",
+      "vo_01_mate_chart_shows_nothing": {
+        "speakerProfileId": "WREN_MATE",
         "pcmDurationSec": 2.6762,
         "declaredDurationSec": 2.96,
         "padSec": 0.2838,
@@ -163,8 +163,8 @@
         "dynamicEnergySpanDb": 12.62,
         "expressivenessScore": 90.06
       },
-      "vo_02_prologue_sacrifice_whisper": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_02_reeve_sea_collects": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 2.64,
         "declaredDurationSec": 2.92,
         "padSec": 0.28,
@@ -182,8 +182,8 @@
         "dynamicEnergySpanDb": 12.125,
         "expressivenessScore": 94.7
       },
-      "vo_03_cliff_avenge_vow": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_03_renn_two_hundred_twelve": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 2.48,
         "declaredDurationSec": 2.76,
         "padSec": 0.28,
@@ -201,8 +201,8 @@
         "dynamicEnergySpanDb": 9.063,
         "expressivenessScore": 90.99
       },
-      "vo_04_titan_taunt_lamb": {
-        "speakerProfileId": "TITAN_KNIGHT_TAUNT",
+      "vo_04_wrecker_bark_wreck_taker": {
+        "speakerProfileId": "WRECKER_BARK",
         "pcmDurationSec": 1.6889,
         "declaredDurationSec": 1.97,
         "padSec": 0.2811,
@@ -220,8 +220,8 @@
         "dynamicEnergySpanDb": 11.151,
         "expressivenessScore": 93.52
       },
-      "vo_05_titan_taunt_stones": {
-        "speakerProfileId": "TITAN_KNIGHT_TAUNT",
+      "vo_05_wrecker_bark_flood_coming": {
+        "speakerProfileId": "WRECKER_BARK",
         "pcmDurationSec": 2.9386,
         "declaredDurationSec": 3.12,
         "padSec": 0.1814,
@@ -239,8 +239,8 @@
         "dynamicEnergySpanDb": 11.496,
         "expressivenessScore": 81.21
       },
-      "vo_06_titan_taunt_mortal": {
-        "speakerProfileId": "TITAN_KNIGHT_TAUNT",
+      "vo_06_wrecker_bark_no_name": {
+        "speakerProfileId": "WRECKER_BARK",
         "pcmDurationSec": 2.0,
         "declaredDurationSec": 2.28,
         "padSec": 0.28,
@@ -258,8 +258,8 @@
         "dynamicEnergySpanDb": 11.044,
         "expressivenessScore": 93.39
       },
-      "vo_07_titan_taunt_die": {
-        "speakerProfileId": "TITAN_KNIGHT_TAUNT",
+      "vo_07_wrecker_bark_come_drowned": {
+        "speakerProfileId": "WRECKER_BARK",
         "pcmDurationSec": 2.36,
         "declaredDurationSec": 2.64,
         "padSec": 0.28,
@@ -277,8 +277,8 @@
         "dynamicEnergySpanDb": 9.663,
         "expressivenessScore": 91.71
       },
-      "vo_08_raidriar_cycle": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_08_keeper_youre_early": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 5.4171,
         "declaredDurationSec": 5.7,
         "padSec": 0.2829,
@@ -296,8 +296,8 @@
         "dynamicEnergySpanDb": 10.644,
         "expressivenessScore": 92.9
       },
-      "vo_09_siris_reign_ends": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_09_renn_steering_at_you": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 3.2,
         "declaredDurationSec": 3.48,
         "padSec": 0.28,
@@ -315,8 +315,8 @@
         "dynamicEnergySpanDb": 9.946,
         "expressivenessScore": 92.06
       },
-      "vo_10_raidriar_kill_a_god": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_10_keeper_choose_where": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 3.5826,
         "declaredDurationSec": 3.86,
         "padSec": 0.2774,
@@ -334,8 +334,8 @@
         "dynamicEnergySpanDb": 10.933,
         "expressivenessScore": 93.25
       },
-      "vo_11_siris_how_killed_you": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_11_renn_marl_is_dead": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 2.9497,
         "declaredDurationSec": 3.23,
         "padSec": 0.2803,
@@ -353,8 +353,8 @@
         "dynamicEnergySpanDb": 8.826,
         "expressivenessScore": 90.7
       },
-      "vo_12_raidriar_death_cannot_hold": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_12_keeper_light_isnt": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 4.1354,
         "declaredDurationSec": 4.42,
         "padSec": 0.2846,
@@ -372,8 +372,8 @@
         "dynamicEnergySpanDb": 10.182,
         "expressivenessScore": 92.34
       },
-      "vo_13_raidriar_ancestors_end": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_13_keeper_not_one_ship": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 5.88,
         "declaredDurationSec": 6.16,
         "padSec": 0.28,
@@ -391,8 +391,8 @@
         "dynamicEnergySpanDb": 11.338,
         "expressivenessScore": 93.74
       },
-      "vo_14_raidriar_join_me_offer": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_14_keeper_want_trimming": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 4.1465,
         "declaredDurationSec": 4.43,
         "padSec": 0.2835,
@@ -410,8 +410,8 @@
         "dynamicEnergySpanDb": 12.132,
         "expressivenessScore": 94.71
       },
-      "vo_15_raidriar_ending_a_champion": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_15_keeper_false_light_true_light": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 7.1859,
         "declaredDurationSec": 7.47,
         "padSec": 0.2841,
@@ -429,8 +429,8 @@
         "dynamicEnergySpanDb": 10.6,
         "expressivenessScore": 92.85
       },
-      "vo_16_siris_refuse_join": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_16_renn_its_warm": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 2.7503,
         "declaredDurationSec": 3.03,
         "padSec": 0.2797,
@@ -448,8 +448,8 @@
         "dynamicEnergySpanDb": 10.655,
         "expressivenessScore": 92.92
       },
-      "vo_17_raidriar_then_die": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_17_keeper_hands_off_light": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 1.9446,
         "declaredDurationSec": 2.23,
         "padSec": 0.2854,
@@ -467,8 +467,8 @@
         "dynamicEnergySpanDb": 10.998,
         "expressivenessScore": 93.33
       },
-      "vo_18_raidriar_victor_spoils": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_18_keeper_look_down": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 2.72,
         "declaredDurationSec": 3.0,
         "padSec": 0.28,
@@ -486,8 +486,8 @@
         "dynamicEnergySpanDb": 11.928,
         "expressivenessScore": 94.46
       },
-      "vo_19_kuero_warcry": {
-        "speakerProfileId": "KUERO_KING",
+      "vo_19_tallywife_lot_213": {
+        "speakerProfileId": "TALLYWIFE_VOICE",
         "pcmDurationSec": 2.06,
         "declaredDurationSec": 2.34,
         "padSec": 0.28,
@@ -505,8 +505,8 @@
         "dynamicEnergySpanDb": 8.246,
         "expressivenessScore": 84.26
       },
-      "vo_20_gortoel_roar": {
-        "speakerProfileId": "GORTOEL_GIANT",
+      "vo_20_windlass_ebb_flood": {
+        "speakerProfileId": "WINDLASS_VOICE",
         "pcmDurationSec": 1.66,
         "declaredDurationSec": 1.94,
         "padSec": 0.28,
@@ -524,8 +524,8 @@
         "dynamicEnergySpanDb": 13.322,
         "expressivenessScore": 80.22
       },
-      "vo_21_ealoseum_found_a_way": {
-        "speakerProfileId": "EALOSEUM_KING",
+      "vo_21_briner_piece_of_it": {
+        "speakerProfileId": "BRINER_VOICE",
         "pcmDurationSec": 1.9647,
         "declaredDurationSec": 2.25,
         "padSec": 0.2853,
@@ -543,8 +543,8 @@
         "dynamicEnergySpanDb": 7.779,
         "expressivenessScore": 70.26
       },
-      "vo_22_siris_who_imprisoned": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_22_renn_what_is_kept": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 3.239,
         "declaredDurationSec": 3.52,
         "padSec": 0.281,
@@ -562,8 +562,8 @@
         "dynamicEnergySpanDb": 11.131,
         "expressivenessScore": 93.49
       },
-      "vo_23_ealoseum_puppet_truly_die": {
-        "speakerProfileId": "EALOSEUM_KING",
+      "vo_23_briner_kept_in_salt": {
+        "speakerProfileId": "BRINER_VOICE",
         "pcmDurationSec": 6.5683,
         "declaredDurationSec": 6.85,
         "padSec": 0.2817,
@@ -581,8 +581,8 @@
         "dynamicEnergySpanDb": 9.733,
         "expressivenessScore": 75.64
       },
-      "vo_24_zeromech_engage": {
-        "speakerProfileId": "ZERO_MECH_SYNTH",
+      "vo_24_bellman_nine_bells": {
+        "speakerProfileId": "BELLMAN_VOICE",
         "pcmDurationSec": 4.48,
         "declaredDurationSec": 4.76,
         "padSec": 0.28,
@@ -600,8 +600,8 @@
         "dynamicEnergySpanDb": 10.951,
         "expressivenessScore": 78.54
       },
-      "vo_25_archarin_bloodline_strong": {
-        "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
+      "vo_25_cantor_true_eye": {
+        "speakerProfileId": "CANTOR_VOICE",
         "pcmDurationSec": 3.86,
         "declaredDurationSec": 4.14,
         "padSec": 0.28,
@@ -619,8 +619,8 @@
         "dynamicEnergySpanDb": 10.779,
         "expressivenessScore": 90.49
       },
-      "vo_26_siris_wha_who": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_26_renn_what_is_it": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 1.8398,
         "declaredDurationSec": 2.12,
         "padSec": 0.2802,
@@ -638,8 +638,8 @@
         "dynamicEnergySpanDb": 10.256,
         "expressivenessScore": 92.43
       },
-      "vo_27_archarin_our_kin_served": {
-        "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
+      "vo_27_cantor_where_its_feeding": {
+        "speakerProfileId": "CANTOR_VOICE",
         "pcmDurationSec": 6.02,
         "declaredDurationSec": 6.3,
         "padSec": 0.28,
@@ -657,8 +657,8 @@
         "dynamicEnergySpanDb": 10.179,
         "expressivenessScore": 85.15
       },
-      "vo_28_siris_who_are_you_shout": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_28_renn_name_it": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 2.6474,
         "declaredDurationSec": 2.93,
         "padSec": 0.2826,
@@ -676,8 +676,8 @@
         "dynamicEnergySpanDb": 11.619,
         "expressivenessScore": 94.08
       },
-      "vo_29_archarin_chose_to_serve": {
-        "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
+      "vo_29_cantor_sing_the_bearing": {
+        "speakerProfileId": "CANTOR_VOICE",
         "pcmDurationSec": 6.6406,
         "declaredDurationSec": 6.92,
         "padSec": 0.2794,
@@ -695,8 +695,8 @@
         "dynamicEnergySpanDb": 10.01,
         "expressivenessScore": 79.34
       },
-      "vo_30_siris_god_king_dead": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_30_renn_answer_for_them": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 3.64,
         "declaredDurationSec": 3.92,
         "padSec": 0.28,
@@ -714,8 +714,8 @@
         "dynamicEnergySpanDb": 11.87,
         "expressivenessScore": 90.89
       },
-      "vo_31_archarin_blind_fool": {
-        "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
+      "vo_31_cantor_read_the_flags": {
+        "speakerProfileId": "CANTOR_VOICE",
         "pcmDurationSec": 3.874,
         "declaredDurationSec": 4.15,
         "padSec": 0.276,
@@ -733,8 +733,8 @@
         "dynamicEnergySpanDb": 9.216,
         "expressivenessScore": 75.7
       },
-      "vo_32_archarin_master_avenge": {
-        "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
+      "vo_32_cantor_another_light": {
+        "speakerProfileId": "CANTOR_VOICE",
         "pcmDurationSec": 2.3918,
         "declaredDurationSec": 2.67,
         "padSec": 0.2782,
@@ -752,8 +752,8 @@
         "dynamicEnergySpanDb": 9.924,
         "expressivenessScore": 64.37
       },
-      "vo_33_siris_ill_be_waiting": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_33_renn_then_ill_walk": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 1.72,
         "declaredDurationSec": 2.0,
         "padSec": 0.28,
@@ -774,7 +774,7 @@
     },
     "spokenTaunts": {
       "vox_taunt_raidriar_01": {
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "durationSec": 2.11,
         "maxAbsSample": 0.780191,
         "vocalScore": 103.03,
@@ -787,7 +787,7 @@
         "expressivenessScore": 80.44
       },
       "vox_taunt_raidriar_02": {
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "durationSec": 1.7595,
         "maxAbsSample": 0.679746,
         "vocalScore": 95.09,
@@ -800,7 +800,7 @@
         "expressivenessScore": 93.58
       },
       "vox_taunt_raidriar_03": {
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "durationSec": 1.78,
         "maxAbsSample": 0.786727,
         "vocalScore": 112.71,
@@ -813,7 +813,7 @@
         "expressivenessScore": 83.65
       },
       "vox_taunt_raidriar_04": {
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "durationSec": 2.16,
         "maxAbsSample": 0.781368,
         "vocalScore": 102.47,
@@ -826,7 +826,7 @@
         "expressivenessScore": 82.68
       },
       "vox_taunt_knight_01": {
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "durationSec": 1.3761,
         "maxAbsSample": 0.725222,
         "vocalScore": 107.96,
@@ -839,7 +839,7 @@
         "expressivenessScore": 80.27
       },
       "vox_taunt_knight_02": {
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "durationSec": 2.0187,
         "maxAbsSample": 0.745258,
         "vocalScore": 102.13,
@@ -852,7 +852,7 @@
         "expressivenessScore": 64.48
       },
       "vox_taunt_knight_03": {
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "durationSec": 1.76,
         "maxAbsSample": 0.76275,
         "vocalScore": 114.1,
@@ -865,7 +865,7 @@
         "expressivenessScore": 92.04
       },
       "vox_taunt_knight_04": {
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "durationSec": 1.26,
         "maxAbsSample": 0.778891,
         "vocalScore": 113.71,
@@ -878,7 +878,7 @@
         "expressivenessScore": 88.28
       },
       "vox_taunt_brute_01": {
-        "role": "GORTOEL_GIANT",
+        "role": "WINDLASS_VOICE",
         "durationSec": 1.99,
         "maxAbsSample": 0.783739,
         "vocalScore": 104.04,
@@ -891,7 +891,7 @@
         "expressivenessScore": 92.1
       },
       "vox_taunt_brute_02": {
-        "role": "GORTOEL_GIANT",
+        "role": "WINDLASS_VOICE",
         "durationSec": 1.79,
         "maxAbsSample": 0.779485,
         "vocalScore": 103.93,
@@ -928,8 +928,8 @@
       "meanTauntF0SpanSemitones": 19.474
     },
     "voLines": {
-      "vo_01_prologue_challenge": {
-        "speakerProfileId": "PROLOGUE_ANCESTOR",
+      "vo_01_mate_chart_shows_nothing": {
+        "speakerProfileId": "WREN_MATE",
         "pcmDurationSec": 4.625,
         "declaredDurationSec": 4.95,
         "padSec": 0.325,
@@ -947,8 +947,8 @@
         "dynamicEnergySpanDb": 15.918,
         "expressivenessScore": 99.29
       },
-      "vo_02_prologue_sacrifice_whisper": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_02_reeve_sea_collects": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 3.795,
         "declaredDurationSec": 4.12,
         "padSec": 0.325,
@@ -966,8 +966,8 @@
         "dynamicEnergySpanDb": 14.27,
         "expressivenessScore": 71.29
       },
-      "vo_03_cliff_avenge_vow": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_03_renn_two_hundred_twelve": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 3.975,
         "declaredDurationSec": 4.3,
         "padSec": 0.325,
@@ -985,8 +985,8 @@
         "dynamicEnergySpanDb": 18.916,
         "expressivenessScore": 100.0
       },
-      "vo_04_titan_taunt_lamb": {
-        "speakerProfileId": "TITAN_KNIGHT_TAUNT",
+      "vo_04_wrecker_bark_wreck_taker": {
+        "speakerProfileId": "WRECKER_BARK",
         "pcmDurationSec": 3.88,
         "declaredDurationSec": 4.18,
         "padSec": 0.3,
@@ -1004,8 +1004,8 @@
         "dynamicEnergySpanDb": 14.462,
         "expressivenessScore": 97.53
       },
-      "vo_05_titan_taunt_stones": {
-        "speakerProfileId": "TITAN_KNIGHT_TAUNT",
+      "vo_05_wrecker_bark_flood_coming": {
+        "speakerProfileId": "WRECKER_BARK",
         "pcmDurationSec": 2.3014,
         "declaredDurationSec": 2.62,
         "padSec": 0.3186,
@@ -1023,8 +1023,8 @@
         "dynamicEnergySpanDb": 16.514,
         "expressivenessScore": 100.0
       },
-      "vo_06_titan_taunt_mortal": {
-        "speakerProfileId": "TITAN_KNIGHT_TAUNT",
+      "vo_06_wrecker_bark_no_name": {
+        "speakerProfileId": "WRECKER_BARK",
         "pcmDurationSec": 2.4372,
         "declaredDurationSec": 2.76,
         "padSec": 0.3228,
@@ -1042,8 +1042,8 @@
         "dynamicEnergySpanDb": 18.842,
         "expressivenessScore": 100.0
       },
-      "vo_07_titan_taunt_die": {
-        "speakerProfileId": "TITAN_KNIGHT_TAUNT",
+      "vo_07_wrecker_bark_come_drowned": {
+        "speakerProfileId": "WRECKER_BARK",
         "pcmDurationSec": 5.3023,
         "declaredDurationSec": 5.62,
         "padSec": 0.3177,
@@ -1061,8 +1061,8 @@
         "dynamicEnergySpanDb": 18.774,
         "expressivenessScore": 100.0
       },
-      "vo_08_raidriar_cycle": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_08_keeper_youre_early": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 9.7,
         "declaredDurationSec": 10.02,
         "padSec": 0.32,
@@ -1080,8 +1080,8 @@
         "dynamicEnergySpanDb": 16.434,
         "expressivenessScore": 81.84
       },
-      "vo_09_siris_reign_ends": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_09_renn_steering_at_you": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 3.18,
         "declaredDurationSec": 3.5,
         "padSec": 0.32,
@@ -1099,8 +1099,8 @@
         "dynamicEnergySpanDb": 10.672,
         "expressivenessScore": 89.01
       },
-      "vo_10_raidriar_kill_a_god": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_10_keeper_choose_where": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 5.86,
         "declaredDurationSec": 6.18,
         "padSec": 0.32,
@@ -1118,8 +1118,8 @@
         "dynamicEnergySpanDb": 15.476,
         "expressivenessScore": 75.74
       },
-      "vo_11_siris_how_killed_you": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_11_renn_marl_is_dead": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 3.87,
         "declaredDurationSec": 4.19,
         "padSec": 0.32,
@@ -1137,8 +1137,8 @@
         "dynamicEnergySpanDb": 18.957,
         "expressivenessScore": 100.0
       },
-      "vo_12_raidriar_death_cannot_hold": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_12_keeper_light_isnt": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 7.68,
         "declaredDurationSec": 8.0,
         "padSec": 0.32,
@@ -1156,8 +1156,8 @@
         "dynamicEnergySpanDb": 13.297,
         "expressivenessScore": 78.14
       },
-      "vo_13_raidriar_ancestors_end": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_13_keeper_not_one_ship": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 7.62,
         "declaredDurationSec": 7.94,
         "padSec": 0.32,
@@ -1175,8 +1175,8 @@
         "dynamicEnergySpanDb": 17.289,
         "expressivenessScore": 83.83
       },
-      "vo_14_raidriar_join_me_offer": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_14_keeper_want_trimming": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 6.75,
         "declaredDurationSec": 7.07,
         "padSec": 0.32,
@@ -1194,8 +1194,8 @@
         "dynamicEnergySpanDb": 16.399,
         "expressivenessScore": 85.89
       },
-      "vo_15_raidriar_ending_a_champion": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_15_keeper_false_light_true_light": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 14.975,
         "declaredDurationSec": 15.3,
         "padSec": 0.325,
@@ -1213,8 +1213,8 @@
         "dynamicEnergySpanDb": 17.063,
         "expressivenessScore": 86.55
       },
-      "vo_16_siris_refuse_join": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_16_renn_its_warm": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 3.14,
         "declaredDurationSec": 3.46,
         "padSec": 0.32,
@@ -1232,8 +1232,8 @@
         "dynamicEnergySpanDb": 13.789,
         "expressivenessScore": 94.65
       },
-      "vo_17_raidriar_then_die": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_17_keeper_hands_off_light": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 2.94,
         "declaredDurationSec": 3.26,
         "padSec": 0.32,
@@ -1251,8 +1251,8 @@
         "dynamicEnergySpanDb": 10.124,
         "expressivenessScore": 92.21
       },
-      "vo_18_raidriar_victor_spoils": {
-        "speakerProfileId": "RAIDRIAR_GOD_KING",
+      "vo_18_keeper_look_down": {
+        "speakerProfileId": "KEEPER_VOICE",
         "pcmDurationSec": 6.17,
         "declaredDurationSec": 6.49,
         "padSec": 0.32,
@@ -1270,8 +1270,8 @@
         "dynamicEnergySpanDb": 18.917,
         "expressivenessScore": 75.03
       },
-      "vo_19_kuero_warcry": {
-        "speakerProfileId": "KUERO_KING",
+      "vo_19_tallywife_lot_213": {
+        "speakerProfileId": "TALLYWIFE_VOICE",
         "pcmDurationSec": 2.4372,
         "declaredDurationSec": 2.76,
         "padSec": 0.3228,
@@ -1289,8 +1289,8 @@
         "dynamicEnergySpanDb": 18.842,
         "expressivenessScore": 100.0
       },
-      "vo_20_gortoel_roar": {
-        "speakerProfileId": "GORTOEL_GIANT",
+      "vo_20_windlass_ebb_flood": {
+        "speakerProfileId": "WINDLASS_VOICE",
         "pcmDurationSec": 2.767,
         "declaredDurationSec": 3.09,
         "padSec": 0.323,
@@ -1308,8 +1308,8 @@
         "dynamicEnergySpanDb": 11.02,
         "expressivenessScore": 93.36
       },
-      "vo_21_ealoseum_found_a_way": {
-        "speakerProfileId": "EALOSEUM_KING",
+      "vo_21_briner_piece_of_it": {
+        "speakerProfileId": "BRINER_VOICE",
         "pcmDurationSec": 2.8577,
         "declaredDurationSec": 3.18,
         "padSec": 0.3223,
@@ -1327,8 +1327,8 @@
         "dynamicEnergySpanDb": 15.216,
         "expressivenessScore": 98.44
       },
-      "vo_22_siris_who_imprisoned": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_22_renn_what_is_kept": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 2.91,
         "declaredDurationSec": 3.23,
         "padSec": 0.32,
@@ -1346,8 +1346,8 @@
         "dynamicEnergySpanDb": 16.98,
         "expressivenessScore": 100.0
       },
-      "vo_23_ealoseum_puppet_truly_die": {
-        "speakerProfileId": "EALOSEUM_KING",
+      "vo_23_briner_kept_in_salt": {
+        "speakerProfileId": "BRINER_VOICE",
         "pcmDurationSec": 7.963,
         "declaredDurationSec": 8.28,
         "padSec": 0.317,
@@ -1365,8 +1365,8 @@
         "dynamicEnergySpanDb": 15.732,
         "expressivenessScore": 95.56
       },
-      "vo_24_zeromech_engage": {
-        "speakerProfileId": "ZERO_MECH_SYNTH",
+      "vo_24_bellman_nine_bells": {
+        "speakerProfileId": "BELLMAN_VOICE",
         "pcmDurationSec": 3.3128,
         "declaredDurationSec": 3.63,
         "padSec": 0.3172,
@@ -1384,8 +1384,8 @@
         "dynamicEnergySpanDb": 18.437,
         "expressivenessScore": 100.0
       },
-      "vo_25_archarin_bloodline_strong": {
-        "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
+      "vo_25_cantor_true_eye": {
+        "speakerProfileId": "CANTOR_VOICE",
         "pcmDurationSec": 4.5965,
         "declaredDurationSec": 4.95,
         "padSec": 0.3535,
@@ -1403,8 +1403,8 @@
         "dynamicEnergySpanDb": 15.812,
         "expressivenessScore": 97.87
       },
-      "vo_26_siris_wha_who": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_26_renn_what_is_it": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 2.5,
         "declaredDurationSec": 2.82,
         "padSec": 0.32,
@@ -1422,8 +1422,8 @@
         "dynamicEnergySpanDb": 19.325,
         "expressivenessScore": 100.0
       },
-      "vo_27_archarin_our_kin_served": {
-        "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
+      "vo_27_cantor_where_its_feeding": {
+        "speakerProfileId": "CANTOR_VOICE",
         "pcmDurationSec": 5.6853,
         "declaredDurationSec": 6.01,
         "padSec": 0.3247,
@@ -1441,8 +1441,8 @@
         "dynamicEnergySpanDb": 18.828,
         "expressivenessScore": 99.37
       },
-      "vo_28_siris_who_are_you_shout": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_28_renn_name_it": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 1.25,
         "declaredDurationSec": 1.57,
         "padSec": 0.32,
@@ -1460,8 +1460,8 @@
         "dynamicEnergySpanDb": 18.1,
         "expressivenessScore": 100.0
       },
-      "vo_29_archarin_chose_to_serve": {
-        "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
+      "vo_29_cantor_sing_the_bearing": {
+        "speakerProfileId": "CANTOR_VOICE",
         "pcmDurationSec": 8.0923,
         "declaredDurationSec": 8.39,
         "padSec": 0.2977,
@@ -1479,8 +1479,8 @@
         "dynamicEnergySpanDb": 16.719,
         "expressivenessScore": 100.0
       },
-      "vo_30_siris_god_king_dead": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_30_renn_answer_for_them": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 4.19,
         "declaredDurationSec": 4.51,
         "padSec": 0.32,
@@ -1498,8 +1498,8 @@
         "dynamicEnergySpanDb": 17.171,
         "expressivenessScore": 100.0
       },
-      "vo_31_archarin_blind_fool": {
-        "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
+      "vo_31_cantor_read_the_flags": {
+        "speakerProfileId": "CANTOR_VOICE",
         "pcmDurationSec": 3.8866,
         "declaredDurationSec": 4.3,
         "padSec": 0.4134,
@@ -1517,8 +1517,8 @@
         "dynamicEnergySpanDb": 15.17,
         "expressivenessScore": 98.39
       },
-      "vo_32_archarin_master_avenge": {
-        "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
+      "vo_32_cantor_another_light": {
+        "speakerProfileId": "CANTOR_VOICE",
         "pcmDurationSec": 3.714,
         "declaredDurationSec": 4.01,
         "padSec": 0.296,
@@ -1536,8 +1536,8 @@
         "dynamicEnergySpanDb": 13.776,
         "expressivenessScore": 96.7
       },
-      "vo_33_siris_ill_be_waiting": {
-        "speakerProfileId": "SIRIS_DESCENDANT",
+      "vo_33_renn_then_ill_walk": {
+        "speakerProfileId": "HERO_PILOT",
         "pcmDurationSec": 2.13,
         "declaredDurationSec": 2.45,
         "padSec": 0.32,
@@ -1558,7 +1558,7 @@
     },
     "spokenTaunts": {
       "vox_taunt_raidriar_01": {
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "durationSec": 3.1,
         "maxAbsSample": 0.765638,
         "vocalScore": 96.07,
@@ -1571,7 +1571,7 @@
         "expressivenessScore": 87.35
       },
       "vox_taunt_raidriar_02": {
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "durationSec": 3.03,
         "maxAbsSample": 0.746889,
         "vocalScore": 79.94,
@@ -1584,7 +1584,7 @@
         "expressivenessScore": 81.17
       },
       "vox_taunt_raidriar_03": {
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "durationSec": 2.1,
         "maxAbsSample": 0.739996,
         "vocalScore": 92.69,
@@ -1597,7 +1597,7 @@
         "expressivenessScore": 72.03
       },
       "vox_taunt_raidriar_04": {
-        "role": "RAIDRIAR_GOD_KING",
+        "role": "KEEPER_VOICE",
         "durationSec": 2.39,
         "maxAbsSample": 0.745679,
         "vocalScore": 99.14,
@@ -1610,7 +1610,7 @@
         "expressivenessScore": 90.65
       },
       "vox_taunt_knight_01": {
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "durationSec": 1.2889,
         "maxAbsSample": 0.734645,
         "vocalScore": 73.41,
@@ -1623,7 +1623,7 @@
         "expressivenessScore": 100.0
       },
       "vox_taunt_knight_02": {
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "durationSec": 2.712,
         "maxAbsSample": 0.740124,
         "vocalScore": 69.39,
@@ -1636,7 +1636,7 @@
         "expressivenessScore": 100.0
       },
       "vox_taunt_knight_03": {
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "durationSec": 2.4372,
         "maxAbsSample": 0.741485,
         "vocalScore": 110.83,
@@ -1649,7 +1649,7 @@
         "expressivenessScore": 100.0
       },
       "vox_taunt_knight_04": {
-        "role": "TITAN_KNIGHT_TAUNT",
+        "role": "WRECKER_BARK",
         "durationSec": 1.26,
         "maxAbsSample": 0.74052,
         "vocalScore": 74.5,
@@ -1662,7 +1662,7 @@
         "expressivenessScore": 100.0
       },
       "vox_taunt_brute_01": {
-        "role": "GORTOEL_GIANT",
+        "role": "WINDLASS_VOICE",
         "durationSec": 2.767,
         "maxAbsSample": 0.740568,
         "vocalScore": 79.34,
@@ -1675,7 +1675,7 @@
         "expressivenessScore": 73.04
       },
       "vox_taunt_brute_02": {
-        "role": "GORTOEL_GIANT",
+        "role": "WINDLASS_VOICE",
         "durationSec": 2.652,
         "maxAbsSample": 0.739234,
         "vocalScore": 73.12,

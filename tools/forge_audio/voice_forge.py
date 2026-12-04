@@ -8,7 +8,7 @@ Cycle 37 Studio Upgrade — 100% Dramatic English Campaign VO & Zero Robotic Rin
   - Zero ring modulation (`ringModHz = 0`), zero narrow metallic helm bandpass filters,
     and zero rectified sub-octave distortion — replaced by natural studio condenser EQ
     + subtle realistic stone-room early reflections (`wet <= 0.08`) + clean authoritative
-    human voice doubling for `ZERO_MECH_SYNTH`.
+    human voice doubling for `BELLMAN_VOICE`.
   - Primary Metal GPU Engine (`--engine chatterbox`): `mlx-community/chatterbox-8bit` +
     `S3TokenizerV2` zero-shot cloning from cached human voice-actor `.wav`s (`Blaidd`,
     `Morgan Freeman`, `Death`, `Gandalf`, `David Attenborough`, `John Butler`), with
@@ -132,7 +132,7 @@ def discover_kokoro_snapshot() -> Path:
 
 
 def resolve_spoken_script_text(line_spec: dict, lang: str = "en") -> str:
-    """Returns clean dramatic English script by default (`--lang en`), or Pangean if `--lang pangean`."""
+    """Returns clean dramatic English script by default (`--lang en`), or Skerrant if `--lang pangean`."""
     if lang.lower().startswith("en"):
         txt = (
             line_spec.get("english")
@@ -807,7 +807,7 @@ class ChatterboxZeroShotBackend:
         key = f"{speaker_profile_id}:{explicit_ref or 'auto'}"
         if key in self._role_target_cache:
             return self._role_target_cache[key]
-        spec = ROLE_REFERENCE_SPECS.get(speaker_profile_id, ROLE_REFERENCE_SPECS["SIRIS_DESCENDANT"])
+        spec = ROLE_REFERENCE_SPECS.get(speaker_profile_id, ROLE_REFERENCE_SPECS["HERO_PILOT"])
         offset_sec = float(spec.get("offset_sec", 0.0))
         refs = resolve_user_or_cached_role_wavs(speaker_profile_id, explicit_ref=explicit_ref)
         weighted = []
@@ -830,7 +830,7 @@ class ChatterboxZeroShotBackend:
             conds.t3.emotion_adv = self.mx.ones((1, 1, 1)) * float(exaggeration)
             return conds
 
-        spec = ROLE_REFERENCE_SPECS.get(speaker_profile_id, ROLE_REFERENCE_SPECS["SIRIS_DESCENDANT"])
+        spec = ROLE_REFERENCE_SPECS.get(speaker_profile_id, ROLE_REFERENCE_SPECS["HERO_PILOT"])
         offset_sec = float(spec.get("offset_sec", 0.0))
         refs = resolve_user_or_cached_role_wavs(speaker_profile_id, explicit_ref=explicit_ref)
         if not refs:
@@ -880,7 +880,7 @@ class ChatterboxZeroShotBackend:
         num_candidates: int = 2,
         seed_base: int = 42,
     ) -> Tuple[np.ndarray, dict]:
-        spec = ROLE_REFERENCE_SPECS.get(speaker_profile_id, ROLE_REFERENCE_SPECS["SIRIS_DESCENDANT"])
+        spec = ROLE_REFERENCE_SPECS.get(speaker_profile_id, ROLE_REFERENCE_SPECS["HERO_PILOT"])
         base_exag = float(spec.get("exaggeration", self.default_exaggeration))
         base_cfg = float(spec.get("cfg_weight", self.default_cfg_weight))
         target_prof = self.get_role_target_profile(speaker_profile_id, explicit_ref=explicit_ref)
@@ -947,15 +947,15 @@ class ChatterboxZeroShotBackend:
 # ============================================================================
 
 QWEN3_TTS_ROLE_SPEAKERS_AND_INSTRUCT: Dict[str, Tuple[str, str]] = {
-    "SIRIS_DESCENDANT": ("ryan", "Speak in a resolute, gritty dark-fantasy knight baritone with fierce conviction."),
-    "PROLOGUE_ANCESTOR": ("uncle_fu", "Speak in a weathered, commanding veteran warrior baritone with noble authority."),
-    "RAIDRIAR_GOD_KING": ("uncle_fu", "Speak in a cold, deep, menacing sovereign bass-baritone with absolute authority."),
-    "ARCHARIN_BLOOD_SLAVE": ("aiden", "Speak in an ancient, measured, hauntingly calm baritone."),
-    "EALOSEUM_KING": ("uncle_fu", "Speak in a deep, ancient imprisoned king bass voice with solemn menace."),
-    "KUERO_KING": ("ryan", "Speak in a sharp, rasping shadow-blade baritone with lethal intensity."),
-    "GORTOEL_GIANT": ("uncle_fu", "Speak in a thunderous, ferocious giant warlord bass roar."),
-    "ZERO_MECH_SYNTH": ("aiden", "Speak in a cold, steady tactical command baritone."),
-    "TITAN_KNIGHT_TAUNT": ("ryan", "Speak in an aggressive, visored dark-plate sentinel baritone taunt."),
+    "HERO_PILOT": ("ryan", "Speak in a resolute, gritty dark-fantasy knight baritone with fierce conviction."),
+    "WREN_MATE": ("uncle_fu", "Speak in a weathered, commanding veteran warrior baritone with noble authority."),
+    "KEEPER_VOICE": ("uncle_fu", "Speak in a cold, deep, menacing sovereign bass-baritone with absolute authority."),
+    "CANTOR_VOICE": ("aiden", "Speak in an ancient, measured, hauntingly calm baritone."),
+    "BRINER_VOICE": ("uncle_fu", "Speak in a deep, ancient imprisoned king bass voice with solemn menace."),
+    "TALLYWIFE_VOICE": ("ryan", "Speak in a sharp, rasping shadow-blade baritone with lethal intensity."),
+    "WINDLASS_VOICE": ("uncle_fu", "Speak in a thunderous, ferocious giant warlord bass roar."),
+    "BELLMAN_VOICE": ("aiden", "Speak in a cold, steady tactical command baritone."),
+    "WRECKER_BARK": ("ryan", "Speak in an aggressive, visored dark-plate sentinel baritone taunt."),
 }
 
 
@@ -1100,7 +1100,7 @@ UNTUNED_BASELINE_RECIPES: Dict[str, dict] = {
 }
 
 SPEAKER_NEURAL_RECIPES: Dict[str, dict] = {
-    "SIRIS_DESCENDANT": {
+    "HERO_PILOT": {
         "acoustic_voices": [("bm_george", 0.55), ("bm_daniel", 0.45)],
         "prosody_voices": [("bm_george", 0.60), ("bm_daniel", 0.40)],
         "espeak_lang": "en-gb",
@@ -1115,7 +1115,7 @@ SPEAKER_NEURAL_RECIPES: Dict[str, dict] = {
         "reverb": "citadel_stone",
         "human_double": False,
     },
-    "PROLOGUE_ANCESTOR": {
+    "WREN_MATE": {
         "acoustic_voices": [("bm_daniel", 0.58), ("am_onyx", 0.42)],
         "prosody_voices": [("bm_daniel", 0.65), ("bm_george", 0.35)],
         "espeak_lang": "en-us",
@@ -1130,7 +1130,7 @@ SPEAKER_NEURAL_RECIPES: Dict[str, dict] = {
         "reverb": "throne_sanctuary",
         "human_double": False,
     },
-    "RAIDRIAR_GOD_KING": {
+    "KEEPER_VOICE": {
         "acoustic_voices": [("am_onyx", 0.62), ("bm_george", 0.38)],
         "prosody_voices": [("bm_george", 0.55), ("am_onyx", 0.45)],
         "espeak_lang": "en-gb",
@@ -1145,7 +1145,7 @@ SPEAKER_NEURAL_RECIPES: Dict[str, dict] = {
         "reverb": "throne_sanctuary",
         "human_double": False,
     },
-    "EALOSEUM_KING": {
+    "BRINER_VOICE": {
         "acoustic_voices": [("am_fenrir", 0.52), ("am_onyx", 0.48)],
         "prosody_voices": [("bm_daniel", 0.55), ("am_onyx", 0.45)],
         "espeak_lang": "en-gb",
@@ -1160,7 +1160,7 @@ SPEAKER_NEURAL_RECIPES: Dict[str, dict] = {
         "reverb": "dungeon_soul_cell",
         "human_double": False,
     },
-    "KUERO_KING": {
+    "TALLYWIFE_VOICE": {
         "acoustic_voices": [("bm_fable", 0.58), ("bm_lewis", 0.42)],
         "prosody_voices": [("bm_fable", 0.65), ("bm_lewis", 0.35)],
         "espeak_lang": "en-gb",
@@ -1175,7 +1175,7 @@ SPEAKER_NEURAL_RECIPES: Dict[str, dict] = {
         "reverb": "dungeon_soul_cell",
         "human_double": False,
     },
-    "GORTOEL_GIANT": {
+    "WINDLASS_VOICE": {
         "acoustic_voices": [("am_onyx", 0.65), ("am_fenrir", 0.35)],
         "prosody_voices": [("am_onyx", 0.60), ("bm_daniel", 0.40)],
         "espeak_lang": "en-gb",
@@ -1190,7 +1190,7 @@ SPEAKER_NEURAL_RECIPES: Dict[str, dict] = {
         "reverb": "dungeon_soul_cell",
         "human_double": False,
     },
-    "ZERO_MECH_SYNTH": {
+    "BELLMAN_VOICE": {
         "acoustic_voices": [("am_michael", 0.55), ("am_onyx", 0.45)],
         "prosody_voices": [("am_michael", 0.65), ("bm_daniel", 0.35)],
         "espeak_lang": "en-us",
@@ -1205,7 +1205,7 @@ SPEAKER_NEURAL_RECIPES: Dict[str, dict] = {
         "reverb": "rebirth_lab",
         "human_double": True,
     },
-    "ARCHARIN_BLOOD_SLAVE": {
+    "CANTOR_VOICE": {
         "acoustic_voices": [("bm_lewis", 0.52), ("bm_daniel", 0.48)],
         "prosody_voices": [("bm_lewis", 0.58), ("bm_daniel", 0.42)],
         "espeak_lang": "en-gb",
@@ -1220,7 +1220,7 @@ SPEAKER_NEURAL_RECIPES: Dict[str, dict] = {
         "reverb": "rebirth_lab",
         "human_double": False,
     },
-    "TITAN_KNIGHT_TAUNT": {
+    "WRECKER_BARK": {
         "acoustic_voices": [("am_fenrir", 0.52), ("bm_george", 0.48)],
         "prosody_voices": [("bm_george", 0.55), ("am_fenrir", 0.45)],
         "espeak_lang": "en-gb",
@@ -1354,7 +1354,7 @@ def apply_dark_fantasy_dsp(
     ZERO octave-rectifier distortion):
       - Clean trim of leading/trailing dead silence while preserving natural breath onset
       - High-order polyphase upsampling `24 kHz -> 44.1 kHz` (`formant_shift = 1.0` default)
-      - Optional clean human dual-voice doubling for `ZERO_MECH_SYNTH` (`human_double = True`)
+      - Optional clean human dual-voice doubling for `BELLMAN_VOICE` (`human_double = True`)
       - Subtle, natural stone-chamber early reflections (`wet <= 0.09 <= 0.10`)
     """
     abs_w = np.abs(wav_24k)
@@ -1385,7 +1385,7 @@ def apply_dark_fantasy_dsp(
     left = mono.copy()
     right = mono.copy()
 
-    # Clean authoritative human dual-voice doubling for ZERO_MECH_SYNTH (ZERO ring-mod!)
+    # Clean authoritative human dual-voice doubling for BELLMAN_VOICE (ZERO ring-mod!)
     if bool(recipe.get("human_double", False)):
         d_l = int(0.0135 * OUT_SR)
         d_r = int(0.0185 * OUT_SR)
@@ -1634,7 +1634,7 @@ def synthesize_all_pangean_voices(
         for idx, line_spec in enumerate(lines):
             line_id = line_spec["id"]
             prof_id = line_spec["speakerProfileId"]
-            rec = recipes_map.get(prof_id, SPEAKER_NEURAL_RECIPES["SIRIS_DESCENDANT"])
+            rec = recipes_map.get(prof_id, SPEAKER_NEURAL_RECIPES["HERO_PILOT"])
             spoken_txt = resolve_spoken_script_text(line_spec, lang=lang)
             if engine == "qwen3_tts":
                 wav_24k, sel_meta = backend.synthesize_line(
@@ -1675,7 +1675,7 @@ def synthesize_all_pangean_voices(
         for idx, line_spec in enumerate(lines):
             line_id = line_spec["id"]
             prof_id = line_spec["speakerProfileId"]
-            rec = recipes_map.get(prof_id, SPEAKER_NEURAL_RECIPES["SIRIS_DESCENDANT"])
+            rec = recipes_map.get(prof_id, SPEAKER_NEURAL_RECIPES["HERO_PILOT"])
             spoken_txt = resolve_spoken_script_text(line_spec, lang=lang)
 
             wav_24k, sel_meta = cb.synthesize_line(
@@ -1731,7 +1731,7 @@ def synthesize_all_pangean_voices(
     for idx, line_spec in enumerate(lines):
         line_id = line_spec["id"]
         prof_id = line_spec["speakerProfileId"]
-        rec = recipes_map.get(prof_id, SPEAKER_NEURAL_RECIPES["SIRIS_DESCENDANT"])
+        rec = recipes_map.get(prof_id, SPEAKER_NEURAL_RECIPES["HERO_PILOT"])
         dec_dur = float(line_spec["durationSec"])
         spoken_txt = resolve_spoken_script_text(line_spec, lang=lang)
         espeak_lang = rec.get("espeak_lang", "en-us") if lang.lower().startswith("en") else "it"

@@ -24,13 +24,13 @@ run_if_exists() {
 # 1. PBR Environment Scans + Procedural Hero Textures
 run_if_exists "tools/texture_builders/build_textures.py"
 
-# 2. 3D Parametric Equipment, Rigged Armors/Titans & Citadel Stage Arenas (.glb + .webp icons)
+# 2. 3D Parametric Equipment, Rigged Armors/Titans & Stack Stage Arenas (.glb + .webp icons)
 run_if_exists "tools/mesh_builders/build_weapons.py"
 run_if_exists "tools/mesh_builders/build_shields_helms_rings.py"
 run_if_exists "tools/mesh_builders/build_characters.py"
 run_if_exists "tools/mesh_builders/build_arenas.py"
 
-# 3. Modal Combat SFX, 11 Josh Aker OST Stems & Klatt Pangean Voiceover (.m4a)
+# 3. Modal Combat SFX, 11 Josh Aker OST Stems & Klatt Skerrant Voiceover (.m4a)
 if [ -d "tools/audio_builders" ]; then
   if [ -f "tools/audio_builders/build_all_audio.py" ]; then
     run_if_exists "tools/audio_builders/build_all_audio.py"

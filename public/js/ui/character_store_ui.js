@@ -172,17 +172,17 @@ const endingTokens = new Set();
 if (Array.isArray(rawEndings) || rawEndings instanceof Set) {
 for (const tok of rawEndings) {
 const up = String(tok || "").trim().toUpperCase();
-if (up === "A" || up === "ENDING_A") endingTokens.add("A");
-if (up === "B" || up === "ENDING_B") endingTokens.add("B");
-if (up === "C" || up === "ENDING_C") endingTokens.add("C");
+if (up === "A" || up === "ENDING_TEND") endingTokens.add("A");
+if (up === "B" || up === "ENDING_BREAK") endingTokens.add("B");
+if (up === "C" || up === "ENDING_ROOT") endingTokens.add("C");
 }
 } else if (rawEndings && typeof rawEndings === "object") {
 for (const [k, v] of Object.entries(rawEndings)) {
 if (!v) continue;
 const up = String(k || "").trim().toUpperCase();
-if (up === "A" || up === "ENDING_A") endingTokens.add("A");
-if (up === "B" || up === "ENDING_B") endingTokens.add("B");
-if (up === "C" || up === "ENDING_C") endingTokens.add("C");
+if (up === "A" || up === "ENDING_TEND") endingTokens.add("A");
+if (up === "B" || up === "ENDING_BREAK") endingTokens.add("B");
+if (up === "C" || up === "ENDING_ROOT") endingTokens.add("C");
 }
 }
 const hasEndA = endingTokens.has("A");
@@ -220,9 +220,9 @@ const amberAccent = cbMode === "NONE" ? "#F4CB6E" : "#E69F00";
 const cells = [
 {
 key: "titans-slain",
-kicker: "TITANS SLAIN",
+kicker: "WRECKERS SLAIN",
 value: titansSlain.toLocaleString("en-US"),
-summaryText: `TITANS SLAIN ${titansSlain.toLocaleString("en-US")}`,
+summaryText: `WRECKERS SLAIN ${titansSlain.toLocaleString("en-US")}`,
 color: goldAccent,
 },
 {
@@ -647,7 +647,7 @@ const info = doc.createElement("div");
 info.style.cssText = "padding:7px 10px;background:rgba(8,14,22,0.82);border:1px solid rgba(120,165,205,0.35);border-radius:6px;font-size:0.74rem;";
 info.innerHTML = `
       <div style="font-family:var(--ib-font-display);font-weight:800;color:var(--ib-gold-bright);">
-        BLOODLINE ${s.bloodline}${ngStr} • LEVEL ${s.level}
+        EBB ${s.bloodline}${ngStr} • LEVEL ${s.level}
       </div>
       <div style="color:var(--ib-shield-soft);margin-top:2px;">
         HP: ${Math.ceil(s.playerHP)} / ${Math.ceil(s.playerMaxHP)} • XP: ${Number(s.xpCurrent).toLocaleString("en-US")} / ${Number(s.xpNextLevel).toLocaleString("en-US")}
@@ -760,7 +760,7 @@ const copy = doc.createElement("span");
 copy.className = "ib-ach-copy";
 const kicker = doc.createElement("span");
 kicker.className = "ib-ach-kicker";
-kicker.textContent = "LINEAGE STAT RESPEC";
+kicker.textContent = "MUSTER STAT RESPEC";
 const headline = doc.createElement("span");
 headline.className = "ib-ach-headline";
 headline.textContent = "SKILL POINTS REFUNDED";
@@ -791,12 +791,12 @@ const chronHeader = doc.createElement("div");
 chronHeader.className = "ib-career-chronicle-header";
 const chronTitle = doc.createElement("span");
 chronTitle.className = "ib-career-chronicle-title";
-chronTitle.textContent = "BLOODLINE CAREER CHRONICLE";
+chronTitle.textContent = "EBB CAREER CHRONICLE";
 const chronCombo = doc.createElement("span");
 chronCombo.className = "ib-career-chronicle-sub";
 chronCombo.setAttribute("data-chronicle-combo", String(chronicle.highestComboChain));
 chronCombo.textContent =
-chronicle.highestComboChain > 0 ? `BEST COMBO ${chronicle.highestComboChain}x` : "LINEAGE RECORDS";
+chronicle.highestComboChain > 0 ? `BEST COMBO ${chronicle.highestComboChain}x` : "MUSTER RECORDS";
 chronHeader.append(chronTitle, chronCombo);
 const chronGrid = doc.createElement("div");
 chronGrid.className = "ib-career-chronicle-grid";
@@ -1125,7 +1125,7 @@ backdrop.className = "ib-modal-backdrop";
 backdrop.setAttribute("data-options-modal", "1");
 backdrop.setAttribute("role", "dialog");
 backdrop.setAttribute("aria-modal", "true");
-backdrop.setAttribute("aria-label", "Options and Lineage Settings");
+backdrop.setAttribute("aria-label", "Options and Muster Settings");
 backdrop.style.zIndex = "50";
 const cbMode = normalizeColorblindMode(s.colorblindMode);
 const motionStr = normalizeReducedMotionScale(s.reducedMotionScale, 1.0).toFixed(1);
@@ -1213,7 +1213,7 @@ backdrop.innerHTML = `
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-          <button class="ib-btn ib-btn-gold" style="padding:6px 12px;font-size:0.74rem;" data-restart-bl1>RESTART BLOODLINE 1</button>
+          <button class="ib-btn ib-btn-gold" style="padding:6px 12px;font-size:0.74rem;" data-restart-bl1>RESTART EBB 1</button>
           <button class="ib-btn" style="padding:6px 12px;font-size:0.74rem;" data-tutorial>REPLAY TUTORIAL</button>
           <button class="ib-btn" style="padding:6px 12px;font-size:0.74rem;" data-credits>CREDITS</button>
           <button class="ib-btn ib-btn-cyan" style="padding:6px 14px;font-size:0.74rem;" data-close-opt>DONE</button>

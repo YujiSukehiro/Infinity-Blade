@@ -6,16 +6,16 @@
  * Verifies with ZERO partial shortcuts at 60 Hz (`dt = 1/60s`) with real `Three.js 0.187.0`
  * (`GLTFLoader` + `SkeletonUtils.clone` + `THREE.AnimationMixer`) and real `.glb` assets:
  *   1. Full 22-stage `HumanPlaytestBot` (`?bot=human`) driving Campaign + Store (all 5 tabs, turntable, potion)
- *      + Unsheathe/Sheathe + Boss Climb (`NODE_00` Dark Knight, `NODE_04` Brute, `NODE_06` Giant, `NODE_10`
- *      Dark Knight, `NODE_11` Raidriar Phase 1 & <=33% Reclaim Sword Phase 2 -> Ending B `BEACONS`) + Survivor
+ *      + Unsheathe/Sheathe + Boss Climb (`NODE_00` Shingle Reeve, `NODE_04` Brute, `NODE_06` Giant, `NODE_10`
+ *      Shingle Reeve, `NODE_11` the Keeper Phase 1 & <=33% Reclaim Sword Phase 2 -> Ending: Break `FLOOR_GLOW`) + Survivor
  *      Arena + 1v1 Play-as-Titan PvP strictly via real DOM/pointer inputs (`anomalies.length === 0`), PLUS
- *      Giant 1st & 2nd Weapon Disarm, Dungeon Obelisk -> Soul Cells (Kuero/Gortoel/Ealoseum), and Rebirth
- *      Chamber (`NODE_18` Zero Mech -> Zero-Heal Archarin -> Ending C `EARTH_MOON`).
+ *      Giant 1st & 2nd Weapon Disarm, Throat Tide Door -> Throat vaults (Kuero/Gortoel/Ealoseum), and Rebirth
+ *      Chamber (`NODE_18` Bellman -> Zero-Heal the Cantor -> Ending: The Root `COAST_LIGHT`).
  *   2. All 146 Canonical Items (+ 10 Feast-Day Hood Calendar Variants = 156 `.glb` gear models: 54 weapons,
- *      29 shields, 41 helms, 9 headless modular Siris armors, 23 rings) equipped & animated at 60 Hz through
+ *      29 shields, 41 helms, 9 headless modular Renn armors, 23 rings) equipped & animated at 60 Hz through
  *      `Equip_*`, `Draw_Unsheathe`, and `Sheathe_Stow`, asserting `< 12cm` (`0.12m`) per-frame smooth world-space
  *      socket transfer continuity, `0` arm/shoulder clipping, and flush single-helmet gorget seating.
- *   3. All 28 Titans (`titan_01..28.glb`) stepped at 60 Hz through every strike of their canonical `ATTACK_CHAINS`
+ *   3. All 28 Wreckers (`titan_01..28.glb`) stepped at 60 Hz through every strike of their canonical `ATTACK_CHAINS`
  *      in real `Three.js 0.187.0`, asserting `0` missing clips, `0` truncated swings, and `0` NaN matrices.
  */
 
@@ -558,10 +558,10 @@ function resolveTitanSwingCandidates(swing, dbTitan) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Test 1: Full 22-Stage HumanPlaytestBot + Bosses, Disarms, Soul Cells & NG+ */
+/* Test 1: Full 22-Stage HumanPlaytestBot + Bosses, Disarms, Throat vaults & NG+ */
 /* -------------------------------------------------------------------------- */
 
-test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/Disarm/ZeroMech->Archarin Real-GLB Audit', async () => {
+test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/Disarm/ZeroMech->the Cantor Real-GLB Audit', async () => {
   const origFetch = globalThis.fetch;
   const origWin = globalThis.window;
   const origDoc = globalThis.document;
@@ -587,7 +587,7 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
   };
 
   try {
-    // Part 1A: Full 22-stage HumanPlaytestBot WITH full Upper-Castle Boss Climb -> Raidriar Phase 1 & 2 -> Ending B + Arena Modes!
+    // Part 1A: Full 22-stage HumanPlaytestBot WITH full Upper-Castle Boss Climb -> the Keeper Phase 1 & 2 -> Ending: Break + Arena Modes!
     const game = new InfinityBladeGame({
       canvas: harness.canvas,
       uiRoot: harness.uiRoot,
@@ -661,8 +661,8 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
     game.destroy();
 
     // Part 1B: 60 Hz Real-GLB Boss Specials: Giant 1st & 2nd Weapon Disarm (`NODE_06`),
-    // Dungeon Obelisk (`NODE_14`) -> Soul Cells (`NODE_15` Kuero, `NODE_16` Gortoel, `NODE_17` Ealoseum) ->
-    // Rebirth (`NODE_18` Zero Mech -> Zero-Heal Archarin -> Ending C `EARTH_MOON`)!
+    // Throat Tide Door (`NODE_14`) -> Throat vaults (`NODE_15` the Tallywife, `NODE_16` the Windlass, `NODE_17` the Briner) ->
+    // Rebirth (`NODE_18` Bellman -> Zero-Heal the Cantor -> Ending: The Root `COAST_LIGHT`)!
     const bossHarness = createLandscapeDOMHarness(932, 430);
     const bossGame = new InfinityBladeGame({
       canvas: bossHarness.canvas,
@@ -706,7 +706,7 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
     assert.equal(bossGame.combatFSM.titan.disarmStage, 2);
     assert.equal(bossGame.sceneActors.titan.attachments.has('weapon'), false);
 
-    // 2) Dungeon Obelisk (`NODE_14`) + All 3 Deathless Kings (`NODE_15` Kuero, `NODE_16` Gortoel, `NODE_17` Ealoseum)
+    // 2) Throat Tide Door (`NODE_14`) + All 3 Lamp Court Kings (`NODE_15` the Tallywife, `NODE_16` the Windlass, `NODE_17` the Briner)
     await bossGame.enterNode('NODE_14', { autoEngage: false, skipWalk: true });
     for (let f = 0; f < 10; f += 1) bossGame.stepFrame(DT_60HZ);
     for (const [cellNode, cellKey] of [
@@ -724,13 +724,13 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
       bossGame.combatFSM.titan.hp = 5;
       bossGame.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
       for (let f = 0; f < 175; f += 1) bossGame.stepFrame(DT_60HZ); // 1.75s Finishing Bonus + 0.95s Sheathe_Stow!
-      assert.equal(bossGame.slot.soulCellsCleared[cellKey], true, `Expected Soul Cell ${cellKey} cleared`);
+      assert.equal(bossGame.slot.soulCellsCleared[cellKey], true, `Expected Throat vault ${cellKey} cleared`);
       assert.equal(bossGame.sceneActors.siris._gearStowedOnBack, true, `Expected Sheathe_Stow completed after ${cellKey}`);
       await bossGame.continueAfterVictoryModal();
     }
-    assert.equal(bossGame.slot.itemProgress.wpn_44.owned, true, 'Kuero must drop Dragoor (wpn_44)');
+    assert.equal(bossGame.slot.itemProgress.wpn_44.owned, true, 'the Tallywife must drop Dragoor (wpn_44)');
 
-    // 3) Rebirth Chamber (`NODE_18` Zero Mech -> Archarin Zero-Heal Mirror Duel -> Ending C `EARTH_MOON`)
+    // 3) Root (`NODE_18` Bellman -> the Cantor Zero-Heal Mirror Duel -> Ending: The Root `COAST_LIGHT`)
     await bossGame.enterNode('NODE_18', { autoEngage: true, skipIntro: false });
     if (bossGame.ui.activeScreen === UI_SCREENS.CUTSCENE) {
       bossGame.ui.emit('CUTSCENE_COMPLETE', {});
@@ -748,15 +748,15 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
       bossGame.ui.emit('CUTSCENE_COMPLETE', {});
       await new Promise((r) => setTimeout(r, 15));
     }
-    assert.equal(bossGame.combatFSM.titan.id, 'titan_08', 'Zero Mech defeat must spawn Archarin');
-    assert.equal(bossGame.combatFSM.player.hp, 650, 'Zero heal allowed between Zero Mech and Archarin');
+    assert.equal(bossGame.combatFSM.titan.id, 'titan_08', 'Bellman defeat must spawn the Cantor');
+    assert.equal(bossGame.combatFSM.player.hp, 650, 'Zero heal allowed between Bellman and the Cantor');
 
     bossGame.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
     bossGame.combatFSM.titan.hp = 5;
     bossGame.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
     for (let f = 0; f < 115; f += 1) bossGame.stepFrame(DT_60HZ);
     await bossGame.continueAfterVictoryModal();
-    assert.equal(bossGame.renderer.hologramMode, 'EARTH_MOON');
+    assert.equal(bossGame.renderer.hologramMode, 'COAST_LIGHT');
     assert.equal(bossGame.slot.newGamePlusEligible, true);
     assert.ok(
       bossGame.renderer.assetCache.size + glbsServed.size >= 12,
@@ -786,7 +786,7 @@ test('2. All 146 Items (+10 Holiday Helms = 156 Gear .glb Models) Animated at 60
   const allHelms = [...HELMETS, ...HOLIDAY_HELM_VARIANTS];
   assert.equal(allHelms.length, 41);
 
-  // Pre-build Three.js cloned rigs for all 9 Siris armors so we test every item against real Three.js & GLTFInstance!
+  // Pre-build Three.js cloned rigs for all 9 Renn armors so we test every item against real Three.js & GLTFInstance!
   const armorRigs = [];
   for (const arm of ARMORS) {
     const buf = readPublicBuffer(arm.modelPath);
@@ -1121,10 +1121,10 @@ test('2. All 146 Items (+10 Holiday Helms = 156 Gear .glb Models) Animated at 60
 });
 
 /* -------------------------------------------------------------------------- */
-/* Test 3: All 28 Titans Stepped @ 60 Hz Through All Canonical ATTACK_CHAINS  */
+/* Test 3: All 28 Wreckers Stepped @ 60 Hz Through All Canonical ATTACK_CHAINS  */
 /* -------------------------------------------------------------------------- */
 
-test('3. All 28 Titans (titan_01..28.glb) Stepped at 60 Hz Through All Canonical ATTACK_CHAINS in Real Three.js 0.187.0 (0 Missing/Truncated/NaN)', async () => {
+test('3. All 28 Wreckers (titan_01..28.glb) Stepped at 60 Hz Through All Canonical ATTACK_CHAINS in Real Three.js 0.187.0 (0 Missing/Truncated/NaN)', async () => {
   assert.equal(TITANS_DB.length, 28);
   const sharedParsed = getCachedParsedGLB('assets/models/characters/forge_shared_clips.glb');
 
@@ -1196,7 +1196,7 @@ test('3. All 28 Titans (titan_01..28.glb) Stepped at 60 Hz Through All Canonical
       );
       totalStrikesStepped += 1;
 
-      // Step every unique resolved clip + reaction clip on this Titan through full 60 Hz Three.js playback!
+      // Step every unique resolved clip + reaction clip on this Wrecker through full 60 Hz Three.js playback!
       if (!testedClipsOnThisTitan.has(resolvedClip.name)) {
         testedClipsOnThisTitan.add(resolvedClip.name);
 
@@ -1258,7 +1258,7 @@ test('3. All 28 Titans (titan_01..28.glb) Stepped at 60 Hz Through All Canonical
       }
     }
 
-    // Also step `Idle_Combat`, `Dizzy_Stun_Open`, `Hit_React`, and `Death_Collapse` on every Titan!
+    // Also step `Idle_Combat`, `Dizzy_Stun_Open`, `Hit_React`, and `Death_Collapse` on every Wrecker!
     for (const coreName of ['Idle_Combat', 'Dizzy_Stun_Open', 'Hit_React', 'Death_Collapse']) {
       const cClip = inst._resolveAnimationClip(coreName);
       assert.ok(cClip, `[${dbTitan.id}] Missing core clip "${coreName}"`);
@@ -1273,8 +1273,8 @@ test('3. All 28 Titans (titan_01..28.glb) Stepped at 60 Hz Through All Canonical
     }
   }
 
-  assert.ok(totalStrikesStepped >= 160, `Expected >=160 canonical Titan strikes verified, got ${totalStrikesStepped}`);
-  assert.ok(totalFramesEvaluated >= 4000, `Expected >=4000 60Hz Three.js Titan frames evaluated, got ${totalFramesEvaluated}`);
+  assert.ok(totalStrikesStepped >= 160, `Expected >=160 canonical Wrecker strikes verified, got ${totalStrikesStepped}`);
+  assert.ok(totalFramesEvaluated >= 4000, `Expected >=4000 60Hz Three.js Wrecker frames evaluated, got ${totalFramesEvaluated}`);
 });
 
 /* -------------------------------------------------------------------------- */
@@ -1409,7 +1409,7 @@ test('4. V5.2 THREE.AnimationMixer Faded-Out LoopOnce Crossfade Guard (Equip_Wea
     assert.equal(hFresh.uiRoot.querySelector('#ib-bot-hud')?.dataset?.anomalies || '', '');
     freshGame.destroy();
 
-    // 2) Pre-cleared NewGame+ (`ngPlusCycle = 1`, `prologueCompleted = true`) Upper-Castle Boss Climb -> Raidriar -> Ending B!
+    // 2) Pre-cleared NewGame+ (`ngPlusCycle = 1`, `prologueCompleted = true`) Upper-Castle Boss Climb -> the Keeper -> Ending: Break!
     const hNg = createLandscapeDOMHarness(932, 430);
     globalThis.window = hNg.win;
     globalThis.document = hNg.doc;

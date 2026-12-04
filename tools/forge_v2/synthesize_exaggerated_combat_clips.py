@@ -2,7 +2,7 @@
 """
 Cycle 42 Exaggerated Game-Like Animation Synthesizer (`tools/forge_v2/synthesize_exaggerated_combat_clips.py`)
 
-Transforms Ebbsworn's character & Titan animation suite (`forge_shared_clips.glb`,
+Transforms Ebbsworn's character & Wrecker animation suite (`forge_shared_clips.glb`,
 `siris_arm_01..09.glb`, `titan_01..28.glb`) with dramatic *Elden Ring* + *Lost Ark* physicality
 WITHOUT modifying `tools/mesh_builders/build_characters.py`:
   1. **Elden Ring Delayed Coil & Wide Silhouette Anticipation**:
@@ -23,7 +23,7 @@ WITHOUT modifying `tools/mesh_builders/build_characters.py`:
   4. **100% Preservation of SOMA-X Guardrails**:
      - Natural `-13.5°/+6°` dropped clavicles & gravity-dropped elbows (`minUpperArmDownDot >= 0.795`),
      - Upright sagittal spine posture (`getActorSpinePostureTelemetry`),
-     - Exact 8-octant slash planes (`cos >= 0.99`) & 180° Titan swing-to-parry mirror accuracy,
+     - Exact 8-octant slash planes (`cos >= 0.99`) & 180° Wrecker swing-to-parry mirror accuracy,
      - `0` physics failures across all `3,118` animations (`min_foot_y >= -0.025m`, `max_omega <= 32 rad/s`,
        `loop_seam < 1e-3`, `min_heavy_torque >= 38°`).
 """
@@ -1521,7 +1521,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
         out_clips[p_stem]["_clip_tag"] = p_stem
 
     # ==========================================================================
-    # 3. Exaggerated Siris Combo Finishers, Riposte, Super & Stab
+    # 3. Exaggerated Renn Combo Finishers, Riposte, Super & Stab
     # ==========================================================================
 
     # A) `Combo_Finish_Huge` (`1.32s`): 74° Cross-Backhand Coil Hold -> Explosive -0.54m Cleave -> 200ms Pose-Hold!
@@ -1871,7 +1871,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
     )
 
     # ==========================================================================
-    # 4. Exaggerated Titan Boss & Heavy Signatures (`Elden Ring` Sky-Hangs & Crater Locks)
+    # 4. Exaggerated Wrecker Boss & Heavy Signatures (`Elden Ring` Sky-Hangs & Crater Locks)
     # ==========================================================================
 
     # A) `Raidriar_Helio_Tempest` (`1.68s`, `apexFrac = 0.655` -> `1.10s`):

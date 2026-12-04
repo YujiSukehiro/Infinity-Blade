@@ -105,7 +105,7 @@ export const ANIMATION_MANIFEST = Object.freeze({
     fallbacks: Object.freeze(['Parry_Counter_Slash', 'Slash_UL2DR', 'Slash_L2R']),
   }),
 
-  // Titan Shield-Break & Climactic Unblockable Heavy Big-Move Signatures (Cycle 15)
+  // Wrecker Shield-Break & Climactic Unblockable Heavy Big-Move Signatures (Cycle 15)
   Titan_Shield_Bash_Kick: Object.freeze({
     name: 'Titan_Shield_Bash_Kick',
     durationSec: 1.38,
@@ -186,7 +186,7 @@ export const TITAN_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES =
   ANIMATION_MANIFEST.Titan_Unblockable_Sky_Cleave.fallbacks;
 
 /**
- * Resolves ordered clip candidates for Cycle 15 Titan Big Moves (`Titan_Shield_Bash_Kick` for
+ * Resolves ordered clip candidates for Cycle 15 Wrecker Big Moves (`Titan_Shield_Bash_Kick` for
  * shield-break bashes/kicks, and `Titan_Unblockable_Sky_Cleave` for climactic combo-ending
  * `GUARD_CRUSH_UNBLOCKABLE` overhead heavies) with rig-aware graceful fallbacks, or `null`
  * when standard directional/signature routing applies.
@@ -362,7 +362,7 @@ export const BOSS_INTRO_TAUNT_BY_TITAN_ID = Object.freeze({
 });
 
 /**
- * Resolves ordered boss entrance animation clip candidates for a given Titan ID or spec,
+ * Resolves ordered boss entrance animation clip candidates for a given Wrecker ID or spec,
  * prioritizing the 5 bespoke Cycle 11 Deathless/Mech intros with graceful fallback to
  * `'Intro_Taunt'` and `'Idle_Combat'`.
  */

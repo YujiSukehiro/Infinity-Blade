@@ -3,13 +3,13 @@
  * Exclusive Owner: @research-verifier
  *
  * Verifies zero missing/corrupt assets across the entire Ebbsworn V3 build:
- *   1. All 215 Binary `.glb` v2 3D Models (159 Equipment + 28 TRELLIS.2 Titans + 1 `forge_shared_clips.glb`
+ *   1. All 215 Binary `.glb` v2 3D Models (159 Equipment + 28 TRELLIS.2 Wreckers + 1 `forge_shared_clips.glb`
  *      Kimodo mocap bank + 22 Citadel/Arena Stages + 5 TRELLIS.2 World Props) parsed via
  *      `public/js/engine/gltf_loader.js` (`parseGLB`), checking 52..128-bone `humanoid_ue5` skins,
  *      calibrated `WeaponMount.R`/`ShieldMount.L`/`Head`/`Chest` sockets, animations, finite AABBs,
  *      and 100% resolved external PBR texture URIs.
  *   2. All 156 Studio Shop Icons (`256x256` `.webp`) + 6 Retina UI PNGs + 73 V2/V3 PBR & Panorama `.webp` Maps.
- *   3. All 81 Mastered AAC `.m4a` Audio Files (11 OST tracks + 37 SFX cues + 33 Pangean VO lines).
+ *   3. All 81 Mastered AAC `.m4a` Audio Files (11 OST tracks + 37 SFX cues + 33 Skerrant VO lines).
  *   4. PWA Shell (`index.html` localhost SW cache purge, `manifest.webmanifest`, `sw.js` `v3` `CORE_SHELL_ASSETS`).
  *   5. Live HTTP `200 OK` & iOS Safari `206 Partial Content` Range streaming via `scripts/serve_https_lan.py`.
  */
@@ -185,7 +185,7 @@ test('1. All 215 V3 .glb Models (37 1024^3 TRELLIS.2 Characters + 125-Clip Kimod
     assert.equal(pal.godRays, false, `Expected unfeathered polygon godRays disabled on ${zoneKey}`);
   }
 
-  // A) 146 Canonical Items (54 weapons, 29 shields, 31 helms, 9 TRELLIS.2 Siris rigged armors, 23 rings)
+  // A) 146 Canonical Items (54 weapons, 29 shields, 31 helms, 9 TRELLIS.2 Renn rigged armors, 23 rings)
   assert.equal(ALL_ITEMS.length, 146);
   for (const item of ALL_ITEMS) {
     const parsed = readGLBFile(item.modelPath);
@@ -202,12 +202,12 @@ test('1. All 215 V3 .glb Models (37 1024^3 TRELLIS.2 Characters + 125-Clip Kimod
       );
     }
     if (item.category === 'armor') {
-      assert.ok(parsed.skins.length >= 1, `Expected >=1 skin on Siris armor ${item.modelPath}`);
+      assert.ok(parsed.skins.length >= 1, `Expected >=1 skin on Renn armor ${item.modelPath}`);
       assertZeroTwistBoneWeights(parsed, item.modelPath);
-      // Assert headless modular neck-down Siris body (no baked helmet above gorget collar!)
+      // Assert headless modular neck-down Renn body (no baked helmet above gorget collar!)
       assert.ok(
         parsed.boundsMax[1] >= 1.45 && parsed.boundsMax[1] <= 1.66,
-        `Expected headless modular neck-down Siris boundsMax[1] in [1.45m, 1.66m] on ${item.modelPath}, got ${parsed.boundsMax[1].toFixed(3)}m`
+        `Expected headless modular neck-down Renn boundsMax[1] in [1.45m, 1.66m] on ${item.modelPath}, got ${parsed.boundsMax[1].toFixed(3)}m`
       );
       const jointCount = parsed.skins[0].joints.length;
       assert.ok(
@@ -236,7 +236,7 @@ test('1. All 215 V3 .glb Models (37 1024^3 TRELLIS.2 Characters + 125-Clip Kimod
       for (const sock of requiredSockets) {
         assert.ok(
           nodeNames.has(sock),
-          `Missing calibrated socket "${sock}" on V3 Siris armor ${item.modelPath}`
+          `Missing calibrated socket "${sock}" on V3 Renn armor ${item.modelPath}`
         );
       }
     }
@@ -255,7 +255,7 @@ test('1. All 215 V3 .glb Models (37 1024^3 TRELLIS.2 Characters + 125-Clip Kimod
     readGLBFile(giantWpn);
   }
 
-  // C) All 28 Canonical TRELLIS.2 Titans & Bosses (52..128-bone humanoid_ue5 skin + zero twist weights + sockets + clips)
+  // C) All 28 Canonical TRELLIS.2 Wreckers & Bosses (52..128-bone humanoid_ue5 skin + zero twist weights + sockets + clips)
   assert.equal(TITANS_DB.length, 28);
   const requiredCoreClips = ['Idle_Combat', 'Slash_L2R', 'Dizzy_Stun_Open'];
   for (const titan of TITANS_DB) {
@@ -275,7 +275,7 @@ test('1. All 215 V3 .glb Models (37 1024^3 TRELLIS.2 Characters + 125-Clip Kimod
     for (const sock of requiredSockets) {
       assert.ok(
         nodeNames.has(sock),
-        `Missing calibrated socket "${sock}" on V3 Titan ${titan.modelPath}`
+        `Missing calibrated socket "${sock}" on V3 Wrecker ${titan.modelPath}`
       );
     }
     const inst = new GLTFInstance({ parsed, gpuMeshes: null });
@@ -287,7 +287,7 @@ test('1. All 215 V3 .glb Models (37 1024^3 TRELLIS.2 Characters + 125-Clip Kimod
     }
   }
 
-  // D) All 22 Dark Citadel & Arena Stages + 5 Interactive World Props
+  // D) All 22 Garrow Stack & Arena Stages + 5 Interactive World Props
   const nodeEntries = Object.values(CASTLE_NODES);
   assert.equal(nodeEntries.length, 22);
   for (const node of nodeEntries) {
@@ -349,7 +349,7 @@ test('2. All 156 Studio Shop Icons (.webp), 73 V2 PBR & Panorama Maps (.webp), T
   }
 });
 
-test('3. All 156 Mastered AAC .m4a Audio Files (11 OST + 112 SFX + 33 Pangean VO) match manifests and are non-silent', () => {
+test('3. All 156 Mastered AAC .m4a Audio Files (11 OST + 112 SFX + 33 Skerrant VO) match manifests and are non-silent', () => {
   const musicIds = Object.keys(IB1_MUSIC_TRACKS);
   const sfxIds = Object.keys(IB1_SFX_MANIFEST);
   assert.equal(musicIds.length, 11);
@@ -455,7 +455,7 @@ assert "200 OK" in h_webp and "Content-Type: image/webp" in h_webp
 h_man, _ = run_http("GET /manifest.webmanifest HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n")
 assert "200 OK" in h_man and "application/manifest+json" in h_man
 
-# C) 206 Partial Content byte-range check on .m4a OST & Pangean VO (iOS Safari requirement!)
+# C) 206 Partial Content byte-range check on .m4a OST & Skerrant VO (iOS Safari requirement!)
 disk_m4a = Path("public/assets/audio/music/track_01.m4a").read_bytes()
 h_206, b_206 = run_http("GET /assets/audio/music/track_01.m4a HTTP/1.1\\r\\nHost: localhost\\r\\nRange: bytes=0-1023\\r\\n\\r\\n")
 assert "206 Partial Content" in h_206, h_206
@@ -463,8 +463,8 @@ assert "Content-Type: audio/mp4" in h_206, h_206
 assert f"Content-Range: bytes 0-1023/{len(disk_m4a)}" in h_206, h_206
 assert len(b_206) == 1024 and b_206 == disk_m4a[:1024]
 
-disk_vo = Path("public/assets/audio/vo/vo_03_cliff_avenge_vow.m4a").read_bytes()
-h_vo, b_vo = run_http("GET /assets/audio/vo/vo_03_cliff_avenge_vow.m4a HTTP/1.1\\r\\nHost: localhost\\r\\nRange: bytes=100-599\\r\\n\\r\\n")
+disk_vo = Path("public/assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a").read_bytes()
+h_vo, b_vo = run_http("GET /assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a HTTP/1.1\\r\\nHost: localhost\\r\\nRange: bytes=100-599\\r\\n\\r\\n")
 assert "206 Partial Content" in h_vo and len(b_vo) == 500 and b_vo == disk_vo[100:600]
 
 # D) QR Matrix generation check
@@ -549,7 +549,7 @@ test('5. V4 37-GLB THREE.GLTFLoader + SkeletonUtils.clone Zero-Fallback Socket A
       );
     }
 
-    // 2) On all 9 Siris armors, evaluate all 7 poses via THREE.AnimationMixer and assert 3D blade-vs-arm & shield-vs-shoulder clearance
+    // 2) On all 9 Renn armors, evaluate all 7 poses via THREE.AnimationMixer and assert 3D blade-vs-arm & shield-vs-shoulder clearance
     if (entry.isSiris) {
       const wpnMount = boneByName.get('WeaponMountR');
       const shdMount = boneByName.get('ShieldMountL');

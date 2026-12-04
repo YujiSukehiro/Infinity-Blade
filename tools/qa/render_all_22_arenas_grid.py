@@ -643,7 +643,7 @@ def main() -> None:
         bot_lbl = f"{glb_path.name} | {scene.total_tris:,} tris (<45k) | {zone_key.replace('ZONE_', 'Z-')}"
         cells.append((rgb, top_lbl, bot_lbl))
 
-    # Cells 23 & 24 in the 6x4 sheet: Close-up architectural landmark hero shots (NODE_14A Obelisk Conduits & NODE_18 QIP Cryo-Stasis Pods)
+    # Cells 23 & 24 in the 6x4 sheet: Close-up architectural landmark hero shots (NODE_14A Tide Door Conduits & NODE_18 QIP Cryo-Stasis Pods)
     dcs_14a, tris_14a = scene_cache["NODE_14A"]
     rgb_23 = render_arena_cell(
         dcs_14a,
@@ -656,7 +656,7 @@ def main() -> None:
         cell_h=cell_h,
         ssaa=2,
     )
-    cells.append((rgb_23, "23. DETAIL - NODE_14A Pangean Runes & Soul Conduits", f"Inlaid Rune Rings & 3 Conduits | {tris_14a:,} tris"))
+    cells.append((rgb_23, "23. DETAIL - NODE_14A Skerrant Runes & Soul Conduits", f"Inlaid Rune Rings & 3 Conduits | {tris_14a:,} tris"))
 
     dcs_18, tris_18 = scene_cache["NODE_18"]
     rgb_24 = render_arena_cell(

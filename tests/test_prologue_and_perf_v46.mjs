@@ -1,5 +1,5 @@
 /**
- * Cycle 45 (`v46`) — 1v1 Dark Knight Prologue, Zero-Lag `<video>` Cutscene WebGL Pause
+ * Cycle 45 (`v46`) — 1v1 Shingle Reeve Prologue, Zero-Lag `<video>` Cutscene WebGL Pause
  * & Zero-Raycast Stationary Exploration Swipe-Pan Suite (`tests/test_prologue_and_perf_v46.mjs`)
  */
 
@@ -258,10 +258,10 @@ function collectDOMText(el) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 1. 1v1 Dark Knight Prologue (`NODE_00`) — Zero Dual-Boss Hand-Holding      */
+/* 1. 1v1 Shingle Reeve Prologue (`NODE_00`) — Zero Dual-Boss Hand-Holding      */
 /* -------------------------------------------------------------------------- */
 
-test("1. Prologue NODE_00 Spawns Strictly 1 Titan (The Dark Knight), Eliminates Dual-Boss Floor Observer & Displays GOD KING'S CHAMPION Callout", async () => {
+test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Eliminates Dual-Boss Floor Observer & Displays KEEPER'S CHAMPION Callout", async () => {
   const { canvas, uiRoot } = createMockDOM();
   const game = new InfinityBladeGame({
     canvas,
@@ -285,7 +285,7 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Titan (The Dark Knight), Eliminates 
   await new Promise((r) => setTimeout(r, 40));
 
   assert.equal(game.phase, 'CUTSCENE');
-  assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_01_PROLOGUE_INTRO');
+  assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_01_FALSE_LIGHT');
 
   // Strictly NO dual-boss floor staging (`_prewarmedPrologueTitan` and `_prologueThroneObserver` are 100% gone!)
   assert.equal(game._prewarmedPrologueTitan, null, '_prewarmedPrologueTitan must remain null');
@@ -303,15 +303,15 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Titan (The Dark Knight), Eliminates 
   const titanInstancesDuringIntro = [...game.renderer.instances].filter((inst) =>
     /titan_\d+/.test(String(inst.url || inst._assetRef?.url || ''))
   );
-  assert.equal(titanInstancesDuringIntro.length, 1, 'Strictly 1 Titan instance may exist in NODE_00');
+  assert.equal(titanInstancesDuringIntro.length, 1, 'Strictly 1 Wrecker instance may exist in NODE_00');
 
-  // Complete SCENE_01_PROLOGUE_INTRO -> instant 1v1 combat with exact same Dark Knight instance!
+  // Complete SCENE_01_FALSE_LIGHT -> instant 1v1 combat with exact same Shingle Reeve instance!
   game.ui.emit('CUTSCENE_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 40));
 
   assert.equal(game.phase, 'COMBAT');
-  assert.equal(game.sceneActors.titan, introDarkKnight, 'NODE_00 combat must reuse exact Dark Knight instance with zero pop');
-  assert.equal(game._prologueThroneObserver, null, 'Raidriar floor observer must NOT stand behind Dark Knight in NODE_00 combat');
+  assert.equal(game.sceneActors.titan, introDarkKnight, 'NODE_00 combat must reuse exact Shingle Reeve instance with zero pop');
+  assert.equal(game._prologueThroneObserver, null, 'the Keeper floor observer must NOT stand behind Shingle Reeve in NODE_00 combat');
 
   const titanInstancesDuringCombat = [...game.renderer.instances].filter((inst) =>
     /titan_\d+/.test(String(inst.url || inst._assetRef?.url || ''))
@@ -319,14 +319,14 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Titan (The Dark Knight), Eliminates 
   assert.equal(titanInstancesDuringCombat.length, 1, 'NODE_00 combat must render strictly 1 Titan (titan_17)');
 
   // Verify clear diegetic champion callout + persistent boss role subtitle in CombatHUD!
-  assert.equal(game._lastPrologueChampionCallout, "THE DARK KNIGHT — GOD KING'S CHAMPION");
+  assert.equal(game._lastPrologueChampionCallout, "THE SHINGLE REEVE — BOARDING MASTER");
   const subAlert = game.ui.combatHUD.el.querySelector('.ib-combat-sub-alert');
   assert.ok(subAlert, 'Expected golden champion sub-alert banner on NODE_00 combat start');
-  assert.match(subAlert.textContent, /THE DARK KNIGHT — GOD KING'S CHAMPION/);
+  assert.match(subAlert.textContent, /THE SHINGLE REEVE — BOARDING MASTER/);
   const metaText = collectDOMText(game.ui.combatHUD.nodes.titanMeta);
-  assert.match(metaText, /THE DARK KNIGHT — GOD KING'S CHAMPION LVL 20/);
+  assert.match(metaText, /THE SHINGLE REEVE — BOARDING MASTER LVL 20/);
 
-  // Land 2 counter-hits -> SCENE_01_EXECUTION -> BLOODLINE_CARD -> SCENE_02 -> NODE_01!
+  // Land 2 counter-hits -> SCENE_01B_BOARDING -> BLOODLINE_CARD -> SCENE_02 -> NODE_01!
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 5);
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   game.combatFSM.slashBuffer.reset();
@@ -334,7 +334,7 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Titan (The Dark Knight), Eliminates 
   await new Promise((r) => setTimeout(r, 25));
 
   assert.equal(game.phase, 'CUTSCENE');
-  assert.equal(game.renderer.instances.has(introDarkKnight), false, 'Defeated Dark Knight must be removed cleanly');
+  assert.equal(game.renderer.instances.has(introDarkKnight), false, 'Defeated Shingle Reeve must be removed cleanly');
 
   game.ui.emit('CUTSCENE_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 30));
@@ -429,7 +429,7 @@ test('2. Browser RAF Skips 100% of WebGL renderFrame(dt) While Cutscene <video> 
   game._handlePrologueCounterComplete();
   await new Promise((r) => setTimeout(r, 30));
   assert.equal(game.phase, 'CUTSCENE');
-  assert.deepEqual(midVideoLoads, [], 'Zero .glb fetches may run mid-cutscene while SCENE_01_EXECUTION video plays');
+  assert.deepEqual(midVideoLoads, [], 'Zero .glb fetches may run mid-cutscene while SCENE_01B_BOARDING video plays');
 
   game._rafId = null;
   game.destroy();
@@ -505,7 +505,7 @@ test('3. Exploration Wall Occluder Pre-Filter Cuts >90% Arena Triangles & Statio
   assert.ok(panElapsedMs < 60, `120 swipe-pan HUD updates must be instant (<60ms total, took ${panElapsedMs.toFixed(2)}ms)`);
 
   // Moving camera eye >= 0.03m (e.g. arriving at a new Vantage Point) must cleanly invalidate & recompute `prop._occCache`!
-  const vp = CASTLE_NODES.NODE_02.vantagePoints[1]; // Stone Well Overlook facing courtyard floor
+  const vp = CASTLE_NODES.NODE_02.vantagePoints[1]; // Tide Well Overlook facing courtyard floor
   game.renderer.camera.setExplorationVantage(vp.cameraEye, vp.cameraLookAt, { snap: true });
   game.renderer.camera.panYawDeg = 0;
   game.renderer.camera.panPitchDeg = -14;

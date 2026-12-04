@@ -3,9 +3,9 @@
 Cycle 10 Macro Hilt, Crossguard & Blade Engraving Auditor (`tools/qa/render_hero_weapons_macro_sheet.py`)
 
 Renders a high-resolution `2048 x 2048` (`4 x 4` grid of `512 x 512` @ `2x SSAA`) macro close-up
-studio inspection sheet across 16 iconic IB1 weapons (`wpn_01, 09, 15, 18, 20, 26, 30, 31, 35, 43,
+studio inspection sheet across 16 iconic Ebbsworn weapons (`wpn_01, 09, 15, 18, 20, 26, 30, 31, 35, 43,
 44, 45, 47, 52, 53, 54`), zooming tightly onto the pommel, leather/silk/wire grip wrap, crossguard
-filigree/keyhole/tsuba/emitter, ricasso schilt, hollowed blood-groove fuller, and etched Pangean runes,
+filigree/keyhole/tsuba/emitter, ricasso schilt, hollowed blood-groove fuller, and etched Skerrant runes,
 plus a `116 x 116` full-weapon silhouette inset in the bottom-right corner of every cell!
 
 Outputs:

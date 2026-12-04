@@ -1,14 +1,14 @@
 /**
  * Ebbsworn — Screens 06-08: Victory Summary, Defeat Modal,
- * Generational Bloodline Card & Diegetic 3D Throne Room Choice
+ * Generational Ebb Card & Diegetic 3D Lantern Choice
  * Canonical Spec: docs/research/05_visuals_ui_audio_and_references.md (Sec 3.6)
  *
  * Strictly enforces:
- * - 5 IB1 Victory Performance Modifiers (Kill Speed, Finishing Bonus, Shield Remaining, Super Used, Magic Used)
+ * - 5 Ebbsworn Victory Performance Modifiers (Kill Speed, Finishing Bonus, Shield Remaining, Super Used, Magic Used)
  * - 1/N Equipped-Slot Mastery XP Split (20% x 5 or 25% x 4) where already-Mastered items discard their share in CRIMSON RED!
- * - Mid-castle Defeat (Restart Battle vs Save & Next Bloodline) + Prologue Negative Bloodlines (-1..-10)
- * - "20 YEARS LATER... BLOODLINE X" black-and-gold generational card
- * - Diegetic 3D Throne Choice Circles at ~33% God King HP (Tap Raidriar "Join Me" vs Tap Fallen Sword "Fight")
+ * - Mid-castle Defeat (Restart Battle vs Save & Next Ebb) + Prologue Spring Tides (-1..-10)
+ * - "20 TIDES UNDER... EBB X" black-and-gold ebb card
+ * - Diegetic 3D Throne Choice Circles at ~33% Keeper HP (Tap the Keeper TEND vs Tap Fallen Sword "Fight")
  */
 
 export function toRomanNumeral(num) {
@@ -34,7 +34,7 @@ export class VictoryDefeatModals {
     this.onAction = onAction;
     this.audio = audio;
     this.el = null;
-    this.mode = null; // 'VICTORY' | 'DEFEAT' | 'BLOODLINE_CARD' | 'THRONE_CHOICE' | 'HOLOGRAM_CONSOLE'
+    this.mode = null; // 'VICTORY' | 'DEFEAT' | 'BLOODLINE_CARD' | 'LENS_CHOICE' | 'HOLOGRAM_CONSOLE'
     this.data = {};
   }
 
@@ -81,17 +81,17 @@ export class VictoryDefeatModals {
   }
 
   /**
-   * Renders the iconic ~33% HP God King disarm diegetic 3D tap circles in world-projected space!
+   * Renders the iconic ~33% HP Keeper disarm diegetic 3D tap circles in world-projected space!
    */
   showThroneDiegeticChoice({ raidriarScreenX = 0.52, raidriarScreenY = 0.36, swordScreenX = 0.38, swordScreenY = 0.76 } = {}) {
-    this.mode = "THRONE_CHOICE";
+    this.mode = "LENS_CHOICE";
     this.data = { raidriarScreenX, raidriarScreenY, swordScreenX, swordScreenY };
     if (!this.el) return;
     this.el.classList.remove("is-hidden");
     this._renderThroneChoice();
   }
 
-  showHologramPrompt({ endingId = "ENDING_B", canStartNgPlus = false, consoleScreenX = 0.50, consoleScreenY = 0.58 } = {}) {
+  showHologramPrompt({ endingId = "ENDING_BREAK", canStartNgPlus = false, consoleScreenX = 0.50, consoleScreenY = 0.58 } = {}) {
     this.mode = "HOLOGRAM_CONSOLE";
     this.data = { endingId, canStartNgPlus, consoleScreenX, consoleScreenY };
     if (!this.el) return;
@@ -244,10 +244,10 @@ export class VictoryDefeatModals {
         </div>
         <div style="font-size:0.85rem;color:var(--ib-text-silver);margin-bottom:18px;">
           ${isGodKingExecution
-            ? "The God King claims another Sacrifice. Your descendant will inherit your level, gold, and blades."
+            ? "The Keeper turns the lens on you. The flood takes you; the next ebb returns you with your level, gold, and blades."
             : (isPrologueTutorial
-              ? "Retry the Dark Knight, or Restart Castle to enter the secret Negative Bloodline!"
-              : "Retry this Titan encounter, or save your progress and advance to the next Bloodline.")}
+              ? "Retry the Shingle Reeve, or Restart the Climb to enter the secret Spring Tide!"
+              : "Retry this Wrecker encounter, or save your progress and advance to the next Ebb.")}
         </div>
         <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;" data-defeat-actions></div>
       </div>
@@ -268,7 +268,7 @@ export class VictoryDefeatModals {
 
     const nextBlBtn = doc.createElement("button");
     nextBlBtn.className = "ib-btn ib-btn-gold";
-    nextBlBtn.textContent = isPrologueTutorial ? "RESTART CASTLE" : "SAVE & NEXT BLOODLINE";
+    nextBlBtn.textContent = isPrologueTutorial ? "RESTART CLIMB" : "SAVE & NEXT EBB";
     nextBlBtn.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_modal_open");
       this.hide();
@@ -308,12 +308,12 @@ export class VictoryDefeatModals {
     const kickerText = headline
       ? String(headline).toUpperCase()
       : isNegative
-        ? `ECLIPSE OF THE SACRIFICE • DEPTH ${Math.abs(blNum)}`
-        : `${yearsLater} YEARS LATER...`;
-    const mainTitle = subheadline ? String(subheadline).toUpperCase() : `BLOODLINE ${blNum}`;
+        ? `SPRING TIDE RISING • DEPTH ${Math.abs(blNum)}`
+        : `${yearsLater} TIDES UNDER...`;
+    const mainTitle = subheadline ? String(subheadline).toUpperCase() : `EBB ${blNum}`;
     const scionSubtitle = isNegative
-      ? `NEGATIVE BLOODLINE ${roman} — CRIMSON ECLIPSE`
-      : `BLOODLINE ${roman} — YEARS LATER`;
+      ? `SPRING TIDE ${roman} — THE REACH RUNS HIGH`
+      : `EBB ${roman} — SLACK WATER`;
 
     blackout.innerHTML = `
       ${ruleSvg}
@@ -330,7 +330,7 @@ export class VictoryDefeatModals {
         ${escapeHtml(note)}
       </div>
       ${ruleSvg}
-      <button class="ib-btn ${isNegative ? "ib-btn-crimson" : "ib-btn-gold"}" data-begin-bl style="margin-top:4px;">ENTER THE CITADEL &gt;</button>
+      <button class="ib-btn ${isNegative ? "ib-btn-crimson" : "ib-btn-gold"}" data-begin-bl style="margin-top:4px;">ENTER THE STACK &gt;</button>
     `;
     blackout.querySelector("[data-begin-bl]")?.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_engage_duel");
@@ -348,7 +348,7 @@ export class VictoryDefeatModals {
     // Subtitle bar at bottom + two diegetic 3D world-projected selection circles!
     const topHint = doc.createElement("div");
     topHint.style.cssText = "position:absolute;top:calc(var(--safe-top) + 14px);left:50%;transform:translateX(-50%);padding:6px 16px;border-radius:999px;background:rgba(8,12,20,0.86);border:1.5px solid var(--ib-bevel-gold);font-family:var(--ib-font-display);font-size:0.85rem;color:var(--ib-gold-bright);";
-    topHint.textContent = "\"JOIN ME, AND SERVE AT MY SIDE...\"";
+    topHint.textContent = "\"IT WILL WANT TRIMMING BY MORNING...\"";
 
     const joinNode = doc.createElement("div");
     joinNode.className = "ib-world-node";
@@ -361,13 +361,13 @@ export class VictoryDefeatModals {
         </svg>
       </div>
       <div style="margin-top:6px;padding:3px 11px;border-radius:4px;background:rgba(16,12,6,0.92);border:1px solid var(--ib-gold-bright);color:var(--ib-gold-bright);font-family:var(--ib-font-display);font-weight:800;font-size:0.76rem;">
-        JOIN THE GOD KING
+        TEND THE LIGHT
       </div>
     `;
     joinNode.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_modal_open");
       this.hide();
-      this.onAction("THRONE_CHOICE_JOIN", {});
+      this.onAction("LENS_CHOICE_TEND", {});
     });
 
     const swordNode = doc.createElement("div");
@@ -382,13 +382,13 @@ export class VictoryDefeatModals {
         </svg>
       </div>
       <div style="margin-top:6px;padding:3px 11px;border-radius:4px;background:rgba(6,14,24,0.94);border:1px solid var(--ib-shield-cyan);color:#fff;font-family:var(--ib-font-display);font-weight:800;font-size:0.76rem;">
-        RECLAIM SWORD &amp; FIGHT!
+        BREAK THE LENS &amp; FIGHT!
       </div>
     `;
     swordNode.addEventListener("click", () => {
       this.audio?.playSFX?.("parry_clang");
       this.hide();
-      this.onAction("THRONE_CHOICE_FIGHT", {});
+      this.onAction("LENS_CHOICE_BREAK", {});
     });
 
     this.el.append(topHint, joinNode, swordNode);
@@ -399,10 +399,10 @@ export class VictoryDefeatModals {
     const { endingId, canStartNgPlus, consoleScreenX, consoleScreenY } = this.data;
     this.el.innerHTML = "";
 
-    const isEarthMoon = endingId === "ENDING_C";
+    const isEarthMoon = endingId === "ENDING_ROOT";
     const holoTitle = isEarthMoon
-      ? "EARTH &amp; SHATTERED MOON TELEMETRY ACTIVE"
-      : "GLOBAL CITADEL BEACONS HOLOGRAM ACTIVE";
+      ? "ANOTHER LIGHT, FURTHER UP THE COAST"
+      : "LIGHT STILL RISING THROUGH THE FLOORBOARDS";
     const holoSvg = isEarthMoon
       ? `<svg viewBox="0 0 48 48" width="42" height="42" fill="none">
            <circle cx="21" cy="26" r="12" stroke="#6be4ff" stroke-width="2" />
@@ -427,7 +427,7 @@ export class VictoryDefeatModals {
     node.innerHTML = `
       <div class="ib-holo-reticle">${holoSvg}</div>
       <div class="ib-holo-console-plate">
-        <div style="color:var(--ib-gold-bright);font-size:0.68rem;letter-spacing:0.14em;margin-bottom:2px;">AEGIS ORBITAL PROJECTION</div>
+        <div style="color:var(--ib-gold-bright);font-size:0.68rem;letter-spacing:0.14em;margin-bottom:2px;">WHAT THE LIGHT SHOWS</div>
         <div style="font-weight:900;">${holoTitle}</div>
         <div style="color:#ffffff;font-size:0.72rem;margin-top:3px;">TAP CONSOLE TO CONTINUE &gt;</div>
       </div>
@@ -439,7 +439,7 @@ export class VictoryDefeatModals {
         this.onAction("HOLOGRAM_PROCEED_NEXT_BLOODLINE", { endingId });
         return;
       }
-      // Ending C choice: Continue Current Lineage OR Start NewGame+ (Item^2 re-mastery!)
+      // Ending: The Root choice: Continue Current Lineage OR Start NewGame+ (Item^2 re-mastery!)
       this._renderNgPlusChoiceModal(doc, endingId);
     });
     this.el.appendChild(node);
@@ -462,10 +462,10 @@ export class VictoryDefeatModals {
           <span class="ib-filigree-line is-right"></span>
         </div>
         <div style="font-size:0.84rem;color:var(--ib-text-silver);margin-bottom:14px;line-height:1.45;">
-          Archarin has fallen. Continue your current Bloodline with all gear, or begin <strong style="color:var(--ib-gold-bright);">NewGame+</strong> to unlock uncapped Item Re-Mastery (<strong style="color:var(--ib-shield-soft);">Item²</strong>) and higher-tier rewards!
+          the Cantor has fallen. Continue your current Ebb with all gear, or begin <strong style="color:var(--ib-gold-bright);">NewGame+</strong> to unlock uncapped Item Re-Mastery (<strong style="color:var(--ib-shield-soft);">Item²</strong>) and higher-tier rewards!
         </div>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <button class="ib-btn ib-btn-cyan" data-cont-bl>CONTINUE NEXT BLOODLINE</button>
+          <button class="ib-btn ib-btn-cyan" data-cont-bl>CONTINUE NEXT EBB</button>
           <button class="ib-btn ib-btn-gold" data-start-ngp>BEGIN NEWGAME+ &gt;</button>
         </div>
       </div>
