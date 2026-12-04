@@ -63,7 +63,7 @@ if(Array.isArray(subtitles)){VEO_CINEMA_SUBTITLES[cid]=subtitles.slice();}
 if(Number.isFinite(videoDurationSec)&&videoDurationSec>0){VEO_CINEMA_VIDEO_DURATIONS[cid]=Number(videoDurationSec);}
 return{sceneId:cid,beatDurations:VEO_CINEMA_BEAT_DURATIONS[cid]||null,subtitles:VEO_CINEMA_SUBTITLES[cid]||null,videoDurationSec:VEO_CINEMA_VIDEO_DURATIONS[cid]??null};
 }
-const NATIVE_PANGEAN_BEAT_INDEX=Object.freeze({SCENE_01_FALSE_LIGHT:2,SCENE_01B_BOARDING:2,SCENE_02_FIRST_EBB:2});
+const NATIVE_SKERRANT_BEAT_INDEX=Object.freeze({SCENE_01_FALSE_LIGHT:2,SCENE_01B_BOARDING:2,SCENE_02_FIRST_EBB:2});
 export function buildVeoAlignedLines(rawLines,canonicalId,preserveLineDurations=false,allowNativeMaster=true){
 const src=Array.isArray(rawLines)?rawLines:[];
 if(src.length===0)return src;
@@ -77,18 +77,18 @@ return baked?src.map((l)=>({...l,voiceId:null})):src;
 // the rest silent). Keep canonical Skerrant script metadata on its true spoken beat for screenplay
 // parity while CutscenePlayer renders VEO_CINEMA_SUBTITLES unconditionally.
 const subs=Array.isArray(VEO_CINEMA_SUBTITLES[canonicalId])&&VEO_CINEMA_SUBTITLES[canonicalId].length===veoDurs.length?VEO_CINEMA_SUBTITLES[canonicalId]:null;
-const srcVoiced=baked?src.find((l)=>Boolean(l?.pangean||l?.voiceId)):null;
-const pangeanBeatIdx=baked?(NATIVE_PANGEAN_BEAT_INDEX[canonicalId]??-1):-1;
+const srcVoiced=baked?src.find((l)=>Boolean(l?.skerrant||l?.voiceId)):null;
+const skerrantBeatIdx=baked?(NATIVE_SKERRANT_BEAT_INDEX[canonicalId]??-1):-1;
 return veoDurs.map((dur,i)=>{
 const base=src[Math.min(i,src.length-1)]||src[0];
 const line={...base,durationSec:dur};
 if(baked){
 line.voiceId=null;
 const sub=subs?(subs[i]||{e:""}):null;
-const keepVoMeta=Boolean(srcVoiced&&i===pangeanBeatIdx);
+const keepVoMeta=Boolean(srcVoiced&&i===skerrantBeatIdx);
 if(sub){
 line.speaker=sub.s||(keepVoMeta?srcVoiced.speaker||"":"");
-line.pangean=keepVoMeta?(srcVoiced.pangean||""):"";
+line.skerrant=keepVoMeta?(srcVoiced.skerrant||""):"";
 line.english=(keepVoMeta&&srcVoiced.english)?srcVoiced.english:(sub.e||"");
 }
 }
@@ -120,7 +120,7 @@ function normalizeSceneInput(scene){
 if(!scene){
 return{
 id:"SCENE_VOW",lines:[{
-voiceId:"vow_01",pangean:"Two hundred and twelve. Start again.",english:"Two hundred and twelve. Start again.",durationSec:2.8}
+voiceId:"vow_01",skerrant:"Two hundred and twelve. Start again.",english:"Two hundred and twelve. Start again.",durationSec:2.8}
 ],};
 }
 if(Array.isArray(scene.lines))return scene;
@@ -132,22 +132,22 @@ const vl=VOICE_LINES[beat.voiceLineId];
 const cueOff=typeof beat.cueOffsetSec==="number"&&Number.isFinite(beat.cueOffsetSec)?Math.max(0,beat.cueOffsetSec):0;
 const dur=hasVeoOverride?Math.max(2.0,vl.durationSec??3.0):Number((cueOff+(vl.durationSec??3.0)+CUTSCENE_VO_TAIL_MARGIN_SEC).toFixed(4));
 lines.push({
-voiceId:vl.id,speaker:vl.speakerName,pangean:vl.pangeanText,english:vl.englishSubtitle,durationSec:dur,});
+voiceId:vl.id,speaker:vl.speakerName,skerrant:vl.cantText,english:vl.englishSubtitle,durationSec:dur,});
 }
 else if(beat.kind==="diegetic_3d_choice"&&Array.isArray(beat.choices)){
 const prev=lines[lines.length-1];
 lines.push({
-voiceId:null,speaker:prev?.speaker||"",pangean:prev?.pangean||"",english:prev?.english||"Choose your destiny",durationSec:1.8,choices:beat.choices,});
+voiceId:null,speaker:prev?.speaker||"",skerrant:prev?.skerrant||"",english:prev?.english||"Choose your destiny",durationSec:1.8,choices:beat.choices,});
 }
 else if(beat.kind==="fade_black"){
 lines.push({
-voiceId:null,speaker:"",pangean:"",english:"",durationSec:Math.max(0.5,Number(beat.durationSec)||1.0)});
+voiceId:null,speaker:"",skerrant:"",english:"",durationSec:Math.max(0.5,Number(beat.durationSec)||1.0)});
 }
 else if(beat.kind==="camera_crane"||beat.kind==="camera_orbit"||beat.kind==="gesture"||beat.kind==="action"){
 const rawDur=Number(beat.durationSec)||2.0;const dur=beat.kind==="action"?Math.max(1.1,rawDur):Math.max(1.2,rawDur);
 const isEarthMoon=cid==="SCENE_08C_DAWN_CAUSEWAY"&&beat.anim==="PostCredits_DawnCauseway_AnotherLightUpTheCoast";
 lines.push({
-voiceId:null,speaker:"",pangean:"",english:isEarthMoon?"Another light, further up the coast...":"",durationSec:dur});
+voiceId:null,speaker:"",skerrant:"",english:isEarthMoon?"Another light, further up the coast...":"",durationSec:dur});
 }
 }
 return{
@@ -610,7 +610,7 @@ endingId="ENDING_BREAK",subtitle="THE CYCLE CONTINUES"}
 this._clearTimers();this._unbindKeyListener();this._releaseVideo({fadeOutSec:0.26});this.mode="CREDITS";this.creditsSpeed=1;this.activeScene={
 endingId,subtitle};
 if(!this.el)return;this.el.classList.remove("is-hidden");if(this.audio?.currentTrackId!=="track_11"){this.audio?.playMusic?.("track_11",{
-fadeSec:0.28});}const doc=this.el.ownerDocument;this.el.innerHTML="";const wrap=doc.createElement("div");wrap.className="ib-ebb-blackout ib-credits-screen";wrap.setAttribute("data-credits-screen",endingId);const filigreeHtml=`<div class="ib-filigree-rule" data-filigree-divider style="width:min(480px,74vw);" aria-hidden="true"><span class="ib-filigree-line"></span><span class="ib-pangean-filigree-glyph" aria-hidden="true">──❖──</span><svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none"><path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/></svg><span class="ib-filigree-line is-right"></span></div>`;wrap.innerHTML=`${filigreeHtml}<div class="ib-credits-header"><div class="ib-credits-logo-title">EBBSWORN</div><div class="ib-credits-subtitle">${escapeHtml(subtitle)}</div></div><div class="ib-credits-roll-viewport" data-credits-viewport><div class="ib-credits-roll-track" data-credits-track style="animation-duration:18s;"><div><strong>EBBSWORN</strong> — The sea returns what the Light has taken</div><div><strong>THE PILOT</strong> — Odalie Renn, of the grain-cog <em>Patient Wren</em></div><div><strong>THE LAMP COURT</strong> — Sabeth Marl, Brannoch Tole, Isaude Pell, Hob Capstan, Mistress Evenlode</div><div><strong>BELOW THE WATERLINE</strong> — Fathom Nine, the Bellman</div><div><strong>THE MUSTER</strong> — Two hundred and twelve hands, all answered for</div><div><strong>SKERRANT CANT &amp; THE VENNAR REACH</strong> — An original work</div><div><strong>DESIGN, CODE, ART &amp; SOUND</strong> — The Ebbsworn project</div></div></div>${filigreeHtml}`;const actionsBar=doc.createElement("div");
+fadeSec:0.28});}const doc=this.el.ownerDocument;this.el.innerHTML="";const wrap=doc.createElement("div");wrap.className="ib-ebb-blackout ib-credits-screen";wrap.setAttribute("data-credits-screen",endingId);const filigreeHtml=`<div class="ib-filigree-rule" data-filigree-divider style="width:min(480px,74vw);" aria-hidden="true"><span class="ib-filigree-line"></span><span class="ib-skerrant-filigree-glyph" aria-hidden="true">──❖──</span><svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none"><path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/></svg><span class="ib-filigree-line is-right"></span></div>`;wrap.innerHTML=`${filigreeHtml}<div class="ib-credits-header"><div class="ib-credits-logo-title">EBBSWORN</div><div class="ib-credits-subtitle">${escapeHtml(subtitle)}</div></div><div class="ib-credits-roll-viewport" data-credits-viewport><div class="ib-credits-roll-track" data-credits-track style="animation-duration:18s;"><div><strong>EBBSWORN</strong> — The sea returns what the Light has taken</div><div><strong>THE PILOT</strong> — Odalie Renn, of the grain-cog <em>Patient Wren</em></div><div><strong>THE LAMP COURT</strong> — Sabeth Marl, Brannoch Tole, Isaude Pell, Hob Capstan, Mistress Evenlode</div><div><strong>BELOW THE WATERLINE</strong> — Fathom Nine, the Bellman</div><div><strong>THE MUSTER</strong> — Two hundred and twelve hands, all answered for</div><div><strong>SKERRANT CANT &amp; THE VENNAR REACH</strong> — An original work</div><div><strong>DESIGN, CODE, ART &amp; SOUND</strong> — The Ebbsworn project</div></div></div>${filigreeHtml}`;const actionsBar=doc.createElement("div");
 actionsBar.className="ib-credits-actions";
 actionsBar.setAttribute("data-credits-actions","true");const ffBtn=doc.createElement("button");ffBtn.type="button";ffBtn.className="ib-btn ib-btn-cyan";ffBtn.setAttribute("data-credits-ff","true");ffBtn.textContent="2x FAST-FORWARD";ffBtn.addEventListener("click",()=>{
 this.audio?.playSFX?.("ui_tab_switch");this.creditsSpeed=this.creditsSpeed===2?1:2;const track=wrap.querySelector("[data-credits-track]");
@@ -837,7 +837,7 @@ chapterTitle,chapterSubtitle}
 _renderCutsceneLine(){
 if(!this.el)return;
 if(!this._overlayHost)this._mountCinemaStage();const host=this._overlayHost||this.el;const doc=this.el.ownerDocument;const baseLine=(this.activeScene?.lines||[])[this.lineIndex]||{
-pangean:"",english:""};const canonicalId=resolveCinemaVideoSceneId(this.activeScene?.id);const rawVeoSubs=canonicalId&&!this.activeScene?.preserveLineDurations?VEO_CINEMA_SUBTITLES[canonicalId]:null;const vSubs=Array.isArray(rawVeoSubs)&&rawVeoSubs.length===(this.activeScene?.lines||[]).length?rawVeoSubs:null;const vSub=vSubs?(vSubs[this.lineIndex]??{e:""}):null;const line=vSub?{...baseLine,speaker:"",pangean:"",english:vSub.e?(vSub.s?`${vSub.s}: ${vSub.e}`:vSub.e):""}:baseLine;host.innerHTML="";const catcher=doc.createElement("div");
+skerrant:"",english:""};const canonicalId=resolveCinemaVideoSceneId(this.activeScene?.id);const rawVeoSubs=canonicalId&&!this.activeScene?.preserveLineDurations?VEO_CINEMA_SUBTITLES[canonicalId]:null;const vSubs=Array.isArray(rawVeoSubs)&&rawVeoSubs.length===(this.activeScene?.lines||[]).length?rawVeoSubs:null;const vSub=vSubs?(vSubs[this.lineIndex]??{e:""}):null;const line=vSub?{...baseLine,speaker:"",skerrant:"",english:vSub.e?(vSub.s?`${vSub.s}: ${vSub.e}`:vSub.e):""}:baseLine;host.innerHTML="";const catcher=doc.createElement("div");
 catcher.className="ib-interactive";
 catcher.style.cssText="position:absolute;inset:0;z-index:20;pointer-events:auto;";
 catcher.addEventListener("pointerdown",()=>{
@@ -881,17 +881,17 @@ return rule;
 botBar.className="ib-letterbox-bottom ib-subtitle-ribbon";
 botBar.setAttribute("data-subtitle-ribbon","true");
 botBar.style.zIndex="24";
-if(line.pangean||line.english){
+if(line.skerrant||line.english){
 botBar.appendChild(makeFiligreeRule());
-if(line.pangean){
+if(line.skerrant){
 const pEl=doc.createElement("div");
-pEl.className="ib-subtitle-pangean";
-pEl.textContent=line.speaker?`${line.speaker}: "${line.pangean}"`:`"${line.pangean}"`;
+pEl.className="ib-subtitle-skerrant";
+pEl.textContent=line.speaker?`${line.speaker}: "${line.skerrant}"`:`"${line.skerrant}"`;
 botBar.appendChild(pEl);
 }
 const eEl=doc.createElement("div");
 eEl.className="ib-subtitle-text";
-eEl.textContent=line.english||line.pangean||"";
+eEl.textContent=line.english||line.skerrant||"";
 botBar.appendChild(eEl);
 botBar.appendChild(makeFiligreeRule());
 }

@@ -701,7 +701,7 @@ export const FOES_DB = Object.freeze([
       disarmable: false,
       guaranteedDropItemId: null,
       unlocksStoreItemId: 'wpn_43',
-      voiceProfile: 'keeper_regal_pangean',
+      voiceProfile: 'keeper_regal_skerrant',
     },
   },
   {
@@ -753,7 +753,7 @@ export const FOES_DB = Object.freeze([
       minMirrorHp: 12000,
       minMirrorSlashDmg: 950,
       guaranteedDropItemId: null,
-      voiceProfile: 'cantor_mocking_pangean',
+      voiceProfile: 'cantor_mocking_skerrant',
     },
   },
 
@@ -1241,7 +1241,7 @@ export const FOES_DB = Object.freeze([
       baseBossHp: 42000,
       ngPlusLevelStep: 100,
       guaranteedDropItemId: 'wpn_44',
-      voiceProfile: 'briner_booming_pangean',
+      voiceProfile: 'briner_booming_skerrant',
     },
   },
 
@@ -1390,7 +1390,7 @@ export const FOES_DB = Object.freeze([
       baseBossHp: 7200,
       ngPlusLevelStep: 100,
       guaranteedDropItemId: 'rng_17',
-      voiceProfile: 'tallywife_whisper_pangean',
+      voiceProfile: 'tallywife_whisper_skerrant',
     },
   },
 

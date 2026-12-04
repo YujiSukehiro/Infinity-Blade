@@ -1609,7 +1609,7 @@ export function auditScreenViewportCell(
      id: "SCENE_04A_LANTERN_FIRST",
      chapterTitle: "THE LANTERN",
      chapterSubtitle: "SABETH MARL, KEEPER OF THE FALSE LIGHT",
-     lines: [{ voiceId: "vo_01", speaker: "the Keeper", pangean: "Anlath!", english: "The flood takes you here.", durationSec: 8 }],
+     lines: [{ voiceId: "vo_01", speaker: "the Keeper", skerrant: "Anlath!", english: "The flood takes you here.", durationSec: 8 }],
     },
    });
    mountedNodeCount = ui.cutscenePlayer.el.querySelectorAll("button").length;

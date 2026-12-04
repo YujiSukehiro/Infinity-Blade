@@ -1602,11 +1602,11 @@ test('Cycle 18 Complete 33/33 Skerrant Voiceover Beat Mapping, .m4a Binary Parit
   for (const entry of audit.entries) {
     const jv = voiceLinesJson.voiceLines[entry.id];
     assert.ok(jv, `Missing ${entry.id} in voice_lines.json`);
-    assert.equal(jv.pangeanText, entry.pangeanText, `${entry.id} Skerrant script mismatch with voice_lines.json`);
+    assert.equal(jv.cantText, entry.cantText, `${entry.id} Skerrant script mismatch with voice_lines.json`);
     assert.equal(jv.englishSubtitle, entry.englishSubtitle, `${entry.id} English subtitle mismatch with voice_lines.json`);
     assert.equal(jv.durationSec, entry.durationSec, `${entry.id} durationSec mismatch with voice_lines.json`);
 
-    assert.ok(entry.pangeanText.trim().length >= 10, `${entry.id} must have non-empty Skerrant text`);
+    assert.ok(entry.cantText.trim().length >= 10, `${entry.id} must have non-empty Skerrant text`);
     assert.ok(entry.displaySubtitle.trim().length >= 10, `${entry.id} must have non-empty display subtitle`);
     if (entry.englishSubtitle.trim().length > 0) conversationalEnglishCount += 1;
     assert.ok(entry.durationSec > 1.5 && entry.durationSec <= 16.5, `${entry.id} durationSec must be realistic`);
@@ -1719,7 +1719,7 @@ test('Cycle 18 Complete 33/33 Skerrant Voiceover Beat Mapping, .m4a Binary Parit
 /* 10. Cycle 24 Grand Finale: 6-Route × 18-Cutscene × 33-VO Verbatim Gate     */
 /* -------------------------------------------------------------------------- */
 
-test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene × 33-Pangean-VO Verbatim End-to-End Parity Gate', async () => {
+test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene × 33-Skerrant-VO Verbatim End-to-End Parity Gate', async () => {
   const {
     MP_PLAYABLE_FOES,
     advanceToCastleNode,
@@ -1745,9 +1745,9 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
     const jsonSpec = voiceCatalogMap[voId];
     assert.ok(codeSpec, `Missing VOICE_LINES[${voId}]`);
     assert.ok(jsonSpec, `Missing voice_lines.json entry for ${voId}`);
-    assert.equal(codeSpec.pangeanText, jsonSpec.pangeanText, `${voId} verbatim Skerrant mismatch`);
+    assert.equal(codeSpec.cantText, jsonSpec.cantText, `${voId} verbatim Skerrant mismatch`);
     assert.equal(codeSpec.englishSubtitle, jsonSpec.englishSubtitle, `${voId} verbatim English subtitle mismatch`);
-    assert.ok(codeSpec.pangeanText.trim().length >= 8, `${voId} Skerrant script must be non-empty`);
+    assert.ok(codeSpec.cantText.trim().length >= 8, `${voId} Skerrant script must be non-empty`);
     experiencedVoiceLines.add(voId);
   };
 
@@ -1785,7 +1785,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
     // Verify every voiced beat in `CUTSCENES[expectedSceneId]` matches compiled UI subtitles & `voice_lines.json` verbatim!
     const sceneSpec = CUTSCENES[expectedSceneId];
     assert.ok(sceneSpec, `Missing CUTSCENES[${expectedSceneId}]`);
-    const compiledPangeanJoined = (compiled.lines || []).map((l) => l.pangean || '').join('\n');
+    const compiledSkerrantJoined = (compiled.lines || []).map((l) => l.skerrant || '').join('\n');
     const compiledSubtitleJoined = (compiled.lines || []).map((l) => l.english || l.subtitle || '').join('\n');
 
     for (const beat of sceneSpec.beats) {
@@ -1793,7 +1793,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
         verifyVoPairVerbatim(beat.voiceLineId);
         const vl = VOICE_LINES[beat.voiceLineId];
         assert.ok(
-          compiledPangeanJoined.includes(vl.pangeanText),
+          compiledSkerrantJoined.includes(vl.cantText),
           `${expectedSceneId} compiled UI missing verbatim Skerrant line for ${beat.voiceLineId}`
         );
         if (vl.englishSubtitle && vl.englishSubtitle.trim().length > 0) {
@@ -2198,7 +2198,7 @@ test('11. Cycle 27 Complete 33-VO Skerrant Lexicon Consistency, Zero-Overlapping
   assert.deepEqual(
     voiceLinesJson.canonicalOath,
     {
-      pangean: 'Two hundred and twelve. Start again.',
+      skerrant: 'Two hundred and twelve. Start again.',
       english: 'Two hundred and twelve. Start again.',
       voiceLineId: 'vo_03_renn_two_hundred_twelve',
     },
@@ -2272,10 +2272,10 @@ test('11. Cycle 27 Complete 33-VO Skerrant Lexicon Consistency, Zero-Overlapping
     speakerUsageCounts.set(vl.speakerProfileId, speakerUsageCounts.get(vl.speakerProfileId) + 1);
 
     // Non-empty Skerrant + Display text & exact 28 conversational + 5 atmospheric split
-    assert.equal(vl.pangeanText, jvl.pangeanText, `${voId} pangeanText must match voice_lines.json`);
+    assert.equal(vl.cantText, jvl.cantText, `${voId} cantText must match voice_lines.json`);
     assert.equal(vl.englishSubtitle, jvl.englishSubtitle, `${voId} englishSubtitle must match voice_lines.json`);
     assert.equal(vl.durationSec, jvl.durationSec, `${voId} durationSec must match voice_lines.json`);
-    assert.ok(typeof vl.pangeanText === 'string' && vl.pangeanText.trim().length >= 10, `${voId} pangeanText too short`);
+    assert.ok(typeof vl.cantText === 'string' && vl.cantText.trim().length >= 10, `${voId} cantText too short`);
 
     const dispSub = displaySubtitleById.get(voId) || '';
     assert.ok(dispSub.trim().length > 0, `${voId} must resolve a non-empty displaySubtitle`);
@@ -2284,14 +2284,14 @@ test('11. Cycle 27 Complete 33-VO Skerrant Lexicon Consistency, Zero-Overlapping
       assert.equal(dispSub, vl.englishSubtitle);
     } else {
       observedUnsubtitledIds.push(voId);
-      assert.equal(dispSub, vl.pangeanText);
+      assert.equal(dispSub, vl.cantText);
     }
 
     // Zero stray placeholder markup across all string fields
     for (const [fieldName, fieldVal] of [
       ['id', vl.id],
       ['speakerName', vl.speakerName],
-      ['pangeanText', vl.pangeanText],
+      ['cantText', vl.cantText],
       ['englishSubtitle', vl.englishSubtitle],
       ['displaySubtitle', dispSub],
     ]) {
@@ -2456,13 +2456,13 @@ test('11. Cycle 27 Complete 33-VO Skerrant Lexicon Consistency, Zero-Overlapping
   const SKERRANT_ROOTS = /\b(?:lum|harr|drenn|varn|korr|dreth|sket|grep|thol|vask|brask)\b/i;
   for (const id of voIds) {
     if (['HERO_PILOT', 'WREN_MATE'].includes(VOICE_LINES[id].speakerProfileId)) {
-      assert.ok(!SKERRANT_ROOTS.test(VOICE_LINES[id].pangeanText), `${id} must be plain speech, not Skerrant`);
-      assert.equal(VOICE_LINES[id].pangeanText, VOICE_LINES[id].english, `${id} spoken text must equal its plain-tongue line`);
+      assert.ok(!SKERRANT_ROOTS.test(VOICE_LINES[id].cantText), `${id} must be plain speech, not Skerrant`);
+      assert.equal(VOICE_LINES[id].cantText, VOICE_LINES[id].english, `${id} spoken text must equal its plain-tongue line`);
     }
   }
 
   for (const rule of LEXICON_MORPHEME_RULES) {
-    const matchedIds = voIds.filter((id) => rule.regex.test(VOICE_LINES[id].pangeanText));
+    const matchedIds = voIds.filter((id) => rule.regex.test(VOICE_LINES[id].cantText));
     assert.deepEqual(
       matchedIds.sort(),
       [...rule.expectedIds].sort(),

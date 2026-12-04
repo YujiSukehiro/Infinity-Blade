@@ -300,7 +300,7 @@ function createMockDOM() {
 
 test('Title boot, Skerrant Cutscene compiler ("Two hundred and twelve. Start again."), Prologue & Secret Spring Tide -1', async () => {
   const vowCompiled = compileCutsceneForUI(CUTSCENES.SCENE_02_FIRST_EBB);
-  assert.ok(vowCompiled.lines.some((l) => l.pangean.includes('Two hundred and twelve. Start again.')));
+  assert.ok(vowCompiled.lines.some((l) => l.skerrant.includes('Two hundred and twelve. Start again.')));
 
   // 1) Pure `/` boot enters Title Screen with 3D Knight facing `+Z` turntable camera (`yaw = 0`)
   const storage = makeMemoryStorage();

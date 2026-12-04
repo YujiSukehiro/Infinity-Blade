@@ -129,8 +129,8 @@ const VOWEL_FORMANTS = Object.freeze({
   u: [320, 870, 2240, 3300]
 });
 
-export function buildKlattSyllableCues(pangeanText, baseF0Hz = 110, speechRate = 1.0) {
-  const cleaned = pangeanText
+export function buildKlattSyllableCues(cantText, baseF0Hz = 110, speechRate = 1.0) {
+  const cleaned = cantText
     .toLowerCase()
     .replace(/[^a-záéíóú\s-]/g, '')
     .trim();
@@ -191,19 +191,19 @@ const ATMOSPHERIC_ENGLISH_SCRIPT = Object.freeze({
   vo_24_bellman_nine_bells: 'Nine bells.'
 });
 
-function createVoiceLine(id, speakerProfileId, pangeanText, englishSubtitle, durationSec) {
+function createVoiceLine(id, speakerProfileId, cantText, englishSubtitle, durationSec) {
   const profile = VOICE_PROFILES[speakerProfileId];
-  const english = (englishSubtitle && englishSubtitle.trim()) || ATMOSPHERIC_ENGLISH_SCRIPT[id] || pangeanText;
+  const english = (englishSubtitle && englishSubtitle.trim()) || ATMOSPHERIC_ENGLISH_SCRIPT[id] || cantText;
   return Object.freeze({
     id,
     audioPath: `assets/audio/vo/${id}.m4a`,
     speakerProfileId,
     speakerName: profile.characterName,
     english,
-    pangeanText,
+    cantText,
     englishSubtitle,
     durationSec,
-    klattCues: buildKlattSyllableCues(pangeanText, profile.f0BaseHz, profile.speechRate)
+    klattCues: buildKlattSyllableCues(cantText, profile.f0BaseHz, profile.speechRate)
   });
 }
 
@@ -1385,7 +1385,7 @@ export const VOICE_LINES_CATALOG = Object.freeze({
   defaultSpokenLanguage: 'en',
   language: 'English voiceover; Skerrant cant for the wreckers of the Stack',
   canonicalOath: {
-    pangean: 'Two hundred and twelve. Start again.',
+    skerrant: 'Two hundred and twelve. Start again.',
     english: 'Two hundred and twelve. Start again.',
     voiceLineId: 'vo_03_renn_two_hundred_twelve'
   },

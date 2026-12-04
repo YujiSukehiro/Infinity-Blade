@@ -3739,17 +3739,17 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         for r_ring, r_mat in [(2.88, "aegis_cyan_glow"), (3.86, "royal_gold"), (4.92, "aegis_cyan_glow"), (6.08, "royal_gold")]:
             b.add("obsidian_matte", torus_part(r_ring, 0.036, 32, 6, [0.0, 0.006, 2.6], axis="y"))
             b.add(r_mat, torus_part(r_ring, 0.018, 32, 6, [0.0, 0.016, 2.6], axis="y"))
-        pangean_glyphs_cyan = []
-        pangean_glyphs_gold = []
+        skerrant_glyphs_cyan = []
+        skerrant_glyphs_gold = []
         for g_i in range(16):
             ga = (g_i / 16.0) * math.pi * 2.0
             gx1, gz1 = math.sin(ga) * 3.36, 2.6 + math.cos(ga) * 3.36
             gx2, gz2 = math.sin(ga + 0.19) * 5.48, 2.6 + math.cos(ga + 0.19) * 5.48
-            pangean_glyphs_cyan.append(box_part([0.08, 0.014, 0.56], [gx1, 0.014, gz1], rot_y=-ga))
-            pangean_glyphs_gold.append(box_part([0.16, 0.014, 0.12], [gx1, 0.015, gz1], rot_y=-ga))
-            pangean_glyphs_gold.append(box_part([0.09, 0.014, 0.68], [gx2, 0.014, gz2], rot_y=-(ga + 0.19)))
-        b.add("aegis_cyan_glow", pangean_glyphs_cyan)
-        b.add("royal_gold", pangean_glyphs_gold)
+            skerrant_glyphs_cyan.append(box_part([0.08, 0.014, 0.56], [gx1, 0.014, gz1], rot_y=-ga))
+            skerrant_glyphs_gold.append(box_part([0.16, 0.014, 0.12], [gx1, 0.015, gz1], rot_y=-ga))
+            skerrant_glyphs_gold.append(box_part([0.09, 0.014, 0.68], [gx2, 0.014, gz2], rot_y=-(ga + 0.19)))
+        b.add("aegis_cyan_glow", skerrant_glyphs_cyan)
+        b.add("royal_gold", skerrant_glyphs_gold)
 
         # 1) Open Ascending Stone Stairwell Portal (`link_14A_to_14B` @ `[-3.85, 1.75, -6.2]` -> `ang = -0.66` pre-flip!)
         st_ang = -0.66

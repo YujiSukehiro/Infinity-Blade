@@ -132,18 +132,18 @@ def discover_kokoro_snapshot() -> Path:
 
 
 def resolve_spoken_script_text(line_spec: dict, lang: str = "en") -> str:
-    """Returns clean dramatic English script by default (`--lang en`), or Skerrant if `--lang pangean`."""
+    """Returns clean dramatic English script by default (`--lang en`), or Skerrant if `--lang skerrant`."""
     if lang.lower().startswith("en"):
         txt = (
             line_spec.get("english")
             or line_spec.get("englishSubtitle")
-            or line_spec.get("pangeanText")
+            or line_spec.get("cantText")
             or ""
         ).strip()
         # Normalize typography dashes so TTS prosody pauses naturally without spelling symbols
         txt = txt.replace(" — ", ", ").replace("—", ", ").replace(" - ", ", ")
         return txt
-    return str(line_spec.get("pangeanText", "")).strip()
+    return str(line_spec.get("cantText", "")).strip()
 
 
 # ============================================================================
@@ -1555,7 +1555,7 @@ def build_split_style_voice_pack(
     return torch.cat([acc_ac, acc_pr], dim=-1)
 
 
-def phonemize_pangean_lines(texts: List[str], language: str = "en-us") -> List[str]:
+def phonemize_skerrant_lines(texts: List[str], language: str = "en-us") -> List[str]:
     EspeakWrapper.set_library(espeakng_loader.get_library_path())
     EspeakWrapper.set_data_path(espeakng_loader.get_data_path())
     cleaned = [
@@ -1606,7 +1606,7 @@ def synthesize_line_calibrated_duration(
     return wav_24k
 
 
-def synthesize_all_pangean_voices(
+def synthesize_all_skerrant_voices(
     engine: str = "kokoro",
     lang: str = "en",
     only_ids: Optional[set] = None,
@@ -1735,7 +1735,7 @@ def synthesize_all_pangean_voices(
         dec_dur = float(line_spec["durationSec"])
         spoken_txt = resolve_spoken_script_text(line_spec, lang=lang)
         espeak_lang = rec.get("espeak_lang", "en-us") if lang.lower().startswith("en") else "it"
-        ipa_str = phonemize_pangean_lines([spoken_txt], language=espeak_lang)[0]
+        ipa_str = phonemize_skerrant_lines([spoken_txt], language=espeak_lang)[0]
         seed = 7000 + idx * 31
 
         if sync_durations:
@@ -1787,7 +1787,7 @@ def synthesize_all_pangean_voices(
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Ebbsworn Studio Neural Voice Forge (Default: English)")
     ap.add_argument("--engine", choices=["chatterbox", "qwen3_tts", "csm", "kokoro"], default="kokoro")
-    ap.add_argument("--lang", choices=["en", "pangean"], default="en", help="Spoken dialogue language (default: en)")
+    ap.add_argument("--lang", choices=["en", "skerrant"], default="en", help="Spoken dialogue language (default: en)")
     ap.add_argument("--only", type=str, default=None, help="Comma-separated VO line IDs")
     ap.add_argument("--voice-ref", type=str, default=None, help="Explicit .wav reference path for zero-shot cloning")
     ap.add_argument("--exaggeration", type=float, default=0.42, help="Chatterbox emotion exaggeration [0..1]")
@@ -1808,7 +1808,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         from tools.forge_audio.weight_tuner import optimize_kokoro_speaker_weights
 
         tuned_packs, tuned_recipes, _ = optimize_kokoro_speaker_weights(save_cache=True)
-        synthesize_all_pangean_voices(
+        synthesize_all_skerrant_voices(
             engine="kokoro",
             lang=args.lang,
             only_ids=only_set,
@@ -1818,7 +1818,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
         return 0
 
-    synthesize_all_pangean_voices(
+    synthesize_all_skerrant_voices(
         engine=args.engine,
         lang=args.lang,
         only_ids=only_set,

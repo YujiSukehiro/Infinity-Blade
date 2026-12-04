@@ -544,8 +544,8 @@ test('3. CutscenePlayer pauses beat timers while <video> buffers over Wi-Fi, loc
     id: 'SCENE_01B_BOARDING',
     preserveLineDurations: true,
     lines: [
-      { voiceId: null, speaker: 'the Keeper', pangean: '', english: 'Enough!', durationSec: 0.32 },
-      { voiceId: null, speaker: 'Renn', pangean: '', english: 'Pilot... keep the roll!', durationSec: 0.32 },
+      { voiceId: null, speaker: 'the Keeper', skerrant: '', english: 'Enough!', durationSec: 0.32 },
+      { voiceId: null, speaker: 'Renn', skerrant: '', english: 'Pilot... keep the roll!', durationSec: 0.32 },
     ],
   });
 
@@ -763,7 +763,7 @@ test('4. All 18 cutscenes (SCENE_01..SCENE_08C) activate native master audio, en
   holdPlayer.playScene({
     id: 'SCENE_04C_BLEACHED',
     hasNativeVideoAudio: false,
-    lines: [{ voiceId: 'custom_wifi_vo', speaker: 'the Keeper', pangean: 'Test', english: 'Test', durationSec: 0.31 }],
+    lines: [{ voiceId: 'custom_wifi_vo', speaker: 'the Keeper', skerrant: 'Test', english: 'Test', durationSec: 0.31 }],
   });
   await new Promise((r) => setTimeout(r, 420));
   assert.equal(completed, false, 'Must NOT chop off opt-out cutscene while WebAudio _activeVoiceSrc is still speaking');

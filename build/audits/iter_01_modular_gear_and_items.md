@@ -102,7 +102,7 @@ Inspecting `docs/reference_standards/gold_03_modular_armor_socket_craft.jpg` dir
 
 1. **Segmented Etched Aegis Rune Glyphs vs Solid Neon Fuller Strip (`build_weapons.py`)**:
    - *Current (`final_scene_04` / `wpn_*`)*: Elemental swords place a single continuous rectangular emissive box (`vein`) down the fuller.
-   - *`gold_03` Standard*: Recessed dark gunmetal fuller (`roughness = 0.38`) contrasted against satin-polished outer razor bevels (`roughness = 0.15`), inlaid with **10–14 discrete angular Pangean/Aegis rune glyph strokes** (`#00E5FF` / elemental emissive) + sculpted winged bronze crossguard (`roughness = 0.26`) + fluted plummet/wheel pommel!
+   - *`gold_03` Standard*: Recessed dark gunmetal fuller (`roughness = 0.38`) contrasted against satin-polished outer razor bevels (`roughness = 0.15`), inlaid with **10–14 discrete angular Skerrant/Aegis rune glyph strokes** (`#00E5FF` / elemental emissive) + sculpted winged bronze crossguard (`roughness = 0.26`) + fluted plummet/wheel pommel!
 2. **`hlm_23` (*Helio Helm*) Grid-Line Elimination & Gothic Fleur-de-Lis Coronets (`build_shields_helms_rings.py`)**:
    - *Current (`final_scene_04`)*: `hlm_23` (*Helio Helm*) picks up faint horizontal brick/plate grid seams from `mat_forged_steel_normal.webp` across its smooth faceless mask; crowned helmets (`hlm_03`, `hlm_08`, `hlm_16`, `hlm_25`, `hlm_26`) use simple 5-sided `cone` spires.
    - *`gold_03` Standard*: Smooth brushed champagne-gold clearcoat on `hlm_23` (`normal_scale = 0.05`, zero horizontal grid lines, `yMin = -0.004m`), and **riveted golden circlet bands topped with sculpted 3-lobed Gothic fleur-de-lis / trefoil crown finials** + raised bronze cruciform visor trim on `hlm_08` / `hlm_26`!

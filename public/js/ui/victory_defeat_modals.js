@@ -297,7 +297,7 @@ export class VictoryDefeatModals {
     const ruleSvg = `
       <div class="ib-filigree-rule${isNegative ? " is-crimson-eclipse" : ""}" data-filigree-divider style="width:min(460px,72vw);" aria-hidden="true">
         <span class="ib-filigree-line"></span>
-        <span class="ib-pangean-filigree-glyph" aria-hidden="true">──❖──</span>
+        <span class="ib-skerrant-filigree-glyph" aria-hidden="true">──❖──</span>
         <svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none">
           <path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="${diamondStroke}" stroke-width="1.2" fill="${diamondFill}"/>
         </svg>

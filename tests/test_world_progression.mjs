@@ -182,7 +182,7 @@ test('3. Skerrant screenplay, verbatim canonical lines & Klatt formant voice_lin
   assert.deepEqual(parsedJson, JSON.parse(JSON.stringify(VOICE_LINES_CATALOG)));
 
   // Canonical Ebb vow
-  assert.equal(VOICE_LINES.vo_03_renn_two_hundred_twelve.pangeanText, 'Two hundred and twelve. Start again.');
+  assert.equal(VOICE_LINES.vo_03_renn_two_hundred_twelve.cantText, 'Two hundred and twelve. Start again.');
   assert.equal(VOICE_LINES.vo_03_renn_two_hundred_twelve.englishSubtitle, 'Two hundred and twelve. Start again.');
 
   // Verbatim the Briner lines

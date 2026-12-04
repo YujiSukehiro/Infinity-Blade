@@ -46,7 +46,7 @@ from tools.forge_audio.voice_forge import (
     broadcast_master_vo,
     build_split_style_voice_pack,
     load_kokoro_model_and_voices,
-    phonemize_pangean_lines,
+    phonemize_skerrant_lines,
 )
 
 
@@ -104,7 +104,7 @@ def optimize_kokoro_speaker_weights(
         role_targets, _ = extract_all_role_target_profiles()
 
     baritone_dir = compute_dark_baritone_manifold_direction(raw_voices)
-    probe_ipa = phonemize_pangean_lines(["Two hundred and twelve. Start again. Today your reign ends!"], language="en-gb")[0]
+    probe_ipa = phonemize_skerrant_lines(["Two hundred and twelve. Start again. Today your reign ends!"], language="en-gb")[0]
 
     tuned_packs: Dict[str, torch.Tensor] = {}
     tuned_recipes: Dict[str, dict] = {}

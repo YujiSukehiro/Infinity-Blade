@@ -1434,7 +1434,7 @@ def build_dragoor_blade(item: dict) -> MultiMatGLBBuilder:
         b.add_mesh(fuller_m, mat_crimson_fuller, crease_deg=36.0)
 
     # 14 Discrete Molten-Ember Skerrant Rune Glyphs + Lateral Magma Vein Ticks inside the Recessed Fuller!
-    for rg in build_etched_pangean_rune_glyphs(ys, x_curve, half_ws, half_ts, length, n_glyphs=14):
+    for rg in build_etched_skerrant_rune_glyphs(ys, x_curve, half_ws, half_ts, length, n_glyphs=14):
         b.add_mesh(rg, mat_ember, crease_deg=30.0)
 
     return b
@@ -1802,7 +1802,7 @@ def build_kraken_dynamo_club(item: dict) -> MultiMatGLBBuilder:
     return b
 
 
-def build_etched_pangean_rune_glyphs(
+def build_etched_skerrant_rune_glyphs(
     ys: np.ndarray,
     x_curve: np.ndarray,
     half_ws: np.ndarray,
@@ -1811,14 +1811,14 @@ def build_etched_pangean_rune_glyphs(
     n_glyphs: int = 12,
 ) -> list[trimesh.Trimesh]:
     """
-    Generates `n_glyphs` discrete angular Pangean/Aegis rune strokes (`gold_03_modular_armor_socket_craft.jpg`)
+    Generates `n_glyphs` discrete angular Skerrant/Aegis rune strokes (`gold_03_modular_armor_socket_craft.jpg`)
     etched along both `+Z` and `-Z` recessed fuller channels!
     Crucially: fuller recessed surface sits at `±(ht * 0.62)`, and each glyph sits at `z ∈ [ht * 0.56, ht * 0.72]`,
     proud of the dark fuller floor (`0.62 * ht`) yet strictly RECESSED inside the outer razor bevel (`1.00 * ht`)
     so `90°` edge-on silhouette views stay 100% pure forged steel with zero protruding neon bars!
     """
     glyphs: list[trimesh.Trimesh] = []
-    # 6 canonical angular Pangean/Norse-SciFi rune stroke templates in normalized `[-1..+1]` fuller cell coords:
+    # 6 canonical angular Skerrant/Norse-SciFi rune stroke templates in normalized `[-1..+1]` fuller cell coords:
     # Each stroke is `(x0, y0, x1, y1, width_frac)`
     rune_templates = [
         # 0: Dagaz / Hourglass X-chevron + vertical stave
@@ -2374,9 +2374,9 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
                 schilt.apply_translation([sgn_l * width * 0.42, 0.112 + ric_h, 0.0])
                 b.add_mesh(schilt, mat_trim, crease_deg=26.0)
 
-        # Discrete angular Pangean/Aegis rune glyphs inlaid inside the recessed fuller (`gold_03` benchmark!)
+        # Discrete angular Skerrant/Aegis rune glyphs inlaid inside the recessed fuller (`gold_03` benchmark!)
         if emi_intensity > 0.05:
-            for rg in build_etched_pangean_rune_glyphs(ys, x_curve, half_ws, half_ts, length, n_glyphs=12):
+            for rg in build_etched_skerrant_rune_glyphs(ys, x_curve, half_ws, half_ts, length, n_glyphs=12):
                 b.add_mesh(rg, mat_emissive, crease_deg=32.0)
             # Element-specific 3D Ricasso Emitter / Crystal / Starburst Silhouette Geometry (`Cycle 14` 6-Element Craft!)
             ht_r0 = float(np.interp(0.155, ys, half_ts))
@@ -2411,7 +2411,7 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
         elif float(pal["metallic"]) > 0.62 and length >= 0.82:
             # Starter & mid-tier forged knightly blades (`wpn_01` Ship's Cutlass, `wpn_09` Articles Signed, `wpn_10` Keelson, `wpn_42` Ricochet)
             # get subtle non-emissive damascene/trim-metal etched Skerrant maker's runes inside the deep fuller!
-            for rg in build_etched_pangean_rune_glyphs(ys, x_curve, half_ws, half_ts, length, n_glyphs=9):
+            for rg in build_etched_skerrant_rune_glyphs(ys, x_curve, half_ws, half_ts, length, n_glyphs=9):
                 b.add_mesh(rg, mat_trim, crease_deg=32.0)
 
     return b

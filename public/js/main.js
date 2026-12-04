@@ -170,29 +170,29 @@ const lines=[];
 for(const beat of cutsceneSpec.beats||[]){if(beat.kind==='dialogue'&&beat.voiceLineId&&VOICE_LINES[beat.voiceLineId]){const vl=VOICE_LINES[beat.voiceLineId];
 const cueOff=typeof beat.cueOffsetSec==='number'&&Number.isFinite(beat.cueOffsetSec)?Math.max(0,beat.cueOffsetSec):0;
 const dur=hasVeoOverride?Math.max(2.0,vl.durationSec??3.0):Number((cueOff+(vl.durationSec??3.0)+CUTSCENE_VO_TAIL_MARGIN_SEC).toFixed(4));
-lines.push(attachBeatChoreo({voiceId:vl.id,speaker:vl.speakerName,pangean:vl.pangeanText,english:vl.englishSubtitle,durationSec:dur,anim:beat.anim||null,},beat
+lines.push(attachBeatChoreo({voiceId:vl.id,speaker:vl.speakerName,skerrant:vl.cantText,english:vl.englishSubtitle,durationSec:dur,anim:beat.anim||null,},beat
 )
 );
 }else if(beat.kind==='diegetic_3d_choice'&&Array.isArray(beat.choices)){const prev=lines[lines.length-1];
-lines.push(attachBeatChoreo({voiceId:null,speaker:prev?.speaker||'',pangean:prev?.pangean||'',english:prev?.english||'Choose your destiny',durationSec:1.8,choices:beat.choices,},beat
+lines.push(attachBeatChoreo({voiceId:null,speaker:prev?.speaker||'',skerrant:prev?.skerrant||'',english:prev?.english||'Choose your destiny',durationSec:1.8,choices:beat.choices,},beat
 )
 );
-}else if(beat.kind==='camera_crane'||beat.kind==='camera_orbit'){lines.push(attachBeatChoreo({voiceId:null,speaker:'',pangean:'',english:'',durationSec:Math.max(1.6,beat.durationSec??2.2),},beat
+}else if(beat.kind==='camera_crane'||beat.kind==='camera_orbit'){lines.push(attachBeatChoreo({voiceId:null,speaker:'',skerrant:'',english:'',durationSec:Math.max(1.6,beat.durationSec??2.2),},beat
 )
 );
-}else if(beat.kind==='gesture'&&(beat.durationSec??0)>0){lines.push(attachBeatChoreo({voiceId:null,speaker:'',pangean:'',english:'',durationSec:Math.max(1.2,beat.durationSec),actor:beat.actor||null,anim:beat.anim||null,},beat
+}else if(beat.kind==='gesture'&&(beat.durationSec??0)>0){lines.push(attachBeatChoreo({voiceId:null,speaker:'',skerrant:'',english:'',durationSec:Math.max(1.2,beat.durationSec),actor:beat.actor||null,anim:beat.anim||null,},beat
 )
 );
 }else if(beat.kind==='action'&&(beat.durationSec??0)>0){const isEarthMoon=cid==='SCENE_08C_DAWN_CAUSEWAY'&&beat.anim==='PostCredits_DawnCauseway_AnotherLightUpTheCoast';
-lines.push(attachBeatChoreo({voiceId:null,speaker:'',pangean:'',english:isEarthMoon?'Another light, further up the coast...':'',durationSec:Math.max(1.1,beat.durationSec),anim:beat.anim||null,},beat
+lines.push(attachBeatChoreo({voiceId:null,speaker:'',skerrant:'',english:isEarthMoon?'Another light, further up the coast...':'',durationSec:Math.max(1.1,beat.durationSec),anim:beat.anim||null,},beat
 )
 );
-}else if(beat.kind==='fade_black'){lines.push(attachBeatChoreo({voiceId:null,speaker:'',pangean:'',english:'',durationSec:Math.max(0.5,beat.durationSec??1.0),},beat
+}else if(beat.kind==='fade_black'){lines.push(attachBeatChoreo({voiceId:null,speaker:'',skerrant:'',english:'',durationSec:Math.max(0.5,beat.durationSec??1.0),},beat
 )
 );
 }
 }
-if(lines.length===0){lines.push({voiceId:null,speaker:'',pangean:'',english:'',durationSec:1.8,});
+if(lines.length===0){lines.push({voiceId:null,speaker:'',skerrant:'',english:'',durationSec:1.8,});
 }
 const allowNative=hasNativeCinemaAudio(cutsceneSpec);
 const alignedLines=cid

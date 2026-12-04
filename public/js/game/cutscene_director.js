@@ -375,13 +375,13 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       cueOffsetSec,
       voiceDurationSec: vl?.durationSec ?? null,
       voTailMarginSec: vl ? Number((durationSec - (cueOffsetSec + vl.durationSec)).toFixed(4)) : null,
-      pangeanText: vl?.pangeanText || '',
+      cantText: vl?.cantText || '',
       englishSubtitle: vl?.englishSubtitle || '',
       thematicCue,
       subtitle:
         canonicalId === 'SCENE_08C_DAWN_CAUSEWAY' && beatIndex === cs.beats.length - 1
           ? 'Another light, further up the coast...'
-          : (vl?.englishSubtitle || vl?.pangeanText || ''),
+          : (vl?.englishSubtitle || vl?.cantText || ''),
       startSec,
       endSec,
       durationSec,
@@ -1003,7 +1003,7 @@ export function compileCinemaVideoBeatSchedule(sceneIdOrSpec) {
       ? (vSub.e ? (vSub.s ? `${vSub.s}: ${vSub.e}` : vSub.e) : '')
       : isEarthMoonReveal
         ? 'Another light, further up the coast...'
-        : (rawVoiceId && VOICE_LINES[rawVoiceId] ? (VOICE_LINES[rawVoiceId].englishSubtitle || VOICE_LINES[rawVoiceId].pangeanText || '') : '');
+        : (rawVoiceId && VOICE_LINES[rawVoiceId] ? (VOICE_LINES[rawVoiceId].englishSubtitle || VOICE_LINES[rawVoiceId].cantText || '') : '');
     const startSec = Number(cursor.toFixed(4));
     const endSec = Number((cursor + dur).toFixed(4));
     cursor = endSec;
@@ -1073,11 +1073,11 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
       null;
 
     let subtitleLine = vl?.englishSubtitle || '';
-    const pangeanLine = vl?.pangeanText || '';
+    const skerrantLine = vl?.cantText || '';
     if (sceneId === 'SCENE_08C_DAWN_CAUSEWAY') {
       subtitleLine = 'Another light, further up the coast... — "Then I\'ll walk."';
-    } else if (!subtitleLine && pangeanLine) {
-      subtitleLine = pangeanLine;
+    } else if (!subtitleLine && skerrantLine) {
+      subtitleLine = skerrantLine;
     } else if (!subtitleLine) {
       subtitleLine = cs.chapterSubtitle;
     }
@@ -1195,7 +1195,7 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
       lightingZoneId: node.lightingZoneId,
       chapterTitle: cs.chapterTitle,
       chapterSubtitle: cs.chapterSubtitle,
-      pangeanLine,
+      skerrantLine,
       subtitleLine,
       keyframeBeat: keyBeat,
       otsCamera: otsSpec,
@@ -1443,13 +1443,13 @@ export function auditAll33VoiceLinesCatalog(voiceLinesJson = null) {
     const isCombatTaunt = tauntSet.has(id);
     if (!inCutscene && !isCombatTaunt) unmappedIds.push(id);
 
-    const displaySubtitle = vl.englishSubtitle || vl.pangeanText || '';
+    const displaySubtitle = vl.englishSubtitle || vl.cantText || '';
     return Object.freeze({
       id,
       audioPath: vl.audioPath,
       speakerProfileId: vl.speakerProfileId,
       durationSec: vl.durationSec,
-      pangeanText: vl.pangeanText,
+      cantText: vl.cantText,
       englishSubtitle: vl.englishSubtitle,
       displaySubtitle,
       klattCueCount: Array.isArray(vl.klattCues) ? vl.klattCues.length : 0,
@@ -1557,9 +1557,9 @@ export class CutsceneDirector {
       beatIndex: -1,
       voiceLineId,
       durationSec: vl.durationSec,
-      pangeanText: vl.pangeanText,
+      cantText: vl.cantText,
       englishSubtitle: vl.englishSubtitle,
-      subtitle: vl.englishSubtitle || vl.pangeanText,
+      subtitle: vl.englishSubtitle || vl.cantText,
       startedAtSec: Number(this.elapsedSec.toFixed(4)),
     });
     return {
@@ -1644,7 +1644,7 @@ export class CutsceneDirector {
         beatIndex: beatSpec.beatIndex,
         voiceLineId: beatSpec.voiceLineId,
         durationSec: beatSpec.durationSec,
-        pangeanText: beatSpec.pangeanText || '',
+        cantText: beatSpec.cantText || '',
         englishSubtitle: beatSpec.englishSubtitle || '',
         subtitle: beatSpec.subtitle,
         startedAtSec: Number(this.elapsedSec.toFixed(4)),

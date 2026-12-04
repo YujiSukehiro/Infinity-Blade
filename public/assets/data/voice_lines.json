@@ -3,7 +3,7 @@
   "defaultSpokenLanguage": "en",
   "language": "English voiceover; Skerrant cant for the wreckers of the Stack",
   "canonicalOath": {
-    "pangean": "Two hundred and twelve. Start again.",
+    "skerrant": "Two hundred and twelve. Start again.",
     "english": "Two hundred and twelve. Start again.",
     "voiceLineId": "vo_03_renn_two_hundred_twelve"
   },
@@ -151,7 +151,7 @@
       "speakerProfileId": "WREN_MATE",
       "speakerName": "Mate of the Patient Wren",
       "english": "Pilot. The chart shows nothing on that bearing. Nothing at all.",
-      "pangeanText": "Pilot. The chart shows nothing on that bearing. Nothing at all.",
+      "cantText": "Pilot. The chart shows nothing on that bearing. Nothing at all.",
       "englishSubtitle": "",
       "durationSec": 4.95,
       "klattCues": [
@@ -463,7 +463,7 @@
       "speakerProfileId": "WRECKER_BARK",
       "speakerName": "Wrecker of the Stack",
       "english": "Wreck-taker. The sea collects its debt.",
-      "pangeanText": "Brask grep. Esk harr korr.",
+      "cantText": "Brask grep. Esk harr korr.",
       "englishSubtitle": "",
       "durationSec": 4.12,
       "klattCues": [
@@ -583,7 +583,7 @@
       "speakerProfileId": "HERO_PILOT",
       "speakerName": "Odalie Renn, the Pilot",
       "english": "Two hundred and twelve. Start again.",
-      "pangeanText": "Two hundred and twelve. Start again.",
+      "cantText": "Two hundred and twelve. Start again.",
       "englishSubtitle": "Two hundred and twelve. Start again.",
       "durationSec": 4.3,
       "klattCues": [
@@ -763,7 +763,7 @@
       "speakerProfileId": "WRECKER_BARK",
       "speakerName": "Wrecker of the Stack",
       "english": "Wreck-taker! Come on, wreck-taker!",
-      "pangeanText": "Brask grep! Ve, brask grep!",
+      "cantText": "Brask grep! Ve, brask grep!",
       "englishSubtitle": "Wreck-taker! Come on, wreck-taker!",
       "durationSec": 4.18,
       "klattCues": [
@@ -883,7 +883,7 @@
       "speakerProfileId": "WRECKER_BARK",
       "speakerName": "Wrecker of the Stack",
       "english": "Flood's coming! The sea sinks you.",
-      "pangeanText": "Vask ve! Dreth thu harr.",
+      "cantText": "Vask ve! Dreth thu harr.",
       "englishSubtitle": "Flood's coming! The sea sinks you.",
       "durationSec": 2.62,
       "klattCues": [
@@ -1003,7 +1003,7 @@
       "speakerProfileId": "WRECKER_BARK",
       "speakerName": "Wrecker of the Stack",
       "english": "No name, no debt!",
-      "pangeanText": "Na-nem, na-korr!",
+      "cantText": "Na-nem, na-korr!",
       "englishSubtitle": "No name, no debt!",
       "durationSec": 2.76,
       "klattCues": [
@@ -1075,7 +1075,7 @@
       "speakerProfileId": "WRECKER_BARK",
       "speakerName": "Wrecker of the Stack",
       "english": "Come, drowned one — give back the salt, give back the blade, and sink!",
-      "pangeanText": "Ve, drenn — esk sal, esk sket, dreth!",
+      "cantText": "Ve, drenn — esk sal, esk sket, dreth!",
       "englishSubtitle": "Come, drowned one — give back the salt, give back the blade, and sink!",
       "durationSec": 5.62,
       "klattCues": [
@@ -1243,7 +1243,7 @@
       "speakerProfileId": "KEEPER_VOICE",
       "speakerName": "The Keeper of the False Light",
       "english": "Come in, drowned one. Have you counted right? You're early. The sea usually takes longer to send the bill.",
-      "pangeanText": "Ve, drenn. Thu tal hael? Ve thu na-thol. Harr esk korr na-ve.",
+      "cantText": "Ve, drenn. Thu tal hael? Ve thu na-thol. Harr esk korr na-ve.",
       "englishSubtitle": "Come in, drowned one. Have you counted right? You're early. The sea usually takes longer to send the bill.",
       "durationSec": 10.02,
       "klattCues": [
@@ -1555,7 +1555,7 @@
       "speakerProfileId": "HERO_PILOT",
       "speakerName": "Odalie Renn, the Pilot",
       "english": "I steered by you. Now I'm steering at you.",
-      "pangeanText": "I steered by you. Now I'm steering at you.",
+      "cantText": "I steered by you. Now I'm steering at you.",
       "englishSubtitle": "I steered by you. Now I'm steering at you.",
       "durationSec": 3.5,
       "klattCues": [
@@ -1795,7 +1795,7 @@
       "speakerProfileId": "KEEPER_VOICE",
       "speakerName": "The Keeper of the False Light",
       "english": "The sea was always going to have them. I only choose where. Eyes to the light!",
-      "pangeanText": "Harr grep kesh-en. Mi tal skar. Orn lum!",
+      "cantText": "Harr grep kesh-en. Mi tal skar. Orn lum!",
       "englishSubtitle": "The sea was always going to have them. I only choose where. Eyes to the light!",
       "durationSec": 6.18,
       "klattCues": [
@@ -1999,7 +1999,7 @@
       "speakerProfileId": "HERO_PILOT",
       "speakerName": "Odalie Renn, the Pilot",
       "english": "Marl is dead. I put her down myself.",
-      "pangeanText": "Marl is dead. I put her down myself.",
+      "cantText": "Marl is dead. I put her down myself.",
       "englishSubtitle": "Marl is dead. I put her down myself.",
       "durationSec": 4.19,
       "klattCues": [
@@ -2191,7 +2191,7 @@
       "speakerProfileId": "KEEPER_VOICE",
       "speakerName": "The Keeper of the False Light",
       "english": "Marl's dead. The Light isn't. What did you think you were killing? A keeper. There is always another keeper.",
-      "pangeanText": "Marl dreth. Lum na-dreth. Thu sket lum? Na — thu sket varn. Varn ve, varn ve.",
+      "cantText": "Marl dreth. Lum na-dreth. Thu sket lum? Na — thu sket varn. Varn ve, varn ve.",
       "englishSubtitle": "Marl's dead. The Light isn't. What did you think you were killing? A keeper. There is always another keeper.",
       "durationSec": 8,
       "klattCues": [
@@ -2563,7 +2563,7 @@
       "speakerProfileId": "KEEPER_VOICE",
       "speakerName": "The Keeper of the False Light",
       "english": "Not one ship I didn't weep for. Not one I'd give back. Down you go — the ebb will hand you up again.",
-      "pangeanText": "Na-esk mi kesh. Dreth, drenn. Vask grep thu, thol esk thu.",
+      "cantText": "Na-esk mi kesh. Dreth, drenn. Vask grep thu, thol esk thu.",
       "englishSubtitle": "Not one ship I didn't weep for. Not one I'd give back. Down you go — the ebb will hand you up again.",
       "durationSec": 7.94,
       "klattCues": [
@@ -2839,7 +2839,7 @@
       "speakerProfileId": "KEEPER_VOICE",
       "speakerName": "The Keeper of the False Light",
       "english": "It'll want trimming by morning. Somebody will. Tend it, or break it.",
-      "pangeanText": "Lum korr varn. Varn dreth, varn ve. Grep lum — na-grep lum.",
+      "cantText": "Lum korr varn. Varn dreth, varn ve. Grep lum — na-grep lum.",
       "englishSubtitle": "It'll want trimming by morning. Somebody will. Tend it, or break it.",
       "durationSec": 7.07,
       "klattCues": [
@@ -3115,7 +3115,7 @@
       "speakerProfileId": "KEEPER_VOICE",
       "speakerName": "The Keeper of the False Light",
       "english": "False light, true light: light. Lift the crown. There — a ship is already altering course toward you. Count them as they come, Keeper. You won't need the names any more.",
-      "pangeanText": "Lum valm, lum hael, lum. Grep orn-dol. Kesh ve harr. Tal thu kesh-en, varn. Na-nem thu.",
+      "cantText": "Lum valm, lum hael, lum. Grep orn-dol. Kesh ve harr. Tal thu kesh-en, varn. Na-nem thu.",
       "englishSubtitle": "False light, true light: light. Lift the crown. There — a ship is already altering course toward you. Count them as they come, Keeper. You won't need the names any more.",
       "durationSec": 15.3,
       "klattCues": [
@@ -3535,7 +3535,7 @@
       "speakerProfileId": "HERO_PILOT",
       "speakerName": "Odalie Renn, the Pilot",
       "english": "It's warm. Of course it's warm.",
-      "pangeanText": "It's warm. Of course it's warm.",
+      "cantText": "It's warm. Of course it's warm.",
       "englishSubtitle": "It's warm. Of course it's warm.",
       "durationSec": 3.46,
       "klattCues": [
@@ -3691,7 +3691,7 @@
       "speakerProfileId": "KEEPER_VOICE",
       "speakerName": "The Keeper of the False Light",
       "english": "Hands off the Light! Back to the sea, drowned one!",
-      "pangeanText": "Na-grep lum! Esk harr, drenn!",
+      "cantText": "Na-grep lum! Esk harr, drenn!",
       "englishSubtitle": "Hands off the Light! Back to the sea, drowned one!",
       "durationSec": 3.26,
       "klattCues": [
@@ -3823,7 +3823,7 @@
       "speakerProfileId": "KEEPER_VOICE",
       "speakerName": "The Keeper of the False Light",
       "english": "Break the lens... the Light does not sink. Look down, drowned one. Look below.",
-      "pangeanText": "Sket lum... lum na-dreth. Orn skar, drenn. Orn thol.",
+      "cantText": "Sket lum... lum na-dreth. Orn skar, drenn. Orn thol.",
       "englishSubtitle": "Break the lens... the Light does not sink. Look down, drowned one. Look below.",
       "durationSec": 6.49,
       "klattCues": [
@@ -4051,7 +4051,7 @@
       "speakerProfileId": "TALLYWIFE_VOICE",
       "speakerName": "Isaude Pell, the Tallywife",
       "english": "Lot two-thirteen. One pilot, water-damaged. Do I hear an opening bid?",
-      "pangeanText": "Tal: drenn varn, harr sal. Korr?",
+      "cantText": "Tal: drenn varn, harr sal. Korr?",
       "englishSubtitle": "",
       "durationSec": 2.76,
       "klattCues": [
@@ -4195,7 +4195,7 @@
       "speakerProfileId": "WINDLASS_VOICE",
       "speakerName": "Hob Capstan, the Windlass",
       "english": "Ebb... flood... ebb...",
-      "pangeanText": "Thol... vask... thol...",
+      "cantText": "Thol... vask... thol...",
       "englishSubtitle": "",
       "durationSec": 3.09,
       "klattCues": [
@@ -4267,7 +4267,7 @@
       "speakerProfileId": "BRINER_VOICE",
       "speakerName": "The Briner",
       "english": "You're carrying a piece of it, aren't you?",
-      "pangeanText": "Thu grep sket lum, na?",
+      "cantText": "Thu grep sket lum, na?",
       "englishSubtitle": "You're carrying a piece of it, aren't you?",
       "durationSec": 3.18,
       "klattCues": [
@@ -4387,7 +4387,7 @@
       "speakerProfileId": "HERO_PILOT",
       "speakerName": "Odalie Renn, the Pilot",
       "english": "What are you keeping down here?",
-      "pangeanText": "What are you keeping down here?",
+      "cantText": "What are you keeping down here?",
       "englishSubtitle": "What are you keeping down here?",
       "durationSec": 3.23,
       "klattCues": [
@@ -4567,7 +4567,7 @@
       "speakerProfileId": "BRINER_VOICE",
       "speakerName": "The Briner",
       "english": "What the Court can't sell, I keep in salt. The sea doesn't give back, and neither do I. That shard has seen you, and you can't count what it saw. Come on, then — one of us goes in the cask.",
-      "pangeanText": "Sal grep drenn-en. Harr na-esk, mi na-esk. Sket lum orn thu — na-tal thu. Ve, drenn — dreth thu, dreth mi.",
+      "cantText": "Sal grep drenn-en. Harr na-esk, mi na-esk. Sket lum orn thu — na-tal thu. Ve, drenn — dreth thu, dreth mi.",
       "englishSubtitle": "What the Court can't sell, I keep in salt. The sea doesn't give back, and neither do I. That shard has seen you, and you can't count what it saw. Come on, then — one of us goes in the cask.",
       "durationSec": 8.28,
       "klattCues": [
@@ -5071,7 +5071,7 @@
       "speakerProfileId": "BELLMAN_VOICE",
       "speakerName": "Fathom Nine, the Bellman",
       "english": "Nine bells.",
-      "pangeanText": "Dol dol dol — dol dol dol — dol dol dol.",
+      "cantText": "Dol dol dol — dol dol dol — dol dol dol.",
       "englishSubtitle": "",
       "durationSec": 3.63,
       "klattCues": [
@@ -5287,7 +5287,7 @@
       "speakerProfileId": "CANTOR_VOICE",
       "speakerName": "Mistress Evenlode, the Cantor",
       "english": "A true eye, pilot. You held your course all the way down.",
-      "pangeanText": "Hael orn, varn. Thu ve skar-thol.",
+      "cantText": "Hael orn, varn. Thu ve skar-thol.",
       "englishSubtitle": "A true eye, pilot. You held your course all the way down.",
       "durationSec": 4.95,
       "klattCues": [
@@ -5443,7 +5443,7 @@
       "speakerProfileId": "HERO_PILOT",
       "speakerName": "Odalie Renn, the Pilot",
       "english": "That stalk. What is it?",
-      "pangeanText": "That stalk. What is it?",
+      "cantText": "That stalk. What is it?",
       "englishSubtitle": "That stalk. What is it?",
       "durationSec": 2.82,
       "klattCues": [
@@ -5563,7 +5563,7 @@
       "speakerProfileId": "CANTOR_VOICE",
       "speakerName": "Mistress Evenlode, the Cantor",
       "english": "We don't lure ships. We only tell you where it's feeding. The Court built its house around the mouth.",
-      "pangeanText": "Na-ve mi kesh-en. Mi tal skar: lum grep. Varn-en kesh skar orn.",
+      "cantText": "Na-ve mi kesh-en. Mi tal skar: lum grep. Varn-en kesh skar orn.",
       "englishSubtitle": "We don't lure ships. We only tell you where it's feeding. The Court built its house around the mouth.",
       "durationSec": 6.01,
       "klattCues": [
@@ -5887,7 +5887,7 @@
       "speakerProfileId": "HERO_PILOT",
       "speakerName": "Odalie Renn, the Pilot",
       "english": "Give it a name.",
-      "pangeanText": "Give it a name.",
+      "cantText": "Give it a name.",
       "englishSubtitle": "Give it a name.",
       "durationSec": 1.57,
       "klattCues": [
@@ -6007,7 +6007,7 @@
       "speakerProfileId": "CANTOR_VOICE",
       "speakerName": "Mistress Evenlode, the Cantor",
       "english": "It has no name. It is an eye, and the sea is its hand. I sing it the bearing it wants, and it gives the Reach slack water in return. An honest debt.",
-      "pangeanText": "Na-nem lum. Lum orn, harr grep. Mi dol lum: mi tal, lum esk. Hael korr.",
+      "cantText": "Na-nem lum. Lum orn, harr grep. Mi dol lum: mi tal, lum esk. Hael korr.",
       "englishSubtitle": "It has no name. It is an eye, and the sea is its hand. I sing it the bearing it wants, and it gives the Reach slack water in return. An honest debt.",
       "durationSec": 8.39,
       "klattCues": [
@@ -6379,7 +6379,7 @@
       "speakerProfileId": "HERO_PILOT",
       "speakerName": "Odalie Renn, the Pilot",
       "english": "Two hundred and twelve went down on your bearing. I answer for them.",
-      "pangeanText": "Two hundred and twelve went down on your bearing. I answer for them.",
+      "cantText": "Two hundred and twelve went down on your bearing. I answer for them.",
       "englishSubtitle": "Two hundred and twelve went down on your bearing. I answer for them.",
       "durationSec": 4.51,
       "klattCues": [
@@ -6739,7 +6739,7 @@
       "speakerProfileId": "CANTOR_VOICE",
       "speakerName": "Mistress Evenlode, the Cantor",
       "english": "Then read my flags, pilot. Some of them are true.",
-      "pangeanText": "Orn mi grep-en, varn. Hael... valm.",
+      "cantText": "Orn mi grep-en, varn. Hael... valm.",
       "englishSubtitle": "Then read my flags, pilot. Some of them are true.",
       "durationSec": 4.3,
       "klattCues": [
@@ -6895,7 +6895,7 @@
       "speakerProfileId": "CANTOR_VOICE",
       "speakerName": "Mistress Evenlode, the Cantor",
       "english": "Cut it, then... there is always another light, further up the coast...",
-      "pangeanText": "Sket lum... skar-harr lum ve...",
+      "cantText": "Sket lum... skar-harr lum ve...",
       "englishSubtitle": "Cut it, then... there is always another light, further up the coast...",
       "durationSec": 4.01,
       "klattCues": [
@@ -7027,7 +7027,7 @@
       "speakerProfileId": "HERO_PILOT",
       "speakerName": "Odalie Renn, the Pilot",
       "english": "Then I'll walk.",
-      "pangeanText": "Then I'll walk.",
+      "cantText": "Then I'll walk.",
       "englishSubtitle": "Then I'll walk.",
       "durationSec": 2.45,
       "klattCues": [

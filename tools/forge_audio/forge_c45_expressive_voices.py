@@ -716,7 +716,7 @@ def train_stage1_expressive_prosody_predictor(model, raw_voices: dict, steps: in
     import torch
     import torch.nn as nn
     import torch.nn.functional as F
-    from tools.forge_audio.voice_forge import phonemize_pangean_lines
+    from tools.forge_audio.voice_forge import phonemize_skerrant_lines
 
     t0 = time.perf_counter()
     for p in model.parameters():
@@ -751,7 +751,7 @@ def train_stage1_expressive_prosody_predictor(model, raw_voices: dict, steps: in
     ]
     cached_inputs = []
     for emo_name, txt, lg, vp, tgt_st_std, tgt_n_std in probes:
-        ipa = phonemize_pangean_lines([txt], language=lg)[0]
+        ipa = phonemize_skerrant_lines([txt], language=lg)[0]
         ids = [model.vocab[ch] for ch in ipa if ch in model.vocab][:508]
         ref_idx = min(max(len(ids) - 1, 0), 509)
         s_pr0 = raw_voices[vp][ref_idx, :, 128:].float().detach()
@@ -904,7 +904,7 @@ def train_stage2_per_role_decoders(
     import torch.nn as nn
     import torch.nn.functional as F
     from tools.forge_audio.audio_critic import load_audio_mono
-    from tools.forge_audio.voice_forge import phonemize_pangean_lines
+    from tools.forge_audio.voice_forge import phonemize_skerrant_lines
     from tools.forge_audio.weight_tuner import compute_dark_baritone_manifold_direction
 
     t0 = time.perf_counter()
@@ -947,7 +947,7 @@ def train_stage2_per_role_decoders(
         ref_wav, _ = load_audio_mono(WORKSPACE_ROOT / cfg["ref_wav"], target_sr=MODEL_SR, max_sec=8.0)
         spec_targets = _extract_multiscale_actor_targets(ref_wav, MODEL_SR)
 
-        ipa = phonemize_pangean_lines([cfg["probe_text"]], language=cfg["espeak_lang"])[0]
+        ipa = phonemize_skerrant_lines([cfg["probe_text"]], language=cfg["espeak_lang"])[0]
         ids = [mdl.vocab[ch] for ch in ipa if ch in mdl.vocab][:508]
         ref_idx = min(max(len(ids) - 1, 0), 509)
         b_ac = ac_init[ref_idx].detach().clone()
@@ -1255,10 +1255,10 @@ def synthesize_expressive_utterance_24k(
     seed: int,
 ) -> "np.ndarray":
     import torch
-    from tools.forge_audio.voice_forge import phonemize_pangean_lines
+    from tools.forge_audio.voice_forge import phonemize_skerrant_lines
 
     cfg = ROLE_EXPRESSIVE_CONFIGS[role_id]
-    ipa = phonemize_pangean_lines([script], language=cfg["espeak_lang"])[0]
+    ipa = phonemize_skerrant_lines([script], language=cfg["espeak_lang"])[0]
     ids = [role_model.vocab[ch] for ch in ipa if ch in role_model.vocab][:508]
     if not ids:
         ids = [role_model.vocab.get("a", 43)]

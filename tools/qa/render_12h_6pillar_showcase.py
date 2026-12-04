@@ -313,7 +313,7 @@ def main() -> None:
     c6 = decorate_pillar_cell(
         c6,
         "PILLAR 06",
-        "100% PLAYABLE STORY, 18 CUTSCENES & 33 PANGEAN VOS",
+        "100% PLAYABLE STORY, 18 CUTSCENES & 33 SKERRANT VOS",
         f"BLIND CRITIC: {overall_critic:.2f}/100",
         f"6/6 Story Routes (Endings A/B/C, BL -1..-10, NG+0..5, 15-Wave Survivor & 6-Foe PvP) • Plate 04: {plate_scores[4]:.2f}/100",
     )
@@ -324,7 +324,7 @@ def main() -> None:
         ("PILLAR_03_EXTERIOR_SKY_SUNSET_PUDDLES", c3),
         ("PILLAR_04_MODULAR_ARMORS_BACK_SCABBARD", c4),
         ("PILLAR_05_UI_GAMEPAD_ACCESSIBILITY", c5),
-        ("PILLAR_06_STORY_CUTSCENES_PANGEAN_VO", c6),
+        ("PILLAR_06_STORY_CUTSCENES_SKERRANT_VO", c6),
     ]
 
     # 3. Assemble 3840 x 1620 UHD 3x2 Master Showcase Sheet

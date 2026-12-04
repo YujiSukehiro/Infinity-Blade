@@ -132,7 +132,7 @@ from tools.forge_audio.voice_forge import (
     JSON_PATH,
     OUT_DIR as VO_OUT_DIR,
     resolve_spoken_script_text,
-    synthesize_all_pangean_voices,
+    synthesize_all_skerrant_voices,
 )
 
 
@@ -202,7 +202,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.stage in ("all", "vo"):
         t_vo = time.perf_counter()
         print("\n--- [Stage 1/3] Synthesizing 33/33 Dramatic English Campaign VO Lines (Zero Ring-Mod) ---")
-        vo_results = synthesize_all_pangean_voices(
+        vo_results = synthesize_all_skerrant_voices(
             engine=args.voice_engine,
             lang="en",
             only_ids=only_set,

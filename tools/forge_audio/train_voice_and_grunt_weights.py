@@ -360,7 +360,7 @@ def optimize_kokoro_speaker_and_lora_weights(steps_per_role: int = 14) -> dict:
         broadcast_master_vo,
         build_split_style_voice_pack,
         load_kokoro_model_and_voices,
-        phonemize_pangean_lines,
+        phonemize_skerrant_lines,
     )
     from tools.forge_audio.weight_tuner import (
         compute_dark_baritone_manifold_direction,
@@ -386,7 +386,7 @@ def optimize_kokoro_speaker_and_lora_weights(steps_per_role: int = 14) -> dict:
         target_prof = role_targets[role_id]
         role_spec = ROLE_REFERENCE_SPECS[role_id]
         probe_txt = ROLE_TRAINING_PROBES[role_id]
-        ipa = phonemize_pangean_lines([probe_txt], language=base_rec.get("espeak_lang", "en-gb"))[0]
+        ipa = phonemize_skerrant_lines([probe_txt], language=base_rec.get("espeak_lang", "en-gb"))[0]
         ids = [model.vocab[ch] for ch in ipa if ch in model.vocab][:508]
         ref_idx = min(max(len(ids) - 1, 0), 509)
 
@@ -1135,7 +1135,7 @@ def stage_ab_candidates(staging_dir: Path, tf_eng=None, skip_grunts: bool = Fals
         apply_dark_fantasy_dsp,
         encode_m4a_with_verified_tp,
         load_kokoro_model_and_voices,
-        phonemize_pangean_lines,
+        phonemize_skerrant_lines,
         resolve_spoken_script_text,
         synthesize_line_calibrated_duration,
     )
@@ -1158,7 +1158,7 @@ def stage_ab_candidates(staging_dir: Path, tf_eng=None, skip_grunts: bool = Fals
         cid = sp["id"]
         role = sp["role"]
         rec = tuned_recipes[role]
-        ipa = phonemize_pangean_lines([sp["text"]], language=rec.get("espeak_lang", "en-gb"))[0]
+        ipa = phonemize_skerrant_lines([sp["text"]], language=rec.get("espeak_lang", "en-gb"))[0]
         w24 = kokoro.synthesize_ipa(
             ipa,
             tuned_sd[role].float(),
@@ -1238,7 +1238,7 @@ def stage_ab_candidates(staging_dir: Path, tf_eng=None, skip_grunts: bool = Fals
         dec_dur = float(ln["durationSec"])
         rec = copy.deepcopy(tuned_recipes[prof_id])
         spoken_txt = resolve_spoken_script_text(ln, lang="en")
-        ipa_str = phonemize_pangean_lines([spoken_txt], language=rec.get("espeak_lang", "en-gb"))[0]
+        ipa_str = phonemize_skerrant_lines([spoken_txt], language=rec.get("espeak_lang", "en-gb"))[0]
 
         wav_24k = synthesize_line_calibrated_duration(
             kokoro,

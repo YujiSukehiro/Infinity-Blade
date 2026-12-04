@@ -328,7 +328,7 @@ test("2. UIManager mounts all 14 Ebbsworn screens/views, Store badges, Arena 6-F
       id: "SCENE_04A_LANTERN_FIRST",
       chapterTitle: "THE LANTERN",
       chapterSubtitle: "SABETH MARL, KEEPER OF THE FALSE LIGHT",
-      lines: [{ voiceId: "vo_03_renn_two_hundred_twelve", speaker: "Renn", pangean: "Two hundred and twelve. Start again.", english: "Two hundred and twelve. Start again.", durationSec: 9.0 }],
+      lines: [{ voiceId: "vo_03_renn_two_hundred_twelve", speaker: "Renn", skerrant: "Two hundred and twelve. Start again.", english: "Two hundred and twelve. Start again.", durationSec: 9.0 }],
     },
   });
   const csHtml = ui.cutscenePlayer.el.allHtmlText();
@@ -830,9 +830,9 @@ test("7. Cycle 13 6-Element Floating Damage Badges (+Elem / RESISTED), .is-dodge
       chapterTitle: "THE LANTERN",
       chapterSubtitle: "SABETH MARL, KEEPER OF THE FALSE LIGHT",
       lines: [
-        { voiceId: "vo_01", speaker: "the Keeper", pangean: "Anlath!", english: "Step forward, Sacrifice.", durationSec: 9.0 },
-        { voiceId: "vo_02", speaker: "Renn", pangean: "Two hundred and twelve. Start again.", english: "Two hundred and twelve. Start again.", durationSec: 9.0 },
-        { voiceId: "vo_03", speaker: "the Keeper", pangean: "Nolo!", english: "Then die as he did!", durationSec: 9.0 },
+        { voiceId: "vo_01", speaker: "the Keeper", skerrant: "Anlath!", english: "Step forward, Sacrifice.", durationSec: 9.0 },
+        { voiceId: "vo_02", speaker: "Renn", skerrant: "Two hundred and twelve. Start again.", english: "Two hundred and twelve. Start again.", durationSec: 9.0 },
+        { voiceId: "vo_03", speaker: "the Keeper", skerrant: "Nolo!", english: "Then die as he did!", durationSec: 9.0 },
       ],
     },
   });
@@ -2487,7 +2487,7 @@ test("21. Cycle 27 Semantic ARIA Landmarks, Zero Unlabeled Buttons Across All 14
           autoMusic: false,
           scene: {
             id: "SCENE_02_FIRST_EBB",
-            lines: [{ voiceId: "vow_01", pangean: "Two hundred and twelve. Start again.", english: "Two hundred and twelve. Start again.", durationSec: 5 }],
+            lines: [{ voiceId: "vow_01", skerrant: "Two hundred and twelve. Start again.", english: "Two hundred and twelve. Start again.", durationSec: 5 }],
           },
         }),
     },

@@ -65,7 +65,7 @@ to{transform:rotate(360deg)}
 .ib-filigree-line.is-right{background:linear-gradient(90deg,rgba(238,196,98,0.88) 0%,rgba(107,228,255,0.45) 70%,transparent 100%)}
 .ib-filigree-diamond{width:14px;height:8px;flex-shrink:0}
 .ib-subtitle-text{font-family:var(--ib-font-serif);font-weight:600;font-size:clamp(0.98rem,2.0vw,1.32rem);letter-spacing:0.02em;color:#f4dfa6;text-align:center;line-height:1.32;margin:4px 0;text-shadow:0 2px 4px #000,0 0 12px rgba(0,0,0,0.98)}
-.ib-subtitle-pangean{font-family:var(--ib-font-ui);font-size:0.72rem;letter-spacing:0.10em;color:#9edcff;opacity:0.88;margin-top:3px;margin-bottom:0;text-shadow:0 1px 4px #000}
+.ib-subtitle-skerrant{font-family:var(--ib-font-ui);font-size:0.72rem;letter-spacing:0.10em;color:#9edcff;opacity:0.88;margin-top:3px;margin-bottom:0;text-shadow:0 1px 4px #000}
 .ib-skip-pill{pointer-events:auto;cursor:pointer;background:rgba(16,26,40,0.88);border:1.5px solid var(--ib-shield-soft);color:#ffffff;font-family:var(--ib-font-display);font-weight:800;font-size:0.82rem;letter-spacing:0.1em;padding:6px 15px;border-radius:999px}
 .ib-chapter-plate{position:absolute;top:calc(var(--safe-top) + 10px);left:var(--safe-left);z-index:25;max-width:min(372px,38vw);padding:7px 18px 8px 12px;border-left:2.5px solid var(--ib-gold-bright);background:linear-gradient( 90deg,rgba(5,10,18,0.90) 0%,rgba(7,13,24,0.68) 66%,rgba(5,10,18,0) 100% );box-shadow:-2px 0 12px rgba(238,196,98,0.28);display:flex;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:none;animation:ibChapterPlateFade 3.4s cubic-bezier(0.22,1,0.36,1) forwards}
 @keyframes ibChapterPlateFade{0%{opacity:0;transform:translateX(-10px)}
@@ -387,8 +387,8 @@ to{transform:rotate(360deg)}
 .ib-victory-slot-row{display:grid;gap:2px;padding:2px 4px;border-radius:4px}
 .ib-victory-slot-row.is-just-mastered{background:linear-gradient(90deg,rgba(56,40,10,0.56) 0%,rgba(24,48,28,0.52) 100%);border:1px solid rgba(255,224,125,0.62)}
 .ib-victory-mastered-badge{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:linear-gradient(180deg,#ffe999 0%,#d49a2a 100%);color:#1c1102;font-family:var(--ib-font-display);font-weight:900;font-size:0.62rem;letter-spacing:0.06em;box-shadow:0 0 10px rgba(255,218,104,0.72)}
-.ib-pangean-filigree-glyph{font-size:0.64rem;letter-spacing:0.06em;color:#eec462;opacity:0.92}
-.ib-filigree-rule.is-crimson-eclipse .ib-pangean-filigree-glyph{color:#ff6e7a}
+.ib-skerrant-filigree-glyph{font-size:0.64rem;letter-spacing:0.06em;color:#eec462;opacity:0.92}
+.ib-filigree-rule.is-crimson-eclipse .ib-skerrant-filigree-glyph{color:#ff6e7a}
 .ib-filigree-rule.is-crimson-eclipse .ib-filigree-line{background:linear-gradient(90deg,transparent 0%,rgba(255,84,96,0.45) 30%,rgba(255,168,120,0.88) 100%)}
 .ib-filigree-rule.is-crimson-eclipse .ib-filigree-line.is-right{background:linear-gradient(90deg,rgba(255,168,120,0.88) 0%,rgba(255,84,96,0.45) 70%,transparent 100%)}
 .ib-ebb-card-vignette.is-negative-eclipse{background:radial-gradient(circle at 50% 44%,rgba(92,12,22,0.58) 0%,rgba(24,4,10,0.88) 58%,rgba(4,2,6,0.97) 100%)}
@@ -481,10 +481,10 @@ to{transform:rotate(360deg)}
 .ib-ui-root[data-colorblind-mode="TRITANOPIA"] .ib-stab-reticle{border-color:#CC79A7;box-shadow:0 0 22px rgba(204,121,167,0.94),inset 0 0 14px rgba(255,255,255,0.72)}
 .ib-ui-root[data-subtitle-size="LARGE"] .ib-letterbox-bottom,.ib-ui-root[data-subtitle-size="LARGE"] .ib-subtitle-ribbon{width:min(780px,78vw);padding:9px 28px 10px}
 .ib-ui-root[data-subtitle-size="LARGE"] .ib-subtitle-text{font-size:clamp(1.225rem,2.5vw,1.65rem);line-height:1.3}
-.ib-ui-root[data-subtitle-size="LARGE"] .ib-subtitle-pangean{font-size:0.90rem}
+.ib-ui-root[data-subtitle-size="LARGE"] .ib-subtitle-skerrant{font-size:0.90rem}
 @media (max-height:395px){.ib-ui-root[data-subtitle-size="LARGE"] .ib-letterbox-bottom,.ib-ui-root[data-subtitle-size="LARGE"] .ib-subtitle-ribbon{width:min(580px,84vw);padding:6px 20px 7px}
 .ib-ui-root[data-subtitle-size="LARGE"] .ib-subtitle-text{font-size:clamp(1.06rem,2.35vw,1.28rem);line-height:1.22}
-.ib-ui-root[data-subtitle-size="LARGE"] .ib-subtitle-pangean{font-size:0.78rem}
+.ib-ui-root[data-subtitle-size="LARGE"] .ib-subtitle-skerrant{font-size:0.78rem}
 }
 .ib-ui-root[data-reduced-motion-scale="0.5"] .ib-radial-btn.is-ready,.ib-ui-root[data-reduced-motion-scale="0.5"] .ib-blue-path-ring,.ib-ui-root[data-reduced-motion-scale="0.5"] .ib-diamond-medallion,.ib-ui-root[data-reduced-motion-scale="0.5"] .ib-shield-btn.is-critical-fracture,.ib-ui-root[data-reduced-motion-scale="0.5"] .ib-hp-track.is-boss-enraged{animation-duration:2.6s !important}
 .ib-ui-root[data-reduced-motion-scale="0.0"] .ib-radial-btn.is-ready,.ib-ui-root[data-reduced-motion-scale="0.0"] .ib-blue-path-ring,.ib-ui-root[data-reduced-motion-scale="0.0"] .ib-diamond-medallion,.ib-ui-root[data-reduced-motion-scale="0.0"] .ib-shield-btn.is-critical-fracture,.ib-ui-root[data-reduced-motion-scale="0.0"] .ib-hp-track.is-boss-enraged,.ib-ui-root[data-reduced-motion-scale="0.0"] .ib-hp-fill-foe.is-boss-enraged,.ib-ui-root[data-reduced-motion-scale="0.0"] .ib-exp-sp-badge,.ib-ui-root[data-reduced-motion-scale="0.0"] .ib-victory-rank-seal{animation:none !important;transition:none !important}

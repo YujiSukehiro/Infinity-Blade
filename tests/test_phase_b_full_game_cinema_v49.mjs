@@ -347,7 +347,7 @@ test("2. Pure-action/camera/fade beats render empty subtitles with zero titleCar
   assert.equal(player.el.querySelector(".ib-subtitle-text")?.textContent, "");
   player.advanceBeat();
   assert.match(player.el.querySelector(".ib-subtitle-text")?.textContent || "", /there is always another light/i);
-  assert.match(player.el.querySelector(".ib-subtitle-pangean")?.textContent || "", /skar-harr lum ve/i);
+  assert.match(player.el.querySelector(".ib-subtitle-skerrant")?.textContent || "", /skar-harr lum ve/i);
   player.advanceBeat();
   assert.match(player.el.querySelector(".ib-subtitle-text")?.textContent || "", /Then I'll walk/i);
   player.advanceBeat();
