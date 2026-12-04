@@ -180,6 +180,20 @@ function readAccessorTyped(json, binBuffer, accessorIndex) {
   return out;
 }
 
+/**
+ * Animation sampler output as floats. glTF 2.0 allows rotation (and weights) outputs stored as normalized
+ * BYTE / SHORT (install_character.py quantises rotations to normalized SHORT); they are decoded to [-1, 1] here
+ * exactly as three's GLTFLoader does (max(v / 32767, -1)).
+ */
+function readAnimationOutput(json, binBuffer, accessorIndex) {
+  const raw = readAccessorTyped(json, binBuffer, accessorIndex), acc = json.accessors[accessorIndex];
+  if (!acc.normalized || acc.componentType === 5126) return raw;
+  const div = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 }[acc.componentType] || 1;
+  const out = new Float32Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = Math.max(raw[i] / div, -1);
+  return out;
+}
+
 function generateFlatTangents(positions, normals) {
   const vCount = positions.length / 3, out = new Float32Array(vCount * 4);
   for (let i = 0; i < vCount; i++) {
@@ -312,7 +326,7 @@ export function parseGLB(arrayBuffer, baseUrl = "") {
   });
   const animations = (json.animations || []).map((anim, aIdx) => {
     const samplers = (anim.samplers || []).map((s) => ({
-      input: readAccessorTyped(json, binChunk, s.input), output: readAccessorTyped(json, binChunk, s.output), interpolation: s.interpolation || "LINEAR",
+      input: readAccessorTyped(json, binChunk, s.input), output: readAnimationOutput(json, binChunk, s.output), interpolation: s.interpolation || "LINEAR",
     }));
     let duration = 0;
     for (const s of samplers) if (s.input.length > 0 && s.input[s.input.length - 1] > duration) duration = s.input[s.input.length - 1];

@@ -1431,11 +1431,19 @@ playBestClip(hero,cam.isWalkingRail
 :['Idle_Exploration','Idle_Combat'],{loop:true,speed:1.0,restart:false}
 );
 }
+/** New-cast body (enemies_db castModelPath, installed by tools/character_contract/install_cast.py) unless ?cast=0. */
+_resolveFoeModelPath(dbFoe,foeId){if(this._castEnabled!==false&&dbFoe?.castModelPath)return dbFoe.castModelPath;
+return dbFoe?.modelPath||`assets/models/characters/${foeId}.glb`;
+}
 async _spawnAdditionalFoeInstance(foeId,position=[0,0,-2.2],disarmStage=0,faceTarget=[0,0,1.8]){const dbFoe=getFoeById(foeId)||getFoeById('foe_09');
-const modelPath=dbFoe?.modelPath||`assets/models/characters/${foeId}.glb`;
-const foeAsset=await this._safeLoadGLB(modelPath);
+let modelPath=this._resolveFoeModelPath(dbFoe,foeId);
+let foeAsset=await this._safeLoadGLB(modelPath);
+if(!foeAsset&&modelPath!==dbFoe?.modelPath&&dbFoe?.modelPath){modelPath=dbFoe.modelPath;
+foeAsset=await this._safeLoadGLB(modelPath);
+}
 const foeInst=this.renderer.spawnInstance(foeAsset);
 foeInst.foeId=foeId;
+foeInst._castBody=Boolean(dbFoe?.castModelPath&&modelPath===dbFoe.castModelPath);
 if(!foeInst.url)foeInst.url=foeAsset?.url||modelPath;
 const yaw=computeYawFacing(position,faceTarget);
 const rotFacePlayer=Quat.setAxisAngle(Quat.create(),[0,1,0],yaw);
@@ -1518,6 +1526,9 @@ if(this.combatFSM&&typeof this.combatFSM.getDuelPerformanceReport==='function'){
 return null;
 }
 async _syncFoeWeaponAttachment(foeInst,dbFoe,disarmStage=0){if(!foeInst||!dbFoe)return;
+// new-cast bodies carry their own weapon and shield in the body mesh (the sockets still drive hits and trails)
+if(foeInst._castBody){foeInst.attachEquipment?.('weapon',null);foeInst.attachEquipment?.('shield',null);foeInst.attachEquipment?.('helmet',null);foeInst.attachEquipment?.('offhand',null);return;
+}
 if(dbFoe.rigClass==='RIG_D_GIANT'&&dbFoe.id!=='foe_25'){const weaponStage=getGiantWeaponStage(disarmStage);
 this._lastGiantWeaponStage=weaponStage;
 this.renderer?.setFoeWeaponStage?.(weaponStage);
@@ -1560,6 +1571,7 @@ async boot({searchParams=null}={}){const params=searchParams instanceof URLSearc
 :(globalThis.location?.search||'')
 );
 this._bootSearchParams=params;
+this._castEnabled=params.get('cast')!=='0';
 // Secret Spring Tide route: the prologue is unloseable unless the player arms the
 // old 'die to the Reeve' secret with ?springtide=1 (or settings.secretSpringTideRoute).
 this._springTideRouteArmed=params.get('springtide')==='1'||this.settings?.secretSpringTideRoute===true;
@@ -1694,7 +1706,7 @@ return[armSpec?.modelPath||`assets/models/equipment/hero_${eq.armor || 'arm_01'}
 }
 _collectFoeLoadoutPaths(foeId){if(!foeId)return[];
 const dbFoe=getFoeById(foeId)||getFoeById('foe_09');
-const urls=[dbFoe?.modelPath||`assets/models/characters/${foeId}.glb`];
+const urls=[this._resolveFoeModelPath(dbFoe,foeId)];
 const eq=dbFoe?.equipment||{};
 for(const itemId of[eq.weaponId,eq.offhandWeaponId,eq.shieldId]){if(!itemId)continue;
 const spec=getEffectiveItemSpec(itemId)||ITEMS_BY_ID[itemId];

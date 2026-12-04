@@ -217,7 +217,7 @@ def save_crop(src_arr, dec_arr, yx, path: Path):
     Image.fromarray(pair).resize((pair.shape[1] * 2, s * 2), Image.NEAREST).save(path, "JPEG", quality=92)
 
 
-def convert(src: Path, dst: Path, crops_dir: Path) -> dict:
+def convert(src: Path, dst: Path, crops_dir: Path, reduce_anim: bool = True, quantize: bool = True) -> dict:
     import numpy as np  # noqa: PLC0415
     from PIL import Image  # noqa: PLC0415
     js, bin_ = read_glb(src)
@@ -278,9 +278,208 @@ def convert(src: Path, dst: Path, crops_dir: Path) -> dict:
             if sp:
                 sp["indices"]["bufferView"] = view_map[sp["indices"]["bufferView"]]
                 sp["values"]["bufferView"] = view_map[sp["values"]["bufferView"]]
-    js.setdefault("asset", {})["generator"] = (js["asset"].get("generator", "") + " + install_character.py webp").strip()
+    if reduce_anim:
+        views, report["animation"] = reduce_animations(js, views, quantize_rotations=quantize)
+    js.setdefault("asset", {})["generator"] = (js["asset"].get("generator", "") + " + install_character.py webp"
+                                               + (" + key reduction" if reduce_anim else "")).strip()
     report["bytes"] = write_glb(js, views, dst)
     return report
+
+
+# ---- animation key reduction ---------------------------------------------------------------------------------------------
+ROT_TOL_DEG = 0.48         # per dropped key, local to its bone; + normalized-SHORT quantisation stays <= 0.5 deg
+POS_TOL_M = 0.001          # largest translation change a dropped key may cause (1 mm)
+SCALE_TOL = 0.001          # largest scale change a dropped key may cause
+_NCOMP = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
+_CT = {5126: ("<f4", 4), 5122: ("<i2", 2), 5120: ("i1", 1), 5123: ("<u2", 2), 5121: ("u1", 1), 5125: ("<u4", 4)}
+
+
+def read_accessor(js, views, ai):
+    import numpy as np  # noqa: PLC0415
+    a = js["accessors"][ai]
+    dt, size = _CT[a["componentType"]]
+    n = _NCOMP[a["type"]]
+    bv = js["bufferViews"][a["bufferView"]]
+    raw = views[a["bufferView"]]
+    stride = bv.get("byteStride") or size * n
+    off = a.get("byteOffset", 0)
+    if stride == size * n:
+        arr = np.frombuffer(raw, dtype=dt, count=a["count"] * n, offset=off).reshape(a["count"], n)
+    else:
+        arr = np.stack([np.frombuffer(raw, dtype=dt, count=n, offset=off + i * stride) for i in range(a["count"])])
+    arr = arr.astype(np.float64)
+    if a.get("normalized") and a["componentType"] != 5126:
+        arr = np.maximum(arr / {5120: 127, 5121: 255, 5122: 32767, 5123: 65535}[a["componentType"]], -1.0)
+    return arr
+
+
+def _slerp(q0, q1, t):
+    import numpy as np  # noqa: PLC0415
+    d = float(np.dot(q0, q1))
+    if d < 0:
+        q1, d = -q1, -d
+    if d > 0.9995:
+        r = q0 + t * (q1 - q0)
+        return r / np.linalg.norm(r)
+    th = math.acos(min(1.0, d))
+    s0, s1 = math.sin((1 - t) * th), math.sin(t * th)
+    return (s0 * q0 + s1 * q1) / math.sin(th)
+
+
+def _qang_deg(a, b):
+    import numpy as np  # noqa: PLC0415
+    d = abs(float(np.dot(a, b)) / (np.linalg.norm(a) * np.linalg.norm(b)))
+    return math.degrees(2 * math.acos(min(1.0, d)))
+
+
+def reduce_keys(times, vals, path):
+    """Greedy LINEAR key reduction: from each kept key, extend the segment while every skipped key is reproduced
+    within tolerance by interpolating the segment's ends. Returns the kept indices (first and last always kept)."""
+    n = len(times)
+    if n <= 2:
+        return list(range(n))
+    tol = ROT_TOL_DEG if path == "rotation" else POS_TOL_M if path == "translation" else SCALE_TOL
+
+    def err(i, j, k):
+        t = (times[k] - times[i]) / max(1e-9, times[j] - times[i])
+        if path == "rotation":
+            return _qang_deg(_slerp(vals[i], vals[j], t), vals[k])
+        return float(np.linalg.norm(vals[i] + t * (vals[j] - vals[i]) - vals[k]))
+
+    import numpy as np  # noqa: PLC0415
+    keep, i = [0], 0
+    while i < n - 1:
+        j = i + 1
+        while j + 1 < n and all(err(i, j + 1, k) <= tol for k in range(i + 1, j + 1)):
+            j += 1
+        keep.append(j)
+        i = j
+    return keep
+
+
+def reduce_animations(js, views, quantize_rotations=True):
+    """Drop redundant animation keys (ROT_TOL_DEG / POS_TOL_M / SCALE_TOL per key) and store rotations as normalized
+    SHORT (glTF 2.0 core; decoded by three's GLTFLoader and by gltf_loader.js readAnimationOutput). Rewrites the
+    animation accessors into fresh buffer views; returns (views, report)."""
+    import numpy as np  # noqa: PLC0415
+    anims = js.get("animations", [])
+    if not anims:
+        return views, {"keysBefore": 0, "keysAfter": 0}
+    used_elsewhere = set()
+    for m in js.get("meshes", []):
+        for pr in m.get("primitives", []):
+            used_elsewhere.update(pr.get("attributes", {}).values())
+            if pr.get("indices") is not None:
+                used_elsewhere.add(pr["indices"])
+            for tg in pr.get("targets", []):
+                used_elsewhere.update(tg.values())
+    for sk in js.get("skins", []):
+        if sk.get("inverseBindMatrices") is not None:
+            used_elsewhere.add(sk["inverseBindMatrices"])
+    before = after = 0
+    worst = {"rotation": 0.0, "translation": 0.0, "scale": 0.0}
+    new_bytes = []          # (accessor dict, bytes)
+    input_cache = {}        # bytes of a time array -> accessor index (identical key times shared)
+    for an in anims:
+        tgt_path = {ch["sampler"]: ch["target"].get("path") for ch in an["channels"]}
+        for si, smp in enumerate(an["samplers"]):
+            path = tgt_path.get(si)
+            if smp.get("interpolation", "LINEAR") != "LINEAR" or path not in ("rotation", "translation", "scale"):
+                continue
+            if smp["input"] in used_elsewhere or smp["output"] in used_elsewhere:
+                continue
+            t = read_accessor(js, views, smp["input"])[:, 0]
+            v = read_accessor(js, views, smp["output"])
+            if path == "rotation":
+                v = v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-12)
+                for k in range(1, len(v)):          # one hemisphere, so slerp between kept keys takes the same path
+                    if np.dot(v[k], v[k - 1]) < 0:
+                        v[k] = -v[k]
+            keep = reduce_keys(t, v, path)
+            before += len(t)
+            after += len(keep)
+            tk, vk = t[keep].astype("<f4"), v[keep]
+            # measured error of the kept set against every original key (after quantisation)
+            if path == "rotation" and quantize_rotations:
+                qi = np.clip(np.round(vk * 32767), -32767, 32767).astype("<i2")
+                vq = np.maximum(qi.astype(np.float64) / 32767, -1.0)
+                out_bytes, comp, norm = qi.tobytes(), 5122, True
+            else:
+                vq = vk.astype("<f4").astype(np.float64)
+                out_bytes, comp, norm = vk.astype("<f4").tobytes(), 5126, False
+            for k in range(len(t)):
+                j = int(np.searchsorted(tk, t[k], side="right"))
+                lo, hi = max(0, j - 1), min(len(tk) - 1, j)
+                a = 0.0 if hi == lo else (t[k] - tk[lo]) / max(1e-9, tk[hi] - tk[lo])
+                if path == "rotation":
+                    e = _qang_deg(_slerp(vq[lo], vq[hi], a), v[k])
+                else:
+                    e = float(np.linalg.norm(vq[lo] + a * (vq[hi] - vq[lo]) - v[k]))
+                worst[path] = max(worst[path], e)
+            tb = tk.tobytes()
+            if tb in input_cache:
+                smp["input"] = input_cache[tb]
+            else:
+                acc = {"componentType": 5126, "count": len(tk), "type": "SCALAR", "min": [float(tk[0])], "max": [float(tk[-1])]}
+                new_bytes.append((acc, tb))
+                smp["input"] = ("new", len(new_bytes) - 1)
+                input_cache[tb] = smp["input"]
+            acc = {"componentType": comp, "count": len(tk), "type": "VEC4" if path == "rotation" else "VEC3"}
+            if norm:
+                acc["normalized"] = True
+            new_bytes.append((acc, out_bytes))
+            smp["output"] = ("new", len(new_bytes) - 1)
+    # append new accessors / views, then drop accessors and views nothing references any more
+    base_acc = len(js["accessors"])
+    for k, (acc, b) in enumerate(new_bytes):
+        acc["bufferView"] = len(views)
+        js["bufferViews"].append({"buffer": 0, "byteOffset": 0, "byteLength": len(b)})
+        views.append(b)
+        js["accessors"].append(acc)
+    for an in anims:
+        for smp in an["samplers"]:
+            for key in ("input", "output"):
+                if isinstance(smp[key], tuple):
+                    smp[key] = base_acc + smp[key][1]
+    used_acc = set(used_elsewhere)
+    for an in anims:
+        for smp in an["samplers"]:
+            used_acc.update((smp["input"], smp["output"]))
+    acc_map, new_accs = {}, []
+    for i, a in enumerate(js["accessors"]):
+        if i in used_acc:
+            acc_map[i] = len(new_accs)
+            new_accs.append(a)
+    js["accessors"] = new_accs
+    for m in js.get("meshes", []):
+        for pr in m.get("primitives", []):
+            pr["attributes"] = {k: acc_map[v] for k, v in pr["attributes"].items()}
+            if pr.get("indices") is not None:
+                pr["indices"] = acc_map[pr["indices"]]
+            if pr.get("targets"):
+                pr["targets"] = [{k: acc_map[v] for k, v in tg.items()} for tg in pr["targets"]]
+    for sk in js.get("skins", []):
+        if sk.get("inverseBindMatrices") is not None:
+            sk["inverseBindMatrices"] = acc_map[sk["inverseBindMatrices"]]
+    for an in anims:
+        for smp in an["samplers"]:
+            smp["input"], smp["output"] = acc_map[smp["input"]], acc_map[smp["output"]]
+    used_views = {a["bufferView"] for a in js["accessors"] if "bufferView" in a} | {im["bufferView"] for im in js.get("images", []) if "bufferView" in im}
+    view_map, nv, nbv = {}, [], []
+    for i, b in enumerate(views):
+        if i in used_views:
+            view_map[i] = len(nv)
+            nv.append(b)
+            nbv.append(js["bufferViews"][i])
+    js["bufferViews"] = nbv
+    for coll in ("accessors", "images"):
+        for o in js.get(coll, []):
+            if "bufferView" in o:
+                o["bufferView"] = view_map[o["bufferView"]]
+    rep = {"keysBefore": before, "keysAfter": after, "rotTolDeg": ROT_TOL_DEG, "posTolM": POS_TOL_M, "scaleTol": SCALE_TOL,
+           "rotationsQuantized": "normalized SHORT" if quantize_rotations else None,
+           "worstKeyError": {"rotationDeg": round(worst["rotation"], 4), "translationM": round(worst["translation"], 6), "scale": round(worst["scale"], 6)}}
+    return nv, rep
 
 
 # ---- targets -------------------------------------------------------------------------------------------------------------
@@ -299,7 +498,8 @@ def fighter_entries():
 
 
 def guess_target(glb: Path):
-    stem = re.sub(r"_v\d+_animated$|_animated$|_rigged$", "", glb.stem)
+    stem = re.sub(r"_on_.*$", "", glb.stem)               # <clip source>_on_<mesh>_rigged[_skinfix]_animated
+    stem = re.sub(r"_v\d+_animated$|_animated$|_rigged$", "", stem)
     for fid, name, mp in fighter_entries():
         if slug(name.split(",")[0]) == stem:
             return fid, name, mp
@@ -322,6 +522,8 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--budget-mib", type=float, default=3.5, help="target size; >10%% over blocks the install")
     ap.add_argument("--out-dir", type=Path, default=ROOT / "build" / "character_install")
+    ap.add_argument("--no-key-reduction", action="store_true", help="keep every animation key (and float rotations)")
+    ap.add_argument("--no-quantize", action="store_true", help="reduce keys but keep rotations as floats")
     a = ap.parse_args()
     if not a.glb.is_file():
         print(f"no such file: {a.glb}", file=sys.stderr)
@@ -339,7 +541,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as td:
         conv = Path(td) / f"{target or name}.glb"
         try:
-            rep = convert(a.glb, conv, work)
+            rep = convert(a.glb, conv, work, reduce_anim=not a.no_key_reduction, quantize=not a.no_quantize)
         except Exception as exc:  # noqa: BLE001 - reported as a failure of this file
             summary.update(ok=False, stage="convert", errors=[str(exc)])
             (work / "report.json").write_text(json.dumps(summary, indent=1))
