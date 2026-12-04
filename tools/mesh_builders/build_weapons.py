@@ -83,6 +83,8 @@ sys.path.insert(0, str(WORKSPACE / "tools"))
 
 CATALOG_PATH = WORKSPACE / "public" / "assets" / "data" / "items_catalog.json"
 EQUIP_OUT_DIR = WORKSPACE / "public" / "assets" / "models" / "equipment"
+# texture URIs are relative to the .glb: equipment/ sits two folders under assets/, cast/weapons/ four
+TEX_URI_PREFIX = "../../textures/"
 CAST_WEAPONS_PATH = Path(__file__).resolve().parent / "cast_weapons.json"
 CAST_WEAPONS_OUT_DIR = WORKSPACE / "public" / "assets" / "models" / "characters" / "cast" / "weapons"
 ICONS_OUT_DIR = WORKSPACE / "public" / "assets" / "ui" / "icons"
@@ -292,10 +294,10 @@ class MultiMatGLBBuilder:
             nrm_info = None
             if mspec.tex_set:
                 if mspec.use_albedo_tex:
-                    t_alb = get_tex_idx(f"../../textures/{mspec.tex_set}_albedo.webp")
+                    t_alb = get_tex_idx(f"{TEX_URI_PREFIX}{mspec.tex_set}_albedo.webp")
                     alb_info = pygltflib.TextureInfo(index=t_alb)
-                t_orm = get_tex_idx(f"../../textures/{mspec.tex_set}_orm.webp")
-                t_nrm = get_tex_idx(f"../../textures/{mspec.tex_set}_normal.webp")
+                t_orm = get_tex_idx(f"{TEX_URI_PREFIX}{mspec.tex_set}_orm.webp")
+                t_nrm = get_tex_idx(f"{TEX_URI_PREFIX}{mspec.tex_set}_normal.webp")
                 orm_info = pygltflib.TextureInfo(index=t_orm)
                 nrm_info = pygltflib.NormalMaterialTexture(index=t_nrm, scale=float(mspec.normal_scale))
 
@@ -2848,6 +2850,8 @@ def main() -> None:
     if args.cast:
         # a cast foe keeps its enemies_db weapon item (combat class, audio, element); only the model it holds is its own:
         # the base item's recipe + meshShape, the shape the forge animated the body around (character_specs weapons)
+        global TEX_URI_PREFIX
+        TEX_URI_PREFIX = "../../../../textures/"
         by_id = {w["id"]: w for w in weapons}
         out_dir = CAST_WEAPONS_OUT_DIR
         out_dir.mkdir(parents=True, exist_ok=True)
