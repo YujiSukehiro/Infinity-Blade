@@ -203,6 +203,7 @@ const registryVideoFile=cid?MEDIA_REGISTRY.cutscenes[cid]?.video?.file:null;
 const videoUrl=cutsceneSpec.videoUrl||(registryVideoFile&&registryVideoFile!==`assets/video/cutscenes/${cid}.mp4`?registryVideoFile:null);
 return{id:cutsceneSpec.id,title:rawTitle||cutsceneSpec.id,musicTrack:cutsceneSpec.musicTrack||null,...(typeof cutsceneSpec.hasNativeVideoAudio==='boolean'?{hasNativeVideoAudio:cutsceneSpec.hasNativeVideoAudio}:{}),...(videoUrl?{videoUrl}:{}),lines:alignedLines,};
 }
+export const TITLE_SHOT=Object.freeze({heroPos:[0.75,0,0.8],heroFaces:[0.75,0,1.8],eye:[-0.45,1.3,3.75],target:[-0.45,1.1,-6.0],fovDeg:48});
 export const ARENA_MULTIPLAYER_FOES=MP_PLAYABLE_FOES;
 export {CAREER_STATS_STORAGE_PREFIX};
 export function normalizeCareerStats(raw=null,slot=null){const src=raw&&typeof raw==='object'?raw:{};
@@ -1919,11 +1920,16 @@ this.renderer.clearScene();
 this.renderer.setZoneByNode('NODE_01');
 this._syncEbbAtmosphere('NODE_01');
 await this._spawnArenaForNode('NODE_01',CASTLE_NODES.NODE_01.modelPath);
-await this.spawnEquippedKnight([0,0,0.8],null,[0,0,1.8]);
+// Title shot: Renn facing the camera on the right third with the Shingle and the Stack behind her, and
+// the camera well back from her (inside the panorama arena's safe camera volume) so the wordmark sits over sky.
+const titleHeroPos=TITLE_SHOT.heroPos;
+await this.spawnEquippedKnight(titleHeroPos,null,TITLE_SHOT.heroFaces);
 if(this.sceneActors.hero)this.sceneActors.hero.visible=true;
-this.renderer.camera.setCombatAnchors([0,0,0.8],[0,0,-2.5]);
-this.renderer.camera.turntableYawDeg=24;
-this.renderer.camera.setState(CAMERA_STATES.CHARACTER_TURNTABLE,{snap:true});
+this.renderer.camera.setCombatAnchors(titleHeroPos,[0,0,-2.5]);
+Vec3.copy(this.renderer.camera.cutsceneEye,TITLE_SHOT.eye);
+Vec3.copy(this.renderer.camera.cutsceneTarget,TITLE_SHOT.target);
+this.renderer.camera.cutsceneFov=TITLE_SHOT.fovDeg;
+this.renderer.camera.setState(CAMERA_STATES.CUTSCENE_SHOT,{snap:true});
 this.renderer.camera.update(0.001);
 this._driveLoadingScreen(true,{title:'EBBSWORN',subtitle:'TRIMMING THE LAMP',progressPct:85,});
 await this._finalizeSceneLoadAndWarmGPUAsync();

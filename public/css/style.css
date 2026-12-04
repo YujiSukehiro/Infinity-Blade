@@ -49,7 +49,7 @@ to{transform:rotate(360deg)}
 .eb-splash-sub{margin-top:10px;font-size:0.85rem;letter-spacing:0.22em;color:var(--eb-bevel-gold)}
 .eb-title-layout{position:absolute;inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 16px}
 .eb-title-topbar{width:100%;display:flex;justify-content:space-between;align-items:center}
-.eb-title-logo-img{width:min(52vw,480px);max-height:30dvh;object-fit:contain;filter:drop-shadow(0 10px 26px rgba(0,0,0,0.92))}
+.eb-title-wordmark{width:min(64vw,560px);max-height:34dvh;display:flex;justify-content:center;pointer-events:none;filter:drop-shadow(0 8px 22px rgba(20,24,26,0.95))}.eb-title-wordmark-svg{width:100%;height:auto;max-height:34dvh}.eb-title-layout.is-tap-to-start{cursor:pointer;pointer-events:auto}.eb-title-logo-img{width:min(52vw,480px);max-height:30dvh;object-fit:contain;filter:drop-shadow(0 10px 26px rgba(0,0,0,0.92))}
 .eb-tap-start-prompt{pointer-events:auto;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;gap:5px;font-family:var(--eb-font-display);font-weight:900;font-size:clamp(1.02rem,2.1vw,1.42rem);letter-spacing:0.18em;color:var(--eb-gold-bright);padding:9px 34px;background:linear-gradient(90deg,transparent 0%,rgba(6,11,20,0.80) 20%,rgba(6,11,20,0.86) 80%,transparent 100%);text-shadow:0 2px 12px rgba(0,0,0,0.98),0 0 18px rgba(238,196,98,0.35);animation:ebPulseAlpha 1.75s ease-in-out infinite}
 @keyframes ebPulseAlpha{0%,100%{opacity:1.0;transform:scale(1.0)}
 50%{opacity:0.56;transform:scale(0.988)}

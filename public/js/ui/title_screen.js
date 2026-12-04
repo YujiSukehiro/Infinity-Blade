@@ -141,19 +141,13 @@ export class TitleScreen {
 
     topbar.append(achBtn, rightSlotWrap);
 
-    // Center engraved EBBSWORN Logo
-    const logo = doc.createElement("img");
-    logo.className = "eb-title-logo-img";
-    if (
-      typeof deviceAssetStore.bindImageElement === "function" &&
-      typeof logo.addEventListener === "function"
-    ) {
-      deviceAssetStore.bindImageElement(logo, "assets/ui/title_logo.png");
-    } else {
-      logo.src = deviceAssetStore.resolveAssetUrlSync("assets/ui/title_logo.png");
-    }
-    logo.alt = "EBBSWORN";
-
+    // Center EBBSWORN wordmark, drawn from text in the page (no image asset): salt letters engraved on tar,
+    // a verdigris tide line and the one tallow point of the Light (bible section 7 palette).
+    const logo = doc.createElement("div");
+    logo.className = "eb-title-wordmark";
+    logo.setAttribute("role", "img");
+    logo.setAttribute("aria-label", "EBBSWORN");
+    logo.innerHTML = buildEbbswornWordmarkSVG();
     // Bottom Tap-to-Start OR Update 1.3 Mode Selector Bar
     const bottomWrap = doc.createElement("div");
     if (!this.modeSelectExpanded) {
@@ -176,12 +170,19 @@ export class TitleScreen {
           <span class="eb-filigree-line is-right"></span>
         </div>
       `;
-      tapStart.addEventListener("click", () => {
+      const startFromTap = (ev) => {
+        // the whole screen starts the game, except the top bar's own buttons and save controls
+        const t = ev?.target;
+        if (t && typeof t.closest === "function" && t.closest(".eb-title-topbar, button, input, label, a, select")) return;
+        if (this.modeSelectExpanded) return;
         this.audio?.unlockAudio?.();
         this.audio?.playSFX?.("ui_engage_duel");
         this.modeSelectExpanded = true;
         this._render();
-      });
+      };
+      tapStart.addEventListener("click", startFromTap);
+      layout.addEventListener("click", startFromTap);
+      layout.classList.add("is-tap-to-start");
       bottomWrap.appendChild(tapStart);
     } else {
       const modeBar = doc.createElement("div");
@@ -229,6 +230,30 @@ export class TitleScreen {
     this.el?.remove();
     this.el = null;
   }
+}
+
+/** EBBSWORN wordmark as inline SVG text. Palette: Tar #14181A, Verdigris #4FA08B, Salt #E9E4D4, Sea-glass #8FD3C8, Tallow #F2C14E (the Light only). */
+export function buildEbbswornWordmarkSVG() {
+  const serif = "Copperplate, 'Copperplate Gothic', Optima, 'Iowan Old Style', Palatino, Georgia, serif";
+  return `<svg class="eb-title-wordmark-svg" viewBox="0 0 640 176" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="ebWmSalt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4F0E4"/><stop offset="0.55" stop-color="#E9E4D4"/><stop offset="1" stop-color="#B9B4A4"/>
+    </linearGradient>
+    <radialGradient id="ebWmLight" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#F2C14E" stop-opacity="1"/><stop offset="0.35" stop-color="#F2C14E" stop-opacity="0.55"/><stop offset="1" stop-color="#F2C14E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="320" cy="20" r="18" fill="url(#ebWmLight)"/>
+  <circle cx="320" cy="20" r="3.2" fill="#F2C14E"/>
+  <path d="M320 26 L320 40" stroke="#4FA08B" stroke-width="1.4"/>
+  <text x="320" y="104" text-anchor="middle" font-family="${serif}" font-size="76" font-weight="700" letter-spacing="10"
+    fill="url(#ebWmSalt)" stroke="#14181A" stroke-width="5" paint-order="stroke" stroke-linejoin="round">EBBSWORN</text>
+  <path d="M40 126 C 90 116, 130 136, 180 126 S 270 116, 320 126 S 410 136, 460 126 S 550 116, 600 126" fill="none" stroke="#4FA08B" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M110 138 C 150 131, 180 145, 220 138 M420 138 C 460 131, 490 145, 530 138" fill="none" stroke="#4FA08B" stroke-opacity="0.55" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="320" y="164" text-anchor="middle" font-family="${serif}" font-size="17" letter-spacing="7" fill="#8FD3C8"
+    stroke="#14181A" stroke-width="3" paint-order="stroke">TWO HUNDRED AND TWELVE NAMES</text>
+</svg>`;
 }
 
 function escapeHtml(str) {
