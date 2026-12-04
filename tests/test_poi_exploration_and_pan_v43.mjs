@@ -491,14 +491,14 @@ test('3. Selecting Loot, Wooden Chest, Tide Door, Branching Route, or Duel POIs 
   await game.enterNode('NODE_14A');
   const pois14A = getNodeExplorationPOIs('NODE_14A', game.slot);
   assert.ok(pois14A.some((p) => p.category === POI_CATEGORIES.VANTAGE));
-  assert.ok(pois14A.some((p) => p.category === POI_CATEGORIES.LOOT && p.subKind === 'obelisk'));
-  const obeliskNode = uiRoot.querySelector('[data-loot-id="obelisk_14a"]');
-  assert.ok(obeliskNode);
-  obeliskNode.click();
+  assert.ok(pois14A.some((p) => p.category === POI_CATEGORIES.LOOT && p.subKind === 'tide_door'));
+  const tideDoorNode = uiRoot.querySelector('[data-loot-id="tide_door_14a"]');
+  assert.ok(tideDoorNode);
+  tideDoorNode.click();
   assert.equal(game.isGuidedWalking, true);
-  assert.equal(game.slot.obeliskUnlocked, false);
+  assert.equal(game.slot.tideDoorOpen, false);
   game.advanceTime(2.0);
-  assert.equal(game.slot.obeliskUnlocked, true);
+  assert.equal(game.slot.tideDoorOpen, true);
 
   game.destroy();
 });

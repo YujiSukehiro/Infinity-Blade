@@ -178,7 +178,7 @@ def main() -> None:
     img_sig12 = Image.open(PREVIEWS_DIR / "iter24_hero_12_signature_actions_sheet.png").convert("RGB")
     img_8way = Image.open(PREVIEWS_DIR / "iter19_8way_directional_slashes_sheet.png").convert("RGB")
     img_disarm = Image.open(PREVIEWS_DIR / "iter20_dual_wield_and_giant_disarm_sheet.png").convert("RGB")
-    img_live02 = Image.open(PREVIEWS_DIR / "iter13_live_02_citadel_architecture.png").convert("RGB")
+    img_live02 = Image.open(PREVIEWS_DIR / "iter13_live_02_garrow_architecture.png").convert("RGB")
     img_4atmo = Image.open(PREVIEWS_DIR / "iter26_ebb_4atmospheres_sheet.png").convert("RGB")
     img_live03 = Image.open(PREVIEWS_DIR / "iter13_live_03_store_portrait.png").convert("RGB")
     img_mod9 = Image.open(PREVIEWS_DIR / "iter17_hero_9armors_turntable.png").convert("RGB")

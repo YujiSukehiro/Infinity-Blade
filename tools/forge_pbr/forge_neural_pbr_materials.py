@@ -365,7 +365,7 @@ NEURAL_MATERIAL_SPECS: List[NeuralMaterialSpec] = [
         luma_target=(0.48, 1.14),
     ),
     NeuralMaterialSpec(
-        name="mat_scifi_rebirth_ceramic",
+        name="mat_scifi_root_vault_ceramic",
         kind="ceramic",
         seed=4717,
         prompt=(
@@ -803,7 +803,7 @@ def synthesize_source_canvas_for_spec(
         return base, None, None, None, "flux2_circular_vae_damascus_steel"
 
     if spec.name == "mat_royal_gold_filigree":
-        dth = np.asarray(Image.open(AI_TEX_DIR / "deathless_gold_platinum_trim.jpg").convert("RGB"), dtype=np.uint8)
+        dth = np.asarray(Image.open(AI_TEX_DIR / "lamp_court_gold_platinum_trim.jpg").convert("RGB"), dtype=np.uint8)
         dh, dw, _ = dth.shape
         # Extract ONLY the pure sculpted baroque acanthus gold scrollwork (`0.506..0.618`), ZERO sci-fi M-stripes!
         scroll_band = dth[int(dh * 0.506) : int(dh * 0.618), :]
@@ -869,13 +869,13 @@ def synthesize_source_canvas_for_spec(
         base = refine_through_circular_flux2_vae(flux_vae, device, np.clip(bone_rgb, 0, 255).astype(np.uint8), 0.76)
         return base, nrm_pl, rgh_pl, None, "flux2_circular_vae_bone_chitin"
 
-    if spec.name == "mat_scifi_rebirth_ceramic":
-        dth = np.asarray(Image.open(AI_TEX_DIR / "deathless_gold_platinum_trim.jpg").convert("RGB"), dtype=np.uint8)
+    if spec.name == "mat_scifi_root_vault_ceramic":
+        dth = np.asarray(Image.open(AI_TEX_DIR / "lamp_court_gold_platinum_trim.jpg").convert("RGB"), dtype=np.uint8)
         dh, dw, _ = dth.shape
         ceramic_band = dth[int(dh * 0.008) : int(dh * 0.108), :]
         quilted_c = efros_freeman_toroidal_quilt(ceramic_band, out_size=1024, tile_size=96, overlap=28, seed=spec.seed)
         base = refine_through_circular_flux2_vae(flux_vae, device, quilted_c, 0.76)
-        return base, None, None, None, "flux2_circular_vae_rebirth_ceramic"
+        return base, None, None, None, "flux2_circular_vae_root_vault_ceramic"
 
     raise ValueError(f"Unhandled spec: {spec.name}")
 

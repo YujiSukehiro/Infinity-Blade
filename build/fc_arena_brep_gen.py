@@ -160,7 +160,7 @@ for i in range(8):
     rose_disc = rose_disc.cut(c1).cut(c2)
 store["rose_window_tracery_v"], store["rose_window_tracery_f"] = tessellate(rose_disc, 0.17, 0.52)
 
-# 7. Industrial Rebirth Bay Spotlight Can + 16-Hole Perforated Flange Shroud (`step_234_shot_1` & `step_246_shot_2`)
+# 7. Industrial Root Bay Spotlight Can + 16-Hole Perforated Flange Shroud (`step_234_shot_1` & `step_246_shot_2`)
 can_outer = Part.makeCylinder(0.68, 1.35, V(0.0, 0.0, 0.0), V(0.0, -1.0, 0.0))
 can_inner = Part.makeCylinder(0.56, 0.55, V(0.0, -0.88, 0.0), V(0.0, -1.0, 0.0))
 can_yoke = Part.makeBox(1.56, 0.95, 0.18, V(-0.78, -0.75, -0.09)).cut(
@@ -239,7 +239,7 @@ for z_s in (-0.26, 0.16):
     )
     groove = Part.makeBox(0.045, 0.78, 0.10, V(-0.0225, 0.48, z_s))
     ob_shaft = ob_shaft.cut(ring_cut).cut(groove)
-store["obelisk_body_v"], store["obelisk_body_f"] = tessellate(ob_shaft, 0.018, 0.16)
+store["tide_door_body_v"], store["tide_door_body_f"] = tessellate(ob_shaft, 0.018, 0.16)
 
 # 12. Boolean-Hollowed Barrel-Vault Chest Hull (`prop_chest_wooden.glb` & `prop_chest_ornate.glb`)
 c_base = Part.makeBox(1.00, 0.46, 0.64, V(-0.50, 0.06, -0.32))

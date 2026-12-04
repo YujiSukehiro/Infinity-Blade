@@ -655,7 +655,7 @@ test("4. Full Tutorial arc pre-warms masters, suppresses duplicate track_01, fir
   assert.equal(game.phase, "CUTSCENE");
   assert.equal(game.activeCutsceneCompiled?.id, "SCENE_01B_BOARDING");
 
-  // Complete Execution -> Ebb 1 Card (450ms track_02 + citadel_wind, background pre-warm of SCENE_02_FIRST_EBB + track_05)
+  // Complete Execution -> Ebb 1 Card (450ms track_02 + garrow_wind, background pre-warm of SCENE_02_FIRST_EBB + track_05)
   game.ui.emit("CUTSCENE_COMPLETE", {});
   await new Promise((r) => setTimeout(r, 35));
   assert.equal(game.ui.activeScreen, UI_SCREENS.EBB_CARD);

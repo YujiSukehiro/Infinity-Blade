@@ -6,7 +6,7 @@ Renders 4 high-definition 1280x720 (2x2 SSAA = 2560x1440 internal) frames matchi
 + `CameraChoreographer` (`camera_rails.js`) + AI Equirectangular Skybox Panoramas (`2048x1024`):
   1. `build/previews/final_scene_01_throne_duel.png` (`NODE_11` Throne Room: Lower-Left Renn vs the Keeper)
   2. `build/previews/final_scene_02_courtyard_brute.png` (`NODE_02` Courtyard Bridge: Renn vs Ballast-Bearer w/ Storm Cliffs & Wet Flagstone Puddles)
-  3. `build/previews/final_scene_03_rebirth_bellman.png` (`NODE_18` Rebirth Bay: Low-Angle 50deg FOV Renn vs Towering Bellman)
+  3. `build/previews/final_scene_03_root_vault_bellman.png` (`NODE_18` Root Bay: Low-Angle 50deg FOV Renn vs Towering Bellman)
   4. `build/previews/final_scene_04_store_portrait.png` (Full-Bleed Right-58% 3D Inventory/Store Portrait of Renn against Storm Cliffs Skybox)
 """
 from __future__ import annotations
@@ -67,7 +67,7 @@ ZONE_LIGHTING = {
             (np.array([2.4, 2.5, -5.2], dtype=np.float32), np.array([2.4, 1.35, 0.52], dtype=np.float32)),
         ],
     },
-    "ZONE_D_REBIRTH": {
+    "ZONE_D_ROOT_VAULT": {
         "sun_dir": np.array([0.14, 0.88, 0.45], dtype=np.float32),
         "sun_col": np.array([1.76, 2.02, 2.15], dtype=np.float32),
         "sky_col": np.array([0.055, 0.105, 0.165], dtype=np.float32),
@@ -1401,7 +1401,7 @@ def main() -> None:
         "sky_exposure": 1.30,
     }
     live_02, m02 = render_master_live_plate(
-        out_path=out_dir / "iter13_live_02_citadel_architecture.png",
+        out_path=out_dir / "iter13_live_02_garrow_architecture.png",
         arena_rel="assets/models/arenas/node_03b_balcony_1.glb",
         zone_lighting=z_gold02,
         cam_pos=np.array([-1.65, 1.44, 5.45], dtype=np.float32),

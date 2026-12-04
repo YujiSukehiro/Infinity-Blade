@@ -318,15 +318,15 @@ test('Starter Level 1 stats (+60 HP/pt), Strike Multipliers, Stab, & Shield Blee
   assert.equal(resistedOutcome.hpDamageTaken, 0);
 
   // Case-insensitive TitleCase <-> lowercase shield resistance check (e.g. the Briner 'Drain' vs Leviathan Scale ['fire', 'shock', 'drain'])
-  const titleCaseIncomingVsDragoorBone = computeShieldBlockOutcome({
+  const titleCaseIncomingVsLeviathanBone = computeShieldBlockOutcome({
     currentShieldHP: 65,
     incomingPhysDmg: 100,
     incomingElement: { type: 'Drain', amount: 120 },
     shieldDrain: 3,
     shieldResistances: ITEMS_BY_ID.shd_25.resistances,
   });
-  assert.equal(titleCaseIncomingVsDragoorBone.hpDamageTaken, 0);
-  assert.equal(titleCaseIncomingVsDragoorBone.elementalBleedDamage, 0);
+  assert.equal(titleCaseIncomingVsLeviathanBone.hpDamageTaken, 0);
+  assert.equal(titleCaseIncomingVsLeviathanBone.elementalBleedDamage, 0);
 
   // Shield break inflicts 50% overflow physical damage
   const shatterOutcome = computeShieldBlockOutcome({

@@ -3859,8 +3859,8 @@
     },
     {
       "plateIndex": 2,
-      "goldCell": "gold_vs_live_4plates::Gold_02_Citadel_Architecture",
-      "liveCell": "gold_vs_live_4plates::Live_02_Citadel_Architecture_NODE03B",
+      "goldCell": "gold_vs_live_4plates::Gold_02_Garrow_Architecture",
+      "liveCell": "gold_vs_live_4plates::Live_02_Garrow_Architecture_NODE03B",
       "goldLabLMean": 28.57,
       "liveLabLMean": 36.09,
       "deltaLabLMean": 7.52,
@@ -4074,7 +4074,7 @@
     },
     {
       "priority": 2,
-      "target": "Dark Throat / Soul-Cell Midtone Fill (`NODE_13`, `NODE_15..17`)",
+      "target": "Dark Throat / Throat-vault Midtone Fill (`NODE_13`, `NODE_15..17`)",
       "evidence": "Lowest-luminance arena cells show elevated crushedShadowPct up to 1.2% in deep vaults",
       "recommendation": "Lift subtle cyan/amber point-light bounce in deep dungeon vaults by +8-12% to preserve chiseled stone micro-relief readability on mobile OLED displays at 50% brightness."
     },
@@ -4144,7 +4144,7 @@
           "qualityScore100": 100.0
         },
         {
-          "cellId": "gold_vs_live_4plates::Gold_02_Citadel_Architecture",
+          "cellId": "gold_vs_live_4plates::Gold_02_Garrow_Architecture",
           "roiShape": [
             1076,
             510
@@ -4164,7 +4164,7 @@
           "qualityScore100": 98.58
         },
         {
-          "cellId": "gold_vs_live_4plates::Live_02_Citadel_Architecture_NODE03B",
+          "cellId": "gold_vs_live_4plates::Live_02_Garrow_Architecture_NODE03B",
           "roiShape": [
             1076,
             510

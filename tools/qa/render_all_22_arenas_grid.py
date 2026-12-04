@@ -3,7 +3,7 @@
 Cycle 06 Full 22-Arena Architectural Contact Sheet Auditor (`tools/qa/render_all_22_arenas_grid.py`)
 
 Renders a `6 × 4` labeled 3D widescreen contact sheet (`build/previews/iter06_all_22_arenas_grid.png`)
-across ALL 22 canonical `.glb` arenas (`NODE_00..NODE_18` + `ARENA_COLISEUM`, plus 2 close-up architectural
+across ALL 22 canonical `.glb` arenas (`NODE_00..NODE_18` + `ARENA_DRY_DOCK`, plus 2 close-up architectural
 detail cells) from their canonical duel/arrival cameras in `public/assets/data/castle_nodes.json`, with:
   - Equirectangular zone skybox panoramas (`sky_storm_cliffs`, `sky_throne_golden`, `sky_rebirth_cavern`)
   - GGX PBR Metallic-Roughness + Tangent-Space Normal Maps + ORM Ambient Occlusion
@@ -476,7 +476,7 @@ def render_arena_cell(
 ) -> np.ndarray:
     zp = ZONE_PROFILES[zone_key]
     is_colonnade_sunset = node_id == "NODE_03B"
-    enable_rain_puddles = zone_key == "ZONE_A_EXTERIOR" and node_id != "ARENA_COLISEUM"
+    enable_rain_puddles = zone_key == "ZONE_A_EXTERIOR" and node_id != "ARENA_DRY_DOCK"
     sun_dir = np.array([0.72, 0.28, 0.58], dtype=np.float32) if is_colonnade_sunset else zp["sun_dir"]
     sun_col = np.array([2.85, 2.26, 1.54], dtype=np.float32) if is_colonnade_sunset else zp["sun_col"]
     sunset_warm_refl = 1.0 if is_colonnade_sunset else 0.0
@@ -602,7 +602,7 @@ def main() -> None:
         ("potion", "assets/models/props/prop_potion_vial.glb"),
         ("wooden", "assets/models/props/prop_chest_wooden.glb"),
         ("ornate", "assets/models/props/prop_chest_ornate.glb"),
-        ("obelisk", "assets/models/props/prop_obelisk.glb"),
+        ("tide_door", "assets/models/props/prop_obelisk.glb"),
     ]:
         pscene = load_scene_from_path_or_bytes(WORKSPACE / "public" / prel)
         pdcs, _, _ = pscene.collect_posed_drawcalls(None, 0.0)
@@ -624,9 +624,9 @@ def main() -> None:
         if chest and chest.get("position"):
             ck = "ornate" if "ornate" in str(chest.get("type", "")) else "wooden"
             dcs = dcs + transform_drawcalls(prop_raw_cache[ck], _make_yaw_trs(chest["position"]), rim_strength=0.14)
-        obelisk = node_spec.get("obelisk")
-        if obelisk and obelisk.get("position"):
-            dcs = dcs + transform_drawcalls(prop_raw_cache["obelisk"], _make_yaw_trs(obelisk["position"], (0.0, 2.0)), rim_strength=0.14)
+        tide_door = node_spec.get("tide_door")
+        if tide_door and tide_door.get("position"):
+            dcs = dcs + transform_drawcalls(prop_raw_cache["tide_door"], _make_yaw_trs(tide_door["position"], (0.0, 2.0)), rim_strength=0.14)
         for p_idx, pa in enumerate(node_spec.get("pickupAnchors") or []):
             pk = "potion" if p_idx % 2 == 1 else "gold"
             dcs = dcs + transform_drawcalls(prop_raw_cache[pk], _make_yaw_trs(pa["position"]), rim_strength=0.16)
@@ -643,7 +643,7 @@ def main() -> None:
         bot_lbl = f"{glb_path.name} | {scene.total_tris:,} tris (<45k) | {zone_key.replace('ZONE_', 'Z-')}"
         cells.append((rgb, top_lbl, bot_lbl))
 
-    # Cells 23 & 24 in the 6x4 sheet: Close-up architectural landmark hero shots (NODE_14A Tide Door Conduits & NODE_18 QIP Cryo-Stasis Pods)
+    # Cells 23 & 24 in the 6x4 sheet: Close-up architectural landmark hero shots (NODE_14A Tide Door Conduits & NODE_18 LAMPFIRE Cryo-Stasis Pods)
     dcs_14a, tris_14a = scene_cache["NODE_14A"]
     rgb_23 = render_arena_cell(
         dcs_14a,
@@ -670,7 +670,7 @@ def main() -> None:
         cell_h=cell_h,
         ssaa=2,
     )
-    cells.append((rgb_24, "24. DETAIL - NODE_18 QIP Cryo-Stasis Pods & Conduits", f"Titanium Collars & Bio-Fluid Cores | {tris_18:,} tris"))
+    cells.append((rgb_24, "24. DETAIL - NODE_18 LAMPFIRE Cryo-Stasis Pods & Conduits", f"Titanium Collars & Bio-Fluid Cores | {tris_18:,} tris"))
 
     sheet = Image.new("RGB", (cols * cell_w, rows * cell_h + 36), (8, 12, 18))
     draw = ImageDraw.Draw(sheet)

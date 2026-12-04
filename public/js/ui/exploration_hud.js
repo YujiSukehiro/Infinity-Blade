@@ -1,13 +1,13 @@
 import {CASTLE_NODES,computeExplorationPanDeltaFromSwipe} from "../data/castle_graph.js";
 export const EXPLORATION_PAN_DRAG_THRESHOLD_PX=9;
-export const EXPLORATION_ROUTE_THEMES=Object.freeze({BOSS:Object.freeze({category:"BOSS",icon:"⚔️",kicker:"BOSS",cls:"is-route-boss"}),OBELISK:Object.freeze({category:"OBELISK",icon:"⛩️",kicker:"OBELISK",cls:"is-route-obelisk"}),ELEVATOR:Object.freeze({category:"ELEVATOR",icon:"🛗",kicker:"ELEVATOR",cls:"is-route-elevator"}),PATH:Object.freeze({category:"PATH",icon:"◈",kicker:"ROUTE",cls:"is-route-path"}),});
+export const EXPLORATION_ROUTE_THEMES=Object.freeze({BOSS:Object.freeze({category:"BOSS",icon:"⚔️",kicker:"BOSS",cls:"is-route-boss"}),TIDE_DOOR:Object.freeze({category:"TIDE_DOOR",icon:"⛩️",kicker:"TIDE_DOOR",cls:"is-route-tide_door"}),ELEVATOR:Object.freeze({category:"ELEVATOR",icon:"🛗",kicker:"ELEVATOR",cls:"is-route-elevator"}),PATH:Object.freeze({category:"PATH",icon:"◈",kicker:"ROUTE",cls:"is-route-path"}),});
 const BOSS_DESTINATION_NODES=new Set(["NODE_00","NODE_11","NODE_15","NODE_16","NODE_17","NODE_18"]);
 export function resolveExplorationRouteMeta(pathItem={}){const targetId=String(pathItem.targetNodeId||pathItem.id||"").toUpperCase();
 const explicitCat=String(pathItem.category||pathItem.iconCategory||"").toUpperCase();
 let catKey="PATH";
 if(explicitCat&&EXPLORATION_ROUTE_THEMES[explicitCat]){catKey=explicitCat;
 }else if(BOSS_DESTINATION_NODES.has(targetId)){catKey="BOSS";
-}else if(targetId==="NODE_14A"){catKey="OBELISK";
+}else if(targetId==="NODE_14A"){catKey="TIDE_DOOR";
 }else if(targetId==="NODE_09"){catKey="ELEVATOR";
 }
 const theme=EXPLORATION_ROUTE_THEMES[catKey];
@@ -414,7 +414,7 @@ if(loot.kind==="chest"){if(isOrnateChest){badgeText=isKeyLocked
 }
 }else if(loot.kind==="key"){badgeText=`🗝️ ${loot.label || "SKELETON KEY"}`;
 }else if(loot.kind==="potion"){badgeText=`✦ ${loot.label || "HEALTH VIAL"}`;
-}else if(loot.kind==="obelisk"){badgeText=this.state.ownsInfinityBlade
+}else if(loot.kind==="tide_door"){badgeText=this.state.ownsInfinityBlade
 ?"⛩️ INSERT DEAD RECKONING"
 :"⛩️ TIDE DOOR KEYWAY";
 }else{badgeText=`✦ ${loot.label || "GOLD BAG"}`;
@@ -445,7 +445,7 @@ this.onAction("LOCKED_CHEST_PROMPT",{lootId:cur.loot.id,message:cur.loot.lockMes
 this.onAction("COLLECT_WORLD_LOOT",{lootId:cur.loot.id,kind:cur.loot.kind,poiGuided:true,});
 return;
 }
-const sfxMap={gold:"loot_gold",chest:"loot_chest",key:"ui_mastered",potion:"loot_potion",obelisk:"ui_equip_weapon"};
+const sfxMap={gold:"loot_gold",chest:"loot_chest",key:"ui_mastered",potion:"loot_potion",tide_door:"ui_equip_weapon"};
 this.audio?.playSFX?.(sfxMap[cur.loot.kind]||"loot_gold",{pan});
 this.onAction("COLLECT_WORLD_LOOT",{lootId:cur.loot.id,kind:cur.loot.kind,poiGuided:true,});
 });
@@ -476,7 +476,7 @@ if(isKeyLocked)badge.classList.add("is-locked-chest");
 }else if(loot.kind==="key"){badge.classList.add("is-ornate-chest");
 }else if(loot.kind==="potion"){badge.style.borderColor="#ff7a8a";
 badge.style.color="#ffb8c2";
-}else if(loot.kind==="obelisk"){badge.style.borderColor="var(--ib-shield-cyan)";
+}else if(loot.kind==="tide_door"){badge.style.borderColor="var(--ib-shield-cyan)";
 badge.style.color="var(--ib-shield-soft)";
 }
 badge.textContent=badgeText;

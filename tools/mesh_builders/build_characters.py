@@ -1265,7 +1265,7 @@ BOSS_KIT_SWATCHES: Dict[str, Dict] = {
     "titan_20": dict(plate=[0.62, 0.47, 0.21], plate_mr=[0.96, 0.26, 0.88], metal=[0.18, 0.26, 0.17], metal_mr=[0.90, 0.42, 0.76], glow=[0.78, 0.64, 0.28], glow_mr=[0.96, 0.22, 0.88], emi_hex=None),
     "titan_22": dict(plate=[0.18, 0.19, 0.22], plate_mr=[0.94, 0.42, 0.86], metal=[0.76, 0.70, 0.54], metal_mr=[0.92, 0.44, 0.16], glow=[0.28, 0.22, 0.18], glow_mr=[0.88, 0.58, 0.74], emi_hex=None),
     "titan_24": dict(plate=[0.16, 0.17, 0.20], plate_mr=[0.94, 0.40, 0.86], metal=[0.36, 0.26, 0.16], metal_mr=[0.90, 0.42, 0.82], glow=[1.00, 0.34, 0.06], glow_mr=[1.00, 0.22, 0.10], emi_hex="#FF5722"),
-    # Named Throat officers & Story Bosses (`titan_25` the Windlass upgraded w/ `#00E5FF` Cyan QIP Containment Seals!)
+    # Named Throat officers & Story Bosses (`titan_25` the Windlass upgraded w/ `#00E5FF` Cyan LAMPFIRE Containment Seals!)
     "titan_08": dict(plate=[0.54, 0.60, 0.70], plate_mr=[0.98, 0.25, 0.86], metal=[0.12, 0.14, 0.18], metal_mr=[0.90, 0.34, 0.80], glow=[0.68, 0.34, 1.00], emi_hex="#A259FF"),
     "titan_17": dict(plate=[0.055, 0.060, 0.080], plate_mr=[0.96, 0.28, 0.82], metal=[0.035, 0.038, 0.050], metal_mr=[0.88, 0.40, 0.80], glow=[1.00, 0.10, 0.22], emi_hex="#FF1744"),
     "titan_18": dict(plate=[0.64, 0.48, 0.20], plate_mr=[0.98, 0.24, 0.88], metal=[0.18, 0.13, 0.09], metal_mr=[0.90, 0.36, 0.78], glow=[1.00, 0.36, 0.08], emi_hex="#FF5722"),
@@ -2129,7 +2129,7 @@ def build_boss_silhouette_kit(
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
 
     elif foe_id == "titan_25":
-        # the Windlass: Real horned `thornfolk_warchief` + 5-Spire Ossuary Crown + Mammoth Tusks + Shattered QIP Shackle Chains!
+        # the Windlass: Real horned `thornfolk_warchief` + 5-Spire Ossuary Crown + Mammoth Tusks + Shattered LAMPFIRE Shackle Chains!
         for deg_g, len_g in ((-38.0, 0.16), (-19.0, 0.21), (0.0, 0.26), (19.0, 0.21), (38.0, 0.16)):
             rad_g = math.radians(deg_g)
             u_g = np.array([math.sin(rad_g) * 0.72, math.cos(rad_g), 0.14], dtype=np.float64)
@@ -7528,7 +7528,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         (1.92, dR_gi_0, dp_gi_0),
     ], preserve_pelvis_xz=True)
 
-    # B3) `Intro_Taunt_Windlass` (`1.96s` — Crossed QIP Wrist Shackles -> Ferocious Overhead Chain-Snap Roar!)
+    # B3) `Intro_Taunt_Windlass` (`1.96s` — Crossed LAMPFIRE Wrist Shackles -> Ferocious Overhead Chain-Snap Roar!)
     dR_ig_bind, dp_ig_bind = make_combat_action_pose(
         dp_offset_185=[0.0, -0.26, -0.04],
         ank_l_off_185=[0.06, 0.0, 0.22], ank_r_off_185=[-0.06, 0.0, -0.24],
@@ -8316,7 +8316,7 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
         "Cutscene_Offer_Hand": "v5_cutscene_offer_hand",
         "Cutscene_Kneel_Fealty": "v5_cutscene_kneel_fealty",
         "Cutscene_Reclaim_Sword_Rise": "v5_cutscene_reclaim_sword_rise",
-        "Cutscene_Plunge_Tide_Door": "v5_cutscene_plunge_obelisk",
+        "Cutscene_Plunge_Tide_Door": "v5_cutscene_plunge_tide_door",
         "Cutscene_Break_Chains_Roar": "v5_cutscene_break_chains_roar",
         "Cutscene_Pod_Awaken": "v5_cutscene_pod_awaken",
         "Cutscene_Awe_Hologram": "v5_cutscene_awe_hologram",

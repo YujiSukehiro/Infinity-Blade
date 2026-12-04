@@ -441,7 +441,7 @@ export function resolveWeaponWeightClass(weaponOrId) {
   if (
     INFINITY_RELIC_IDS.has(id) ||
     name === 'dead reckoning' ||
-    name === 'dragoor blade' ||
+    name === 'leviathan blade' ||
     name === 'shard' ||
     aud === 'infinity_blade'
   ) {
@@ -1034,7 +1034,7 @@ export function classifyShieldMaterial(shieldItem) {
     id === 'shd_25' ||
     id === 'shd_22' ||
     id === 'shd_19' ||
-    /bone|osseous|dragoor|skull|ribcage|carapace|scute|fanged_maw|beast_jaws/.test(blob)
+    /bone|osseous|leviathan|skull|ribcage|carapace|scute|fanged_maw|beast_jaws/.test(blob)
   ) {
     return 'BONE';
   }

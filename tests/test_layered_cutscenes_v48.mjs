@@ -13,7 +13,7 @@
  *      `SCENE_02_FIRST_EBB.mp4`):
  *      - Shared Locked Architectural Plates (`plate_throne_dais` shared across `intro_1c` & `exec_2b`;
  *        `plate_wet_stairs` shared across `intro_1d` & `exec_2c`; `plate_sanctuary_floor`;
- *        `plate_lantimor_bridge` shared across `lore_0a` & `SCENE_02_FIRST_EBB`).
+ *        `plate_vennar_bridge` shared across `lore_0a` & `SCENE_02_FIRST_EBB`).
  *      - Zero floaty slow-mo: EVERY sub-shot's time-stretch is strictly within `[0.78, 1.15]`.
  *      - Pure binary ISO BMFF verification: `ftyp`, `moov < mdat` (`+faststart`), `avc1` High Profile
  *        `1280x720 @ 24fps`, `mp4a` stereo `44.1 kHz` AAC-LC (`decodedPostAacPeak <= 0.86`), and
@@ -266,11 +266,11 @@ test("2. All 3 multi-layer cutscenes obey shared plate lock, [0.78x..1.15x] conf
   assert.equal(execPlates.exec_2a_disarm_sword_drop, "plate_sanctuary_floor");
   assert.equal(execPlates.exec_2d_wren_execution_vfx, "plate_sanctuary_floor");
   assert.equal(
-    introPlates.lore_0a_s1_lantimor_fortress_bridge ?? introPlates.lore_0a_s2_lantimor_fortress_bridge,
-    "plate_lantimor_bridge"
+    introPlates.lore_0a_s1_vennar_fortress_bridge ?? introPlates.lore_0a_s2_vennar_fortress_bridge,
+    "plate_vennar_bridge"
   );
-  assert.equal(vowPlates.vow_2_hero_kneels_on_bridge, "plate_lantimor_bridge");
-  assert.equal(vowPlates.vow_3_hero_ebb_vow_vfx, "plate_lantimor_bridge");
+  assert.equal(vowPlates.vow_2_hero_kneels_on_bridge, "plate_vennar_bridge");
+  assert.equal(vowPlates.vow_3_hero_ebb_vow_vfx, "plate_vennar_bridge");
 
   // Verify every beat (including J-cut lead-ins & L-cut clause_b across Beat 3 -> Beat 4)
   // has >= +0.35s tail margin over its lossless Google AI Studio voice stem(s)!

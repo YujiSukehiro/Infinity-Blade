@@ -343,8 +343,8 @@
             }
           },
           {
-            "label": "infinity_blade_qip_ignite",
-            "cue": "qip_surge_charge",
+            "label": "infinity_blade_lampfire_ignite",
+            "cue": "lampfire_surge_charge",
             "targetSec": 16.117,
             "align": "peak",
             "placedStartSec": 16.0134,
@@ -674,7 +674,7 @@
             }
           },
           {
-            "label": "qip_impale_stab",
+            "label": "lampfire_impale_stab",
             "cue": "impale_stab",
             "targetSec": 1.265,
             "align": "peak",
@@ -689,8 +689,8 @@
             }
           },
           {
-            "label": "qip_impale_shockwave",
-            "cue": "qip_burst_discharge",
+            "label": "lampfire_impale_shockwave",
+            "cue": "lampfire_burst_discharge",
             "targetSec": 1.288,
             "align": "peak",
             "placedStartSec": 0.9951,
@@ -908,7 +908,7 @@
           },
           {
             "label": "fallen_blade_glint_hum",
-            "cue": "qip_surge_charge",
+            "cue": "lampfire_surge_charge",
             "targetSec": 9.35,
             "align": "onset",
             "placedStartSec": 9.3008,
@@ -1281,8 +1281,8 @@
             }
           },
           {
-            "label": "phase2_qip_eruption",
-            "cue": "qip_burst_discharge",
+            "label": "phase2_lampfire_eruption",
+            "cue": "lampfire_burst_discharge",
             "targetSec": 5.945,
             "align": "peak",
             "placedStartSec": 5.652,
@@ -1445,8 +1445,8 @@
             }
           },
           {
-            "label": "keeper_qip_shockwave",
-            "cue": "qip_burst_discharge",
+            "label": "keeper_lampfire_shockwave",
+            "cue": "lampfire_burst_discharge",
             "targetSec": 1.624,
             "align": "peak",
             "placedStartSec": 1.331,
@@ -1505,8 +1505,8 @@
             }
           },
           {
-            "label": "beacons_qip_awaken",
-            "cue": "qip_surge_charge",
+            "label": "beacons_lampfire_awaken",
+            "cue": "lampfire_surge_charge",
             "targetSec": 10.29,
             "align": "peak",
             "placedStartSec": 10.1864,
@@ -1664,7 +1664,7 @@
             }
           },
           {
-            "label": "obelisk_slot_lock",
+            "label": "tide_door_slot_lock",
             "cue": "hilt_lock",
             "targetSec": 1.55,
             "align": "peak",
@@ -1679,8 +1679,8 @@
             }
           },
           {
-            "label": "obelisk_qip_eruption",
-            "cue": "qip_burst_discharge",
+            "label": "tide_door_lampfire_eruption",
+            "cue": "lampfire_burst_discharge",
             "targetSec": 1.568,
             "align": "peak",
             "placedStartSec": 1.2751,
@@ -1694,7 +1694,7 @@
             }
           },
           {
-            "label": "obelisk_shockwave",
+            "label": "tide_door_shockwave",
             "cue": "cathedral_shock",
             "targetSec": 1.596,
             "align": "peak",
@@ -1710,7 +1710,7 @@
           },
           {
             "label": "conduit_surge_jcut",
-            "cue": "qip_surge_charge",
+            "cue": "lampfire_surge_charge",
             "targetSec": 2.59,
             "align": "onset",
             "placedStartSec": 2.5408,
@@ -1823,8 +1823,8 @@
         ],
         "foleyEvents": [
           {
-            "label": "first_seal_qip_shatter",
-            "cue": "qip_seal_shatter",
+            "label": "first_seal_lampfire_shatter",
+            "cue": "lampfire_seal_shatter",
             "targetSec": 0.49,
             "align": "peak",
             "placedStartSec": 0.0,
@@ -1982,8 +1982,8 @@
             }
           },
           {
-            "label": "qip_chain_shatter",
-            "cue": "qip_seal_shatter",
+            "label": "lampfire_chain_shatter",
+            "cue": "lampfire_seal_shatter",
             "targetSec": 0.725,
             "align": "peak",
             "placedStartSec": 0.0,
@@ -2197,8 +2197,8 @@
             }
           },
           {
-            "label": "briner_qip_flare",
-            "cue": "qip_surge_charge",
+            "label": "briner_lampfire_flare",
+            "cue": "lampfire_surge_charge",
             "targetSec": 12.545,
             "align": "peak",
             "placedStartSec": 12.4414,
@@ -2276,7 +2276,7 @@
         "frames": 165,
         "samples": 242550,
         "durationSec": 5.5,
-        "zoneBed": "REBIRTH_LAB",
+        "zoneBed": "ROOT_VAULT_LAB",
         "scoreMode": "boss",
         "hasDialogue": true,
         "voicePlacements": [
@@ -2297,7 +2297,7 @@
         "foleyEvents": [
           {
             "label": "mech_reactor_boot",
-            "cue": "qip_surge_charge",
+            "cue": "lampfire_surge_charge",
             "targetSec": 0.375,
             "align": "peak",
             "placedStartSec": 0.2714,
@@ -2449,7 +2449,7 @@
         "frames": 1140,
         "samples": 1675800,
         "durationSec": 38.0,
-        "zoneBed": "REBIRTH_LAB",
+        "zoneBed": "ROOT_VAULT_LAB",
         "scoreMode": "hybrid_boss",
         "hasDialogue": true,
         "voicePlacements": [
@@ -2548,7 +2548,7 @@
         "foleyEvents": [
           {
             "label": "mech_core_collapse",
-            "cue": "qip_burst_discharge",
+            "cue": "lampfire_burst_discharge",
             "targetSec": 0.336,
             "align": "peak",
             "placedStartSec": 0.0431,
@@ -2820,7 +2820,7 @@
         "frames": 520,
         "samples": 764400,
         "durationSec": 17.3333,
-        "zoneBed": "REBIRTH_AWAKENING",
+        "zoneBed": "ROOT_VAULT_AWAKENING",
         "scoreMode": "awakening_swell",
         "hasDialogue": true,
         "voicePlacements": [
@@ -2868,8 +2868,8 @@
             }
           },
           {
-            "label": "awakening_qip_shockwave",
-            "cue": "qip_burst_discharge",
+            "label": "awakening_lampfire_shockwave",
+            "cue": "lampfire_burst_discharge",
             "targetSec": 1.43,
             "align": "peak",
             "placedStartSec": 1.1371,
@@ -2943,7 +2943,7 @@
             }
           },
           {
-            "label": "rebirth_console_blade_lock",
+            "label": "root_vault_console_blade_lock",
             "cue": "hilt_lock",
             "targetSec": 9.85,
             "align": "peak",
@@ -2959,7 +2959,7 @@
           },
           {
             "label": "earth_moon_holo_ignite",
-            "cue": "qip_surge_charge",
+            "cue": "lampfire_surge_charge",
             "targetSec": 10.195,
             "align": "peak",
             "placedStartSec": 10.0914,

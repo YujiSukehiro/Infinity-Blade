@@ -151,7 +151,7 @@
       "formant_shift": 1.0,
       "low_chest_db": 1.4,
       "wet": 0.06,
-      "reverb": "citadel_stone",
+      "reverb": "garrow_stone",
       "human_double": false,
       "timbre_dir_alpha": 0.08
     },
@@ -253,7 +253,7 @@
       "formant_shift": 1.0,
       "low_chest_db": 2.4,
       "wet": 0.09,
-      "reverb": "dungeon_soul_cell",
+      "reverb": "dungeon_throat_vault",
       "human_double": false,
       "timbre_dir_alpha": 0.18
     },
@@ -287,7 +287,7 @@
       "formant_shift": 1.0,
       "low_chest_db": 1.2,
       "wet": 0.08,
-      "reverb": "dungeon_soul_cell",
+      "reverb": "dungeon_throat_vault",
       "human_double": false,
       "timbre_dir_alpha": 0.08
     },
@@ -321,7 +321,7 @@
       "formant_shift": 1.0,
       "low_chest_db": 2.8,
       "wet": 0.09,
-      "reverb": "dungeon_soul_cell",
+      "reverb": "dungeon_throat_vault",
       "human_double": false,
       "timbre_dir_alpha": 0.18
     },
@@ -355,7 +355,7 @@
       "formant_shift": 1.0,
       "low_chest_db": 1.8,
       "wet": 0.07,
-      "reverb": "rebirth_lab",
+      "reverb": "root_vault_lab",
       "human_double": true,
       "timbre_dir_alpha": 0.18
     },
@@ -389,7 +389,7 @@
       "formant_shift": 1.0,
       "low_chest_db": 1.6,
       "wet": 0.07,
-      "reverb": "rebirth_lab",
+      "reverb": "root_vault_lab",
       "human_double": false,
       "timbre_dir_alpha": 0.18
     },
@@ -423,7 +423,7 @@
       "formant_shift": 1.0,
       "low_chest_db": 1.8,
       "wet": 0.07,
-      "reverb": "citadel_stone",
+      "reverb": "garrow_stone",
       "human_double": false,
       "timbre_dir_alpha": 0.18
     }

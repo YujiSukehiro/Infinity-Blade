@@ -59,9 +59,9 @@
     "orm": "assets/textures/mat_forged_steel_orm.webp",
     "emissive": null
   },
-  "mat_deathless_gold_platinum": {
+  "mat_lamp_court_gold_platinum": {
     "category": "ai_photoreal_pbr",
-    "source": "ai/deathless_gold_platinum_trim",
+    "source": "ai/lamp_court_gold_platinum_trim",
     "resolution": [
       1024,
       1024
@@ -85,7 +85,7 @@
   },
   "mat_aegis_infinity": {
     "category": "ai_photoreal_pbr",
-    "source": "ai/deathless_aegis_infinity",
+    "source": "ai/lamp_court_aegis_infinity",
     "resolution": [
       1024,
       1024
@@ -227,9 +227,9 @@
     "orm": "assets/textures/mat_bone_chitin_orm.webp",
     "emissive": null
   },
-  "mat_scifi_rebirth_ceramic": {
+  "mat_scifi_root_vault_ceramic": {
     "category": "neural_flux2_pbr_v47",
-    "source": "black-forest-labs/FLUX.2-klein-4B/flux2_circular_vae_rebirth_ceramic",
+    "source": "black-forest-labs/FLUX.2-klein-4B/flux2_circular_vae_root_vault_ceramic",
     "resolution": [
       1024,
       1024

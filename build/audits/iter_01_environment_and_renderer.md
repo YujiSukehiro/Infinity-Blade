@@ -25,11 +25,11 @@
 ### 1.2 Environment & Architecture `.glb` Audit (`22 / 22` Arenas in `public/assets/models/arenas/`)
 All 22 `.glb` stages meet `uint16` chunking (`<= 18,000` tris/primitive), `27.5k–83.0k` triangles (`22,814–81,099` vertices, `1.24 MB–6.42 MB`):
 - **Critical Visual Defect #1 — Floating Distant Curtain Wall (`build_arenas.py:1346`, visible in `final_scene_02_courtyard_brute.png` far-left)**:
-  - `add_exterior_citadel_horizon()` places `box_part([24.0, 6.4, 1.15], [0.0, 1.2, 13.8])` whose bottom sits at `y = -2.0m`, while `build_displaced_cliff_ring` dips to `y = -4.5m..-6.0m` near the entry corridor (`front_dip_neg_z=True`). Result: the left corner of the distant castle curtain wall **floats in mid-air with bright horizon sky visible underneath its base** across exterior stages (`NODE_01, 02, 03A, 03B, 04, 05, 07, 08, ARENA_COLISEUM`).
+  - `add_exterior_garrow_horizon()` places `box_part([24.0, 6.4, 1.15], [0.0, 1.2, 13.8])` whose bottom sits at `y = -2.0m`, while `build_displaced_cliff_ring` dips to `y = -4.5m..-6.0m` near the entry corridor (`front_dip_neg_z=True`). Result: the left corner of the distant castle curtain wall **floats in mid-air with bright horizon sky visible underneath its base** across exterior stages (`NODE_01, 02, 03A, 03B, 04, 05, 07, 08, ARENA_DRY_DOCK`).
 - **Critical Visual Defect #2 — Pitch-Black Unreadable Throne Monolith & Unrimmed Throne Perimeter (`build_arenas.py:2018–2074`, visible in `final_scene_01_throne_duel.png`)**:
   - `throne_monolith` uses `obsidian_matte` (`baseColorFactor: [0.13, 0.15, 0.18], metallic: 0.74, roughness: 0.36`, smooth `mat_forged_steel` without edge wear), crushing into a flat `RGB ≈ (6, 8, 11)` silhouette with zero internal bevel catchlights.
   - Between the 12 Lantern columns (`ring_r = 11.75m`), the marble floor drops straight off at `y = 0` into bright golden sky with no carved stone balustrade/parapet curb.
-- **Critical Visual Defect #3 — Root (`NODE_18`) Subfloor Slivers (`build_arenas.py:2502–2505`, visible in `final_scene_03_rebirth_bellman.png`)**:
+- **Critical Visual Defect #3 — Root (`NODE_18`) Subfloor Slivers (`build_arenas.py:2502–2505`, visible in `final_scene_03_root_vault_bellman.png`)**:
   - `scifi_rebirth_white` beveled floor tiles (`y_base = -0.02`) intersect the `obsidian_matte` base slab (`top = -0.02`), producing jagged dark triangular gaps between foreground floor plates instead of clean recessed glowing/gunmetal expansion joints.
 - **Architectural Bevel Opportunity (`build_arenas.py:354–380`, `1397–1418`, `2285–2296`)**:
   - `NODE_07` (`28.8k` tris, `8` mats) and `NODE_14B` (`27.5k` tris, `7` mats) have the lowest material/architectural richness; adding carved stone stair stringer balustrades, beveled gothic lancet tracery frames, and recessed floor trim brings every interior stair stage up to Throne/Courtyard fidelity.
@@ -75,13 +75,13 @@ All 22 `.glb` stages meet `uint16` chunking (`<= 18,000` tris/primitive), `27.5k
    - Preserve 100% of existing `NeutralStandoff` (`47°`/`52°`), `StorePortrait` (`38°`), and `FoePvpStandoff` (`54°`) frame-0 snap coordinates so all `63/63` tests stay green.
 2. **Renderer Shadow Frustum Tightening, Wet-Floor Clearcoat & GTAO Depth (`public/js/engine/renderer_pbr.js`)**:
    - Dynamically tighten `sunLight.shadow.camera` ortho bounds in `_syncThreeSceneAndRender` to `±4.8m` (`bias = -0.00024, normalBias = 0.009, radius = 2.0`) during combat/turntable/cutscenes (`+67%` shadow sharpness) and `±8.5m` during `EXPLORATION_RAIL`.
-   - Upgrade `upgradeToPhysicalMaterial()` to detect arena stone/marble floors (`env_courtyard_stone`, `env_bridge_stone`, `env_vault_plaster`, `scifi_rebirth`) and enable subtle rainwater/polish `clearcoat: 0.26, clearcoatRoughness: 0.14, envMapIntensity: 0.84`.
+   - Upgrade `upgradeToPhysicalMaterial()` to detect arena stone/marble floors (`env_courtyard_stone`, `env_bridge_stone`, `env_vault_plaster`, `scifi_root_vault`) and enable subtle rainwater/polish `clearcoat: 0.26, clearcoatRoughness: 0.14, envMapIntensity: 0.84`.
    - Enable `generateMipmaps = true` + `LinearMipmapLinearFilter` + `anisotropy = 8` on loaded sky `bgTex` and tune `GTAOPass` (`radius: 0.42, samples: 16, blendIntensity: 0.76`).
 3. **Seamless `4096 × 2048` Sky Panoramas & Specular Rainwater Puddles (`tools/texture_builders/build_textures.py`)**:
    - Upgrade `process_ai_skybox_panoramas` to `4096 × 2048` with true periodic circular seam cross-blending (`seam_err < 0.002`) + crisp multi-scale cloud-rim & horizon detail synthesis.
    - Deepen specular rainwater puddles (`roughness -> 0.06` in puddles, darkened wet stone borders, flat `[128, 128, 255]` puddle normals) on `env_courtyard_stone` and `env_bridge_stone`, plus polished veined marble speculars on `env_vault_plaster`.
 4. **Arena Architecture Fixes (`tools/mesh_builders/build_arenas.py`, coordinated with `@world-story` / `@coordinator` ownership)**:
-   - Anchor `add_exterior_citadel_horizon` curtain walls down to `y = -6.5m` (fixing the floating left curtain wall in `NODE_02`), rim `NODE_11` Lantern's outer colonnade with a carved stone parapet balustrade + gold-trimmed `dark_obsidian` Throne bevels, and recess `NODE_18`'s subfloor to `y = -0.06m` to eliminate dark floor slivers.
+   - Anchor `add_exterior_garrow_horizon` curtain walls down to `y = -6.5m` (fixing the floating left curtain wall in `NODE_02`), rim `NODE_11` Lantern's outer colonnade with a carved stone parapet balustrade + gold-trimmed `dark_obsidian` Throne bevels, and recess `NODE_18`'s subfloor to `y = -0.06m` to eliminate dark floor slivers.
 
 ---
 

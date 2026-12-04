@@ -484,7 +484,7 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
                 "kind": "manifold",
                 "preset": "brute_roar",
                 "text": "Bleed for the Stack!",
-                "instruct": "Shout in a savage, booming, bloodthirsty giant warlord battle-cry! Fierce chest roar on 'BLEED' and 'CITADEL!'",
+                "instruct": "Shout in a savage, booming, bloodthirsty giant warlord battle-cry! Fierce chest roar on 'BLEED' and 'GARROW!'",
                 "temp": 0.88,
                 "seed": 1311,
             },

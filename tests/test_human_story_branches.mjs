@@ -52,7 +52,7 @@ import {
 import { grantFreeItemDrop, equipItem } from '../public/js/game/progression_xp.js';
 import {
   ALL_18_CUTSCENE_IDS,
-  CITADEL_BEACON_PINS,
+  GARROW_BEACON_PINS,
   CUTSCENE_LIGHTING_MOODS,
   CUTSCENE_OTS_CINEMATOGRAPHY,
   CUTSCENE_STAGE_PROPS,
@@ -689,8 +689,8 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
   equipItem(game.slot, 'rng_13');
   game.slot.level = 90;
   game.slot.allocatedStats = { health: 95, attack: 260, shield: 45, magic: 35 };
-  game.slot.obeliskUnlocked = false;
-  game.slot.soulCellsCleared = { tallywife: false, windlass: false, briner: false };
+  game.slot.tideDoorOpen = false;
+  game.slot.throatBossesCleared = { tallywife: false, windlass: false, briner: false };
   delete game.slot.itemProgress.rng_17;
   delete game.slot.itemProgress.shd_25;
   delete game.slot.itemProgress.wpn_44;
@@ -704,13 +704,13 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
   // 1) Enter `NODE_14A` Tide Door Chamber & tap the Ancient Tide Door via DOM!
   await game.enterNode('NODE_14A', { skipWalk: true });
   assert.equal(game.ui.activeScreen, UI_SCREENS.EXPLORATION);
-  const obeliskBadge = bot._q('.ib-loot-target');
-  assert.ok(obeliskBadge, 'NODE_14A must render interactive Ancient Tide Door prop target');
-  bot.clickElement(bot._parentOrSelf(obeliskBadge));
+  const tideDoorBadge = bot._q('.ib-loot-target');
+  assert.ok(tideDoorBadge, 'NODE_14A must render interactive Ancient Tide Door prop target');
+  bot.clickElement(bot._parentOrSelf(tideDoorBadge));
   game.advanceTime(2.0);
   await new Promise((r) => setTimeout(r, 15));
 
-  assert.equal(game.slot.obeliskUnlocked, true, 'Tapping Tide Door with wpn_43 equipped must unlock Throat vaults');
+  assert.equal(game.slot.tideDoorOpen, true, 'Tapping Tide Door with wpn_43 equipped must unlock Throat vaults');
   assert.equal(game.ui.activeScreen, UI_SCREENS.CUTSCENE);
   assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_07A_TIDE_DOOR');
   bot.clickElement(bot._q('.ib-cutscene-ff-btn'));
@@ -718,7 +718,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
   assert.equal(game.ui.activeScreen, UI_SCREENS.EXPLORATION);
 
   // 2) Clear all 3 Throat officer Throat vaults (`the Tallywife` -> `the Windlass` -> `the Briner`) via DOM navigation & 250ms combat!
-  const soulCellRuns = [
+  const throatVaultRuns = [
     {
       pathText: 'COUNTING VAULT',
       nodeId: 'NODE_15',
@@ -745,7 +745,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
     },
   ];
 
-  for (const cell of soulCellRuns) {
+  for (const cell of throatVaultRuns) {
     const pathNode = findWorldNodeByText(bot, cell.pathText);
     assert.ok(pathNode, `NODE_14A must expose path ring for ${cell.pathText}`);
     bot.clickElement(pathNode);
@@ -776,7 +776,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
       { maxFrames: 12_000 }
     );
     assert.deepEqual(bot.unreactableStrikes, [], `${cell.foeId} had unreactable strike(s)`);
-    assert.equal(game.slot.soulCellsCleared[cell.cellKey], true);
+    assert.equal(game.slot.throatBossesCleared[cell.cellKey], true);
     assert.equal(game.slot.itemProgress[cell.dropId]?.owned, true, `${cell.foeId} must drop ${cell.dropId}`);
 
     bot.clickElement(bot._q('[data-continue]'));
@@ -784,7 +784,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
     assert.equal(game.ui.activeScreen, UI_SCREENS.EXPLORATION);
 
     // Return to `NODE_14A` Tide Door Chamber via path ring!
-    const backNode = findWorldNodeByText(bot, 'OBELISK');
+    const backNode = findWorldNodeByText(bot, 'TIDE_DOOR');
     assert.ok(backNode, `${cell.nodeId} must expose Return to the Tide Door path ring`);
     bot.clickElement(backNode);
     game.advanceTime(2.0);
@@ -796,9 +796,9 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
   }
 
   // 3) All 3 Throat vaults cleared -> `"ENTER THE ROOT"` (`NODE_18`) is now unlocked!
-  const rebirthPath = findWorldNodeByText(bot, 'ENTER THE ROOT');
-  assert.ok(rebirthPath, 'Clearing all 3 Throat vaults must unlock Enter The Root link on NODE_14A');
-  bot.clickElement(rebirthPath);
+  const rootVaultPath = findWorldNodeByText(bot, 'ENTER THE ROOT');
+  assert.ok(rootVaultPath, 'Clearing all 3 Throat vaults must unlock Enter The Root link on NODE_14A');
+  bot.clickElement(rootVaultPath);
   game.advanceTime(2.0);
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(game.slot.currentNodeId, 'NODE_18');
@@ -833,7 +833,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
         hpAtBellmanEnd = g.combatFSM.player.hp;
         shieldAtBellmanEnd = g.combatFSM.player.shieldHP;
       }
-      return g.ui.activeScreen === UI_SCREENS.CUTSCENE && g.rebirthPhase === 2;
+      return g.ui.activeScreen === UI_SCREENS.CUTSCENE && g.rootVaultPhase === 2;
     },
     { maxFrames: 14_000 }
   );
@@ -955,10 +955,10 @@ test('Cycle 09 CutsceneDirector 3D Stage Props (wpn_43 Pedestal/Fallen, SCENE_07
     );
   }
 
-  const obeliskProps = getCutsceneStageProps('SCENE_07A');
-  assert.ok(obeliskProps.some((p) => p.modelPath === 'assets/models/props/prop_obelisk.glb'));
-  assert.ok(obeliskProps.some((p) => p.modelPath === 'assets/models/equipment/wpn_43.glb'));
-  assert.ok(obeliskProps.some((p) => p.kind === 'OBELISK_ACTIVATION_BEAM'), 'SCENE_07A must spawn glowing Tide Door beam');
+  const tideDoorProps = getCutsceneStageProps('SCENE_07A');
+  assert.ok(tideDoorProps.some((p) => p.modelPath === 'assets/models/props/prop_obelisk.glb'));
+  assert.ok(tideDoorProps.some((p) => p.modelPath === 'assets/models/equipment/wpn_43.glb'));
+  assert.ok(tideDoorProps.some((p) => p.kind === 'TIDE_DOOR_ACTIVATION_BEAM'), 'SCENE_07A must spawn glowing Tide Door beam');
 
   const awakeningProps = getCutsceneStageProps('SCENE_08C');
   const holoSpec = awakeningProps.find((p) => p.kind === 'COAST_LIGHT_PROJECTION');
@@ -982,7 +982,7 @@ test('Cycle 09 CutsceneDirector 3D Stage Props (wpn_43 Pedestal/Fallen, SCENE_07
   assert.equal(beaconHolo.oceanShellOpacity, 0.24);
   assert.equal(beaconHolo.continentColorHex, '#40F4FF');
   assert.equal(beaconHolo.beaconCount, 8);
-  assert.equal(CITADEL_BEACON_PINS.length, 8, 'SCENE_06 must anchor 8 Crimson-Gold Lamp Court Stack Beacon Pins');
+  assert.equal(GARROW_BEACON_PINS.length, 8, 'SCENE_06 must anchor 8 Crimson-Gold Lamp Court Stack Beacon Pins');
 
   // 2b) Verify Cycle 10 Rule-of-Thirds OTS Cinematography & Unobstructed Sightlines across Throne/Prologue/Ending scenes!
   for (const otsId of [
@@ -1355,7 +1355,7 @@ test('Cycle 14 Keeper_Blade_Skyward Challenge Staging, Climactic Storm Lightning
   assert.equal(resolveCanonicalCutsceneId('SCENE_04_THRONE_CONFRONTATION'), 'SCENE_04A_LANTERN_FIRST');
   assert.equal(resolveCanonicalCutsceneId('SCENE_05_THE_LENS_CHOICE'), 'SCENE_05_THE_LENS');
   assert.ok(CUTSCENE_LIGHTING_MOODS.STORM_TEMPEST_CLIMAX);
-  assert.ok(CUTSCENE_LIGHTING_MOODS.SOUL_CELL_EMERALD_CYAN);
+  assert.ok(CUTSCENE_LIGHTING_MOODS.THROAT_VAULT_EMERALD_CYAN);
   assert.ok(CUTSCENE_LIGHTING_MOODS.HOLOGRAPHIC_DAWN_SWELL);
 
   // Double-flicker storm lightning envelope shape check (`u ~ 0.16` primary bolt, `u ~ 0.54` secondary sheet)
@@ -1460,21 +1460,21 @@ test('Cycle 14 Keeper_Blade_Skyward Challenge Staging, Climactic Storm Lightning
   // 5) Verify Eerie Emerald-Cyan Throat vault Glow Pulses across `SCENE_07B..07D` (`the Tallywife`, `the Windlass`, `the Briner`)
   for (const soulSceneId of ['SCENE_07B_TALLYWIFE', 'SCENE_07C_WINDLASS', 'SCENE_07D_BRINER']) {
     let snap = await lightingDirector.mountScene(soulSceneId);
-    let minPulse = snap.lighting.soulCellGlowPulse;
-    let maxPulse = snap.lighting.soulCellGlowPulse;
+    let minPulse = snap.lighting.throatVaultGlowPulse;
+    let maxPulse = snap.lighting.throatVaultGlowPulse;
 
     while (!snap.isTimelineComplete) {
       snap = lightingDirector.update(dt);
-      assert.equal(snap.beatLightingMood, 'SOUL_CELL_EMERALD_CYAN');
+      assert.equal(snap.beatLightingMood, 'THROAT_VAULT_EMERALD_CYAN');
       assert.equal(snap.stormFlashTrigger, false);
       const [r, g, b] = snap.lighting.keyTintRGB;
       assert.ok(g > 0.85 && b > 0.70 && r < 0.30, `${soulSceneId} must maintain emerald-cyan tint (got ${r},${g},${b})`);
-      minPulse = Math.min(minPulse, snap.lighting.soulCellGlowPulse);
-      maxPulse = Math.max(maxPulse, snap.lighting.soulCellGlowPulse);
+      minPulse = Math.min(minPulse, snap.lighting.throatVaultGlowPulse);
+      maxPulse = Math.max(maxPulse, snap.lighting.throatVaultGlowPulse);
     }
     assert.ok(
       maxPulse - minPulse >= 0.35,
-      `${soulSceneId} emerald-cyan Soul-Cell glow must pulse dynamically (span=${(maxPulse - minPulse).toFixed(3)})`
+      `${soulSceneId} emerald-cyan Throat-vault glow must pulse dynamically (span=${(maxPulse - minPulse).toFixed(3)})`
     );
     lightingDirector.disposeScene();
   }
@@ -1515,7 +1515,7 @@ test('Cycle 14 Keeper_Blade_Skyward Challenge Staging, Climactic Storm Lightning
 /* 8. Cycle 16 Master 6x3 All-18-Cutscenes Storyboard Capstone Audit          */
 /* -------------------------------------------------------------------------- */
 
-test('Cycle 16 Master 6x3 All-18-Cutscenes Storyboard Audit: Keeper_Blade_Skyward Ocular Arch, NODE_01 Belfry Spire Balustrade, NODE_14A Floor Runes & NODE_18 QIP Pods', () => {
+test('Cycle 16 Master 6x3 All-18-Cutscenes Storyboard Audit: Keeper_Blade_Skyward Ocular Arch, NODE_01 Belfry Spire Balustrade, NODE_14A Floor Runes & NODE_18 LAMPFIRE Pods', () => {
   // 1) Verify SCENE_02_FIRST_EBB OTS faces -Z down NODE_01's open Gothic bridge balustrade toward the Belfry Spire
   const ots02 = CUTSCENE_OTS_CINEMATOGRAPHY.SCENE_02_FIRST_EBB;
   assert.ok(ots02.lookAt[2] < -4.0, 'SCENE_02 OTS camera must look toward -Z Stack Cathedral Belfry Spire vista');
@@ -1759,7 +1759,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
     assert.equal(compiled?.id, expectedSceneId, `Expected cutscene ${expectedSceneId}, got ${compiled?.id}`);
     experiencedCutscenes.add(expectedSceneId);
 
-    // Verify 3D Cutscene Stage Props (`wpn_43`, `prop_obelisk`, `OBELISK_ACTIVATION_BEAM`, `FLOOR_GLOW`, `COAST_LIGHT`)
+    // Verify 3D Cutscene Stage Props (`wpn_43`, `prop_obelisk`, `TIDE_DOOR_ACTIVATION_BEAM`, `FLOOR_GLOW`, `COAST_LIGHT`)
     const stagePropSpecs = getCutsceneStageProps(expectedSceneId);
     const expectedGlbProps = stagePropSpecs.filter((p) => Boolean(p.modelPath));
     if (stagePropSpecs.length > 0) {
@@ -1774,7 +1774,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
       }
       if (expectedSceneId === 'SCENE_06_ENDING_BREAK') {
         assert.equal(game.renderer.hologramMode, 'FLOOR_GLOW');
-        assert.equal(CITADEL_BEACON_PINS.length, 8);
+        assert.equal(GARROW_BEACON_PINS.length, 8);
       }
       if (expectedSceneId === 'SCENE_08C_DAWN_CAUSEWAY') {
         assert.equal(game.renderer.hologramMode, 'COAST_LIGHT');
@@ -1829,8 +1829,8 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
       ebb: game.slot.ebb,
       ngPlusCycle: game.slot.ngPlusCycle,
       visitedNodes: game.slot.currentRun.visitedNodes,
-      obeliskUnlocked: game.slot.obeliskUnlocked,
-      soulCellsCleared: game.slot.soulCellsCleared,
+      tideDoorOpen: game.slot.tideDoorOpen,
+      throatBossesCleared: game.slot.throatBossesCleared,
     });
     const hasEncounter = Boolean(game.currentEncounterSpec);
     assert.ok(
@@ -2041,18 +2041,18 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
 
   /* ========================================================================
    * ROUTE 5: Dead Reckoning Throat Unlock -> Tide Door (`07A`) -> Throat vaults (`07B/07C/07D`)
-   *          -> Rebirth (`08A` Bellman, `08B` Zero-Heal the Cantor) -> Ending: The Root (`08C` coast-light) -> NG+
+   *          -> Root (`08A` Bellman, `08B` Zero-Heal the Cantor) -> Ending: The Root (`08C` coast-light) -> NG+
    * ======================================================================== */
   grantFreeItemDrop(game.slot, 'wpn_43');
   equipItem(game.slot, 'wpn_43');
-  game.slot.obeliskUnlocked = false;
-  game.slot.soulCellsCleared = { tallywife: false, windlass: false, briner: false };
+  game.slot.tideDoorOpen = false;
+  game.slot.throatBossesCleared = { tallywife: false, windlass: false, briner: false };
   syncSaveSlotState(game.slot);
 
   await game.enterNode('NODE_14A', { skipWalk: true });
-  game.handleCollectWorldLoot('obelisk_14a', 'obelisk');
+  game.handleCollectWorldLoot('tide_door_14a', 'tide_door');
   await playAndVerifyLiveCutscene(game, director, 'SCENE_07A_TIDE_DOOR');
-  assert.equal(game.slot.obeliskUnlocked, true);
+  assert.equal(game.slot.tideDoorOpen, true);
 
   for (const cell of [
     { nodeId: 'NODE_15', sceneId: 'SCENE_07B_TALLYWIFE', key: 'tallywife', dropId: 'rng_17' },
@@ -2064,7 +2064,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
     game.ui.emit('ENGAGE_FOE', {});
     await playAndVerifyLiveCutscene(game, director, cell.sceneId);
     await slayActiveDuel(game);
-    assert.equal(game.slot.soulCellsCleared[cell.key], true);
+    assert.equal(game.slot.throatBossesCleared[cell.key], true);
     assert.equal(game.slot.itemProgress[cell.dropId]?.owned, true, `Expected Leviathan drop ${cell.dropId}`);
     await game.continueAfterVictoryModal();
     advanceToCastleNode(game.slot, 'NODE_14A');
@@ -2110,7 +2110,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   routesCompletedWithoutDeadEnd.push('ROUTE_5_THROAT_ROOT_ENDING_NEXT_MOON');
 
   /* ========================================================================
-   * ROUTE 6: Update 1.3 Arena Coliseum (15-Wave Survivor + 6-Foe 1v1 PvP + 4 Taunt VOs)
+   * ROUTE 6: Update 1.3 Arena Dry Dock (15-Wave Survivor + 6-Foe 1v1 PvP + 4 Taunt VOs)
    * ======================================================================== */
   for (const tauntId of FOE_TAUNT_VOICE_IDS) {
     verifyVoPairVerbatim(tauntId);
@@ -2157,7 +2157,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
 
   game.ui.emit('RETURN_TO_TITLE', {});
   await new Promise((r) => setTimeout(r, 15));
-  assert.equal(game.ui.activeScreen, UI_SCREENS.TITLE, 'Route 6 Arena Coliseum must return cleanly to Title');
+  assert.equal(game.ui.activeScreen, UI_SCREENS.TITLE, 'Route 6 Arena Dry Dock must return cleanly to Title');
   routesCompletedWithoutDeadEnd.push('ROUTE_6_ARENA_15WAVE_SURVIVOR_AND_6FOE_PVP');
 
   /* ========================================================================
@@ -2665,7 +2665,7 @@ test('11. Cycle 27 Complete 33-VO Skerrant Lexicon Consistency, Zero-Overlapping
   assert.equal(
     evaluateAndUnlockAchievements({
       ebb: 1,
-      soulCellsCleared: { tallywife: true, windlass: true, briner: false },
+      throatBossesCleared: { tallywife: true, windlass: true, briner: false },
       bestSurvivorWave: 9,
     }).length,
     0,
@@ -2730,11 +2730,11 @@ test('11. Cycle 27 Complete 33-VO Skerrant Lexicon Consistency, Zero-Overlapping
     {
       targetId: 'ach_tide_door',
       slot: { ebb: 1 },
-      event: { type: 'OBELISK_ACTIVATED' },
+      event: { type: 'TIDE_DOOR_ACTIVATED' },
     },
     {
       targetId: 'ach_officers_below',
-      slot: { ebb: 1, soulCellsCleared: { tallywife: true, windlass: true, briner: true } },
+      slot: { ebb: 1, throatBossesCleared: { tallywife: true, windlass: true, briner: true } },
       event: {},
     },
     {

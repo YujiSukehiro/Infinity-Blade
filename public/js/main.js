@@ -14,7 +14,7 @@ import {CASTLE_NODES,POI_CATEGORIES,buildGuidedPoiWalkPlan,evaluateCatmullRom3D,
 import {CUTSCENES,VOICE_LINES,formatGenerationalCard,selectThroneConfrontationCutscene} from './data/dialogue_pangean.js';
 import {ALL_ACHIEVEMENT_IDS,ACHIEVEMENTS_DB,evaluateAndUnlockAchievements,} from './game/achievements.js';
 import {SaveSystem,STARTER_LOADOUT,PROLOGUE_LOADOUT,CAREER_STATS_STORAGE_PREFIX,migrateLegacyIdentityTokens} from './game/save_system.js';
-import {beginCastleRun,completePrologueNormal,triggerSpringTideFromPrologue,restartEbbOne,computeNodeEncounterSpec,advanceToCastleNode,collectWorldPickup,openCastleChest,activateObeliskInDungeon,recordNodeVictory,handlePlayerDeath,resolveKeeperMidFightChoice,completeKeeperVictory,completeRebirthChamberVictory,continueCurrentCycleAfterCantor,startNewGamePlus as startEbbNewGamePlus,SurvivorArenaSession,MultiplayerArenaMatch,ARENA_PLAYABLE_FOES,MP_PLAYABLE_FOES,} from './game/bloodlines.js';
+import {beginCastleRun,completePrologueNormal,triggerSpringTideFromPrologue,restartEbbOne,computeNodeEncounterSpec,advanceToCastleNode,collectWorldPickup,openCastleChest,activateTideDoorInDungeon,recordNodeVictory,handlePlayerDeath,resolveKeeperMidFightChoice,completeKeeperVictory,completeRootVaultVictory,continueCurrentCycleAfterCantor,startNewGamePlus as startEbbNewGamePlus,SurvivorArenaSession,MultiplayerArenaMatch,ARENA_PLAYABLE_FOES,MP_PLAYABLE_FOES,} from './game/bloodlines.js';
 import {ANIMATION_MANIFEST,CLASH_STRAIN_CLIP_CANDIDATES,PARRY_COUNTER_SLASH_CANDIDATES,FOE_SHIELD_BASH_KICK_CANDIDATES,FOE_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES,resolveFoeBigMoveCandidates,RIG_DEATH_COLLAPSE_BY_RIG,resolveRigDeathCollapseCandidates,resolveRigDeathShockwaveSchedule,BOSS_INTRO_TAUNT_BY_FOE_ID,resolveBossIntroTauntCandidates,resolveDirectionalHitReactCandidates,} from './game/animation_manifest.js';
 import {EQUIP_SLOTS,computePlayerTotals,xpRequiredForNextLevel,getItemMasteryTargetXP,isItemMasteredInCycle,computeBattleVictoryXP,distributeBattleXPToLoadout,masterItemWithGold,equipItem,buyStoreItem,sellInventoryItem,grantFreeItemDrop,allocateSkillPoint,resetAllocatedStats,useHealthPotion,restoreShieldBetweenBattles,computeBattleGoldDrop,} from './game/progression_xp.js';
 import {DIR,DIR_VECTORS,DIR_ANIM_CLIPS,CombatInputController,clampSwipeSensitivity,} from './combat/gestures.js';
@@ -283,9 +283,9 @@ slot.ebb<=-10
 );
 slot.drownedBellmanUnlocked=slot.reachedSpringTide10;
 slot.unlockFlags.reachedSpringTide10=slot.reachedSpringTide10;
-if(slot.soulCellsCleared){if(slot.soulCellsCleared.tallywife)slot.unlockFlags.slainTallywife=true;
-if(slot.soulCellsCleared.windlass)slot.unlockFlags.slainWindlass=true;
-if(slot.soulCellsCleared.briner)slot.unlockFlags.slainBriner=true;
+if(slot.throatBossesCleared){if(slot.throatBossesCleared.tallywife)slot.unlockFlags.slainTallywife=true;
+if(slot.throatBossesCleared.windlass)slot.unlockFlags.slainWindlass=true;
+if(slot.throatBossesCleared.briner)slot.unlockFlags.slainBriner=true;
 }
 slot.loanedSpringTideSet=Boolean(slot.drownedBellmanLoanActive);
 slot.restatCount=Math.max(slot.restatCount??0,slot.statRespecCount??0);
@@ -658,7 +658,7 @@ this.phase='TITLE';// 'TITLE'|'CUTSCENE'|'EXPLORATION'|'COMBAT'|'STORE'|'MODAL'|
 this.combatPaused=false;
 this.combatFSM=null;
 this.currentEncounterSpec=null;
-this.rebirthPhase=1;// 1=Bellman,2=the Cantor
+this.rootVaultPhase=1;// 1=Bellman,2=the Cantor
 this.postCutsceneCallback=null;
 this.activeCutsceneCompiled=null;
 this.cutsceneElapsedSec=0;
@@ -919,7 +919,7 @@ const matchedPrevNode=prevArenaUrl
 ?Object.values(CASTLE_NODES).find((n)=>n.modelPath===prevArenaUrl)
 :null;
 const targetNodeId=isArenaMode
-?'ARENA_COLISEUM'
+?'ARENA_DRY_DOCK'
 :(savedPhase==='CUTSCENE'&&matchedPrevNode?.id)||
 this.slot?.currentNodeId||
 'NODE_01';
@@ -952,7 +952,7 @@ if(savedPhase==='EXPLORATION'){if(node.chest&&!(this.slot.currentRun?.openedChes
 :'assets/models/props/prop_chest_wooden.glb'
 );
 }
-if(node.id==='NODE_14A'&&!this.slot.obeliskUnlocked){prefetchUrls.push('assets/models/props/prop_obelisk.glb');
+if(node.id==='NODE_14A'&&!this.slot.tideDoorOpen){prefetchUrls.push('assets/models/props/prop_obelisk.glb');
 }
 const pickups=this.slot.currentRun?.spawnedPickupsByNode?.[node.id]||[];
 for(const p of pickups){if(p.collected)continue;
@@ -1578,9 +1578,9 @@ await this.enterNode('NODE_01',{autoEngage:true,skipIntro:true});
 }else if(autostart==='throne'){this._grantDebugEndgameKit({withInfinityBlade:false});
 this.slot.currentNodeId='NODE_11';
 await this.enterNode('NODE_11',{autoEngage:true,skipIntro:true});
-}else if(autostart==='rebirth'){this._grantDebugEndgameKit({withInfinityBlade:true});
-this.slot.obeliskUnlocked=true;
-this.slot.soulCellsCleared={tallywife:true,windlass:true,briner:true};
+}else if(autostart==='root_vault'){this._grantDebugEndgameKit({withInfinityBlade:true});
+this.slot.tideDoorOpen=true;
+this.slot.throatBossesCleared={tallywife:true,windlass:true,briner:true};
 this.slot.currentNodeId='NODE_18';
 await this.enterNode('NODE_18',{autoEngage:true,skipIntro:true});
 }else if(autostart==='store'){if(!this.slot.prologueCompleted){completePrologueNormal(this.slot,this._getWorldEnchantmentTiers());
@@ -1996,7 +1996,7 @@ if(typeof this.audio?.prewarmMusicTrack==='function'){jobs.push(this.audio.prewa
 jobs.push(this._prewarmCutsceneMedia(throneCs?.id||'SCENE_04A_LANTERN_FIRST',{musicTrackId:'track_11'}));
 jobs.push(this._prewarmCutsceneMedia('SCENE_04C_BLEACHED',{musicTrackId:'track_02'}));
 jobs.push(this._prewarmCutsceneMedia('SCENE_05_THE_LENS'));
-}else if(nid==='NODE_14A'){if(!this.slot?.obeliskUnlocked){jobs.push(this._prewarmCutsceneMedia('SCENE_07A_TIDE_DOOR',{musicTrackId:'track_07'}));
+}else if(nid==='NODE_14A'){if(!this.slot?.tideDoorOpen){jobs.push(this._prewarmCutsceneMedia('SCENE_07A_TIDE_DOOR',{musicTrackId:'track_07'}));
 }else{if(typeof this.audio?.prewarmMusicTrack==='function'){jobs.push(this.audio.prewarmMusicTrack('track_06'),this.audio.prewarmMusicTrack('track_08'));
 }
 }
@@ -2075,7 +2075,7 @@ if(this._enterNodeSeq!==navSeq)return;
 }
 const node=CASTLE_NODES[nodeId]||CASTLE_NODES.NODE_01;
 this.slot.currentNodeId=node.id;
-this.rebirthPhase=phase;
+this.rootVaultPhase=phase;
 this._gamepadExplorePathIndex=0;
 this._explorePanPauseRemainingSec=0;
 syncSaveSlotState(this.slot);
@@ -2113,7 +2113,7 @@ if(node.chest&&!(this.slot.currentRun?.openedChests||[]).includes(node.chest.id)
 :'assets/models/props/prop_chest_wooden.glb'
 );
 }
-if(node.id==='NODE_14A'&&!this.slot.obeliskUnlocked){prefetchUrls.push('assets/models/props/prop_obelisk.glb');
+if(node.id==='NODE_14A'&&!this.slot.tideDoorOpen){prefetchUrls.push('assets/models/props/prop_obelisk.glb');
 }
 const pickups=this.slot.currentRun?.spawnedPickupsByNode?.[node.id]||[];
 for(const p of pickups){if(p.collected)continue;
@@ -2208,13 +2208,13 @@ orientPropTowardRoom(inst,node.chest.position);
 this.renderer?.attachLootGlintHalo?.(inst,'chest');
 this.sceneActors.worldProps.push({id:node.chest.id,kind:'chest',chestType:isOrnate?'guarded_ornate':'free_wooden',requiresKey:isOrnate,label:isOrnate?'ORNATE CHEST':'WOODEN CHEST',position:node.chest.position,radius:0.95,instance:inst,});
 }
-if(node.id==='NODE_14A'&&!this.slot.obeliskUnlocked){const obPos=node.obelisk?.position||[0,0.8,-1.5];
+if(node.id==='NODE_14A'&&!this.slot.tideDoorOpen){const obPos=node.tide_door?.position||[0,0.8,-1.5];
 const asset=await this._safeLoadGLB('assets/models/props/prop_obelisk.glb');
 if(navSeq!==undefined&&this._enterNodeSeq!==navSeq)return;
 const inst=this.renderer.spawnInstance(asset);
 inst.setTransform(obPos);
-this.renderer?.attachLootGlintHalo?.(inst,'obelisk');
-this.sceneActors.worldProps.push({id:'obelisk_14a',kind:'obelisk',label:'THE TIDE DOOR',position:obPos,radius:1.15,instance:inst,});
+this.renderer?.attachLootGlintHalo?.(inst,'tide_door');
+this.sceneActors.worldProps.push({id:'tide_door_14a',kind:'tide_door',label:'THE TIDE DOOR',position:obPos,radius:1.15,instance:inst,});
 }
 const pickups=this.slot.currentRun?.spawnedPickupsByNode?.[node.id]||[];
 for(const p of pickups){if(p.collected)continue;
@@ -2348,7 +2348,7 @@ return c.occluded;
 }
 this._propOcclusionRaycastRuns=(this._propOcclusionRaycastRuns||0)+1;
 const px=prop.position[0],py=prop.position[1],pz=prop.position[2];
-const isLarge=prop.kind==='chest'||prop.kind==='obelisk';
+const isLarge=prop.kind==='chest'||prop.kind==='tide_door';
 const slack=isLarge?0.95:0.52;
 const samples=[[px,py+0.38,pz],[px,py+(isLarge?0.78:0.56),pz],[px*0.82,py+(isLarge?0.68:0.48),pz]];
 let occluded=true;
@@ -2392,7 +2392,7 @@ const liveBounds=prop.instance?.computeWorldMeshAABB?.();
 if(liveBounds?.min&&liveBounds?.max){boxMin=[liveBounds.min[0]-pad,liveBounds.min[1]-pad,liveBounds.min[2]-pad];
 boxMax=[liveBounds.max[0]+pad,liveBounds.max[1]+pad,liveBounds.max[2]+pad];
 }else{const r=(prop.radius||0.75)+pad;
-const h=prop.kind==='obelisk'?2.1:prop.kind==='chest'?1.05:0.75;
+const h=prop.kind==='tide_door'?2.1:prop.kind==='chest'?1.05:0.75;
 boxMin=[prop.position[0]-r,prop.position[1]-pad,prop.position[2]-r];
 boxMax=[prop.position[0]+r,prop.position[1]+h+pad,prop.position[2]+r];
 }
@@ -2406,7 +2406,7 @@ bestHit=prop;
 if(bestHit){const pan=((screenX / Math.max(1,viewportW))-0.5)*1.5;
 if(bestHit.kind==='chest'&&bestHit.requiresKey&&getSkeletonKeyCount(this.slot)<=0){this.audio?.playSFX?.('magic_fizzle',{pan});
 this.ui?.showKeyPromptToast?.('REQUIRES SKELETON KEY');
-}else{const sfxMap={gold:'loot_gold',chest:'loot_chest',key:'ui_mastered',potion:'loot_potion',obelisk:'ui_equip_weapon'};
+}else{const sfxMap={gold:'loot_gold',chest:'loot_chest',key:'ui_mastered',potion:'loot_potion',tide_door:'ui_equip_weapon'};
 this.audio?.playSFX?.(sfxMap[bestHit.kind]||'loot_gold',{pan});
 }
 if(poiGuided){return this._triggerGuidedLootWalkOrCollect(bestHit.id,bestHit.kind);
@@ -2430,7 +2430,7 @@ this._syncExplorationHUD();
 }
 return res;
 }
-if(kind==='obelisk'){const res=activateObeliskInDungeon(this.slot);
+if(kind==='tide_door'){const res=activateTideDoorInDungeon(this.slot);
 if(res.unlocked){this.renderer?.vfx?.spawnLootFountain?.([propPos[0],propPos[1]+0.85,propPos[2]],'key');
 this._removeWorldProp(lootId);
 this._notifyAchievements(res.unlockedAchievements);
@@ -2478,7 +2478,7 @@ const isInFront=Number.isFinite(pr.ndcZ)
 if(!isInFront)return{x:fallbackX,y:fallbackY,visible:false,inFront:false};
 return{x:Math.max(0.08,Math.min(0.92,rawX)),y:Math.max(0.12,Math.min(0.88,rawY)),visible:Boolean(pr.visible),inFront:true,};
 };
-const projectDiegeticProp=(prop)=>{const yLift=prop.kind==='obelisk'?0.95:prop.kind==='chest'?0.40:0.24;
+const projectDiegeticProp=(prop)=>{const yLift=prop.kind==='tide_door'?0.95:prop.kind==='chest'?0.40:0.24;
 const targetPt=[prop.position[0],prop.position[1]+yLift,prop.position[2]];
 const pr=this.renderer.camera.projectToViewport(targetPt,W,H);
 const rawX=pr.x / Math.max(1,W);
@@ -2495,7 +2495,7 @@ if(this._isPropOccludedByArena(camEye,prop)){return{x:rawX,y:rawY,inFront:false}
 }
 return{x:rawX,y:rawY,inFront:true};
 };
-const availLinks=getAvailableOutgoingLinks(node.id,{ebb:this.slot.ebb,ngPlusCycle:this.slot.ngPlusCycle,visitedNodes:this.slot.currentRun?.visitedNodes,obeliskUnlocked:this.slot.obeliskUnlocked,soulCellsCleared:this.slot.soulCellsCleared,}).filter((lk)=>!isEncounterAlive||lk.targetNodeId==='NODE_03B');
+const availLinks=getAvailableOutgoingLinks(node.id,{ebb:this.slot.ebb,ngPlusCycle:this.slot.ngPlusCycle,visitedNodes:this.slot.currentRun?.visitedNodes,tideDoorOpen:this.slot.tideDoorOpen,throatBossesCleared:this.slot.throatBossesCleared,}).filter((lk)=>!isEncounterAlive||lk.targetNodeId==='NODE_03B');
 const pathTargets=availLinks.map((lk,idx)=>{const p=projectNorm(lk.worldAnchor||[0,1.4,-6],0.35+idx*0.3,0.52);
 return{id:lk.targetNodeId,label:lk.label,screenX:p.x,screenY:p.y,inFront:p.inFront,};
 });
@@ -3503,7 +3503,7 @@ playBestClip(foe,deathCandidates,{loop:false,speed:1.0,restart:true});
 const isCampaignExplorationVictory=
 !this.mpMatch&&
 !this.survivorSession&&
-!(this.slot.currentNodeId==='NODE_18'&&this.rebirthPhase===1);
+!(this.slot.currentNodeId==='NODE_18'&&this.rootVaultPhase===1);
 if(isCampaignExplorationVictory&&hero){hero.desiredIdleClip='Idle_Exploration';
 playBestClip(hero,['Sheathe_Stow','Intro_Taunt','Idle_Exploration'],{loop:false,speed:1.0,restart:true,crossFade:0.10,});
 this._pendingGearTransfer={mode:'SHEATHE',remainSec:0.55};
@@ -3599,7 +3599,7 @@ playBestClip(this.sceneActors.foe,['Cutscene_Execute_Impale','Slash_U2D','Intro_
 }
 this.playCutscene(res.executionCutscene,()=>{if(this.ui){this._pendingEbbVow=res.nextEbbIntro||CUTSCENES.SCENE_02_FIRST_EBB;
 this.phase='MODAL';
-this.audio?.playMusic?.('track_02',{fadeSec:0.45,zone:'citadel_wind',inCombat:false});
+this.audio?.playMusic?.('track_02',{fadeSec:0.45,zone:'garrow_wind',inCombat:false});
 this.ui.showScreen(UI_SCREENS.EBB_CARD,{yearsLater:res.generationalCard.yearsLater,ebb:1,note:'Two hundred and twelve. Start again.',autoMusic:false,});
 const vowStageSeq=this._enterNodeSeq;
 this._ebbVowStagePromise=(async()=>{const n1=CASTLE_NODES.NODE_01;
@@ -3677,7 +3677,7 @@ this.phase='ARENA_PVP';
 this.ui?.showScreen(UI_SCREENS.ARENA_PVP,{subMode:'SURVIVOR_BANNER',waveNumber:waveRes.clearedWave,knightHP:this.survivorSession.persistentHP,knightMaxHP:this.survivorSession.maxHP,});
 return;
 }
-if(nodeId==='NODE_18'&&this.rebirthPhase===1){const postZeroHP=Math.max(1,this.combatFSM?.player.hp??this.slot.currentHP);
+if(nodeId==='NODE_18'&&this.rootVaultPhase===1){const postZeroHP=Math.max(1,this.combatFSM?.player.hp??this.slot.currentHP);
 const zeroDuelReport=
 this.combatFSM?.getDuelPerformanceReport?.({baseGold:fsmRewards.battleGoldDrop})??null;
 this._lastDuelPerformanceReport=zeroDuelReport;
@@ -3686,7 +3686,7 @@ this.slot.gold+=fsmRewards.battleGoldDrop+(zeroDuelReport?.flawlessBonusGold??0)
 this.slot.currentHP=postZeroHP;
 this._recordDuelCareerVictory(zeroDuelReport);
 this._persist();
-this.rebirthPhase=2;
+this.rootVaultPhase=2;
 const totals=computePlayerTotals(this.slot);
 this.currentEncounterSpec=computeNodeEncounterSpec('NODE_18',this.slot,{playerMaxHP:totals.maxHP,playerBaseSlashDmg:totals.rawPhysicalDamage,phase:2,});
 this.audio?.setCombatMixState?.(false,0.22);
@@ -3717,7 +3717,7 @@ this._recordDuelCareerVictory(duelReport);
 this._notifyAchievements(nodeVictoryInfo.unlockedAchievements);
 this._persist();
 if(nodeId==='NODE_11'){this._prewarmCutsceneMedia('SCENE_06_ENDING_BREAK',{musicTrackId:'track_11'});
-}else if(nodeId==='NODE_18'&&this.rebirthPhase===2){this._prewarmCutsceneMedia('SCENE_08C_DAWN_CAUSEWAY',{musicTrackId:'track_11'});
+}else if(nodeId==='NODE_18'&&this.rootVaultPhase===2){this._prewarmCutsceneMedia('SCENE_08C_DAWN_CAUSEWAY',{musicTrackId:'track_11'});
 }
 const slotResults=dist.slotBreakdown.map((sb)=>({slot:sb.slot,itemName:ITEMS_BY_ID[sb.itemId]?.name||sb.itemId,xpGained:sb.absorbedXP,wastedXp:sb.discardedXP,pct:Math.round((sb.xpAfter / Math.max(1,sb.targetXP))*100),wasAlreadyMastered:sb.status==='discarded_mastered',justMastered:sb.newlyMastered,}));
 const screenData={baseXp:xpCalc.baseBattleXP,totalXp:xpCalc.totalXP,characterXpGained:dist.characterXPGained,baseGoldEarned,flawlessBonusGold,goldEarned,duelReport,modifiers:{speed:xpCalc.modifiers.speed,finishing:xpCalc.modifiers.finishing,shield:xpCalc.modifiers.shieldRemaining,super:xpCalc.modifiers.superUsed,magic:xpCalc.modifiers.magicUsed,},slotResults,newlyMasteredIds:dist.newlyMasteredIds,leveledUp:dist.levelUpSummary.levelsGained>0,unspentStatPoints:this.slot.unspentSkillPoints,};
@@ -3765,7 +3765,7 @@ this.ui?.showScreen(UI_SCREENS.CREDITS,{endingId:'ENDING_BREAK',subtitle:'THE KE
 });
 return;
 }
-if(nodeId==='NODE_18'&&this.rebirthPhase===2){const endC=completeRebirthChamberVictory(this.slot);
+if(nodeId==='NODE_18'&&this.rootVaultPhase===2){const endC=completeRootVaultVictory(this.slot);
 this._recordEndingUnlocked('ENDING_ROOT');
 this._notifyAchievements(endC.unlockedAchievements);
 this._persist();
@@ -4028,21 +4028,21 @@ async _launchNextSurvivorWave(){if(!this.survivorSession)return;
 const navSeq=++this._enterNodeSeq;
 this._transitionLock=true;
 try{const waveSpec=this.survivorSession.getCurrentWaveSpec();
-await this._prefetchUrlsParallel([CASTLE_NODES.ARENA_COLISEUM.modelPath,...this._collectKnightLoadoutPaths(null),...this._collectFoeLoadoutPaths(waveSpec.foeId),]);
+await this._prefetchUrlsParallel([CASTLE_NODES.ARENA_DRY_DOCK.modelPath,...this._collectKnightLoadoutPaths(null),...this._collectFoeLoadoutPaths(waveSpec.foeId),]);
 if(this._enterNodeSeq!==navSeq||!this.survivorSession)return;
-this.slot.currentNodeId='ARENA_COLISEUM';
+this.slot.currentNodeId='ARENA_DRY_DOCK';
 this._syncWeaponTrailElement(null);
 this.renderer.clearScene();
-this.renderer.setZoneByNode('ARENA_COLISEUM');
-this._syncEbbAtmosphere('ARENA_COLISEUM');
-const arenaAsset=await this._safeLoadGLB(CASTLE_NODES.ARENA_COLISEUM.modelPath);
+this.renderer.setZoneByNode('ARENA_DRY_DOCK');
+this._syncEbbAtmosphere('ARENA_DRY_DOCK');
+const arenaAsset=await this._safeLoadGLB(CASTLE_NODES.ARENA_DRY_DOCK.modelPath);
 this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
 await this.spawnEquippedKnight([0,0,1.8],null,[0,0,-2.2]);
 await this.spawnFoeActor(waveSpec.foeId,[0,0,-2.2],0,[0,0,1.8]);
 this.renderer.evictUnusedAssets?.();
 const survivorWaveRate=Math.min(1.36,+(1.04+0.014*Math.max(0,(waveSpec.wave??1)-1)).toFixed(3)
 );
-this.currentEncounterSpec={nodeId:'ARENA_COLISEUM',foeId:waveSpec.foeId,level:waveSpec.level,maxHP:waveSpec.maxHP,slashDamage:waveSpec.slashDamage,shieldDrain:2,animRate:survivorWaveRate,isBoss:waveSpec.isMilestoneBoss,magicAndElementalImmune:false,};
+this.currentEncounterSpec={nodeId:'ARENA_DRY_DOCK',foeId:waveSpec.foeId,level:waveSpec.level,maxHP:waveSpec.maxHP,slashDamage:waveSpec.slashDamage,shieldDrain:2,animRate:survivorWaveRate,isBoss:waveSpec.isMilestoneBoss,magicAndElementalImmune:false,};
 await this.engageCurrentEncounter({skipIntro:true});
 }finally{if(this._enterNodeSeq===navSeq){this._transitionLock=false;
 }
@@ -4234,8 +4234,8 @@ async _launchMultiplayerRound(){if(!this.mpMatch)return;
 this._transitionLock=true;
 try{this.mpLobbyCountdownSec=0;
 const foeTierSpec=this.mpMatch.getActivePlayableFoeSpec();
-await this._prefetchUrlsParallel([CASTLE_NODES.ARENA_COLISEUM.modelPath,...this._collectKnightLoadoutPaths(null),...this._collectFoeLoadoutPaths(foeTierSpec.foeId),]);
-this.slot.currentNodeId='ARENA_COLISEUM';
+await this._prefetchUrlsParallel([CASTLE_NODES.ARENA_DRY_DOCK.modelPath,...this._collectKnightLoadoutPaths(null),...this._collectFoeLoadoutPaths(foeTierSpec.foeId),]);
+this.slot.currentNodeId='ARENA_DRY_DOCK';
 this.combatFSM=null;
 this.arenaFoeCtrl=null;
 this.sceneActors.arena=null;
@@ -4243,19 +4243,19 @@ this.sceneActors.hero=null;
 this.sceneActors.foe=null;
 this._syncWeaponTrailElement(null);
 this.renderer.clearScene();
-this.renderer.setZoneByNode('ARENA_COLISEUM');
-this._syncEbbAtmosphere('ARENA_COLISEUM');
-const arenaAsset=await this._safeLoadGLB(CASTLE_NODES.ARENA_COLISEUM.modelPath);
+this.renderer.setZoneByNode('ARENA_DRY_DOCK');
+this._syncEbbAtmosphere('ARENA_DRY_DOCK');
+const arenaAsset=await this._safeLoadGLB(CASTLE_NODES.ARENA_DRY_DOCK.modelPath);
 this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
 const foeSpec=getFoeById(foeTierSpec.foeId)||getFoeById('titan_01');
 const rigClass=foeSpec?.rigClass||foeTierSpec.rig||'RIG_A_KNIGHT';
-const standoff=resolveCombatStandoffPositions('ARENA_COLISEUM',rigClass);
+const standoff=resolveCombatStandoffPositions('ARENA_DRY_DOCK',rigClass);
 await this.spawnEquippedKnight(standoff.playerPos,null,standoff.foePos);
 await this.spawnFoeActor(foeTierSpec.foeId,standoff.foePos,0,standoff.playerPos);
 this.renderer.evictUnusedAssets?.();
 const isFoeRole=this.mpMatch.playerRole==='foe';
 this.renderer.camera.setCombatAnchors(standoff.playerPos,standoff.foePos,{rigClass,foeScale:foeSpec?.scale||1.0,isFoePvp:isFoeRole,});
-this.currentEncounterSpec={nodeId:'ARENA_COLISEUM',foeId:foeTierSpec.foeId,level:12+this.mpMatch.round*6,maxHP:1400+foeTierSpec.tier*350,slashDamage:45+foeTierSpec.attackBonus,elementalType:foeTierSpec.chopElement||null,elementalDamage:foeTierSpec.chopElemBonus||0,shieldDrain:2,animRate:foeTierSpec.speedScalar,isBoss:true,magicAndElementalImmune:false,};
+this.currentEncounterSpec={nodeId:'ARENA_DRY_DOCK',foeId:foeTierSpec.foeId,level:12+this.mpMatch.round*6,maxHP:1400+foeTierSpec.tier*350,slashDamage:45+foeTierSpec.attackBonus,elementalType:foeTierSpec.chopElement||null,elementalDamage:foeTierSpec.chopElemBonus||0,shieldDrain:2,animRate:foeTierSpec.speedScalar,isBoss:true,magicAndElementalImmune:false,};
 this.aiKnightCooldownSec=0.55;
 this.aiKnightMagicCooldownSec=1.15;
 this._arenaAiTelemetry={parriesAttempted:0,dodgesAttempted:0,blocksAttempted:0,magicCasts:0,comboHitsAttempted:0,guardProbesDeflected:0,};
@@ -5331,7 +5331,7 @@ Boolean(n.querySelector?.('.ib-blue-path-ring'))
 );
 if(pathBadges.length>0){const targetBadge=pathBadges[this._gamepadExplorePathIndex%pathBadges.length];
 this._activateGamepadDOMTarget(targetBadge);
-}else{const links=getAvailableOutgoingLinks(this.slot.currentNodeId,{obeliskUnlocked:Boolean(this.slot.obeliskUnlocked),ownsInfinityBlade:Boolean(this.slot.itemProgress?.wpn_43?.owned),});
+}else{const links=getAvailableOutgoingLinks(this.slot.currentNodeId,{tideDoorOpen:Boolean(this.slot.tideDoorOpen),ownsInfinityBlade:Boolean(this.slot.itemProgress?.wpn_43?.owned),});
 if(links[0]?.targetNodeId){this.ui?.emit?.('SELECT_PATH_NODE',{targetNodeId:links[0].targetNodeId,poiGuided:true,});
 }
 }

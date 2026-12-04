@@ -296,7 +296,7 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
             "Cutscene_Disarmed_Stumble_Kneel": "v5_cutscene_disarmed_stumble_kneel",
             "Cutscene_Kneel_Fealty": "v5_cutscene_kneel_fealty",
             "Cutscene_Reclaim_Sword_Rise": "v5_cutscene_reclaim_sword_rise",
-            "Cutscene_Plunge_Tide_Door": "v5_cutscene_plunge_obelisk",
+            "Cutscene_Plunge_Tide_Door": "v5_cutscene_plunge_tide_door",
             "Cutscene_Awe_Hologram": "v5_cutscene_awe_hologram",
         })
 
@@ -1994,7 +1994,7 @@ def synthesize_bespoke_character_clips(
         ])
 
     # 12) `Cutscene_Plunge_Tide_Door` (Raises Dead Reckoning vertically overhead tip-down in 2 hands -> drives straight down into Tide Door!)
-    if build_all_story or "v5_cutscene_plunge_obelisk" in needed_stems:
+    if build_all_story or "v5_cutscene_plunge_tide_door" in needed_stems:
         dR_po0, dp_po0 = make_character_pose(
             dp_185=[0.0, -0.03, -0.08],
             pel_yaw=-6.0, chest_yaw=-2.0, pitch=2.0, head_yaw=0.0, head_pitch=6.0,
@@ -2030,7 +2030,7 @@ def synthesize_bespoke_character_clips(
             wpn_185=[-0.02, 0.06, 0.36], y_blade=[0.0, -0.98, 0.20], x_edge=[0.16, 0.20, 0.97],
             pole_r=[-0.88, 0.42, 0.22], pole_l=[0.88, 0.42, 0.22], two_hand_grip=True, clav_depress=-2.0, foot_pitch_r=12.0,
         )
-        out_clips["v5_cutscene_plunge_obelisk"] = bake_native_clip(3.20, [
+        out_clips["v5_cutscene_plunge_tide_door"] = bake_native_clip(3.20, [
             (0.00, dR_po0, dp_po0),
             (0.82, dR_po1, dp_po1),
             (1.36, dR_po2, dp_po2),

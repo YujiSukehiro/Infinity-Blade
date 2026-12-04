@@ -46,7 +46,7 @@
     import {
       compileCutsceneBeatTimeline,
       compileCinemaVideoBeatSchedule,
-      CITADEL_BEACON_PINS,
+      GARROW_BEACON_PINS,
       isHologramContinentLatLon,
     } from "/js/game/cutscene_director.js";
     import { LIGHTING_PRESETS, SCENE_CHOREOGRAPHY } from "/__cinema/cinema_choreography.js";
@@ -340,7 +340,7 @@
           emissiveIntensity: 2.4,
           roughness: 0.15,
         });
-        for (const pin of CITADEL_BEACON_PINS) {
+        for (const pin of GARROW_BEACON_PINS) {
           const latR = (pin.latDeg * Math.PI) / 180;
           const lonR = (pin.lonDeg * Math.PI) / 180;
           const dir = new THREE.Vector3(
@@ -745,7 +745,7 @@
           });
         }
 
-        // Dynamic burst sparks / QIP bursts + ground shockwave rings
+        // Dynamic burst sparks / LAMPFIRE bursts + ground shockwave rings
         this.burstGroup = new THREE.Group();
         this.scene.add(this.burstGroup);
         const spkGeo = new THREE.PlaneGeometry(0.16, 0.045);
@@ -993,7 +993,7 @@
           holo.position.set(propSpec.pos[0], propSpec.pos[1], propSpec.pos[2]);
           this.stageGroup.add(holo);
           this.activeProps.push({ spec: propSpec, obj: holo });
-        } else if (propSpec.kind === "OBELISK_RIG_3D") {
+        } else if (propSpec.kind === "TIDE_DOOR_RIG_3D") {
           const grp = new THREE.Group();
           grp.position.set(propSpec.pos[0], propSpec.pos[1], propSpec.pos[2]);
           const obAsset = await this._loadGLTF("/assets/models/props/prop_obelisk.glb", true);
@@ -1069,7 +1069,7 @@
 
           this.stageGroup.add(grp);
           this.activeProps.push({ spec: propSpec, obj: grp, slottedBlade: ibObj, activeFx, haloRing });
-        } else if (propSpec.kind === "QIP_CHAINS_RIG") {
+        } else if (propSpec.kind === "LAMPFIRE_CHAINS_RIG") {
           const grp = new THREE.Group();
           const chainMat = new THREE.MeshStandardMaterial({
             color: 0x38f2ff,
@@ -1414,7 +1414,7 @@
           }
         }
 
-        // 3. Stage Props Evaluation (Spinning Disarm Sword, Holograms, Tide Door Beam, Snapping QIP Chains)
+        // 3. Stage Props Evaluation (Spinning Disarm Sword, Holograms, Tide Door Beam, Snapping LAMPFIRE Chains)
         for (const propEntry of this.activeProps) {
           const ps = propEntry.spec;
           if (ps.kind === "STATIC_GLB") {
@@ -1444,7 +1444,7 @@
             }
           } else if (ps.kind === "BEACONS_HOLOGRAM_3D" || ps.kind === "EARTH_MOON_HOLOGRAM_3D") {
             updateHologram3DGroup(propEntry.obj, tSec, ps.appearAtSec ?? 0);
-          } else if (ps.kind === "OBELISK_RIG_3D") {
+          } else if (ps.kind === "TIDE_DOOR_RIG_3D") {
             const active = tSec >= (ps.activateAtSec ?? 1.5);
             propEntry.slottedBlade.visible = active;
             propEntry.activeFx.visible = active;
@@ -1454,7 +1454,7 @@
               const s = 0.92 + 0.12 * Math.sin(age * 6.5);
               propEntry.activeFx.children[0].scale.set(s, 1, s);
             }
-          } else if (ps.kind === "QIP_CHAINS_RIG") {
+          } else if (ps.kind === "LAMPFIRE_CHAINS_RIG") {
             const snapT = ps.snapAtSec ?? 0.72;
             for (const lk of propEntry.links) {
               if (tSec < snapT) {
@@ -1512,7 +1512,7 @@
               (Math.exp(-Math.pow((u - 0.16) / 0.085, 2)) + 0.85 * Math.exp(-Math.pow((u - 0.54) / 0.13, 2))) *
               Math.sin(Math.PI * u);
             lightningBoost = Math.max(lightningBoost, clamp(env * (ev.strength || 0.9), 0, 1.2));
-          } else if ((ev.kind === "SPARK_BURST" || ev.kind === "QIP_BURST") && age >= 0 && age < 0.72) {
+          } else if ((ev.kind === "SPARK_BURST" || ev.kind === "LAMPFIRE_BURST") && age >= 0 && age < 0.72) {
             const count = Math.min(48, ev.count || 32);
             const u = age / 0.72;
             this.flashLight.position.set(ev.pos[0], ev.pos[1], ev.pos[2]);
@@ -1522,7 +1522,7 @@
               const sm = this.burstSparks[sparkCursor++];
               const th = (k / count) * Math.PI * 2 + k * 0.618;
               const el = ((k * 17) % 11) / 11 - 0.35;
-              const spd = (ev.kind === "QIP_BURST" ? 2.1 : 2.8) * (0.55 + ((k * 13) % 7) / 10);
+              const spd = (ev.kind === "LAMPFIRE_BURST" ? 2.1 : 2.8) * (0.55 + ((k * 13) % 7) / 10);
               const vx = Math.cos(th) * spd;
               const vy = (1.1 + el * 1.8) * spd * 0.55;
               const vz = Math.sin(th) * spd;
@@ -1553,12 +1553,12 @@
         this.sunLight.intensity = p.sunIntensity * (1.0 + 0.72 * lightningBoost);
         this.hemiLight.intensity = p.hemiIntensity * (1.0 + 0.55 * lightningBoost);
 
-        // 5. Deterministic 3D Ambient Embers / QIP Motes / Cryo Mist
+        // 5. Deterministic 3D Ambient Embers / LAMPFIRE Motes / Cryo Mist
         const mode = p.particleMode || "GOLDEN_EMBERS";
         const moteColor =
-          mode === "CYAN_QIP"
+          mode === "CYAN_LAMPFIRE"
             ? 0x42f2ff
-            : mode === "EMERALD_QIP"
+            : mode === "EMERALD_LAMPFIRE"
               ? 0x32f5cc
               : mode === "CRYO_MIST"
                 ? 0x9ee8ff

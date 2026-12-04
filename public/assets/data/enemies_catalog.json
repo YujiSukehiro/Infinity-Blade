@@ -732,7 +732,7 @@
         "parriesRequiredBase": 2,
         "disarmable": false,
         "guaranteedDropItemId": null,
-        "voiceProfile": "deathless_guard_filtered"
+        "voiceProfile": "lamp_court_guard_filtered"
       },
       "animationArchetype": "SILENT_BLADEMASTER",
       "bespokeMotionProfile": {
@@ -819,7 +819,7 @@
       "animationArchetype": "BASTION_EXECUTIONER",
       "bespokeMotionProfile": {
         "archetype": "BASTION_EXECUTIONER",
-        "stanceStyle": "citadel_watch_wall",
+        "stanceStyle": "garrow_watch_wall",
         "gaitStyle": "grounded_plate_march",
         "allowSpin360": false,
         "servoChassisLock": false,
@@ -934,7 +934,7 @@
         "disarmBackupWeapons": []
       },
       "visualRecipe": {
-        "bodyArchetype": "helio_deathless_sovereign",
+        "bodyArchetype": "helio_lamp_court_sovereign",
         "primaryHex": "#D8D4C8",
         "secondaryHex": "#E6CFA0",
         "trimHex": "#22262E",
@@ -1806,7 +1806,7 @@
         "disarmBackupWeapons": []
       },
       "visualRecipe": {
-        "bodyArchetype": "golden_deathless_warlord_plate",
+        "bodyArchetype": "golden_lamp_court_warlord_plate",
         "primaryHex": "#D4A843",
         "secondaryHex": "#4A2416",
         "trimHex": "#FFF0B8",
@@ -1816,7 +1816,7 @@
         "roughness": 0.19,
         "trailHex": "#FF4800",
         "specialFeatures": [
-          "golden_deathless_war_crown",
+          "golden_lamp_court_war_crown",
           "goat_skull_enslaver_mace",
           "molten_vulcanis_shield"
         ]
@@ -1860,7 +1860,7 @@
       "animationArchetype": "SOVEREIGN_DUELIST",
       "bespokeMotionProfile": {
         "archetype": "SOVEREIGN_DUELIST",
-        "stanceStyle": "deathless_imperial_command",
+        "stanceStyle": "lamp_court_imperial_command",
         "gaitStyle": "aristocratic_measured_stride",
         "allowSpin360": true,
         "servoChassisLock": false,
@@ -2051,7 +2051,7 @@
         "disarmBackupWeapons": []
       },
       "visualRecipe": {
-        "bodyArchetype": "hooded_deathless_shinobi",
+        "bodyArchetype": "hooded_lamp_court_shinobi",
         "primaryHex": "#242028",
         "secondaryHex": "#6E141E",
         "trimHex": "#B8B8C8",
@@ -2376,7 +2376,7 @@
         "disarmBackupWeapons": []
       },
       "visualRecipe": {
-        "bodyArchetype": "behemoth_deathless_king",
+        "bodyArchetype": "behemoth_lamp_court_king",
         "primaryHex": "#59483B",
         "secondaryHex": "#D8CEBE",
         "trimHex": "#3B322C",

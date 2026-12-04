@@ -499,7 +499,7 @@
     },
     {
       "id": "wpn_53",
-      "name": "X-SC2",
+      "name": "Bellman's Clapper",
       "element": "DRAIN",
       "totalTriangles": 6054,
       "emissiveTriangles": 64,
@@ -513,7 +513,7 @@
     },
     {
       "id": "wpn_54",
-      "name": "Dark X-SC2",
+      "name": "Drowned Bellman's Clapper",
       "element": "DARK",
       "totalTriangles": 6054,
       "emissiveTriangles": 64,

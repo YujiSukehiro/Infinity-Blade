@@ -295,7 +295,7 @@ export function resolveCharacterVocalProfile(actorSpec = null) {
   const vocalArchetype = resolveFoeVocalArchetype(
     typeof actorSpec === "string" ? { foeId: actorSpec } : actorSpec
   );
-  const pool = ARCHETYPE_CUE_POOLS[vocalArchetype] || ARCHETYPE_CUE_POOLS.DEATHLESS_KNIGHT;
+  const pool = ARCHETYPE_CUE_POOLS[vocalArchetype] || ARCHETYPE_CUE_POOLS.LAMP_COURT_KNIGHT;
   return {
     archetype: vocalArchetype,
     pitchBase: pool.pitchBase,

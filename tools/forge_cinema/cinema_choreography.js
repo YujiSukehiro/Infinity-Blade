@@ -155,7 +155,7 @@ export const LIGHTING_PRESETS = {
     ],
   },
 
-  OBELISK_CYAN: {
+  TIDE_DOOR_CYAN: {
     panorama: "/assets/textures/sky_rebirth_cavern.webp",
     bgColor: 0x07121e,
     bgIntensity: 1.50,
@@ -180,7 +180,7 @@ export const LIGHTING_PRESETS = {
     bloomStrength: 0.14,
     bloomRadius: 0.34,
     bloomThreshold: 1.40,
-    particleMode: "CYAN_QIP",
+    particleMode: "CYAN_LAMPFIRE",
     godRayColor: 0x3ce2ff,
     godRayOpacity: 0.14,
     godRayOrigin: [0.0, 10.5, -1.5],
@@ -191,7 +191,7 @@ export const LIGHTING_PRESETS = {
     ],
   },
 
-  SOUL_CELL_QIP: {
+  THROAT_VAULT_LAMPFIRE: {
     panorama: "/assets/textures/sky_rebirth_cavern.webp",
     bgColor: 0x163840,
     bgIntensity: 2.15,
@@ -216,7 +216,7 @@ export const LIGHTING_PRESETS = {
     bloomStrength: 0.12,
     bloomRadius: 0.30,
     bloomThreshold: 1.52,
-    particleMode: "EMERALD_QIP",
+    particleMode: "EMERALD_LAMPFIRE",
     godRayColor: 0x48ffe0,
     godRayOpacity: 0.18,
     godRayOrigin: [0.0, 10.5, -2.0],
@@ -267,7 +267,7 @@ export const LIGHTING_PRESETS = {
     ],
   },
 
-  REBIRTH_MECH_ALERT: {
+  ROOT_VAULT_MECH_ALERT: {
     panorama: "/assets/textures/sky_rebirth_cavern.webp",
     bgColor: 0x120b14,
     bgIntensity: 1.50,
@@ -303,7 +303,7 @@ export const LIGHTING_PRESETS = {
     ],
   },
 
-  REBIRTH_CRYO: {
+  ROOT_VAULT_CRYO: {
     panorama: "/assets/textures/sky_rebirth_cavern.webp",
     bgColor: 0x091422,
     bgIntensity: 1.50,
@@ -340,7 +340,7 @@ export const LIGHTING_PRESETS = {
     ],
   },
 
-  REBIRTH_AWAKENING: {
+  ROOT_VAULT_AWAKENING: {
     panorama: "/assets/textures/sky_rebirth_cavern.webp",
     bgColor: 0x081320,
     bgIntensity: 1.50,
@@ -365,7 +365,7 @@ export const LIGHTING_PRESETS = {
     bloomStrength: 0.10,
     bloomRadius: 0.30,
     bloomThreshold: 1.55,
-    particleMode: "CYAN_QIP",
+    particleMode: "CYAN_LAMPFIRE",
     godRayColor: 0x58e8ff,
     godRayOpacity: 0.12,
     godRayOrigin: [0.0, 10.5, -1.4],
@@ -658,7 +658,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovFrom: 41,
           fovTo: 38,
         },
-        vfxEvents: [{ atU: 0.35, kind: "QIP_BURST", pos: [0.06, 1.95, -0.65], color: 0x38e8ff, count: 28 }],
+        vfxEvents: [{ atU: 0.35, kind: "LAMPFIRE_BURST", pos: [0.06, 1.95, -0.65], color: 0x38e8ff, count: 28 }],
         actors: {
           reeve: {
             posFrom: [-2.05, 0.03, -1.85],
@@ -690,7 +690,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 2: the Keeper drives Dead Reckoning down with cyan QIP rune burst -> Renn collapses ("Brask grep. Esk harr korr.")
+        // Beat 2: the Keeper drives Dead Reckoning down with cyan LAMPFIRE rune burst -> Renn collapses ("Brask grep. Esk harr korr.")
         camera: {
           eyeFrom: [1.18, 1.04, 0.88],
           eyeTo: [0.92, 1.24, 1.28],
@@ -702,7 +702,7 @@ export const SCENE_CHOREOGRAPHY = {
           shakeAmp: 0.045,
         },
         vfxEvents: [
-          { atU: 0.15, kind: "QIP_BURST", pos: [-0.02, 0.92, 0.22], color: 0x38f2ff, count: 64 },
+          { atU: 0.15, kind: "LAMPFIRE_BURST", pos: [-0.02, 0.92, 0.22], color: 0x38f2ff, count: 64 },
           { atU: 0.16, kind: "SHOCKWAVE", pos: [-0.02, 0.05, 0.22], color: 0x38f2ff, radius: 2.1 },
           { atU: 0.18, kind: "LIGHTNING_FLASH", strength: 0.90 },
         ],
@@ -971,7 +971,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
         vfxEvents: [
           { atU: 0.22, kind: "LIGHTNING_FLASH", strength: 0.92 },
-          { atU: 0.28, kind: "QIP_BURST", pos: [0.12, 1.85, -1.35], color: 0x38f2ff, count: 32 },
+          { atU: 0.28, kind: "LAMPFIRE_BURST", pos: [0.12, 1.85, -1.35], color: 0x38f2ff, count: 32 },
         ],
         actors: {
           hero: {
@@ -1105,7 +1105,7 @@ export const SCENE_CHOREOGRAPHY = {
           shakeAmp: 0.04,
         },
         vfxEvents: [
-          { atU: 0.55, kind: "QIP_BURST", pos: [-0.08, 0.95, 0.25], color: 0x38f2ff, count: 48 },
+          { atU: 0.55, kind: "LAMPFIRE_BURST", pos: [-0.08, 0.95, 0.25], color: 0x38f2ff, count: 48 },
           { atU: 0.56, kind: "SHOCKWAVE", pos: [-0.08, 0.05, 0.25], color: 0x38f2ff, radius: 1.8 },
         ],
         actors: {
@@ -1443,7 +1443,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
         vfxEvents: [
           { atU: 0.16, kind: "LIGHTNING_FLASH", strength: 0.60 },
-          { atU: 0.22, kind: "QIP_BURST", pos: [0.08, 1.45, -1.38], color: 0xffb838, count: 44 },
+          { atU: 0.22, kind: "LAMPFIRE_BURST", pos: [0.08, 1.45, -1.38], color: 0xffb838, count: 44 },
           { atU: 0.24, kind: "SHOCKWAVE", pos: [0.08, 0.05, -1.38], color: 0xffb838, radius: 2.2 },
         ],
         actors: {
@@ -1489,7 +1489,7 @@ export const SCENE_CHOREOGRAPHY = {
         bladeAppearAtSec: 9.82,
       },
       {
-        id: "citadel_beacons_globe",
+        id: "garrow_beacons_globe",
         kind: "BEACONS_HOLOGRAM_3D",
         pos: [0.0, 2.08, -1.65],
         radius: 0.72,
@@ -1510,7 +1510,7 @@ export const SCENE_CHOREOGRAPHY = {
           shakeAmp: 0.045,
         },
         vfxEvents: [
-          { atU: 0.55, kind: "QIP_BURST", pos: [0.42, 0.98, -0.22], color: 0x38f2ff, count: 58 },
+          { atU: 0.55, kind: "LAMPFIRE_BURST", pos: [0.42, 0.98, -0.22], color: 0x38f2ff, count: 58 },
           { atU: 0.56, kind: "SHOCKWAVE", pos: [0.42, 0.05, -0.22], color: 0xffaa38, radius: 2.0 },
         ],
         actors: {
@@ -1575,7 +1575,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovFrom: 44,
           fovTo: 46,
         },
-        vfxEvents: [{ atU: 0.08, kind: "QIP_BURST", pos: [0.0, 1.45, -1.65], color: 0x40f4ff, count: 44 }],
+        vfxEvents: [{ atU: 0.08, kind: "LAMPFIRE_BURST", pos: [0.0, 1.45, -1.65], color: 0x40f4ff, count: 44 }],
         actors: {
           hero: {
             posFrom: [-0.68, 0.03, -0.85],
@@ -1606,13 +1606,13 @@ export const SCENE_CHOREOGRAPHY = {
   // =========================================================================
   SCENE_07A_TIDE_DOOR: {
     arena: "/assets/models/arenas/node_14a_obelisk_rotunda.glb",
-    lighting: "OBELISK_CYAN",
+    lighting: "TIDE_DOOR_CYAN",
     tailHoldSec: 1.65,
     actors: [{ ...HERO_AEGIS, infinityGlow: true }],
     props: [
       {
-        id: "dungeon_obelisk_rig",
-        kind: "OBELISK_RIG_3D",
+        id: "dungeon_tide_door_rig",
+        kind: "TIDE_DOOR_RIG_3D",
         pos: [0.0, 0.22, -1.50],
         activateAtSec: 1.55,
       },
@@ -1631,7 +1631,7 @@ export const SCENE_CHOREOGRAPHY = {
           shakeAmp: 0.045,
         },
         vfxEvents: [
-          { atU: 0.56, kind: "QIP_BURST", pos: [0.0, 1.42, -1.50], color: 0x38f2ff, count: 68 },
+          { atU: 0.56, kind: "LAMPFIRE_BURST", pos: [0.0, 1.42, -1.50], color: 0x38f2ff, count: 68 },
           { atU: 0.57, kind: "SHOCKWAVE", pos: [0.0, 0.24, -1.50], color: 0x38f2ff, radius: 2.6 },
         ],
         actors: {
@@ -1674,11 +1674,11 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 13. SCENE_07B_TALLYWIFE — the Tallywife Shatters QIP Seal & Draws Twin Blades!
+  // 13. SCENE_07B_TALLYWIFE — the Tallywife Shatters LAMPFIRE Seal & Draws Twin Blades!
   // =========================================================================
   SCENE_07B_TALLYWIFE: {
     arena: "/assets/models/arenas/node_15_soul_cell_kuero.glb",
-    lighting: "SOUL_CELL_QIP",
+    lighting: "THROAT_VAULT_LAMPFIRE",
     tailHoldSec: 1.65,
     actors: [
       { ...HERO_AEGIS, infinityGlow: true },
@@ -1692,7 +1692,7 @@ export const SCENE_CHOREOGRAPHY = {
     props: [],
     beats: [
       {
-        // Beat 0 (1.40s): the Tallywife surges from shadow shattering emerald-cyan QIP containment seal
+        // Beat 0 (1.40s): the Tallywife surges from shadow shattering emerald-cyan LAMPFIRE containment seal
         camera: {
           eyeFrom: [-1.05, 1.34, 2.05],
           eyeTo: [-0.72, 1.40, 1.45],
@@ -1702,7 +1702,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 40,
         },
         vfxEvents: [
-          { atU: 0.35, kind: "QIP_BURST", pos: [0.08, 1.35, -1.65], color: 0x2ef2d0, count: 48 },
+          { atU: 0.35, kind: "LAMPFIRE_BURST", pos: [0.08, 1.35, -1.65], color: 0x2ef2d0, count: 48 },
           { atU: 0.36, kind: "SHOCKWAVE", pos: [0.08, 0.05, -1.65], color: 0x2ef2d0, radius: 2.0 },
         ],
         actors: {
@@ -1761,11 +1761,11 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 14. SCENE_07C_WINDLASS — Colossal the Windlass Snaps Glowing QIP Shackle Chains & Slams the Floor!
+  // 14. SCENE_07C_WINDLASS — Colossal the Windlass Snaps Glowing LAMPFIRE Shackle Chains & Slams the Floor!
   // =========================================================================
   SCENE_07C_WINDLASS: {
     arena: "/assets/models/arenas/node_16_soul_cell_gortoel.glb",
-    lighting: "SOUL_CELL_QIP",
+    lighting: "THROAT_VAULT_LAMPFIRE",
     tailHoldSec: 1.65,
     actors: [
       { ...HERO_AEGIS, infinityGlow: true },
@@ -1777,14 +1777,14 @@ export const SCENE_CHOREOGRAPHY = {
     props: [
       {
         id: "windlass_shackle_chains",
-        kind: "QIP_CHAINS_RIG",
+        kind: "LAMPFIRE_CHAINS_RIG",
         pos: [0.0, 2.25, -1.95],
         snapAtSec: 0.72,
       },
     ],
     beats: [
       {
-        // Beat 0 (1.50s): the Windlass wrenches arms apart snapping glowing cyan QIP shackle chains!
+        // Beat 0 (1.50s): the Windlass wrenches arms apart snapping glowing cyan LAMPFIRE shackle chains!
         camera: {
           eyeFrom: [1.28, 1.08, 3.25],
           eyeTo: [1.02, 1.18, 2.75],
@@ -1796,8 +1796,8 @@ export const SCENE_CHOREOGRAPHY = {
           shakeAmp: 0.05,
         },
         vfxEvents: [
-          { atU: 0.48, kind: "QIP_BURST", pos: [-0.85, 2.35, -1.85], color: 0x38f2ff, count: 44 },
-          { atU: 0.48, kind: "QIP_BURST", pos: [0.85, 2.35, -1.85], color: 0x38f2ff, count: 44 },
+          { atU: 0.48, kind: "LAMPFIRE_BURST", pos: [-0.85, 2.35, -1.85], color: 0x38f2ff, count: 44 },
+          { atU: 0.48, kind: "LAMPFIRE_BURST", pos: [0.85, 2.35, -1.85], color: 0x38f2ff, count: 44 },
         ],
         actors: {
           hero: {
@@ -1950,7 +1950,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovFrom: 45,
           fovTo: 42,
         },
-        vfxEvents: [{ atU: 0.62, kind: "QIP_BURST", pos: [0.12, 1.85, -1.38], color: 0xffc852, count: 40 }],
+        vfxEvents: [{ atU: 0.62, kind: "LAMPFIRE_BURST", pos: [0.12, 1.85, -1.38], color: 0xffc852, count: 40 }],
         actors: {
           hero: {
             posFrom: [-0.50, 0.03, 1.26],
@@ -1981,7 +1981,7 @@ export const SCENE_CHOREOGRAPHY = {
   // =========================================================================
   SCENE_08A_BELLMAN: {
     arena: "/assets/models/arenas/node_18_rebirth_chamber.glb",
-    lighting: "REBIRTH_MECH_ALERT",
+    lighting: "ROOT_VAULT_MECH_ALERT",
     tailHoldSec: 1.65,
     actors: [
       { ...HERO_AEGIS, infinityGlow: true },
@@ -2004,7 +2004,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovFrom: 48,
           fovTo: 45,
         },
-        vfxEvents: [{ atU: 0.25, kind: "QIP_BURST", pos: [0.0, 2.05, -2.05], color: 0xff4236, count: 42 }],
+        vfxEvents: [{ atU: 0.25, kind: "LAMPFIRE_BURST", pos: [0.0, 2.05, -2.05], color: 0xff4236, count: 42 }],
         actors: {
           hero: {
             posFrom: [-0.66, 0.06, 1.45],
@@ -2071,7 +2071,7 @@ export const SCENE_CHOREOGRAPHY = {
   // =========================================================================
   SCENE_08B_THE_ROOT: {
     arena: "/assets/models/arenas/node_18_rebirth_chamber.glb",
-    lighting: "REBIRTH_CRYO",
+    lighting: "ROOT_VAULT_CRYO",
     tailHoldSec: 1.65,
     actors: [
       { ...HERO_AEGIS, infinityGlow: true },
@@ -2104,7 +2104,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovFrom: 44,
           fovTo: 40,
         },
-        vfxEvents: [{ atU: 0.12, kind: "QIP_BURST", pos: [0.0, 1.25, -3.25], color: 0x4ae8ff, count: 38 }],
+        vfxEvents: [{ atU: 0.12, kind: "LAMPFIRE_BURST", pos: [0.0, 1.25, -3.25], color: 0x4ae8ff, count: 38 }],
         actors: {
           bellman_wreck: {
             posFrom: [2.35, 0.06, -2.55],
@@ -2428,7 +2428,7 @@ export const SCENE_CHOREOGRAPHY = {
   // =========================================================================
   SCENE_08C_DAWN_CAUSEWAY: {
     arena: "/assets/models/arenas/node_18_rebirth_chamber.glb",
-    lighting: "REBIRTH_AWAKENING",
+    lighting: "ROOT_VAULT_AWAKENING",
     tailHoldSec: 1.65,
     actors: [
       { ...HERO_AEGIS, infinityGlow: true },
@@ -2439,7 +2439,7 @@ export const SCENE_CHOREOGRAPHY = {
     ],
     props: [
       {
-        id: "rebirth_holo_console",
+        id: "root_vault_holo_console",
         kind: "CONSOLE_PEDESTAL",
         pos: [0.0, 0.06, -1.45],
         bladeAppearAtSec: 9.85,
@@ -2466,7 +2466,7 @@ export const SCENE_CHOREOGRAPHY = {
           shakeAmp: 0.042,
         },
         vfxEvents: [
-          { atU: 0.54, kind: "QIP_BURST", pos: [0.42, 1.02, -0.22], color: 0x40f4ff, count: 64 },
+          { atU: 0.54, kind: "LAMPFIRE_BURST", pos: [0.42, 1.02, -0.22], color: 0x40f4ff, count: 64 },
           { atU: 0.55, kind: "SHOCKWAVE", pos: [0.42, 0.08, -0.22], color: 0x40f4ff, radius: 2.2 },
         ],
         actors: {
@@ -2563,7 +2563,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovFrom: 45,
           fovTo: 48,
         },
-        vfxEvents: [{ atU: 0.05, kind: "QIP_BURST", pos: [0.0, 1.42, -1.45], color: 0x40f4ff, count: 48 }],
+        vfxEvents: [{ atU: 0.05, kind: "LAMPFIRE_BURST", pos: [0.0, 1.42, -1.45], color: 0x40f4ff, count: 48 }],
         actors: {
           hero: {
             posFrom: [-0.78, 0.06, 0.05],

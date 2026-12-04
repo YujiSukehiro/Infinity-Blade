@@ -964,7 +964,7 @@ def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
     elif "obsidian" in rec["reliefMotif"]:
         tex_face = "mat_dark_obsidian"
     elif "scifi" in shape:
-        tex_face = "mat_scifi_rebirth_ceramic"
+        tex_face = "mat_scifi_root_vault_ceramic"
     elif "skull" in rec["reliefMotif"] or "scutes" in rec["reliefMotif"]:
         tex_face = "mat_bone_chitin"
 
@@ -1124,12 +1124,12 @@ def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
         #   - Angular V-tapered draconic cranium & maxilla loft with razor sagittal snout ridge & zygomatic cheek-spurs
         #   - Menacing 42° (`0.733 rad`) inward-raked supraorbital brow-horns casting deep shadow over slanted triangular eye-slits
         #   - Glowing vertical slit-pupils + flared oblique nostrils + snarling hinged V-mandible + 10 interlocking curved fangs!
-        is_dragoor = sid == "shd_25" or "dragon" in rec["reliefMotif"]
+        is_leviathan = sid == "shd_25" or "dragon" in rec["reliefMotif"]
         mat_ivory = MatSpec(
             f"{sid}_WyvernBone",
-            [0.74, 0.66, 0.56, 1.0] if is_dragoor else [0.85, 0.81, 0.72, 1.0],
-            0.14 if is_dragoor else 0.08,
-            0.48 if is_dragoor else 0.46,
+            [0.74, 0.66, 0.56, 1.0] if is_leviathan else [0.85, 0.81, 0.72, 1.0],
+            0.14 if is_leviathan else 0.08,
+            0.48 if is_leviathan else 0.46,
             tex_set="mat_bone_chitin",
             normal_scale=0.38,
         )
@@ -1141,10 +1141,10 @@ def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
             tex_set=None,
         )
         mat_socket = MatSpec(f"{sid}_EyeSocket", [0.03, 0.03, 0.04, 1.0], 0.08, 0.92, tex_set=None)
-        sc_d = 1.08 if is_dragoor else 0.98
+        sc_d = 1.08 if is_leviathan else 0.98
 
         # On `shd_05` (*Osseous*), add an 8-ring dome-conforming charred-ossuary medallion behind the pale skull & ribs so ivory pops cleanly!
-        if not is_dragoor:
+        if not is_leviathan:
             mat_ossuary = MatSpec(f"{sid}_OssuaryShadow", [0.18, 0.16, 0.14, 1.0], 0.14, 0.78, tex_set="mat_dark_obsidian", normal_scale=0.22)
             bv_o, bf_o = [[0.0, 0.0, curv * 0.42 + thickness * 0.5 + 0.0055]], []
             n_oa = 32
@@ -1261,7 +1261,7 @@ def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
             b.add_mesh(eye_tri, mat_socket, crease_deg=20.0)
 
             # Razor-Sharp Vertical Reptilian Slit-Pupil (`shd_25` glowing molten ember; `shd_05` deep bone-amber glint)!
-            mat_pupil = mat_emi if (is_dragoor and emi_int > 0.05) else MatSpec(
+            mat_pupil = mat_emi if (is_leviathan and emi_int > 0.05) else MatSpec(
                 f"{sid}_AmberSlit", [0.85, 0.32, 0.06, 1.0], 0.10, 0.12, emissive=[0.55, 0.14, 0.02], tex_set=None
             )
             slit_p = make_octahedron(radius=0.011 * sc_d)
@@ -1317,7 +1317,7 @@ def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
         chin_sp = trimesh.creation.cone(radius=0.015 * sc_d, height=0.042 * sc_d, sections=4)
         chin_sp.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.62, [1, 0, 0]))
         chin_sp.apply_translation([0.0, -0.124 * sc_d, boss_z + 0.066 * sc_d])
-        b.add_mesh(chin_sp, mat_rim if is_dragoor else mat_ivory, crease_deg=24.0)
+        b.add_mesh(chin_sp, mat_rim if is_leviathan else mat_ivory, crease_deg=24.0)
 
         def _make_curved_fang(rad_f: float, len_f: float, point_down: bool, in_tilt: float) -> trimesh.Trimesh:
             fv_c, ff_c = [], []
@@ -1375,10 +1375,10 @@ def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
             th_hs = np.linspace(0, 2 * math.pi, 12, endpoint=False)
             for ih in range(n_hs_s):
                 th_t = ih / (n_hs_s - 1)
-                hx_c = sign * (0.064 + (0.155 if is_dragoor else 0.130) * (th_t ** 0.86))
-                hy_c = 0.135 + (0.175 if is_dragoor else 0.140) * (th_t ** 1.12)
+                hx_c = sign * (0.064 + (0.155 if is_leviathan else 0.130) * (th_t ** 0.86))
+                hy_c = 0.135 + (0.175 if is_leviathan else 0.140) * (th_t ** 1.12)
                 hz_c = boss_z + 0.042 + 0.022 * math.sin(th_t * math.pi * 0.85) - 0.028 * (th_t ** 1.6)
-                hr_c = (0.038 if is_dragoor else 0.032) * ((1.0 - th_t * 0.95) ** 0.80) * (1.0 + 0.09 * math.sin(th_t * 22.0))
+                hr_c = (0.038 if is_leviathan else 0.032) * ((1.0 - th_t * 0.95) ** 0.80) * (1.0 + 0.09 * math.sin(th_t * 22.0))
                 for ah in th_hs:
                     keel_h = 1.0 + 0.18 * math.cos(2.0 * ah)
                     hv_s.append([hx_c + hr_c * 0.52 * keel_h * math.cos(ah), hy_c + hr_c * 0.48 * math.sin(ah), hz_c + hr_c * 0.85 * math.sin(ah)])
@@ -2977,7 +2977,7 @@ def build_parametric_helmet(item: dict) -> MultiMatGLBBuilder:
     use_alb = True
     shell_nrm = 0.66
     if "scifi" in arch:
-        tex_shell = "mat_scifi_rebirth_ceramic"
+        tex_shell = "mat_scifi_root_vault_ceramic"
         use_alb = False
         shell_nrm = 0.34
     elif "gold" in item["name"].lower() or "midas" in item["name"].lower():
@@ -3922,7 +3922,7 @@ def render_shr_icons_and_sheets(
             print(f"[build_shields_helms_rings] Cycle 04 starter/mid/rings sheet -> {out_04}")
 
         if preview_tag == "iter06":
-            # Render Cycle 06 `iter06_fierce_dragoor_osseous_sheet.png` (`1536x1024` = `2 rows x 3 cols` of `512x512` @ `2x SSAA`)!
+            # Render Cycle 06 `iter06_fierce_leviathan_osseous_sheet.png` (`1536x1024` = `2 rows x 3 cols` of `512x512` @ `2x SSAA`)!
             # Row 1: `shd_25` (*Leviathan Scale*) Front Close-Up | `shd_25` 3/4 Angle | Equipped on Renn `Helio + Ebbsworn` Store Portrait!
             # Row 2: `shd_05` (*Osseous*) Front Close-Up      | `shd_05` 3/4 Angle | Equipped on Renn `Night + Tarred Cowl + Leviathan Tooth`!
             from PIL import ImageDraw
@@ -3990,7 +3990,7 @@ def render_shr_icons_and_sheets(
                 _render_equipped("arm_07", "hlm_11", "wpn_44", "shd_05", "Store Portrait: Night + Tarred Cowl + Leviathan + Osseous"),
             ], axis=1)
 
-            out_06 = PREVIEWS_DIR / "iter06_fierce_dragoor_osseous_sheet.png"
+            out_06 = PREVIEWS_DIR / "iter06_fierce_leviathan_osseous_sheet.png"
             Image.fromarray(np.concatenate([r1, r2], axis=0)).save(out_06, format="PNG")
             print(f"[build_shields_helms_rings] Cycle 06 fierce Wyvern skull sheet -> {out_06}")
 

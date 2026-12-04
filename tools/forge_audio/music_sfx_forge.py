@@ -149,7 +149,7 @@ TRACK_SPECS = [
     ),
     (
         "track_05", 60, 19.5, True, "ambient",
-        "atmospheric medieval stone citadel orchestral underscore, distant solemn male choir pad, sustained solo cello harmonics and contrabass pedal in A minor, spacious natural cathedral reverb",
+        "atmospheric medieval stone garrow orchestral underscore, distant solemn male choir pad, sustained solo cello harmonics and contrabass pedal in A minor, spacious natural cathedral reverb",
     ),
     (
         "track_06", 134, 20.0, True, "combat",

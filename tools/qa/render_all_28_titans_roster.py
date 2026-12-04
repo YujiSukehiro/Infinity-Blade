@@ -5,7 +5,7 @@ Cycle 26 Remastered Full 28-Foe Equipped Roster Visual Auditor (`tools/qa/render
 Renders a 7x4 (2688x1536, 384x384 per cell @ 2x2 SSAA) labeled 3D portrait contact sheet of ALL 28
 Foes (`titan_01..28.glb`) in `Idle_Combat` wearing their canonical weapons, shields, and offhand
 twin blades from `public/assets/data/enemies_catalog.json` (`FOES_DB`), showcasing Cycle 08-25
-upgrades (3-octave hammered patina, medieval sabatons, QIP shackles, twin daggers, Bellman chassis),
+upgrades (3-octave hammered patina, medieval sabatons, LAMPFIRE shackles, twin daggers, Bellman chassis),
 and writes `build/audits/iter_26_all_28_titans_roster_report.json`.
 """
 from __future__ import annotations
@@ -141,7 +141,7 @@ def main() -> None:
                 all_dcs.extend(tr_s)
 
         # Frame tightly around full equipped Wrecker + weapon/shield reach with top banner headroom so
-        # hammered patina, sabatons, QIP shackles, twin daggers & Bellman chassis read crisply!
+        # hammered patina, sabatons, LAMPFIRE shackles, twin daggers & Bellman chassis read crisply!
         body_ys = np.concatenate([dc["v_world"][:, 1] for dc in body_dcs])
         all_xs = np.concatenate([dc["v_world"][:, 0] for dc in all_dcs])
         all_ys = np.concatenate([dc["v_world"][:, 1] for dc in all_dcs])

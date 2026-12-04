@@ -274,7 +274,7 @@ test("1. WebAudioMixer maps canonical Ebbsworn Tracks 01-11, zone ambience & nov
   const mixer = new WebAudioMixer();
   await mixer.unlockAudio();
   assert.ok(Math.abs(AMBIENCE_BASE_GAIN - 0.0631) < 0.002);
-  assert.equal(resolveIB1AmbienceZone({ nodeId: "NODE_02" }), "citadel_wind");
+  assert.equal(resolveIB1AmbienceZone({ nodeId: "NODE_02" }), "garrow_wind");
   assert.equal(resolveIB1AmbienceZone({ nodeId: "NODE_15" }), "dungeon_braziers");
   assert.equal(resolveIB1AmbienceZone({ nodeId: "NODE_11" }), "astral_hall");
   await mixer.playMusic("track_07");
@@ -344,7 +344,7 @@ test("2. UIManager mounts all 14 Ebbsworn screens/views, Store badges, Arena 6-F
     level: 25,
     unspentStatPoints: 2,
     ownsInfinityBlade: true,
-    lootTargets: [{ id: "ob_1", kind: "obelisk", screenX: 0.5, screenY: 0.6 }],
+    lootTargets: [{ id: "ob_1", kind: "tide_door", screenX: 0.5, screenY: 0.6 }],
   });
   ui.showScreen(UI_SCREENS.EXPLORATION);
   assert.match(ui.explorationHUD.el.allHtmlText(), /INSERT DEAD RECKONING/);
@@ -976,17 +976,17 @@ test("8. Cycle 14 Watermarked Magic Rune Tracing Guide (All 8 Spells, opacity 0.
   ui.destroy();
 });
 
-test("9. Cycle 15 Diegetic Ebbsworn Diamond Exploration Route Medallions (BOSS/OBELISK/ELEVATOR/PATH), 15%..85% Safe Zone & Locked-Chest Key Toast", () => {
+test("9. Cycle 15 Diegetic Ebbsworn Diamond Exploration Route Medallions (BOSS/TIDE_DOOR/ELEVATOR/PATH), 15%..85% Safe Zone & Locked-Chest Key Toast", () => {
   assert.equal(resolveExplorationRouteMeta({ id: "NODE_11" }).category, "BOSS");
   assert.equal(resolveExplorationRouteMeta({ id: "NODE_11" }).icon, "⚔️");
   assert.equal(resolveExplorationRouteMeta({ id: "NODE_15" }).category, "BOSS");
   assert.equal(resolveExplorationRouteMeta({ id: "NODE_18" }).category, "BOSS");
-  assert.equal(resolveExplorationRouteMeta({ id: "NODE_14A" }).category, "OBELISK");
+  assert.equal(resolveExplorationRouteMeta({ id: "NODE_14A" }).category, "TIDE_DOOR");
   assert.equal(resolveExplorationRouteMeta({ id: "NODE_14A" }).icon, "⛩️");
   assert.equal(resolveExplorationRouteMeta({ id: "NODE_09" }).category, "ELEVATOR");
   assert.equal(resolveExplorationRouteMeta({ id: "NODE_09" }).icon, "🛗");
   assert.equal(resolveExplorationRouteMeta({ id: "NODE_04" }).category, "PATH");
-  assert.ok(EXPLORATION_ROUTE_THEMES.BOSS && EXPLORATION_ROUTE_THEMES.OBELISK && EXPLORATION_ROUTE_THEMES.ELEVATOR);
+  assert.ok(EXPLORATION_ROUTE_THEMES.BOSS && EXPLORATION_ROUTE_THEMES.TIDE_DOOR && EXPLORATION_ROUTE_THEMES.ELEVATOR);
 
   const doc = createMockDoc();
   const root = doc.createElement("div");
@@ -1015,15 +1015,15 @@ test("9. Cycle 15 Diegetic Ebbsworn Diamond Exploration Route Medallions (BOSS/O
 
   const expRoot = ui.explorationHUD.el;
   const bossNode = expRoot.querySelector('[data-nav-target="NODE_11"]');
-  const obeliskNode = expRoot.querySelector('[data-nav-target="NODE_14A"]');
+  const tideDoorNode = expRoot.querySelector('[data-nav-target="NODE_14A"]');
   const elevatorNode = expRoot.querySelector('[data-nav-target="NODE_09"]');
-  assert.ok(bossNode && obeliskNode && elevatorNode, "Expected all 3 [data-nav-target] route medallions");
+  assert.ok(bossNode && tideDoorNode && elevatorNode, "Expected all 3 [data-nav-target] route medallions");
   assert.equal(bossNode.getAttribute("data-route-category"), "BOSS");
-  assert.equal(obeliskNode.getAttribute("data-route-category"), "OBELISK");
+  assert.equal(tideDoorNode.getAttribute("data-route-category"), "TIDE_DOOR");
   assert.equal(elevatorNode.getAttribute("data-route-category"), "ELEVATOR");
 
   // Bot compatibility: every route medallion keeps .ib-world-node + .ib-blue-path-ring
-  for (const n of [bossNode, obeliskNode, elevatorNode]) {
+  for (const n of [bossNode, tideDoorNode, elevatorNode]) {
     assert.ok(n.classList.contains("ib-world-node"));
     assert.ok(n.querySelector(".ib-blue-path-ring"));
     assert.ok(n.querySelector(".ib-diamond-medallion"));
@@ -1033,8 +1033,8 @@ test("9. Cycle 15 Diegetic Ebbsworn Diamond Exploration Route Medallions (BOSS/O
     assert.ok(yPct >= 15 && yPct <= 85, `Expected yPct in [15, 85], got ${yPct}`);
   }
   assert.match(bossNode.allHtmlText(), /⚔️/);
-  assert.match(obeliskNode.allHtmlText(), /⛩️/);
-  assert.match(obeliskNode.allHtmlText(), /Requires Dead Reckoning/);
+  assert.match(tideDoorNode.allHtmlText(), /⛩️/);
+  assert.match(tideDoorNode.allHtmlText(), /Requires Dead Reckoning/);
   assert.match(elevatorNode.allHtmlText(), /🛗/);
 
   // Exact 0 px² overlap between clamped hotspots and fixed Exploration HUD chrome on 932x430 & 1440x900

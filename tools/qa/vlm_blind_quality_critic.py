@@ -595,8 +595,8 @@ CORE_SHEET_SPECS = [
         "labels": [
             "Gold_01_Combat_Finisher",
             "Live_01_Combat_Finisher_NODE05",
-            "Gold_02_Citadel_Architecture",
-            "Live_02_Citadel_Architecture_NODE03B",
+            "Gold_02_Garrow_Architecture",
+            "Live_02_Garrow_Architecture_NODE03B",
             "Gold_03_Store_Portrait",
             "Live_03_Store_Portrait_ARM04",
             "Gold_04_Throne_Cutscene",
@@ -848,7 +848,7 @@ def run_visual_pbr_critic(
         },
         {
             "priority": 2,
-            "target": "Dark Throat / Soul-Cell Midtone Fill (`NODE_13`, `NODE_15..17`)",
+            "target": "Dark Throat / Throat-vault Midtone Fill (`NODE_13`, `NODE_15..17`)",
             "evidence": (
                 f"Lowest-luminance arena cells show elevated crushedShadowPct up to "
                 f"{max(c['crushedShadowPct'] for c in sheets_report['all_22_arenas']['cells']):.1f}% in deep vaults"

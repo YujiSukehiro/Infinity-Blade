@@ -1895,7 +1895,7 @@ export function auditScreenViewportCell(
     ["blTopFiligree", rectBox(cx - 180, cy - 96, 360, 14)],
     ["blTitleStack", rectBox(cx - 200, cy - 74, 400, 108)],
     ["blBotFiligree", rectBox(cx - 180, cy + 40, 360, 14)],
-    ["enterCitadelBtn", rectBox(cx - 110, cy + 62, 220, btnH)],
+    ["enterGarrowBtn", rectBox(cx - 110, cy + 62, 220, btnH)],
    ];
    interactiveIndices = [3];
    break;

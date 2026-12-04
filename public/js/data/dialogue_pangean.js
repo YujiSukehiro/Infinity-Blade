@@ -15,7 +15,7 @@ export const VOICE_PROFILES = Object.freeze({
     helmResonanceHz: 1450,
     helmResonanceGainDb: 0,
     ringModHz: 0,
-    reverbPreset: 'citadel_stone'
+    reverbPreset: 'garrow_stone'
   },
   WREN_MATE: {
     id: 'WREN_MATE',
@@ -51,7 +51,7 @@ export const VOICE_PROFILES = Object.freeze({
     helmResonanceHz: 860,
     helmResonanceGainDb: 0,
     ringModHz: 0,
-    reverbPreset: 'dungeon_soul_cell'
+    reverbPreset: 'dungeon_throat_vault'
   },
   TALLYWIFE_VOICE: {
     id: 'TALLYWIFE_VOICE',
@@ -63,7 +63,7 @@ export const VOICE_PROFILES = Object.freeze({
     helmResonanceHz: 1850,
     helmResonanceGainDb: 0,
     ringModHz: 0,
-    reverbPreset: 'dungeon_soul_cell'
+    reverbPreset: 'dungeon_throat_vault'
   },
   WINDLASS_VOICE: {
     id: 'WINDLASS_VOICE',
@@ -75,7 +75,7 @@ export const VOICE_PROFILES = Object.freeze({
     helmResonanceHz: 620,
     helmResonanceGainDb: 0,
     ringModHz: 0,
-    reverbPreset: 'dungeon_soul_cell'
+    reverbPreset: 'dungeon_throat_vault'
   },
   BELLMAN_VOICE: {
     id: 'BELLMAN_VOICE',
@@ -87,7 +87,7 @@ export const VOICE_PROFILES = Object.freeze({
     helmResonanceHz: 1120,
     helmResonanceGainDb: 0,
     ringModHz: 0,
-    reverbPreset: 'rebirth_lab'
+    reverbPreset: 'root_vault_lab'
   },
   CANTOR_VOICE: {
     id: 'CANTOR_VOICE',
@@ -99,7 +99,7 @@ export const VOICE_PROFILES = Object.freeze({
     helmResonanceHz: 1320,
     helmResonanceGainDb: 0,
     ringModHz: 0,
-    reverbPreset: 'rebirth_lab'
+    reverbPreset: 'root_vault_lab'
   },
   WRECKER_BARK: {
     id: 'WRECKER_BARK',
@@ -111,7 +111,7 @@ export const VOICE_PROFILES = Object.freeze({
     helmResonanceHz: 1050,
     helmResonanceGainDb: 0,
     ringModHz: 0,
-    reverbPreset: 'citadel_stone'
+    reverbPreset: 'garrow_stone'
   }
 });
 

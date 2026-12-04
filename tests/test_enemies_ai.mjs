@@ -32,7 +32,7 @@ import {
   DIR_VECTORS,
   EnemyAIController,
   PARRY_COS_THRESHOLD,
-  RebirthChamberSequenceController,
+  RootVaultSequenceController,
   computeHumanFairWindupSec,
   isParryAngleValid,
 } from '../public/js/combat/enemy_ai.js';
@@ -352,20 +352,20 @@ test('6. the Briner Dual Fire+Drain Shield-Bleed & NODE_18 Bellman -> the Cantor
   assert.equal(briner.brinerDetectedShieldTurtle, true);
 
   // Block WITH Leviathan Scale (`Fire`, `Shock`, `Drain` resistances) -> 0 bleed, 0 heal!
-  const dragoorBlock = briner.resolvePlayerBlock({
+  const leviathanBlock = briner.resolvePlayerBlock({
     playerShieldHp: 50,
     shieldResistances: ['Fire', 'Shock', 'Drain'],
     ebbIndex: 4,
   });
-  assert.equal(dragoorBlock.elementalBleedDamage, 0);
-  assert.equal(dragoorBlock.enemyHealed, 0);
+  assert.equal(leviathanBlock.elementalBleedDamage, 0);
+  assert.equal(leviathanBlock.enemyHealed, 0);
 
   // NG+1 the Briner scales +100 levels -> Lv 250
   const brinerNg1 = computeEnemyStats('titan_18', { ngPlusCycle: 1 });
   assert.equal(brinerNg1.level, 250);
 
   // NODE_18 Root: Bellman (Lv 200, 52,000 HP) -> Zero-Heal Transition -> the Cantor Mirror Duel
-  const rebirth = new RebirthChamberSequenceController({
+  const root_vault = new RootVaultSequenceController({
     ngPlusCycle: 0,
     playerState: {
       hp: 15600,
@@ -380,17 +380,17 @@ test('6. the Briner Dual Fire+Drain Shield-Bleed & NODE_18 Bellman -> the Cantor
     seed: 12,
   });
 
-  assert.equal(rebirth.stage, 'BELLMAN');
-  assert.equal(rebirth.activeController.stats.level, 200);
-  assert.equal(rebirth.activeController.stats.maxHp, 52000);
+  assert.equal(root_vault.stage, 'BELLMAN');
+  assert.equal(root_vault.activeController.stats.level, 200);
+  assert.equal(root_vault.activeController.stats.maxHp, 52000);
 
   // Defeat Bellman while player drops to 4,120 HP and 12 Shield HP
-  rebirth.activeController.activatePlayerSuper();
-  const killMech = rebirth.activeController.applyPlayerAttack({ rawPhysDmg: 60000, isSuperSlash: true });
+  root_vault.activeController.activatePlayerSuper();
+  const killMech = root_vault.activeController.applyPlayerAttack({ rawPhysDmg: 60000, isSuperSlash: true });
   assert.equal(killMech.outcome, 'BOSS_CINEMATIC_KO');
-  assert.equal(rebirth.activeController.state, AI_STATES.DEFEATED);
+  assert.equal(root_vault.activeController.state, AI_STATES.DEFEATED);
 
-  const transition = rebirth.transitionAfterBellmanVictory({
+  const transition = root_vault.transitionAfterBellmanVictory({
     hp: 4120,
     shieldHp: 12,
     superMeter: 100,

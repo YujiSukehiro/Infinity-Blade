@@ -1,9 +1,9 @@
 /**
  * End-to-End Integration Test Suite for `public/js/main.js` (`InfinityBladeGame`)
  * Exercises all 30 integrated modules across the complete Ebbsworn loop:
- *   1. Title Screen + QA Query Params (`?autostart=prologue|combat|throne|rebirth|store|survivor|pvp`)
+ *   1. Title Screen + QA Query Params (`?autostart=prologue|combat|throne|root_vault|store|survivor|pvp`)
  *   2. Prologue (`NODE_00`) -> Secret Spring Tides (`-1..-10` `Drowned Bellman` unlock) AND Normal Prologue -> `"Two hundred and twelve. Start again."`
- *   3. Stack Exploration (`NODE_01..18`): Catmull-Rom Spline Walk, Pan, 3D Raycast Pickup/Chest/Obelisk Taps & Forks
+ *   3. Stack Exploration (`NODE_01..18`): Catmull-Rom Spline Walk, Pan, 3D Raycast Pickup/Chest/TideDoor Taps & Forks
  *   4. Character/Store (`Screen 05`): Buy, Equip (`attachEquipment` live 3D `.glb` swap), Instant Gold Mastery, Stat Alloc, Out-of-Combat Potion
  *   5. Full 3D Combat: Combos, Sword Trails (`#FF5A1F` vs `#00D8FF` `wpn_43`), Parry/Shield/Magic/Super, 1st & 2nd Giant Weapon Disarm `.glb` Swap
  *   6. Bosses & Endings: the Keeper `<=33% HP` Diegetic Choice -> Ending: Tend & Ending: Break (`FLOOR_GLOW`), Throat vaults (`Leviathan` drops), `Bellman -> the Cantor` Zero-Heal Mirror Duel -> Ending: The Root (`COAST_LIGHT`) -> `NewGame+`
@@ -518,8 +518,8 @@ test('the Keeper Ending: Break (BEACONS Hologram), Throat vaults, Bellman -> the
 
   // 2) Throat Throat vaults (`NODE_15` the Tallywife -> guaranteed `Leviathan` `wpn_44` drop!)
   const gameCell = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
-  await gameCell.boot({ searchParams: '?autostart=rebirth' });
-  gameCell.slot.soulCellsCleared = { tallywife: false, windlass: false, briner: false };
+  await gameCell.boot({ searchParams: '?autostart=root_vault' });
+  gameCell.slot.throatBossesCleared = { tallywife: false, windlass: false, briner: false };
   delete gameCell.slot.itemProgress.wpn_44;
   syncSaveSlotState(gameCell.slot);
   await gameCell.enterNode('NODE_15', { autoEngage: true, skipIntro: true });
@@ -527,42 +527,42 @@ test('the Keeper Ending: Break (BEACONS Hologram), Throat vaults, Bellman -> the
   gameCell.combatFSM.foe.hp = 10;
   gameCell.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   gameCell.advanceTime(1.85);
-  assert.equal(gameCell.slot.soulCellsCleared.tallywife, true);
+  assert.equal(gameCell.slot.throatBossesCleared.tallywife, true);
   assert.equal(gameCell.slot.itemProgress.wpn_44.owned, true); // Guaranteed Leviathan drop!
 
   // 3) Root (`NODE_18`): Bellman -> Zero-Heal Mirror-Stat the Cantor -> Ending: The Root (`COAST_LIGHT`)!
-  const gameRebirth = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
-  await gameRebirth.boot({ searchParams: '?autostart=rebirth' });
-  assert.equal(gameRebirth.combatFSM.foe.id, 'titan_28'); // Phase 1: Bellman
-  assert.deepEqual([...gameRebirth.sceneActors.foe.scale], [1, 1, 1]); // Baked .glb scale must not double-scale!
-  assert.equal(gameRebirth.renderer.camera.isGiantRig, true); // Camera still widens FOV to 50° for Giants/Mechs!
+  const gameRootVault = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
+  await gameRootVault.boot({ searchParams: '?autostart=root_vault' });
+  assert.equal(gameRootVault.combatFSM.foe.id, 'titan_28'); // Phase 1: Bellman
+  assert.deepEqual([...gameRootVault.sceneActors.foe.scale], [1, 1, 1]); // Baked .glb scale must not double-scale!
+  assert.equal(gameRootVault.renderer.camera.isGiantRig, true); // Camera still widens FOV to 50° for Giants/Mechs!
 
   // Damage Renn to 777 HP & 5 Shield, then slay Bellman -> must preserve 777 HP & 5 Shield into the Cantor!
-  gameRebirth.combatFSM.player.hp = 777;
-  gameRebirth.combatFSM.player.shieldHP = 5;
-  gameRebirth.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-  gameRebirth.combatFSM.foe.hp = 10;
-  gameRebirth.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
-  gameRebirth.advanceTime(1.85); // Triggers immediate the Cantor Phase 2 transition!
+  gameRootVault.combatFSM.player.hp = 777;
+  gameRootVault.combatFSM.player.shieldHP = 5;
+  gameRootVault.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+  gameRootVault.combatFSM.foe.hp = 10;
+  gameRootVault.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  gameRootVault.advanceTime(1.85); // Triggers immediate the Cantor Phase 2 transition!
   await new Promise((r) => setTimeout(r, 15));
 
-  assert.equal(gameRebirth.rebirthPhase, 2);
-  assert.equal(gameRebirth.combatFSM.foe.id, 'titan_08'); // Phase 2: the Cantor
-  assert.equal(gameRebirth.combatFSM.player.hp, 777); // Zero post-fight heal!
-  assert.equal(gameRebirth.combatFSM.player.shieldHP, 5); // Zero shield refill!
+  assert.equal(gameRootVault.rootVaultPhase, 2);
+  assert.equal(gameRootVault.combatFSM.foe.id, 'titan_08'); // Phase 2: the Cantor
+  assert.equal(gameRootVault.combatFSM.player.hp, 777); // Zero post-fight heal!
+  assert.equal(gameRootVault.combatFSM.player.shieldHP, 5); // Zero shield refill!
   assert.equal(
-    gameRebirth.combatFSM.foe.maxHP,
-    Math.max(12000, gameRebirth.combatFSM.player.maxHP)
+    gameRootVault.combatFSM.foe.maxHP,
+    Math.max(12000, gameRootVault.combatFSM.player.maxHP)
   );
 
   // Defeat the Cantor -> Ending: The Root (`COAST_LIGHT` hologram + `newGamePlusEligible`)!
-  gameRebirth.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-  gameRebirth.combatFSM.foe.hp = 10;
-  gameRebirth.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
-  gameRebirth.advanceTime(1.85);
-  await gameRebirth.continueAfterVictoryModal();
-  assert.equal(gameRebirth.renderer.hologramMode, 'COAST_LIGHT');
-  assert.equal(gameRebirth.slot.newGamePlusEligible, true);
+  gameRootVault.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+  gameRootVault.combatFSM.foe.hp = 10;
+  gameRootVault.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  gameRootVault.advanceTime(1.85);
+  await gameRootVault.continueAfterVictoryModal();
+  assert.equal(gameRootVault.renderer.hologramMode, 'COAST_LIGHT');
+  assert.equal(gameRootVault.slot.newGamePlusEligible, true);
 
   // 4) Update 1.3 Survivor Mode & 1v1 Play-as-Foe Mode QA Autostart
   const gameSurv = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
@@ -1160,7 +1160,7 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
   game.audio.voGain = game.audio.ctx.createGain();
   game.audio.ambienceGain = null;
 
-  // Seed slot for rich full-loop combat, magic, store, rebirth & survivor coverage
+  // Seed slot for rich full-loop combat, magic, store, root_vault & survivor coverage
   game.slot.prologueCompleted = true;
   game.slot.ebb = 1;
   game.slot.gold = 350_000;
@@ -1197,7 +1197,7 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
     supers: 0,
     storeToggles: 0,
     cutscenesPlayed: 0,
-    rebirthCompleted: false,
+    rootVaultCompleted: false,
     survivorWavesCleared: 0,
     roomsVisited: new Set(['NODE_01']),
   };
@@ -1476,11 +1476,11 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
       await game.enterNode('NODE_04', { skipWalk: true });
     }
 
-    // Band 3 (4100..5500): Player Defeat -> Rebirth Ebb Transition (BL 1 -> BL 2)
+    // Band 3 (4100..5500): Player Defeat -> Root Ebb Transition (BL 1 -> BL 2)
     else if (frame === 4100) {
       await game.enterNode('NODE_03B', { autoEngage: true, skipIntro: true });
       combatCoverage.roomsVisited.add('NODE_03B');
-      game.combatFSM._applyFoeHitToPlayer(999_999, 0, null, 'SOAK_REBIRTH');
+      game.combatFSM._applyFoeHitToPlayer(999_999, 0, null, 'SOAK_ROOT_VAULT');
     } else if (frame === 4160) {
       combatCoverage.cutscenesPlayed += 1;
       game.ui.emit('DEFEAT_NEXT_EBB', {});
@@ -1493,17 +1493,17 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
         combatCoverage.cutscenesPlayed += 1;
         game.ui.emit('CUTSCENE_COMPLETE', {});
       }
-      combatCoverage.rebirthCompleted = game.slot.ebb >= 2;
+      combatCoverage.rootVaultCompleted = game.slot.ebb >= 2;
       combatCoverage.roomsVisited.add(game.slot.currentNodeId);
     }
 
     // Band 4 (5600..9000): Survivor Arena Waves 1 -> 3 + Between-Wave Store Toggle
     else if (frame === 5600) {
       await game.startSurvivorMode();
-      combatCoverage.roomsVisited.add('ARENA_COLISEUM');
+      combatCoverage.roomsVisited.add('ARENA_DRY_DOCK');
       await game.audio.transitionMusicForState({
         screen: 'COMBAT',
-        nodeId: 'ARENA_COLISEUM',
+        nodeId: 'ARENA_DRY_DOCK',
         foeId: game.combatFSM.foe.id,
         fadeSec: 0.02,
       });
@@ -1594,7 +1594,7 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
   assert.ok(combatCoverage.magics >= 1, `Expected >= 1 magic rune spell cast, got ${combatCoverage.magics}`);
   assert.ok(combatCoverage.supers >= 1, `Expected >= 1 Super activation, got ${combatCoverage.supers}`);
   assert.ok(combatCoverage.storeToggles >= 3, `Expected >= 3 Store/Inventory toggles, got ${combatCoverage.storeToggles}`);
-  assert.equal(combatCoverage.rebirthCompleted, true, 'Expected Rebirth Ebb transition (BL 1 -> BL 2)');
+  assert.equal(combatCoverage.rootVaultCompleted, true, 'Expected Root Ebb transition (BL 1 -> BL 2)');
   assert.equal(combatCoverage.survivorWavesCleared, 3, 'Expected 3 Survivor waves cleared');
 
   // 2) Bounded DOM node count: net upward growth <= +20 and |delta| <= 32 across Exploration vs Survivor UI modes

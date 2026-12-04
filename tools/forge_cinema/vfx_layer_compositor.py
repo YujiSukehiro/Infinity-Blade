@@ -590,7 +590,7 @@ def harmonize_background_plate_to_sanctuary(
     cur_p50 = max(1e-3, float(np.percentile(luma[stone_mask], 50)))
     cur_p10 = float(np.percentile(luma[stone_mask], 10))
 
-    if zone == "citadel_storm":
+    if zone == "garrow_storm":
         stone_chroma = np.array([0.74, 0.89, 1.18], dtype=np.float32)[None, None, :]
         tgt_p50 = 0.048
         tgt_toe = 0.0075

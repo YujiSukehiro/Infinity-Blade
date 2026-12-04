@@ -161,7 +161,7 @@ test('3. sw.js CORE_SHELL_ASSETS & Full public/ Tree Coverage (156 Icons, 22 Are
   const audioTracks = walkFiles(path.join(PUBLIC_DIR, 'assets/audio'), (n) => n.endsWith('.m4a'));
 
   assert.equal(shopIcons.length, 156, 'Expected all 156 .webp shop icons');
-  assert.equal(arenas.length, 22, 'Expected all 22 Stack & Coliseum arena .glb stages');
+  assert.equal(arenas.length, 22, 'Expected all 22 Stack & Dry Dock arena .glb stages');
   assert.equal(foes.length, 28, 'Expected all 28 bespoke Wrecker .glb models');
   assert.equal(heroArmors.length, 9, 'Expected all 9 Renn armor .glb rigs');
   assert.ok(audioTracks.length >= 113, `Expected >= 113 .m4a VO/SFX/Music/Vocal audio tracks, got ${audioTracks.length}`);

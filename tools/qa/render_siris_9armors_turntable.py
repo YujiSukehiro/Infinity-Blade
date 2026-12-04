@@ -48,7 +48,7 @@ CANONICAL_PANOPLIES = [
     ("arm_05", "Set 05: Adamantine Master",   "hlm_18", "wpn_45", "shd_10", "rng_14"),
     ("arm_06", "Set 06: Helio Keeper",      "hlm_23", "wpn_43", "shd_12", "rng_20"),
     ("arm_07", "Set 07: Night Leviathan",       "hlm_11", "wpn_44", "shd_25", "rng_17"),
-    ("arm_08", "Set 08: Omega XOS-7",         "hlm_30", "wpn_53", "shd_28", "rng_21"),
+    ("arm_08", "Set 08: Fathom Nine Dress",         "hlm_30", "wpn_53", "shd_28", "rng_21"),
     ("arm_09", "Set 09: Dark Omega (-BL 10)", "hlm_31", "wpn_54", "shd_29", "rng_23"),
 ]
 

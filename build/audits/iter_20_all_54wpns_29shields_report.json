@@ -380,14 +380,14 @@
     },
     {
       "id": "wpn_53",
-      "name": "X-SC2",
+      "name": "Bellman's Clapper",
       "armorId": "arm_08",
       "triangles": 6054,
       "gripCentroidOffsetCm": 1.65
     },
     {
       "id": "wpn_54",
-      "name": "Dark X-SC2",
+      "name": "Drowned Bellman's Clapper",
       "armorId": "arm_09",
       "triangles": 6054,
       "gripCentroidOffsetCm": 1.65

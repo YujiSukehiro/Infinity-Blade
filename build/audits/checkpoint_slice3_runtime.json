@@ -41,7 +41,7 @@
       "leadInSec": 0.32,
       "nextTrackId": "track_02",
       "nextFadeSec": 0.45,
-      "nextZone": "citadel_wind",
+      "nextZone": "garrow_wind",
       "nextInCombat": false
     },
     "SCENE_02_FIRST_EBB": {

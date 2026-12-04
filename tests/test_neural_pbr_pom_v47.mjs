@@ -48,7 +48,7 @@ test("1. v47 Neural FLUX.2 Circular-Conv PBR Materials: 17 seamless dark-fantasy
     "mat_weathered_bronze",
     "mat_aged_leather_mail",
     "mat_bone_chitin",
-    "mat_scifi_rebirth_ceramic",
+    "mat_scifi_root_vault_ceramic",
   ]) {
     const entry = manifest[reqKey];
     assert.ok(entry, `Missing ${reqKey} in textures_manifest.json`);

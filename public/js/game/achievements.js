@@ -230,10 +230,10 @@ export function evaluateAndUnlockAchievements(slotState, event = {}, timestampIs
   if (event.type === 'ENDING_BREAK_LENS_BROKEN' && checkWasteNotWantNotRun(slotState)) {
     grant('ach_nothing_overboard');
   }
-  if (event.type === 'OBELISK_ACTIVATED' || slotState.obeliskUnlocked) {
+  if (event.type === 'TIDE_DOOR_ACTIVATED' || slotState.tideDoorOpen) {
     grant('ach_tide_door');
   }
-  const cells = slotState.soulCellsCleared || {};
+  const cells = slotState.throatBossesCleared || {};
   const flags = slotState.unlockFlags || {};
   if ((cells.tallywife && cells.windlass && cells.briner) || (flags.slainTallywife && flags.slainWindlass && flags.slainBriner)) {
     grant('ach_officers_below');

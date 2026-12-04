@@ -116,7 +116,7 @@ test("2. CombatVocalDirector round-robin variety, dodge breath separation, ripos
   // All 6 Wrecker archetypes resolve dedicated cues
   for (const [spec, expectedArch] of [
     [{ foeId: "titan_07" }, FOE_VOCAL_ARCHETYPES.KEEPER],
-    [{ foeId: "titan_01" }, FOE_VOCAL_ARCHETYPES.DEATHLESS_KNIGHT],
+    [{ foeId: "titan_01" }, FOE_VOCAL_ARCHETYPES.LAMP_COURT_KNIGHT],
     [{ foeId: "titan_10" }, FOE_VOCAL_ARCHETYPES.COLOSSUS_BRUTE],
     [{ foeId: "titan_19" }, FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN],
     [{ foeId: "titan_22" }, FOE_VOCAL_ARCHETYPES.MONSTER],

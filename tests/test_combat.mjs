@@ -1010,7 +1010,7 @@ test('Cycle 03 Weapon-Weight Feel (42ms/58ms/78ms Hitstop, Ribbon Span, SFX Pitc
 
   // 2) Dual-Blade `RIG_C_DUAL` (`the Tallywife` `titan_21`) emits BOTH `foe_sword` AND `foe_offhand` 120Hz ribbons!
   const dualGame = new InfinityBladeGame({ rng: () => 0.5 });
-  await dualGame.boot({ searchParams: '?autostart=rebirth' });
+  await dualGame.boot({ searchParams: '?autostart=root_vault' });
   await dualGame.enterNode('NODE_15', { autoEngage: true, skipIntro: true });
   assert.equal(dualGame.combatFSM.foe.id, 'titan_21');
   assert.equal(dualGame.sceneActors.foe.attachments.has('offhand'), true);
@@ -2003,8 +2003,8 @@ test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) 
 
   const game = new InfinityBladeGame({ rng: () => 0.5 });
   await game.boot({ searchParams: '?autostart=combat' });
-  game.slot.obeliskUnlocked = true;
-  game.slot.soulCellsCleared = { tallywife: false, windlass: false, briner: false };
+  game.slot.tideDoorOpen = true;
+  game.slot.throatBossesCleared = { tallywife: false, windlass: false, briner: false };
 
   for (const [foeId, expectedClip, nodeId] of expectedBossIntros) {
     assert.deepEqual(resolveBossIntroTauntCandidates(foeId), [
@@ -6099,7 +6099,7 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
   assert.deepEqual(game.getCareerStats().endingsUnlocked, ['ENDING_TEND', 'ENDING_BREAK']);
 
   game.slot.currentNodeId = 'NODE_18';
-  game.rebirthPhase = 2;
+  game.rootVaultPhase = 2;
   await game.continueAfterVictoryModal();
   assert.deepEqual(game.getCareerStats().endingsUnlocked, ['ENDING_TEND', 'ENDING_BREAK', 'ENDING_ROOT']);
 

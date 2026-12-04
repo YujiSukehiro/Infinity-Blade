@@ -2133,7 +2133,7 @@ export class EnemyAIController {
   }
 }
 
-export class RebirthChamberSequenceController {
+export class RootVaultSequenceController {
   constructor({ ngPlusCycle = 0, playerState, seed = 1 } = {}) {
     this.ngPlusCycle = ngPlusCycle;
     this.seed = seed;

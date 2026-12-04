@@ -158,14 +158,14 @@ export const LEGACY_IDENTITY_TOKENS = Object.freeze([
 export const CURRENT_IDENTITY_TOKENS = Object.freeze([
   'ebb', 'springTideDepth', 'completedEbbsCount', 'ngPlusEbbsCompleted',
   'ebbIndex', 'defeatedKeeper', 'defeatedBellman', 'reachedSpringTide10', 'tendedLight',
-  'keeperKills', 'keeperKillsTotal', 'infinityBladeStoreUnlocked', 'obeliskUnlocked', 'soulCellsCleared',
-  'tallywife', 'windlass', 'briner', 'dragoorDropsClaimed', 'drownedBellmanUnlocked', 'drownedBellmanLoanActive',
+  'keeperKills', 'keeperKillsTotal', 'infinityBladeStoreUnlocked', 'tideDoorOpen', 'throatBossesCleared',
+  'tallywife', 'windlass', 'briner', 'leviathanDropsClaimed', 'drownedBellmanUnlocked', 'drownedBellmanLoanActive',
   'drownedBellmanLoadout', 'lensChoiceSeenThisRun', 'slainTallywife', 'slainWindlass', 'slainBriner',
   'loanedSpringTideSet', 'enteredSpringTide', 'foeWins', 'selectedFoeId',
   'selectedFoeTier', 'unlockedFoeIds', 'foesSlain', 'foeGold', 'foeId', 'SpringTide',
   'ENDING_TEND', 'ENDING_BREAK', 'ENDING_ROOT', 'ENDING_TEND_CROWN_LIFTED', 'ENDING_BREAK_LENS_BROKEN',
-  'ENDING_ROOT_STALK_CUT', 'OBELISK_ACTIVATED', 'NG_PLUS_EBB_COMPLETED', 'CHOICE_TEND_LIGHT',
-  'ARENA_COLISEUM', 'ach_first_ebb', 'ach_ebb_and_flood', 'ach_five_ebbs', 'ach_sounding_taken',
+  'ENDING_ROOT_STALK_CUT', 'TIDE_DOOR_ACTIVATED', 'NG_PLUS_EBB_COMPLETED', 'CHOICE_TEND_LIGHT',
+  'ARENA_DRY_DOCK', 'ach_first_ebb', 'ach_ebb_and_flood', 'ach_five_ebbs', 'ach_sounding_taken',
   'ach_below_the_waterline', 'ach_off_the_chart', 'ach_lamp_out', 'ach_lens_breaker', 'ach_nothing_overboard',
   'ach_tide_door', 'ach_officers_below', 'ach_all_hands_answered', 'ach_hand_of_every_trade', 'ach_dry_dock_standing',
   'ach_wreckers_bane', 'SCENE_01_FALSE_LIGHT', 'SCENE_01B_BOARDING', 'SCENE_02_FIRST_EBB',
@@ -431,13 +431,13 @@ export function createFreshSaveSlot(slotIndex = 0, slotLabel = null) {
     keeperKills: 0,      // Kills in current OG/NG+ cycle (drives the Keeper Lv = 50 + 50*K + 50*C)
     keeperKillsTotal: 0, // Lifetime kills across all cycles (drives "Lens-Breaker" 5x achievement)
     infinityBladeStoreUnlocked: false,
-    obeliskUnlocked: false,
-    soulCellsCleared: {
+    tideDoorOpen: false,
+    throatBossesCleared: {
       tallywife: false,
       windlass: false,
       briner: false,
     },
-    dragoorDropsClaimed: {
+    leviathanDropsClaimed: {
       tallywife: false,
       windlass: false,
       briner: false,
@@ -515,9 +515,9 @@ export function migrateSaveSlotSchema(rawCandidate, slotIndex = 0) {
         defeatedKeeper: Boolean(migrated.defeatedKeeper),
         defeatedBellman: Boolean(migrated.defeatedBellman),
         reachedSpringTide10: Boolean(migrated.reachedSpringTide10),
-        slainTallywife: Boolean(migrated.soulCellsCleared?.tallywife),
-        slainWindlass: Boolean(migrated.soulCellsCleared?.windlass),
-        slainBriner: Boolean(migrated.soulCellsCleared?.briner),
+        slainTallywife: Boolean(migrated.throatBossesCleared?.tallywife),
+        slainWindlass: Boolean(migrated.throatBossesCleared?.windlass),
+        slainBriner: Boolean(migrated.throatBossesCleared?.briner),
       };
     }
     migrated.schemaVersion = CURRENT_SAVE_SCHEMA_VERSION;
@@ -783,15 +783,15 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
     issues.push('SKELETON_KEYS_SANITIZED');
   }
 
-  const rawCells = isPlainObject(migrated.soulCellsCleared) ? migrated.soulCellsCleared : {};
-  out.soulCellsCleared = {
+  const rawCells = isPlainObject(migrated.throatBossesCleared) ? migrated.throatBossesCleared : {};
+  out.throatBossesCleared = {
     tallywife: Boolean(rawCells.tallywife),
     windlass: Boolean(rawCells.windlass),
     briner: Boolean(rawCells.briner),
   };
 
-  const rawDrops = isPlainObject(migrated.dragoorDropsClaimed) ? migrated.dragoorDropsClaimed : {};
-  out.dragoorDropsClaimed = {
+  const rawDrops = isPlainObject(migrated.leviathanDropsClaimed) ? migrated.leviathanDropsClaimed : {};
+  out.leviathanDropsClaimed = {
     tallywife: Boolean(rawDrops.tallywife),
     windlass: Boolean(rawDrops.windlass),
     briner: Boolean(rawDrops.briner),
@@ -804,16 +804,16 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
   out.newGamePlusEligible = Boolean(migrated.newGamePlusEligible || out.defeatedBellman);
   out.reachedSpringTide10 = Boolean(migrated.reachedSpringTide10 || rawUF.reachedSpringTide10);
   out.drownedBellmanUnlocked = Boolean(migrated.drownedBellmanUnlocked || out.reachedSpringTide10);
-  out.obeliskUnlocked = Boolean(migrated.obeliskUnlocked);
+  out.tideDoorOpen = Boolean(migrated.tideDoorOpen);
   out.tendedLight = Boolean(migrated.tendedLight);
 
   out.unlockFlags = {
     defeatedKeeper: out.defeatedKeeper,
     defeatedBellman: out.defeatedBellman,
     reachedSpringTide10: out.reachedSpringTide10,
-    slainTallywife: Boolean(rawUF.slainTallywife || out.soulCellsCleared.tallywife),
-    slainWindlass: Boolean(rawUF.slainWindlass || out.soulCellsCleared.windlass),
-    slainBriner: Boolean(rawUF.slainBriner || out.soulCellsCleared.briner),
+    slainTallywife: Boolean(rawUF.slainTallywife || out.throatBossesCleared.tallywife),
+    slainWindlass: Boolean(rawUF.slainWindlass || out.throatBossesCleared.windlass),
+    slainBriner: Boolean(rawUF.slainBriner || out.throatBossesCleared.briner),
   };
 
   const derivedNegDepth = out.reachedSpringTide10

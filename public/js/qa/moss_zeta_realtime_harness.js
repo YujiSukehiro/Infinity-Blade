@@ -428,7 +428,7 @@ export class MossZetaRealtimeHarness {
         goal = obs.nodeId === 'NODE_11' ? 'BOSS_ENGAGE_KEEPER' : 'EXPLORE_ENGAGE_FOE';
         instruction = 'Tap Engage reticle to draw blade at 1.0x real-time';
       } else {
-        goal = 'EXPLORE_ASCEND_CITADEL_ROUTE';
+        goal = 'EXPLORE_ASCEND_GARROW_ROUTE';
         instruction = 'Select upper Stack path fork toward the Lantern';
       }
     } else if (obs.phase === 'COMBAT' || obs.phase === 'ARENA_PVP') {
@@ -885,7 +885,7 @@ export class MossZetaRealtimeHarness {
         return {
           kind: 'TAP_PATH_FORK',
           category: 'EXPLORE',
-          label: 'ASCEND_CITADEL_PATH',
+          label: 'ASCEND_GARROW_PATH',
           payload: {},
         };
       }

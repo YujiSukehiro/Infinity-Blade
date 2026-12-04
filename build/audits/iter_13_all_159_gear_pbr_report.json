@@ -2707,7 +2707,7 @@
     },
     {
       "id": "wpn_53",
-      "name": "X-SC2",
+      "name": "Bellman's Clapper",
       "class": "weapon",
       "vertices": 18162,
       "triangles": 6054,
@@ -2724,7 +2724,7 @@
     },
     {
       "id": "wpn_54",
-      "name": "Dark X-SC2",
+      "name": "Drowned Bellman's Clapper",
       "class": "weapon",
       "vertices": 18162,
       "triangles": 6054,

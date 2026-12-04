@@ -73,16 +73,16 @@ We probed `/Users/connor/.cache/huggingface/hub` and `/Users/connor/.cache/uv` d
    - **HOWEVER**, our probe confirmed that **`PyTorch 2.15.0` (CPU/Accelerate AMX on M5 Pro!) + `safetensors` + `transformers 5.24.1` + `espeakng-loader` (`libespeak-ng.dylib` + `espeak-ng-data`) + `phonemizer-fork` + `misaki` + `mlx-audio` model source** are **100% cached in `/Users/connor/.cache/uv`**, install in **`316ms` with `--offline`**, and execute natively inside the standard sandbox with ZERO network and ZERO Metal dependency!
 
 ### 3.2 Exact Neural Skerrant Voice Synthesis Architecture (`tools/audio_builders/build_pangean_voices.py`)
-Currently, `public/assets/audio/vo/vo_01..33.m4a` (`33` files) use a 4-formant Klatt resonator (`build_pangean_voices.py`), which sounds buzzy/synthetic compared to real vocal cords. We can upgrade **all 33 spoken Skerrant lines** (`vo_01` through `vo_33`, including `"Two hundred and twelve. Start again."`, the Keeper's Throne monologues, the Briner's prison speech, and the Cantor's 7-line Rebirth twist) to **real 24 kHz -> 44.1 kHz Neural Speech (`Kokoro-82M` PyTorch CPU forward pass reading the cached `kokoro-v1_0.safetensors` + Romance/Latin IPA phonemization via `espeakng_loader` `la`/`it`/`es` + character-specific dark-fantasy acoustic post-DSP)**:
+Currently, `public/assets/audio/vo/vo_01..33.m4a` (`33` files) use a 4-formant Klatt resonator (`build_pangean_voices.py`), which sounds buzzy/synthetic compared to real vocal cords. We can upgrade **all 33 spoken Skerrant lines** (`vo_01` through `vo_33`, including `"Two hundred and twelve. Start again."`, the Keeper's Throne monologues, the Briner's prison speech, and the Cantor's 7-line Root twist) to **real 24 kHz -> 44.1 kHz Neural Speech (`Kokoro-82M` PyTorch CPU forward pass reading the cached `kokoro-v1_0.safetensors` + Romance/Latin IPA phonemization via `espeakng_loader` `la`/`it`/`es` + character-specific dark-fantasy acoustic post-DSP)**:
 - **Speaker Voice-Pack & Formant/Pitch Character Mapping**:
-  - `HERO_PILOT`: `0.65 * im_nicola + 0.35 * bm_george` (noble young knight baritone, pure Romance-Latin rolled `r` and crisp `vonzé` vowels, `speed=0.95`, light `1450 Hz` steel visor resonance + `citadel_stone` stereo impulse).
+  - `HERO_PILOT`: `0.65 * im_nicola + 0.35 * bm_george` (noble young knight baritone, pure Romance-Latin rolled `r` and crisp `vonzé` vowels, `speed=0.95`, light `1450 Hz` steel visor resonance + `garrow_stone` stereo impulse).
   - `WREN_MATE`: `0.55 * bm_daniel + 0.45 * im_nicola` (older weathered knight, `pitch = -1.2 st`, `1380 Hz` visor cavity + `throne_sanctuary` reverb).
   - `KEEPER_VOICE`: `0.60 * am_onyx + 0.40 * bm_george` (`pitch = -3.2 st`, formant-preserving phase-vocoder / pitch shift + subtle `-12 dB` sub-harmonic octave + `980 Hz` Helio helm resonance + grand `throne_sanctuary` cathedral tail).
-  - `BRINER_VOICE`: `am_fenrir` + `am_onyx` (`pitch = -4.5 st`, deep ancient Lamp Court monarch gravel + `dungeon_soul_cell` stone vault).
-  - `TALLYWIFE_VOICE`: `bm_fable` (`pitch = -1.5 st`, rasping breathy whisper-hiss enhancer + `dungeon_soul_cell`).
+  - `BRINER_VOICE`: `am_fenrir` + `am_onyx` (`pitch = -4.5 st`, deep ancient Lamp Court monarch gravel + `dungeon_throat_vault` stone vault).
+  - `TALLYWIFE_VOICE`: `bm_fable` (`pitch = -1.5 st`, rasping breathy whisper-hiss enhancer + `dungeon_throat_vault`).
   - `WINDLASS_VOICE`: `am_onyx` (`pitch = -6.5 st`, massive chest-cavity formant shift + feral growl saturation).
-  - `BELLMAN_VOICE`: `am_michael` (`pitch = -3.8 st` + `88 Hz` tactical ring-modulator + metallic servo chorus + `rebirth_lab` reflections).
-  - `CANTOR_VOICE`: `0.60 * bm_lewis + 0.40 * im_nicola` (dark mirror of Renn's lineage — cold, articulate, slightly lower `-1.6 st` baritone in `rebirth_lab`).
+  - `BELLMAN_VOICE`: `am_michael` (`pitch = -3.8 st` + `88 Hz` tactical ring-modulator + metallic servo chorus + `root_vault_lab` reflections).
+  - `CANTOR_VOICE`: `0.60 * bm_lewis + 0.40 * im_nicola` (dark mirror of Renn's lineage — cold, articulate, slightly lower `-1.6 st` baritone in `root_vault_lab`).
   - `WRECKER_BARK`: `0.50 * am_fenrir + 0.50 * im_nicola` (`pitch = -2.8 st`, heavy iron greathelm resonance).
 - **Duration Sync**: Measure exact synthesized waveform duration (`sf.info` / `len(audio)/SR`) and verify `dialogue_pangean.js` / `voice_lines.json` `durationSec` matches `actual_duration + 0.25s` breathing room so subtitles & cutscene beats never clip a spoken syllable!
 
@@ -96,7 +96,7 @@ Currently, `public/assets/audio/vo/vo_01..33.m4a` (`33` files) use a 4-formant K
 2. **`public/css/style.css` & `public/js/ui/{combat_hud,character_store_ui,victory_defeat_modals,title_screen}.js`**:
    - Add tiered `HUGE HIT` (cyan) / `MEGA HIT` (gold-cyan) / `ULTRA HIT` (solar gold) callout styling + top-center slow-mo Magic cast timer bar (`runeRemainingPct`) in `combat_hud.js`.
    - Cap desktop `.ib-inv-left-rail` at `min(42%, 500px)` (`1440x900` polish), tighten `VICTORY` modal slot spacing for zero-scroll `932x430` fit, and add `gold_04` diamond divider ornament to `"20 TIDES UNDER"` Ebb card.
-3. **Neural Skerrant TTS Prototype & Full 33-Line Bake (`tools/audio_builders/build_pangean_voices.py` -> `public/assets/audio/vo/*.m4a`)**: Port/wire the offline sandboxed PyTorch-CPU `Kokoro-82M-bf16` + `espeakng-loader` Latin/Italian phonemizer + Visor/Deathless DSP chain (scheduled right as Phase 1B opens or Cycle 17–20 per Coordinator's go-ahead, zero network, `0 GiB` net disk growth).
+3. **Neural Skerrant TTS Prototype & Full 33-Line Bake (`tools/audio_builders/build_pangean_voices.py` -> `public/assets/audio/vo/*.m4a`)**: Port/wire the offline sandboxed PyTorch-CPU `Kokoro-82M-bf16` + `espeakng-loader` Latin/Italian phonemizer + Visor/LampCourt DSP chain (scheduled right as Phase 1B opens or Cycle 17–20 per Coordinator's go-ahead, zero network, `0 GiB` net disk growth).
 
 
 ---

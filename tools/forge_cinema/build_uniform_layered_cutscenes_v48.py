@@ -15,7 +15,7 @@ set with 100% uniform architecture, armor palette, lighting, weather, and color 
       * `plate_wet_stairs` (`Rain_falls_on_empty_stairs_2604455e.mp4`)
       * `plate_sanctuary_floor` (Inpainted actor-free Cathedral Sanctuary Wet Stone Floor
         + Sanctuary-locked nave masonry)
-      * `plate_citadel_storm` & `plate_lantimor_bridge` (`Deathless_rules_mankind_c3adf646.mp4`
+      * `plate_garrow_storm` & `plate_vennar_bridge` (`LampCourt_rules_mankind_c3adf646.mp4`
         + `ref_river_bridge.png`)
   - Layer 1: `ZhengPeng7/BiRefNet` + `SAM 2` Spatio-Temporal Tracked Isolated Foreground Actors
       + Guided Filter + `DISOpticalFlow` Temporal Alpha Stabilization
@@ -144,9 +144,9 @@ class SharedPlateVault:
     def __init__(self) -> None:
         self._throne_dais_lin: Optional[list[np.ndarray]] = None
         self._wet_stairs_lin: Optional[list[np.ndarray]] = None
-        self._citadel_storm_lin: Optional[list[np.ndarray]] = None
+        self._garrow_storm_lin: Optional[list[np.ndarray]] = None
         self._sanctuary_floor_still_lin: Optional[np.ndarray] = None
-        self._lantimor_bridge_rgba: Optional[tuple[np.ndarray, np.ndarray]] = None
+        self._vennar_bridge_rgba: Optional[tuple[np.ndarray, np.ndarray]] = None
 
     def get_throne_dais_seq(self, frame_count: int, zoom_push: float = 0.025, base_zoom: float = 1.0, offset_y: float = 0.0) -> list[np.ndarray]:
         """Shared Locked Obsidian Throne Dais (`Lightning_flashes_behind_obsidia__e151359b.mp4`)."""
@@ -198,11 +198,11 @@ class SharedPlateVault:
 
         return self._sample_and_camera_move(self._wet_stairs_lin, frame_count, zoom_push=zoom_push, base_zoom=base_zoom)
 
-    def get_citadel_storm_seq(self, frame_count: int, zoom_push: float = 0.028) -> list[np.ndarray]:
-        """Shared Stack Storm Overlook (`Deathless_rules_mankind_c3adf646.mp4`)."""
-        if self._citadel_storm_lin is None:
+    def get_garrow_storm_seq(self, frame_count: int, zoom_push: float = 0.028) -> list[np.ndarray]:
+        """Shared Stack Storm Overlook (`LampCourt_rules_mankind_c3adf646.mp4`)."""
+        if self._garrow_storm_lin is None:
             raw_u8, _ = load_video_frames_rgb(
-                VEO_DIR / "Deathless_rules_mankind_c3adf646.mp4",
+                VEO_DIR / "LampCourt_rules_mankind_c3adf646.mp4",
                 WIDTH,
                 HEIGHT,
                 FPS,
@@ -210,11 +210,11 @@ class SharedPlateVault:
             seq: list[np.ndarray] = []
             for frm in raw_u8:
                 lin = srgb_to_linear(frm.astype(np.float32) / 255.0)
-                harm = harmonize_background_plate_to_sanctuary(lin, zone="citadel_storm", strength=0.82)
+                harm = harmonize_background_plate_to_sanctuary(lin, zone="garrow_storm", strength=0.82)
                 seq.append(harm.astype(np.float32))
-            self._citadel_storm_lin = seq
+            self._garrow_storm_lin = seq
 
-        return self._sample_and_camera_move(self._citadel_storm_lin, frame_count, zoom_push=zoom_push)
+        return self._sample_and_camera_move(self._garrow_storm_lin, frame_count, zoom_push=zoom_push)
 
     def get_inpainted_sanctuary_wet_floor_plate(
         self,
@@ -271,7 +271,7 @@ class SharedPlateVault:
         self._sanctuary_floor_still_lin = harm_lin
         return harm_lin
 
-    def get_lantimor_bridge_storm_seq(
+    def get_vennar_bridge_storm_seq(
         self,
         frame_count: int,
         zoom_push: float = 0.032,
@@ -281,23 +281,23 @@ class SharedPlateVault:
     ) -> list[np.ndarray]:
         """
         Composites the architectural `ref_river_bridge.png` fortress & stone bridge over the live
-        churning storm clouds & lightning of `Deathless_rules_mankind_c3adf646.mp4`, harmonized to
-        the shared `citadel_storm` palette (`lore_0a` + `SCENE_02_FIRST_EBB`).
+        churning storm clouds & lightning of `LampCourt_rules_mankind_c3adf646.mp4`, harmonized to
+        the shared `garrow_storm` palette (`lore_0a` + `SCENE_02_FIRST_EBB`).
         """
-        if self._lantimor_bridge_rgba is None:
+        if self._vennar_bridge_rgba is None:
             pil = Image.open(ING_DIR / "ref_river_bridge.png").convert("RGB").resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
             srgb = np.array(pil, dtype=np.float32) / 255.0
-            lin = harmonize_background_plate_to_sanctuary(srgb_to_linear(srgb), zone="citadel_storm", strength=0.84)
+            lin = harmonize_background_plate_to_sanctuary(srgb_to_linear(srgb), zone="garrow_storm", strength=0.84)
             # Soft sky replacement mask on upper cloudy sky gap above mountain ridge & castle battlements
             luma = linear_luma(lin)
             yy = np.linspace(0.0, 1.0, HEIGHT, dtype=np.float32)[:, None]
             sky_alpha = np.clip((luma - 0.075) / 0.095, 0.0, 1.0) * np.clip((0.46 - yy) / 0.24, 0.0, 1.0)
             sky_alpha = cv2.GaussianBlur(sky_alpha.astype(np.float32), (0, 0), sigmaX=5.0)
             fg_bridge_alpha = 1.0 - sky_alpha * 0.78
-            self._lantimor_bridge_rgba = (lin, fg_bridge_alpha)
+            self._vennar_bridge_rgba = (lin, fg_bridge_alpha)
 
-        bridge_lin, bridge_a = self._lantimor_bridge_rgba
-        storm_sky_seq = self.get_citadel_storm_seq(frame_count, zoom_push=zoom_push * 0.55)
+        bridge_lin, bridge_a = self._vennar_bridge_rgba
+        storm_sky_seq = self.get_garrow_storm_seq(frame_count, zoom_push=zoom_push * 0.55)
 
         out: list[np.ndarray] = []
         for i in range(frame_count):
@@ -1078,24 +1078,24 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     # Beat 0 (`lore_0a` = 106f + 69f + 72f = 247f):
     #   0a_s1: Garrow Stack Spire on Stormy Cliffs (`c3adf646`, 94f -> 106f = 1.1277x)
     s_0a_1 = render_hybrid_decomposed_sanctuary_shot(
-        label="lore_0a_s1_citadel_storm",
-        clip_path=VEO_DIR / "Deathless_rules_mankind_c3adf646.mp4",
+        label="lore_0a_s1_garrow_storm",
+        clip_path=VEO_DIR / "LampCourt_rules_mankind_c3adf646.mp4",
         start_sec=0.0,
         end_sec=None,
         target_frames=106,
-        plate_id="plate_citadel_storm",
+        plate_id="plate_garrow_storm",
         primary_armor_profile="reeve",
-        zone="citadel_storm",
+        zone="garrow_storm",
         camera_push=0.032,
     )
     #   0a_s2: Garrow Stack Stone Bridge & Fortress Approach (`ref_river_bridge.png` + live `c3adf646` storm sky, 69f = 1.000x)
     s_0a_2 = LayeredSubShotResult(
-        label="lore_0a_s2_lantimor_fortress_bridge",
-        linear_frames=vault.get_lantimor_bridge_storm_seq(69, zoom_push=0.042, base_zoom=1.02, pan_x=0.025),
+        label="lore_0a_s2_vennar_fortress_bridge",
+        linear_frames=vault.get_vennar_bridge_storm_seq(69, zoom_push=0.042, base_zoom=1.02, pan_x=0.025),
         source_frames=69,
         target_frames=69,
         stretch_ratio=1.0,
-        plate_id="plate_lantimor_bridge",
+        plate_id="plate_vennar_bridge",
         armor_profiles=[],
         matte_metrics={"mode": "locked_2.5d_storm_plate"},
     )
@@ -1489,28 +1489,28 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     # =========================================================================
     print("[3/3] Compositing SCENE_02_FIRST_EBB (3 beats, 216 frames)...")
 
-    # Beat 0 (`vow_1` = 54f = 2.2500s, 1.000x): Shared `plate_lantimor_bridge` + `c3adf646` storm sky!
+    # Beat 0 (`vow_1` = 54f = 2.2500s, 1.000x): Shared `plate_vennar_bridge` + `c3adf646` storm sky!
     s_vow_1 = LayeredSubShotResult(
-        label="vow_1_lantimor_citadel_bridge",
-        linear_frames=vault.get_lantimor_bridge_storm_seq(54, zoom_push=0.036, base_zoom=1.00, pan_x=-0.02),
+        label="vow_1_vennar_garrow_bridge",
+        linear_frames=vault.get_vennar_bridge_storm_seq(54, zoom_push=0.036, base_zoom=1.00, pan_x=-0.02),
         source_frames=54,
         target_frames=54,
         stretch_ratio=1.0,
-        plate_id="plate_lantimor_bridge",
+        plate_id="plate_vennar_bridge",
         armor_profiles=[],
         matte_metrics={"mode": "locked_2.5d_storm_plate"},
     )
 
     # Beat 1 (`vow_2` = 54f = 2.2500s, `37520119` 0.15..2.40s = 1.000x):
-    #   Isolated kneeling Renn composited onto foreground wet flagstones of `plate_lantimor_bridge`!
+    #   Isolated kneeling Renn composited onto foreground wet flagstones of `plate_vennar_bridge`!
     s_vow_2 = render_isolated_actor_on_shared_plate(
         label="vow_2_hero_kneels_on_bridge",
         fg_clip_path=VEO_DIR / "Knight_vowing_revenge_before_for__37520119.mp4",
         fg_start_sec=0.15,
         fg_end_sec=2.40,
         target_frames=54,
-        bg_lin_seq=vault.get_lantimor_bridge_storm_seq(54, zoom_push=0.025, base_zoom=1.06, pan_x=0.0, offset_y=0.02),
-        plate_id="plate_lantimor_bridge",
+        bg_lin_seq=vault.get_vennar_bridge_storm_seq(54, zoom_push=0.025, base_zoom=1.06, pan_x=0.0, offset_y=0.02),
+        plate_id="plate_vennar_bridge",
         armor_profile="hero",
         backdrop_mode="lit_scene",
         scale=0.96,
@@ -1523,15 +1523,15 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     )
 
     # Beat 2 (`vow_3` = 108f = 4.5000s, `37520119` 2.90..7.40s = 1.000x):
-    #   Isolated rising Renn in identical closed-visor helm before the Garrow Stack on `plate_lantimor_bridge`!
+    #   Isolated rising Renn in identical closed-visor helm before the Garrow Stack on `plate_vennar_bridge`!
     s_vow_3 = render_isolated_actor_on_shared_plate(
         label="vow_3_hero_ebb_vow_vfx",
         fg_clip_path=VEO_DIR / "Knight_vowing_revenge_before_for__37520119.mp4",
         fg_start_sec=2.90,
         fg_end_sec=7.40,
         target_frames=108,
-        bg_lin_seq=vault.get_lantimor_bridge_storm_seq(108, zoom_push=0.032, base_zoom=1.14, pan_x=0.02, offset_y=-0.04),
-        plate_id="plate_lantimor_bridge",
+        bg_lin_seq=vault.get_vennar_bridge_storm_seq(108, zoom_push=0.032, base_zoom=1.14, pan_x=0.02, offset_y=-0.04),
+        plate_id="plate_vennar_bridge",
         armor_profile="hero",
         backdrop_mode="lit_scene",
         scale=1.02,
@@ -1644,7 +1644,7 @@ VEO_CLIPS = {
     "c4db769d": "King_raising_greatsword_from_throne_c4db769d.mp4",
     "48c21a02": "Armored_sovereign_descends_marbl__48c21a02.mp4",
     "96741077": "Wounded_knight_in_armor_kneeling_96741077.mp4",
-    "c3adf646": "Deathless_rules_mankind_c3adf646.mp4",
+    "c3adf646": "LampCourt_rules_mankind_c3adf646.mp4",
     "c7d3f891": "King_stands_commanding_throne_c7d3f891.mp4",
     "637cf4b3": "Knight_steps_inside_castle_637cf4b3.mp4",
     "1b757388": "Knight_confronts_king_on_throne_1b757388.mp4",
@@ -1661,11 +1661,11 @@ V49_SCENES: dict[str, dict[str, Any]] = {
         "grade": dict(preset="river_bridge", rain=0.54, ember=0.12, mist=0.18, fade_in=0.25, fade_out=0.28, seed=4803),
         "lightning_peaks_sec": [0.550, 6.530],
         "shots": [
-            dict(label="vow_1_lantimor_citadel_bridge", kind="plate", plate="lantimor_bridge", n=54, zoom=(1.000, 1.036), pan_x=-0.02),
-            dict(label="vow_2_hero_kneels_on_bridge", kind="iso", clip="37520119", src=(0, 50), n=54, plate="lantimor_bridge",
+            dict(label="vow_1_vennar_garrow_bridge", kind="plate", plate="vennar_bridge", n=54, zoom=(1.000, 1.036), pan_x=-0.02),
+            dict(label="vow_2_hero_kneels_on_bridge", kind="iso", clip="37520119", src=(0, 50), n=54, plate="vennar_bridge",
                  profile="hero", backdrop="lit_scene", scale=0.98, offset=(-0.02, 0.02), roi=(0.40, 0.04, 0.95, 1.00),
                  anchor=(0.68, 0.58), emissive=0.0, refl=0.19, shadow=0.68, zoom=(1.060, 1.092)),
-            dict(label="vow_3_hero_ebb_vow_vfx", kind="iso", clip="37520119", src=(51, 150), n=108, plate="lantimor_bridge",
+            dict(label="vow_3_hero_ebb_vow_vfx", kind="iso", clip="37520119", src=(51, 150), n=108, plate="vennar_bridge",
                  profile="hero", backdrop="lit_scene", scale=1.04, offset=(0.00, 0.01), roi=(0.28, 0.00, 0.99, 1.00),
                  anchor=(0.66, 0.50), emissive=0.0, refl=0.12, shadow=0.55, zoom=(1.130, 1.175)),
         ],
@@ -1695,9 +1695,9 @@ V49_SCENES: dict[str, dict[str, Any]] = {
         "grade": dict(preset="throne_sanctuary", rain=0.40, ember=0.52, mist=0.16, fade_in=0.30, fade_out=0.18, seed=4801),
         "lightning_peaks_sec": [1.150, 8.042],
         "shots": [
-            dict(label="lore_0a_s1_lantimor_fortress_bridge", kind="plate", plate="lantimor_bridge", n=90, zoom=(1.000, 1.035), pan_x=0.02),
+            dict(label="lore_0a_s1_vennar_fortress_bridge", kind="plate", plate="vennar_bridge", n=90, zoom=(1.000, 1.035), pan_x=0.02),
             dict(label="lore_0a_s2_empty_obsidian_throne", kind="plate", plate="throne_dais", n=78, zoom=(1.040, 1.072)),
-            dict(label="lore_0a_s3_citadel_storm", kind="plate", plate="citadel_storm_trim", src=(15, 93), n=79, zoom=(1.030, 1.068)),
+            dict(label="lore_0a_s3_garrow_storm", kind="plate", plate="garrow_storm_trim", src=(15, 93), n=79, zoom=(1.030, 1.068)),
             dict(label="lore_0b_s1_keeper_dais", kind="iso", clip="c7d3f891", src=(0, 16), n=84, pingpong=True, plate="throne_dais",
                  profile="keeper", backdrop="lit_scene", roi=(0.06, 0.00, 0.92, 1.00), anchor=(0.40, 0.45),
                  emissive=1.25, zoom=(1.060, 1.088)),
@@ -1822,18 +1822,18 @@ def apply_camera_dolly(
 
 def _v49_plate_seq(vault: SharedPlateVault, plate: str, n: int, base_zoom: float = 1.0, offset_y: float = 0.0,
                    src: Optional[tuple[int, int]] = None) -> list[np.ndarray]:
-    if plate == "lantimor_bridge":
-        return vault.get_lantimor_bridge_storm_seq(n, zoom_push=0.0, base_zoom=base_zoom, pan_x=0.0, offset_y=offset_y)
+    if plate == "vennar_bridge":
+        return vault.get_vennar_bridge_storm_seq(n, zoom_push=0.0, base_zoom=base_zoom, pan_x=0.0, offset_y=offset_y)
     if plate == "throne_dais":
         return vault.get_throne_dais_seq(n, zoom_push=0.0, base_zoom=base_zoom, offset_y=offset_y)
     if plate == "wet_stairs":
         seq = vault.get_wet_stairs_seq(n, zoom_push=0.0, base_zoom=base_zoom)
         return seq
-    if plate == "citadel_storm_trim":
+    if plate == "garrow_storm_trim":
         assert src is not None
         raw = load_source_frame_range(VEO_DIR / VEO_CLIPS["c3adf646"], src[0], src[1])
-        lin = [harmonize_background_plate_to_sanctuary(srgb_to_linear(f.astype(np.float32) / 255.0), zone="citadel_storm", strength=0.82) for f in raw]
-        assert len(lin) == n, f"citadel trim {len(lin)} != {n}"
+        lin = [harmonize_background_plate_to_sanctuary(srgb_to_linear(f.astype(np.float32) / 255.0), zone="garrow_storm", strength=0.82) for f in raw]
+        assert len(lin) == n, f"garrow trim {len(lin)} != {n}"
         return SharedPlateVault._sample_and_camera_move(lin, n, zoom_push=0.0, base_zoom=base_zoom, offset_y=offset_y)
     raise KeyError(plate)
 

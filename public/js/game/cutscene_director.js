@@ -117,20 +117,20 @@ export const CUTSCENE_LIGHTING_MOODS = Object.freeze({
     baseAmbientBoost: 0.18,
     peakFlashSpike: 0.0,
   }),
-  OBELISK_CYAN_SEAL: Object.freeze({
-    id: 'OBELISK_CYAN_SEAL',
+  TIDE_DOOR_CYAN_SEAL: Object.freeze({
+    id: 'TIDE_DOOR_CYAN_SEAL',
     keyTintRGB: Object.freeze([0.22, 0.92, 1.0]),
     baseAmbientBoost: 0.20,
     peakFlashSpike: 0.0,
   }),
-  SOUL_CELL_EMERALD_CYAN: Object.freeze({
-    id: 'SOUL_CELL_EMERALD_CYAN',
+  THROAT_VAULT_EMERALD_CYAN: Object.freeze({
+    id: 'THROAT_VAULT_EMERALD_CYAN',
     keyTintRGB: Object.freeze([0.16, 0.96, 0.78]),
     baseAmbientBoost: 0.16,
     peakFlashSpike: 0.0,
   }),
-  REBIRTH_STEEL_CRYO: Object.freeze({
-    id: 'REBIRTH_STEEL_CRYO',
+  ROOT_VAULT_STEEL_CRYO: Object.freeze({
+    id: 'ROOT_VAULT_STEEL_CRYO',
     keyTintRGB: Object.freeze([0.54, 0.82, 1.0]),
     baseAmbientBoost: 0.10,
     peakFlashSpike: 0.0,
@@ -323,16 +323,16 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       canonicalId === 'SCENE_07C_WINDLASS' ||
       canonicalId === 'SCENE_07D_BRINER'
     ) {
-      beatLightingMood = 'SOUL_CELL_EMERALD_CYAN';
+      beatLightingMood = 'THROAT_VAULT_EMERALD_CYAN';
     } else if (canonicalId === 'SCENE_08C_DAWN_CAUSEWAY') {
       beatLightingMood = 'HOLOGRAPHIC_DAWN_SWELL';
       if (beatIndex === cs.beats.length - 1) thematicCue = 'LOOK_AT_WHAT_HE_GUARDS';
     } else if (canonicalId === 'SCENE_06_ENDING_BREAK') {
       beatLightingMood = 'BEACON_CRIMSON_GOLD';
     } else if (canonicalId === 'SCENE_07A_TIDE_DOOR') {
-      beatLightingMood = 'OBELISK_CYAN_SEAL';
+      beatLightingMood = 'TIDE_DOOR_CYAN_SEAL';
     } else if (canonicalId === 'SCENE_08A_BELLMAN' || canonicalId === 'SCENE_08B_THE_ROOT') {
-      beatLightingMood = 'REBIRTH_STEEL_CRYO';
+      beatLightingMood = 'ROOT_VAULT_STEEL_CRYO';
     } else if (beat.voiceLineId === 'vo_03_renn_two_hundred_twelve') {
       // "Two hundred and twelve. Start again."
       beatLightingMood = 'STORM_TEMPEST_CLIMAX';
@@ -439,8 +439,8 @@ export const HOLOGRAM_CONTINENT_REGIONS = Object.freeze([
 /**
  * Canonical 8 Crimson-Gold Lamp Court Stack Beacon Coordinates (`SCENE_06_ENDING_BREAK`).
  */
-export const CITADEL_BEACON_PINS = Object.freeze([
-  Object.freeze({ id: 'beacon_lantimor', label: 'Garrow Stack', latDeg: 42, lonDeg: 12, colorHex: '#FF6A24' }),
+export const GARROW_BEACON_PINS = Object.freeze([
+  Object.freeze({ id: 'beacon_vennar', label: 'Garrow Stack', latDeg: 42, lonDeg: 12, colorHex: '#FF6A24' }),
   Object.freeze({ id: 'beacon_americas_n', label: 'Western Spire', latDeg: 40, lonDeg: -46, colorHex: '#FFD24C' }),
   Object.freeze({ id: 'beacon_americas_s', label: 'Andean Vault', latDeg: -15, lonDeg: -26, colorHex: '#FF6A24' }),
   Object.freeze({ id: 'beacon_africa', label: 'Wreck of the Patient Wren', latDeg: 16, lonDeg: 18, colorHex: '#FFD24C' }),
@@ -797,7 +797,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       description: 'Dead Reckoning standing in the splintered lens',
     }),
     Object.freeze({
-      propId: 'prop_scene06_citadel_beacons_hologram',
+      propId: 'prop_scene06_garrow_beacons_hologram',
       kind: 'FLOOR_GLOW_PROJECTION',
       modelPath: null,
       hologramMode: 'FLOOR_GLOW',
@@ -809,7 +809,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       latitudeRingCount: 5,
       longitudeMeridianCount: 6,
       beaconCount: 8,
-      beaconPins: CITADEL_BEACON_PINS,
+      beaconPins: GARROW_BEACON_PINS,
       spinSpeedRadPerSec: 0.38,
       emissiveColor: Object.freeze([0.25, 0.96, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.42, 0.14]),
@@ -819,8 +819,8 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
 
   SCENE_07A_TIDE_DOOR: Object.freeze([
     Object.freeze({
-      propId: 'prop_scene07a_dungeon_obelisk',
-      kind: 'OBELISK_PEDESTAL',
+      propId: 'prop_scene07a_dungeon_tide_door',
+      kind: 'TIDE_DOOR_PEDESTAL',
       modelPath: 'assets/models/props/prop_obelisk.glb',
       position: Object.freeze([0.0, 0.22, -1.50]),
       rotationEuler: Object.freeze([0.0, 0.0, 0.0]),
@@ -841,8 +841,8 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       description: 'Dead Reckoning set hilt-up in the Tide Door keyway',
     }),
     Object.freeze({
-      propId: 'prop_scene07a_obelisk_activation_beam',
-      kind: 'OBELISK_ACTIVATION_BEAM',
+      propId: 'prop_scene07a_tide_door_activation_beam',
+      kind: 'TIDE_DOOR_ACTIVATION_BEAM',
       modelPath: null,
       position: Object.freeze([0.0, 0.22, -1.50]),
       beamRadius: 0.22,
@@ -1354,7 +1354,7 @@ export function buildThreeStagePropObject(threeLib, propSpec) {
       });
     } else if (propSpec.kind === 'FLOOR_GLOW_PROJECTION' && typeof threeLib.CylinderGeometry === 'function') {
       // 5) 8 Crimson-Gold Lamp Court Stack Beacon Pins
-      for (const pin of CITADEL_BEACON_PINS) {
+      for (const pin of GARROW_BEACON_PINS) {
         const latR = (pin.latDeg * Math.PI) / 180;
         const lonR = (pin.lonDeg * Math.PI) / 180;
         const px = Math.cos(latR) * Math.sin(lonR) * rEarth * 1.08;
@@ -1370,7 +1370,7 @@ export function buildThreeStagePropObject(threeLib, propSpec) {
         if (pinMesh) pinMesh.position?.set?.(px, py, pz);
       }
     }
-  } else if (propSpec.kind === 'OBELISK_ACTIVATION_BEAM') {
+  } else if (propSpec.kind === 'TIDE_DOOR_ACTIVATION_BEAM') {
     if (typeof threeLib.CylinderGeometry === 'function') {
       const r = propSpec.beamRadius || 0.22;
       const h = propSpec.beamHeight || 4.65;
@@ -1379,7 +1379,7 @@ export function buildThreeStagePropObject(threeLib, propSpec) {
         propSpec.emissiveColor || [0.20, 0.92, 1.0],
         0.62,
         false,
-        'obelisk_cyan_beam_column'
+        'tide_door_cyan_beam_column'
       );
       if (beamMesh) beamMesh.position?.set?.(0, h * 0.5, 0);
     }
@@ -1703,22 +1703,22 @@ export class CutsceneDirector {
         : 0.0;
     const illuminationSpikeMultiplier = Number((1.0 + stormFlashIntensity * 0.86).toFixed(4));
 
-    let soulCellGlowPulse = 0.0;
+    let throatVaultGlowPulse = 0.0;
     let dawnSwellProgress01 = 0.0;
     let keyTintRGB = [...moodSpec.keyTintRGB];
     let ambientBoost = moodSpec.baseAmbientBoost + stormFlashIntensity * 0.54;
 
-    if (moodId === 'SOUL_CELL_EMERALD_CYAN') {
-      // Eerie emerald-cyan QIP Throat vault containment breath + unseal roar surge (`SCENE_07B..07D`)
+    if (moodId === 'THROAT_VAULT_EMERALD_CYAN') {
+      // Eerie emerald-cyan LAMPFIRE Throat vault containment breath + unseal roar surge (`SCENE_07B..07D`)
       const osc = 0.5 + 0.5 * Math.sin(this.elapsedSec * 4.8 + beatSpec.beatIndex * 1.15);
       const roarSurge = beatSpec.beatIndex >= 1 ? 0.16 * Math.sin(Math.PI * smoothstep01(localBeatProgress01)) : 0.0;
-      soulCellGlowPulse = Math.max(0.0, Math.min(1.0, 0.32 + 0.56 * osc + roarSurge));
+      throatVaultGlowPulse = Math.max(0.0, Math.min(1.0, 0.32 + 0.56 * osc + roarSurge));
       keyTintRGB = [
-        Number((0.12 + 0.08 * soulCellGlowPulse).toFixed(4)),
-        Number((0.88 + 0.12 * soulCellGlowPulse).toFixed(4)),
-        Number((0.72 + 0.18 * soulCellGlowPulse).toFixed(4)),
+        Number((0.12 + 0.08 * throatVaultGlowPulse).toFixed(4)),
+        Number((0.88 + 0.12 * throatVaultGlowPulse).toFixed(4)),
+        Number((0.72 + 0.18 * throatVaultGlowPulse).toFixed(4)),
       ];
-      ambientBoost = Number((moodSpec.baseAmbientBoost + 0.22 * soulCellGlowPulse).toFixed(4));
+      ambientBoost = Number((moodSpec.baseAmbientBoost + 0.22 * throatVaultGlowPulse).toFixed(4));
     } else if (moodId === 'HOLOGRAPHIC_DAWN_SWELL') {
       // Rising golden-cyan holographic dawn swell across `SCENE_08C` ("Another light, further up the coast...")
       const totalDur = Math.max(0.001, this.activeTimeline?.totalDurationSec || 1.0);
@@ -1750,7 +1750,7 @@ export class CutsceneDirector {
       stormFlashTrigger: this.stormFlashTrigger,
       stormFlashIntensity: Number(stormFlashIntensity.toFixed(4)),
       illuminationSpikeMultiplier,
-      soulCellGlowPulse: Number(soulCellGlowPulse.toFixed(4)),
+      throatVaultGlowPulse: Number(throatVaultGlowPulse.toFixed(4)),
       dawnSwellProgress01: Number(dawnSwellProgress01.toFixed(4)),
       keyTintRGB,
       ambientBoost,
@@ -1960,7 +1960,7 @@ export class CutsceneDirector {
           }
         }
         this.totalMountedCount += 1;
-      } else if (prop.kind === 'OBELISK_ACTIVATION_BEAM') {
+      } else if (prop.kind === 'TIDE_DOOR_ACTIVATION_BEAM') {
         this.activeBeamState = {
           propId: prop.propId,
           position: [...prop.position],

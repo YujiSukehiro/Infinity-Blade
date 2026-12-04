@@ -17,7 +17,7 @@ import {
   generateEbbPickups,
   getAvailableOutgoingLinks,
   sampleNodeCameraRail,
-  tryActivateDungeonObelisk
+  tryActivateDungeonTideDoor
 } from '../public/js/data/castle_graph.js';
 
 import {
@@ -58,13 +58,13 @@ import {
   MP_PLAYABLE_FOES,
   MultiplayerArenaMatch,
   SurvivorArenaSession,
-  activateObeliskInDungeon,
+  activateTideDoorInDungeon,
   advanceToCastleNode,
   beginCastleRun,
   collectWorldPickup,
   completeKeeperVictory,
   completePrologueNormal,
-  completeRebirthChamberVictory,
+  completeRootVaultVictory,
   computeNodeEncounterSpec,
   continueCurrentCycleAfterCantor,
   handlePlayerDeath,
@@ -100,14 +100,14 @@ test('1. Stack Node Graph & castle_nodes.json 1:1 structural & canonical ID inte
 
   assert.equal(CANONICAL_NODE_IDS.length, 22);
   assert.equal(CASTLE_NODES_CATALOG.consumableKeysExist, false);
-  assert.equal(CASTLE_NODES_CATALOG.obeliskKeyItemId, 'wpn_43');
+  assert.equal(CASTLE_NODES_CATALOG.tideDoorKeyItemId, 'wpn_43');
 
   const expectedNodeIds = [
     'NODE_00', 'NODE_01', 'NODE_02', 'NODE_03A', 'NODE_03B',
     'NODE_04', 'NODE_05', 'NODE_06', 'NODE_07', 'NODE_08',
     'NODE_09', 'NODE_10', 'NODE_11', 'NODE_12', 'NODE_13',
     'NODE_14A', 'NODE_14B', 'NODE_15', 'NODE_16', 'NODE_17',
-    'NODE_18', 'ARENA_COLISEUM'
+    'NODE_18', 'ARENA_DRY_DOCK'
   ];
   assert.deepEqual(CANONICAL_NODE_IDS, expectedNodeIds);
 
@@ -263,8 +263,8 @@ test('4. Prologue -> Ebb 1 starter stats, forks, and Elevator infinite grind loo
 
   // Descend to Tide Door (NODE_14A) and climb stairs (NODE_14B) back to Elevator (NODE_09)
   advanceToCastleNode(slot, 'NODE_14A');
-  const obeliskFail = activateObeliskInDungeon(slot);
-  assert.equal(obeliskFail.unlocked, false);
+  const tideDoorFail = activateTideDoorInDungeon(slot);
+  assert.equal(tideDoorFail.unlocked, false);
 
   advanceToCastleNode(slot, 'NODE_14B');
   // Elevator grind loop re-arms NODE_14B and NODE_09!
@@ -453,7 +453,7 @@ test('7. Throat Tide Door, Throat vaults (Leviathan Drops), Zero-Heal the Cantor
   advanceToCastleNode(slot, 'NODE_14A');
 
   // Activate Tide Door with wpn_43 -> unlocks all 3 Throat vaults
-  const obRes = activateObeliskInDungeon(slot);
+  const obRes = activateTideDoorInDungeon(slot);
   assert.equal(obRes.unlocked, true);
   assert.ok(slot.unlockedAchievements.ach_tide_door);
 
@@ -491,7 +491,7 @@ test('7. Throat Tide Door, Throat vaults (Leviathan Drops), Zero-Heal the Cantor
   assert.equal(cantorSpec.slashDamage, 1150, 'the Cantor deals 1.15x Player BaseSlashDmg');
   assert.equal(cantorSpec.zeroHealTransition, true);
 
-  const endC = completeRebirthChamberVictory(slot);
+  const endC = completeRootVaultVictory(slot);
   assert.equal(endC.endingCode, 'ENDING_ROOT');
   assert.equal(endC.hologramType, 'ANOTHER_LIGHT_UP_THE_COAST');
   assert.ok(slot.unlockedAchievements.ach_all_hands_answered);
@@ -772,7 +772,7 @@ test('11. 3D Arena Prop Grounding, Wall/Column Clearance & 15%-85% Safe Viewport
     const nd = CASTLE_NODES[nid];
     const props = [];
     if (nd.chest) props.push({ id: nd.chest.id, kind: 'chest', pos: nd.chest.position, minWall: 0.50 });
-    if (nd.obelisk) props.push({ id: nd.obelisk.id, kind: 'obelisk', pos: nd.obelisk.position, minWall: 0.45 });
+    if (nd.tide_door) props.push({ id: nd.tide_door.id, kind: 'tide_door', pos: nd.tide_door.position, minWall: 0.45 });
     for (const a of nd.pickupAnchors) {
       props.push({ id: a.id, kind: 'anchor', pos: a.position, minWall: 0.38 });
     }
@@ -870,7 +870,7 @@ test('11. 3D Arena Prop Grounding, Wall/Column Clearance & 15%-85% Safe Viewport
       verifiedLinks++;
     }
   }
-  assert.equal(verifiedProps, 42, 'Must verify all 10 chests + 31 pickup anchors + 1 obelisk = 42 world props');
+  assert.equal(verifiedProps, 42, 'Must verify all 10 chests + 31 pickup anchors + 1 tide_door = 42 world props');
   assert.ok(verifiedLinks >= 24, 'Must verify all campaign outgoing links');
 });
 
@@ -1230,7 +1230,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   await new Promise((r) => setTimeout(r, 15));
 
   await game.enterNode('NODE_14A', { skipWalk: true });
-  game.handleCollectWorldLoot('obelisk_14a', 'obelisk');
+  game.handleCollectWorldLoot('tide_door_14a', 'tide_door');
   assert.ok(game.slot.unlockedAchievements.ach_tide_door, '10/15 Prison Break');
   game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
 
@@ -1501,7 +1501,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
 
   await game.startSurvivorMode();
   assert.ok(game.survivorSession, 'startSurvivorMode() must initialize SurvivorArenaSession');
-  assert.equal(game.slot.currentNodeId, 'ARENA_COLISEUM');
+  assert.equal(game.slot.currentNodeId, 'ARENA_DRY_DOCK');
   assert.equal(game.combatFSM.mode, 'SURVIVAL');
   assert.equal(game.survivorSession.persistentHP, 600);
   assert.equal(game.combatFSM.player.hp, 600);
@@ -1751,7 +1751,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
     mpGame.ui.emit('ARENA_START_ROUND', { role: 'FOE', foeId: foeSpec.foeId });
     await new Promise((r) => setTimeout(r, 15));
 
-    assert.equal(mpGame.slot.currentNodeId, 'ARENA_COLISEUM');
+    assert.equal(mpGame.slot.currentNodeId, 'ARENA_DRY_DOCK');
     assert.equal(mpGame.phase, 'ARENA_PVP');
     assert.equal(mpGame.combatFSM.mode, 'ARENA_PVP');
     assert.equal(
@@ -1895,7 +1895,7 @@ test('15. Cycle 11 50-Ebb Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-Master
     }
   };
 
-  const walkDungeonRouteToRebirth = (s) => {
+  const walkDungeonRouteToRootVault = (s) => {
     if (s.ebb < 2) {
       handlePlayerDeath(s); // Ensure Well shortcut (Ebb >= 2) is open
     }
@@ -1907,7 +1907,7 @@ test('15. Cycle 11 50-Ebb Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-Master
       if (step !== 'NODE_01') advanceToCastleNode(s, step);
       if (CASTLE_NODES[step].encounter) recordNodeVictory(s, step);
     }
-    assert.equal(activateObeliskInDungeon(s).unlocked, true);
+    assert.equal(activateTideDoorInDungeon(s).unlocked, true);
     for (const cell of ['NODE_15', 'NODE_16', 'NODE_17']) {
       advanceToCastleNode(s, cell);
       recordNodeVictory(s, cell);
@@ -1992,9 +1992,9 @@ test('15. Cycle 11 50-Ebb Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-Master
   /* ========================================================================
    * PART B: Ending: The Root -> NewGame+ Cycle 1 (Item^2) -> NewGame+ Cycle 2 (Item^3)
    * ======================================================================== */
-  walkDungeonRouteToRebirth(slot0);
+  walkDungeonRouteToRootVault(slot0);
 
-  const endC0 = completeRebirthChamberVictory(slot0);
+  const endC0 = completeRootVaultVictory(slot0);
   assert.equal(endC0.endingCode, 'ENDING_ROOT');
   assert.equal(slot0.newGamePlusEligible, true);
 
@@ -2030,8 +2030,8 @@ test('15. Cycle 11 50-Ebb Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-Master
   );
 
   // Traverse Throat in NG+ Cycle 1 -> Ending: The Root -> Enter NewGame+ Cycle 2 (`Item^3`)!
-  walkDungeonRouteToRebirth(slot0);
-  completeRebirthChamberVictory(slot0);
+  walkDungeonRouteToRootVault(slot0);
+  completeRootVaultVictory(slot0);
   const ng2 = startNewGamePlus(slot0);
   assert.equal(ng2.ngPlusCycle, 2);
   assert.equal(slot0.ngPlusCycle, 2);
@@ -2114,7 +2114,7 @@ test('15. Cycle 11 50-Ebb Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-Master
       ebb: 7,
       gold: 4200,
       level: 12,
-      // Missing itemProgress, unlockFlags, potions, soulCellsCleared, currentRun
+      // Missing itemProgress, unlockFlags, potions, throatBossesCleared, currentRun
     })
   );
   rawBackend.setItem(GLOBAL_SETTINGS_KEY, '{corrupt_global_settings_json');
@@ -2206,13 +2206,13 @@ test('16. Cycle 15 Stack Exploration Pickups, Wooden vs Ornate Skeleton-Key Ches
 
   // 1) Full 22-Node Graph & `castle_nodes.json` Exploration Audit
   const audit = auditCastleExplorationGraph(castleNodesJson);
-  assert.equal(audit.totalNodes, 22, 'Must audit all 22 Castle/Dungeon/Coliseum nodes');
+  assert.equal(audit.totalNodes, 22, 'Must audit all 22 Castle/Dungeon/DryDock nodes');
   assert.equal(audit.campaignNodes, 21, 'Must audit all 21 campaign nodes (NODE_00..NODE_18)');
   assert.equal(audit.woodenChestCount, 4, 'Expected 4 canonical free wooden chests (chest_01, 03, 04, 07)');
   assert.equal(audit.ornateChestCount, 6, 'Expected 6 canonical ornate Lamp Court reliquary chests (chest_02, 05, 06, 08, 09, 10)');
   assert.equal(audit.totalChests, 10);
   assert.equal(audit.totalPickupAnchors, 31, 'Expected all 31 world pickup anchors (anchor_01..anchor_31)');
-  assert.equal(audit.obeliskCount, 1, 'Expected NODE_14A Ancient Tide Door');
+  assert.equal(audit.tideDoorCount, 1, 'Expected NODE_14A Ancient Tide Door');
   assert.equal(audit.totalOutgoingLinks, 28, 'Expected all 28 canonical outgoing exploration links');
 
   // 2) Test EVERY Fixed Chest Across `NODE_01..18` (`4` Wooden Free Chests + `6` Ornate Skeleton-Key Reliquaries)
@@ -2412,12 +2412,12 @@ test('16. Cycle 15 Stack Exploration Pickups, Wooden vs Ornate Skeleton-Key Ches
   assert.equal(collectedAnchorCount, 31, 'Must collect all 31/31 canonical pickup anchors across NODE_01..14B');
   assert.equal(getSkeletonKeyCount(slot), 1, 'Collecting anchor_30 skeleton_key must increment keyCount to 1');
 
-  // 4) Test `getBranchRouteDescriptors(nodeId, saveSlot)` & Lock Gates across ALL Nodes (`NODE_00..18` + `ARENA_COLISEUM`)
+  // 4) Test `getBranchRouteDescriptors(nodeId, saveSlot)` & Lock Gates across ALL Nodes (`NODE_00..18` + `ARENA_DRY_DOCK`)
   assert.equal(classifyBranchIconCategory('NODE_11'), BRANCH_ICON_CATEGORIES.BOSS);
   for (const bossId of ['NODE_15', 'NODE_16', 'NODE_17', 'NODE_18']) {
     assert.equal(classifyBranchIconCategory(bossId), BRANCH_ICON_CATEGORIES.BOSS);
   }
-  assert.equal(classifyBranchIconCategory('NODE_14A'), BRANCH_ICON_CATEGORIES.OBELISK);
+  assert.equal(classifyBranchIconCategory('NODE_14A'), BRANCH_ICON_CATEGORIES.TIDE_DOOR);
   assert.equal(classifyBranchIconCategory('NODE_09'), BRANCH_ICON_CATEGORIES.ELEVATOR);
   assert.equal(classifyBranchIconCategory('NODE_04'), BRANCH_ICON_CATEGORIES.PATH);
 
@@ -2431,7 +2431,7 @@ test('16. Cycle 15 Stack Exploration Pickups, Wooden vs Ornate Skeleton-Key Ches
     assert.equal(branches.length, CASTLE_NODES[nodeId].outgoingLinks.length);
     for (const b of branches) {
       assert.equal(b.destinationTitle, CASTLE_NODES[b.targetNodeId].name);
-      assert.ok(['BOSS', 'OBELISK', 'ELEVATOR', 'PATH'].includes(b.iconCategory));
+      assert.ok(['BOSS', 'TIDE_DOOR', 'ELEVATOR', 'PATH'].includes(b.iconCategory));
       assert.ok(b.emblemGlyph.length >= 1);
       assert.equal(b.worldAnchor.length, 3);
       verifiedLinks += 1;
@@ -2458,14 +2458,14 @@ test('16. Cycle 15 Stack Exploration Pickups, Wooden vs Ornate Skeleton-Key Ches
   assert.equal(throneBranch.destinationTitle, "The Lantern");
 
   // Tide Door (`NODE_09 -> NODE_14A` & `NODE_14A -> NODE_15..18`): verify Dead Reckoning seal hint -> unlock -> Root unlock!
-  const toObeliskLocked = getBranchRouteDescriptors('NODE_09', bl1Slot).find((b) => b.targetNodeId === 'NODE_14A');
-  assert.equal(toObeliskLocked.iconCategory, 'OBELISK');
-  assert.equal(toObeliskLocked.requiresInfinityBlade, true);
-  assert.match(toObeliskLocked.lockHint || '', /Dead Reckoning/i);
+  const toTideDoorLocked = getBranchRouteDescriptors('NODE_09', bl1Slot).find((b) => b.targetNodeId === 'NODE_14A');
+  assert.equal(toTideDoorLocked.iconCategory, 'TIDE_DOOR');
+  assert.equal(toTideDoorLocked.requiresInfinityBlade, true);
+  assert.match(toTideDoorLocked.lockHint || '', /Dead Reckoning/i);
 
-  const obeliskBranchesSealed = getBranchRouteDescriptors('NODE_14A', bl1Slot);
+  const tideDoorBranchesSealed = getBranchRouteDescriptors('NODE_14A', bl1Slot);
   for (const cellId of ['NODE_15', 'NODE_16', 'NODE_17', 'NODE_18']) {
-    const cb = obeliskBranchesSealed.find((b) => b.targetNodeId === cellId);
+    const cb = tideDoorBranchesSealed.find((b) => b.targetNodeId === cellId);
     assert.equal(cb.iconCategory, 'BOSS');
     assert.equal(cb.isUnlocked, false);
     assert.match(cb.lockHint || '', /Dead Reckoning/i);
@@ -2475,26 +2475,26 @@ test('16. Cycle 15 Stack Exploration Pickups, Wooden vs Ornate Skeleton-Key Ches
   bl1Slot.ownedItems.push('wpn_43');
   bl1Slot.itemProgress.wpn_43.owned = true;
   const ctrl = new ExplorationController({ slot: bl1Slot, renderer: mockRenderer });
-  const obRes = ctrl.activateObelisk();
+  const obRes = ctrl.activateTideDoor();
   assert.equal(obRes.unlocked, true);
 
-  const obeliskBranchesUnsealed = ctrl.getBranches('NODE_14A');
+  const tideDoorBranchesUnsealed = ctrl.getBranches('NODE_14A');
   for (const cellId of ['NODE_15', 'NODE_16', 'NODE_17']) {
-    const cb = obeliskBranchesUnsealed.find((b) => b.targetNodeId === cellId);
+    const cb = tideDoorBranchesUnsealed.find((b) => b.targetNodeId === cellId);
     assert.equal(cb.isUnlocked, true, `${cellId} must unlock once Tide Door is unsealed`);
     assert.equal(cb.lockHint, null);
   }
-  const rebirthStillLocked = obeliskBranchesUnsealed.find((b) => b.targetNodeId === 'NODE_18');
-  assert.equal(rebirthStillLocked.isUnlocked, false);
-  assert.match(rebirthStillLocked.lockHint || '', /Tallywife.*Windlass.*Briner/i);
+  const rootVaultStillLocked = tideDoorBranchesUnsealed.find((b) => b.targetNodeId === 'NODE_18');
+  assert.equal(rootVaultStillLocked.isUnlocked, false);
+  assert.match(rootVaultStillLocked.lockHint || '', /Tallywife.*Windlass.*Briner/i);
 
   // Clear all 3 Throat vaults -> `NODE_18` (*The Root*) unlocks cleanly!
-  bl1Slot.soulCellsCleared = { tallywife: true, windlass: true, briner: true };
-  const rebirthUnlocked = ctrl.getBranches('NODE_14A').find((b) => b.targetNodeId === 'NODE_18');
-  assert.equal(rebirthUnlocked.iconCategory, 'BOSS');
-  assert.equal(rebirthUnlocked.destinationTitle, 'The Root');
-  assert.equal(rebirthUnlocked.isUnlocked, true);
-  assert.equal(rebirthUnlocked.lockHint, null);
+  bl1Slot.throatBossesCleared = { tallywife: true, windlass: true, briner: true };
+  const rootVaultUnlocked = ctrl.getBranches('NODE_14A').find((b) => b.targetNodeId === 'NODE_18');
+  assert.equal(rootVaultUnlocked.iconCategory, 'BOSS');
+  assert.equal(rootVaultUnlocked.destinationTitle, 'The Root');
+  assert.equal(rootVaultUnlocked.isUnlocked, true);
+  assert.equal(rootVaultUnlocked.lockHint, null);
 });
 
 test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan Progression Matrix (Starter, Store, Chests, the Keeper wpn_43, Throat vault Leviathan, BL -10 Drowned Bellman, NG+ & NG+^2 Shard)', async () => {
@@ -2506,7 +2506,7 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
     ExplorationController,
     addSkeletonKeys,
     auditAll146ItemObtainabilityMatrix,
-    claimSoulCellBossDrop,
+    claimThroatVaultBossDrop,
     openExplorationChest,
     resolveChestLootCandidateItemIds,
     resolveItemObtainabilityDescriptor,
@@ -2542,7 +2542,7 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
   assert.equal(lockedOnBL1.length, 17, 'Exactly 17 endgame/secret items must be gated out of the Ebb 1 Store');
   for (const gatedId of [
     'wpn_43', // the Keeper kill Store unlock
-    'rng_17', 'shd_25', 'wpn_44', // Soul-Cell free boss drops (never purchasable in Store!)
+    'rng_17', 'shd_25', 'wpn_44', // Throat-vault free boss drops (never purchasable in Store!)
     'wpn_54', 'shd_29', 'hlm_31', 'arm_09', 'rng_23', // Spring Tide -10 Drowned Bellman panoply
     'wpn_51', 'wpn_53', 'shd_28', 'hlm_30', 'arm_08', 'rng_21', 'rng_22', // NewGame+ Cycle 1
     'wpn_52', // NewGame++ Cycle 2 (Shard)
@@ -2590,7 +2590,7 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
   completeKeeperVictory(slot);
   assert.equal(isItemUnlockedInStore('wpn_43', slot), true, 'Defeating the Keeper must unlock wpn_43 in Store');
 
-  completeRebirthChamberVictory(slot);
+  completeRootVaultVictory(slot);
   startNewGamePlus(slot);
   assert.equal(slot.ngPlusCycle, 1);
   // Verify NG+^1 unlocks the 7 Omega / Bellman's Clapper / Cog / Thorne items while keeping NG+^2 `wpn_52` Shard locked!
@@ -2600,7 +2600,7 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
   assert.equal(isItemUnlockedInStore('wpn_52', slot), false, 'wpn_52 (Shard) must remain locked until NG+ Cycle 2');
 
   // Complete Ending: The Root in NG+^1 and advance into NG+^2 (`ngPlusCycle === 2`)!
-  completeRebirthChamberVictory(slot);
+  completeRootVaultVictory(slot);
   startNewGamePlus(slot);
   assert.equal(slot.ngPlusCycle, 2);
   assert.equal(isItemUnlockedInStore('wpn_52', slot), true, 'wpn_52 (Shard) must unlock in NG+ Cycle 2');
@@ -2631,21 +2631,21 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
   syncSlotOwnedItemTables(slot);
 
   // Verify the ONLY 3 remaining unowned items out of 146 are the 3 Throat vault *Leviathan* Boss Drops!
-  const remainingBeforeSoulCells = ALL_ITEMS.filter((it) => !slot.itemProgress[it.id].owned).map((it) => it.id);
+  const remainingBeforeThroatVaults = ALL_ITEMS.filter((it) => !slot.itemProgress[it.id].owned).map((it) => it.id);
   assert.deepEqual(
-    remainingBeforeSoulCells.sort(),
+    remainingBeforeThroatVaults.sort(),
     ['rng_17', 'shd_25', 'wpn_44'],
-    'Only the 3 Soul-Cell Leviathan items may remain before clearing NODE_15..17'
+    'Only the 3 Throat-vault Leviathan items may remain before clearing NODE_15..17'
   );
 
   // Unseal `NODE_14A` Tide Door using purchased `wpn_43` (*Dead Reckoning*) and slay the Tallywife, the Windlass & the Briner!
   const ctrl = new ExplorationController({ slot });
-  const obUnlock = ctrl.activateObelisk();
+  const obUnlock = ctrl.activateTideDoor();
   assert.equal(obUnlock.unlocked, true, 'Owning wpn_43 must unseal NODE_14A Tide Door');
 
-  assert.equal(claimSoulCellBossDrop(slot, 'NODE_15').itemId, 'rng_17'); // the Tallywife -> Leviathan Barb
-  assert.equal(claimSoulCellBossDrop(slot, 'NODE_16').itemId, 'shd_25'); // the Windlass -> Leviathan Scale
-  assert.equal(claimSoulCellBossDrop(slot, 'NODE_17').itemId, 'wpn_44'); // the Briner -> Leviathan Tooth
+  assert.equal(claimThroatVaultBossDrop(slot, 'NODE_15').itemId, 'rng_17'); // the Tallywife -> Leviathan Barb
+  assert.equal(claimThroatVaultBossDrop(slot, 'NODE_16').itemId, 'shd_25'); // the Windlass -> Leviathan Scale
+  assert.equal(claimThroatVaultBossDrop(slot, 'NODE_17').itemId, 'wpn_44'); // the Briner -> Leviathan Tooth
 
   // Final Gate: Verify 146 / 146 (100.0%) Canonical Items Simultaneously Owned with 0 Orphans!
   syncSlotOwnedItemTables(slot);
@@ -2661,7 +2661,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   const { buyStoreItem } = await import('../public/js/game/progression_xp.js');
   const {
     ExplorationController,
-    claimSoulCellBossDrop,
+    claimThroatVaultBossDrop,
     summarizeCareerSaveSlot,
     syncSlotOwnedItemTables,
   } = await import('../public/js/world/exploration_controller.js');
@@ -2824,7 +2824,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   advanceToCastleNode(slot, 'NODE_14A');
 
   const ctrl = new ExplorationController({ slot });
-  const obRes = ctrl.activateObelisk();
+  const obRes = ctrl.activateTideDoor();
   assert.equal(obRes.unlocked, true);
   await playAndVerifyCutscene(obRes.cutscene);
   assert.ok(slot.unlockedAchievements.ach_tide_door, '10/15 Prison Break');
@@ -2837,7 +2837,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   ]) {
     ctrl.navigateTo(cellNode);
     await playAndVerifyCutscene(introScene);
-    const dropRes = claimSoulCellBossDrop(slot, cellNode);
+    const dropRes = claimThroatVaultBossDrop(slot, cellNode);
     assert.equal(dropRes.itemId, expectedDrop);
     ctrl.navigateTo('NODE_14A');
   }
@@ -2851,7 +2851,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   await playAndVerifyCutscene('SCENE_08B_THE_ROOT');
   assert.equal(slot.currentHP, bruisedPostBellmanHP, 'Bellman -> the Cantor transition must enforce zero auto-heal');
 
-  const endCRes = completeRebirthChamberVictory(slot);
+  const endCRes = completeRootVaultVictory(slot);
   await playAndVerifyCutscene(endCRes.cutscene);
   assert.ok(slot.unlockedAchievements.ach_all_hands_answered, '12/15 All Good Things...');
   slot = checkpointSaveRoundTrip(slot, 'Checkpoint 4: Post-Ending: The Root');
@@ -2963,7 +2963,7 @@ test('19. Cycle 20 Exhaustive 22-Node Camera-Rail & 18-Cutscene 60 Hz Frame-by-F
 
   // 1) Exhaustive 22-Node Catmull-Rom Entry Splines & 28 Graph-Edge Transition Rails @ 60 Hz
   const railReport = auditAll22CastleRailsAndEdges60Hz(castleNodesJson, { fps: 60 });
-  assert.equal(railReport.nodesStepped, 22, 'Must step all 22 Castle/Dungeon/Coliseum room camera splines');
+  assert.equal(railReport.nodesStepped, 22, 'Must step all 22 Castle/Dungeon/DryDock room camera splines');
   assert.equal(railReport.edgesStepped, 28, 'Must step all 28 outgoing castle_nodes.json graph edges');
   assert.ok(railReport.totalFramesStepped > 8_000, `Expected >8,000 60 Hz rail samples, got ${railReport.totalFramesStepped}`);
   assert.equal(railReport.nanCount, 0, 'Zero NaN/Infinity or zero-length camera vectors allowed on any rail/edge');
@@ -3271,7 +3271,7 @@ test('21. Cycle 23 SaveSystem QuotaExceededError Fallback, Legacy v1 Schema Migr
    * ======================================================================== */
   const hostileRawJSON =
     '{' +
-    '"__proto__":{"pollutedAdmin":true,"isDeathless":"yes"},' +
+    '"__proto__":{"pollutedAdmin":true,"isLampCourt":"yes"},' +
     '"constructor":{"prototype":{"pwnedPrototype":1337}},' +
     '"slot":{' +
       '"__proto__":{"slotProtoPolluted":true},' +
@@ -3310,7 +3310,7 @@ test('21. Cycle 23 SaveSystem QuotaExceededError Fallback, Legacy v1 Schema Migr
   // Verify ZERO Object.prototype mutation anywhere in the JS runtime!
   const freshProbeObj = {};
   assert.equal(freshProbeObj.pollutedAdmin, undefined);
-  assert.equal(freshProbeObj.isDeathless, undefined);
+  assert.equal(freshProbeObj.isLampCourt, undefined);
   assert.equal(freshProbeObj.pwnedPrototype, undefined);
   assert.equal(freshProbeObj.slotProtoPolluted, undefined);
   assert.equal(freshProbeObj.statPolluted, undefined);
@@ -3402,9 +3402,9 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
     s.currentNodeId = 'NODE_04';
     s.currentRun.visitedNodes = ['NODE_01', 'NODE_02', 'NODE_03A', 'NODE_04'];
     s.currentRun.openedChests = ['chest_01', 'chest_03'];
-    s.obeliskUnlocked = true;
-    s.soulCellsCleared = { tallywife: true, windlass: true, briner: false };
-    s.dragoorDropsClaimed = { tallywife: true, windlass: true, briner: false };
+    s.tideDoorOpen = true;
+    s.throatBossesCleared = { tallywife: true, windlass: true, briner: false };
+    s.leviathanDropsClaimed = { tallywife: true, windlass: true, briner: false };
     const tot = computePlayerTotals(s);
     s.maxHP = tot.maxHP;
     s.currentHP = tot.maxHP;
@@ -3429,8 +3429,8 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   assert.equal(sDeath.itemProgress.wpn_01.masteryCount, 1);
   assert.equal(sDeath.itemProgress.wpn_14.xp, 650);
   assert.deepEqual(sDeath.currentRun.openedChests, [], 'The Flood return must reset currentRun.openedChests for new run');
-  assert.equal(sDeath.obeliskUnlocked, true, 'Tide Door unlock persists across Ebbs within same NG+ cycle');
-  assert.deepEqual(sDeath.soulCellsCleared, { tallywife: true, windlass: true, briner: false });
+  assert.equal(sDeath.tideDoorOpen, true, 'Tide Door unlock persists across Ebbs within same NG+ cycle');
+  assert.deepEqual(sDeath.throatBossesCleared, { tallywife: true, windlass: true, briner: false });
 
   // 2) Ending: Tend (`resolveKeeperMidFightChoice('CHOICE_TEND_LIGHT')`)
   const sEndA = structuredClone(baseSnap);
@@ -3466,7 +3466,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   // 4a) Ending: The Root True Awakening -> Continue Current Cycle (`continueCurrentCycleAfterCantor`)
   const sEndCCont = structuredClone(baseSnap);
   sEndCCont.currentNodeId = 'NODE_18';
-  completeRebirthChamberVictory(sEndCCont);
+  completeRootVaultVictory(sEndCCont);
   continueCurrentCycleAfterCantor(sEndCCont);
   assert.equal(sEndCCont.ebb, 7);
   assert.equal(sEndCCont.ngPlusCycle, 0);
@@ -3475,13 +3475,13 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   assert.equal(totalSkillPointBudget(sEndCCont), baseSPBudget);
   assert.equal(sEndCCont.gold, 642_500, 'Continuing current cycle after the Cantor preserves all gold');
   assert.deepEqual([...sEndCCont.ownedItems].sort(), baseOwnedSorted, 'Continuing current cycle preserves all gear');
-  assert.deepEqual(sEndCCont.soulCellsCleared, { tallywife: true, windlass: true, briner: false });
+  assert.deepEqual(sEndCCont.throatBossesCleared, { tallywife: true, windlass: true, briner: false });
   assert.deepEqual(sEndCCont.currentRun.openedChests, []);
 
   // 4b) Ending: The Root True Awakening -> Start NewGame+ (`startNewGamePlus`)
   const sEndCNG = structuredClone(baseSnap);
   sEndCNG.currentNodeId = 'NODE_18';
-  completeRebirthChamberVictory(sEndCNG);
+  completeRootVaultVictory(sEndCNG);
   startNewGamePlus(sEndCNG);
   assert.equal(sEndCNG.ngPlusCycle, 1);
   assert.equal(sEndCNG.ebb, 1);
@@ -3495,9 +3495,9 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   assert.equal(sEndCNG.itemProgress.wpn_01.masteryCount, 1);
   assert.equal(sEndCNG.itemProgress.wpn_01.xp, 0, 'Active item XP resets to 0 for Item^2 re-mastery');
   assert.equal(isItemMasteredInCycle(sEndCNG, 'wpn_01'), false);
-  assert.equal(sEndCNG.obeliskUnlocked, false, 'NewGame+ re-seals Throat Tide Door');
-  assert.deepEqual(sEndCNG.soulCellsCleared, { tallywife: false, windlass: false, briner: false });
-  assert.deepEqual(sEndCNG.dragoorDropsClaimed, { tallywife: false, windlass: false, briner: false });
+  assert.equal(sEndCNG.tideDoorOpen, false, 'NewGame+ re-seals Throat Tide Door');
+  assert.deepEqual(sEndCNG.throatBossesCleared, { tallywife: false, windlass: false, briner: false });
+  assert.deepEqual(sEndCNG.leviathanDropsClaimed, { tallywife: false, windlass: false, briner: false });
   assert.deepEqual(sEndCNG.currentRun.openedChests, []);
 
   // 5) Spring Tides `-1..-10` -> `Restart at Ebb 1` (Early-Exit Smuggle Guard vs BL -10 Permanent Unlock)
@@ -3573,7 +3573,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
       assert.equal(isItemUnlockedInStore('wpn_52', dynSlot), false, 'Shard (wpn_52) locked in NG+0');
     } else if (cycle === 1) {
       assert.equal(isItemUnlockedInStore('wpn_51', dynSlot), true, 'NG+1 gear unlocked in NG+1');
-      assert.equal(isItemUnlockedInStore('arm_08', dynSlot), true, 'Omega XOS-7 unlocked in NG+1');
+      assert.equal(isItemUnlockedInStore('arm_08', dynSlot), true, 'Fathom Nine Dress unlocked in NG+1');
       assert.equal(isItemUnlockedInStore('wpn_52', dynSlot), false, 'Shard (wpn_52) still locked in NG+1');
       assert.ok(storeCountByCycle[1] > storeCountByCycle[0], 'NG+1 must strictly expand Store catalog');
     } else {
@@ -3607,7 +3607,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
       dynSlot.equipped.weapon = 'wpn_43';
     }
     dynSlot.currentNodeId = 'NODE_14A';
-    activateObeliskInDungeon(dynSlot);
+    activateTideDoorInDungeon(dynSlot);
     const tallywifeKill1 = recordNodeVictory(dynSlot, 'NODE_15');
     assert.equal(tallywifeKill1.droppedItemId, 'rng_17', `NG+${cycle} first the Tallywife kill must drop rng_17`);
     const tallywifeKill2Dup = recordNodeVictory(dynSlot, 'NODE_15');
@@ -3667,7 +3667,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
       const spSnapshot = totalSkillPointBudget(dynSlot);
       const allocSnapshot = { ...dynSlot.allocatedStats };
       dynSlot.currentNodeId = 'NODE_18';
-      completeRebirthChamberVictory(dynSlot);
+      completeRootVaultVictory(dynSlot);
       const ngStep = startNewGamePlus(dynSlot);
       assert.equal(ngStep.ngPlusCycle, cycle + 1);
       assert.equal(dynSlot.ngPlusCycle, cycle + 1);

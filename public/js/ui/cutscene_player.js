@@ -34,9 +34,9 @@ export const VEO_CINEMA_SUBTITLES={SCENE_01_FALSE_LIGHT:[{e:"On the Vennar Reach
 // next music bed (nextTrackId) overlaps the cinema tail instead of starting after a hard cut.
 export const CINEMA_AUDIO_TRANSITIONS=Object.freeze({
 SCENE_01_FALSE_LIGHT:Object.freeze({headFadeSec:0.18,tailFadeSec:0.28,leadInSec:0.25,nextTrackId:"track_10",nextFadeSec:0.25,nextNodeId:"NODE_00",nextZone:"astral_hall",nextInCombat:true}),
-SCENE_01B_BOARDING:Object.freeze({headFadeSec:0.20,tailFadeSec:0.32,leadInSec:0.32,nextTrackId:"track_02",nextFadeSec:0.45,nextNodeId:null,nextZone:"citadel_wind",nextInCombat:false}),
-SCENE_02_FIRST_EBB:Object.freeze({headFadeSec:0.25,tailFadeSec:0.25,leadInSec:0.25,nextTrackId:"track_05",nextFadeSec:0.65,nextNodeId:"NODE_01",nextZone:"citadel_wind",nextInCombat:false}),
-SCENE_03_THE_FLOOD:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.25,nextTrackId:"track_02",nextFadeSec:0.30,nextNodeId:null,nextZone:"citadel_wind",nextInCombat:false}),
+SCENE_01B_BOARDING:Object.freeze({headFadeSec:0.20,tailFadeSec:0.32,leadInSec:0.32,nextTrackId:"track_02",nextFadeSec:0.45,nextNodeId:null,nextZone:"garrow_wind",nextInCombat:false}),
+SCENE_02_FIRST_EBB:Object.freeze({headFadeSec:0.25,tailFadeSec:0.25,leadInSec:0.25,nextTrackId:"track_05",nextFadeSec:0.65,nextNodeId:"NODE_01",nextZone:"garrow_wind",nextInCombat:false}),
+SCENE_03_THE_FLOOD:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.25,nextTrackId:"track_02",nextFadeSec:0.30,nextNodeId:null,nextZone:"garrow_wind",nextInCombat:false}),
 SCENE_04A_LANTERN_FIRST:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.26,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:true}),
 SCENE_04B_LANTERN_NEW_KEEPER:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.26,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:true}),
 SCENE_04C_BLEACHED:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_02",nextFadeSec:0.30,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:false}),

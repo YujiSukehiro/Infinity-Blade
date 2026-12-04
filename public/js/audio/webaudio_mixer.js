@@ -257,8 +257,8 @@ description: "Cavernous damp subterranean stone strike + vault slapback echo",
 }),
 });
 export const IB1_AMBIENCE_ZONES = Object.freeze({
-citadel_wind: {
-id: "citadel_wind",
+garrow_wind: {
+id: "garrow_wind",
 description: "Zone A/B — Shingle & upper Stack sea wind",
 baseGain: AMBIENCE_BASE_GAIN,
 },
@@ -279,7 +279,7 @@ if (nodeId === "NODE_00" || nodeId === "NODE_11" || nodeId === "NODE_18") return
 if (nodeId && /^NODE_1[2-7]/.test(nodeId)) return "dungeon_braziers";
 if (trackId === "track_11") return "astral_hall";
 if (trackId === "track_07" || trackId === "track_08") return "dungeon_braziers";
-return "citadel_wind";
+return "garrow_wind";
 }
 export const CUTSCENE_MASTER_AUDIO_DIR = "assets/audio/cutscenes";
 export const CUTSCENE_VIDEO_DIR = "assets/video/cutscenes";
@@ -1522,7 +1522,7 @@ tel.maxAbsDriftMs = Math.max(tel.maxAbsDriftMs, Math.abs(driftMs));
 return { action, driftMs, rate: this.sceneMaster?.rate ?? null };
 }
 setAmbienceZone(zoneId, { fadeSec = 0.90 } = {}) {
-const resolved = IB1_AMBIENCE_ZONES[zoneId] ? zoneId : "citadel_wind";
+const resolved = IB1_AMBIENCE_ZONES[zoneId] ? zoneId : "garrow_wind";
 if (this.currentAmbienceZone === resolved && this.ambienceState) return true;
 this.stopAmbience(fadeSec * 0.65);
 this.currentAmbienceZone = resolved;
@@ -1538,7 +1538,7 @@ if (loopBuf) {
 const src = this.ctx.createBufferSource();
 src.buffer = loopBuf;
 src.loop = true;
-if (resolved === "citadel_wind") {
+if (resolved === "garrow_wind") {
 const bp = this.ctx.createBiquadFilter();
 bp.type = "bandpass";
 bp.frequency.value = 320;
@@ -1620,7 +1620,7 @@ const w = nextRand();
 lp1 += 0.042 * (w - lp1);
 lp2 += 0.012 * (lp1 - lp2);
 let sample = 0;
-if (zoneId === "citadel_wind") {
+if (zoneId === "garrow_wind") {
 const swell = 0.68 + 0.32 * Math.sin((2 * Math.PI * i) / len + ch * 1.1);
 sample = (lp1 * 0.65 + lp2 * 0.85) * swell * 0.9;
 } else if (zoneId === "dungeon_braziers") {

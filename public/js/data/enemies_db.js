@@ -329,7 +329,7 @@ export const BESPOKE_FOE_PROFILES = Object.freeze({
   titan_02: mkProf('PREDATORY_STALKER', 'viper_low_ambush', 13.5, -34, 1.18, 0.135, 'Dual_Cross_Scissor'),
   titan_03: mkProf('BASTION_EXECUTIONER', 'gilded_vanguard_cleaver', 3.0, -20, 1.10, 0.052, 'Combo_Finish_Huge'),
   titan_04: mkProf('SILENT_BLADEMASTER', 'chudan_centerline_poise', 2.2, -32, 1.08, 0.078, 'Combo_Finish_Mega'),
-  titan_05: mkProf('BASTION_EXECUTIONER', 'citadel_watch_wall', 5.5, -24, 1.08, 0.068, 'Foe_Shield_Bash_Kick', false),
+  titan_05: mkProf('BASTION_EXECUTIONER', 'garrow_watch_wall', 5.5, -24, 1.08, 0.068, 'Foe_Shield_Bash_Kick', false),
   titan_06: mkProf('BASTION_EXECUTIONER', 'skirmisher_loose_brawler', 8.5, -30, 1.14, 0.095, 'Combo_Finish_Heavy'),
   titan_07: mkProf('SOVEREIGN_DUELIST', 'keeper_regal_high_point', -2.5, -22, 0.98, 0.032, 'Keeper_Helio_Tempest'),
   titan_08: mkProf('SOVEREIGN_DUELIST', 'scion_mirror_fencer', -1.0, -25, 1.02, 0.044, 'Cantor_Mirror_Fury'),
@@ -342,7 +342,7 @@ export const BESPOKE_FOE_PROFILES = Object.freeze({
   titan_15: mkProf('PREDATORY_STALKER', 'ossuary_feral_hunch', 16.5, -28, 1.24, 0.148, 'Dual_Flurry_L2R'),
   titan_16: mkProf('BASTION_EXECUTIONER', 'necrotic_headsman_heft', 8.0, -15, 1.18, 0.082, 'Foe_Unblockable_Sky_Cleave', false),
   titan_17: mkProf('SOVEREIGN_DUELIST', 'obsidian_dread_sentinel', -1.5, -19, 1.06, 0.038, 'Foe_Unblockable_Sky_Cleave'),
-  titan_18: mkProf('SOVEREIGN_DUELIST', 'deathless_imperial_command', -3.0, -21, 1.04, 0.035, 'Foe_Unblockable_Sky_Cleave'),
+  titan_18: mkProf('SOVEREIGN_DUELIST', 'lamp_court_imperial_command', -3.0, -21, 1.04, 0.035, 'Foe_Unblockable_Sky_Cleave'),
   titan_19: mkProf('PREDATORY_STALKER', 'acrobatic_jester_cocked', 14.5, -36, 1.22, 0.142, 'Jester_Owl_Spin_Flip'),
   titan_20: mkProf('PREDATORY_STALKER', 'reptilian_coiled_raptor', 17.5, -31, 1.26, 0.155, 'Dual_Cross_Scissor'),
   titan_21: mkProf('SILENT_BLADEMASTER', 'tallywife_iaijutsu_coil', 3.5, -35, 1.14, 0.092, 'Dual_Cross_Scissor'),
@@ -549,7 +549,7 @@ export const FOES_DB = Object.freeze([
       parriesRequiredBase: 2,
       disarmable: false,
       guaranteedDropItemId: null,
-      voiceProfile: 'deathless_guard_filtered',
+      voiceProfile: 'lamp_court_guard_filtered',
     },
   },
   {
@@ -669,7 +669,7 @@ export const FOES_DB = Object.freeze([
       disarmBackupWeapons: [],
     },
     visualRecipe: {
-      bodyArchetype: 'helio_deathless_sovereign',
+      bodyArchetype: 'helio_lamp_court_sovereign',
       primaryHex: '#D8D4C8',
       secondaryHex: '#E6CFA0',
       trimHex: '#22262E',
@@ -1212,7 +1212,7 @@ export const FOES_DB = Object.freeze([
       disarmBackupWeapons: [],
     },
     visualRecipe: {
-      bodyArchetype: 'golden_deathless_warlord_plate',
+      bodyArchetype: 'golden_lamp_court_warlord_plate',
       primaryHex: '#D4A843',
       secondaryHex: '#4A2416',
       trimHex: '#FFF0B8',
@@ -1221,7 +1221,7 @@ export const FOES_DB = Object.freeze([
       metallic: 0.95,
       roughness: 0.19,
       trailHex: '#FF4800',
-      specialFeatures: ['golden_deathless_war_crown', 'goat_skull_enslaver_mace', 'molten_vulcanis_shield'],
+      specialFeatures: ['golden_lamp_court_war_crown', 'goat_skull_enslaver_mace', 'molten_vulcanis_shield'],
     },
     spawnNodes: ['NODE_17'],
     combatProfile: {
@@ -1363,7 +1363,7 @@ export const FOES_DB = Object.freeze([
       disarmBackupWeapons: [],
     },
     visualRecipe: {
-      bodyArchetype: 'hooded_deathless_shinobi',
+      bodyArchetype: 'hooded_lamp_court_shinobi',
       primaryHex: '#242028',
       secondaryHex: '#6E141E',
       trimHex: '#B8B8C8',
@@ -1569,7 +1569,7 @@ export const FOES_DB = Object.freeze([
       disarmBackupWeapons: [],
     },
     visualRecipe: {
-      bodyArchetype: 'behemoth_deathless_king',
+      bodyArchetype: 'behemoth_lamp_court_king',
       primaryHex: '#59483B',
       secondaryHex: '#D8CEBE',
       trimHex: '#3B322C',

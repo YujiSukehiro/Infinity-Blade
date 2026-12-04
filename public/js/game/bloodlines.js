@@ -9,7 +9,7 @@ import {
   generateEbbPickups,
   getAvailableOutgoingLinks,
   rollChestReward,
-  tryActivateDungeonObelisk
+  tryActivateDungeonTideDoor
 } from '../data/castle_graph.js';
 import {
   CUTSCENES,
@@ -313,7 +313,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
     return {
       nodeId,
       foeId: enc.fixedFoeId,
-      soulCellKey: enc.soulCellKey,
+      throatVaultKey: enc.throatVaultKey,
       level,
       maxHP: Math.round(baseHPMap[nodeId] * hpMult),
       slashDamage: Math.round((18 + 5.2 * level)),
@@ -413,8 +413,8 @@ export function advanceToCastleNode(slot, targetNodeId) {
     ebb: slot.ebb,
     ngPlusCycle: slot.ngPlusCycle,
     visitedNodes: slot.currentRun.visitedNodes,
-    obeliskUnlocked: slot.obeliskUnlocked,
-    soulCellsCleared: slot.soulCellsCleared
+    tideDoorOpen: slot.tideDoorOpen,
+    throatBossesCleared: slot.throatBossesCleared
   });
 
   const matchingLink = available.find((l) => l.targetNodeId === targetNodeId);
@@ -516,12 +516,12 @@ export function openCastleChest(slot, nodeId, {
 /**
  * Taps the NODE_14A Throat Tide Door to insert Dead Reckoning (wpn_43).
  */
-export function activateObeliskInDungeon(slot) {
-  const result = tryActivateDungeonObelisk(slot.ownedItems);
+export function activateTideDoorInDungeon(slot) {
+  const result = tryActivateDungeonTideDoor(slot.ownedItems);
   if (!result.unlocked) return { ...result, unlockedAchievements: [] };
 
-  slot.obeliskUnlocked = true;
-  const unlockedAchievements = evaluateAndUnlockAchievements(slot, { type: 'OBELISK_ACTIVATED' });
+  slot.tideDoorOpen = true;
+  const unlockedAchievements = evaluateAndUnlockAchievements(slot, { type: 'TIDE_DOOR_ACTIVATED' });
   return {
     ...result,
     cutscene: CUTSCENES.SCENE_07A_TIDE_DOOR,
@@ -547,17 +547,17 @@ export function recordNodeVictory(slot, nodeId) {
   }
 
   // Throat vault Lamp Court Kings (NODE_15 the Tallywife, NODE_16 the Windlass, NODE_17 the Briner)
-  if (node?.encounter?.soulCellKey) {
-    const key = node.encounter.soulCellKey;
-    slot.soulCellsCleared[key] = true;
+  if (node?.encounter?.throatVaultKey) {
+    const key = node.encounter.throatVaultKey;
+    slot.throatBossesCleared[key] = true;
     if (slot.unlockFlags) {
       if (key === 'tallywife') slot.unlockFlags.slainTallywife = true;
       if (key === 'windlass') slot.unlockFlags.slainWindlass = true;
       if (key === 'briner') slot.unlockFlags.slainBriner = true;
     }
     const dropId = node.encounter.guaranteedDropItemId;
-    if (dropId && !slot.dragoorDropsClaimed[key]) {
-      slot.dragoorDropsClaimed[key] = true;
+    if (dropId && !slot.leviathanDropsClaimed[key]) {
+      slot.leviathanDropsClaimed[key] = true;
       if (!slot.ownedItems.includes(dropId)) {
         slot.ownedItems.push(dropId);
         slot.itemMastery[dropId] = slot.itemMastery[dropId] || { xp: 0, masteredTier: 0 };
@@ -691,7 +691,7 @@ export function completeKeeperVictory(slot, worldEnchantments = {}) {
  * Unlocks "All Good Things...", projects Planet far coast light hologram,
  * and enables choosing between Continuing Current Cycle OR Starting New Game+!
  */
-export function completeRebirthChamberVictory(slot) {
+export function completeRootVaultVictory(slot) {
   if (!slot.currentRun.clearedEncounterNodes.includes('NODE_18')) {
     slot.currentRun.clearedEncounterNodes.push('NODE_18');
   }
@@ -752,9 +752,9 @@ export function startNewGamePlus(slot) {
   }
 
   // Re-seal Throat Tide Door & Throat vaults for the new NG+ cycle
-  slot.obeliskUnlocked = false;
-  slot.soulCellsCleared = { tallywife: false, windlass: false, briner: false };
-  slot.dragoorDropsClaimed = { tallywife: false, windlass: false, briner: false };
+  slot.tideDoorOpen = false;
+  slot.throatBossesCleared = { tallywife: false, windlass: false, briner: false };
+  slot.leviathanDropsClaimed = { tallywife: false, windlass: false, briner: false };
 
   // Recompute MaxHP with starter gear (+8 Health from Watch Cap +2 & Oilskin Rig +6) + preserved allocatedStats!
   slot.maxHP = 60 * (slot.innateStats.health + slot.allocatedStats.health + 8);
@@ -802,8 +802,8 @@ export class SurvivorArenaSession {
     }
     const level = baseStart + 3 * (W - 1) + bonusSteps;
     const isMilestoneBoss = W % 5 === 0;
-    const coliseum = CASTLE_NODES.ARENA_COLISEUM.encounter;
-    const pool = isMilestoneBoss ? coliseum.milestoneBossPool : coliseum.foePool;
+    const dry_dock = CASTLE_NODES.ARENA_DRY_DOCK.encounter;
+    const pool = isMilestoneBoss ? dry_dock.milestoneBossPool : dry_dock.foePool;
     const foeId = pool[Math.floor(this.rng() * pool.length)];
 
     return {

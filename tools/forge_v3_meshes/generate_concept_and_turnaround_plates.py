@@ -73,7 +73,7 @@ INGREDIENT_SPECS: List[Dict] = [
             "gunmetal-iron breastplate and articulated gothic pauldrons over dark riveted leather brigandine with "
             "aged bronze trim and an iconic fluted steel close-helm with a narrow horizontal visor slit and brass "
             "brow band, holding a forged steel broadsword with central fuller groove and an iron-rimmed weathered oak "
-            "round shield, standing on a misty ancient stone arch bridge before a towering dark stone citadel, "
+            "round shield, standing on a misty ancient stone arch bridge before a towering dark stone garrow, "
             "overcast mountain light, 50mm cinema prime lens, ultra-realistic metal and leather textures, zero text"
         ),
     },

@@ -40,7 +40,7 @@
 
 ### Pillar C — AAA Dark-Fantasy Environment, Sky, Architecture & Individual Item Craft
 - **Sky & Atmosphere**: Crisp `2048+` equirectangular dark-fantasy storm/sunset/eclipse skies with horizon depth, subtle atmospheric fog, shadow-casting directional sun, rim separation, and warm/cool point-light contrast (zero washed-out bloom or flat grey stone).
-- **Buildings & Arenas (`NODE_00..NODE_18`)**: Beveled Gothic arches, weathered ashlar mortar relief, carved columns, cracked flagstones with specular puddle/wear variation, banners, chains, dungeon obelisk & glowing soul cages, Lantern solar/astral dais, and Sci-Fi Root vault.
+- **Buildings & Arenas (`NODE_00..NODE_18`)**: Beveled Gothic arches, weathered ashlar mortar relief, carved columns, cracked flagstones with specular puddle/wear variation, banners, chains, dungeon tide_door & glowing soul cages, Lantern solar/astral dais, and Sci-Fi Root vault.
 - **Individual Props & 156 Gear Meshes**: Distinct silhouettes, metallic/roughness contrast between polished blade edges, fuller grooves, engraved crossguards, leather-wrapped grips,宝石/emissive runes, chests, potions, keys, and gold bags.
 
 ### Pillar D — 100% Modular Armor & Socket Integrity (Zero Overlay / Clipping Glitches)

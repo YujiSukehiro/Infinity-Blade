@@ -834,8 +834,8 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     game.ui.emit("CUTSCENE_COMPLETE");
     assert.equal(game.ui.activeScreen, UI_SCREENS.CREDITS);
 
-    // 7. Root (`?autostart=rebirth`, NODE_18) -> Bellman -> the Cantor -> Ending: The Root (`COAST_LIGHT` hologram)
-    await game.boot({ searchParams: "?autostart=rebirth" });
+    // 7. Root (`?autostart=root_vault`, NODE_18) -> Bellman -> the Cantor -> Ending: The Root (`COAST_LIGHT` hologram)
+    await game.boot({ searchParams: "?autostart=root_vault" });
     assert.equal(game.slot.currentNodeId, "NODE_18");
     assert.equal(
       game.sceneActors.foe.scale[1],

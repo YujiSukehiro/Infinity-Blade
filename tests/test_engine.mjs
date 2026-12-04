@@ -330,7 +330,7 @@ test("pbr_shaders.js: Canonical Ebbsworn Zone palettes & WebGL2 #version 300 es 
   assert.equal(paletteForNodeId("NODE_11").id, "ZONE_C");
   assert.equal(paletteForNodeId("NODE_14B").id, "ZONE_B"); // Throat Stairs Up -> Great Hall
   assert.equal(paletteForNodeId("NODE_15").id, "ZONE_D_DUNGEON");
-  assert.equal(paletteForNodeId("NODE_18").id, "ZONE_D_REBIRTH");
+  assert.equal(paletteForNodeId("NODE_18").id, "ZONE_D_ROOT_VAULT");
   for (const pal of Object.values(ZONE_PALETTES)) {
     assert.ok(pal.bloomThreshold >= 1.40, `Expected HDR-only bloomThreshold >= 1.40 on ${pal.id}`);
     assert.ok(pal.bloomIntensity <= 0.22, `Expected subtle bloomIntensity <= 0.22 on ${pal.id}`);
@@ -498,7 +498,7 @@ test("V2 AI + Scan Texture pipeline verification: all 22 PBR sets & 3 Equirectan
     "env_courtyard_stone",
     "mat_forged_steel",
     "mat_ornate_armor_trim",
-    "mat_deathless_gold_platinum",
+    "mat_lamp_court_gold_platinum",
     "mat_royal_gold_filigree",
     "mat_aegis_infinity",
     "mat_iron_bull_gate",
@@ -1392,7 +1392,7 @@ test("Cycle 07: gold_02 Gothic lancet keep facades, weathered ashlar mortar & gr
   // 1. Verify arena architectural stone upgrades receive `ibGroundMossAO` world-space ground-contact moss/dampness shader hook
   const stoneSrc = new THREE.MeshStandardMaterial({ name: "masonry_bricks", metalness: 0.04, roughness: 0.86 });
   const arenaMat = upgradeToPhysicalMaterial(stoneSrc, "assets/models/arenas/node_01_river_bridge.glb");
-  assert.equal(arenaMat.userData.ibGroundMossAO, true, "Exterior/Citadel arena stone must enable ibGroundMossAO");
+  assert.equal(arenaMat.userData.ibGroundMossAO, true, "Exterior/Garrow arena stone must enable ibGroundMossAO");
   assert.equal(typeof arenaMat.onBeforeCompile, "function");
 
   const mockShader = {
@@ -1403,11 +1403,11 @@ test("Cycle 07: gold_02 Gothic lancet keep facades, weathered ashlar mortar & gr
   assert.ok(mockShader.vertexShader.includes("vIbWorldPos") && mockShader.fragmentShader.includes("ibMossTint"), "Ground-contact moss/AO shader injection must populate world pos & moss tint");
 
   // Sterile Root (`node_18`) must skip ground moss weathering
-  const rebirthMat = upgradeToPhysicalMaterial(
+  const rootVaultMat = upgradeToPhysicalMaterial(
     new THREE.MeshStandardMaterial({ name: "scifi_rebirth_white", metalness: 0.1, roughness: 0.35 }),
     "assets/models/arenas/node_18_rebirth_chamber.glb"
   );
-  assert.notEqual(rebirthMat.userData.ibGroundMossAO, true, "Sterile Rebirth lab must skip castle moss weathering");
+  assert.notEqual(rootVaultMat.userData.ibGroundMossAO, true, "Sterile Root lab must skip castle moss weathering");
 });
 
 test("Cycle 08: Wet drawbridge timber bolts, woven banner linen normal threads, statue verdigris & <=28 atmospheric motes", async () => {
@@ -1866,7 +1866,7 @@ test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Foe / 9-Armor GPU
   renderer.dispose();
 });
 
-test("Cycle 12: NODE_14A Skerrant rune conduits, NODE_18 QIP cryo-stasis pods & ARENA_COLISEUM gladiator standards (<45k tris)", async () => {
+test("Cycle 12: NODE_14A Skerrant rune conduits, NODE_18 LAMPFIRE cryo-stasis pods & ARENA_DRY_DOCK gladiator standards (<45k tris)", async () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(WORKSPACE, "public/assets/data/castle_nodes.json"), "utf8"));
   const nodes = catalog.nodes;
   assert.equal(Object.keys(nodes).length, 22);
@@ -1891,15 +1891,15 @@ test("Cycle 12: NODE_14A Skerrant rune conduits, NODE_18 QIP cryo-stasis pods & 
 
     if (nodeId === "NODE_14A") {
       for (const req of ["aegis_cyan_glow", "brazier_ember", "royal_gold", "obsidian_matte"]) {
-        assert.ok(mats.has(req), `NODE_14A must include Skerrant rune & Soul-Cell conduit material '${req}'`);
+        assert.ok(mats.has(req), `NODE_14A must include Skerrant rune & Throat-vault conduit material '${req}'`);
       }
     } else if (nodeId === "NODE_18") {
       for (const req of ["bio_emerald_cyan_core", "cloning_vat_green", "scifi_silver_metal", "aegis_cyan_glow"]) {
-        assert.ok(mats.has(req), `NODE_18 must include QIP cryo-stasis pod & conduit material '${req}'`);
+        assert.ok(mats.has(req), `NODE_18 must include LAMPFIRE cryo-stasis pod & conduit material '${req}'`);
       }
-    } else if (nodeId === "ARENA_COLISEUM") {
+    } else if (nodeId === "ARENA_DRY_DOCK") {
       for (const req of ["coliseum_arena_sand", "crimson_banner", "royal_gold", "forged_iron"]) {
-        assert.ok(mats.has(req), `ARENA_COLISEUM must include gladiator standard, spiked parapet & sand ring material '${req}'`);
+        assert.ok(mats.has(req), `ARENA_DRY_DOCK must include gladiator standard, spiked parapet & sand ring material '${req}'`);
       }
     }
   }

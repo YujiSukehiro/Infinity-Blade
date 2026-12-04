@@ -4,7 +4,7 @@
  *
  * Verifies zero missing/corrupt assets across the entire Ebbsworn V3 build:
  *   1. All 215 Binary `.glb` v2 3D Models (159 Equipment + 28 TRELLIS.2 Wreckers + 1 `forge_shared_clips.glb`
- *      Kimodo mocap bank + 22 Citadel/Arena Stages + 5 TRELLIS.2 World Props) parsed via
+ *      Kimodo mocap bank + 22 Garrow/Arena Stages + 5 TRELLIS.2 World Props) parsed via
  *      `public/js/engine/gltf_loader.js` (`parseGLB`), checking 52..128-bone `humanoid_ue5` skins,
  *      calibrated `WeaponMount.R`/`ShieldMount.L`/`Head`/`Chest` sockets, animations, finite AABBs,
  *      and 100% resolved external PBR texture URIs.

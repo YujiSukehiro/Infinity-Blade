@@ -8,7 +8,7 @@
       "status": "graded",
       "frames": 216,
       "subShots": {
-        "vow_1_lantimor_citadel_bridge": {
+        "vow_1_vennar_garrow_bridge": {
           "status": "rendered",
           "renderSec": 12.1,
           "matteMetrics": {
@@ -195,7 +195,7 @@
       "status": "graded",
       "frames": 837,
       "subShots": {
-        "lore_0a_s1_lantimor_fortress_bridge": {
+        "lore_0a_s1_vennar_fortress_bridge": {
           "status": "rendered",
           "renderSec": 17.1,
           "matteMetrics": {
@@ -211,7 +211,7 @@
             "footContactJitterPx": 0.0
           }
         },
-        "lore_0a_s3_citadel_storm": {
+        "lore_0a_s3_garrow_storm": {
           "status": "rendered",
           "renderSec": 12.6,
           "matteMetrics": {

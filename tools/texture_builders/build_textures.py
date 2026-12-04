@@ -377,7 +377,7 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
         flg = np.asarray(Image.open(flg_path).convert("RGB").resize((S, S), Image.Resampling.LANCZOS), dtype=np.float32)
         lum = (0.299 * flg[..., 0] + 0.587 * flg[..., 1] + 0.114 * flg[..., 2]) / 255.0
         moss = np.clip((flg[..., 1] - np.maximum(flg[..., 0], flg[..., 2])) / 26.0, 0.0, 1.0)
-        # Combine AI flagstone depressions + organic rainwater puddle basins (`gold_02_citadel_sky_architecture`)
+        # Combine AI flagstone depressions + organic rainwater puddle basins (`gold_02_garrow_sky_architecture`)
         local_var = ndimage.gaussian_filter((lum - ndimage.gaussian_filter(lum, 3.0)) ** 2, 4.0)
         smooth_mask = np.clip(1.0 - local_var * 210.0, 0.0, 1.0)
         basin_fbm = tileable_fbm(S, 241, octaves=5, base_freq=3)
@@ -497,12 +497,12 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
         )
 
     # -------------------------------------------------------------------------
-    # E. `deathless_gold_platinum_trim.jpg` ->
-    #    1) Full Trim Sheet `mat_deathless_gold_platinum` (w/ cyan Aegis `_emissive.webp`)
+    # E. `lamp_court_gold_platinum_trim.jpg` ->
+    #    1) Full Trim Sheet `mat_lamp_court_gold_platinum` (w/ cyan Aegis `_emissive.webp`)
     #    2) `mat_royal_gold_filigree` (golden acanthus scrollwork + champagne-gold fluting)
     #    3) `mat_aegis_infinity` (platinum Lamp Court alloy + glowing `#00E5FF` Aegis runes!)
     # -------------------------------------------------------------------------
-    dth_path = AI_TEX_DIR / "deathless_gold_platinum_trim.jpg"
+    dth_path = AI_TEX_DIR / "lamp_court_gold_platinum_trim.jpg"
     if dth_path.exists():
         dth = np.asarray(Image.open(dth_path).convert("RGB").resize((S, S), Image.Resampling.LANCZOS), dtype=np.float32)
         lum_d = (0.299 * dth[..., 0] + 0.587 * dth[..., 1] + 0.114 * dth[..., 2]) / 255.0
@@ -525,9 +525,9 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
         metal_d = np.where(cyan_mask > 0.25, 0.18, np.clip(0.94 - 0.10 * (1.0 - ao_d), 0.76, 0.98)).astype(np.float32)
         export_pbr_set(
             manifest,
-            "mat_deathless_gold_platinum",
+            "mat_lamp_court_gold_platinum",
             "ai_photoreal_pbr",
-            "ai/deathless_gold_platinum_trim",
+            "ai/lamp_court_gold_platinum_trim",
             np.clip(dth, 0, 255).astype(np.uint8),
             nrm_d,
             ao_d,
@@ -575,7 +575,7 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
             manifest,
             "mat_royal_gold_filigree",
             "ai_photoreal_pbr",
-            "ai/deathless_gold_filigree_chased_v3",
+            "ai/lamp_court_gold_filigree_chased_v3",
             np.clip(gold_enhanced, 0, 255).astype(np.uint8),
             nrm_g,
             ao_g,
@@ -605,7 +605,7 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
             manifest,
             "mat_aegis_infinity",
             "ai_photoreal_pbr",
-            "ai/deathless_aegis_infinity",
+            "ai/lamp_court_aegis_infinity",
             np.clip(aegis_tile, 0, 255).astype(np.uint8),
             nrm_a,
             ao_a,
@@ -618,7 +618,7 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
 def process_ai_skybox_panoramas(manifest: dict) -> None:
     """
     Exports crisp 4096x2048 (4K 2:1 Equirectangular) `.webp` panoramas from the 3 AI zone vistas
-    (`ib1_skybox_storm_cliffs.jpg`, `throne_golden_sky_panorama.jpg`, `scifi_rebirth_lab_panorama.jpg`)
+    (`ib1_skybox_storm_cliffs.jpg`, `throne_golden_sky_panorama.jpg`, `scifi_root_vault_lab_panorama.jpg`)
     with true periodic circular wrap cross-blending (`seam_err < 0.002`), high-frequency atmospheric
     cloud-rim detail (`gold_02` & `gold_04`), and zenith/nadir polar convergence!
     """
@@ -627,7 +627,7 @@ def process_ai_skybox_panoramas(manifest: dict) -> None:
     specs = [
         ("ib1_skybox_storm_cliffs.jpg", "sky_storm_cliffs", 701),
         ("throne_golden_sky_panorama.jpg", "sky_throne_golden", 702),
-        ("scifi_rebirth_lab_panorama.jpg", "sky_rebirth_cavern", 703),
+        ("scifi_root_vault_lab_panorama.jpg", "sky_rebirth_cavern", 703),
     ]
     panoramas_meta = {}
 
@@ -816,7 +816,7 @@ def process_ambientcg_scans(manifest: dict) -> None:
             slab_bevel = ndimage.gaussian_filter(slab_seam, sigma=1.6, mode="wrap")
 
             alb_m = albedo.astype(np.float32)
-            # Warm Carrara/Citadel honed marble base + subtle slate-dove breccia clouding
+            # Warm Carrara/Garrow honed marble base + subtle slate-dove breccia clouding
             dove_cloud = np.clip((0.54 - breccia_fbm) * 1.6, 0.0, 0.55)
             alb_m = alb_m * (1.04 + 0.06 * (m_cell[..., None] - 0.5)) * (1.0 - 0.22 * dove_cloud[..., None]) + np.array([112.0, 120.0, 132.0], dtype=np.float32) * (0.22 * dove_cloud[..., None])
 
@@ -1013,7 +1013,7 @@ def build_remaining_hero_materials(manifest: dict) -> None:
         nrm_strength=6.0,
     )
 
-    # 5. `mat_scifi_rebirth_ceramic` — Weathered Warm-Ivory Bellman Plating & Dark Seams
+    # 5. `mat_scifi_root_vault_ceramic` — Weathered Warm-Ivory Bellman Plating & Dark Seams
     panel_s = np.ones((S, S), dtype=np.float32)
     seam_s = np.zeros((S, S), dtype=np.float32)
     for g in (0, 256, 512, 768):
@@ -1029,7 +1029,7 @@ def build_remaining_hero_materials(manifest: dict) -> None:
     dark_joint = np.array([42.0, 46.0, 48.0], dtype=np.float32)
     alb_sci = ivory_mech * (1.0 - grime_s[..., None]) + dark_joint * grime_s[..., None]
     export_proc(
-        "mat_scifi_rebirth_ceramic",
+        "mat_scifi_root_vault_ceramic",
         albedo=alb_sci,
         height=0.75 * panel_s + 0.18 * fbm_sci - 0.30 * scr_sci,
         ao=np.clip(1.0 - 0.65 * seam_b, 0.22, 1.0),

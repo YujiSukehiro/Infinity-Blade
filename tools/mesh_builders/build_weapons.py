@@ -563,7 +563,7 @@ def build_sculpted_hilt(
             menuki.apply_translation([0.004 * zs_k, -0.018 + 0.016 * zs_k, zs_k * (grip_rz * 1.06)])
             trim_parts.append(menuki)
     elif guard_style in ("angular_mech_handguard", "architectural_hex", "minimal_emitter_collar", "forked_energy_prongs", "counterweight_angled"):
-        # Lamp Court Rebirth Tech Hexagonal Reactor-Ring Pommel (`wpn_52` *Shard*, `wpn_53` *Bellman's Clapper*, `wpn_54` *Drowned Clapper*)!
+        # Lamp Court Root Tech Hexagonal Reactor-Ring Pommel (`wpn_52` *Shard*, `wpn_53` *Bellman's Clapper*, `wpn_54` *Drowned Clapper*)!
         hex_pom = trimesh.creation.annulus(r_min=0.016, r_max=0.038, height=0.024, sections=6)
         hex_pom.apply_translation([0.0, y_pom, 0.0])
         guard_parts.append(hex_pom)
@@ -730,7 +730,7 @@ def build_sculpted_hilt(
             prong.apply_translation([sign * (half_gw * 0.84), 0.140, 0.0])
             guard_parts.append(prong)
     elif guard_style in ("angular_mech_handguard", "architectural_hex"):
-        # Lamp Court Rebirth Tech Chamfered Emitter Shroud + Louvered Aerodynamic D-Bow (`wpn_53` *Bellman's Clapper*, `wpn_54` *Drowned Clapper*)!
+        # Lamp Court Root Tech Chamfered Emitter Shroud + Louvered Aerodynamic D-Bow (`wpn_53` *Bellman's Clapper*, `wpn_54` *Drowned Clapper*)!
         em_shroud = trimesh.creation.cylinder(radius=0.044, height=guard_width * 0.82, sections=6)
         em_shroud.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [0, 1, 0]))
         em_shroud.apply_scale([1.0, 0.54, 0.48])
@@ -1329,7 +1329,7 @@ SHAPES['ib_bronze_core'] = (core_loft, 0.0042)
     return b
 
 
-def build_dragoor_blade(item: dict) -> MultiMatGLBBuilder:
+def build_leviathan_blade(item: dict) -> MultiMatGLBBuilder:
     """
     Hero Centerpiece Builder for `wpn_44` (*Leviathan Tooth* — Vile/Draconic Dark-Obsidian Greatsword):
       - Swept volcanic-obsidian scalloped double-bevel blade with 7 sculpted draconic wing-barbs & dorsal talon hook.
@@ -1337,9 +1337,9 @@ def build_dragoor_blade(item: dict) -> MultiMatGLBBuilder:
         plus lateral magma vein fissures radiating toward each wing-barb (recessed strictly inside `±ht`).
       - Sculpted ribbed golden dragon-wing crossguard (`#D4AF37`) with crimson Lamp Court dragon-eye collet & clawed plummet pommel!
     """
-    b = MultiMatGLBBuilder("wpn_44_Dragoor_Blade")
+    b = MultiMatGLBBuilder("wpn_44_Leviathan_Blade")
     mat_obsidian = MatSpec(
-        name="DragoorVolcanicObsidian",
+        name="LeviathanVolcanicObsidian",
         base_color=[0.17, 0.13, 0.14, 1.0],
         metallic=0.88,
         roughness=0.20,
@@ -1348,7 +1348,7 @@ def build_dragoor_blade(item: dict) -> MultiMatGLBBuilder:
         normal_scale=0.30,
     )
     mat_crimson_fuller = MatSpec(
-        name="DragoorCrimsonBronzeFuller",
+        name="LeviathanCrimsonBronzeFuller",
         base_color=[0.42, 0.11, 0.11, 1.0],
         metallic=0.78,
         roughness=0.44,
@@ -1356,7 +1356,7 @@ def build_dragoor_blade(item: dict) -> MultiMatGLBBuilder:
         normal_scale=0.35,
     )
     mat_gold_wing = MatSpec(
-        name="DragoorGildedWingGuard",
+        name="LeviathanGildedWingGuard",
         base_color=[0.85, 0.69, 0.24, 1.0],
         metallic=0.94,
         roughness=0.18,
@@ -1364,14 +1364,14 @@ def build_dragoor_blade(item: dict) -> MultiMatGLBBuilder:
         normal_scale=0.20,
     )
     mat_grip = MatSpec(
-        name="DragoorScaleLeatherGrip",
+        name="LeviathanScaleLeatherGrip",
         base_color=[0.22, 0.15, 0.12, 1.0],
         metallic=0.14,
         roughness=0.72,
         tex_set="mat_aged_leather_mail",
     )
     mat_ember = MatSpec(
-        name="DragoorMoltenEmberRunes",
+        name="LeviathanMoltenEmberRunes",
         base_color=[1.0, 0.30, 0.04, 1.0],
         metallic=0.10,
         roughness=0.08,
@@ -1600,7 +1600,7 @@ def build_touch_of_death(item: dict) -> MultiMatGLBBuilder:
         normal_scale=0.45,
     )
     mat_signet_gem = MatSpec(
-        name="DeathlessKnuckleGem",
+        name="LampCourtKnuckleGem",
         base_color=[0.18, 0.88, 1.0, 1.0],
         metallic=0.06,
         roughness=0.06,
@@ -1878,7 +1878,7 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
     if wid == "wpn_43":
         return build_the_infinity_blade(item)
     if wid == "wpn_44":
-        return build_dragoor_blade(item)
+        return build_leviathan_blade(item)
     if wid == "wpn_30":
         return build_balloon_of_war(item)
     if wid == "wpn_35":
@@ -1904,7 +1904,7 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
     if "obsidian" in profile or "Dark" in item["name"]:
         tex_blade = "mat_dark_obsidian"
     elif "ceramic" in profile:
-        tex_blade = "mat_scifi_rebirth_ceramic"
+        tex_blade = "mat_scifi_root_vault_ceramic"
     elif "spine" in profile or "bone" in profile or "driftwood" in profile or "root" in profile:
         tex_blade = "mat_bone_chitin"
     elif "katana" in profile or "Damascus" in item["description"]:

@@ -457,7 +457,7 @@ def main() -> int:
                 or not loading_active_check.get("domMounted")
                 or loading_active_check.get("dataVisible") != "true"
                 or loading_active_check.get("display") == "none"
-                or "CITADEL" not in (loading_active_check.get("titleText") or "").upper()
+                or "GARROW" not in (loading_active_check.get("titleText") or "").upper()
                 or loading_active_check.get("progressPct") != 68
             ):
                 failures.append(f"Ceremonial loading screen active check failed: {loading_active_check}")

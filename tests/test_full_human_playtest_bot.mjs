@@ -9,7 +9,7 @@
  *      + Unsheathe/Sheathe + Boss Climb (`NODE_00` Shingle Reeve, `NODE_04` Brute, `NODE_06` Giant, `NODE_10`
  *      Shingle Reeve, `NODE_11` the Keeper Phase 1 & <=33% Reclaim Sword Phase 2 -> Ending: Break `FLOOR_GLOW`) + Survivor
  *      Arena + 1v1 Play-as-Foe PvP strictly via real DOM/pointer inputs (`anomalies.length === 0`), PLUS
- *      Giant 1st & 2nd Weapon Disarm, Throat Tide Door -> Throat vaults (Tallywife/Windlass/Briner), and Rebirth
+ *      Giant 1st & 2nd Weapon Disarm, Throat Tide Door -> Throat vaults (Tallywife/Windlass/Briner), and Root
  *      Chamber (`NODE_18` Bellman -> Zero-Heal the Cantor -> Ending: The Root `COAST_LIGHT`).
  *   2. All 146 Canonical Items (+ 10 Feast-Day Hood Calendar Variants = 156 `.glb` gear models: 54 weapons,
  *      29 shields, 41 helms, 9 headless modular Renn armors, 23 rings) equipped & animated at 60 Hz through
@@ -662,7 +662,7 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
 
     // Part 1B: 60 Hz Real-GLB Boss Specials: Giant 1st & 2nd Weapon Disarm (`NODE_06`),
     // Throat Tide Door (`NODE_14`) -> Throat vaults (`NODE_15` the Tallywife, `NODE_16` the Windlass, `NODE_17` the Briner) ->
-    // Rebirth (`NODE_18` Bellman -> Zero-Heal the Cantor -> Ending: The Root `COAST_LIGHT`)!
+    // Root (`NODE_18` Bellman -> Zero-Heal the Cantor -> Ending: The Root `COAST_LIGHT`)!
     const bossHarness = createLandscapeDOMHarness(932, 430);
     const bossGame = new InfinityBladeGame({
       canvas: bossHarness.canvas,
@@ -672,8 +672,8 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
     });
     await bossGame.boot({ searchParams: '' });
     bossGame._grantDebugEndgameKit({ withInfinityBlade: true });
-    bossGame.slot.obeliskUnlocked = true;
-    bossGame.slot.soulCellsCleared = { tallywife: false, windlass: false, briner: false };
+    bossGame.slot.tideDoorOpen = true;
+    bossGame.slot.throatBossesCleared = { tallywife: false, windlass: false, briner: false };
     delete bossGame.slot.itemProgress.wpn_44;
     syncSaveSlotState(bossGame.slot);
 
@@ -724,11 +724,11 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
       bossGame.combatFSM.foe.hp = 5;
       bossGame.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
       for (let f = 0; f < 175; f += 1) bossGame.stepFrame(DT_60HZ); // 1.75s Finishing Bonus + 0.95s Sheathe_Stow!
-      assert.equal(bossGame.slot.soulCellsCleared[cellKey], true, `Expected Throat vault ${cellKey} cleared`);
+      assert.equal(bossGame.slot.throatBossesCleared[cellKey], true, `Expected Throat vault ${cellKey} cleared`);
       assert.equal(bossGame.sceneActors.hero._gearStowedOnBack, true, `Expected Sheathe_Stow completed after ${cellKey}`);
       await bossGame.continueAfterVictoryModal();
     }
-    assert.equal(bossGame.slot.itemProgress.wpn_44.owned, true, 'the Tallywife must drop Dragoor (wpn_44)');
+    assert.equal(bossGame.slot.itemProgress.wpn_44.owned, true, 'the Tallywife must drop Leviathan (wpn_44)');
 
     // 3) Root (`NODE_18` Bellman -> the Cantor Zero-Heal Mirror Duel -> Ending: The Root `COAST_LIGHT`)
     await bossGame.enterNode('NODE_18', { autoEngage: true, skipIntro: false });

@@ -363,7 +363,7 @@ export const BOSS_INTRO_TAUNT_BY_FOE_ID = Object.freeze({
 
 /**
  * Resolves ordered boss entrance animation clip candidates for a given Wrecker ID or spec,
- * prioritizing the 5 bespoke Cycle 11 Deathless/Mech intros with graceful fallback to
+ * prioritizing the 5 bespoke Cycle 11 Lamp Court/Mech intros with graceful fallback to
  * `'Intro_Taunt'` and `'Idle_Combat'`.
  */
 export function resolveBossIntroTauntCandidates(foeOrId) {

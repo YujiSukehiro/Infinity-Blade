@@ -1010,7 +1010,7 @@ def render_iter10_final4_and_super_sheet() -> None:
         "1. #02 Assassin — Shadow Mask, 3-Dagger Bandolier & Bladed Bracers",
         "2. #15 Ballast-Bearer [MINI] — Wyvern-Skull Pauldron & Rib-Plate Harness",
         "3. #20 Flenser — Bronze-Scale Dorsal Crest & Spiked Forearms",
-        "4. #25 the Windlass [BOSS] — Shattered QIP Shackle Cuffs & Cyan Rune Seals",
+        "4. #25 the Windlass [BOSS] — Shattered LAMPFIRE Shackle Cuffs & Cyan Rune Seals",
         f"5. Super_Strike @0.90s — 360° Tornado Spin-Step ({max_hs_sep:.1f}° Hip-Torso Torque)",
         "6. Super_Strike @1.38s — Airborne Skybreaker -> Meteor Execution Cleave",
         "7. Magic_Cast_Rune @0.52s — Sword Skyward Channel & Levitation Sweep",
@@ -1127,7 +1127,7 @@ def render_iter11_boss_intros_and_stab_sheet() -> None:
     labels = [
         "1. Intro_Taunt_Keeper — Regal Blade Salute & +16° Sun-Crown Chin Lift",
         "2. Intro_Taunt_Bellman — Hydraulic Boot-Up -> Twin Arm-Cannon Lock",
-        "3. Intro_Taunt_Windlass — Ferocious Overhead QIP Chain-Snap Roar!",
+        "3. Intro_Taunt_Windlass — Ferocious Overhead LAMPFIRE Chain-Snap Roar!",
         "4. the Tallywife X-Draw Crouch (L) | the Briner Chest-Pound Roar (R)",
         "5. Stab_Thrust @0.24s — Coiled Step-1 Fencing Hilt-Back Gather",
         "6. Stab_Thrust @0.52s — Explosive +0.46m Lead-Boot Fencing Lunge",
@@ -3102,7 +3102,7 @@ def render_iter21_boss_big_moves_and_bellman_sheet() -> None:
         "5. Keeper (#07) - Keeper_Lens_Flurry | Sovereign Cataclysm",
         "6. Cantor (#08) - Combo_Finish_Ultra | Skybreaker->Execution",
         "7. Tallywife (#21) - Boss_Intro_Tallywife | Inverted X-Draw->Crouch",
-        "8. Windlass (#25) - Boss_Intro_Windlass | QIP Shackle-Snap Roar",
+        "8. Windlass (#25) - Boss_Intro_Windlass | LAMPFIRE Shackle-Snap Roar",
     ]
     for idx, lbl in enumerate(labels):
         r, c = divmod(idx, 4)

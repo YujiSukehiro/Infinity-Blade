@@ -751,11 +751,11 @@ def build_v47_river_bridge_stage(node_spec: Dict) -> ba.MultiMaterialSceneBuilde
         ba.add_gothic_lancet_window(b, kx, ky, kz, width=kw, height=kh, yaw=0.0)
         b.add("brazier_ember", ba.box_part([kw * 0.28, kh * 0.30, 0.08], [kx, ky + kh * 0.36, kz - 0.04]))
 
-    ba.add_citadel_castle_keep_tower(b, 0.0, 4.8, 17.6, radius=1.55, height=4.8, octagonal=True)
-    ba.add_citadel_castle_keep_tower(b, -2.95, 4.4, 16.9, radius=1.08, height=4.2, octagonal=True)
-    ba.add_citadel_castle_keep_tower(b, 2.95, 4.2, 17.1, radius=1.04, height=3.9, octagonal=True)
-    ba.add_citadel_castle_keep_tower(b, -5.6, -1.2, 14.8, radius=1.75, height=8.8, octagonal=True)
-    ba.add_citadel_castle_keep_tower(b, 5.6, -1.2, 14.8, radius=1.75, height=9.2, octagonal=True)
+    ba.add_garrow_castle_keep_tower(b, 0.0, 4.8, 17.6, radius=1.55, height=4.8, octagonal=True)
+    ba.add_garrow_castle_keep_tower(b, -2.95, 4.4, 16.9, radius=1.08, height=4.2, octagonal=True)
+    ba.add_garrow_castle_keep_tower(b, 2.95, 4.2, 17.1, radius=1.04, height=3.9, octagonal=True)
+    ba.add_garrow_castle_keep_tower(b, -5.6, -1.2, 14.8, radius=1.75, height=8.8, octagonal=True)
+    ba.add_garrow_castle_keep_tower(b, 5.6, -1.2, 14.8, radius=1.75, height=9.2, octagonal=True)
     for sx_sp, sy_sp, sz_sp, r_sp, h_sp in (
         (0.0, 9.5, 17.6, 1.18, 4.4),
         (-2.95, 8.5, 16.9, 0.84, 3.5),
@@ -767,7 +767,7 @@ def build_v47_river_bridge_stage(node_spec: Dict) -> ba.MultiMaterialSceneBuilde
     ):
         b.add("roof_slate", ba.cone_part(r_sp, h_sp, 8, [sx_sp, sy_sp, sz_sp]))
 
-    ba.add_exterior_citadel_horizon(
+    ba.add_exterior_garrow_horizon(
         b,
         inner_r=14.8,
         outer_r=24.0,

@@ -354,14 +354,14 @@ to{transform:rotate(360deg)}
 50%{transform:rotate(45deg) scale(1.07)}
 }
 .ib-diamond-medallion.is-route-boss{border-color:#ff6e54;background:linear-gradient(135deg,rgba(64,14,18,0.95) 0%,rgba(22,6,10,0.98) 100%);box-shadow:0 0 22px rgba(255,76,56,0.85),inset 0 0 12px rgba(255,210,118,0.48),0 4px 14px rgba(0,0,0,0.88)}
-.ib-diamond-medallion.is-route-obelisk{border-color:#6df0ff;background:linear-gradient(135deg,rgba(8,38,56,0.95) 0%,rgba(4,16,28,0.98) 100%);box-shadow:0 0 22px rgba(72,228,255,0.88),inset 0 0 12px rgba(164,246,255,0.52),0 4px 14px rgba(0,0,0,0.88)}
+.ib-diamond-medallion.is-route-tide_door{border-color:#6df0ff;background:linear-gradient(135deg,rgba(8,38,56,0.95) 0%,rgba(4,16,28,0.98) 100%);box-shadow:0 0 22px rgba(72,228,255,0.88),inset 0 0 12px rgba(164,246,255,0.52),0 4px 14px rgba(0,0,0,0.88)}
 .ib-diamond-medallion.is-route-elevator{border-color:#f4cb6e;background:linear-gradient(135deg,rgba(44,30,12,0.95) 0%,rgba(16,12,6,0.98) 100%);box-shadow:0 0 20px rgba(244,200,96,0.78),inset 0 0 10px rgba(255,232,164,0.42),0 4px 14px rgba(0,0,0,0.88)}
 .ib-route-plate{margin-top:8px;padding:3px 10px 4px;border-radius:5px;background:linear-gradient(180deg,rgba(12,20,34,0.94) 0%,rgba(5,10,18,0.97) 100%);border:1px solid rgba(238,196,98,0.65);box-shadow:0 4px 12px rgba(0,0,0,0.86);display:flex;flex-direction:column;align-items:center;gap:1px;max-width:196px}
 .ib-route-plate.is-route-boss{border-color:rgba(255,118,96,0.85);background:linear-gradient(180deg,rgba(36,10,14,0.94) 0%,rgba(14,6,10,0.98) 100%)}
-.ib-route-plate.is-route-obelisk{border-color:rgba(109,240,255,0.85)}
+.ib-route-plate.is-route-tide_door{border-color:rgba(109,240,255,0.85)}
 .ib-route-kicker{font-family:var(--ib-font-display);font-weight:900;font-size:0.54rem;letter-spacing:0.12em;color:#ffe28c;text-transform:uppercase;white-space:nowrap}
 .ib-route-plate.is-route-boss .ib-route-kicker{color:#ff9c88}
-.ib-route-plate.is-route-obelisk .ib-route-kicker{color:#8cf2ff}
+.ib-route-plate.is-route-tide_door .ib-route-kicker{color:#8cf2ff}
 .ib-route-title{font-family:var(--ib-font-display);font-weight:800;font-size:0.68rem;letter-spacing:0.04em;color:#f4f8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:182px}
 .ib-route-lock-hint{font-family:var(--ib-font-ui);font-weight:700;font-size:0.56rem;color:#ffd47a;white-space:nowrap}
 .ib-loot-target.is-ornate-chest{border-color:#f6ce68;background:linear-gradient(180deg,rgba(38,26,10,0.94) 0%,rgba(16,11,5,0.97) 100%);color:#ffeaa4;box-shadow:0 0 18px rgba(246,206,104,0.62),0 4px 12px rgba(0,0,0,0.85)}

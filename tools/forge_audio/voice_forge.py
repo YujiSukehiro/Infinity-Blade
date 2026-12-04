@@ -1093,7 +1093,7 @@ UNTUNED_BASELINE_RECIPES: Dict[str, dict] = {
         "n_bias": 0.0,
         "formant_shift": 1.00,
         "wet": 0.05,
-        "reverb": "citadel_stone",
+        "reverb": "garrow_stone",
         "human_double": False,
     }
     for role_id in ROLE_REFERENCE_SPECS
@@ -1112,7 +1112,7 @@ SPEAKER_NEURAL_RECIPES: Dict[str, dict] = {
         "formant_shift": 1.00,
         "low_chest_db": 1.4,
         "wet": 0.06,
-        "reverb": "citadel_stone",
+        "reverb": "garrow_stone",
         "human_double": False,
     },
     "WREN_MATE": {
@@ -1157,7 +1157,7 @@ SPEAKER_NEURAL_RECIPES: Dict[str, dict] = {
         "formant_shift": 1.00,
         "low_chest_db": 2.4,
         "wet": 0.09,
-        "reverb": "dungeon_soul_cell",
+        "reverb": "dungeon_throat_vault",
         "human_double": False,
     },
     "TALLYWIFE_VOICE": {
@@ -1172,7 +1172,7 @@ SPEAKER_NEURAL_RECIPES: Dict[str, dict] = {
         "formant_shift": 1.00,
         "low_chest_db": 1.2,
         "wet": 0.08,
-        "reverb": "dungeon_soul_cell",
+        "reverb": "dungeon_throat_vault",
         "human_double": False,
     },
     "WINDLASS_VOICE": {
@@ -1187,7 +1187,7 @@ SPEAKER_NEURAL_RECIPES: Dict[str, dict] = {
         "formant_shift": 1.00,
         "low_chest_db": 2.8,
         "wet": 0.09,
-        "reverb": "dungeon_soul_cell",
+        "reverb": "dungeon_throat_vault",
         "human_double": False,
     },
     "BELLMAN_VOICE": {
@@ -1202,7 +1202,7 @@ SPEAKER_NEURAL_RECIPES: Dict[str, dict] = {
         "formant_shift": 1.00,
         "low_chest_db": 1.8,
         "wet": 0.07,
-        "reverb": "rebirth_lab",
+        "reverb": "root_vault_lab",
         "human_double": True,
     },
     "CANTOR_VOICE": {
@@ -1217,7 +1217,7 @@ SPEAKER_NEURAL_RECIPES: Dict[str, dict] = {
         "formant_shift": 1.00,
         "low_chest_db": 1.6,
         "wet": 0.07,
-        "reverb": "rebirth_lab",
+        "reverb": "root_vault_lab",
         "human_double": False,
     },
     "WRECKER_BARK": {
@@ -1232,7 +1232,7 @@ SPEAKER_NEURAL_RECIPES: Dict[str, dict] = {
         "formant_shift": 1.00,
         "low_chest_db": 1.8,
         "wet": 0.07,
-        "reverb": "citadel_stone",
+        "reverb": "garrow_stone",
         "human_double": False,
     },
 }
@@ -1400,11 +1400,11 @@ def apply_dark_fantasy_dsp(
     wet = min(0.10, max(0.0, float(recipe.get("wet", 0.07))))
     presets = {
         "throne_sanctuary": [(23.0, 0.42), (47.0, -0.28), (83.0, 0.18)],
-        "citadel_stone": [(17.0, 0.40), (37.0, -0.24)],
-        "dungeon_soul_cell": [(29.0, 0.45), (61.0, -0.30), (109.0, 0.18)],
-        "rebirth_lab": [(14.0, 0.38), (31.0, -0.24)],
+        "garrow_stone": [(17.0, 0.40), (37.0, -0.24)],
+        "dungeon_throat_vault": [(29.0, 0.45), (61.0, -0.30), (109.0, 0.18)],
+        "root_vault_lab": [(14.0, 0.38), (31.0, -0.24)],
     }
-    taps = presets.get(recipe.get("reverb", "citadel_stone"), presets["citadel_stone"])
+    taps = presets.get(recipe.get("reverb", "garrow_stone"), presets["garrow_stone"])
     b_rev, a_rev = signal.butter(1, 3200.0 / (OUT_SR * 0.5), btype="low")
     damped = signal.lfilter(b_rev, a_rev, mono)
     er_l = np.zeros_like(mono)

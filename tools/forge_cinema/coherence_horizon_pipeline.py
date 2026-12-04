@@ -492,7 +492,7 @@ def profile_clip_coherence_horizon(
         for f_idx in range(b0, b1):
             cos_g = float(np.dot(global_desc[f_idx], anchor_g))
             cos_h = float(np.mean(np.sum(head_patches[f_idx] * anchor_h, axis=-1)))
-            # Suppress false drift spikes during intentional lightning / cyan QIP emissive flashes
+            # Suppress false drift spikes during intentional lightning / cyan LAMPFIRE emissive flashes
             is_emissive_flash = (float(luma_arr[f_idx]) > base_luma + 0.085) or (float(cyan_arr[f_idx]) > ref_cyan + 0.045)
             flash_damp = 0.45 if is_emissive_flash else 1.0
             dino_anchor_drift[f_idx] = max(0.0, 1.0 - cos_g) * flash_damp

@@ -89,8 +89,8 @@ test('3. A schema-2 save from before the rename loads through SaveSystem with it
   assert.equal(slot.keeperKills, 3);
   assert.equal(slot.keeperKillsTotal, 5);
   assert.equal(slot.infinityBladeStoreUnlocked, true);
-  assert.equal(slot.obeliskUnlocked, true);
-  assert.deepEqual(slot.soulCellsCleared, { tallywife: true, windlass: false, briner: true });
+  assert.equal(slot.tideDoorOpen, true);
+  assert.deepEqual(slot.throatBossesCleared, { tallywife: true, windlass: false, briner: true });
   assert.equal(slot.unlockFlags.slainTallywife, true);
   assert.equal(slot.unlockFlags.slainBriner, true);
   assert.equal(slot.gold, 4321);
@@ -110,5 +110,5 @@ test('4. Legacy career stats and exported backups translate value-by-value', () 
   assert.equal(imported.ok, true);
   assert.equal(imported.slot.ebb, 4);
   assert.equal(imported.slot.keeperKills, 3);
-  assert.equal(imported.slot.obeliskUnlocked, true);
+  assert.equal(imported.slot.tideDoorOpen, true);
 });

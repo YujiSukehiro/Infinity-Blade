@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "gameTitle": "Ebbsworn",
-  "citadelName": "Garrow Stack (the Garrowlight)",
+  "garrowName": "Garrow Stack (the Garrowlight)",
   "totalCanonicalRooms": 19,
   "totalCampaignSubNodes": 21,
   "totalArenaNodes": 1,
@@ -9,7 +9,7 @@
   "totalFixedChests": 10,
   "totalPickupAnchors": 31,
   "consumableKeysExist": false,
-  "obeliskKeyItemId": "wpn_43",
+  "tideDoorKeyItemId": "wpn_43",
   "lightingZones": {
     "ZONE_A_EXTERIOR": {
       "id": "ZONE_A_EXTERIOR",
@@ -257,7 +257,7 @@
         "scriptedFollowupCutscene": "SCENE_01B_BOARDING"
       },
       "chest": null,
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [],
       "vantagePoints": [
         {
@@ -401,7 +401,7 @@
         ]
       },
       "chest": null,
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [
         {
           "id": "anchor_01",
@@ -603,7 +603,7 @@
         "panHint": "Left causeway stones before the stern-gate arch",
         "autoOpenOnVictory": false
       },
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [
         {
           "id": "anchor_03",
@@ -782,7 +782,7 @@
       },
       "encounter": null,
       "chest": null,
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [
         {
           "id": "anchor_06",
@@ -973,7 +973,7 @@
         "panHint": "Left gallery boards behind the Quarter Gallery chest guard",
         "autoOpenOnVictory": true
       },
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [
         {
           "id": "anchor_07",
@@ -1164,7 +1164,7 @@
         "panHint": "Right yard boards beside the tallest figurehead",
         "autoOpenOnVictory": false
       },
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [
         {
           "id": "anchor_09",
@@ -1364,7 +1364,7 @@
         ]
       },
       "chest": null,
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [
         {
           "id": "anchor_12",
@@ -1577,7 +1577,7 @@
         "panHint": "Left hull-rib hall boards beyond the hall Hulk",
         "autoOpenOnVictory": false
       },
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [
         {
           "id": "anchor_15",
@@ -1767,7 +1767,7 @@
         ]
       },
       "chest": null,
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [
         {
           "id": "anchor_17",
@@ -1959,7 +1959,7 @@
         "panHint": "Left bell-gallery boards guarded by the gallery wrecker",
         "autoOpenOnVictory": true
       },
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [
         {
           "id": "anchor_19",
@@ -2149,7 +2149,7 @@
         "panHint": "Right stair landing beyond the hoist shaft",
         "autoOpenOnVictory": false
       },
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [
         {
           "id": "anchor_21",
@@ -2348,7 +2348,7 @@
         ]
       },
       "chest": null,
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [
         {
           "id": "anchor_23",
@@ -2454,7 +2454,7 @@
           "rose_window_ruins",
           "monolithic_throne",
           "throne_hologram_console",
-          "global_citadel_beacons_hologram"
+          "global_garrow_beacons_hologram"
         ]
       },
       "entrySpline": {
@@ -2557,7 +2557,7 @@
         ]
       },
       "chest": null,
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [
         {
           "id": "anchor_25",
@@ -2723,7 +2723,7 @@
         ]
       },
       "chest": null,
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [
         {
           "id": "anchor_26",
@@ -2828,7 +2828,7 @@
           "skull_niches",
           "floor_iron_grates",
           "amber_wall_sconces",
-          "deathless_relief_archway"
+          "lamp_court_relief_archway"
         ]
       },
       "entrySpline": {
@@ -2912,7 +2912,7 @@
         "panHint": "Right bilgeway boards",
         "autoOpenOnVictory": false
       },
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [
         {
           "id": "anchor_28",
@@ -2962,7 +2962,7 @@
           ]
         },
         {
-          "id": "vp_13_deathless_relief",
+          "id": "vp_13_lamp_court_relief",
           "label": "Iron Grate Sconce",
           "panHint": "Glowing bilge grates leading to the weeded bronze Tide Door",
           "worldAnchor": [
@@ -3014,12 +3014,12 @@
         "radiusM": 12.5,
         "heightM": 16,
         "features": [
-          "central_infinity_blade_obelisk",
+          "central_infinity_blade_tide_door",
           "cyan_floor_conduits",
-          "left_soul_cell_door",
-          "center_soul_cell_door",
-          "right_soul_cell_door",
-          "rebirth_chamber_blast_door",
+          "left_throat_vault_door",
+          "center_throat_vault_door",
+          "right_throat_vault_door",
+          "root_vault_blast_door",
           "upward_elevator_staircase"
         ]
       },
@@ -3073,8 +3073,8 @@
       },
       "encounter": null,
       "chest": null,
-      "obelisk": {
-        "id": "obelisk_infinity_blade",
+      "tide_door": {
+        "id": "tide_door_infinity_blade",
         "requiredItemId": "wpn_43",
         "position": [
           0,
@@ -3176,7 +3176,7 @@
             1.75,
             -7.6
           ],
-          "condition": "obelisk_unlocked_and_tallywife_alive"
+          "condition": "tide_door_unlocked_and_tallywife_alive"
         },
         {
           "id": "link_14A_to_16",
@@ -3188,7 +3188,7 @@
             1.75,
             -6.5
           ],
-          "condition": "obelisk_unlocked_and_windlass_alive"
+          "condition": "tide_door_unlocked_and_windlass_alive"
         },
         {
           "id": "link_14A_to_17",
@@ -3200,7 +3200,7 @@
             1.75,
             -7.6
           ],
-          "condition": "obelisk_unlocked_and_briner_alive"
+          "condition": "tide_door_unlocked_and_briner_alive"
         },
         {
           "id": "link_14A_to_18",
@@ -3212,7 +3212,7 @@
             2.15,
             -8.8
           ],
-          "condition": "all_soul_cells_cleared"
+          "condition": "all_throat_vaults_cleared"
         }
       ]
     },
@@ -3304,7 +3304,7 @@
         ]
       },
       "chest": null,
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [
         {
           "id": "anchor_31",
@@ -3392,11 +3392,11 @@
       "musicExplorationTrack": "track_07",
       "musicCombatTrack": "track_08",
       "arenaGeometryRecipe": {
-        "archetype": "qip_containment_cylinder",
+        "archetype": "lampfire_containment_cylinder",
         "radiusM": 9,
         "heightM": 14,
         "features": [
-          "cyan_qip_suppression_conduits",
+          "cyan_lampfire_suppression_conduits",
           "obsidian_metallic_ribs",
           "frost_shadow_mist"
         ]
@@ -3453,7 +3453,7 @@
         "encounterIndex": 15,
         "isTutorial": false,
         "isBoss": true,
-        "soulCellKey": "tallywife",
+        "throatVaultKey": "tallywife",
         "fixedFoeId": "titan_21",
         "foePool": [
           "titan_21"
@@ -3484,11 +3484,11 @@
         "panHint": "Vault chest unlocked upon defeating the Tallywife",
         "autoOpenOnVictory": false
       },
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [],
       "vantagePoints": [
         {
-          "id": "vp_15_qip_west",
+          "id": "vp_15_lampfire_west",
           "label": "West Ledger Rack",
           "panHint": "West ledger rack facing the bead frames & chalked lots of the Tallywife",
           "worldAnchor": [
@@ -3561,12 +3561,12 @@
       "musicExplorationTrack": "track_07",
       "musicCombatTrack": "track_08",
       "arenaGeometryRecipe": {
-        "archetype": "giant_qip_containment_vault",
+        "archetype": "giant_lampfire_containment_vault",
         "radiusM": 12,
         "heightM": 18,
         "features": [
           "snapped_foe_chains",
-          "scorched_qip_emitters",
+          "scorched_lampfire_emitters",
           "cracked_megalith_slabs"
         ]
       },
@@ -3622,7 +3622,7 @@
         "encounterIndex": 16,
         "isTutorial": false,
         "isBoss": true,
-        "soulCellKey": "windlass",
+        "throatVaultKey": "windlass",
         "fixedFoeId": "titan_25",
         "foePool": [
           "titan_25"
@@ -3653,7 +3653,7 @@
         "panHint": "Vault chest unlocked upon defeating the Windlass",
         "autoOpenOnVictory": false
       },
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [],
       "vantagePoints": [
         {
@@ -3730,7 +3730,7 @@
       "musicExplorationTrack": "track_07",
       "musicCombatTrack": "track_08",
       "arenaGeometryRecipe": {
-        "archetype": "golden_obsidian_qip_sanctum",
+        "archetype": "golden_obsidian_lampfire_sanctum",
         "radiusM": 10.5,
         "heightM": 16,
         "features": [
@@ -3791,7 +3791,7 @@
         "encounterIndex": 17,
         "isTutorial": false,
         "isBoss": true,
-        "soulCellKey": "briner",
+        "throatVaultKey": "briner",
         "fixedFoeId": "titan_18",
         "foePool": [
           "titan_18"
@@ -3822,7 +3822,7 @@
         "panHint": "Vault chest unlocked upon defeating the Briner",
         "autoOpenOnVictory": false
       },
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [],
       "vantagePoints": [
         {
@@ -3900,7 +3900,7 @@
       "musicCombatTrack": "track_08",
       "musicPhase2Track": "track_11",
       "arenaGeometryRecipe": {
-        "archetype": "scifi_deathless_cloning_bay",
+        "archetype": "scifi_lamp_court_cloning_bay",
         "widthM": 18,
         "lengthM": 28,
         "heightM": 14,
@@ -3996,7 +3996,7 @@
         ]
       },
       "chest": null,
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [],
       "vantagePoints": [
         {
@@ -4052,15 +4052,15 @@
       ],
       "outgoingLinks": []
     },
-    "ARENA_COLISEUM": {
-      "id": "ARENA_COLISEUM",
+    "ARENA_DRY_DOCK": {
+      "id": "ARENA_DRY_DOCK",
       "name": "The Dry Dock (Survivor & 1v1 Versus)",
       "zone": "ZONE_A_EXTERIOR",
       "modelPath": "assets/models/arenas/arena_coliseum.glb",
       "musicExplorationTrack": "track_02",
       "musicCombatTrack": "track_04",
       "arenaGeometryRecipe": {
-        "archetype": "circular_gladiator_coliseum",
+        "archetype": "circular_gladiator_dry_dock",
         "radiusM": 13,
         "heightM": 16,
         "features": [
@@ -4170,7 +4170,7 @@
         ]
       },
       "chest": null,
-      "obelisk": null,
+      "tide_door": null,
       "pickupAnchors": [],
       "vantagePoints": [
         {
