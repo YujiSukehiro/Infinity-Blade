@@ -1,5 +1,7 @@
 # Cinema, Voice & Soundstage Unification Checkpoint Ledger (`v49`)
 
+> **Status note (Ebbsworn conversion).** This file is a production ledger written before the game became *Ebbsworn*. Identifiers, scene ids and file names in it have been updated to the current ones, but the staging it describes (thrones, kneeling duels, storm cathedrals, globe projections) is the pre-conversion footage and audio that still ships. Everything it lists is queued for replacement in `docs/ASSET_REGEN_TODO.md`; treat the technical numbers (frame counts, loudness targets, sync rules) as the reusable part.
+
 > **Purpose:** Resumable, zero-rediscovery checkpoint tracker in case model quota/credits pause mid-run. Every completed slice writes a JSON checkpoint in `build/audits/checkpoint_*.json`, caches intermediate frames/stems in `build/forge_raw/`, updates the checkboxes below, and lands an atomic git commit after verification.
 
 ---

@@ -1,7 +1,7 @@
 /**
  * Ebbsworn — Screens 06-08: Victory Summary, Defeat Modal,
  * Generational Ebb Card & Diegetic 3D Lantern Choice
- * Canonical Spec: docs/research/05_visuals_ui_audio_and_references.md (Sec 3.6)
+ * Spec: docs/ORIGINAL_GAME_BIBLE.md (sections 7 and 11)
  *
  * Strictly enforces:
  * - 5 Ebbsworn Victory Performance Modifiers (Kill Speed, Finishing Bonus, Shield Remaining, Super Used, Magic Used)

@@ -498,7 +498,7 @@ test("V2 AI + Scan Texture pipeline verification: all 22 PBR sets & 3 Equirectan
     "env_courtyard_stone",
     "mat_forged_steel",
     "mat_ornate_armor_trim",
-    "mat_lamp_court_gold_platinum",
+    "mat_lens_brass",
     "mat_royal_gold_filigree",
     "mat_aegis_infinity",
     "mat_iron_bull_gate",

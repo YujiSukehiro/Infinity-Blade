@@ -3,11 +3,8 @@
  * Damage/Elemental/XP Engine, Survival Mode Rules & v1.3 Human-Controlled Wrecker PvP.
  *
  * Pure ES2024 module with zero external dependencies. Synchronized 1:1 with:
- *   - `docs/research/00_MASTER_GAME_DESIGN_BIBLE.md`
- *   - `docs/research/01_combat_and_controls.md`
- *   - `docs/research/02_items_equipment_and_magic.md`
- *   - `docs/research/04_enemies_and_bosses.md`
- *   - `docs/research/05_visuals_ui_audio_and_references.md`
+ *   - `docs/ORIGINAL_GAME_BIBLE.md` (section 11, mechanics-to-fiction map)
+ *   - `docs/CONTRACTS.md`
  */
 
 import {

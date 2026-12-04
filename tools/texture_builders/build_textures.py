@@ -498,7 +498,7 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
 
     # -------------------------------------------------------------------------
     # E. `lamp_court_gold_platinum_trim.jpg` ->
-    #    1) Full Trim Sheet `mat_lamp_court_gold_platinum` (w/ cyan Aegis `_emissive.webp`)
+    #    1) Full Trim Sheet `mat_lens_brass` (w/ cyan Aegis `_emissive.webp`)
     #    2) `mat_royal_gold_filigree` (golden acanthus scrollwork + champagne-gold fluting)
     #    3) `mat_aegis_infinity` (platinum Lamp Court alloy + glowing `#00E5FF` Aegis runes!)
     # -------------------------------------------------------------------------
@@ -525,7 +525,7 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
         metal_d = np.where(cyan_mask > 0.25, 0.18, np.clip(0.94 - 0.10 * (1.0 - ao_d), 0.76, 0.98)).astype(np.float32)
         export_pbr_set(
             manifest,
-            "mat_lamp_court_gold_platinum",
+            "mat_lens_brass",
             "ai_photoreal_pbr",
             "ai/lamp_court_gold_platinum_trim",
             np.clip(dth, 0, 255).astype(np.uint8),

@@ -59,7 +59,7 @@
     "orm": "assets/textures/mat_forged_steel_orm.webp",
     "emissive": null
   },
-  "mat_lamp_court_gold_platinum": {
+  "mat_lens_brass": {
     "category": "ai_photoreal_pbr",
     "source": "ai/lamp_court_gold_platinum_trim",
     "resolution": [
