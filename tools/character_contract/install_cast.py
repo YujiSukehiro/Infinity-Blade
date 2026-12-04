@@ -131,6 +131,9 @@ def run_one(src: Path, entry: dict, dry: bool, out_dir: Path, budget_mib: float 
     cmd = [sys.executable, str(INSTALL), str(src), "--target", ",".join(entry["targets"]), "--cast-name", entry["cast"],
            "--role", role, "--out-dir", str(out_dir), "--weapon-mesh", entry.get("weaponMesh", "item"),
            "--budget-mib", str(budget_mib)] + (["--body-kind", body_kind] if body_kind else [])
+    if entry.get("downscaleToBudget") and body_kind == "real":
+        # a body with more texture sets than the budget holds at 2048: its metallic-roughness maps go to 1024 first
+        cmd.append("--downscale-to-budget")
     if entry.get("disarm"):
         cmd += ["--disarm", entry["disarm"]]
     wl = weapon_length_from_spec(entry["cast"])

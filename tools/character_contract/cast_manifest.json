@@ -1,5 +1,5 @@
 {
- "_comment": "Which forge_v4 body becomes which game character. install_cast.py discovers the candidates for each cast name itself (C_cast_animated > *_on_C_rigged_skinfix_animated > *_on_C_rigged_animated > C_v5_animated, STATUS.json verdicts, newest first) and installs the best one that passes; \"sources\" only adds extra file names. role foe -> castModelPath of the targets (default on, ?cast=0 = old models); role hero -> public/js/data/hero_body.js (default on, ?hero=0 = per-armour bodies). weaponMesh / disarm go into the body's asset.extras.weapons (contract 5.3): \"item\" = the body has no weapon geometry (true of every forge_v4 animated file so far: the forge's weapons are preview proxies), the game lays the fighter's weapon item along the declared segment and a disarm drops it; \"baked\" = the weapon is part of the body mesh, no item is attached and a disarm staggers. Re-run: python3 tools/character_contract/install_cast.py",
+ "_comment": "Which forge_v4 body becomes which game character. install_cast.py discovers the candidates for each cast name itself (C_cast_animated > *_on_C_rigged_skinfix_animated > *_on_C_rigged_animated > C_v5_animated, STATUS.json verdicts, newest first) and installs the best one that passes; \"sources\" only adds extra file names. role foe -> castModelPath of the targets (default on, ?cast=0 = old models); role hero -> public/js/data/hero_body.js (default on, ?hero=0 = per-armour bodies). weaponMesh / disarm go into the body's asset.extras.weapons (contract 5.3): \"item\" = the body has no weapon geometry (true of every forge_v4 animated file so far: the forge's weapons are preview proxies), the game lays the fighter's weapon item along the declared segment and a disarm drops it; \"baked\" = the weapon is part of the body mesh, no item is attached and a disarm staggers. Re-run: python3 tools/character_contract/install_cast.py \"downscaleToBudget\": true lets a real body over its budget halve its metallic-roughness / occlusion maps to 1024 (colour and normal maps stay 2048; then normal, then colour if still over).",
  "defaults": {
   "weaponMesh": "item"
  },
@@ -128,14 +128,16 @@
    "targets": [
     "foe_25"
    ],
-   "weaponMesh": "item"
+   "weaponMesh": "item",
+   "downscaleToBudget": true
   },
   {
    "cast": "lamp_engine",
    "targets": [
     "foe_26"
    ],
-   "weaponMesh": "item"
+   "weaponMesh": "item",
+   "downscaleToBudget": true
   },
   {
    "cast": "fathom_nine",

@@ -351,7 +351,7 @@ def convert(src: Path, dst: Path, crops_dir: Path, reduce_anim: bool = True, qua
         img = Image.open(io.BytesIO(data))
         img.load()
         entry = {"index": i, "name": im.get("name"), "role": role, "size": list(img.size), "mime": im.get("mimeType"), "srcBytes": len(data)}
-        cap = (max_px or {}).get("color" if role in LOSSY_ROLES else "data")
+        cap = (max_px or {}).get(role) or (max_px or {}).get("color" if role in LOSSY_ROLES else "data")
         if cap and max(img.size) > cap:
             img = downscale(img, role, cap)
             entry["downscaledTo"] = list(img.size)
@@ -853,8 +853,9 @@ def main() -> int:
         conv = Path(td) / f"{target or name}.glb"
         try:
             rep = convert(a.glb, conv, work, reduce_anim=not a.no_key_reduction, quantize=not a.no_quantize)
-            # over budget: halve the data maps (normal / metallic-roughness) to 1024, then the colour maps too
-            for step in ({"data": 1024}, {"data": 1024, "color": 1024}):
+            # over budget: halve the metallic-roughness / occlusion maps to 1024 (colour + normal stay 2048), then the normal
+            # maps too, then the colour maps
+            for step in ({"other": 1024, "metallicRoughness": 1024}, {"data": 1024}, {"data": 1024, "color": 1024}):
                 if not a.downscale_to_budget or rep["bytes"] <= int(a.budget_mib * 1048576 * 1.10):
                     break
                 rep = convert(a.glb, conv, work, reduce_anim=not a.no_key_reduction, quantize=not a.no_quantize, max_px=step)
