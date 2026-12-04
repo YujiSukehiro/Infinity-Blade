@@ -14,7 +14,7 @@
  *   5. Live Service Worker execution (`vm` harness): `install` pre-cache, `activate` stale-cache purge,
  *      network-first online HTML/JS freshness, offline cache fallback, and iOS WebKit HTTP `206 Partial Content`
  *      `Range: bytes=start-end` & suffix `bytes=-N` slicing on real `.m4a` audio!
- *   6. Native iOS / iPadOS `WKWebView` Swift Wrapper (`ios/InfinityBladeWrapper/`) configuration:
+ *   6. Native iOS / iPadOS `WKWebView` Swift Wrapper (`ios/EbbswornWrapper/`) configuration:
  *      `allowsInlineMediaPlayback = true`, `mediaTypesRequiringUserActionForPlayback = []`,
  *      `allowsBackForwardNavigationGestures = false`, `preferredScreenEdgesDeferringSystemGestures = .all`,
  *      `BundledGameSchemeHandler` `ebbapp://` HTTP 206 slicing & path-traversal guard, `AVAudioSession`, and `Info.plist`.
@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
-const IOS_DIR = path.join(ROOT_DIR, 'ios', 'InfinityBladeWrapper');
+const IOS_DIR = path.join(ROOT_DIR, 'ios', 'EbbswornWrapper');
 
 function readPngDimensions(filePath) {
   const buf = fs.readFileSync(filePath);
@@ -169,7 +169,7 @@ test('3. sw.js CORE_SHELL_ASSETS & Full public/ Tree Coverage (156 Icons, 22 Are
 
 test('4. Live sw.js Execution: Install Pre-Cache, Stale Purge, Network-First Dev/Offline Fallback & iOS HTTP 206 Range Slicing', async () => {
   const swSource = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
-  const origin = 'https://ib1.local';
+  const origin = 'https://ebb.local';
 
   // Build in-memory CacheStorage & disk-backed network simulator
   const cacheBuckets = new Map();
@@ -314,7 +314,7 @@ test('4. Live sw.js Execution: Install Pre-Cache, Stale Purge, Network-First Dev
 
   const offlineMainJs = await dispatchSwFetch('/js/main.js');
   assert.equal(offlineMainJs.status, 200);
-  assert.match(await offlineMainJs.text(), /InfinityBladeGame/);
+  assert.match(await offlineMainJs.text(), /EbbGame/);
 
   const offlineArena = await dispatchSwFetch('/assets/models/arenas/node_01_river_bridge.glb');
   assert.equal(offlineArena.status, 200);
@@ -336,9 +336,9 @@ test('4. Live sw.js Execution: Install Pre-Cache, Stale Purge, Network-First Dev
   assert.equal(badRange.status, 416, 'Out-of-bounds Range header must return 416 Range Not Satisfiable');
 });
 
-test('5. Native iPhone / iPad WKWebView Swift Wrapper (ios/InfinityBladeWrapper/) & Info.plist Parity', () => {
+test('5. Native iPhone / iPad WKWebView Swift Wrapper (ios/EbbswornWrapper/) & Info.plist Parity', () => {
   const gameWebViewSwift = fs.readFileSync(path.join(IOS_DIR, 'GameWebView.swift'), 'utf8');
-  const appSwift = fs.readFileSync(path.join(IOS_DIR, 'InfinityBladeApp.swift'), 'utf8');
+  const appSwift = fs.readFileSync(path.join(IOS_DIR, 'EbbswornApp.swift'), 'utf8');
   const infoPlist = fs.readFileSync(path.join(IOS_DIR, 'Info.plist'), 'utf8');
   const readmeXcode = fs.readFileSync(path.join(IOS_DIR, 'README_XCODE.md'), 'utf8');
 
@@ -726,7 +726,7 @@ test('7. Cycle 28 Turnkey package.json Scripts, Mac + iPhone README Guide Accura
   assert.match(readme, /public\/sw\.js/);
 
   // Native Xcode $0.00 Personal Team wrapper
-  assert.match(readme, /ios\/InfinityBladeWrapper\//);
+  assert.match(readme, /ios\/EbbswornWrapper\//);
   assert.match(readme, /\$0\.00/);
   assert.match(readme, /Personal Team/);
   assert.match(readme, /WKWebView/);
@@ -767,8 +767,8 @@ test('7. Cycle 28 Turnkey package.json Scripts, Mac + iPhone README Guide Accura
     'public/sw.js',
     'public/js/qa/moss_zeta_realtime_harness.js',
     'public/js/qa/human_playtest_bot.js',
-    'ios/InfinityBladeWrapper',
-    'ios/InfinityBladeWrapper/README_XCODE.md',
+    'ios/EbbswornWrapper',
+    'ios/EbbswornWrapper/README_XCODE.md',
   ]) {
     assert.ok(
       readme.includes(relRepoPath) && fs.existsSync(path.join(ROOT_DIR, relRepoPath)),
@@ -784,18 +784,18 @@ test('7. Cycle 28 Turnkey package.json Scripts, Mac + iPhone README Guide Accura
     'public/sw.js CORE_SHELL_ASSETS must pre-cache ./js/qa/moss_zeta_realtime_harness.js'
   );
 
-  // 3) Verify ios/InfinityBladeWrapper/ source completeness & structural integrity
+  // 3) Verify ios/EbbswornWrapper/ source completeness & structural integrity
   const requiredIosFiles = [
-    'InfinityBladeApp.swift',
+    'EbbswornApp.swift',
     'GameWebView.swift',
     'Info.plist',
     'README_XCODE.md',
   ];
   for (const fname of requiredIosFiles) {
     const fpath = path.join(IOS_DIR, fname);
-    assert.ok(fs.existsSync(fpath), `Missing Xcode wrapper file: ios/InfinityBladeWrapper/${fname}`);
+    assert.ok(fs.existsSync(fpath), `Missing Xcode wrapper file: ios/EbbswornWrapper/${fname}`);
     const content = fs.readFileSync(fpath, 'utf8');
-    assert.ok(content.trim().length > 100, `ios/InfinityBladeWrapper/${fname} must be non-trivial`);
+    assert.ok(content.trim().length > 100, `ios/EbbswornWrapper/${fname} must be non-trivial`);
 
     if (fname.endsWith('.swift')) {
       const opens = (content.match(/\{/g) || []).length;
@@ -804,11 +804,11 @@ test('7. Cycle 28 Turnkey package.json Scripts, Mac + iPhone README Guide Accura
     }
   }
 
-  const appSwift = fs.readFileSync(path.join(IOS_DIR, 'InfinityBladeApp.swift'), 'utf8');
+  const appSwift = fs.readFileSync(path.join(IOS_DIR, 'EbbswornApp.swift'), 'utf8');
   const webSwift = fs.readFileSync(path.join(IOS_DIR, 'GameWebView.swift'), 'utf8');
   const plistXml = fs.readFileSync(path.join(IOS_DIR, 'Info.plist'), 'utf8');
 
-  assert.match(appSwift, /@main\s+struct\s+InfinityBladeApp:\s*App/);
+  assert.match(appSwift, /@main\s+struct\s+EbbswornApp:\s*App/);
   assert.match(appSwift, /GameWebViewContainer\(\)/);
   assert.match(webSwift, /final\s+class\s+BundledGameSchemeHandler:\s*NSObject,\s*WKURLSchemeHandler/);
   assert.match(webSwift, /struct\s+GameWebViewContainer:\s*UIViewControllerRepresentable/);
@@ -818,7 +818,7 @@ test('7. Cycle 28 Turnkey package.json Scripts, Mac + iPhone README Guide Accura
   assert.match(plistXml, /<\/plist>/);
 });
 
-test('8. Cycle 31 iOS Multi-Touch Shield/Dodge Hold Isolation, WebKit "interrupted" AudioContext Recovery & Turnkey InfinityBlade.xcodeproj + run_ios_simulator.sh Gate', async () => {
+test('8. Cycle 31 iOS Multi-Touch Shield/Dodge Hold Isolation, WebKit "interrupted" AudioContext Recovery & Turnkey Ebbsworn.xcodeproj + run_ios_simulator.sh Gate', async () => {
   // 1) Verify WebAudioMixer recovers from iOS Safari / WKWebView non-standard `"interrupted"` AudioContext state
   //    (triggered on physical iPhones after Control Center, Lock Screen, or incoming call interruptions)
   const { WebAudioMixer } = await import('../public/js/audio/webaudio_mixer.js');
@@ -856,14 +856,14 @@ test('8. Cycle 31 iOS Multi-Touch Shield/Dodge Hold Isolation, WebKit "interrupt
   assert.match(combatHudSrc, /activeTouchId/, 'CombatHUD bindHoldControl must track activeTouchId for iOS TouchEvents');
   assert.match(combatHudSrc, /ourTouchStillDown\s*&&\s*!ourTouchLifted/, 'CombatHUD must keep hold active when a second touch lifts');
 
-  // 3) Verify turnkey Xcode project (`InfinityBlade.xcodeproj/project.pbxproj`) & `scripts/run_ios_simulator.sh`
-  const pbxprojPath = path.join(IOS_DIR, 'InfinityBlade.xcodeproj', 'project.pbxproj');
-  assert.ok(fs.existsSync(pbxprojPath), 'Missing turnkey Xcode project: ios/InfinityBladeWrapper/InfinityBlade.xcodeproj/project.pbxproj');
+  // 3) Verify turnkey Xcode project (`Ebbsworn.xcodeproj/project.pbxproj`) & `scripts/run_ios_simulator.sh`
+  const pbxprojPath = path.join(IOS_DIR, 'Ebbsworn.xcodeproj', 'project.pbxproj');
+  assert.ok(fs.existsSync(pbxprojPath), 'Missing turnkey Xcode project: ios/EbbswornWrapper/Ebbsworn.xcodeproj/project.pbxproj');
   const pbxproj = fs.readFileSync(pbxprojPath, 'utf8');
-  assert.match(pbxproj, /InfinityBladeApp\.swift/);
+  assert.match(pbxproj, /EbbswornApp\.swift/);
   assert.match(pbxproj, /GameWebView\.swift/);
   assert.match(pbxproj, /path = \.\.\/\.\.\/public;/);
-  assert.match(pbxproj, /PRODUCT_BUNDLE_IDENTIFIER = com\.local\.infinityblade\.ib1;/);
+  assert.match(pbxproj, /PRODUCT_BUNDLE_IDENTIFIER = com\.local\.ebbsworn;/);
   assert.match(pbxproj, /SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";/);
 
   const simLauncherPath = path.join(ROOT_DIR, 'scripts', 'run_ios_simulator.sh');
@@ -875,7 +875,7 @@ test('8. Cycle 31 iOS Multi-Touch Shield/Dodge Hold Isolation, WebKit "interrupt
 });
 
 test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetch, VRAM LRU Eviction & Live Wireless Telemetry Gate', async () => {
-  const { detectMobileGPUFastPath, InfinityBladeRenderer } = await import('../public/js/engine/renderer_pbr.js');
+  const { detectMobileGPUFastPath, EbbRenderer } = await import('../public/js/engine/renderer_pbr.js');
 
   // 1) Verify mobile GPU fast-path detection for iPhone, iPadOS (MacIntel + touch), Android, and Desktop Mac
   const origNav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
@@ -914,7 +914,7 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   }
 
   // 2) Verify uncompromised 2.0x Retina maxDpr + LRU VRAM eviction protecting in-use assets
-  const mobileRenderer = new InfinityBladeRenderer(null, {
+  const mobileRenderer = new EbbRenderer(null, {
     headlessThree: true,
     mobileFastPath: true,
     maxDpr: 2.0,
@@ -1536,7 +1536,7 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
     const createdBlobs = [];
     const revokedBlobs = [];
     URL.createObjectURL = () => {
-      const u = `blob:https://ib1.local/temp-${createdBlobs.length + 1}`;
+      const u = `blob:https://ebb.local/temp-${createdBlobs.length + 1}`;
       createdBlobs.push(u);
       return u;
     };
@@ -1695,9 +1695,9 @@ test('11. Cycle 34 End-to-End Integration: PBRTexturePool Deduplication, <=135 M
     MAX_MOBILE_RENDER_PIXELS,
     attachImmediateBitmapCloseOnUpload,
     buildThreeAssetFromGLBBuffer,
-    InfinityBladeRenderer,
+    EbbRenderer,
   } = await import('../public/js/engine/renderer_pbr.js');
-  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { EbbGame } = await import('../public/js/main.js');
   const { UIManager } = await import('../public/js/ui/ui_manager.js');
 
   // 1) MAX_MOBILE_RENDER_PIXELS <= 1,250,000, Mobile Nyquist Sizing (1024 hero / 512 tiled / 256 ORM) & PBRTexturePool deduplication
@@ -1803,7 +1803,7 @@ test('11. Cycle 34 End-to-End Integration: PBRTexturePool Deduplication, <=135 M
   assert.equal(fakeTex.source.version, 1, 'Closing ImageBitmap must NOT bump tex.source.version');
 
   // 3) Headless Three.js Renderer VRAM Byte Budget (`getVramByteBreakdown() <= 135.0 MB`) + Portrait FBO Pause
-  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 1644, height: 758 });
+  const renderer = new EbbRenderer(null, { headlessThree: true, width: 1644, height: 758 });
   renderer.isMobileFastPath = true;
   const bk = renderer.getVramByteBreakdown();
   assert.ok(bk.totalMB <= 135.0 && bk.totalDecimalMB <= 135.0, `Expected <= 135 MB VRAM breakdown, got ${JSON.stringify(bk)}`);
@@ -1814,7 +1814,7 @@ test('11. Cycle 34 End-to-End Integration: PBRTexturePool Deduplication, <=135 M
   assert.equal(renderer.setPortraitPaused(false), false);
 
   // 4) Live Game Portrait <-> Landscape Orientation Guard + Mid-Story & Mid-Combat WebGL Context-Loss Recovery
-  const game = new InfinityBladeGame({ headless: true });
+  const game = new EbbGame({ headless: true });
   await game.enterNode('NODE_11', { autoEngage: false, skipWalk: true });
   assert.equal(game.phase, 'EXPLORATION');
   assert.ok(game.sceneActors.arena && game.sceneActors.hero);
@@ -2072,7 +2072,7 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/ebbswo
 
   const offlineMain = await dispatchGhFetch('https://connor.github.io/ebbsworn/js/main.js');
   assert.equal(offlineMain.status, 200);
-  assert.match(await offlineMain.text(), /InfinityBladeGame/);
+  assert.match(await offlineMain.text(), /EbbGame/);
 
   const offlineManifest = await dispatchGhFetch('https://connor.github.io/ebbsworn/assets/asset_manifest.json');
   assert.equal(offlineManifest.status, 200);
@@ -2100,7 +2100,7 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/ebbswo
   assert.equal(subVoSuffix.status, 206);
   assert.deepEqual(Buffer.from(await subVoSuffix.arrayBuffer()), realVoBytes.subarray(realVoBytes.length - 80));
 
-  // d) When `asset_manifest.json` updates `packVersion` & file hash (e.g. v37 -> v38 on https://yujisukehiro.github.io/Infinity-Blade/),
+  // d) When `asset_manifest.json` updates `packVersion` & file hash (e.g. v37 -> v38 on https://example.github.io/ebbsworn/),
   //    online requests for stale-hash IDB entries bypass stale IDB bytes to pull fresh network bytes!
   online = true;
   idbMetaMap.set('install_state_v1', {
@@ -2161,10 +2161,10 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/ebbswo
   try {
     Object.defineProperty(globalThis, 'location', {
       configurable: true,
-      value: new URL('https://yujisukehiro.github.io/Infinity-Blade/index.html'),
+      value: new URL('https://example.github.io/ebbsworn/index.html'),
     });
     assert.equal(
-      normalizeAssetPath('https://yujisukehiro.github.io/Infinity-Blade/assets/models/equipment/wpn_43.glb?v=38'),
+      normalizeAssetPath('https://example.github.io/ebbsworn/assets/models/equipment/wpn_43.glb?v=38'),
       'assets/models/equipment/wpn_43.glb'
     );
     Object.defineProperty(globalThis, 'location', {

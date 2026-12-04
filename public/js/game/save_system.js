@@ -158,7 +158,7 @@ export const LEGACY_IDENTITY_TOKENS = Object.freeze([
 export const CURRENT_IDENTITY_TOKENS = Object.freeze([
   'ebb', 'springTideDepth', 'completedEbbsCount', 'ngPlusEbbsCompleted',
   'ebbIndex', 'defeatedKeeper', 'defeatedBellman', 'reachedSpringTide10', 'tendedLight',
-  'keeperKills', 'keeperKillsTotal', 'infinityBladeStoreUnlocked', 'tideDoorOpen', 'throatBossesCleared',
+  'keeperKills', 'keeperKillsTotal', 'relicStoreUnlocked', 'tideDoorOpen', 'throatBossesCleared',
   'tallywife', 'windlass', 'briner', 'leviathanDropsClaimed', 'drownedBellmanUnlocked', 'drownedBellmanLoanActive',
   'drownedBellmanLoadout', 'lensChoiceSeenThisRun', 'slainTallywife', 'slainWindlass', 'slainBriner',
   'loanedSpringTideSet', 'enteredSpringTide', 'foeWins', 'selectedFoeId',
@@ -430,7 +430,7 @@ export function createFreshSaveSlot(slotIndex = 0, slotLabel = null) {
     tendedLight: false,
     keeperKills: 0,      // Kills in current OG/NG+ cycle (drives the Keeper Lv = 50 + 50*K + 50*C)
     keeperKillsTotal: 0, // Lifetime kills across all cycles (drives "Lens-Breaker" 5x achievement)
-    infinityBladeStoreUnlocked: false,
+    relicStoreUnlocked: false,
     tideDoorOpen: false,
     throatBossesCleared: {
       tallywife: false,
@@ -799,7 +799,7 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
 
   const rawUF = isPlainObject(migrated.unlockFlags) ? migrated.unlockFlags : {};
   out.defeatedKeeper = Boolean(migrated.defeatedKeeper || rawUF.defeatedKeeper || out.keeperKillsTotal > 0);
-  out.infinityBladeStoreUnlocked = Boolean(migrated.infinityBladeStoreUnlocked || out.defeatedKeeper);
+  out.relicStoreUnlocked = Boolean(migrated.relicStoreUnlocked || out.defeatedKeeper);
   out.defeatedBellman = Boolean(migrated.defeatedBellman || rawUF.defeatedBellman);
   out.newGamePlusEligible = Boolean(migrated.newGamePlusEligible || out.defeatedBellman);
   out.reachedSpringTide10 = Boolean(migrated.reachedSpringTide10 || rawUF.reachedSpringTide10);

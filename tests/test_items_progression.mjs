@@ -116,7 +116,7 @@ test('146-Item Canonical Ebbsworn Database counts, IDs, paths, and parametric 3D
   assert.equal(ib.element, null);
   assert.equal(ib.visualRecipe.hasKeyholeRing, true);
   assert.equal(ib.visualRecipe.fullerHoles.length, 6, '3 graduated base holes + 3 smaller tip holes');
-  assert.equal(ib.visualRecipe.trailType, 'infinity_blue');
+  assert.equal(ib.visualRecipe.trailType, 'relic_blue');
   assert.equal(ib.visualRecipe.trailHex, '#00D8FF');
 
   // Non-elemental physical weapons use #FF5A1F red-orange slash ribbon
@@ -406,7 +406,7 @@ test('Store Buy/Sell Lock, Armor Full-Heal, Stat Respec (100,000 * 2^R), Potions
   // Potions: strictly forbidden mid-combat in Ebbsworn; work between fights
   assert.equal(buyStorePotion(state, 'full').ok, true);
   state.currentHP = 200;
-  assert.equal(useHealthPotion(state, 'full', true).reason, 'potions_forbidden_in_combat_ib1');
+  assert.equal(useHealthPotion(state, 'full', true).reason, 'potions_forbidden_in_combat_game');
   const healOut = useHealthPotion(state, 'full', false);
   assert.equal(healOut.ok, true);
   assert.equal(state.currentHP, computePlayerTotals(state).maxHP);

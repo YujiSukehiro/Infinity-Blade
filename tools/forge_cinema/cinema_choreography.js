@@ -430,7 +430,7 @@ const KEEPER_ACTOR = {
   body: "/assets/models/characters/titan_07.glb",
   wpn: "/assets/models/equipment/wpn_43.glb",
   shd: "/assets/models/equipment/shd_12.glb",
-  infinityGlow: true,
+  relicGlow: true,
 };
 
 const REEVE_ACTOR = {
@@ -1478,8 +1478,8 @@ export const SCENE_CHOREOGRAPHY = {
     lighting: "THRONE_GOLDEN",
     tailHoldSec: 1.65,
     actors: [
-      { ...HERO_THRONE, wpn: "/assets/models/equipment/wpn_43.glb", infinityGlow: true },
-      { ...KEEPER_ACTOR, wpn: null, infinityGlow: false },
+      { ...HERO_THRONE, wpn: "/assets/models/equipment/wpn_43.glb", relicGlow: true },
+      { ...KEEPER_ACTOR, wpn: null, relicGlow: false },
     ],
     props: [
       {
@@ -1608,7 +1608,7 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_14a_obelisk_rotunda.glb",
     lighting: "TIDE_DOOR_CYAN",
     tailHoldSec: 1.65,
-    actors: [{ ...HERO_AEGIS, infinityGlow: true }],
+    actors: [{ ...HERO_AEGIS, relicGlow: true }],
     props: [
       {
         id: "dungeon_tide_door_rig",
@@ -1681,7 +1681,7 @@ export const SCENE_CHOREOGRAPHY = {
     lighting: "THROAT_VAULT_LAMPFIRE",
     tailHoldSec: 1.65,
     actors: [
-      { ...HERO_AEGIS, infinityGlow: true },
+      { ...HERO_AEGIS, relicGlow: true },
       {
         id: "tallywife",
         body: "/assets/models/characters/titan_21.glb",
@@ -1768,7 +1768,7 @@ export const SCENE_CHOREOGRAPHY = {
     lighting: "THROAT_VAULT_LAMPFIRE",
     tailHoldSec: 1.65,
     actors: [
-      { ...HERO_AEGIS, infinityGlow: true },
+      { ...HERO_AEGIS, relicGlow: true },
       {
         id: "windlass",
         body: "/assets/models/characters/titan_25.glb",
@@ -1868,7 +1868,7 @@ export const SCENE_CHOREOGRAPHY = {
     lighting: "SOUL_BRINER_GOLD",
     tailHoldSec: 1.65,
     actors: [
-      { ...HERO_AEGIS, infinityGlow: true },
+      { ...HERO_AEGIS, relicGlow: true },
       {
         id: "briner",
         body: "/assets/models/characters/titan_18.glb",
@@ -1984,7 +1984,7 @@ export const SCENE_CHOREOGRAPHY = {
     lighting: "ROOT_VAULT_MECH_ALERT",
     tailHoldSec: 1.65,
     actors: [
-      { ...HERO_AEGIS, infinityGlow: true },
+      { ...HERO_AEGIS, relicGlow: true },
       {
         id: "bellman",
         body: "/assets/models/characters/titan_28.glb",
@@ -2074,7 +2074,7 @@ export const SCENE_CHOREOGRAPHY = {
     lighting: "ROOT_VAULT_CRYO",
     tailHoldSec: 1.65,
     actors: [
-      { ...HERO_AEGIS, infinityGlow: true },
+      { ...HERO_AEGIS, relicGlow: true },
       {
         id: "cantor",
         body: "/assets/models/characters/titan_08.glb",
@@ -2431,7 +2431,7 @@ export const SCENE_CHOREOGRAPHY = {
     lighting: "ROOT_VAULT_AWAKENING",
     tailHoldSec: 1.65,
     actors: [
-      { ...HERO_AEGIS, infinityGlow: true },
+      { ...HERO_AEGIS, relicGlow: true },
       {
         id: "cantor",
         body: "/assets/models/characters/titan_08.glb",

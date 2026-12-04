@@ -18,7 +18,7 @@ import {
   resolveFoeVocalArchetype,
 } from "../public/js/audio/combat_vocals.js";
 import { resolveCharacterVocalProfile } from "../public/js/audio/character_audio_profiles.js";
-import { IB1_SFX_MANIFEST, WebAudioMixer } from "../public/js/audio/webaudio_mixer.js";
+import { GAME_SFX_MANIFEST, WebAudioMixer } from "../public/js/audio/webaudio_mixer.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -27,7 +27,7 @@ const SFX_DIR = path.join(ROOT_DIR, "public/assets/audio/sfx");
 test("1. All 44 human combat & animation vocal .m4a cues exist on disk with natural pitchVar <= 0.035", () => {
   const catalogIds = Object.keys(COMBAT_VOCALS_CATALOG);
   assert.equal(catalogIds.length, 44, "Expected 44 total vox_* cues (31 upgraded + 13 new animation vocals)");
-  assert.equal(Object.keys(IB1_SFX_MANIFEST).length, 112, "Expected 112 total SFX cues in IB1_SFX_MANIFEST");
+  assert.equal(Object.keys(GAME_SFX_MANIFEST).length, 112, "Expected 112 total SFX cues in GAME_SFX_MANIFEST");
 
   const requiredNewCues = [
     "vox_siris_atk_03",
@@ -53,7 +53,7 @@ test("1. All 44 human combat & animation vocal .m4a cues exist on disk with natu
       spec.pitchVar >= 0 && spec.pitchVar <= 0.035,
       `${spec.id} pitchVar=${spec.pitchVar} exceeds natural formant limit 0.035`
     );
-    assert.ok(IB1_SFX_MANIFEST[spec.id], `${spec.id} missing from IB1_SFX_MANIFEST`);
+    assert.ok(GAME_SFX_MANIFEST[spec.id], `${spec.id} missing from GAME_SFX_MANIFEST`);
     const absPath = path.join(SFX_DIR, `${spec.id}.m4a`);
     assert.ok(fs.existsSync(absPath), `Missing .m4a on disk: ${spec.id}.m4a`);
     assert.ok(fs.statSync(absPath).size >= 4000, `${spec.id}.m4a unexpectedly small`);

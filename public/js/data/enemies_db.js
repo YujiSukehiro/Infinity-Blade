@@ -681,7 +681,7 @@ export const FOES_DB = Object.freeze([
       specialFeatures: [
         'eyeless_3_spire_helio_crown',
         'chevron_fluted_helio_plate',
-        'infinity_blade_blue_slash_arc',
+        'relic_blade_blue_slash_arc',
       ],
     },
     spawnNodes: ['NODE_00', 'NODE_11'],

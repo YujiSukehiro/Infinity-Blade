@@ -871,7 +871,7 @@ def render_single_view(
 def build_selftest_rigged_glb() -> bytes:
     """Constructs a complete self-contained binary .glb with embedded PBR+Normal+Emissive
     textures, a 2-bone skin (`HiltRoot` -> `BladeFlex`), and a keyframed slash animation."""
-    # 1. Build Infinity-Blade-inspired keyhole ring + split fuller sword mesh
+    # 1. Build keyhole ring + split fuller sword mesh
     parts = []
     ring_outer = trimesh.creation.annulus(r_min=0.055, r_max=0.095, height=0.028, sections=28)
     ring_outer.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
@@ -1047,7 +1047,7 @@ def build_selftest_rigged_glb() -> bytes:
         skins=[pygltflib.Skin(name="SwordRig", inverseBindMatrices=acc_ibm, joints=[0, 1], skeleton=0)],
         meshes=[
             pygltflib.Mesh(
-                name="InfinityTrophyBlade",
+                name="RelicTrophyBlade",
                 primitives=[
                     pygltflib.Primitive(
                         attributes=pygltflib.Attributes(

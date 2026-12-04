@@ -33,7 +33,7 @@ import {
 import { ALL_ITEMS, ARMORS, HOLIDAY_HELM_VARIANTS } from '../public/js/data/items_db.js';
 import { FOES_DB } from '../public/js/data/enemies_db.js';
 import { CASTLE_NODES } from '../public/js/data/castle_graph.js';
-import { IB1_MUSIC_TRACKS, IB1_SFX_MANIFEST } from '../public/js/audio/webaudio_mixer.js';
+import { GAME_MUSIC_TRACKS, GAME_SFX_MANIFEST } from '../public/js/audio/webaudio_mixer.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORKSPACE_ROOT = path.resolve(__dirname, '..');
@@ -350,8 +350,8 @@ test('2. All 156 Studio Shop Icons (.webp), 73 V2 PBR & Panorama Maps (.webp), T
 });
 
 test('3. All 156 Mastered AAC .m4a Audio Files (11 OST + 112 SFX + 33 Skerrant VO) match manifests and are non-silent', () => {
-  const musicIds = Object.keys(IB1_MUSIC_TRACKS);
-  const sfxIds = Object.keys(IB1_SFX_MANIFEST);
+  const musicIds = Object.keys(GAME_MUSIC_TRACKS);
+  const sfxIds = Object.keys(GAME_SFX_MANIFEST);
   assert.equal(musicIds.length, 11);
   assert.equal(sfxIds.length, 112);
 
@@ -409,7 +409,7 @@ test('4. PWA Shell (`index.html`, `manifest.webmanifest`, `sw.js` 206 Range) & `
   assert.equal(manifest.display, 'standalone');
   assert.equal(manifest.orientation, 'landscape');
 
-  // 3) Exercise `InfinityBladeRangeHandler` & QR encoder in `scripts/serve_https_lan.py` directly over in-memory HTTP streams
+  // 3) Exercise `LocalRangeHandler` & QR encoder in `scripts/serve_https_lan.py` directly over in-memory HTTP streams
   //    (zero TCP socket bind required so sandboxed & offline CI runs 100% deterministically!)
   const pyBin = fs.existsSync(path.join(WORKSPACE_ROOT, '.venv/bin/python'))
     ? path.join(WORKSPACE_ROOT, '.venv/bin/python')
@@ -436,7 +436,7 @@ def run_http(raw_req: str) -> tuple[str, bytes]:
     sock = DummySock(raw_req.encode("utf-8"))
     import os
     os.environ["IB_QUIET_LOGS"] = "1"
-    mod.InfinityBladeRangeHandler(sock, ("127.0.0.1", 54321), None)
+    mod.LocalRangeHandler(sock, ("127.0.0.1", 54321), None)
     raw_resp = sock.out.getvalue()
     head, body = raw_resp.split(b"\\r\\n\\r\\n", 1)
     return head.decode("latin1"), body

@@ -39,7 +39,7 @@ resolvePlayerWeaponAudio,
 resolveFoeActionAudio,
 resolveFoeVocalArchetype,
 };
-export const IB1_MUSIC_TRACKS = Object.freeze({
+export const GAME_MUSIC_TRACKS = Object.freeze({
 track_01: { id: "track_01", title: "Two Hundred and Twelve", bpm: 72, loop: false, url: "assets/audio/music/track_01.m4a", baseHz: 73.42 },
 track_02: { id: "track_02", title: "Ebbs", bpm: 66, loop: true, url: "assets/audio/music/track_02.m4a", baseHz: 73.42 },
 track_03: { id: "track_03", title: "Guardian of the Gate", bpm: 118, loop: true, url: "assets/audio/music/track_03.m4a", baseHz: 82.41 },
@@ -64,7 +64,7 @@ new Set([
 "shield_shatter",
 ])
 );
-export const IB1_SFX_MANIFEST = Object.freeze({
+export const GAME_SFX_MANIFEST = Object.freeze({
 slash_whoosh: { pitchVar: 0.03, priority: 0.85, kind: "whoosh", bus: "combat", sidechainDb: 0 },
 titan_whoosh_light: { pitchVar: 0.03, priority: 0.88, kind: "whoosh_light", bus: "combat", sidechainDb: 0 },
 titan_whoosh_heavy: { pitchVar: 0.03, priority: 0.90, kind: "whoosh_heavy", bus: "combat", sidechainDb: 0 },
@@ -144,7 +144,7 @@ if (key === "ring") return "ui_equip_ring";
 if (key === "armor" || key === "helmet" || key === "helm") return "ui_equip_armor";
 return "ui_equip";
 }
-export function resolveIB1MusicTrack({
+export function resolveGameMusicTrack({
 screen = "EXPLORATION",
 nodeId = "NODE_01",
 foeId = null,
@@ -256,7 +256,7 @@ echoTapsMs: [
 description: "Cavernous damp subterranean stone strike + vault slapback echo",
 }),
 });
-export const IB1_AMBIENCE_ZONES = Object.freeze({
+export const GAME_AMBIENCE_ZONES = Object.freeze({
 garrow_wind: {
 id: "garrow_wind",
 description: "Zone A/B — Shingle & upper Stack sea wind",
@@ -273,8 +273,8 @@ description: "Zone D — Lantern room & the Root resonant drone",
 baseGain: AMBIENCE_BASE_GAIN,
 },
 });
-export function resolveIB1AmbienceZone({ zone = null, nodeId = null, trackId = null } = {}) {
-if (zone && IB1_AMBIENCE_ZONES[zone]) return zone;
+export function resolveGameAmbienceZone({ zone = null, nodeId = null, trackId = null } = {}) {
+if (zone && GAME_AMBIENCE_ZONES[zone]) return zone;
 if (nodeId === "NODE_00" || nodeId === "NODE_11" || nodeId === "NODE_18") return "astral_hall";
 if (nodeId && /^NODE_1[2-7]/.test(nodeId)) return "dungeon_braziers";
 if (trackId === "track_11") return "astral_hall";
@@ -704,7 +704,7 @@ return { trackId: this.currentTrackId, seamless: true };
 }
 const targetTrackId =
 stateSpec.trackId ||
-resolveIB1MusicTrack({
+resolveGameMusicTrack({
 screen: isStoreOverlay ? "EXPLORATION" : screen,
 nodeId: stateSpec.nodeId || "NODE_01",
 foeId: stateSpec.foeId || null,
@@ -724,12 +724,12 @@ inCombat: screen === "COMBAT" || screen === "ARENA_PVP",
 return { trackId: targetTrackId, seamless: false, ok };
 }
 async playMusic(trackId, { fadeSec = 0.80, nodeId = null, zone = null, inCombat = null } = {}) {
-const spec = IB1_MUSIC_TRACKS[trackId];
+const spec = GAME_MUSIC_TRACKS[trackId];
 if (!spec) return false;
 const combatTracks = new Set(["track_03", "track_04", "track_06", "track_08", "track_10"]);
 const resolvedCombat = inCombat !== null ? Boolean(inCombat) : combatTracks.has(trackId);
 this.setCombatMixState(resolvedCombat, fadeSec);
-this.setAmbienceZone(resolveIB1AmbienceZone({ zone, nodeId, trackId }), { fadeSec });
+this.setAmbienceZone(resolveGameAmbienceZone({ zone, nodeId, trackId }), { fadeSec });
 if (this.currentTrackId === trackId && ((this.musicState && !this.musicState._disposed) || !this.ctx)) {
 this.musicTelemetry.seamlessContinuations += 1;
 return true;
@@ -838,7 +838,7 @@ else if (opts.weaponId === "wpn_30") resolvedCue = "balloon_of_war_squeak";
 else if (opts.weaponId === "wpn_20") resolvedCue = "lady_finger_clack";
 else if (opts.weaponId === "wpn_35") resolvedCue = "touch_of_death_chime";
 }
-const spec = IB1_SFX_MANIFEST[resolvedCue] || {
+const spec = GAME_SFX_MANIFEST[resolvedCue] || {
 pitchVar: 0.03,
 priority: 0.80,
 kind: "ui_tap",
@@ -1319,7 +1319,7 @@ prewarmSceneMaster(sceneId) {
 return this.loadSceneMasterBuffer(sceneId).catch(() => null);
 }
 prewarmMusicTrack(trackId) {
-const spec = IB1_MUSIC_TRACKS[trackId];
+const spec = GAME_MUSIC_TRACKS[trackId];
 if (!spec || !this.ctx) return Promise.resolve(null);
 return this._loadBuffer(spec.url).catch(() => null);
 }
@@ -1522,7 +1522,7 @@ tel.maxAbsDriftMs = Math.max(tel.maxAbsDriftMs, Math.abs(driftMs));
 return { action, driftMs, rate: this.sceneMaster?.rate ?? null };
 }
 setAmbienceZone(zoneId, { fadeSec = 0.90 } = {}) {
-const resolved = IB1_AMBIENCE_ZONES[zoneId] ? zoneId : "garrow_wind";
+const resolved = GAME_AMBIENCE_ZONES[zoneId] ? zoneId : "garrow_wind";
 if (this.currentAmbienceZone === resolved && this.ambienceState) return true;
 this.stopAmbience(fadeSec * 0.65);
 this.currentAmbienceZone = resolved;

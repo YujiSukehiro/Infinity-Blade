@@ -3,20 +3,20 @@
 # Ebbsworn — One-Command Official iOS Simulator Launcher
 # =============================================================================
 # Boots an ARM64 iPhone inside Apple's official iOS Simulator (Simulator.app),
-# compiles the bundled native WKWebView app (`InfinityBlade.xcodeproj`) with
-# zero code-signing friction, installs `InfinityBlade.app`, and launches it!
+# compiles the bundled native WKWebView app (`Ebbsworn.xcodeproj`) with
+# zero code-signing friction, installs `Ebbsworn.app`, and launches it!
 #
 # Usage:
-#   ./scripts/run_ios_simulator.sh             # Build & launch native InfinityBlade.app
+#   ./scripts/run_ios_simulator.sh             # Build & launch native Ebbsworn.app
 #   ./scripts/run_ios_simulator.sh --safari    # Open http://127.0.0.1:8090/ in MobileSafari
 #   ./scripts/run_ios_simulator.sh --bot-zeta  # Open live 1.0x MOSS-Zeta in MobileSafari
 # =============================================================================
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-XCODE_PROJECT="$ROOT_DIR/ios/InfinityBladeWrapper/InfinityBlade.xcodeproj"
+XCODE_PROJECT="$ROOT_DIR/ios/EbbswornWrapper/Ebbsworn.xcodeproj"
 BUILD_DIR="$ROOT_DIR/build/ios_simulator"
-BUNDLE_ID="com.local.infinityblade.ib1"
+BUNDLE_ID="com.local.ebbsworn"
 MODE="${1:---native}"
 
 # 1. Verify full Xcode.app + simctl availability
@@ -111,10 +111,10 @@ if [[ "$MODE" == "--safari" || "$MODE" == "--bot-zeta" ]]; then
   exit 0
 fi
 
-echo "-> Building native InfinityBlade.app for iphonesimulator (zero signing required)..."
+echo "-> Building native Ebbsworn.app for iphonesimulator (zero signing required)..."
 xcodebuild \
   -project "$XCODE_PROJECT" \
-  -target InfinityBlade \
+  -target Ebbsworn \
   -sdk iphonesimulator \
   -configuration Release \
   -derivedDataPath "$BUILD_DIR" \
@@ -123,7 +123,7 @@ xcodebuild \
   CODE_SIGN_IDENTITY="" \
   build
 
-APP_PATH="$BUILD_DIR/Build/Products/Release-iphonesimulator/InfinityBlade.app"
+APP_PATH="$BUILD_DIR/Build/Products/Release-iphonesimulator/Ebbsworn.app"
 echo "-> Installing $APP_PATH onto $DEVICE_NAME..."
 xcrun simctl install "$UDID" "$APP_PATH"
 echo "-> Launching $BUNDLE_ID in Landscape..."

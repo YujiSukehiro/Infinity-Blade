@@ -9,9 +9,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { InfinityBladeRenderer, buildThreeAssetFromGLBBuffer } from '../public/js/engine/renderer_pbr.js';
+import { EbbRenderer, buildThreeAssetFromGLBBuffer } from '../public/js/engine/renderer_pbr.js';
 
-import { InfinityBladeGame, syncSaveSlotState } from '../public/js/main.js';
+import { EbbGame, syncSaveSlotState } from '../public/js/main.js';
 import {
   CANONICAL_NODE_IDS,
   CASTLE_NODES,
@@ -568,7 +568,7 @@ test('3. Diegetic 3D Loot Props: Upgraded GLBs Grounded at yMin=0, 3D Glint Halo
   // (b) Live Exploration game check: 3D glint halos attach, offscreen loot is NEVER clamped onto screen edges,
   //     diegetic pickups use minimal .is-diegetic-pickup reticle, and tapping panLayer over a 3D prop picks it!
   const { canvas, uiRoot } = createMockDOM(932, 430);
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),
@@ -701,7 +701,7 @@ test('4. Cold-Boot App Shell Stays Comfortably < 2.0 MiB (< 1.985 MiB) & Cycle 3
 /* -------------------------------------------------------------------------- */
 
 test('5. Spawned Renn & Wrecker GLBs Play Native Embedded Animations Exclusively (sharedRetargetFallbackCount === 0, zero forge_shared_clips auto-load)', async () => {
-  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const renderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
   const sampleModels = [
     'assets/models/equipment/siris_arm_01.glb',
     'assets/models/characters/titan_07.glb',

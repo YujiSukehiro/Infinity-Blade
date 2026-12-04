@@ -598,7 +598,7 @@ const filterBar = doc.createElement("div");
 filterBar.className = "ib-inv-filter-bar";
 const infOrb = doc.createElement("button");
 infOrb.type = "button";
-infOrb.className = "ib-infinity-orb";
+infOrb.className = "ib-relic-orb";
 infOrb.textContent = "∞";
 infOrb.title = "Cycle Equipment Category";
 infOrb.setAttribute("aria-label", "Cycle Equipment Category");

@@ -5,10 +5,10 @@
   "verifiedAt": "2026-12-03T01:16:20-0700",
   "allGatesPassed": true,
   "assetManifest": {
-    "packVersion": "ib1-ondevice-97c0b3f0d6e8",
+    "packVersion": "ebb-ondevice-97c0b3f0d6e8",
     "totalFiles": 649,
     "totalMiB": 453.86,
-    "swCacheName": "infinity-blade-ib1-pwa-v50"
+    "swCacheName": "ebbsworn-pwa-v50"
   },
   "audioVerification": {
     "totalM4aFiles": 174,

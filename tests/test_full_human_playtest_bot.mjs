@@ -29,7 +29,7 @@ import { Quat, Vec3 } from '../public/js/engine/math.js';
 import { parseGLB, GLTFInstance } from '../public/js/engine/gltf_loader.js';
 import {
   THREE,
-  InfinityBladeRenderer,
+  EbbRenderer,
   SkeletonUtils,
   buildThreeAssetFromGLBBuffer,
   parsedClipToThreeAnimationClip,
@@ -49,7 +49,7 @@ import { ATTACK_CHAINS } from '../public/js/combat/enemy_ai.js';
 import { DIR, DIR_VECTORS } from '../public/js/combat/gestures.js';
 import { DUEL_STATES } from '../public/js/combat/combat_fsm.js';
 import { UI_SCREENS } from '../public/js/ui/ui_manager.js';
-import { InfinityBladeGame, syncSaveSlotState } from '../public/js/main.js';
+import { EbbGame, syncSaveSlotState } from '../public/js/main.js';
 import { PLAYTEST_STAGES } from '../public/js/qa/human_playtest_bot.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -588,7 +588,7 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
 
   try {
     // Part 1A: Full 22-stage HumanPlaytestBot WITH full Upper-Castle Boss Climb -> the Keeper Phase 1 & 2 -> Ending: Break + Arena Modes!
-    const game = new InfinityBladeGame({
+    const game = new EbbGame({
       canvas: harness.canvas,
       uiRoot: harness.uiRoot,
       storageBackend: makeMemoryStorage(),
@@ -664,14 +664,14 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
     // Throat Tide Door (`NODE_14`) -> Throat vaults (`NODE_15` the Tallywife, `NODE_16` the Windlass, `NODE_17` the Briner) ->
     // Root (`NODE_18` Bellman -> Zero-Heal the Cantor -> Ending: The Root `COAST_LIGHT`)!
     const bossHarness = createLandscapeDOMHarness(932, 430);
-    const bossGame = new InfinityBladeGame({
+    const bossGame = new EbbGame({
       canvas: bossHarness.canvas,
       uiRoot: bossHarness.uiRoot,
       storageBackend: makeMemoryStorage(),
       rng: () => 0.5,
     });
     await bossGame.boot({ searchParams: '' });
-    bossGame._grantDebugEndgameKit({ withInfinityBlade: true });
+    bossGame._grantDebugEndgameKit({ withRelic: true });
     bossGame.slot.tideDoorOpen = true;
     bossGame.slot.throatBossesCleared = { tallywife: false, windlass: false, briner: false };
     delete bossGame.slot.itemProgress.wpn_44;
@@ -1295,8 +1295,8 @@ test('4. V5.2 THREE.AnimationMixer Faded-Out LoopOnce Crossfade Guard (Equip_Wea
   const fakeRenderer = {
     useThreePipeline: true,
     assetCache: new Map([[heroRel, heroAsset]]),
-    _ensureThreeObjectForInstance: InfinityBladeRenderer.prototype._ensureThreeObjectForInstance,
-    _syncThreeAttachmentForInstance: InfinityBladeRenderer.prototype._syncThreeAttachmentForInstance,
+    _ensureThreeObjectForInstance: EbbRenderer.prototype._ensureThreeObjectForInstance,
+    _syncThreeAttachmentForInstance: EbbRenderer.prototype._syncThreeAttachmentForInstance,
   };
   fakeRenderer._ensureThreeObjectForInstance(hero);
   assert.ok(hero._threeMixer, 'Expected live THREE.AnimationMixer attached via renderer_pbr hook');
@@ -1380,7 +1380,7 @@ test('4. V5.2 THREE.AnimationMixer Faded-Out LoopOnce Crossfade Guard (Equip_Wea
     globalThis.window = hFresh.win;
     globalThis.document = hFresh.doc;
 
-    const seedGame = new InfinityBladeGame({
+    const seedGame = new EbbGame({
       canvas: hFresh.canvas,
       uiRoot: hFresh.uiRoot,
       storageBackend: storage,
@@ -1392,7 +1392,7 @@ test('4. V5.2 THREE.AnimationMixer Faded-Out LoopOnce Crossfade Guard (Equip_Wea
     seedGame._persist();
     seedGame.destroy();
 
-    const freshGame = new InfinityBladeGame({
+    const freshGame = new EbbGame({
       canvas: hFresh.canvas,
       uiRoot: hFresh.uiRoot,
       storageBackend: storage,
@@ -1414,14 +1414,14 @@ test('4. V5.2 THREE.AnimationMixer Faded-Out LoopOnce Crossfade Guard (Equip_Wea
     globalThis.window = hNg.win;
     globalThis.document = hNg.doc;
     const ngStorage = makeMemoryStorage();
-    const ngPrep = new InfinityBladeGame({
+    const ngPrep = new EbbGame({
       canvas: hNg.canvas,
       uiRoot: hNg.uiRoot,
       storageBackend: ngStorage,
       rng: () => 0.42,
     });
     await ngPrep.boot({ searchParams: '' });
-    ngPrep._grantDebugEndgameKit({ withInfinityBlade: true });
+    ngPrep._grantDebugEndgameKit({ withRelic: true });
     ngPrep.slot.prologueCompleted = true;
     ngPrep.slot.ngPlusCycle = 1;
     ngPrep.slot.ebb = 2;
@@ -1429,7 +1429,7 @@ test('4. V5.2 THREE.AnimationMixer Faded-Out LoopOnce Crossfade Guard (Equip_Wea
     ngPrep._persist();
     ngPrep.destroy();
 
-    const ngGame = new InfinityBladeGame({
+    const ngGame = new EbbGame({
       canvas: hNg.canvas,
       uiRoot: hNg.uiRoot,
       storageBackend: ngStorage,

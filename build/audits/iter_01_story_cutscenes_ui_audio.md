@@ -4,7 +4,7 @@
 **Benchmark Plates Inspected**:
 - `docs/reference_standards/gold_04_cutscene_throne_and_ui.jpg` (Lantern astronomical ring arch, elevated dais the Keeper raising glowing cyan *Dead Reckoning*, foreground Renn silhouette, and **regal dark-obsidian tapered subtitle ribbon with champagne-gold/cyan diamond filigree rules**)
 - `docs/reference_standards/gold_01_combat_finisher_flourish.jpg` (Heroic combat readability, dual white-gold/cyan slash arc, unobstructed viewport framing)
-- 2010 UE3 Reference Frames (`step_315_shot_1_keeper_1155s.png`, `step_315_shot_2_char_1345s.png`, `step_177_shot_1_combat_378s.png`, `step_246_shot_2_magic_rune_2.png`, `step_356_shot_1_ib1_approach_332s.png`, `step_356_shot_2_ib1_courtyard_337s.png`)
+- 2010 UE3 Reference Frames (`step_315_shot_1_keeper_1155s.png`, `step_315_shot_2_char_1345s.png`, `step_177_shot_1_combat_378s.png`, `step_246_shot_2_magic_rune_2.png`, `step_356_shot_1_game_approach_332s.png`, `step_356_shot_2_game_courtyard_337s.png`)
 
 ---
 

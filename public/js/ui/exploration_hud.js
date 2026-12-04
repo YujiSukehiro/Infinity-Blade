@@ -37,7 +37,7 @@ this._lastHubSig="";
 this._lastGuidedSig="";
 this._lastInspectSig="";
 this._skipNextSyncInRender=false;
-this.state={nodeId:"NODE_01",nodeName:"The Shingle",gold:0,level:1,unspentStatPoints:0,potions:1,skeletonKeys:0,ownsInfinityBlade:false,isWalkingRail:false,activeVantageId:"entry",activeGuidedPoi:null,vantageTargets:[],pathTargets:[],lootTargets:[],foePreview:null,};
+this.state={nodeId:"NODE_01",nodeName:"The Shingle",gold:0,level:1,unspentStatPoints:0,potions:1,skeletonKeys:0,ownsRelic:false,isWalkingRail:false,activeVantageId:"entry",activeGuidedPoi:null,vantageTargets:[],pathTargets:[],lootTargets:[],foePreview:null,};
 }
 mount(parent){this.el=parent.ownerDocument.createElement("section");
 this.el.className="ib-screen ib-exploration-screen is-hidden";
@@ -414,7 +414,7 @@ if(loot.kind==="chest"){if(isOrnateChest){badgeText=isKeyLocked
 }
 }else if(loot.kind==="key"){badgeText=`🗝️ ${loot.label || "SKELETON KEY"}`;
 }else if(loot.kind==="potion"){badgeText=`✦ ${loot.label || "HEALTH VIAL"}`;
-}else if(loot.kind==="tide_door"){badgeText=this.state.ownsInfinityBlade
+}else if(loot.kind==="tide_door"){badgeText=this.state.ownsRelic
 ?"⛩️ INSERT DEAD RECKONING"
 :"⛩️ TIDE DOOR KEYWAY";
 }else{badgeText=`✦ ${loot.label || "GOLD BAG"}`;

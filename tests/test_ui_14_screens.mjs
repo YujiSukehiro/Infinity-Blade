@@ -10,8 +10,8 @@ import fs from "node:fs";
 import {
   WebAudioMixer,
   SoundEngine,
-  IB1_MUSIC_TRACKS,
-  IB1_SFX_MANIFEST,
+  GAME_MUSIC_TRACKS,
+  GAME_SFX_MANIFEST,
   AMBIENCE_BASE_GAIN,
   FOOTSTEP_BASE_GAIN,
   VOICE_DUCK_GAIN,
@@ -19,8 +19,8 @@ import {
   VOICE_DUCK_RELEASE_SEC,
   SHIELD_FOLEY_PROFILES,
   FOOTSTEP_SURFACE_PROFILES,
-  resolveIB1MusicTrack,
-  resolveIB1AmbienceZone,
+  resolveGameMusicTrack,
+  resolveGameAmbienceZone,
 } from "../public/js/audio/sound_engine.js";
 import {
   UIManager,
@@ -264,19 +264,19 @@ function createMockDoc() {
 }
 
 test("1. WebAudioMixer maps canonical Ebbsworn Tracks 01-11, zone ambience & novelty weapon SFX", async () => {
-  assert.equal(Object.keys(IB1_MUSIC_TRACKS).length, 11);
-  assert.equal(resolveIB1MusicTrack({ screen: "TITLE" }), "track_02");
-  assert.equal(resolveIB1MusicTrack({ screen: "COMBAT", nodeId: "NODE_01" }), "track_03");
-  assert.equal(resolveIB1MusicTrack({ screen: "COMBAT", foeId: "titan_07" }), "track_11");
-  assert.equal(resolveIB1MusicTrack({ screen: "COMBAT", foeId: "titan_25" }), "track_08");
-  assert.equal(resolveIB1MusicTrack({ screen: "EXPLORATION", nodeId: "NODE_14A" }), "track_07");
+  assert.equal(Object.keys(GAME_MUSIC_TRACKS).length, 11);
+  assert.equal(resolveGameMusicTrack({ screen: "TITLE" }), "track_02");
+  assert.equal(resolveGameMusicTrack({ screen: "COMBAT", nodeId: "NODE_01" }), "track_03");
+  assert.equal(resolveGameMusicTrack({ screen: "COMBAT", foeId: "titan_07" }), "track_11");
+  assert.equal(resolveGameMusicTrack({ screen: "COMBAT", foeId: "titan_25" }), "track_08");
+  assert.equal(resolveGameMusicTrack({ screen: "EXPLORATION", nodeId: "NODE_14A" }), "track_07");
 
   const mixer = new WebAudioMixer();
   await mixer.unlockAudio();
   assert.ok(Math.abs(AMBIENCE_BASE_GAIN - 0.0631) < 0.002);
-  assert.equal(resolveIB1AmbienceZone({ nodeId: "NODE_02" }), "garrow_wind");
-  assert.equal(resolveIB1AmbienceZone({ nodeId: "NODE_15" }), "dungeon_braziers");
-  assert.equal(resolveIB1AmbienceZone({ nodeId: "NODE_11" }), "astral_hall");
+  assert.equal(resolveGameAmbienceZone({ nodeId: "NODE_02" }), "garrow_wind");
+  assert.equal(resolveGameAmbienceZone({ nodeId: "NODE_15" }), "dungeon_braziers");
+  assert.equal(resolveGameAmbienceZone({ nodeId: "NODE_11" }), "astral_hall");
   await mixer.playMusic("track_07");
   assert.equal(mixer.currentAmbienceZone, "dungeon_braziers");
   await mixer.playMusic("track_11");
@@ -290,7 +290,7 @@ test("1. WebAudioMixer maps canonical Ebbsworn Tracks 01-11, zone ambience & nov
   assert.equal(ibSwing.cueId, "infinity_blade_swing");
   const balloonHit = await mixer.playSFX("hit_flesh_armor", { weaponId: "wpn_30", pan: 0.4 });
   assert.equal(balloonHit.cueId, "balloon_of_war_squeak");
-  assert.ok(Object.keys(IB1_SFX_MANIFEST).length >= 33);
+  assert.ok(Object.keys(GAME_SFX_MANIFEST).length >= 33);
 });
 
 test("2. UIManager mounts all 14 Ebbsworn screens/views, Store badges, Arena 6-Foe PvP & Achievement Toasts", () => {
@@ -343,7 +343,7 @@ test("2. UIManager mounts all 14 Ebbsworn screens/views, Store badges, Arena 6-F
     gold: 514900,
     level: 25,
     unspentStatPoints: 2,
-    ownsInfinityBlade: true,
+    ownsRelic: true,
     lootTargets: [{ id: "ob_1", kind: "tide_door", screenX: 0.5, screenY: 0.6 }],
   });
   ui.showScreen(UI_SCREENS.EXPLORATION);
@@ -627,12 +627,12 @@ test("5. Cycle 11 Store / Inventory Live Stat-Delta Comparison Pills (+ATK/-SHD/
 
   // Direct unit check on computeItemStatDeltas across positive, negative, and even (=0) stats
   const wpnSteel = ITEMS_BY_ID.wpn_01; // +4 ATK
-  const wpnInfinity = ITEMS_BY_ID.wpn_43; // +200 ATK
+  const wpnRelic = ITEMS_BY_ID.wpn_43; // +200 ATK
   const wpnBronzeAxe = ITEMS_BY_ID.wpn_03; // +4 ATK (=0 vs wpn_01!)
   const shdWall = ITEMS_BY_ID.shd_14; // +50 SHD
   const shdGrummun = ITEMS_BY_ID.shd_03; // +8 SHD
 
-  const posDeltas = computeItemStatDeltas(wpnInfinity, wpnSteel);
+  const posDeltas = computeItemStatDeltas(wpnRelic, wpnSteel);
   assert.deepEqual(posDeltas, [{ key: "attack", label: "ATK", diff: 196, cls: "is-pos", text: "+196 ATK" }]);
 
   const evenDeltas = computeItemStatDeltas(wpnBronzeAxe, wpnSteel);
@@ -1541,7 +1541,7 @@ test("14. Cycle 20 Ebb-1 Tutorial Coaching Prompts (0 px² Overlap, >=2 Demo & B
   const stressMixer = new WebAudioMixer();
   for (let i = 1; i <= 11; i += 1) {
     const id = `track_${String(i).padStart(2, "0")}`;
-    stressMixer.bufferCache.set(IB1_MUSIC_TRACKS[id].url, mockAudioBuffer);
+    stressMixer.bufferCache.set(GAME_MUSIC_TRACKS[id].url, mockAudioBuffer);
   }
   stressMixer.ctx = {
     currentTime: 0,

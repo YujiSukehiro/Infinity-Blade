@@ -65,7 +65,7 @@
     let sharedLinenNormal = null;
 
     // Pure Physically-Based Material Upgrade — ZERO ghostly view-space Fresnel outlines!
-    function upgradeCinemaMaterial(srcMat, assetHint = "", infinityGlow = false) {
+    function upgradeCinemaMaterial(srcMat, assetHint = "", relicGlow = false) {
       if (!srcMat) {
         return new THREE.MeshPhysicalMaterial({ color: 0x9aa2ad, metalness: 0.85, roughness: 0.30 });
       }
@@ -124,7 +124,7 @@
         aoMapIntensity: ormMap ? 0.92 : 0.0,
         emissive: srcMat.emissive ? srcMat.emissive.clone() : new THREE.Color(0, 0, 0),
         emissiveMap: srcMat.emissiveMap || null,
-        emissiveIntensity: infinityGlow && hasEmissive ? 2.15 : hasEmissive ? 1.15 : 1.0,
+        emissiveIntensity: relicGlow && hasEmissive ? 2.15 : hasEmissive ? 1.15 : 1.0,
         metalness: metal,
         roughness: clamp(rough, 0.10, 1.0),
         side: srcMat.side ?? THREE.FrontSide,
@@ -169,7 +169,7 @@
         };
       }
 
-      if (infinityGlow && isWeapon && !hasEmissive) {
+      if (relicGlow && isWeapon && !hasEmissive) {
         phys.emissive = new THREE.Color(0x16b8ff);
         phys.emissiveIntensity = 0.35;
       }
@@ -790,8 +790,8 @@
         });
       }
 
-      async _loadGLTF(url, infinityGlow = false) {
-        const key = `${url}|glow:${infinityGlow ? 1 : 0}`;
+      async _loadGLTF(url, relicGlow = false) {
+        const key = `${url}|glow:${relicGlow ? 1 : 0}`;
         if (this.gltfCache.has(key)) return this.gltfCache.get(key);
         const gltf = await new Promise((resolve, reject) => {
           this.loader.load(url, resolve, undefined, reject);
@@ -803,9 +803,9 @@
               obj.geometry.setAttribute("uv1", obj.geometry.attributes.uv);
             }
             if (Array.isArray(obj.material)) {
-              obj.material = obj.material.map((m) => upgradeCinemaMaterial(m, url, infinityGlow));
+              obj.material = obj.material.map((m) => upgradeCinemaMaterial(m, url, relicGlow));
             } else {
-              obj.material = upgradeCinemaMaterial(obj.material, url, infinityGlow);
+              obj.material = upgradeCinemaMaterial(obj.material, url, relicGlow);
             }
             obj.castShadow = true;
             obj.receiveShadow = true;
@@ -861,7 +861,7 @@
       }
 
       async _spawnActor(spec) {
-        const bodyAsset = await this._loadGLTF(spec.body, Boolean(spec.infinityGlow));
+        const bodyAsset = await this._loadGLTF(spec.body, Boolean(spec.relicGlow));
         const rootObj = SkeletonUtils.clone(bodyAsset.scene);
         const boneByName = new Map();
         rootObj.traverse((o) => {
@@ -899,7 +899,7 @@
           return child;
         };
 
-        const wpnObj = await attachSlot("weapon", spec.wpn, Boolean(spec.infinityGlow));
+        const wpnObj = await attachSlot("weapon", spec.wpn, Boolean(spec.relicGlow));
         const shdObj = await attachSlot("shield", spec.shd, false);
         const offObj = await attachSlot("offhand", spec.off, false);
         const hlmObj = await attachSlot("helmet", spec.helm, false);

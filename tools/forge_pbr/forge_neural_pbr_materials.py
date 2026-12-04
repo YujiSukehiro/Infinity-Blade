@@ -765,7 +765,7 @@ def synthesize_source_canvas_for_spec(
         return base, nrm_pl, rgh_pl, ao_pl, "photogrammetry_2k_planks_flux2_vae"
 
     if spec.name == "mat_forged_steel":
-        arm = np.asarray(Image.open(AI_TEX_DIR / "ib1_ornate_armor_trim.jpg").convert("RGB"), dtype=np.uint8)
+        arm = np.asarray(Image.open(AI_TEX_DIR / "game_ornate_armor_trim.jpg").convert("RGB"), dtype=np.uint8)
         ah, aw, _ = arm.shape
         # Extract clean hammered steel sub-plates (avoiding vertical seam bars & single big gash)
         steel_a = arm[int(ah * 0.155) : int(ah * 0.272), int(aw * 0.275) : int(aw * 0.485)]
@@ -783,7 +783,7 @@ def synthesize_source_canvas_for_spec(
         return base, nrm_pl, None, None, "flux2_circular_vae_forged_steel"
 
     if spec.name == "mat_damascene_steel":
-        arm = np.asarray(Image.open(AI_TEX_DIR / "ib1_ornate_armor_trim.jpg").convert("RGB"), dtype=np.uint8)
+        arm = np.asarray(Image.open(AI_TEX_DIR / "game_ornate_armor_trim.jpg").convert("RGB"), dtype=np.uint8)
         ah, aw, _ = arm.shape
         steel_crop = arm[int(ah * 0.148) : int(ah * 0.278), int(aw * 0.265) : int(aw * 0.735)]
         quilted_steel = efros_freeman_toroidal_quilt(steel_crop, out_size=1024, tile_size=128, overlap=32, seed=spec.seed).astype(np.float32)
@@ -838,7 +838,7 @@ def synthesize_source_canvas_for_spec(
         return base, None, None, None, "flux2_circular_vae_obsidian"
 
     if spec.name == "mat_weathered_bronze":
-        bull = np.asarray(Image.open(AI_TEX_DIR / "ib1_bull_gate_relief.jpg").convert("RGB"), dtype=np.uint8)
+        bull = np.asarray(Image.open(AI_TEX_DIR / "game_bull_gate_relief.jpg").convert("RGB"), dtype=np.uint8)
         bh, bw_i, _ = bull.shape
         # Extract photorealistic tarnished cast-bronze & verdigris door relief panels
         panel_l = bull[int(bh * 0.52) : int(bh * 0.90), int(bw_i * 0.18) : int(bw_i * 0.46)]
@@ -847,7 +847,7 @@ def synthesize_source_canvas_for_spec(
         return base, None, None, None, "flux2_circular_vae_weathered_bronze"
 
     if spec.name == "mat_aged_leather_mail":
-        arm = np.asarray(Image.open(AI_TEX_DIR / "ib1_ornate_armor_trim.jpg").convert("RGB"), dtype=np.uint8)
+        arm = np.asarray(Image.open(AI_TEX_DIR / "game_ornate_armor_trim.jpg").convert("RGB"), dtype=np.uint8)
         ah, aw, _ = arm.shape
         # Scarred dark-umber saddle leather hide between belt buckles
         leather_crop = arm[int(ah * 0.598) : int(ah * 0.686), int(aw * 0.385) : int(aw * 0.755)]

@@ -23,7 +23,7 @@
       "hasController": true,
       "controllerScriptURL": "https://127.0.0.1:61853/sw.js",
       "cacheKeys": [
-        "infinity-blade-ib1-pwa-v47"
+        "ebbsworn-pwa-v47"
       ]
     },
     "installStatus": {
@@ -37,7 +37,7 @@
       "installedBytes": 470240191,
       "totalBytes": 470240191,
       "percent": 100,
-      "packVersion": "ib1-ondevice-8878a38b26fa",
+      "packVersion": "ebb-ondevice-8878a38b26fa",
       "deviceHits": 0,
       "networkFetches": 41
     },

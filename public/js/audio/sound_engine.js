@@ -8,9 +8,9 @@
 export {
   WebAudioMixer,
   WebAudioMixer as SoundEngine,
-  IB1_MUSIC_TRACKS,
-  IB1_SFX_MANIFEST,
-  IB1_AMBIENCE_ZONES,
+  GAME_MUSIC_TRACKS,
+  GAME_SFX_MANIFEST,
+  GAME_AMBIENCE_ZONES,
   AMBIENCE_BASE_GAIN,
   AMBIENCE_COMBAT_DUCK_GAIN,
   FOOTSTEP_BASE_GAIN,
@@ -36,6 +36,6 @@ export {
   resolvePlayerWeaponAudio,
   resolveFoeActionAudio,
   resolveEquipFoleyCue,
-  resolveIB1MusicTrack,
-  resolveIB1AmbienceZone,
+  resolveGameMusicTrack,
+  resolveGameAmbienceZone,
 } from "./webaudio_mixer.js";

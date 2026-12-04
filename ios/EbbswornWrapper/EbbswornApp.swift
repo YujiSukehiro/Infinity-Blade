@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct InfinityBladeApp: App {
+struct EbbswornApp: App {
     var body: some Scene {
         WindowGroup {
             GameWebViewContainer()

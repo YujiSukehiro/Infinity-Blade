@@ -10,7 +10,7 @@ import {
   NEXTGEN_VOICE_PIPELINE_V44,
 } from "../public/js/audio/character_audio_profiles.js";
 import { COMBAT_VOCALS_CATALOG } from "../public/js/audio/combat_vocals.js";
-import { IB1_SFX_MANIFEST, WebAudioMixer } from "../public/js/audio/webaudio_mixer.js";
+import { GAME_SFX_MANIFEST, WebAudioMixer } from "../public/js/audio/webaudio_mixer.js";
 import {
   CUTSCENES,
   VOICE_LINES,
@@ -63,11 +63,11 @@ test("1. Expressive v45 neural weight checkpoints, pure-neural zero-oscillator h
   const mixer = new WebAudioMixer();
   assert.equal(mixer.zoneConvolver, null, "WebAudioMixer.zoneConvolver must remain null");
 
-  assert.equal(Object.keys(IB1_SFX_MANIFEST).length, 112);
-  for (const [cueId, spec] of Object.entries(IB1_SFX_MANIFEST)) {
+  assert.equal(Object.keys(GAME_SFX_MANIFEST).length, 112);
+  for (const [cueId, spec] of Object.entries(GAME_SFX_MANIFEST)) {
     assert.ok(
       spec.pitchVar >= 0 && spec.pitchVar <= 0.035,
-      `IB1_SFX_MANIFEST.${cueId} pitchVar=${spec.pitchVar} exceeds formant-safe 0.035 ceiling`
+      `GAME_SFX_MANIFEST.${cueId} pitchVar=${spec.pitchVar} exceeds formant-safe 0.035 ceiling`
     );
   }
   for (const [cueId, spec] of Object.entries(COMBAT_VOCALS_CATALOG)) {

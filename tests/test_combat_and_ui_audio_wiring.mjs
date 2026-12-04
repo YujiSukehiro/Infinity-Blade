@@ -15,7 +15,7 @@ import {
   resolveFoeVocalArchetype,
 } from "../public/js/audio/combat_vocals.js";
 import {
-  IB1_SFX_MANIFEST,
+  GAME_SFX_MANIFEST,
   SIDECHAIN_ATTACK_SEC,
   SIDECHAIN_DUCK_GAIN,
   WebAudioMixer,
@@ -93,7 +93,7 @@ test("1. Cycle 41 Pure Direct WebAudioMixer: zoneConvolver === null, gentle 0.78
 });
 
 test("2. Distinct Weapon Classes, Elemental Overlays & Wrecker Archetypes resolve to distinct neural .m4a files on disk", () => {
-  assert.equal(Object.keys(IB1_SFX_MANIFEST).length, 112, "Expected exact 112 SFX cues in IB1_SFX_MANIFEST");
+  assert.equal(Object.keys(GAME_SFX_MANIFEST).length, 112, "Expected exact 112 SFX cues in GAME_SFX_MANIFEST");
   assert.equal(Object.keys(COMBAT_VOCALS_CATALOG).length, 44, "Expected exact 44 combat vocal cues");
 
   for (const cueId of Object.keys(BESPOKE_WEAPON_AND_FOE_FOLEY_CUES)) {
@@ -135,7 +135,7 @@ test("2. Distinct Weapon Classes, Elemental Overlays & Wrecker Archetypes resolv
   assert.ok(observedClasses.has("LIGHT_AGILE"));
   assert.ok(observedClasses.has("STANDARD_SWORD"));
   assert.ok(observedClasses.has("HEAVY_CRUSH"));
-  assert.ok(observedClasses.has("INFINITY_RELIC"));
+  assert.ok(observedClasses.has("KEY_RELIC"));
 
   // Verify Wrecker archetypes resolve to distinct swings, player-hit impacts & vocal archetypes
   const keeper = resolveFoeActionAudio("titan_07", { isHeavy: true });

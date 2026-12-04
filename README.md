@@ -31,7 +31,7 @@ npm run serve
 
 ## 3. Native iOS app
 
-An Xcode project that wraps `public/` in a `WKWebView` lives in `ios/InfinityBladeWrapper/`; setup is in `ios/InfinityBladeWrapper/README_XCODE.md`. It signs with a free (`$0.00`) Apple ID Personal Team. `npm run sim:ios` builds and launches it in the iOS Simulator.
+An Xcode project that wraps `public/` in a `WKWebView` lives in `ios/EbbswornWrapper/`; setup is in `ios/EbbswornWrapper/README_XCODE.md`. It signs with a free (`$0.00`) Apple ID Personal Team. `npm run sim:ios` builds and launches it in the iOS Simulator.
 
 ## 4. Controls
 

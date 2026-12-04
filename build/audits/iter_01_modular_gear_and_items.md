@@ -36,7 +36,7 @@
     - **Weapon** is stowed at `localTranslations = [-0.14, 0.28, -0.18]` (`-0.1800m` behind `ChestMount`), which is **`1.05 cm` inside** `ashen_knight`'s spinal armor and **`3.74 cm` inside** `armored_paladin`'s spinal ridge!
     - **Shield** is stowed at `localTranslations = [0.02, 0.12, -0.23]` with `rotY(π)` (so interior straps reach `-0.23 + 0.024 = -0.206m`), clipping **`1.14 cm` inside** `armored_paladin`'s back plate!
 - **Exact Fix Spec**:
-  - Place stowed **Weapon** at `[-0.12, 0.26, -0.232]` (flush behind spinal plate, diagonal hilt above right shoulder at `-2.52 rad`) and stowed **Shield** at `[0.02, 0.11, -0.272]` (layered `4.0 cm` behind the stowed blade so the sword rests cleanly between Renn's back plate and his stowed shield, matching `step_356_shot_2_ib1_courtyard_337s.png` with `0.0 mm` interpenetration across all 9 armors!).
+  - Place stowed **Weapon** at `[-0.12, 0.26, -0.232]` (flush behind spinal plate, diagonal hilt above right shoulder at `-2.52 rad`) and stowed **Shield** at `[0.02, 0.11, -0.272]` (layered `4.0 cm` behind the stowed blade so the sword rests cleanly between Renn's back plate and his stowed shield, matching `step_356_shot_2_game_courtyard_337s.png` with `0.0 mm` interpenetration across all 9 armors!).
 
 ### 2.3 Critical Finding B — `WeaponMountR` Fist-to-Crossguard Offset (`12.5 cm` Choke Gap) & Weapon Outliers
 - **Measured Geometry**:

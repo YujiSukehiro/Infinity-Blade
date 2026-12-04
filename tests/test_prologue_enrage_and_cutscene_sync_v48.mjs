@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  InfinityBladeGame,
+  EbbGame,
   PROLOGUE_ENRAGE_OVERDRIVE_CHAIN,
   compileCutsceneForUI,
   resolveEnemySwingTrajectory,
@@ -284,7 +284,7 @@ function chooseParryDir(swing) {
 
 test('1. Landing 2 real parry counter-hits in NODE_00 triggers Playable Shingle Reeve Enrage Overdrive, shatters shield, disarms Renn at 1 HP, and launches SCENE_01B_BOARDING', async () => {
   const { canvas, uiRoot } = createMockDOM();
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),
@@ -424,7 +424,7 @@ test('1. Landing 2 real parry counter-hits in NODE_00 triggers Playable Shingle 
 test('2. God-tier player dodging first 2 enraged swings still gets overwhelmed & disarmed on Swing 3 (<=5.5s), while pre-enrage NODE_00 defeat preserves Spring Tide contract', async () => {
   // Part A: Pre-enrage lethal hit in NODE_00 still triggers BATTLE_DEFEAT (Spring Tide -1 contract)
   const { canvas: cPre, uiRoot: uPre } = createMockDOM();
-  const preGame = new InfinityBladeGame({
+  const preGame = new EbbGame({
     canvas: cPre,
     uiRoot: uPre,
     storageBackend: makeMemoryStorage(),
@@ -439,7 +439,7 @@ test('2. God-tier player dodging first 2 enraged swings still gets overwhelmed &
 
   // Part B: God-tier player dodges Swing 1 & Swing 2 -> Unstoppable Disarm Cleave on Swing 3 still disarms at 1 HP!
   const { canvas, uiRoot } = createMockDOM();
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),

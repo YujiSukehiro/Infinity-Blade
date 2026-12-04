@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { COMBAT_VOCALS_CATALOG } from "../public/js/audio/combat_vocals.js";
-import { IB1_MUSIC_TRACKS, IB1_SFX_MANIFEST } from "../public/js/audio/webaudio_mixer.js";
+import { GAME_MUSIC_TRACKS, GAME_SFX_MANIFEST } from "../public/js/audio/webaudio_mixer.js";
 import {
   CUTSCENES,
   VOICE_LINES,
@@ -115,7 +115,7 @@ test("3. Veo 3.1 Soundstage SFX, Combat Vocals, Campaign VO & Music Stems meet t
   for (const row of report.sfxAndVocals) {
     assert.ok(row.postAacMaxAbsSample <= 0.78, `${row.file} post-AAC peak ${row.postAacMaxAbsSample} > 0.78`);
     const stem = path.basename(row.file, ".m4a");
-    assert.ok(IB1_SFX_MANIFEST[stem], `Mastered SFX ${stem} missing from IB1_SFX_MANIFEST`);
+    assert.ok(GAME_SFX_MANIFEST[stem], `Mastered SFX ${stem} missing from GAME_SFX_MANIFEST`);
     if (!stem.startsWith("vox_")) {
       assert.equal(row.speechBleed?.hasSpeechBleed, false, `Pure SFX ${row.file} has speech bleed!`);
     }
@@ -136,7 +136,7 @@ test("3. Veo 3.1 Soundstage SFX, Combat Vocals, Campaign VO & Music Stems meet t
     assert.ok(row.pcmDurationSec >= 15.5, `${row.file} duration ${row.pcmDurationSec}s < 15.5s`);
     assert.equal(row.antiScreech?.isClean, true, `${row.file} failed anti-screech check`);
     const stem = path.basename(row.file, ".m4a");
-    assert.ok(IB1_MUSIC_TRACKS[stem], `Mastered music ${stem} missing from IB1_MUSIC_TRACKS`);
+    assert.ok(GAME_MUSIC_TRACKS[stem], `Mastered music ${stem} missing from GAME_MUSIC_TRACKS`);
     assert.ok(fs.existsSync(path.join(MUSIC_DIR, row.file)));
   }
 

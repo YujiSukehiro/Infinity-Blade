@@ -1,11 +1,11 @@
 import {Vec3,Quat,SpringDamper1D,clamp,lerp,intersectRaySphere} from './engine/math.js';
 import {GLTFInstance,uploadParsedGLB} from './engine/gltf_loader.js';
 import {CAMERA_STATES,CameraChoreographer} from './engine/camera_rails.js';
-import {InfinityBladeRenderer} from './engine/renderer_pbr.js';
+import {EbbRenderer} from './engine/renderer_pbr.js';
 import {deviceAssetStore} from './engine/device_asset_store.js';
 import {UIManager,UI_SCREENS} from './ui/ui_manager.js';
 import {CINEMA_AUDIO_TRANSITIONS,CUTSCENE_VO_TAIL_MARGIN_SEC,VEO_CINEMA_BEAT_DURATIONS,buildVeoAlignedLines,hasNativeCinemaAudio,resolveCinemaVideoSceneId} from './ui/cutscene_player.js';
-import {WebAudioMixer,resolveIB1AmbienceZone,resolveIB1MusicTrack,resolveEquipFoleyCue} from './audio/webaudio_mixer.js';
+import {WebAudioMixer,resolveGameAmbienceZone,resolveGameMusicTrack,resolveEquipFoleyCue} from './audio/webaudio_mixer.js';
 import {ALL_ITEMS,ITEMS_BY_ID,getEffectiveItemSpec,isItemUnlockedInStore,} from './data/items_db.js';
 import {getRingAvailableSpells} from './data/spells_db.js';
 import {getFoeById,STAB_SOCKETS} from './data/enemies_db.js';
@@ -551,7 +551,7 @@ upper==='DARK'
 return null;
 }
 function resolveTrailPaletteKey(weaponSpec){if(!weaponSpec)return 'physical';
-if(weaponSpec.id==='wpn_43')return 'infinity';
+if(weaponSpec.id==='wpn_43')return 'relic';
 if(weaponSpec.id==='wpn_20'||weaponSpec.id==='wpn_30')return 'rainbow';
 const elemType=weaponSpec.element?.type?String(weaponSpec.element.type).toLowerCase():null;
 if(elemType&&['fire','ice','shock','poison','light','dark','drain'].includes(elemType)){return elemType;
@@ -594,7 +594,7 @@ const dz=faceTarget[2]-fromPos[2];
 if(Math.hypot(dx,dz)<1e-5)return 0;
 return Math.atan2(dx,dz);
 }
-export class InfinityBladeGame{constructor({canvas=null,uiRoot=null,storageBackend=null,renderer=null,audio=null,gamepadProvider=null,rng=Math.random,}={}){this.canvas=canvas;
+export class EbbGame{constructor({canvas=null,uiRoot=null,storageBackend=null,renderer=null,audio=null,gamepadProvider=null,rng=Math.random,}={}){this.canvas=canvas;
 this.uiRoot=uiRoot;
 this.rng=rng;
 this.saveSystem=new SaveSystem(storageBackend);
@@ -605,7 +605,7 @@ syncSaveSlotState(this.slot);
 this._loadCareerStatsForSlot(this.activeSlotIndex,this.slot);
 this.audio=audio||new WebAudioMixer({musicVolume:this.settings.musicVolume,sfxVolume:this.settings.sfxVolume,voVolume:this.settings.voiceVolume,});
 if(renderer){this.renderer=renderer;
-}else if(canvas&&typeof canvas.getContext==='function'){try{this.renderer=new InfinityBladeRenderer(canvas,{maxDpr:2.0});
+}else if(canvas&&typeof canvas.getContext==='function'){try{this.renderer=new EbbRenderer(canvas,{maxDpr:2.0});
 }catch{this.renderer=new HeadlessSceneRenderer(canvas.width||960,canvas.height||540);
 }
 }else{this.renderer=new HeadlessSceneRenderer(960,540);
@@ -1575,10 +1575,10 @@ equipItem(this.slot,'rng_05');
 }
 this._persist();
 await this.enterNode('NODE_01',{autoEngage:true,skipIntro:true});
-}else if(autostart==='throne'){this._grantDebugEndgameKit({withInfinityBlade:false});
+}else if(autostart==='throne'){this._grantDebugEndgameKit({withRelic:false});
 this.slot.currentNodeId='NODE_11';
 await this.enterNode('NODE_11',{autoEngage:true,skipIntro:true});
-}else if(autostart==='root_vault'){this._grantDebugEndgameKit({withInfinityBlade:true});
+}else if(autostart==='root_vault'){this._grantDebugEndgameKit({withRelic:true});
 this.slot.tideDoorOpen=true;
 this.slot.throatBossesCleared={tallywife:true,windlass:true,briner:true};
 this.slot.currentNodeId='NODE_18';
@@ -1587,7 +1587,7 @@ await this.enterNode('NODE_18',{autoEngage:true,skipIntro:true});
 }
 this.slot.gold=Math.max(this.slot.gold,600_000);
 this.slot.defeatedKeeper=true;
-this.slot.infinityBladeStoreUnlocked=true;
+this.slot.relicStoreUnlocked=true;
 this.slot.unlockFlags.defeatedKeeper=true;
 this._persist();
 await this.enterNode('NODE_01',{autoEngage:false,skipWalk:true});
@@ -1636,14 +1636,14 @@ syncSaveSlotState(s);
 s.careerStats=normalizeCareerStats({},s);
 return s;
 }
-_grantDebugEndgameKit({withInfinityBlade=false}={}){if(!this.slot.prologueCompleted){completePrologueNormal(this.slot,this._getWorldEnchantmentTiers());
+_grantDebugEndgameKit({withRelic=false}={}){if(!this.slot.prologueCompleted){completePrologueNormal(this.slot,this._getWorldEnchantmentTiers());
 }
 const items=['wpn_10','shd_14','hlm_18','arm_06','rng_13'];
-if(withInfinityBlade)items.push('wpn_43','shd_25','rng_17','wpn_44');
+if(withRelic)items.push('wpn_43','shd_25','rng_17','wpn_44');
 for(const id of items){grantFreeItemDrop(this.slot,id);
 }
-equipItem(this.slot,withInfinityBlade?'wpn_43':'wpn_10');
-equipItem(this.slot,withInfinityBlade?'shd_25':'shd_14');
+equipItem(this.slot,withRelic?'wpn_43':'wpn_10');
+equipItem(this.slot,withRelic?'shd_25':'shd_14');
 equipItem(this.slot,'hlm_18');
 equipItem(this.slot,'arm_06',{fullHealOnArmorChange:true});
 equipItem(this.slot,'rng_13');
@@ -2038,7 +2038,7 @@ const isNativeCinema=hasNativeCinemaAudio(compiled);
 if(isNativeCinema){const cid=resolveCinemaVideoSceneId(compiled?.id);
 const trans=cid?CINEMA_AUDIO_TRANSITIONS[cid]:null;
 const sceneNodeId=CUTSCENES[cid]?.nodeId||this.slot?.currentNodeId||'NODE_01';
-const keepZone=resolveIB1AmbienceZone({zone:trans?.nextZone||null,nodeId:sceneNodeId});
+const keepZone=resolveGameAmbienceZone({zone:trans?.nextZone||null,nodeId:sceneNodeId});
 this.audio?.setCombatMixState?.(false,0.25);
 this.audio?.setAmbienceZone?.(keepZone,{fadeSec:0.25});
 if(this.audio?.currentTrackId){this.audio.stopMusic(trans?.headFadeSec??0.25);
@@ -2529,7 +2529,7 @@ const totalPotions=(this.slot.potions?.full||0)+(this.slot.potions?.small||0);
 const hudWalkingRail=Boolean(this._activeGuidedWalk||
 (cam?.isWalkingRail&&(this._rafId!==null||(cam.railProgress>0&&cam.railProgress<1.0)))
 );
-this.ui.explorationHUD.update({nodeId:node.id,nodeName:node.name,gold:this.slot.gold,level:this.slot.level,unspentStatPoints:this.slot.unspentSkillPoints,potions:totalPotions,skeletonKeys:getSkeletonKeyCount(this.slot),ownsInfinityBlade:Boolean(this.slot.itemProgress?.wpn_43?.owned),isWalkingRail:hudWalkingRail,activeVantageId:this._activeVantageId||'entry',activeGuidedPoi:this._activeGuidedWalk
+this.ui.explorationHUD.update({nodeId:node.id,nodeName:node.name,gold:this.slot.gold,level:this.slot.level,unspentStatPoints:this.slot.unspentSkillPoints,potions:totalPotions,skeletonKeys:getSkeletonKeyCount(this.slot),ownsRelic:Boolean(this.slot.itemProgress?.wpn_43?.owned),isWalkingRail:hudWalkingRail,activeVantageId:this._activeVantageId||'entry',activeGuidedPoi:this._activeGuidedWalk
 ?{id:this._activeGuidedWalk.id,category:this._activeGuidedWalk.category,label:this._activeGuidedWalk.label,progress:clamp(cam?.railProgress??0,0,1),}
 :null,vantageTargets,pathTargets,lootTargets,foePreview,});
 }
@@ -3060,7 +3060,7 @@ playBestClip(hero,[deflectClip,'Slash_L2R'],{loop:false,speed:1.35*wpnWeightDef.
 playBestClip(foe,['Block_Impact_Light','Block_Impact','Parry_Deflect'],{loop:false,speed:1.15,restart:true,});
 this.audio.playSFX('parry_clang',{pitchScale:wpnWeightDef.sfxPitchScale,weaponId:wpnId});
 this.renderer.vfx.spawnParrySparks(contactPos,[0,1,0],26);
-if(wpnWeightDef.specialFeedback==='INFINITY_AEGIS'){this.renderer.vfx.spawnElementalBurst(contactPos,'infinity');
+if(wpnWeightDef.specialFeedback==='RELIC_AEGIS'){this.renderer.vfx.spawnElementalBurst(contactPos,'relic');
 }
 this.renderer.triggerContactFlash(contactPos);
 this.ui?.combatHUD.showCallout('Deflected!','silver');
@@ -3093,13 +3093,13 @@ break;
 case 'BANNER_CALLOUT':{const b=evt.banner||'';
 const wpnWeightBanner=resolveWeaponWeightProfile(ITEMS_BY_ID[wpnId]);
 let tone='gold';
-if(b.includes('Parry!')){tone=wpnWeightBanner.specialFeedback==='INFINITY_AEGIS'?'cyan':'silver';
+if(b.includes('Parry!')){tone=wpnWeightBanner.specialFeedback==='RELIC_AEGIS'?'cyan':'silver';
 this.audio.playSFX('parry_clang',{pitchScale:wpnWeightBanner.sfxPitchScale,weaponId:wpnId,});
 playBestClip(hero,resolveParryClipCandidates(evt),{loop:false,speed:1.20,restart:true});
-const isInfParry=wpnWeightBanner.specialFeedback==='INFINITY_AEGIS';
+const isInfParry=wpnWeightBanner.specialFeedback==='RELIC_AEGIS';
 this.renderer.vfx.spawnParrySparks(contactPos,[0,1,0],isInfParry?60:52,{clashRing:true,ringRadius:1.35,accent:isInfParry?'cyan':'gold'}
 );
-if(isInfParry){this.renderer.vfx.spawnElementalBurst(contactPos,'infinity');
+if(isInfParry){this.renderer.vfx.spawnElementalBurst(contactPos,'relic');
 }
 this.renderer.triggerContactFlash(contactPos);
 this.renderer.camera.setState(CAMERA_STATES.PARRY_SUCCESS);
@@ -3107,13 +3107,13 @@ this.renderer?.camera?.triggerImpactPunch?.({kind:'PARRY_SUCCESS',slashVector:[e
 }else if(b.includes('Parry Break')){tone='gold';
 this.audio?.playSFX?.('parry_perfect_ring',{pitchScale:wpnWeightBanner.sfxPitchScale,weaponId:wpnId,});
 this.audio.playSFX('parry_break_chord',{pitchScale:wpnWeightBanner.sfxPitchScale,weaponId:wpnId,});
-const isInfBreak=wpnWeightBanner.specialFeedback==='INFINITY_AEGIS';
+const isInfBreak=wpnWeightBanner.specialFeedback==='RELIC_AEGIS';
 this.renderer.vfx.spawnParrySparks(contactPos,[0,1,0],isInfBreak?72:64,{clashRing:true,ringRadius:1.85,accent:isInfBreak?'cyan':'gold'}
 );
 const breakGround=[contactPos[0],(foe?.position?.[1]??0)+0.03,contactPos[2]];
 this._groundShockwavesTriggered+=1;
 this.renderer?.vfx?.spawnGroundShockwave?.(breakGround,{radius:1.75,color:isInfBreak?[0.25,0.92,1.0]:[1.0,0.84,0.38],count:30,});
-if(isInfBreak){this.renderer.vfx.spawnElementalBurst(contactPos,'infinity');
+if(isInfBreak){this.renderer.vfx.spawnElementalBurst(contactPos,'relic');
 }
 this.renderer.triggerContactFlash(contactPos);
 this.renderer.camera.setState(CAMERA_STATES.PARRY_BREAK);
@@ -3283,7 +3283,7 @@ this.audio?.playCombatVocal?.(isFinisher||isRiposte?'HERO_HEAVY_ATTACK':'HERO_AT
 this.audio?.playCombatVocal?.(isHeavyFoeRecoil?'FOE_STAGGER':'FOE_HIT',{foeId:dbFoe?.id,rigClass:dbFoe?.rigClass}
 );
 this.renderer.vfx.spawnBloodAndArmorHit(apexContactPos,[pan,0.2,-1],tierRank);
-if(wpnWeight.specialFeedback==='INFINITY_AEGIS'){this.renderer.vfx.spawnElementalBurst(apexContactPos,'infinity');
+if(wpnWeight.specialFeedback==='RELIC_AEGIS'){this.renderer.vfx.spawnElementalBurst(apexContactPos,'relic');
 }else if(wpnWeight.specialFeedback==='BALLOON_BOUNCE'){this.renderer.vfx.spawnElementalBurst(apexContactPos,'rainbow');
 if(this.foeLungeSpring)this.foeLungeSpring.vel-=0.85;
 if(isFinisher)this.ui?.combatHUD.showCallout('SQUEAK!','cyan');
@@ -3294,10 +3294,10 @@ this.renderer?.vfx?.spawnGroundShockwave?.(pokeGround,{radius:isFinisher?1.80:1.
 }
 if(finSpec){this.gamepad?.triggerRumble?.('COMBO_FINISHER',tierRank>=3?1.15:tierRank===2?1.0:0.85
 );
-this.renderer.vfx.spawnParrySparks(apexContactPos,[pan,0.35,0.85],finSpec.sparkCount??escalation.sparkCount,{clashRing:true,minBurstCount:tierRank>=3?72:tierRank===2?60:52,ringRadius:tierRank>=3?1.95:tierRank===2?1.62:1.38,accent:wpnWeight.specialFeedback==='INFINITY_AEGIS'?'cyan':'gold',}
+this.renderer.vfx.spawnParrySparks(apexContactPos,[pan,0.35,0.85],finSpec.sparkCount??escalation.sparkCount,{clashRing:true,minBurstCount:tierRank>=3?72:tierRank===2?60:52,ringRadius:tierRank>=3?1.95:tierRank===2?1.62:1.38,accent:wpnWeight.specialFeedback==='RELIC_AEGIS'?'cyan':'gold',}
 );
 this.renderer.triggerContactFlash(apexContactPos);
-if(tierRank>=3){this.renderer.vfx.spawnElementalBurst(apexContactPos,evt.damage.weaponElement||'infinity');
+if(tierRank>=3){this.renderer.vfx.spawnElementalBurst(apexContactPos,evt.damage.weaponElement||'relic');
 }
 if(tierRank>=2){const groundPos=[apexContactPos[0],(foe?.position?.[1]??0)+0.03,apexContactPos[2]];
 this._groundShockwavesTriggered+=1;
@@ -5331,7 +5331,7 @@ Boolean(n.querySelector?.('.ib-blue-path-ring'))
 );
 if(pathBadges.length>0){const targetBadge=pathBadges[this._gamepadExplorePathIndex%pathBadges.length];
 this._activateGamepadDOMTarget(targetBadge);
-}else{const links=getAvailableOutgoingLinks(this.slot.currentNodeId,{tideDoorOpen:Boolean(this.slot.tideDoorOpen),ownsInfinityBlade:Boolean(this.slot.itemProgress?.wpn_43?.owned),});
+}else{const links=getAvailableOutgoingLinks(this.slot.currentNodeId,{tideDoorOpen:Boolean(this.slot.tideDoorOpen),ownsRelic:Boolean(this.slot.itemProgress?.wpn_43?.owned),});
 if(links[0]?.targetNodeId){this.ui?.emit?.('SELECT_PATH_NODE',{targetNodeId:links[0].targetNodeId,poiGuided:true,});
 }
 }
@@ -5732,7 +5732,7 @@ const foeElem=this.combatFSM.foe.elementalType;
 const foePalette=isUnblockableSw
 ?'crimson_crush'
 :this.combatFSM.foe.id==='titan_07'
-?'infinity'
+?'relic'
 :foeElem&&['fire','ice','shock','poison','light','dark','drain'].includes(foeElem)
 ?foeElem
 :'steel_telegraph';
@@ -5978,7 +5978,7 @@ this.ui?.destroy?.();
 this.audio?.stopMusic(0.05);
 }
 }
-export async function bootInfinityBladeBrowser(doc=globalThis.document){if(!doc||!doc.body)return null;
+export async function bootGameBrowser(doc=globalThis.document){if(!doc||!doc.body)return null;
 let canvas=
 doc.querySelector('#gl-canvas, #ib-canvas, #game-canvas, canvas');
 if(!canvas){canvas=doc.createElement('canvas');
@@ -5992,13 +5992,13 @@ if(!uiRoot){uiRoot=doc.createElement('div');
 uiRoot.id='ui-root';
 doc.body.appendChild(uiRoot);
 }
-const game=new InfinityBladeGame({canvas,uiRoot});
+const game=new EbbGame({canvas,uiRoot});
 await game.boot();
 return game;
 }
-if(typeof globalThis.window!=='undefined'&&typeof globalThis.document!=='undefined'){if(globalThis.document.readyState==='loading'){globalThis.document.addEventListener('DOMContentLoaded',()=>{bootInfinityBladeBrowser();
+if(typeof globalThis.window!=='undefined'&&typeof globalThis.document!=='undefined'){if(globalThis.document.readyState==='loading'){globalThis.document.addEventListener('DOMContentLoaded',()=>{bootGameBrowser();
 });
-}else{bootInfinityBladeBrowser();
+}else{bootGameBrowser();
 }
 }
-export {resolveIB1MusicTrack,ACHIEVEMENTS_DB,classifyShieldMaterial,clampSwipeSensitivity,};
+export {resolveGameMusicTrack,ACHIEVEMENTS_DB,classifyShieldMaterial,clampSwipeSensitivity,};

@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { InfinityBladeGame, syncSaveSlotState } from '../public/js/main.js';
+import { EbbGame, syncSaveSlotState } from '../public/js/main.js';
 import { buildThreeAssetFromGLBBuffer } from '../public/js/engine/renderer_pbr.js';
 import { CASTLE_NODES, resolveEntryVantageSpec } from '../public/js/data/castle_graph.js';
 import { completePrologueNormal } from '../public/js/game/bloodlines.js';
@@ -263,7 +263,7 @@ function collectDOMText(el) {
 
 test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Eliminates Dual-Boss Floor Observer & Displays KEEPER'S CHAMPION Callout", async () => {
   const { canvas, uiRoot } = createMockDOM();
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),
@@ -370,7 +370,7 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
 
 test('2. Browser RAF Skips 100% of WebGL renderFrame(dt) While Cutscene <video> Covers Viewport & Renders 1 Clean Warm Frame on Completion', async () => {
   const { canvas, uiRoot } = createMockDOM();
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),
@@ -441,7 +441,7 @@ test('2. Browser RAF Skips 100% of WebGL renderFrame(dt) While Cutscene <video> 
 
 test('3. Exploration Wall Occluder Pre-Filter Cuts >90% Arena Triangles & Stationary Swipe-Pan Executes Strictly 0 Raycasts/Frame', async () => {
   const { canvas, uiRoot } = createMockDOM(932, 430);
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),

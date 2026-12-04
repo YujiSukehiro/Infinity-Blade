@@ -675,8 +675,8 @@ export function evaluateSightlineAndProjection({
 export const CUTSCENE_STAGE_PROPS = Object.freeze({
   SCENE_02_FIRST_EBB: Object.freeze([
     Object.freeze({
-      propId: 'prop_scene02_vow_infinity_blade_pedestal',
-      kind: 'INFINITY_BLADE_PEDESTAL',
+      propId: 'prop_scene02_vow_relic_blade_pedestal',
+      kind: 'RELIC_PEDESTAL',
       modelPath: 'assets/models/equipment/wpn_43.glb',
       position: Object.freeze([0.58, 0.96, 3.65]),
       rotationEuler: Object.freeze([Math.PI, 0.38, 0.08]),
@@ -692,7 +692,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
   SCENE_04A_LANTERN_FIRST: Object.freeze([
     Object.freeze({
       propId: 'prop_scene04a_throne_pedestal_blade',
-      kind: 'INFINITY_BLADE_PEDESTAL',
+      kind: 'RELIC_PEDESTAL',
       modelPath: 'assets/models/equipment/wpn_43.glb',
       position: Object.freeze([0.04, 0.96, -0.22]),
       rotationEuler: Object.freeze([Math.PI, 0.12, 0.0]),
@@ -708,7 +708,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
   SCENE_04B_LANTERN_NEW_KEEPER: Object.freeze([
     Object.freeze({
       propId: 'prop_scene04b_throne_pedestal_blade',
-      kind: 'INFINITY_BLADE_PEDESTAL',
+      kind: 'RELIC_PEDESTAL',
       modelPath: 'assets/models/equipment/wpn_43.glb',
       position: Object.freeze([-0.04, 0.96, -0.22]),
       rotationEuler: Object.freeze([Math.PI, -0.24, 0.05]),
@@ -724,7 +724,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
   SCENE_04C_BLEACHED: Object.freeze([
     Object.freeze({
       propId: 'prop_scene04c_judgment_blade',
-      kind: 'INFINITY_BLADE_PEDESTAL',
+      kind: 'RELIC_PEDESTAL',
       modelPath: 'assets/models/equipment/wpn_43.glb',
       position: Object.freeze([0.06, 0.92, -0.18]),
       rotationEuler: Object.freeze([Math.PI - 0.14, 0.32, 0.06]),
@@ -739,8 +739,8 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
 
   SCENE_05_THE_LENS: Object.freeze([
     Object.freeze({
-      propId: 'prop_scene05_fallen_infinity_blade',
-      kind: 'FALLEN_INFINITY_BLADE',
+      propId: 'prop_scene05_fallen_relic_blade',
+      kind: 'FALLEN_RELIC',
       modelPath: 'assets/models/equipment/wpn_43.glb',
       position: Object.freeze([0.08, 0.11, 0.05]),
       rotationEuler: Object.freeze([Math.PI * 0.47, 0.58, 0.18]),
@@ -755,7 +755,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
   SCENE_05A_ENDING_TEND: Object.freeze([
     Object.freeze({
       propId: 'prop_scene05a_throne_oath_blade',
-      kind: 'INFINITY_BLADE_PEDESTAL',
+      kind: 'RELIC_PEDESTAL',
       modelPath: 'assets/models/equipment/wpn_43.glb',
       position: Object.freeze([-0.04, 0.94, -0.22]),
       rotationEuler: Object.freeze([Math.PI, -0.30, 0.0]),
@@ -771,7 +771,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
   SCENE_05B_BREAK_PHASE_2: Object.freeze([
     Object.freeze({
       propId: 'prop_scene05b_reclaimed_blade_glint',
-      kind: 'FALLEN_INFINITY_BLADE',
+      kind: 'FALLEN_RELIC',
       modelPath: 'assets/models/equipment/wpn_43.glb',
       position: Object.freeze([0.06, 0.11, 0.02]),
       rotationEuler: Object.freeze([Math.PI * 0.44, 0.42, 0.16]),
@@ -785,7 +785,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
   SCENE_06_ENDING_BREAK: Object.freeze([
     Object.freeze({
       propId: 'prop_scene06_throne_console_blade',
-      kind: 'INFINITY_BLADE_PEDESTAL',
+      kind: 'RELIC_PEDESTAL',
       modelPath: 'assets/models/equipment/wpn_43.glb',
       position: Object.freeze([0.08, 1.02, -1.25]),
       rotationEuler: Object.freeze([Math.PI, 0.0, 0.0]),
@@ -830,8 +830,8 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       description: 'Weeded bronze Tide Door lock in NODE_14A',
     }),
     Object.freeze({
-      propId: 'prop_scene07a_slotted_infinity_blade',
-      kind: 'INFINITY_BLADE_PEDESTAL',
+      propId: 'prop_scene07a_slotted_relic_blade',
+      kind: 'RELIC_PEDESTAL',
       modelPath: 'assets/models/equipment/wpn_43.glb',
       position: Object.freeze([0.0, 1.48, -1.50]),
       rotationEuler: Object.freeze([Math.PI, 0.0, 0.0]),
@@ -858,7 +858,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
   SCENE_08C_DAWN_CAUSEWAY: Object.freeze([
     Object.freeze({
       propId: 'prop_scene08c_awakened_blade_pedestal',
-      kind: 'INFINITY_BLADE_PEDESTAL',
+      kind: 'RELIC_PEDESTAL',
       modelPath: 'assets/models/equipment/wpn_43.glb',
       position: Object.freeze([0.0, 0.92, -0.78]),
       rotationEuler: Object.freeze([Math.PI, 0.0, 0.0]),
@@ -1383,14 +1383,14 @@ export function buildThreeStagePropObject(threeLib, propSpec) {
       );
       if (beamMesh) beamMesh.position?.set?.(0, h * 0.5, 0);
     }
-  } else if (propSpec.kind === 'INFINITY_BLADE_PEDESTAL' || propSpec.kind === 'FALLEN_INFINITY_BLADE') {
+  } else if (propSpec.kind === 'RELIC_PEDESTAL' || propSpec.kind === 'FALLEN_RELIC') {
     if (typeof threeLib.CylinderGeometry === 'function') {
       addMesh(
         new threeLib.CylinderGeometry(0.035, 0.02, 1.18, 8),
         propSpec.emissiveColor || [0.30, 0.90, 1.0],
         0.92,
         false,
-        'infinity_blade_stage_proxy'
+        'relic_blade_stage_proxy'
       );
     }
   }

@@ -3014,7 +3014,7 @@
         "radiusM": 12.5,
         "heightM": 16,
         "features": [
-          "central_infinity_blade_tide_door",
+          "central_relic_blade_tide_door",
           "cyan_floor_conduits",
           "left_throat_vault_door",
           "center_throat_vault_door",
@@ -3074,7 +3074,7 @@
       "encounter": null,
       "chest": null,
       "tide_door": {
-        "id": "tide_door_infinity_blade",
+        "id": "tide_door_relic_blade",
         "requiredItemId": "wpn_43",
         "position": [
           0,

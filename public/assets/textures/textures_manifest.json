@@ -25,7 +25,7 @@
   },
   "mat_iron_bull_gate": {
     "category": "ai_photoreal_pbr",
-    "source": "ai/ib1_bull_gate_relief",
+    "source": "ai/game_bull_gate_relief",
     "resolution": [
       1024,
       1024
@@ -37,7 +37,7 @@
   },
   "mat_ornate_armor_trim": {
     "category": "ai_photoreal_pbr",
-    "source": "ai/ib1_ornate_armor_trim",
+    "source": "ai/game_ornate_armor_trim",
     "resolution": [
       1024,
       1024
@@ -241,7 +241,7 @@
   },
   "mat_industrial_vat": {
     "category": "procedural_pbr",
-    "source": "procedural_ib1_v2_1024",
+    "source": "procedural_game_v2_1024",
     "resolution": [
       1024,
       1024

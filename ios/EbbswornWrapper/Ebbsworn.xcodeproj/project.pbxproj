@@ -7,17 +7,17 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A10000012B00000100000001 /* InfinityBladeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000012B00000100000001 /* InfinityBladeApp.swift */; };
+		A10000012B00000100000001 /* EbbswornApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000012B00000100000001 /* EbbswornApp.swift */; };
 		A10000022B00000100000001 /* GameWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000022B00000100000001 /* GameWebView.swift */; };
 		A10000032B00000100000001 /* public in Resources */ = {isa = PBXBuildFile; fileRef = A20000032B00000100000001 /* public */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		A20000012B00000100000001 /* InfinityBladeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfinityBladeApp.swift; sourceTree = "<group>"; };
+		A20000012B00000100000001 /* EbbswornApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EbbswornApp.swift; sourceTree = "<group>"; };
 		A20000022B00000100000001 /* GameWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameWebView.swift; sourceTree = "<group>"; };
 		A20000032B00000100000001 /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; name = public; path = ../../public; sourceTree = "<group>"; };
 		A20000042B00000100000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		A20000052B00000100000001 /* InfinityBlade.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = InfinityBlade.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000052B00000100000001 /* Ebbsworn.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ebbsworn.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -34,7 +34,7 @@
 		A40000012B00000100000001 = {
 			isa = PBXGroup;
 			children = (
-				A20000012B00000100000001 /* InfinityBladeApp.swift */,
+				A20000012B00000100000001 /* EbbswornApp.swift */,
 				A20000022B00000100000001 /* GameWebView.swift */,
 				A20000042B00000100000001 /* Info.plist */,
 				A20000032B00000100000001 /* public */,
@@ -45,7 +45,7 @@
 		A40000022B00000100000001 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A20000052B00000100000001 /* InfinityBlade.app */,
+				A20000052B00000100000001 /* Ebbsworn.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -53,9 +53,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		A50000012B00000100000001 /* InfinityBlade */ = {
+		A50000012B00000100000001 /* Ebbsworn */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A80000022B00000100000001 /* Build configuration list for PBXNativeTarget "InfinityBlade" */;
+			buildConfigurationList = A80000022B00000100000001 /* Build configuration list for PBXNativeTarget "Ebbsworn" */;
 			buildPhases = (
 				A60000012B00000100000001 /* Sources */,
 				A30000012B00000100000001 /* Frameworks */,
@@ -65,9 +65,9 @@
 			);
 			dependencies = (
 			);
-			name = InfinityBlade;
-			productName = InfinityBlade;
-			productReference = A20000052B00000100000001 /* InfinityBlade.app */;
+			name = Ebbsworn;
+			productName = Ebbsworn;
+			productReference = A20000052B00000100000001 /* Ebbsworn.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -85,7 +85,7 @@
 					};
 				};
 			};
-			buildConfigurationList = A80000012B00000100000001 /* Build configuration list for PBXProject "InfinityBlade" */;
+			buildConfigurationList = A80000012B00000100000001 /* Build configuration list for PBXProject "Ebbsworn" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -98,7 +98,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A50000012B00000100000001 /* InfinityBlade */,
+				A50000012B00000100000001 /* Ebbsworn */,
 			);
 		};
 /* End PBXProject section */
@@ -119,7 +119,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A10000012B00000100000001 /* InfinityBladeApp.swift in Sources */,
+				A10000012B00000100000001 /* EbbswornApp.swift in Sources */,
 				A10000022B00000100000001 /* GameWebView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -181,7 +181,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.local.infinityblade.ib1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.ebbsworn;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -202,7 +202,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.local.infinityblade.ib1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.ebbsworn;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -214,7 +214,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		A80000012B00000100000001 /* Build configuration list for PBXProject "InfinityBlade" */ = {
+		A80000012B00000100000001 /* Build configuration list for PBXProject "Ebbsworn" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AA0000012B00000100000001 /* Debug */,
@@ -223,7 +223,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A80000022B00000100000001 /* Build configuration list for PBXNativeTarget "InfinityBlade" */ = {
+		A80000022B00000100000001 /* Build configuration list for PBXNativeTarget "Ebbsworn" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AA0000032B00000100000001 /* Debug */,

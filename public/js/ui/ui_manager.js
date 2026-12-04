@@ -26,7 +26,7 @@ import {
 } from "./title_options_ui.js";
 import { VictoryDefeatModals } from "./victory_defeat_modals.js";
 import { ArenaPvPHUD } from "./arena_pvp_hud.js";
-import { resolveIB1MusicTrack } from "../audio/webaudio_mixer.js";
+import { resolveGameMusicTrack } from "../audio/webaudio_mixer.js";
 import { SaveSystem } from "../world/save_system.js";
 export {
  COLORBLIND_MODES,
@@ -1091,7 +1091,7 @@ export class UIManager {
      isMiniboss: Boolean(options.isMiniboss),
     });
    } else {
-    const trackId = resolveIB1MusicTrack({
+    const trackId = resolveGameMusicTrack({
      screen: screenId,
      nodeId: options.nodeId || this.explorationHUD.state.nodeId,
      foeId: options.foeId || null,

@@ -13,7 +13,7 @@ import {
   NEXTGEN_VOICE_PIPELINE_V44,
   resolveCharacterVocalProfile,
 } from "../public/js/audio/character_audio_profiles.js";
-import { IB1_SFX_MANIFEST } from "../public/js/audio/webaudio_mixer.js";
+import { GAME_SFX_MANIFEST } from "../public/js/audio/webaudio_mixer.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -28,7 +28,7 @@ test("1. Next-Gen v44 pipeline metadata, 9 curated actor voice directories, and 
   assert.deepEqual(NEXTGEN_VOICE_PIPELINE_V44.supportedEngines, ["chatterbox", "qwen3_tts", "csm", "kokoro"]);
   assert.equal(NEXTGEN_VOICE_PIPELINE_V44.gruntEngine, "tangoflux-v44-lora");
   assert.equal(Object.keys(COMBAT_VOCALS_CATALOG).length, 44);
-  assert.equal(Object.keys(IB1_SFX_MANIFEST).length, 112);
+  assert.equal(Object.keys(GAME_SFX_MANIFEST).length, 112);
 
   const requiredRoleDirs = [
     "hero",

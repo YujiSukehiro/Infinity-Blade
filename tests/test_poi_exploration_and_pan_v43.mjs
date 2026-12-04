@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { InfinityBladeGame, syncSaveSlotState } from '../public/js/main.js';
+import { EbbGame, syncSaveSlotState } from '../public/js/main.js';
 import { CAMERA_STATES, CameraChoreographer } from '../public/js/engine/camera_rails.js';
 import { Vec3 } from '../public/js/engine/math.js';
 import {
@@ -280,7 +280,7 @@ function createMockDOM(viewportW = 932, viewportH = 430) {
 
 test('1. Zero Auto-Walk Invariant: Renn stands poised in Idle_Exploration on node entry, post-cutscene, post-victory & post-store', async () => {
   const { canvas, uiRoot } = createMockDOM(932, 430);
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),
@@ -358,7 +358,7 @@ test('2. All 22 Stack Nodes expose curated Vantage POIs synced with castle_nodes
 
   // Test interactive Vantage POI selection & guided walk in NODE_04 (Figurehead Yard)
   const { canvas, uiRoot } = createMockDOM(932, 430);
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),
@@ -434,7 +434,7 @@ test('2. All 22 Stack Nodes expose curated Vantage POIs synced with castle_nodes
 
 test('3. Selecting Loot, Wooden Chest, Tide Door, Branching Route, or Duel POIs guides Renn walking before interacting/transitioning', async () => {
   const { canvas, uiRoot } = createMockDOM(932, 430);
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),
@@ -515,7 +515,7 @@ test('4. Camera Pan matches directional swipe (Right->Right, Left->Left, Up->Up,
   assert.ok(computeExplorationPanDeltaFromSwipe(0, +80).deltaPitchDeg < 0, 'Swipe down (dy>0) -> -deltaPitchDeg');
 
   const { canvas, uiRoot } = createMockDOM(932, 430);
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),

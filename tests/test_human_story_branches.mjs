@@ -29,7 +29,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { InfinityBladeGame, compileCutsceneForUI, syncSaveSlotState } from '../public/js/main.js';
+import { EbbGame, compileCutsceneForUI, syncSaveSlotState } from '../public/js/main.js';
 import { HumanPlaytestBot } from '../public/js/qa/human_playtest_bot.js';
 import { DIR, DIR_VECTORS } from '../public/js/combat/gestures.js';
 import { DUEL_STATES, FIXED_DT } from '../public/js/combat/combat_fsm.js';
@@ -410,7 +410,7 @@ function findWorldNodeByText(bot, needleUpper) {
 test('Cycle 02 3D Telegraph Windup Glints (Silver Parryable vs Amber Kick vs Crimson Unblockable) & Ground Shockwaves', async () => {
   const { canvas, uiRoot } = createMockDOM();
   const shockwaves = [];
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),
@@ -507,7 +507,7 @@ test('Cycle 02 3D Telegraph Windup Glints (Silver Parryable vs Amber Kick vs Cri
 
 test('Branch A (humanLatencyMs: 250): Prologue Death -> RESTART CLIMB -> Secret Spring Tide -1 (Drowned Bellman) -> NODE_01 Duel', async () => {
   const { canvas, uiRoot } = createMockDOM();
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),
@@ -594,7 +594,7 @@ test('Branch A (humanLatencyMs: 250): Prologue Death -> RESTART CLIMB -> Secret 
 
 test('Branch B (humanLatencyMs: 250): the Keeper Duel to <=33% HP -> Diegetic TEND THE LIGHT -> Ending: Tend -> Credits -> Next Ebb', async () => {
   const { canvas, uiRoot } = createMockDOM();
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),
@@ -669,7 +669,7 @@ test('Branch B (humanLatencyMs: 250): the Keeper Duel to <=33% HP -> Diegetic TE
 
 test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tallywife/Windlass/Briner) -> Bellman -> Zero-Heal the Cantor -> Ending: The Root -> NewGame+', async () => {
   const { canvas, uiRoot } = createMockDOM();
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),
@@ -1091,7 +1091,7 @@ test('Cycle 09 CutsceneDirector 3D Stage Props (wpn_43 Pedestal/Fallen, SCENE_07
 
   // 4) Verify live `CutsceneDirector.attachToGame(game)` spawns & disposes native WebGL2/Headless GLB instances cleanly!
   const { canvas, uiRoot } = createMockDOM();
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),
@@ -1154,7 +1154,7 @@ test('Cycle 09 CutsceneDirector 3D Stage Props (wpn_43 Pedestal/Fallen, SCENE_07
 
 test('Cycle 13 Full 18-Cutscene / 57-Beat Continuous 60 Hz Stepping: Smoothstep Camera Dolly (0.18-0.34m), ±2.2deg FOV Breathing & Speaker Acting', async () => {
   const { canvas, uiRoot } = createMockDOM();
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),
@@ -1843,7 +1843,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
    * ROUTE 1: Prologue Wreck (`SCENE_01_FALSE_LIGHT` & `SCENE_01B_BOARDING`)
    * ======================================================================== */
   const { canvas: c1, uiRoot: u1 } = createMockDOM();
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas: c1,
     uiRoot: u1,
     storageBackend: makeMemoryStorage(),
@@ -1917,7 +1917,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   assert.equal(game.ui.activeScreen, UI_SCREENS.VICTORY);
   await game.continueAfterVictoryModal();
   await playAndVerifyLiveCutscene(game, director, 'SCENE_06_ENDING_BREAK');
-  assert.equal(game.slot.infinityBladeStoreUnlocked, true);
+  assert.equal(game.slot.relicStoreUnlocked, true);
   assert.equal(isItemUnlockedInStore('wpn_43', game.slot), true);
   assert.equal(game.ui.activeScreen, UI_SCREENS.CREDITS);
   game.ui.emit('CREDITS_COMPLETE', { endingId: 'ENDING_BREAK' });
@@ -1944,7 +1944,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
    *          + Spring Tides `-1..-10` -> Drowned Bellman Unlock -> Return to BL 1
    * ======================================================================== */
   const { canvas: c3, uiRoot: u3 } = createMockDOM();
-  const gameR3 = new InfinityBladeGame({
+  const gameR3 = new EbbGame({
     canvas: c3,
     uiRoot: u3,
     storageBackend: makeMemoryStorage(),
@@ -2004,7 +2004,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
    * ROUTE 4: the Keeper 33% HP "Refuse" -> Defiance (`SCENE_05B`) -> Phase-2 Helio Enrage Duel
    * ======================================================================== */
   const { canvas: c4, uiRoot: u4 } = createMockDOM();
-  const gameR4 = new InfinityBladeGame({
+  const gameR4 = new EbbGame({
     canvas: c4,
     uiRoot: u4,
     storageBackend: makeMemoryStorage(),
@@ -2777,7 +2777,7 @@ test('11. Cycle 27 Complete 33-VO Skerrant Lexicon Consistency, Zero-Overlapping
 
   // Live UI modal parity: OPEN_ACHIEVEMENTS renders all 15 [data-ach-id] cards & 460/460 pts
   const { canvas, uiRoot } = createMockDOM();
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),

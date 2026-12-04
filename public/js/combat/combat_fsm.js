@@ -362,7 +362,7 @@ export function resolveWeaponTrailAndFoley(weapon = {}) {
   const name = String(weapon.name || '').toLowerCase();
 
   if (id === 'wpn_43' || name === 'dead reckoning') {
-    return { trailHex: '#00D8FF', trailMode: 'INFINITY_BLUE', sfxProfile: 'INFINITY_BLADE' };
+    return { trailHex: '#00D8FF', trailMode: 'RELIC_BLUE', sfxProfile: 'RELIC' };
   }
   if (id === 'wpn_20' || name === 'lady finger') {
     return { trailHex: '#FF77CC', trailMode: 'RAINBOW_HEARTS', sfxProfile: 'LADY_FINGER' };
@@ -400,17 +400,17 @@ export function resolveWeaponTrailAndFoley(weapon = {}) {
  *                          -> `44ms` (`0.044s`) strike hitstop (`58ms` finisher base), `1.00x` camera punch, `1.00x` sparks
  *   - `'HEAVY_CLEAVER'`  : maces/axes/clubs/scythes/greatswords (`Brunt`, `Kraken`, `Forge`, `Wrecking Adze`, `Keelson`)
  *                          -> `64ms` (`0.064s`) strike hitstop (`78ms` finisher base), `1.22x` camera punch, `1.18x + 6` sparks
- *   - `'INFINITY_RELIC'` : mythic Lamp Court relics (`wpn_43` *Dead Reckoning*, `wpn_44` *Leviathan Tooth*, `wpn_52` *Shard*)
+ *   - `'KEY_RELIC'` : mythic Lamp Court relics (`wpn_43` *Dead Reckoning*, `wpn_44` *Leviathan Tooth*, `wpn_52` *Shard*)
  *                          -> `58ms` (`0.058s`) resonant strike & finisher hitstop, `1.18x` camera punch, `1.25x + 10` spark flare
  */
 export const WEAPON_WEIGHT_CLASSES = Object.freeze([
   'LIGHT_AGILE',
   'BALANCED_SWORD',
   'HEAVY_CLEAVER',
-  'INFINITY_RELIC',
+  'KEY_RELIC',
 ]);
 
-const INFINITY_RELIC_IDS = new Set(['wpn_43', 'wpn_44', 'wpn_52']);
+const KEY_RELIC_IDS = new Set(['wpn_43', 'wpn_44', 'wpn_52']);
 
 function resolveWeaponObject(weaponOrId) {
   if (!weaponOrId) return {};
@@ -439,13 +439,13 @@ export function resolveWeaponWeightClass(weaponOrId) {
   const bladeWidth = Number(rec.width ?? weapon.width ?? 0.068);
 
   if (
-    INFINITY_RELIC_IDS.has(id) ||
+    KEY_RELIC_IDS.has(id) ||
     name === 'dead reckoning' ||
     name === 'leviathan blade' ||
     name === 'shard' ||
-    aud === 'infinity_blade'
+    aud === 'relic_blade'
   ) {
-    return 'INFINITY_RELIC';
+    return 'KEY_RELIC';
   }
 
   if (id === 'wpn_30' || name === 'balloon of war' || aud === 'novelty_balloon') {
@@ -504,12 +504,12 @@ export function resolveWeaponWeightProfile(weaponOrId = {}) {
   const aud = String(weapon.audioProfile || '').toLowerCase();
   const weightTier = resolveWeaponWeightClass(weapon);
 
-  if (weightTier === 'INFINITY_RELIC') {
-    const isInfinityBlade =
-      id === 'wpn_43' || name === 'dead reckoning' || aud === 'infinity_blade';
+  if (weightTier === 'KEY_RELIC') {
+    const isRelic =
+      id === 'wpn_43' || name === 'dead reckoning' || aud === 'relic_blade';
     return Object.freeze({
       weightClass: 'MEDIUM',
-      weightTier: 'INFINITY_RELIC',
+      weightTier: 'KEY_RELIC',
       baseHitstopSec: 0.058,
       strikeHitstopSec: 0.058,
       ribbonSpanScale: 1.24,
@@ -518,7 +518,7 @@ export function resolveWeaponWeightProfile(weaponOrId = {}) {
       sparkFlareBonus: 10,
       sfxPitchScale: 1.04,
       clipSpeedScale: 1.02,
-      specialFeedback: isInfinityBlade ? 'INFINITY_AEGIS' : 'RELIC_RESONANCE',
+      specialFeedback: isRelic ? 'RELIC_AEGIS' : 'RELIC_RESONANCE',
     });
   }
 

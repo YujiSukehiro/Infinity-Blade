@@ -69,7 +69,7 @@
   "serviceWorkerRangeCache": {
     "hotRangeTtlMs": 12000,
     "coldRangePassthrough206": true,
-    "cacheNameUntouched": "infinity-blade-ib1-pwa-v48"
+    "cacheNameUntouched": "ebbsworn-pwa-v48"
   },
   "outputs": {
     "public/js/audio/webaudio_mixer.js": "126b044468a33445b7ce836ecdc5772d3ca1d22d94f4ae270125a083528eedd7",

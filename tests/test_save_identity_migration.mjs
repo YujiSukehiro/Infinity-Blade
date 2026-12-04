@@ -88,7 +88,7 @@ test('3. A schema-2 save from before the rename loads through SaveSystem with it
   assert.equal(slot.defeatedKeeper, true);
   assert.equal(slot.keeperKills, 3);
   assert.equal(slot.keeperKillsTotal, 5);
-  assert.equal(slot.infinityBladeStoreUnlocked, true);
+  assert.equal(slot.relicStoreUnlocked, true);
   assert.equal(slot.tideDoorOpen, true);
   assert.deepEqual(slot.throatBossesCleared, { tallywife: true, windlass: false, briner: true });
   assert.equal(slot.unlockFlags.slainTallywife, true);

@@ -407,7 +407,7 @@ def main() -> int:
                 flush=True,
             )
 
-            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v48" not in (sw_info.get("cacheKeys") or []):
+            if not sw_info.get("hasController") or "ebbsworn-pwa-v48" not in (sw_info.get("cacheKeys") or []):
                 failures.append(f"Gate 1 failed: expected active sw.js v48 controller & cache: {sw_info}")
             if (
                 expected_total_files != 631
@@ -1034,7 +1034,7 @@ def main() -> int:
                     const tx = bx + Math.sin(ang + 0.24) * 1.18;
                     const ty = by + Math.cos(ang + 0.18) * 0.68;
                     const tz = bz - 0.88;
-                    r.vfx.pushBladeSample('player_sword', [bx, by, bz], [tx, ty, tz], tNow - (1 - u) * 0.08, 'infinity');
+                    r.vfx.pushBladeSample('player_sword', [bx, by, bz], [tx, ty, tz], tNow - (1 - u) * 0.08, 'relic');
                   }
                   r.vfx.spawnParrySparks(clashPt, [0, 0.55, 0.84], 68, { accent: 'cyan' });
                   r.vfx.spawnClashShockwave?.(clashPt, { radius: 1.55 });

@@ -1,5 +1,5 @@
 /**
- * Exhaustive Unit & Integration Test Suite for IB1 (2010, v1.0-v1.4) Combat Engine
+ * Exhaustive Unit & Integration Test Suite for the(2010, v1.0-v1.4) Combat Engine
  * Run with: `node --test tests/test_combat.mjs`
  */
 
@@ -959,7 +959,7 @@ test('Cycle 01 Human-Speed Floors across all 16 ATTACK_CHAINS × 28 Wreckers, <=
 
 test('Cycle 03 Weapon-Weight Feel (42ms/58ms/78ms Hitstop, Ribbon Span, SFX Pitch), wpn_43/30/35 Feedback, foe_offhand & PvP Ribbons', async () => {
   const { ITEMS_BY_ID } = await import('../public/js/data/items_db.js');
-  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { EbbGame } = await import('../public/js/main.js');
 
   // 1) Weapon-weight profiles across light curved/katana (`42ms`), standard sword (`58ms`), and heavy axe/cleaver (`78ms`)
   const talonWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_02); // Curved hawkbill 0.88m
@@ -980,7 +980,7 @@ test('Cycle 03 Weapon-Weight Feel (42ms/58ms/78ms Hitstop, Ribbon Span, SFX Pitc
   assert.ok(talonWeight.cameraImpulseScale < steelWeight.cameraImpulseScale && steelWeight.cameraImpulseScale < axeWeight.cameraImpulseScale);
   assert.ok(talonWeight.sfxPitchScale > steelWeight.sfxPitchScale && steelWeight.sfxPitchScale > axeWeight.sfxPitchScale);
 
-  assert.equal(ibWeight.specialFeedback, 'INFINITY_AEGIS');
+  assert.equal(ibWeight.specialFeedback, 'RELIC_AEGIS');
   assert.equal(balloonWeight.specialFeedback, 'BALLOON_BOUNCE');
   assert.equal(fingerWeight.specialFeedback, 'FINGER_POKE');
 
@@ -1009,7 +1009,7 @@ test('Cycle 03 Weapon-Weight Feel (42ms/58ms/78ms Hitstop, Ribbon Span, SFX Pitc
   }
 
   // 2) Dual-Blade `RIG_C_DUAL` (`the Tallywife` `titan_21`) emits BOTH `foe_sword` AND `foe_offhand` 120Hz ribbons!
-  const dualGame = new InfinityBladeGame({ rng: () => 0.5 });
+  const dualGame = new EbbGame({ rng: () => 0.5 });
   await dualGame.boot({ searchParams: '?autostart=root_vault' });
   await dualGame.enterNode('NODE_15', { autoEngage: true, skipIntro: true });
   assert.equal(dualGame.combatFSM.foe.id, 'titan_21');
@@ -1030,7 +1030,7 @@ test('Cycle 03 Weapon-Weight Feel (42ms/58ms/78ms Hitstop, Ribbon Span, SFX Pitc
   dualGame.destroy();
 
   // 3) Play-as-Foe `ARENA_PVP` (`speedPowerSlider >= 0.65`) emits `foe_sword` ribbon + `spawnGroundShockwave`!
-  const pvpGame = new InfinityBladeGame({ rng: () => 0.5 });
+  const pvpGame = new EbbGame({ rng: () => 0.5 });
   await pvpGame.boot({ searchParams: '?autostart=pvp' });
   let pvpShockwaves = 0;
   pvpGame.renderer.vfx.spawnGroundShockwave = () => {
@@ -1047,7 +1047,7 @@ test('Cycle 03 Weapon-Weight Feel (42ms/58ms/78ms Hitstop, Ribbon Span, SFX Pitc
 });
 
 test('Cycle 04 First-Class Mac Keyboard + Right-Mouse Controls, spawnLootFountain & Lamp Court Boss Signature Clips', async () => {
-  const { InfinityBladeGame, resolveFoeSwingAnimAndSpeed } = await import('../public/js/main.js');
+  const { EbbGame, resolveFoeSwingAnimAndSpeed } = await import('../public/js/main.js');
   const { getFoeById } = await import('../public/js/data/enemies_db.js');
 
   // 1) Mac Keyboard Bindings: A/Left Dodge, D/Right Dodge, S/Down/Shift Hold Block (with seamless Shift->A Dodge!),
@@ -1074,7 +1074,7 @@ test('Cycle 04 First-Class Mac Keyboard + Right-Mouse Controls, spawnLootFountai
   assert.equal(macInput.drainIntents()[0].type, 'CLASH_TAP');
   macInput.setMode('COMBAT');
 
-  // Live Mac `Escape` Pause/Resume, `Q` Magic Rune fallback, & Right-Mouse (`button: 2`) Hold Block in `InfinityBladeGame`!
+  // Live Mac `Escape` Pause/Resume, `Q` Magic Rune fallback, & Right-Mouse (`button: 2`) Hold Block in `EbbGame`!
   const listeners = new Map();
   const winListeners = new Map();
   const mockCanvas = {
@@ -1114,7 +1114,7 @@ test('Cycle 04 First-Class Mac Keyboard + Right-Mouse Controls, spawnLootFountai
     }
   };
 
-  const game = new InfinityBladeGame({ canvas: mockCanvas, rng: () => 0.5 });
+  const game = new EbbGame({ canvas: mockCanvas, rng: () => 0.5 });
   await game.boot({ searchParams: '?autostart=combat' });
 
   // Escape toggles `combatPaused` ON and OFF cleanly!
@@ -1178,7 +1178,7 @@ test('Cycle 04 First-Class Mac Keyboard + Right-Mouse Controls, spawnLootFountai
 });
 
 test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox Apex Frame Sync across all 8 Slash_*, Stab_Thrust, Super_Strike & Boss Signatures', async () => {
-  const { InfinityBladeGame, resolveFoeSwingAnimAndSpeed } = await import('../public/js/main.js');
+  const { EbbGame, resolveFoeSwingAnimAndSpeed } = await import('../public/js/main.js');
   const { STRIKE_CLIP_APEX_SPECS, resolveStrikeApexSpec } = await import('../public/js/combat/combat_fsm.js');
   const { getFoeById } = await import('../public/js/data/enemies_db.js');
   const { DIR, DIR_ANIM_CLIPS, DIR_VECTORS } = await import('../public/js/combat/gestures.js');
@@ -1241,14 +1241,14 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
     );
   }
 
-  // 3) Verify live `InfinityBladeGame` 3D Blade-to-Hurtbox Apex Frame Sync across:
+  // 3) Verify live `EbbGame` 3D Blade-to-Hurtbox Apex Frame Sync across:
   //    - All 8 player directional `Slash_*` clips,
   //    - `Combo_Finish_Huge` / `Combo_Finish_Mega` / `Combo_Finish_Ultra`,
   //    - `Stab_Thrust` weak-point pierce,
   //    - `Super_Strike` slow-mo cleave,
   //    AND verify `MAGIC_CAST_SUCCESS` wires `vfx.spawnSpellCastEffect(spellId, heroCastOrigin, foeChestPos)`
   //    across offensive & self-ward/heal spells (plus clean fallback to `spawnElementalBurst`)!
-  const game = new InfinityBladeGame({ rng: () => 0.5 });
+  const game = new EbbGame({ rng: () => 0.5 });
   await game.boot({ searchParams: '?autostart=combat' });
   const fsm = game.combatFSM;
   fsm.foe.maxHP = 99999;
@@ -1367,10 +1367,10 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
 });
 
 test('Cycle 06 Physical Shield Block-Skid Knockback (-0.14m/-0.28m + 0.68m Boot-Dust Ring) & Wrong-Angle Parry Sub-Alert Coaching', async () => {
-  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { EbbGame } = await import('../public/js/main.js');
   const { DIR, DIR_VECTORS } = await import('../public/js/combat/gestures.js');
 
-  const game = new InfinityBladeGame({ rng: () => 0.5 });
+  const game = new EbbGame({ rng: () => 0.5 });
   await game.boot({ searchParams: '?autostart=combat' });
   const fsm = game.combatFSM;
   fsm.player.maxShieldHP = 40;
@@ -1522,7 +1522,7 @@ test('Cycle 06 Physical Shield Block-Skid Knockback (-0.14m/-0.28m + 0.68m Boot-
 });
 
 test('Cycle 07 Musical 5-Hit Combo Crescendo Tempo/Pitch & Dramatic Giant Weapon-Disarm Spectacle (2.1m Shockwave + Sparks + Sub-Alert)', async () => {
-  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { EbbGame } = await import('../public/js/main.js');
   const { computeComboCrescendoProfile, COMBO_CRESCENDO_SPEED_STEPS } = await import('../public/js/combat/combat_fsm.js');
   const { DIR, DIR_VECTORS } = await import('../public/js/combat/gestures.js');
 
@@ -1541,8 +1541,8 @@ test('Cycle 07 Musical 5-Hit Combo Crescendo Tempo/Pitch & Dramatic Giant Weapon
   assert.equal(c5.animSpeedMult, 1.00);
   assert.deepEqual([c1.pitchMult, c2.pitchMult, c3.pitchMult, c4.pitchMult, c5.pitchMult], [1.00, 1.04, 1.08, 1.12, 1.16]);
 
-  // 2) Live `InfinityBladeGame` 5-hit ULTRA chain (`L, R, U, D, L`) + Giant 1st & 2nd Weapon Disarm (`titan_24` Pillar -> Bare-Handed)!
-  const game = new InfinityBladeGame({ rng: () => 0.5 });
+  // 2) Live `EbbGame` 5-hit ULTRA chain (`L, R, U, D, L`) + Giant 1st & 2nd Weapon Disarm (`titan_24` Pillar -> Bare-Handed)!
+  const game = new EbbGame({ rng: () => 0.5 });
   await game.boot({ searchParams: '?autostart=combat' });
   const fsm = game.combatFSM;
   fsm.foe.maxHP = 99999;
@@ -1635,7 +1635,7 @@ test('Cycle 07 Musical 5-Hit Combo Crescendo Tempo/Pitch & Dramatic Giant Weapon
 });
 
 test('Cycle 08 6-Foe Playable 1v1 PvP Roster (`MP_PLAYABLE_FOES`) & Escalating T1/T2/T3 Fury Tier Specials (`[data-foe-special]` + `Space`)', async () => {
-  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { EbbGame } = await import('../public/js/main.js');
   const { MP_PLAYABLE_FOES, MultiplayerArenaMatch } = await import('../public/js/game/bloodlines.js');
   const { createFreshSaveSlot } = await import('../public/js/game/save_system.js');
 
@@ -1655,7 +1655,7 @@ test('Cycle 08 6-Foe Playable 1v1 PvP Roster (`MP_PLAYABLE_FOES`) & Escalating T
     assert.equal(mp.getActivePlayableFoeSpec().foeId, t.foeId);
   }
 
-  // 2) Verify spawning all 6 playable Wreckers in `InfinityBladeGame` (`ARENA_PVP`) attaches authentic `.glb` gear
+  // 2) Verify spawning all 6 playable Wreckers in `EbbGame` (`ARENA_PVP`) attaches authentic `.glb` gear
   //    and exercises escalating `T1` (Unblockable Bash + Amber Shockwave), `T2` (`1.30x` Blazing Flurry),
   //    and `T3` (`2.2m` Crimson Cataclysm Slam + Heavy Camera Punch) via both `Space` key and `[data-foe-special]`!
   const winListeners = new Map();
@@ -1681,7 +1681,7 @@ test('Cycle 08 6-Foe Playable 1v1 PvP Roster (`MP_PLAYABLE_FOES`) & Escalating T
     removeEventListener() {},
   };
 
-  const game = new InfinityBladeGame({ canvas: mockCanvas, rng: () => 0.5 });
+  const game = new EbbGame({ canvas: mockCanvas, rng: () => 0.5 });
   await game.boot({ searchParams: '?autostart=pvp' });
   game.mpMatch.foeGold = 20000;
 
@@ -1734,7 +1734,7 @@ test('Cycle 08 6-Foe Playable 1v1 PvP Roster (`MP_PLAYABLE_FOES`) & Escalating T
 });
 
 test('Cycle 09 Directional Hit-React Routing (`Hit_React_Left`/`Right`/`Heavy`), Physical `SWORD_CLASH_QTE` Tug-of-War (±0.18m + 14Hz + Sparks) & `setShieldDamageRatio`', async () => {
-  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { EbbGame } = await import('../public/js/main.js');
   const { ANIMATION_MANIFEST, resolveDirectionalHitReactCandidates } = await import(
     '../public/js/game/animation_manifest.js'
   );
@@ -1748,7 +1748,7 @@ test('Cycle 09 Directional Hit-React Routing (`Hit_React_Left`/`Right`/`Heavy`),
   assert.equal(resolveDirectionalHitReactCandidates({ slashDirX: 0, slashDirY: -1, isHeavy: false })[0], 'Hit_React_Heavy');
   assert.equal(resolveDirectionalHitReactCandidates({ slashDirX: 0.7, slashDirY: 0.7, isHeavy: true })[0], 'Hit_React_Heavy');
 
-  const game = new InfinityBladeGame({ rng: () => 0.1 });
+  const game = new EbbGame({ rng: () => 0.1 });
   await game.boot({ searchParams: '?autostart=combat' });
   const fsm = game.combatFSM;
   fsm.foe.maxHP = 99999;
@@ -1869,7 +1869,7 @@ test('Cycle 09 Directional Hit-React Routing (`Hit_React_Left`/`Right`/`Heavy`),
 });
 
 test('Cycle 10 Ebb Atmospheres (`setEbbAtmosphere`), Material-Aware Shield Foley (`classifyShieldMaterial` -> `WOOD`/`BONE`/`STEEL`/`ENERGY`) & `0.52s` Exploration Rail Footsteps', async () => {
-  const { InfinityBladeGame, classifyShieldMaterial, resolveExplorationSurfaceType } = await import(
+  const { EbbGame, classifyShieldMaterial, resolveExplorationSurfaceType } = await import(
     '../public/js/main.js'
   );
   const { ITEMS_BY_ID } = await import('../public/js/data/items_db.js');
@@ -1892,7 +1892,7 @@ test('Cycle 10 Ebb Atmospheres (`setEbbAtmosphere`), Material-Aware Shield Foley
   assert.equal(resolveExplorationSurfaceType('NODE_11'), 'STONE');
 
   // 2) Live `renderer.setEbbAtmosphere(ebb, zone)` across Prologue (`0`), `BL 1`, `BL 2`, and `BL -1`!
-  const game = new InfinityBladeGame({ rng: () => 0.5 });
+  const game = new EbbGame({ rng: () => 0.5 });
   const atmoCalls = [];
   game.renderer.setEbbAtmosphere = (bl, zone) => {
     atmoCalls.push({ ebb: bl, zone });
@@ -1981,7 +1981,7 @@ test('Cycle 10 Ebb Atmospheres (`setEbbAtmosphere`), Material-Aware Shield Foley
 
 test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) & Exhaustive 28 Wreckers × BL 1/10/50 + Survivor Wave 25 Human-Windup Floor Gate', async () => {
   const {
-    InfinityBladeGame,
+    EbbGame,
     BOSS_INTRO_TAUNT_BY_FOE_ID,
     resolveBossIntroTauntCandidates,
     HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
@@ -2001,7 +2001,7 @@ test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) 
   assert.equal(Object.keys(BOSS_INTRO_TAUNT_BY_FOE_ID).length, 5);
   assert.deepEqual(resolveBossIntroTauntCandidates('titan_09'), ['Intro_Taunt', 'Idle_Combat']);
 
-  const game = new InfinityBladeGame({ rng: () => 0.5 });
+  const game = new EbbGame({ rng: () => 0.5 });
   await game.boot({ searchParams: '?autostart=combat' });
   game.slot.tideDoorOpen = true;
   game.slot.throatBossesCleared = { tallywife: false, windlass: false, briner: false };
@@ -2141,7 +2141,7 @@ test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) 
 });
 
 test('Cycle 11b 300-Step Deterministic Chaos/Monkey Input Fuzz Across Mid-Frame Combat State Transitions (0 NaN, 0 Deadlocks)', async () => {
-  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { EbbGame } = await import('../public/js/main.js');
   const validStates = new Set(Object.values(DUEL_STATES));
 
   // Deterministic LCG PRNG (`0` external randomness)
@@ -2152,7 +2152,7 @@ test('Cycle 11b 300-Step Deterministic Chaos/Monkey Input Fuzz Across Mid-Frame 
   };
   const randInt = (n) => Math.floor(rand() * n);
 
-  const game = new InfinityBladeGame({ rng: rand });
+  const game = new EbbGame({ rng: rand });
   await game.boot({ searchParams: '?autostart=throne' }); // the Keeper w/ Magic Ring & Infinity Kit!
 
   const makeChaosIntent = (fsm) => {
@@ -2321,7 +2321,7 @@ test('Cycle 11b 300-Step Deterministic Chaos/Monkey Input Fuzz Across Mid-Frame 
 
 test('Cycle 12 Perfect-Parry `1.35x` `RIPOSTE!` Counter-Slash (`Parry_Counter_Slash` + `0.10s` Hitstop) & Rig-Timed Giant (`0.58s` + `1.18s`) / Mech (`1.12s`) Death Shockwaves', async () => {
   const {
-    InfinityBladeGame,
+    EbbGame,
     PERFECT_PARRY_RIPOSTE_SPEC,
     RIG_DEATH_COLLAPSE_BY_RIG,
     resolveRigDeathCollapseCandidates,
@@ -2351,7 +2351,7 @@ test('Cycle 12 Perfect-Parry `1.35x` `RIPOSTE!` Counter-Slash (`Parry_Counter_Sl
   const subAlerts = [];
   const cameraPunches = [];
   const shockwaves = [];
-  const game = new InfinityBladeGame({ rng: () => 0.99 }); // rng=0.99 skips random Clash/Stab so Parry Break enters cleanly
+  const game = new EbbGame({ rng: () => 0.99 }); // rng=0.99 skips random Clash/Stab so Parry Break enters cleanly
   await game.boot({ searchParams: '?autostart=combat' });
   game.ui = {
     destroy() {},
@@ -2542,7 +2542,7 @@ test('Cycle 12 Perfect-Parry `1.35x` `RIPOSTE!` Counter-Slash (`Parry_Counter_Sl
 
 test('Cycle 13 6-Element On-Hit Feedback (`FIRE`/`ICE`/`SHOCK`/`POISON`/`LIGHT`/`DARK`), `RESISTED!` Sub-Alert & `DODGE_BREAK` `1.20x` Agile Flank Opener', async () => {
   const {
-    InfinityBladeGame,
+    EbbGame,
     CANONICAL_SIX_ELEMENTS,
     normalizeCombatElementType,
     DODGE_COUNTER_FLANK_SPEC,
@@ -2556,7 +2556,7 @@ test('Cycle 13 6-Element On-Hit Feedback (`FIRE`/`ICE`/`SHOCK`/`POISON`/`LIGHT`/
   const subAlerts = [];
   const dmgFloatCalls = [];
 
-  const game = new InfinityBladeGame({ rng: () => 0.5 });
+  const game = new EbbGame({ rng: () => 0.5 });
   await game.boot({ searchParams: '?autostart=combat&fresh=1' });
   await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
   game.ui = {
@@ -2699,7 +2699,7 @@ test('Cycle 13 6-Element On-Hit Feedback (`FIRE`/`ICE`/`SHOCK`/`POISON`/`LIGHT`/
 });
 
 test('Cycle 14 All-8-Spells Noisy Human-Jitter (±22°, Uneven Speed, 0.44s Lift Pause >=98%) & Full Spellbook Combat Effects Gate', async () => {
-  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { EbbGame } = await import('../public/js/main.js');
 
   // Deterministic seeded PRNG (Mulberry32)
   let seed = 0x14c0de42;
@@ -2900,13 +2900,13 @@ test('Cycle 14 All-8-Spells Noisy Human-Jitter (±22°, Uneven Speed, 0.44s Lift
     `Overall 8-spell noisy recognition accuracy must be >= 98%, got ${(overallAccuracy * 100).toFixed(2)}% (${totalMatches}/${totalTrials})`
   );
 
-  // 2) End-to-End 8-Spell Mechanical Combat Effects + the Keeper Lv 100+ Deflection (`InfinityBladeGame` + `CombatFSM`)
+  // 2) End-to-End 8-Spell Mechanical Combat Effects + the Keeper Lv 100+ Deflection (`EbbGame` + `CombatFSM`)
   const callouts = [];
   const subAlerts = [];
   const shieldRatios = [];
   const dmgNumbers = [];
 
-  const game = new InfinityBladeGame({ rng: () => 0.5 });
+  const game = new EbbGame({ rng: () => 0.5 });
   await game.boot({ searchParams: '?autostart=combat&fresh=1' });
   await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
   game.ui = {
@@ -3122,7 +3122,7 @@ test('Cycle 14 All-8-Spells Noisy Human-Jitter (±22°, Uneven Speed, 0.44s Lift
 });
 
 test('Cycle 15 Foe_Shield_Bash_Kick & Foe_Unblockable_Sky_Cleave Routing (Graceful Fallbacks + BL 1..50 Floors) & SHIELD_BROKEN Zero-Lockout Survival Audit', async () => {
-  const { InfinityBladeGame, resolveFoeSwingAnimAndSpeed } = await import('../public/js/main.js');
+  const { EbbGame, resolveFoeSwingAnimAndSpeed } = await import('../public/js/main.js');
   const {
     ANIMATION_MANIFEST,
     FOE_SHIELD_BASH_KICK_CANDIDATES,
@@ -3258,9 +3258,9 @@ test('Cycle 15 Foe_Shield_Bash_Kick & Foe_Unblockable_Sky_Cleave Routing (Gracef
     );
   }
 
-  // 4) Live `InfinityBladeGame` `SHIELD_BROKEN` (`shieldHP === 0`) Forced-Dodge, Chain-Dodge, Mid-Combo Cancel & Parry Zero-Lockout Audit!
+  // 4) Live `EbbGame` `SHIELD_BROKEN` (`shieldHP === 0`) Forced-Dodge, Chain-Dodge, Mid-Combo Cancel & Parry Zero-Lockout Audit!
   const subAlerts = [];
-  const game = new InfinityBladeGame({ rng: () => 0.99 }); // suppress random Clash so Parry Break is deterministic
+  const game = new EbbGame({ rng: () => 0.99 }); // suppress random Clash so Parry Break is deterministic
   await game.boot({ searchParams: '?autostart=combat&fresh=1' });
   await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
   game.ui = {
@@ -3448,10 +3448,10 @@ test('Cycle 15 Foe_Shield_Bash_Kick & Foe_Unblockable_Sky_Cleave Routing (Gracef
 });
 
 test('Cycle 16 HumanPlaytestBot Rich Tactical Telemetry (`getSummary()` Mastery Counters & `impossibleWindupsObserved` Gate)', async () => {
-  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { EbbGame } = await import('../public/js/main.js');
   const { HumanPlaytestBot } = await import('../public/js/qa/human_playtest_bot.js');
 
-  const game = new InfinityBladeGame({ rng: () => 0.99 }); // deterministic (no random Clash override)
+  const game = new EbbGame({ rng: () => 0.99 }); // deterministic (no random Clash override)
   await game.boot({ searchParams: '?autostart=combat&fresh=1' });
   await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
 
@@ -3569,7 +3569,7 @@ test('Cycle 16 HumanPlaytestBot Rich Tactical Telemetry (`getSummary()` Mastery 
 
 test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura`) & 5-Hit Combo Escalation (`24 -> 38 -> 54 -> 70` Sparks, Hitstop/Punch & Sub-Callouts)', async () => {
   const {
-    InfinityBladeGame,
+    EbbGame,
     COMBO_ESCALATION_SPARK_COUNTS,
     computeComboEscalationProfile,
     BOSS_ENRAGE_AURA_PALETTES,
@@ -3603,14 +3603,14 @@ test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura
     0.0
   );
 
-  // 2) Live `InfinityBladeGame` wiring of `renderer.setBossEnrageAura('foe', intensity, auraPalette)` + clean resets!
+  // 2) Live `EbbGame` wiring of `renderer.setBossEnrageAura('foe', intensity, auraPalette)` + clean resets!
   const auraCalls = [];
   const sparkCounts = [];
   const punchStrengths = [];
   const hitstops = [];
   const subAlerts = [];
 
-  const game = new InfinityBladeGame({ rng: () => 0.99 });
+  const game = new EbbGame({ rng: () => 0.99 });
   await game.boot({ searchParams: '?autostart=combat&fresh=1' });
   await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
 
@@ -3773,7 +3773,7 @@ test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura
 
 test('Cycle 18 Store Zoom Toggle ([data-store-zoom-toggle] + Turntable Double-Click: HERO <-> FULL_BODY) & Sub-Bass Impact Bloom on 5-Hit ULTRA / 1.35x RIPOSTE!', async () => {
   const {
-    InfinityBladeGame,
+    EbbGame,
     STORE_ZOOM_MODES,
     SUB_BASS_IMPACT_TIERS,
     resolveSubBassImpactTier,
@@ -4003,7 +4003,7 @@ test('Cycle 18 Store Zoom Toggle ([data-store-zoom-toggle] + Turntable Double-Cl
   const { canvas, uiRoot } = createMockDomEnv();
   const zoomCalls = [];
   const subBoomCalls = [];
-  const game = new InfinityBladeGame({ canvas, uiRoot, rng: () => 0.5 });
+  const game = new EbbGame({ canvas, uiRoot, rng: () => 0.5 });
   const origSetStoreZoom = game.renderer.setStoreZoomMode.bind(game.renderer);
   game.renderer.setStoreZoomMode = (mode) => {
     zoomCalls.push(mode);
@@ -4153,7 +4153,7 @@ test('Cycle 18 Store Zoom Toggle ([data-store-zoom-toggle] + Turntable Double-Cl
 
 test('Cycle 19 8-Octant Swipe Classification & Human-Angle (±22°) Opposing Parry Cone Matrix (PERFECT_PARRY + NORMAL_PARRY + 90°/180° WRONG PARRY ANGLE! Rejection)', async () => {
   const {
-    InfinityBladeGame,
+    EbbGame,
     CANONICAL_EIGHT_OCTANTS,
     PARRY_ANGLE_TOLERANCE_SPEC,
     classifySwipeVectorToOctant,
@@ -4178,7 +4178,7 @@ test('Cycle 19 8-Octant Swipe Classification & Human-Angle (±22°) Opposing Par
   const humanOffsetsDeg = [-22.4, -22, -18, -12, -6, 0, 6, 12, 18, 22, 22.4];
   const touchInput = new CombatInputController({ viewportWidth: 960, viewportHeight: 540 });
 
-  const game = new InfinityBladeGame({ rng: () => 0.99 }); // suppress random Clash QTE so every parry resolves deterministically
+  const game = new EbbGame({ rng: () => 0.99 }); // suppress random Clash QTE so every parry resolves deterministically
   await game.boot({ searchParams: '?autostart=combat&fresh=1' });
   await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
 
@@ -4434,7 +4434,7 @@ test('Cycle 19 8-Octant Swipe Classification & Human-Angle (±22°) Opposing Par
 
 test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED + >=620ms Floors) & RIG_C_DUAL Twin-Strike Human Fairness (250ms Latency)', async () => {
   const {
-    InfinityBladeGame,
+    EbbGame,
     GIANT_WEAPON_STAGES,
     GIANT_DISARM_EVENTS,
     getGiantWeaponStage,
@@ -4456,7 +4456,7 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
   assert.equal(DUAL_WIELD_RHYTHM_FAIRNESS_SPEC.INTER_BLADE_MIN_SEC, 0.36);
 
   const rendererStageCalls = [];
-  const game = new InfinityBladeGame({ rng: () => 0.99 });
+  const game = new EbbGame({ rng: () => 0.99 });
   const origSetStage = game.renderer.setFoeWeaponStage.bind(game.renderer);
   game.renderer.setFoeWeaponStage = (st) => {
     rendererStageCalls.push(st);
@@ -4742,7 +4742,7 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
 
 test('Cycle 21 Full HTML5 Standard Gamepad Duel (8-Way Right-Stick Slashes, Opposing PERFECT_PARRY, LB Block, D-Pad/LS Dodge, A Stab/Clash, RB/Y Super, X/RT Magic, Start Store/Pause & Dual-Rumble Haptics)', async () => {
   const {
-    InfinityBladeGame,
+    EbbGame,
     GAMEPAD_STICK_THRESHOLDS,
     GAMEPAD_BUTTONS,
     HAPTIC_RUMBLE_PRESETS,
@@ -4792,7 +4792,7 @@ test('Cycle 21 Full HTML5 Standard Gamepad Duel (8-Way Right-Stick Slashes, Oppo
   };
 
   const inputModesObserved = [];
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     gamepadProvider: () => [padState],
     rng: () => 0.99,
   });
@@ -5109,7 +5109,7 @@ test('Cycle 21 Full HTML5 Standard Gamepad Duel (8-Way Right-Stick Slashes, Oppo
 
 test('Cycle 22 Live Elemental Weapon-Trail Sync (setWeaponTrailElement on Weapon Equip, Store Preview, Duel Start & Unequip/Clear)', async () => {
   const {
-    InfinityBladeGame,
+    EbbGame,
     HeadlessSceneRenderer,
     resolveWeaponTrailElement,
   } = await import('../public/js/main.js');
@@ -5126,7 +5126,7 @@ test('Cycle 22 Live Elemental Weapon-Trail Sync (setWeaponTrailElement on Weapon
   assert.equal(resolveWeaponTrailElement('wpn_01'), null);     // Ship's Cutlass (Physical -> null)
   assert.equal(resolveWeaponTrailElement(null), null);
 
-  // 2) Live `InfinityBladeGame` -> `renderer.setWeaponTrailElement(...)` sync on Equip, Store Preview, Duel Start & Clear
+  // 2) Live `EbbGame` -> `renderer.setWeaponTrailElement(...)` sync on Equip, Store Preview, Duel Start & Clear
   const renderer = new HeadlessSceneRenderer(960, 540);
   const trailCalls = [];
   const origSetTrail = renderer.setWeaponTrailElement.bind(renderer);
@@ -5136,7 +5136,7 @@ test('Cycle 22 Live Elemental Weapon-Trail Sync (setWeaponTrailElement on Weapon
     return applied;
   };
 
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     renderer,
     rng: () => 0.42,
   });
@@ -5197,7 +5197,7 @@ test('Cycle 22 Live Elemental Weapon-Trail Sync (setWeaponTrailElement on Weapon
 
 test('Cycle 23 Customizable Input Comfort Controls (Gamepad Deadzone, Rumble Mute, Swipe Sensitivity 0.75x..1.50x) & Reduced-Motion Accessibility Propagation', async () => {
   const {
-    InfinityBladeGame,
+    EbbGame,
     HeadlessSceneRenderer,
     clampSwipeSensitivity,
   } = await import('../public/js/main.js');
@@ -5320,7 +5320,7 @@ test('Cycle 23 Customizable Input Comfort Controls (Gamepad Deadzone, Rumble Mut
   inputCtrl.pointerUp(4, 304, 160, 4.07);
   assert.equal(inputCtrl.drainIntents().length, 1, '64px swipe at 0.75x sensitivity must fire (>= 56px)');
 
-  // 4) End-to-End `InfinityBladeGame` Accessibility & Input Comfort Propagation (`reducedMotionScale` 1.0 -> 0.5 -> 0.0)
+  // 4) End-to-End `EbbGame` Accessibility & Input Comfort Propagation (`reducedMotionScale` 1.0 -> 0.5 -> 0.0)
   const renderer = new HeadlessSceneRenderer(960, 540);
   const rmCalls = [];
   const origSetRm = renderer.setReducedMotionScale.bind(renderer);
@@ -5332,7 +5332,7 @@ test('Cycle 23 Customizable Input Comfort Controls (Gamepad Deadzone, Rumble Mut
 
   padState.axes = [0, 0, 0, 0];
   actuatorCalls.length = 0;
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     renderer,
     gamepadProvider: () => [padState],
     rng: () => 0.42,
@@ -5425,7 +5425,7 @@ test('Cycle 24 Post-Duel Combat Craft Telemetry & Rank Evaluator (S+ Flawless / 
   } = await import('../public/js/combat/combat_fsm.js');
   const { DIR } = await import('../public/js/combat/gestures.js');
   const {
-    InfinityBladeGame,
+    EbbGame,
     HeadlessSceneRenderer,
   } = await import('../public/js/main.js');
   const {
@@ -5707,7 +5707,7 @@ test('Cycle 24 Post-Duel Combat Craft Telemetry & Rank Evaluator (S+ Flawless / 
   assert.equal(liveFsmReport.flawlessBonusGold, 60);
   assert.ok(liveFsmReport.duelDurationSec > 0);
 
-  // 3) Live `InfinityBladeGame` Flawless Victory (`+15%` Flawless Bonus Gold + `duelReport` to `VICTORY` UI + untouched 1/N XP)
+  // 3) Live `EbbGame` Flawless Victory (`+15%` Flawless Bonus Gold + `duelReport` to `VICTORY` UI + untouched 1/N XP)
   const shownScreens = [];
   const memStore = new Map();
   const storage = {
@@ -5715,7 +5715,7 @@ test('Cycle 24 Post-Duel Combat Craft Telemetry & Rank Evaluator (S+ Flawless / 
     setItem: (k, v) => memStore.set(k, String(v)),
     removeItem: (k) => memStore.delete(k),
   };
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     renderer: new HeadlessSceneRenderer(960, 540),
     storageBackend: storage,
   });
@@ -5878,7 +5878,7 @@ test('Cycle 24 Post-Duel Combat Craft Telemetry & Rank Evaluator (S+ Flawless / 
 /* Test 35: Cycle 25 4-Tier Weapon-Weight Feel & Cumulative CareerStats        */
 /* -------------------------------------------------------------------------- */
 
-test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_CLEAVER + INFINITY_RELIC) & Cumulative CareerStats Persistence', async () => {
+test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_CLEAVER + KEY_RELIC) & Cumulative CareerStats Persistence', async () => {
   const {
     WEAPON_WEIGHT_CLASSES,
     resolveWeaponWeightClass,
@@ -5891,7 +5891,7 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
   } = await import('../public/js/combat/combat_fsm.js');
   const { ALL_ITEMS, ITEMS_BY_ID } = await import('../public/js/data/items_db.js');
   const { DIR } = await import('../public/js/combat/gestures.js');
-  const { InfinityBladeGame, HeadlessSceneRenderer } = await import('../public/js/main.js');
+  const { EbbGame, HeadlessSceneRenderer } = await import('../public/js/main.js');
   const { completePrologueNormal } = await import('../public/js/game/bloodlines.js');
 
   // 1) All 54 Ebbsworn weapons classify cleanly into the 4 canonical `WEAPON_WEIGHT_CLASSES`
@@ -5899,7 +5899,7 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
     'LIGHT_AGILE',
     'BALANCED_SWORD',
     'HEAVY_CLEAVER',
-    'INFINITY_RELIC',
+    'KEY_RELIC',
   ]);
   assert.equal(Object.isFrozen(WEAPON_WEIGHT_CLASSES), true);
 
@@ -5926,11 +5926,11 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
   assert.equal(resolveWeaponWeightClass('wpn_31'), 'HEAVY_CLEAVER'); // Brunt
   assert.equal(resolveWeaponWeightClass('wpn_28'), 'HEAVY_CLEAVER'); // Kraken
   assert.equal(resolveWeaponWeightClass('wpn_36'), 'HEAVY_CLEAVER'); // Forge
-  assert.equal(resolveWeaponWeightClass('wpn_43'), 'INFINITY_RELIC'); // Dead Reckoning
-  assert.equal(resolveWeaponWeightClass('wpn_44'), 'INFINITY_RELIC'); // Leviathan Tooth
-  assert.equal(resolveWeaponWeightClass('wpn_52'), 'INFINITY_RELIC'); // Shard
+  assert.equal(resolveWeaponWeightClass('wpn_43'), 'KEY_RELIC'); // Dead Reckoning
+  assert.equal(resolveWeaponWeightClass('wpn_44'), 'KEY_RELIC'); // Leviathan Tooth
+  assert.equal(resolveWeaponWeightClass('wpn_52'), 'KEY_RELIC'); // Shard
 
-  // 2) Strict monotonic `LIGHT_AGILE < BALANCED_SWORD < HEAVY_CLEAVER` hitstop, camera punch, & sparks + `INFINITY_RELIC` flare
+  // 2) Strict monotonic `LIGHT_AGILE < BALANCED_SWORD < HEAVY_CLEAVER` hitstop, camera punch, & sparks + `KEY_RELIC` flare
   const lightProf = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_20);    // Fid and Needle
   const balancedProf = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_01); // Ship's Cutlass
   const heavyProf = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_31);    // Brunt
@@ -5976,7 +5976,7 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
     assert.ok(eLight.sparkCount < eBal.sparkCount && eBal.sparkCount < eHeavy.sparkCount);
     assert.ok(
       eRelic.sparkCount > eHeavy.sparkCount,
-      'INFINITY_RELIC must emit extra resonant spark flare above standard heavy blades'
+      'KEY_RELIC must emit extra resonant spark flare above standard heavy blades'
     );
   }
 
@@ -6010,7 +6010,7 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
     }
   }
 
-  // 3) Live `InfinityBladeGame` cumulative `careerStats` persistence & Character `STATS` UI payload
+  // 3) Live `EbbGame` cumulative `careerStats` persistence & Character `STATS` UI payload
   const memStore = new Map();
   const storage = {
     getItem: (k) => (memStore.has(k) ? memStore.get(k) : null),
@@ -6020,7 +6020,7 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
 
   let lastStoreUpdatePayload = null;
   const noopProxy = new Proxy({}, { get: () => () => {} });
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     renderer: new HeadlessSceneRenderer(960, 540),
     storageBackend: storage,
   });
@@ -6152,7 +6152,7 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
   game.destroy();
 
   // Cold reboot on the same `storageBackend` preserves cumulative `careerStats` 100%!
-  const rebootedGame = new InfinityBladeGame({
+  const rebootedGame = new EbbGame({
     renderer: new HeadlessSceneRenderer(960, 540),
     storageBackend: storage,
   });
@@ -6171,7 +6171,7 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
 
 test('Cycle 26 Update 1.3 Play-as-Foe 6-Foe 1v1 Arena PvP Deep Balance, T1 < T2 < T3 Fury Escalation, Guard/Evade, AI Knight Parry/Dodge/Magic & Comeback Stipend Gold', async () => {
   const {
-    InfinityBladeGame,
+    EbbGame,
     HeadlessSceneRenderer,
     ARENA_MULTIPLAYER_FOES,
     MP_PLAYABLE_FOES,
@@ -6198,7 +6198,7 @@ test('Cycle 26 Update 1.3 Play-as-Foe 6-Foe 1v1 Arena PvP Deep Balance, T1 < T2 
     removeItem: (k) => memStore.delete(k),
   };
 
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     renderer: new HeadlessSceneRenderer(960, 540),
     storageBackend: storage,
     rng: detRng,
@@ -6409,7 +6409,7 @@ test('Cycle 26 Update 1.3 Play-as-Foe 6-Foe 1v1 Arena PvP Deep Balance, T1 < T2 
 /* -------------------------------------------------------------------------- */
 
 test('Cycle 27 1,000-Step Seeded Multi-Device Adversarial / Boundary-Frame Chaos Fuzz Gate (Touch + Keyboard + Gamepad + Store/Slot/Respec/Potion + dt=0.0001s Interrupts)', async () => {
-  const { InfinityBladeGame, HeadlessSceneRenderer } = await import('../public/js/main.js');
+  const { EbbGame, HeadlessSceneRenderer } = await import('../public/js/main.js');
   const { DUEL_STATES, FIXED_DT, GIANT_DISARM_EVENTS } = await import(
     '../public/js/combat/combat_fsm.js'
   );
@@ -6501,7 +6501,7 @@ test('Cycle 27 1,000-Step Seeded Multi-Device Adversarial / Boundary-Frame Chaos
   let uiWildcardHandler = null;
   const noopProxy = new Proxy({}, { get: () => () => {} });
 
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas: mockCanvas,
     renderer: new HeadlessSceneRenderer(960, 540),
     storageBackend: storage,

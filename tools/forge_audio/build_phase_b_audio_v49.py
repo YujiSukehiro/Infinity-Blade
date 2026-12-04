@@ -203,7 +203,7 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("hero_defiant_draw_jcut", 10.190, "sword_draw_shing", 0.88, "onset"),
             ("keeper_dais_step_jcut", 14.070, "boots_step_pair", 0.82, "onset"),
             ("thunder_flash_2", 15.937, "thunder_crack", 0.85, "peak"),
-            ("infinity_blade_lampfire_ignite", 16.117, "lampfire_surge_charge", 0.78, "peak"),
+            ("relic_blade_lampfire_ignite", 16.117, "lampfire_surge_charge", 0.78, "peak"),
             ("pre_duel_guard_jcut", 20.250, "sword_raise_shift", 0.75, "onset"),
         ],
     },
@@ -334,7 +334,7 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
         "flashThunderPairs": [],
         "foley": [
             ("plinth_approach_boots", 0.320, "boots_step_pair", 0.80, "onset"),
-            ("raise_infinity_blade", 1.020, "sword_raise_shift", 0.82, "onset"),
+            ("raise_relic_blade", 1.020, "sword_raise_shift", 0.82, "onset"),
             ("tide_door_slot_lock", 1.550, "hilt_lock", 0.92, "peak"),
             ("tide_door_lampfire_eruption", 1.568, "lampfire_burst_discharge", 0.92, "peak"),
             ("tide_door_shockwave", 1.596, "cathedral_shock", 0.84, "peak"),

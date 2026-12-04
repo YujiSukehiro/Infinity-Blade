@@ -667,7 +667,7 @@ export function completeKeeperVictory(slot, worldEnchantments = {}) {
   }
   slot.keeperKills = (slot.keeperKills ?? 0) + 1;
   slot.keeperKillsTotal = (slot.keeperKillsTotal ?? 0) + 1;
-  slot.infinityBladeStoreUnlocked = true;
+  slot.relicStoreUnlocked = true;
   slot.defeatedKeeper = true;
   if (slot.unlockFlags) slot.unlockFlags.defeatedKeeper = true;
 
@@ -678,8 +678,8 @@ export function completeKeeperVictory(slot, worldEnchantments = {}) {
     endingCode: 'ENDING_BREAK',
     cutscene: CUTSCENES.SCENE_06_ENDING_BREAK,
     hologramType: 'LIGHT_THROUGH_FLOORBOARDS',
-    infinityBladeGrantedFree: false,
-    infinityBladeStorePriceGold: 514900,
+    relicGrantedFree: false,
+    relicStorePriceGold: 514900,
     nextKeeperLevel: 50 + 50 * slot.keeperKills + 50 * (slot.ngPlusCycle ?? 0),
     newEbb: nextGen.newEbb,
     unlockedAchievements: [...victoryAch, ...nextGen.unlockedAchievements]

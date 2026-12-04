@@ -265,9 +265,9 @@ const RAW_WEAPONS = [
     'A flat basalt blade, balanced for everything and best at nothing.'],
   [43, 'Dead Reckoning', 'v1.0', 514900, 200, null, null, null, 15000,
     { type: 'boss_kill_store', bossId: 'titan_07', purchasableInStore: true, description: 'Unlocked for purchase in the Store (514,900 Gold) after defeating The Keeper of the False Light; opens the NODE_14A Tide Door.' },
-    'infinity_blade',
+    'relic_blade',
     {
-      bladeProfile: 'infinity_split_taper',
+      bladeProfile: 'relic_split_taper',
       length: 1.14,
       width: 0.092,
       thickness: 0.016,
@@ -286,7 +286,7 @@ const RAW_WEAPONS = [
       roughness: 0.16,
       emissiveHex: '#00D8FF',
       emissiveIntensity: 1.65,
-      trailType: 'infinity_blue',
+      trailType: 'relic_blue',
       trailHex: '#00D8FF',
       particleEffect: 'quantum_sparks',
     },
@@ -969,7 +969,7 @@ export function isItemUnlockedInStore(itemOrId, unlockState = {}) {
     return Boolean(
       unlockState?.defeatedKeeper ||
         uf.defeatedKeeper ||
-        unlockState?.infinityBladeStoreUnlocked ||
+        unlockState?.relicStoreUnlocked ||
         (unlockState?.keeperKillsTotal ?? 0) > 0 ||
         (unlockState?.keeperKills ?? 0) > 0
     );

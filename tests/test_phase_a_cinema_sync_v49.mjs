@@ -22,7 +22,7 @@ import {
   buildVeoAlignedLines,
 } from "../public/js/ui/cutscene_player.js";
 import { SCENE_CLOCK_SYNC_SPEC, WebAudioMixer } from "../public/js/audio/webaudio_mixer.js";
-import { InfinityBladeGame, compileCutsceneForUI } from "../public/js/main.js";
+import { EbbGame, compileCutsceneForUI } from "../public/js/main.js";
 import { FIXED_DT } from "../public/js/combat/combat_fsm.js";
 import { DIR, DIR_VECTORS } from "../public/js/combat/gestures.js";
 import { UI_SCREENS } from "../public/js/ui/ui_manager.js";
@@ -549,7 +549,7 @@ test("3. CutscenePlayer shows accessible [data-cutscene-gesture-gate] only when 
 test("4. Full Tutorial arc pre-warms masters, suppresses duplicate track_01, fires 34.625s track_10 J-cut, holds 0.80s disarm w/ +0.60s Execution J-cut, and walks onto NODE_01 bridge", async () => {
   const { canvas, uiRoot } = createMockDOM();
   const storage = new Map();
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: {

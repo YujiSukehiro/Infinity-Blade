@@ -421,9 +421,9 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
         )
 
     # -------------------------------------------------------------------------
-    # C. `ib1_bull_gate_relief.jpg` -> `mat_iron_bull_gate` (1:1 Gothic Minotaur Gate)
+    # C. `game_bull_gate_relief.jpg` -> `mat_iron_bull_gate` (1:1 Gothic Minotaur Gate)
     # -------------------------------------------------------------------------
-    bull_path = AI_TEX_DIR / "ib1_bull_gate_relief.jpg"
+    bull_path = AI_TEX_DIR / "game_bull_gate_relief.jpg"
     if bull_path.exists():
         bull = np.asarray(Image.open(bull_path).convert("RGB").resize((S, S), Image.Resampling.LANCZOS), dtype=np.float32)
         lum = (0.299 * bull[..., 0] + 0.587 * bull[..., 1] + 0.114 * bull[..., 2]) / 255.0
@@ -436,7 +436,7 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
             manifest,
             "mat_iron_bull_gate",
             "ai_photoreal_pbr",
-            "ai/ib1_bull_gate_relief",
+            "ai/game_bull_gate_relief",
             np.clip(bull, 0, 255).astype(np.uint8),
             nrm,
             ao,
@@ -445,10 +445,10 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
         )
 
     # -------------------------------------------------------------------------
-    # D. `ib1_ornate_armor_trim.jpg` -> Full Trim Sheet (`mat_ornate_armor_trim`)
+    # D. `game_ornate_armor_trim.jpg` -> Full Trim Sheet (`mat_ornate_armor_trim`)
     #    PLUS seamless battle-scarred gunmetal `mat_forged_steel` & `mat_aged_leather_mail`!
     # -------------------------------------------------------------------------
-    arm_path = AI_TEX_DIR / "ib1_ornate_armor_trim.jpg"
+    arm_path = AI_TEX_DIR / "game_ornate_armor_trim.jpg"
     if arm_path.exists():
         arm = np.asarray(Image.open(arm_path).convert("RGB").resize((S, S), Image.Resampling.LANCZOS), dtype=np.float32)
         lum = (0.299 * arm[..., 0] + 0.587 * arm[..., 1] + 0.114 * arm[..., 2]) / 255.0
@@ -467,7 +467,7 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
             manifest,
             "mat_ornate_armor_trim",
             "ai_photoreal_pbr",
-            "ai/ib1_ornate_armor_trim",
+            "ai/game_ornate_armor_trim",
             np.clip(arm, 0, 255).astype(np.uint8),
             nrm_arm,
             ao_arm,
@@ -488,7 +488,7 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
             manifest,
             "mat_forged_steel",
             "ai_photoreal_pbr",
-            "ai/ib1_ornate_armor_trim_steel",
+            "ai/game_ornate_armor_trim_steel",
             np.clip(scarred_steel, 0, 255).astype(np.uint8),
             nrm_s,
             ao_s,
@@ -618,14 +618,14 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
 def process_ai_skybox_panoramas(manifest: dict) -> None:
     """
     Exports crisp 4096x2048 (4K 2:1 Equirectangular) `.webp` panoramas from the 3 AI zone vistas
-    (`ib1_skybox_storm_cliffs.jpg`, `throne_golden_sky_panorama.jpg`, `scifi_root_vault_lab_panorama.jpg`)
+    (`game_skybox_storm_cliffs.jpg`, `throne_golden_sky_panorama.jpg`, `scifi_root_vault_lab_panorama.jpg`)
     with true periodic circular wrap cross-blending (`seam_err < 0.002`), high-frequency atmospheric
     cloud-rim detail (`gold_02` & `gold_04`), and zenith/nadir polar convergence!
     """
     W, H = 4096, 2048
     bw = int(W * 0.08)
     specs = [
-        ("ib1_skybox_storm_cliffs.jpg", "sky_storm_cliffs", 701),
+        ("game_skybox_storm_cliffs.jpg", "sky_storm_cliffs", 701),
         ("throne_golden_sky_panorama.jpg", "sky_throne_golden", 702),
         ("scifi_root_vault_lab_panorama.jpg", "sky_rebirth_cavern", 703),
     ]
@@ -922,7 +922,7 @@ def build_remaining_hero_materials(manifest: dict) -> None:
             manifest,
             name,
             "procedural_pbr",
-            "procedural_ib1_v2_1024",
+            "procedural_game_v2_1024",
             np.clip(albedo, 0, 255).astype(np.uint8),
             nrm,
             ao,

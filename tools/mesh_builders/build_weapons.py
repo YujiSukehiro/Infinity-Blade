@@ -950,7 +950,7 @@ def build_sculpted_hilt(
 # HERO BESPOKE BUILDER #1: wpn_43 — DEAD RECKONING
 # ---------------------------------------------------------------------------
 
-def build_the_infinity_blade(item: dict) -> MultiMatGLBBuilder:
+def build_dead_reckoning(item: dict) -> MultiMatGLBBuilder:
     """
     Exact 1:1 geometric reconstruction of Dead Reckoning (`wpn_43`) verified against
     `step_42.png`, `step_44.png`, and `spec_05_infinity_blade_and_god_king_ortho.png`:
@@ -962,10 +962,10 @@ def build_the_infinity_blade(item: dict) -> MultiMatGLBBuilder:
          separating the grip from the blade.
       4. Dark wrapped grip with 3 glowing cyan diamond circuit nodes + hollow ring pommel.
     """
-    b = MultiMatGLBBuilder("wpn_43_The_Infinity_Blade")
+    b = MultiMatGLBBuilder("wpn_43_Dead_Reckoning")
 
     mat_platinum = MatSpec(
-        name="InfinityPlatinumBevel",
+        name="RelicPlatinumBevel",
         base_color=[0.89, 0.92, 0.96, 1.0],
         metallic=0.95,
         roughness=0.15,
@@ -974,7 +974,7 @@ def build_the_infinity_blade(item: dict) -> MultiMatGLBBuilder:
         normal_scale=0.30,
     )
     mat_bronze_core = MatSpec(
-        name="InfinityBronzeCircuitCore",
+        name="RelicBronzeCircuitCore",
         base_color=[0.50, 0.40, 0.31, 1.0],
         metallic=0.86,
         roughness=0.28,
@@ -983,7 +983,7 @@ def build_the_infinity_blade(item: dict) -> MultiMatGLBBuilder:
         normal_scale=0.35,
     )
     mat_grip = MatSpec(
-        name="InfinityDarkGrip",
+        name="RelicDarkGrip",
         base_color=[0.17, 0.19, 0.23, 1.0],
         metallic=0.25,
         roughness=0.62,
@@ -992,7 +992,7 @@ def build_the_infinity_blade(item: dict) -> MultiMatGLBBuilder:
         normal_scale=0.45,
     )
     mat_aegis_rune = MatSpec(
-        name="InfinityAegisCyanInlay",
+        name="RelicAegisCyanInlay",
         base_color=[0.15, 0.85, 1.0, 1.0],
         metallic=0.20,
         roughness=0.12,
@@ -1876,7 +1876,7 @@ def build_etched_skerrant_rune_glyphs(
 def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
     wid = item["id"]
     if wid == "wpn_43":
-        return build_the_infinity_blade(item)
+        return build_dead_reckoning(item)
     if wid == "wpn_44":
         return build_leviathan_blade(item)
     if wid == "wpn_30":

@@ -283,8 +283,8 @@ def render_ascii_qr(url: str, border: int = 2) -> str:
     return "\n".join(lines)
 
 
-class InfinityBladeRangeHandler(BaseHTTPRequestHandler):
-    server_version = "InfinityBladePWA/1.1"
+class LocalRangeHandler(BaseHTTPRequestHandler):
+    server_version = "EbbswornPWA/1.1"
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt: str, *args) -> None:
@@ -531,7 +531,7 @@ def ensure_self_signed_cert(lan_ip: str) -> tuple[Path, Path]:
     cfg = CERT_DIR / "openssl_san.cnf"
     cfg.write_text(
         f"[req]\ndistinguished_name=dn\nx509_extensions=v3_req\nprompt=no\n"
-        f"[dn]\nCN={lan_ip}\nO=InfinityBladeLocalPWA\n"
+        f"[dn]\nCN={lan_ip}\nO=EbbswornLocalPWA\n"
         f"[v3_req]\nsubjectAltName={san}\nbasicConstraints=CA:TRUE\n",
         encoding="utf-8",
     )
@@ -560,7 +560,7 @@ def ensure_self_signed_cert(lan_ip: str) -> tuple[Path, Path]:
 
 
 def execute_raw_http_bytes(raw_req: bytes) -> bytes:
-    """Executes raw HTTP/1.1 request bytes directly through InfinityBladeRangeHandler."""
+    """Executes raw HTTP/1.1 request bytes directly through LocalRangeHandler."""
 
     class _MemSock:
         def __init__(self, req_bytes: bytes) -> None:
@@ -574,7 +574,7 @@ def execute_raw_http_bytes(raw_req: bytes) -> bytes:
             self.out.write(data)
 
     sock = _MemSock(raw_req)
-    InfinityBladeRangeHandler(sock, ("127.0.0.1", 0), None)
+    LocalRangeHandler(sock, ("127.0.0.1", 0), None)
     return sock.out.getvalue()
 
 
@@ -605,13 +605,13 @@ def main() -> None:
     ThreadingHTTPServer.allow_reuse_address = True
     ThreadingHTTPServer.daemon_threads = True
     ThreadingHTTPServer.request_queue_size = 256
-    http_srv = ThreadingHTTPServer((args.host, args.port), InfinityBladeRangeHandler)
+    http_srv = ThreadingHTTPServer((args.host, args.port), LocalRangeHandler)
     bound_http_port = int(http_srv.server_address[1])
     https_srv: ThreadingHTTPServer | None = None
 
     if args.https:
         cert_file, key_file = ensure_self_signed_cert(lan_ip)
-        https_srv = ThreadingHTTPServer((args.host, args.https_port), InfinityBladeRangeHandler)
+        https_srv = ThreadingHTTPServer((args.host, args.https_port), LocalRangeHandler)
         bound_https_port = int(https_srv.server_address[1])
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ctx.load_cert_chain(certfile=str(cert_file), keyfile=str(key_file))

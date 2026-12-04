@@ -822,7 +822,7 @@ export function buyStorePotion(state, potionType = 'full') {
  */
 export function useHealthPotion(state, potionType = 'full', inCombat = false, date = new Date()) {
   if (inCombat) {
-    return { ok: false, reason: 'potions_forbidden_in_combat_ib1' };
+    return { ok: false, reason: 'potions_forbidden_in_combat_game' };
   }
   if (potionType !== 'small' && potionType !== 'full') {
     return { ok: false, reason: 'invalid_potion_type' };

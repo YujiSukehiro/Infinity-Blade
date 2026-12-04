@@ -92,12 +92,12 @@ Every Wave 2B `.glb` builder MUST visually inspect its generated models using `t
 
 ## 4. ES2024 WebGL2 Engine API (`public/js/engine/`)
 
-### 4.1 `InfinityBladeRenderer` (`public/js/engine/renderer_pbr.js`)
+### 4.1 `EbbRenderer` (`public/js/engine/renderer_pbr.js`)
 ```js
-import { InfinityBladeRenderer } from "./engine/renderer_pbr.js";
+import { EbbRenderer } from "./engine/renderer_pbr.js";
 import { CAMERA_STATES } from "./engine/camera_rails.js";
 
-const renderer = new InfinityBladeRenderer(canvas, { maxDpr: 2.0 });
+const renderer = new EbbRenderer(canvas, { maxDpr: 2.0 });
 renderer.setZoneByNode("NODE_11"); // Automatically applies ZONE_C palette, bloom & cubemap
 
 // Load & spawn rigged character + modular equipment
@@ -133,7 +133,7 @@ const { worldTimeScale, hitstopActive } = renderer.renderFrame(rawDt);
 ### 4.3 `SlashTrailAndParticleSystem` (`renderer.vfx`, `public/js/engine/vfx_trails.js`)
 - `const [base, tip] = hero.getWeaponBladeSegmentWorld(1.25);`
 - `renderer.vfx.pushBladeSample("player_sword", base, tip, renderer.elapsedTime, paletteKey);`
-  - Supported `paletteKey` values: `"physical"` (`#FF5A1F` default Ebbsworn red-orange), `"infinity"` (`#00D8FF` *Ebbsworn*), `"fire"`, `"ice"`, `"shock"`, `"poison"`, `"light"`, `"dark"`, `"drain"`, `"rainbow"` (*Fid and Needle* / *Bladder Buoy*).
+  - Supported `paletteKey` values: `"physical"` (`#FF5A1F` default Ebbsworn red-orange), `"relic"` (`#00D8FF` *Ebbsworn*), `"fire"`, `"ice"`, `"shock"`, `"poison"`, `"light"`, `"dark"`, `"drain"`, `"rainbow"` (*Fid and Needle* / *Bladder Buoy*).
 - `renderer.vfx.spawnParrySparks(contactWorldPos, normalVec, 36);` + `renderer.triggerContactFlash(contactWorldPos);`
 - `renderer.vfx.spawnBloodAndArmorHit(hitWorldPos, slashDirVec, multiplierTier);`
 - `renderer.vfx.spawnShieldShatter(shieldWorldPos);`

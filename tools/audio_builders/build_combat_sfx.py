@@ -4,7 +4,7 @@ Ebbsworn — Neural Foley + Physical-Transient Combat/Magic/UI SFX Builder
 (`tools/audio_builders/build_combat_sfx.py`)
 
 Routes through Pillar 4 Dedicated Music & SFX Forge (`tools/forge_audio/music_sfx_forge.py`):
-  - Synthesizes bespoke neural diffusion foley waveforms across all 37 `IB1_SFX_MANIFEST` cues
+  - Synthesizes bespoke neural diffusion foley waveforms across all 37 `GAME_SFX_MANIFEST` cues
     via `AudioLDMPipeline` / `AudioLDM2Pipeline` / `StableAudioPipeline` (`cvssp/audioldm-s-full-v2`)
     with CLAP `text_projection` conditioning weight steering (`beta=1.18`, `CFG=3.8`).
   - Onset-aligns & fuses organic neural foley body with sub-millisecond 44.1 kHz

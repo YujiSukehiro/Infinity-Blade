@@ -5,10 +5,10 @@
   "verifiedAt": "2026-12-03T00:14:50-0700",
   "allGatesPassed": true,
   "assetManifest": {
-    "packVersion": "ib1-ondevice-54657acbacda",
+    "packVersion": "ebb-ondevice-54657acbacda",
     "totalFiles": 634,
     "totalMiB": 446.58,
-    "swCacheName": "infinity-blade-ib1-pwa-v49"
+    "swCacheName": "ebbsworn-pwa-v49"
   },
   "gates": {
     "A1_audioPurityAndPeaks": {

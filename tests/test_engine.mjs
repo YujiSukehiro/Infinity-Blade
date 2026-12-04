@@ -341,16 +341,16 @@ test("vfx_trails.js: 120Hz Catmull-Rom sword trails (#FF5A1F default vs #00D8FF 
   // Verify canonical V2 white-hot core + Ebbsworn physical red-orange (#FF5A1F) vs Dead Reckoning cyan (#00D8FF) edges
   assert.ok(TRAIL_PALETTES.physical.core[0] > 0.95 && TRAIL_PALETTES.physical.core[2] > 0.85);
   assert.ok(TRAIL_PALETTES.physical.edge[0] > 0.95 && TRAIL_PALETTES.physical.edge[2] < 0.2);
-  assert.ok(TRAIL_PALETTES.infinity.edge[0] < 0.05 && TRAIL_PALETTES.infinity.edge[2] > 0.95);
+  assert.ok(TRAIL_PALETTES.relic.edge[0] < 0.05 && TRAIL_PALETTES.relic.edge[2] > 0.95);
   assert.equal(resolveTrailPaletteKey("rainbow_hearts"), "rainbow");
-  assert.equal(resolveTrailPaletteKey("infinity_blue"), "infinity");
+  assert.equal(resolveTrailPaletteKey("relic_blue"), "relic");
   assert.equal(resolveTrailPaletteKey("Fire"), "fire");
   assert.equal(resolveTrailPaletteKey("Drain"), "drain");
 
   const vfx = new SlashTrailAndParticleSystem(null);
-  vfx.pushBladeSample("hero", [0, 1.0, 0], [0, 2.2, 0], 0.00, "infinity");
-  vfx.pushBladeSample("hero", [0.4, 1.0, 0], [0.9, 2.0, 0], 0.04, "infinity");
-  vfx.pushBladeSample("hero", [0.8, 0.9, 0], [1.7, 1.4, 0], 0.08, "infinity");
+  vfx.pushBladeSample("hero", [0, 1.0, 0], [0, 2.2, 0], 0.00, "relic");
+  vfx.pushBladeSample("hero", [0.4, 1.0, 0], [0.9, 2.0, 0], 0.04, "relic");
+  vfx.pushBladeSample("hero", [0.8, 0.9, 0], [1.7, 1.4, 0], 0.08, "relic");
 
   const subdiv = vfx.buildSubdividedRibbonPoints(vfx.trails.get("hero").samples, 18);
   assert.equal(subdiv.length, 19);
@@ -676,7 +676,7 @@ test("V5 Zero-Pop Smooth Socket Handoff (smoothTransferSec) & Live Animation/Soc
   const shdAsset = { parsed: parseGLB(shdBuf), threeTemplate: shdThree };
   const hlmAsset = { parsed: parseGLB(hlmBuf), threeTemplate: hlmThree };
 
-  // Test with a lightweight Three.js-wired harness via InfinityBladeRenderer-compatible hooks
+  // Test with a lightweight Three.js-wired harness via EbbRenderer-compatible hooks
   const hero = new GLTFInstance(heroAsset);
   hero._assetRef = heroAsset;
   const wpn = new GLTFInstance(wpnAsset);
@@ -687,8 +687,8 @@ test("V5 Zero-Pop Smooth Socket Handoff (smoothTransferSec) & Live Animation/Soc
   hlm._assetRef = hlmAsset;
 
   // Wire real Three.js SkeletonUtils clone + AnimationMixer + _onAttachEquipmentHook via minimal renderer mock
-  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
-  const proto = InfinityBladeRenderer.prototype;
+  const { EbbRenderer } = await import("../public/js/engine/renderer_pbr.js");
+  const proto = EbbRenderer.prototype;
   const fakeRenderer = {
     useThreePipeline: true,
     assetCache: new Map([
@@ -850,7 +850,7 @@ test("V5.1 VFX Polish: Zero-border spark/lance DataTextures, 360deg camera-align
   assert.equal(vfx.trails.get("foe_sword").samples.length, 1, "Cross-swing sample must clear stale samples");
 
   // 3. Verify _syncThreeSlashRibbonsAndParticles hides single-sample stale meshes AND aligns 360deg Parry lances
-  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+  const { EbbRenderer } = await import("../public/js/engine/renderer_pbr.js");
   const threeCamera = new THREE.PerspectiveCamera(47, 932 / 430, 0.1, 100);
   threeCamera.position.set(0.78, 1.28, 2.83);
   threeCamera.lookAt(-0.20, 1.20, -1.10);
@@ -884,7 +884,7 @@ test("V5.1 VFX Polish: Zero-border spark/lance DataTextures, 360deg camera-align
   };
 
   vfx.spawnParrySparks([0, 1.25, 0.1], [0, 0.3, 1], 24);
-  InfinityBladeRenderer.prototype._syncThreeSlashRibbonsAndParticles.call(mockCtx);
+  EbbRenderer.prototype._syncThreeSlashRibbonsAndParticles.call(mockCtx);
 
   assert.equal(fakeRibbonMesh.visible, false, "Single-sample trail mesh must hide immediately instead of freezing midair");
 
@@ -909,10 +909,10 @@ test("V5.2 THREE.AnimationMixer crossFadeTo LoopOnce regression: faded-out clip 
   const heroThree = await buildThreeAssetFromGLBBuffer(heroBuf, "", "assets/models/equipment/siris_arm_01.glb");
   const heroAsset = { parsed: parseGLB(heroBuf), threeTemplate: heroThree };
 
-  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+  const { EbbRenderer } = await import("../public/js/engine/renderer_pbr.js");
   const hero = new GLTFInstance(heroAsset);
   hero._assetRef = heroAsset;
-  InfinityBladeRenderer.prototype._ensureThreeObjectForInstance.call(
+  EbbRenderer.prototype._ensureThreeObjectForInstance.call(
     { useThreePipeline: true, assetCache: new Map([["hero", heroAsset]]), _syncThreeAttachmentForInstance() {} },
     hero
   );
@@ -999,7 +999,7 @@ test("Cycle 01 Phase 1B: 4096x2048 sky panoramas, wet-floor clearcoat, triggerIm
 });
 
 test("Cycle 02: 3-point Store studio lighting, buoyant brazier embers & y=0.03m spawnGroundShockwave", async () => {
-  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+  const { EbbRenderer } = await import("../public/js/engine/renderer_pbr.js");
 
   // 1. Verify buildShockwaveRingTexture(64) has zero border alpha, hollow center, and bright annular peak at r ~ 0.74
   const ringTex = buildShockwaveRingTexture(64);
@@ -1066,7 +1066,7 @@ test("Cycle 02: 3-point Store studio lighting, buoyant brazier embers & y=0.03m 
   });
 
   vfx.update(0.10, 0.35);
-  InfinityBladeRenderer.prototype._syncThreeSlashRibbonsAndParticles.call({
+  EbbRenderer.prototype._syncThreeSlashRibbonsAndParticles.call({
     vfx,
     threeCamera,
     vfxGroup,
@@ -1126,7 +1126,7 @@ test("Cycle 02: 3-point Store studio lighting, buoyant brazier embers & y=0.03m 
     bloomPass: { threshold: 1.0, strength: 0.1 },
     composer: { render() {} },
   };
-  InfinityBladeRenderer.prototype._syncThreeSceneAndRender.call(
+  EbbRenderer.prototype._syncThreeSceneAndRender.call(
     mockStoreRenderer,
     ZONE_PALETTES.ZONE_STORE_STORM,
     1 / 60,
@@ -1139,7 +1139,7 @@ test("Cycle 02: 3-point Store studio lighting, buoyant brazier embers & y=0.03m 
 });
 
 test("Cycle 04: Storm-cloud double-flicker lightning (9-15s, +0.35 boost), spawnLootFountain & 1.35 stone normalScale", async () => {
-  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+  const { EbbRenderer } = await import("../public/js/engine/renderer_pbr.js");
 
   // 1. Verify architectural stone normalScale = 1.35 across masonry bricks, dungeon rock, marble & courtyard stone
   for (const [matName, hint] of [
@@ -1183,17 +1183,17 @@ test("Cycle 04: Storm-cloud double-flicker lightning (9-15s, +0.35 boost), spawn
     _lightningDuration: 0.44,
     stormLightningPulse: 0.0,
   };
-  assert.equal(InfinityBladeRenderer.prototype._stepStormLightning.call(stormState, 0.06, "ZONE_A") > 0, true);
+  assert.equal(EbbRenderer.prototype._stepStormLightning.call(stormState, 0.06, "ZONE_A") > 0, true);
   // Advance past strike completion -> cooldown must reset into [9.0, 15.0]s!
-  InfinityBladeRenderer.prototype._stepStormLightning.call(stormState, 0.60, "ZONE_A");
+  EbbRenderer.prototype._stepStormLightning.call(stormState, 0.60, "ZONE_A");
   assert.equal(stormState.stormLightningPulse, 0.0);
   assert.ok(
     stormState._lightningCooldown >= 9.0 && stormState._lightningCooldown <= 15.0,
     `Expected storm lightning cooldown in [9..15]s, got ${stormState._lightningCooldown}`
   );
   // Non-storm zones (ZONE_D_DUNGEON / ZONE_C) must suppress storm lightning immediately
-  InfinityBladeRenderer.prototype.triggerStormLightning.call(stormState, 0.44);
-  assert.equal(InfinityBladeRenderer.prototype._stepStormLightning.call(stormState, 0.016, "ZONE_D_DUNGEON"), 0.0);
+  EbbRenderer.prototype.triggerStormLightning.call(stormState, 0.44);
+  assert.equal(EbbRenderer.prototype._stepStormLightning.call(stormState, 0.016, "ZONE_D_DUNGEON"), 0.0);
 
   // Verify peak stormLightningPulse=1.0 boosts rimDirLight by exact +0.35 without exceeding bloom whiteout
   const cam = new CameraChoreographer(932 / 430);
@@ -1236,11 +1236,11 @@ test("Cycle 04: Storm-cloud double-flicker lightning (9-15s, +0.35 boost), spawn
     composer: { render() {} },
     stormLightningPulse: 0.0,
   };
-  InfinityBladeRenderer.prototype._syncThreeSceneAndRender.call(mockStormRenderer, ZONE_PALETTES.ZONE_A, 1 / 60, false);
+  EbbRenderer.prototype._syncThreeSceneAndRender.call(mockStormRenderer, ZONE_PALETTES.ZONE_A, 1 / 60, false);
   const baseRim = rimDirLight.intensity;
   const baseEnv = mockStormRenderer.threeScene.environmentIntensity;
   mockStormRenderer.stormLightningPulse = 1.0;
-  InfinityBladeRenderer.prototype._syncThreeSceneAndRender.call(mockStormRenderer, ZONE_PALETTES.ZONE_A, 1 / 60, false);
+  EbbRenderer.prototype._syncThreeSceneAndRender.call(mockStormRenderer, ZONE_PALETTES.ZONE_A, 1 / 60, false);
   assert.ok(Math.abs(rimDirLight.intensity - (baseRim + 0.35)) < 1e-5, `Expected exact +0.35 rim boost (${baseRim} -> ${rimDirLight.intensity})`);
   assert.ok(mockStormRenderer.threeScene.environmentIntensity > baseEnv + 0.20, "Wet flagstone/steel IBL must reflect storm flash");
 
@@ -1269,7 +1269,7 @@ test("Cycle 04: Storm-cloud double-flicker lightning (9-15s, +0.35 boost), spawn
   const sparkPool = Array.from({ length: 64 }, () =>
     new THREE.Mesh(sparkGeom, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }))
   );
-  InfinityBladeRenderer.prototype._syncThreeSlashRibbonsAndParticles.call({
+  EbbRenderer.prototype._syncThreeSlashRibbonsAndParticles.call({
     vfx,
     threeCamera,
     vfxGroup: new THREE.Group(),
@@ -1287,7 +1287,7 @@ test("Cycle 04: Storm-cloud double-flicker lightning (9-15s, +0.35 boost), spawn
 });
 
 test("Cycle 05: 8-Element 3D spawnSpellCastEffect choreography & 20-flute broken column limestone drums (<45k tris)", async () => {
-  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+  const { EbbRenderer } = await import("../public/js/engine/renderer_pbr.js");
   const vfx = new SlashTrailAndParticleSystem(null);
   const heroPos = [0, 0, 1.15];
   const foePos = [0, 1.25, -1.10];
@@ -1356,7 +1356,7 @@ test("Cycle 05: 8-Element 3D spawnSpellCastEffect choreography & 20-flute broken
   vfx.spawnSpellCastEffect("shield", [0, 0, 1.15], [0, 1.25, -1.10]);
   vfx.update(0.08, 0.08);
 
-  InfinityBladeRenderer.prototype._syncThreeSlashRibbonsAndParticles.call({
+  EbbRenderer.prototype._syncThreeSlashRibbonsAndParticles.call({
     vfx,
     threeCamera,
     vfxGroup: new THREE.Group(),
@@ -1477,7 +1477,7 @@ test("Cycle 08: Wet drawbridge timber bolts, woven banner linen normal threads, 
 });
 
 test("Cycle 09: Progressive 3D shield battle-damage (setShieldDamageRatio), 14+ shatter shards & clash grind sparks", async () => {
-  const { InfinityBladeRenderer, buildShieldFractureEmissiveTexture } = await import("../public/js/engine/renderer_pbr.js");
+  const { EbbRenderer, buildShieldFractureEmissiveTexture } = await import("../public/js/engine/renderer_pbr.js");
 
   // 1. Verify spiderweb hairline stress-fracture DataTexture
   const fracTex = buildShieldFractureEmissiveTexture(128);
@@ -1519,7 +1519,7 @@ test("Cycle 09: Progressive 3D shield battle-damage (setShieldDamageRatio), 14+ 
   const shdSteel = new GLTFInstance(shdSteelAsset);
   shdSteel._assetRef = shdSteelAsset;
 
-  const proto = InfinityBladeRenderer.prototype;
+  const proto = EbbRenderer.prototype;
   const harness = {
     useThreePipeline: true,
     instances: new Set([hero]),
@@ -1604,7 +1604,7 @@ test("Cycle 09: Progressive 3D shield battle-damage (setShieldDamageRatio), 14+ 
 });
 
 test("Cycle 10: Generational Ebb Atmospheres (setEbbAtmosphere, >=0.28 shadow readability & Blood-Eclipse lightning)", async () => {
-  const { InfinityBladeRenderer, computeEbbAtmosphereProfile } = await import("../public/js/engine/renderer_pbr.js");
+  const { EbbRenderer, computeEbbAtmosphereProfile } = await import("../public/js/engine/renderer_pbr.js");
 
   // 1. Verify all 5 generational profiles & `(bl - 1) % 4` cycling + `>= 0.28` shadow/ambient readability floor!
   const pPrologue = computeEbbAtmosphereProfile(0, "ZONE_C_THRONE_PEAK");
@@ -1641,7 +1641,7 @@ test("Cycle 10: Generational Ebb Atmospheres (setEbbAtmosphere, >=0.28 shadow re
   }
 
   // 2. Verify `renderer.setEbbAtmosphere(ebbNum, zoneId)` updates Three.js lights, fog & heightened ZONE_C lightning!
-  const proto = InfinityBladeRenderer.prototype;
+  const proto = EbbRenderer.prototype;
   const mockRenderer = {
     useThreePipeline: true,
     activeZone: ZONE_PALETTES.ZONE_A,
@@ -1673,7 +1673,7 @@ test("Cycle 10: Generational Ebb Atmospheres (setEbbAtmosphere, >=0.28 shadow re
 });
 
 test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Foe / 9-Armor GPU zero-leak endurance gate (getResourceTelemetry)", async () => {
-  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+  const { EbbRenderer } = await import("../public/js/engine/renderer_pbr.js");
 
   // 1. Verify exact 73 .webp texture count preserved & Stack hero normal maps exist with non-empty byte sizes
   const texDir = path.join(WORKSPACE, "public/assets/textures");
@@ -1695,7 +1695,7 @@ test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Foe / 9-Armor GPU
   }
 
   // 2. Build real headless Three.js renderer and preload all 22 arenas, 28 Wreckers, 9 Renn Armors, gear & props
-  const renderer = new InfinityBladeRenderer(null, { headlessThree: true });
+  const renderer = new EbbRenderer(null, { headlessThree: true });
   const initialTel = renderer.getResourceTelemetry();
   assert.equal(initialTel.activeArenaMeshes, 0);
   assert.equal(initialTel.activeActorMeshes, 0);
@@ -2016,7 +2016,7 @@ test("Cycle 14: Distant Stack spire skylines & misty mountains, NODE_03B 5-bay o
 });
 
 test("Cycle 15: Open Gothic bridge parapet balustrades (NODE_01 & NODE_05 <45k tris) & renderer.animatePropOpen(propId, propType)", async () => {
-  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+  const { EbbRenderer } = await import("../public/js/engine/renderer_pbr.js");
   const { parseGLB } = await import("../public/js/engine/gltf_loader.js");
 
   // 1. Verify NODE_01 & NODE_05 include waist-high open Gothic bridge balustrades + distant spire & misty mountain materials (<45k tris)
@@ -2039,7 +2039,7 @@ test("Cycle 15: Open Gothic bridge parapet balustrades (NODE_01 & NODE_05 <45k t
   }
 
   // 2. Verify renderer.animatePropOpen(propInstanceId, propType) on both 'wooden' & 'ornate' 3D chests (instance + string ID)
-  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const renderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
   const loadPropAsset = async (relPath) => {
     const buf = fs.readFileSync(path.join(WORKSPACE, "public", relPath));
     return renderer.loadGLBFromArrayBuffer(relPath, buf);
@@ -2086,7 +2086,7 @@ test("Cycle 15: Open Gothic bridge parapet balustrades (NODE_01 & NODE_05 <45k t
 });
 
 test("Cycle 16: Exterior rainwater puddle drop-ripples (vfx.updateRainwaterRipples <=10 at y=0.015m, ZONE_A only & zero GPU leaks)", async () => {
-  const { InfinityBladeRenderer, buildRainwaterRippleTexture } = await import("../public/js/engine/renderer_pbr.js");
+  const { EbbRenderer, buildRainwaterRippleTexture } = await import("../public/js/engine/renderer_pbr.js");
   const { MAX_RAINWATER_RIPPLES } = await import("../public/js/engine/vfx_trails.js");
 
   assert.equal(MAX_RAINWATER_RIPPLES, 10);
@@ -2104,7 +2104,7 @@ test("Cycle 16: Exterior rainwater puddle drop-ripples (vfx.updateRainwaterRippl
   assert.ok(d[(32 * 64 + outerCol) * 4 + 3] > 200, "Expected crisp outer capillary ring peak > 200");
 
   // 2. Verify ZONE_A spawning at y = 0.015m, hard cap <= 10, non-ZONE_A suppression, and clean expiration/teardown
-  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const renderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
   const vfx = renderer.vfx;
 
   // Non-exterior zones (`ZONE_B`, `ZONE_C`, `ZONE_D`, `ZONE_STORE_STORM`) must spawn 0 rainwater ripples
@@ -2136,14 +2136,14 @@ test("Cycle 16: Exterior rainwater puddle drop-ripples (vfx.updateRainwaterRippl
 });
 
 test("Cycle 17: 3D Boss Enrage Auras across all 4 palettes (RAGE_CRIMSON, HELIO_AEGIS, MECH_ARC, VOID_VIOLET), zero-leak reset & visual critic report", async () => {
-  const { InfinityBladeRenderer, BOSS_ENRAGE_AURA_PALETTES } = await import("../public/js/engine/renderer_pbr.js");
+  const { EbbRenderer, BOSS_ENRAGE_AURA_PALETTES } = await import("../public/js/engine/renderer_pbr.js");
 
   assert.deepEqual(
     Object.keys(BOSS_ENRAGE_AURA_PALETTES).sort(),
     ["HELIO_AEGIS", "MECH_ARC", "RAGE_CRIMSON", "VOID_VIOLET"]
   );
 
-  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const renderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
   const loadAsset = async (relPath) => {
     const buf = fs.readFileSync(path.join(WORKSPACE, "public", relPath));
     return renderer.loadGLBFromArrayBuffer(relPath, buf);
@@ -2215,7 +2215,7 @@ test("Cycle 17: 3D Boss Enrage Auras across all 4 palettes (RAGE_CRIMSON, HELIO_
 
 test("Cycle 18: Store HERO/FULL_BODY zoom toggle (setStoreZoomMode), ZONE_D +10% midtone fill & Blind Visual Critic >= 83.5 mean / >= 80.0 Plate 03 gates", async () => {
   const {
-    InfinityBladeRenderer,
+    EbbRenderer,
     STORE_ZOOM_MODES,
     computeEbbAtmosphereProfile,
   } = await import("../public/js/engine/renderer_pbr.js");
@@ -2223,7 +2223,7 @@ test("Cycle 18: Store HERO/FULL_BODY zoom toggle (setStoreZoomMode), ZONE_D +10%
   assert.equal(STORE_ZOOM_MODES.HERO, "HERO");
   assert.equal(STORE_ZOOM_MODES.FULL_BODY, "FULL_BODY");
 
-  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const renderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
   renderer.setZoneByNode("STORE_PORTRAIT");
   renderer.camera.setState("STORE_PORTRAIT", { snap: true });
 
@@ -2273,7 +2273,7 @@ test("Cycle 18: Store HERO/FULL_BODY zoom toggle (setStoreZoomMode), ZONE_D +10%
 
 test("Cycle 19: Edge-to-edge 16:9 ZONE_STORE_STORM storm-cloud skybox & Blind Visual Critic >= 91.5 mean / >= 87.5 Plate 03 gates", async () => {
   const {
-    InfinityBladeRenderer,
+    EbbRenderer,
     buildStoreStormPanoramaTexture,
   } = await import("../public/js/engine/renderer_pbr.js");
 
@@ -2303,7 +2303,7 @@ test("Cycle 19: Edge-to-edge 16:9 ZONE_STORE_STORM storm-cloud skybox & Blind Vi
   assert.ok(stdOf(rightWingVals) >= 3.5, `Expected multi-octave cloud billow modulation on right sky wing, std=${stdOf(rightWingVals)}`);
 
   // 2. Verify ZONE_STORE_STORM binds the dedicated multi-octave storm skybox immediately on frame 0
-  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const renderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
   renderer.setZoneByNode("STORE_PORTRAIT");
   renderer.camera.setState("STORE_PORTRAIT", { snap: true });
   renderer.renderFrame(1 / 60);
@@ -2334,7 +2334,7 @@ test("Cycle 19: Edge-to-edge 16:9 ZONE_STORE_STORM storm-cloud skybox & Blind Vi
 
 test("Cycle 20: NODE_03B wet flagstone sunset puddle reflections, setFoeWeaponStage & All 4 Gold Plates >= 89.4 / >= 96.0 critic gates", async () => {
   const {
-    InfinityBladeRenderer,
+    EbbRenderer,
     FOE_WEAPON_STAGES,
     upgradeToPhysicalMaterial,
   } = await import("../public/js/engine/renderer_pbr.js");
@@ -2347,7 +2347,7 @@ test("Cycle 20: NODE_03B wet flagstone sunset puddle reflections, setFoeWeaponSt
   assert.equal(stoneMat.userData.ibWetFlagstonePuddles, true, "Arena stone must enable wet flagstone puddle specular reflections");
 
   // 2. Verify NODE_03B right-arch golden-hour directional sun orientation & setFoeWeaponStage (CLUB -> PILLAR -> UNARMED)
-  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const renderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
   renderer.setZoneByNode("NODE_03B");
   assert.equal(renderer._activeNodeId, "NODE_03B");
   renderer.renderFrame(1 / 60);
@@ -2402,7 +2402,7 @@ test("Cycle 20: NODE_03B wet flagstone sunset puddle reflections, setFoeWeaponSt
 
 test("Cycle 21: Damascus steel (#5E646E) vs antiqued bronze (#B88D4C) Plate 03 (>= 95.5 / >= 96.8 critic) & 10,000-frame O(1) renderer endurance soak", async () => {
   const {
-    InfinityBladeRenderer,
+    EbbRenderer,
     BOSS_ENRAGE_AURA_PALETTES,
     upgradeToPhysicalMaterial,
   } = await import("../public/js/engine/renderer_pbr.js");
@@ -2433,7 +2433,7 @@ test("Cycle 21: Damascus steel (#5E646E) vs antiqued bronze (#B88D4C) Plate 03 (
   );
 
   // 2. 10,000-Frame Continuous 60Hz Renderer Endurance Soak (cycling rooms, armors, particles, ripples, elemental bursts & boss enrage auras)
-  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const renderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
   const loadCached = async (relPath) => {
     if (renderer.assetCache.has(relPath)) return renderer.assetCache.get(relPath);
     return renderer.loadGLBFromArrayBuffer(relPath, fs.readFileSync(path.join(WORKSPACE, "public", relPath)));
@@ -2495,7 +2495,7 @@ test("Cycle 21: Damascus steel (#5E646E) vs antiqued bronze (#B88D4C) Plate 03 (
         [Math.cos(t) * 0.4, 1.1, 0.8],
         [Math.cos(t) * 1.1, 1.5, 0.4],
         renderer.elapsedTime,
-        slashIdx % 2 === 0 ? "infinity" : "physical"
+        slashIdx % 2 === 0 ? "relic" : "physical"
       );
       if (frame % 45 === 0) {
         renderer.vfx.spawnParrySparks([0, 1.25, 0], [0, 0.4, 0.9], 18);
@@ -2567,7 +2567,7 @@ test("Cycle 21: Damascus steel (#5E646E) vs antiqued bronze (#B88D4C) Plate 03 (
 
 test("Cycle 22: 6-Element Sword-Slash Ribbon Tinting (setWeaponTrailElement) & dark forged steel Plate 03/04 visual realism gates", async () => {
   const {
-    InfinityBladeRenderer,
+    EbbRenderer,
     WEAPON_TRAIL_ELEMENT_PALETTES,
     resolveWeaponTrailElementPalette,
   } = await import("../public/js/engine/renderer_pbr.js");
@@ -2583,7 +2583,7 @@ test("Cycle 22: 6-Element Sword-Slash Ribbon Tinting (setWeaponTrailElement) & d
   assert.equal(resolveWeaponTrailElementPalette("none").id, "DEFAULT");
 
   // 2. Verify live ribbon tinting, smooth width/alpha taper, enemy-trail isolation & zero GPU leaks across all 6 elements
-  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const renderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
   assert.equal(renderer.getWeaponTrailElement(), "DEFAULT");
 
   const sampledEdgeColors = {};
@@ -2641,7 +2641,7 @@ test("Cycle 22: 6-Element Sword-Slash Ribbon Tinting (setWeaponTrailElement) & d
 
 test("Cycle 23: CAMERA_MOTION_SCALES, setReducedMotionScale (1.0 / 0.5 / 0.0 + prefers-reduced-motion) & Remastered 22-Arenas / 18-Cutscenes >= 96.7 critic gate", async () => {
   const {
-    InfinityBladeRenderer,
+    EbbRenderer,
     CAMERA_MOTION_SCALES,
     resolveSystemReducedMotionScale,
   } = await import("../public/js/engine/renderer_pbr.js");
@@ -2654,7 +2654,7 @@ test("Cycle 23: CAMERA_MOTION_SCALES, setReducedMotionScale (1.0 / 0.5 / 0.0 + p
   try {
     globalThis.matchMedia = (q) => ({ matches: String(q).includes("prefers-reduced-motion: reduce") });
     assert.equal(resolveSystemReducedMotionScale(), 0.0);
-    const osReducedRenderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+    const osReducedRenderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
     assert.equal(osReducedRenderer.getReducedMotionScale(), 0.0, "prefers-reduced-motion: reduce must default scale to 0.0");
 
     globalThis.matchMedia = () => ({ matches: false });
@@ -2673,7 +2673,7 @@ test("Cycle 23: CAMERA_MOTION_SCALES, setReducedMotionScale (1.0 / 0.5 / 0.0 + p
 
   // 3. Verify camera impact punch (FOV kick + look/roll/trauma shake), lightning flash, and contact flash scale cleanly across 1.0, 0.5, 0.0
   const measureMotionAtScale = (scale) => {
-    const r = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+    const r = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
     r.setZoneByNode("NODE_01");
     r.camera.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
     r.renderFrame(1 / 60);
@@ -2729,7 +2729,7 @@ test("Cycle 23: CAMERA_MOTION_SCALES, setReducedMotionScale (1.0 / 0.5 / 0.0 + p
 
 test("Cycle 24: Diegetic 3D Back Scabbard Throat/Baldric Bracket on ChestMount across EXPLORATION -> Draw_Unsheathe -> COMBAT -> Sheathe_Stow -> clearScene()", async () => {
   const {
-    InfinityBladeRenderer,
+    EbbRenderer,
     BACK_SCABBARD_STOW_OFFSET,
     BACK_SCABBARD_STOW_ANGLE_RAD,
   } = await import("../public/js/engine/renderer_pbr.js");
@@ -2738,7 +2738,7 @@ test("Cycle 24: Diegetic 3D Back Scabbard Throat/Baldric Bracket on ChestMount a
   assert.deepEqual(Array.from(BACK_SCABBARD_STOW_OFFSET), [-0.14, 0.28, -0.225]);
   assert.equal(BACK_SCABBARD_STOW_ANGLE_RAD, -2.52);
 
-  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const renderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
   await renderer.loadGLBFromArrayBuffer(
     "assets/models/characters/forge_shared_clips.glb",
     fs.readFileSync(path.join(WORKSPACE, "public/assets/models/characters/forge_shared_clips.glb"))
@@ -2868,7 +2868,7 @@ test("Cycle 24: Diegetic 3D Back Scabbard Throat/Baldric Bracket on ChestMount a
 
 test("Cycle 25: Organic Stack Torch/Brazier Micro-Flicker (±6% intensity, ±1.2cm sway, 0.0 motionless lock) & AdaptiveQualityGovernor hysteresis", async () => {
   const {
-    InfinityBladeRenderer,
+    EbbRenderer,
     ADAPTIVE_DPR_TIERS,
     AdaptiveQualityGovernor,
     evaluateTorchBrazierFlicker,
@@ -2879,7 +2879,7 @@ test("Cycle 25: Organic Stack Torch/Brazier Micro-Flicker (±6% intensity, ±1.2
   assert.ok(typeof AdaptiveQualityGovernor === "function" && typeof evaluateTorchBrazierFlicker === "function");
 
   // 2. Verify organic multi-harmonic torch/brazier micro-warmth (±6% intensity & <=1.2cm sway) across ZONE_A / ZONE_B / ZONE_C / ZONE_D
-  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const renderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
   renderer.camera.setState("NEUTRAL_STANDOFF", { snap: true });
 
   const sampleZoneTorches = (nodeId, motionScale) => {
@@ -2991,10 +2991,10 @@ test("Cycle 25: Organic Stack Torch/Brazier Micro-Flicker (±6% intensity, ±1.2
 });
 
 test("Cycle 26: Generational Ebb 4-Atmospheres 2x2 Showcase Sheet (pairwiseLabDistance >= 14.0, <= 1.2% clip) & setEbbAtmosphere parity", async () => {
-  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+  const { EbbRenderer } = await import("../public/js/engine/renderer_pbr.js");
 
   // 1. Verify live renderer.setEbbAtmosphere across BL 1 (Golden Storm), BL 2 (Crimson Dusk), BL 3+ (Silver Moonlight) & BL -1..-10 (Blood-Eclipse)
-  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const renderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
   const p1 = renderer.setEbbAtmosphere(1, "ZONE_A");
   const p2 = renderer.setEbbAtmosphere(2, "ZONE_A");
   const p3 = renderer.setEbbAtmosphere(3, "ZONE_A");
@@ -3127,7 +3127,7 @@ test("Cycle 28: Expanded 11-Sheet / 285-Cell Blind Perceptual Quality Critic Aud
 
 test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelemetry upright spine lock across Renn + titan_07 + titan_09", async () => {
   const {
-    InfinityBladeRenderer,
+    EbbRenderer,
     CANONICAL_SPINE_CHAIN,
     parsedClipToThreeAnimationClip,
     ensureThreeClipSpineRestGuard,
@@ -3142,7 +3142,7 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
     "CANONICAL_SPINE_CHAIN must list the 6 anatomical spine/neck/head joints in vertical order"
   );
 
-  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const renderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
 
   const sharedBuf = fs.readFileSync(path.join(WORKSPACE, "public", SHARED_CHARACTER_CLIPS_URL)).buffer;
   await renderer.loadGLBFromArrayBuffer(SHARED_CHARACTER_CLIPS_URL, sharedBuf);
@@ -3322,7 +3322,7 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
 });
 
 test("Cycle 38: Dynamic setFoeWindupHint camera tracking, 3-band HDR weapon ribbons, 48-72 gravity-bouncing sparks (restitution 0.45) & 3D clash shockwave rings", async () => {
-  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+  const { EbbRenderer } = await import("../public/js/engine/renderer_pbr.js");
 
   // 1. Verify dynamic windup camera tracking (+2.6 deg FOV breath, +-0.20m lateral & +0.14m overhead look bias)
   const cam = new CameraChoreographer(932 / 430);
@@ -3363,7 +3363,7 @@ test("Cycle 38: Dynamic setFoeWindupHint camera tracking, 3-band HDR weapon ribb
   vfx.pushBladeSample("player_sword", [0.7, 0.9, 0.6], [1.3, 1.5, 0.6], 1.04, "fire");
   assert.ok(vfx.particles.some((p) => p.isRibbonMote === true), "Fast blade sweep must shed trailing elemental/spark motes");
 
-  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const renderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
   renderer.vfx.pushBladeSample("player_sword", [0, 1.0, 0.8], [0, 2.0, 0.8], 0.00, "fire");
   renderer.vfx.pushBladeSample("player_sword", [0.4, 1.0, 0.7], [0.9, 1.8, 0.7], 0.02, "fire");
   renderer.renderFrame(1 / 60);
@@ -3374,7 +3374,7 @@ test("Cycle 38: Dynamic setFoeWindupHint camera tracking, 3-band HDR weapon ribb
 });
 
 test("Cycle 39: AgXToneMapping (0.90), soft-knee sun compression, clamped irradiance/bloom, crescent plasma blade-wakes & 3D/HUD directional parry arc", async () => {
-  const { InfinityBladeRenderer, softKneeCompressSrgbBytes } = await import("../public/js/engine/renderer_pbr.js");
+  const { EbbRenderer, softKneeCompressSrgbBytes } = await import("../public/js/engine/renderer_pbr.js");
   const { resolveParryTelegraphDescriptor } = await import("../public/js/ui/combat_hud.js");
 
   // 1. Verify AgXToneMapping (exposure 0.90) & soft-knee panorama sun-disc compression (>0.92 luma -> <=249)
@@ -3386,7 +3386,7 @@ test("Cycle 39: AgXToneMapping (0.90), soft-knee sun compression, clamped irradi
   );
   assert.equal(sampleBytes[4], 120, "Midtone sky pixels below 0.92 luma knee must remain untouched");
 
-  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const renderer = new EbbRenderer(null, { headlessThree: true, width: 932, height: 430 });
   assert.equal(renderer.toneMapping, THREE.AgXToneMapping, "Renderer must use THREE.AgXToneMapping");
   assert.ok(Math.abs(renderer.toneMappingExposure - 0.90) < 1e-6, "AgX exposure must default to 0.90");
   assert.ok(renderer.postFX.bloomThreshold >= 1.65 && renderer.postFX.bloomIntensity <= 0.11);
@@ -3467,7 +3467,7 @@ test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -
   const {
     AMBIENCE_COMBAT_DUCK_GAIN,
     COMBAT_VOCALS_CATALOG,
-    IB1_SFX_MANIFEST,
+    GAME_SFX_MANIFEST,
     SIDECHAIN_ATTACK_SEC,
     SIDECHAIN_DUCK_GAIN,
     SIDECHAIN_RELEASE_SEC,
@@ -3480,7 +3480,7 @@ test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -
   } = await import("../public/js/audio/sound_engine.js");
 
   // 1) Verify exact 112 SFX manifest cues & 44 combat vocals including FERAL_ASSASSIN + EXO_MECH
-  assert.equal(Object.keys(IB1_SFX_MANIFEST).length, 112, "Expected 112 canonical SFX manifest entries");
+  assert.equal(Object.keys(GAME_SFX_MANIFEST).length, 112, "Expected 112 canonical SFX manifest entries");
   assert.equal(Object.keys(COMBAT_VOCALS_CATALOG).length, 44, "Expected 44 combat vocal entries");
   assert.equal(resolveFoeVocalArchetype({ foeId: "titan_21", rigClass: "RIG_C_DUAL" }), FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN);
   assert.equal(resolveFoeVocalArchetype({ name: "Shadow Assassin" }), FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN);

@@ -52,7 +52,7 @@ return clamped;
 export function addSkeletonKeys(slot,delta=1){const cur=getSkeletonKeyCount(slot);
 return setSkeletonKeyCount(slot,cur+(Math.trunc(Number(delta))||0));
 }
-function doesPlayerOwnInfinityBlade(slot){if(!slot||typeof slot!=='object')return false;
+function doesPlayerOwnRelic(slot){if(!slot||typeof slot!=='object')return false;
 if(Array.isArray(slot.ownedItems)&&slot.ownedItems.includes('wpn_43'))return true;
 if(slot.itemProgress?.wpn_43?.owned)return true;
 if(slot.equipped?.weapon==='wpn_43')return true;
@@ -196,14 +196,14 @@ export function getNodeInteractivePickups(nodeId,saveSlot={}){const node=CASTLE_
 if(!node)throw new Error(`Unknown castle node: ${nodeId}`);
 const openedChests=new Set(saveSlot?.currentRun?.openedChests||[]);
 const keyCount=getSkeletonKeyCount(saveSlot);
-const ownsIB=doesPlayerOwnInfinityBlade(saveSlot);
+const ownsIB=doesPlayerOwnRelic(saveSlot);
 const tideDoorOpen=Boolean(saveSlot?.tideDoorOpen);
 const out=[];
 if(node.chest&&!openedChests.has(node.chest.id)){const chestCategory=normalizeChestCategory(node.chest.type);
 const requiresSkeletonKey=chestCategory==='ornate';
 out.push({id:node.chest.id,kind:'chest',chestCategory,label:requiresSkeletonKey?'ORNATE CHEST':'WOODEN CHEST',position:[...node.chest.position],panHint:node.chest.panHint||'',requiresSkeletonKey,canOpenNow:!requiresSkeletonKey||keyCount>=1,lockHint:requiresSkeletonKey&&keyCount<1?LOCKED_ORNATE_CHEST_FEEDBACK:null,});
 }
-if(node.tide_door&&!tideDoorOpen){out.push({id:node.tide_door.id||'tide_door_14a',kind:'tide_door',chestCategory:null,label:ownsIB?'INSERT DEAD RECKONING':'TIDE DOOR KEYWAY',position:[...node.tide_door.position],panHint:'Center of The Tide Door',requiresSkeletonKey:false,requiresInfinityBlade:true,canOpenNow:ownsIB,lockHint:ownsIB?null:'Requires Dead Reckoning (wpn_43) to open the Tide Door',});
+if(node.tide_door&&!tideDoorOpen){out.push({id:node.tide_door.id||'tide_door_14a',kind:'tide_door',chestCategory:null,label:ownsIB?'INSERT DEAD RECKONING':'TIDE DOOR KEYWAY',position:[...node.tide_door.position],panHint:'Center of The Tide Door',requiresSkeletonKey:false,requiresRelic:true,canOpenNow:ownsIB,lockHint:ownsIB?null:'Requires Dead Reckoning (wpn_43) to open the Tide Door',});
 }
 const spawned=saveSlot?.currentRun?.spawnedPickupsByNode?.[nodeId]||[];
 for(const p of spawned){if(p.collected)continue;
@@ -223,7 +223,7 @@ const unlockedSet=new Set(getAvailableOutgoingLinks(nodeId,runState).map((l)=>l.
 );
 const clearedEncounters=new Set(saveSlot?.currentRun?.clearedEncounterNodes||[]);
 const visitedSet=new Set(runState.visitedNodes);
-const ownsIB=doesPlayerOwnInfinityBlade(saveSlot);
+const ownsIB=doesPlayerOwnRelic(saveSlot);
 const cells=runState.throatBossesCleared;
 const descriptors=node.outgoingLinks.map((link)=>{const targetNode=CASTLE_NODES[link.targetNodeId];
 const iconCategory=classifyBranchIconCategory(link.targetNodeId);
@@ -234,8 +234,8 @@ if(link.targetNodeId==='NODE_15'&&cells.tallywife)isCleared=true;
 if(link.targetNodeId==='NODE_16'&&cells.windlass)isCleared=true;
 if(link.targetNodeId==='NODE_17'&&cells.briner)isCleared=true;
 let lockHint=null;
-let requiresInfinityBlade=false;
-if(link.targetNodeId==='NODE_14A'){if(!runState.tideDoorOpen){requiresInfinityBlade=true;
+let requiresRelic=false;
+if(link.targetNodeId==='NODE_14A'){if(!runState.tideDoorOpen){requiresRelic=true;
 lockHint=ownsIB
 ?'Fit Dead Reckoning to the Tide Door to open the Throat'
 :'Dead Reckoning required to open the Tide Door';
@@ -243,18 +243,18 @@ lockHint=ownsIB
 }else if(link.condition==='tide_door_unlocked_and_tallywife_alive'||
 link.condition==='tide_door_unlocked_and_windlass_alive'||
 link.condition==='tide_door_unlocked_and_briner_alive'
-){if(!runState.tideDoorOpen){requiresInfinityBlade=true;
+){if(!runState.tideDoorOpen){requiresRelic=true;
 lockHint='Locked — Dead Reckoning required for the Tide Door';
 }else if(isCleared){lockHint='Throat officer already slain';
 }
-}else if(link.condition==='all_throat_vaults_cleared'){if(!runState.tideDoorOpen){requiresInfinityBlade=true;
+}else if(link.condition==='all_throat_vaults_cleared'){if(!runState.tideDoorOpen){requiresRelic=true;
 lockHint='Locked — Dead Reckoning required for the Tide Door & all 3 Throat vaults';
 }else if(!(cells.tallywife&&cells.windlass&&cells.briner)){lockHint='Locked — Defeat the Tallywife, the Windlass, and the Briner in the 3 Throat vaults';
 }
 }else if(link.condition==='ebb_gte_2'&&!isUnlocked){lockHint='Locked on Ebb 1 — Unlocks on Ebb 2+ (Tide Well route to the Throat)';
 }else if(link.condition==='balcony1_not_visited_this_run'&&visitedSet.has('NODE_03B')){lockHint='Quarter Gallery already visited this Ebb';
 }
-return Object.freeze({linkId:link.id,sourceNodeId:node.id,targetNodeId:link.targetNodeId,label:link.label,destinationTitle:targetNode?targetNode.name:link.targetNodeId,roomTitle:targetNode?targetNode.name:link.targetNodeId,destinationZone:targetNode?targetNode.zone:null,iconCategory,emblemGlyph,forkId:link.forkId||null,condition:link.condition,worldAnchor:Object.freeze([...(link.worldAnchor||[0,1.4,-6.0])]),isUnlocked,isCleared,requiresInfinityBlade,lockHint,});
+return Object.freeze({linkId:link.id,sourceNodeId:node.id,targetNodeId:link.targetNodeId,label:link.label,destinationTitle:targetNode?targetNode.name:link.targetNodeId,roomTitle:targetNode?targetNode.name:link.targetNodeId,destinationZone:targetNode?targetNode.zone:null,iconCategory,emblemGlyph,forkId:link.forkId||null,condition:link.condition,worldAnchor:Object.freeze([...(link.worldAnchor||[0,1.4,-6.0])]),isUnlocked,isCleared,requiresRelic,lockHint,});
 });
 return onlyUnlocked?descriptors.filter((d)=>d.isUnlocked):descriptors;
 }
@@ -402,7 +402,7 @@ activateTideDoor(){syncSlotOwnedItemTables(this.slot);
 const res=activateTideDoorInDungeon(this.slot);
 if(res.unlocked){this.renderer?.animatePropOpen?.('tide_door_14a','tide_door');
 this._emitFeedback('TIDE DOOR OPENED',{unlockedNodeIds:res.unlockedNodeIds});
-}else{this._emitFeedback(res.message,{reason:'REQUIRES_INFINITY_BLADE'});
+}else{this._emitFeedback(res.message,{reason:'REQUIRES_RELIC'});
 }
 return res;
 }

@@ -425,7 +425,7 @@ class KimodoTwoStageDiffusionEngine:
         }
 
 
-def diffuse_and_cache_ib1_combat_suite(
+def diffuse_and_cache_game_combat_suite(
     out_npz: Path = DIFFUSED_CACHE_NPZ,
     ddim_steps: int = 6,
 ) -> Dict:
@@ -692,5 +692,5 @@ def load_cached_kimodo_diffused_priors(npz_path: Path = DIFFUSED_CACHE_NPZ) -> O
 
 
 if __name__ == "__main__":
-    meta = diffuse_and_cache_ib1_combat_suite()
+    meta = diffuse_and_cache_game_combat_suite()
     print(json.dumps(meta, indent=2))

@@ -428,7 +428,7 @@ def build_contour_snapped_shell(
 
 BLADE_SPECS = {
     "wpn_43": {
-        "name": "wpn_43_The_Infinity_Blade",
+        "name": "wpn_43_Dead_Reckoning",
         "y_min": -0.232,
         "y_max": 1.280,
         "max_half_x": 0.176,

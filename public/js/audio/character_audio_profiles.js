@@ -78,10 +78,10 @@ export function resolvePlayerWeaponAudio(weaponItem = null) {
   const width = Number(item?.visualRecipe?.width ?? 0);
   const elementalCue = _resolveWeaponElementCue(item);
 
-  if (id === "wpn_43" || audioProfile === "infinity_blade") {
+  if (id === "wpn_43" || audioProfile === "relic_blade") {
     return {
       weaponId: id || "wpn_43",
-      weaponClass: "INFINITY_RELIC",
+      weaponClass: "KEY_RELIC",
       swingCue: "infinity_blade_swing",
       hitCue: "wpn_hit_heavy_crush",
       elementalCue,

@@ -15,7 +15,7 @@ from forge_v2.kimodo_diffusion_engine import (
     SOMA30_JOINT_NAMES,
     KimodoConditioningWeights,
     KimodoTwoStageDiffusionEngine,
-    diffuse_and_cache_ib1_combat_suite,
+    diffuse_and_cache_game_combat_suite,
     load_cached_kimodo_diffused_priors,
 )
 from forge_v2.rig_and_mocap_adapter import (
@@ -53,7 +53,7 @@ __all__ = [
     "SOMA30_JOINT_NAMES",
     "SOMAXAutoRigAdapter",
     "build_all_exaggerated_character_glbs",
-    "diffuse_and_cache_ib1_combat_suite",
+    "diffuse_and_cache_game_combat_suite",
     "extract_detailgen_trellis_visual_priors",
     "extract_kimodo_kinematic_priors",
     "get_option2_adapter_suite_status",

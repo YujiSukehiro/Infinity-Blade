@@ -3,7 +3,7 @@ export function resolveTrailPaletteKey(rawKey) {
 if (!rawKey) return "physical";
 const k = String(rawKey).trim().toLowerCase();
 if (TRAIL_PALETTES[k]) return k;
-if (k.includes("infinity") || k === "cyan" || k === "blue_arc") return "infinity";
+if (k.includes("relic") || k === "cyan" || k === "blue_arc") return "relic";
 if (k.includes("rainbow") || k.includes("heart")) return "rainbow";
 if (k === "lightning" || k === "electric") return "shock";
 if (k === "lifedrain" || k === "bleed") return "drain";
@@ -11,7 +11,7 @@ return "physical";
 }
 export const TRAIL_PALETTES = {
 physical: { core: [0.98, 0.94, 0.88], edge: [0.98, 0.36, 0.10], hdrBoost: 1.26 },
-infinity: { core: [0.68, 0.96, 1.0], edge: [0.02, 0.80, 0.98], hdrBoost: 1.30 },
+relic: { core: [0.68, 0.96, 1.0], edge: [0.02, 0.80, 0.98], hdrBoost: 1.30 },
 fire: { core: [1.0, 0.88, 0.56], edge: [1.0, 0.34, 0.06], hdrBoost: 1.28 },
 ice: { core: [0.76, 0.97, 1.0], edge: [0.18, 0.82, 1.0], hdrBoost: 1.26 },
 shock: { core: [0.78, 0.88, 1.0], edge: [0.36, 0.48, 1.0], hdrBoost: 1.28 },
@@ -362,7 +362,7 @@ spawnParrySparks(pos, normal = [0, 0.5, 1], count = 48, opts = {}) {
 const sparkTotal = Math.max(12, Math.round(Number(opts?.minBurstCount) || 0), Math.round(Number(count) || 48));
 const lanceCount = Math.max(12, Math.round(sparkTotal * 0.38));
 const floorY = opts?.groundY != null ? opts.groundY + 0.025 : 0.025;
-const isCyanAccent = opts?.accent === "cyan" || opts?.accent === "infinity";
+const isCyanAccent = opts?.accent === "cyan" || opts?.accent === "relic";
 for (let i = 0; i < lanceCount; i++) {
 const ang = (i / lanceCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.32;
 const len = 0.26 + Math.random() * 0.20;

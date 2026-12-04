@@ -24,7 +24,7 @@ import {
   NATIVE_AUDIO_VIDEO_SCENES,
   hasNativeCinemaAudio,
 } from "../public/js/ui/cutscene_player.js";
-import { InfinityBladeGame, compileCutsceneForUI } from "../public/js/main.js";
+import { EbbGame, compileCutsceneForUI } from "../public/js/main.js";
 import { advanceToCastleNode } from "../public/js/game/bloodlines.js";
 import { FIXED_DT } from "../public/js/combat/combat_fsm.js";
 import { DIR, DIR_VECTORS } from "../public/js/combat/gestures.js";
@@ -448,7 +448,7 @@ test("3. SCENE_05_THE_LENS locks onto [data-cutscene-choice-bar] on Beat 2 and v
 test("4. NODE_10..NODE_18 pre-warm cutscene masters + boss tracks, preserve ambience zones, J-cut Bellman -> SCENE_08B -> the Cantor -> SCENE_08C -> Credits, and suppress duplicate CutsceneDirector VO", async (t) => {
   const { canvas, uiRoot } = createMockDOM();
   const storage = new Map();
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: {

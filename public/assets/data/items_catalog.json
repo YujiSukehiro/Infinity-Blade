@@ -2930,13 +2930,13 @@
       },
       "element": null,
       "enchantment": null,
-      "audioProfile": "infinity_blade",
+      "audioProfile": "relic_blade",
       "modelPath": "assets/models/equipment/wpn_43.glb",
       "iconPath": "assets/ui/icons/wpn_43.webp",
       "description": "A prism splintered from the great lens and bound to a grip. It fits the Tide Door, and it cuts what the Light has touched.",
       "visualRecipe": {
         "weaponArchetype": "sword",
-        "bladeProfile": "infinity_split_taper",
+        "bladeProfile": "relic_split_taper",
         "length": 1.14,
         "width": 0.092,
         "thickness": 0.016,
@@ -2969,7 +2969,7 @@
         },
         "emissiveHex": "#00D8FF",
         "emissiveIntensity": 1.65,
-        "trailType": "infinity_blue",
+        "trailType": "relic_blue",
         "trailHex": "#00D8FF",
         "particleEffect": "quantum_sparks"
       }

@@ -13,7 +13,7 @@ V2 Overhaul — 1:1 Parity with 2010 iOS Unreal Engine 3 Gameplay Footage:
     coils poised at right hip, and `Neck + Head` counter-turned `+50°` locking eyes on the foe).
   - 3rd-Person `Idle_Exploration` & 9-keyframe weighted `Walk_Exploration` (`step_356_shot_1/2`).
   - 6-keyframe kinetic-whip `Slash_*` & `Slash_Diag_*` (`Anticipation Coil -> 95° Full-Torso Whip
-    & Lunge -> Hit-Stop Follow-Through -> Chamber Recovery` matching `step_361_shot_4_ib1_combo_4.png`).
+    & Lunge -> Hit-Stop Follow-Through -> Chamber Recovery` matching `step_361_shot_4_game_combo_4.png`).
   - Face-clutching `Dizzy_Stun_Open` (`step_234_shot_1_blue_stab_circle_1.png`), athletic lunge
     `Parry_Deflect` (`step_201_shot_4_troll_super_4_533s.png`), deep slip-weave `Dodge_Left/Right`,
     sliding `Block_Impact`, and 5-stage UE3 `Death_Collapse`.
@@ -613,7 +613,7 @@ def build_animation_specifications(skel: RigSkeletonSpec, foe_id: str | None = N
 
     # 5-16. All 8 Directional Slashes (+ `Slash_Diag_*` aliases matching `public/js/combat/gestures.js`!)
     # Notice how `Slash_L2R` / `Slash_UL2DR` whip torso from `-52°` all the way to `+48°` (`100°` full-body whip!)
-    # while sweeping `UpperArm.L` shield back as counterbalance — matching `step_361_shot_4_ib1_combo_4.png`!
+    # while sweeping `UpperArm.L` shield back as counterbalance — matching `step_361_shot_4_game_combo_4.png`!
     add_slash(
         ["Slash_L2R"],
         coil_over={

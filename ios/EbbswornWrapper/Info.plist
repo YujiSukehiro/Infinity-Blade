@@ -5,9 +5,9 @@
     <key>CFBundleDisplayName</key>
     <string>Ebbsworn</string>
     <key>CFBundleIdentifier</key>
-    <string>com.local.infinityblade.ib1</string>
+    <string>com.local.ebbsworn</string>
     <key>CFBundleName</key>
-    <string>InfinityBlade</string>
+    <string>Ebbsworn</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

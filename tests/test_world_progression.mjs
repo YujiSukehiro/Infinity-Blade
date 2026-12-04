@@ -402,8 +402,8 @@ test('6. Endings A & B, the Keeper scaling/immunity, and "Waste Not, Want Not" 1
   const endB = completeKeeperVictory(slot);
   assert.equal(endB.endingCode, 'ENDING_BREAK');
   assert.equal(endB.hologramType, 'LIGHT_THROUGH_FLOORBOARDS');
-  assert.equal(endB.infinityBladeGrantedFree, false);
-  assert.equal(endB.infinityBladeStorePriceGold, 514900);
+  assert.equal(endB.relicGrantedFree, false);
+  assert.equal(endB.relicStorePriceGold, 514900);
   assert.ok(!slot.ownedItems.includes('wpn_43'), 'Dead Reckoning must NOT be granted free');
   assert.ok(slot.unlockedAchievements.ach_lamp_out);
   assert.ok(slot.unlockedAchievements.ach_nothing_overboard);
@@ -920,7 +920,7 @@ test('12. Automated 156-File Pure-Neural Audio Mastering (33 VO + 112 SFX + 11 M
 });
 
 test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across Full Game Loop (0 Dead Triggers)', async () => {
-  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { EbbGame } = await import('../public/js/main.js');
   const { DIR, DIR_VECTORS } = await import('../public/js/combat/gestures.js');
   const { DUEL_STATES } = await import('../public/js/combat/combat_fsm.js');
 
@@ -1078,7 +1078,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
     removeItem: (k) => mem.delete(k)
   };
 
-  const game = new InfinityBladeGame({ canvas, uiRoot, storageBackend, rng: createSeededRng(2010) });
+  const game = new EbbGame({ canvas, uiRoot, storageBackend, rng: createSeededRng(2010) });
   await game.boot({ searchParams: '?skip_splash=1' });
 
   // Spy on live UI toast dispatcher so we verify 15/15 live runtime notifications (0 silent, 0 duplicates!)
@@ -1303,7 +1303,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
 });
 
 test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor Heal, Scaling, ach_dry_dock_standing) & 6-Foe 1v1 Multiplayer Lifecycle', async () => {
-  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { EbbGame } = await import('../public/js/main.js');
   const { DIR, DIR_VECTORS } = await import('../public/js/combat/gestures.js');
   const { DUEL_STATES } = await import('../public/js/combat/combat_fsm.js');
 
@@ -1461,7 +1461,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
       removeItem: (k) => mem.delete(k)
     };
 
-    const game = new InfinityBladeGame({ canvas, uiRoot, storageBackend, rng: createSeededRng(seed) });
+    const game = new EbbGame({ canvas, uiRoot, storageBackend, rng: createSeededRng(seed) });
     await game.boot({ searchParams: '?skip_splash=1' });
 
     const toasts = [];
@@ -2460,7 +2460,7 @@ test('16. Cycle 15 Stack Exploration Pickups, Wooden vs Ornate Skeleton-Key Ches
   // Tide Door (`NODE_09 -> NODE_14A` & `NODE_14A -> NODE_15..18`): verify Dead Reckoning seal hint -> unlock -> Root unlock!
   const toTideDoorLocked = getBranchRouteDescriptors('NODE_09', bl1Slot).find((b) => b.targetNodeId === 'NODE_14A');
   assert.equal(toTideDoorLocked.iconCategory, 'TIDE_DOOR');
-  assert.equal(toTideDoorLocked.requiresInfinityBlade, true);
+  assert.equal(toTideDoorLocked.requiresRelic, true);
   assert.match(toTideDoorLocked.lockHint || '', /Dead Reckoning/i);
 
   const tideDoorBranchesSealed = getBranchRouteDescriptors('NODE_14A', bl1Slot);
@@ -3454,7 +3454,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   assert.equal(resB.endingCode, 'ENDING_BREAK');
   assert.equal(sEndB.ebb, 7);
   assert.equal(sEndB.keeperKills, 1);
-  assert.equal(sEndB.infinityBladeStoreUnlocked, true);
+  assert.equal(sEndB.relicStoreUnlocked, true);
   assert.equal(sEndB.ownedItems.includes('wpn_43'), false, 'Ending: Break unlocks wpn_43 in Store, never grants free');
   assert.equal(isItemUnlockedInStore('wpn_43', sEndB), true);
   assert.equal(sEndB.level, 24);

@@ -14,7 +14,7 @@
  *                    cleanly from `Dark \/` and `Shock /_/` on `Thorne` #22!)
  *   - Shield: `| |` (2 parallel vertical strokes) OR `∩` (1-stroke top-closed arch)
  *
- * Note: `Drain` is strictly a passive weapon/shield element in IB1 (never on any
+ * Note: `Drain` is strictly a passive weapon/shield element in the base game(never on any
  * of the 23 Magic Rings).
  */
 

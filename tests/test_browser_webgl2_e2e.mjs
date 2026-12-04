@@ -6,7 +6,7 @@
  *         `post_fx.js`, and `vfx_trails.js`) verifying version headers, `precision` qualifiers,
  *         balanced delimiters, exact VS `out` <-> FS `in` varying signatures, and 1:1 uniform/attrib
  *         declaration coverage.
- * Part B: Boots `bootInfinityBladeBrowser` / `InfinityBladeGame` (`public/js/main.js`) against an
+ * Part B: Boots `bootGameBrowser` / `EbbGame` (`public/js/main.js`) against an
  *         instrumented `WebGL2RenderingContext` + full DOM harness loading REAL binary `.glb` files
  *         from `public/assets/models/`, stepping `requestAnimationFrame` across all 9 UI screens &
  *         gameplay modes while asserting `0` GL errors, `0` uncaught exceptions, and 100% finite
@@ -43,7 +43,7 @@ import {
   RIBBON_FS,
   RIBBON_VS,
 } from "../public/js/engine/vfx_trails.js";
-import { InfinityBladeGame, bootInfinityBladeBrowser } from "../public/js/main.js";
+import { EbbGame, bootGameBrowser } from "../public/js/main.js";
 import { DIR, DIR_VECTORS } from "../public/js/combat/gestures.js";
 import { DUEL_STATES } from "../public/js/combat/combat_fsm.js";
 import { UI_SCREENS } from "../public/js/ui/ui_manager.js";
@@ -676,9 +676,9 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
   globalThis.createImageBitmap = async () => ({ width: 256, height: 256, close() {} });
 
   try {
-    // 1. Boot Title Screen (`/`) via `bootInfinityBladeBrowser` + Portrait Guard + Achievements Modal
-    const game = await bootInfinityBladeBrowser(harness.doc);
-    assert.ok(game instanceof InfinityBladeGame);
+    // 1. Boot Title Screen (`/`) via `bootGameBrowser` + Portrait Guard + Achievements Modal
+    const game = await bootGameBrowser(harness.doc);
+    assert.ok(game instanceof EbbGame);
     assert.equal(harness.win.__IB_GAME__, game);
     assert.equal(game.phase, "TITLE");
     assert.ok(harness.uiRoot.querySelector(".ib-portrait-guard"), "Portrait Rotate Guard must mount in DOM");

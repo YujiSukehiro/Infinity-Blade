@@ -33,7 +33,7 @@ import { DUEL_STATES } from '../public/js/combat/combat_fsm.js';
 import { SlashTrailAndParticleSystem } from '../public/js/engine/vfx_trails.js';
 import { UI_SCREENS } from '../public/js/ui/ui_manager.js';
 import { grantFreeItemDrop, equipItem } from '../public/js/game/progression_xp.js';
-import { InfinityBladeGame, syncSaveSlotState } from '../public/js/main.js';
+import { EbbGame, syncSaveSlotState } from '../public/js/main.js';
 import {
   HumanPlaytestBot,
   PLAYTEST_STAGES,
@@ -785,7 +785,7 @@ test('1. Viewport 1 — iPhone Landscape Emulator (932x430, DPR 3, Touch, humanL
 
   try {
     const storage = makeMemoryStorage();
-    const game = new InfinityBladeGame({
+    const game = new EbbGame({
       canvas: iphone.canvas,
       uiRoot: iphone.uiRoot,
       storageBackend: storage,
@@ -1090,7 +1090,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
 
   try {
     const storage = makeMemoryStorage();
-    const game = new InfinityBladeGame({
+    const game = new EbbGame({
       canvas: mac.canvas,
       uiRoot: mac.uiRoot,
       storageBackend: storage,
@@ -1503,7 +1503,7 @@ test('3. Viewport 3 — Console / MFi Gamepad Emulator (1920x1080, DPR 2, Gamepa
       index: 0,
     });
 
-    const game = new InfinityBladeGame({
+    const game = new EbbGame({
       canvas: consoleView.canvas,
       uiRoot: consoleView.uiRoot,
       storageBackend: storage,
@@ -1631,7 +1631,7 @@ test('4. Viewport 4 — Compact iPhone SE Landscape Emulator (667x375, DPR 2, To
 
   try {
     const storage = makeMemoryStorage();
-    const game = new InfinityBladeGame({
+    const game = new EbbGame({
       canvas: iphoneSE.canvas,
       uiRoot: iphoneSE.uiRoot,
       storageBackend: storage,
@@ -1803,7 +1803,7 @@ test('5. Viewport 5 — QHD 27" Desktop Emulator (2560x1440, DPR 2, Keyboard + M
 
   try {
     const storage = makeMemoryStorage();
-    const game = new InfinityBladeGame({
+    const game = new EbbGame({
       canvas: qhd.canvas,
       uiRoot: qhd.uiRoot,
       storageBackend: storage,
@@ -2008,7 +2008,7 @@ test('6. Cycle 29 MOSS-Zeta 1.0x Real-Time Harness (?bot=zeta, 200ms Action Wind
   try {
     const storage = makeMemoryStorage();
     const overlayUpdates = [];
-    const game = new InfinityBladeGame({
+    const game = new EbbGame({
       canvas: zetaView.canvas,
       uiRoot: zetaView.uiRoot,
       storageBackend: storage,

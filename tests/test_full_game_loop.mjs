@@ -1,5 +1,5 @@
 /**
- * End-to-End Integration Test Suite for `public/js/main.js` (`InfinityBladeGame`)
+ * End-to-End Integration Test Suite for `public/js/main.js` (`EbbGame`)
  * Exercises all 30 integrated modules across the complete Ebbsworn loop:
  *   1. Title Screen + QA Query Params (`?autostart=prologue|combat|throne|root_vault|store|survivor|pvp`)
  *   2. Prologue (`NODE_00`) -> Secret Spring Tides (`-1..-10` `Drowned Bellman` unlock) AND Normal Prologue -> `"Two hundred and twelve. Start again."`
@@ -8,15 +8,15 @@
  *   5. Full 3D Combat: Combos, Sword Trails (`#FF5A1F` vs `#00D8FF` `wpn_43`), Parry/Shield/Magic/Super, 1st & 2nd Giant Weapon Disarm `.glb` Swap
  *   6. Bosses & Endings: the Keeper `<=33% HP` Diegetic Choice -> Ending: Tend & Ending: Break (`FLOOR_GLOW`), Throat vaults (`Leviathan` drops), `Bellman -> the Cantor` Zero-Heal Mirror Duel -> Ending: The Root (`COAST_LIGHT`) -> `NewGame+`
  *   7. Update 1.3 Arena Modes: Single-Player Survivor (HP persistence + Armor Full-Heal) & 1v1 Play-as-Foe PvP
- *   8. Full UIManager DOM Wiring (`bootInfinityBladeBrowser`, `SUBMIT_MAGIC_RUNE_STROKES` Y-inversion, Store/Character actions & Ending: Tend flow)
+ *   8. Full UIManager DOM Wiring (`bootGameBrowser`, `SUBMIT_MAGIC_RUNE_STROKES` Y-inversion, Store/Character actions & Ending: Tend flow)
  */
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  InfinityBladeGame,
-  bootInfinityBladeBrowser,
+  EbbGame,
+  bootGameBrowser,
   compileCutsceneForUI,
   syncSaveSlotState,
 } from '../public/js/main.js';
@@ -304,7 +304,7 @@ test('Title boot, Skerrant Cutscene compiler ("Two hundred and twelve. Start aga
 
   // 1) Pure `/` boot enters Title Screen with 3D Knight facing `+Z` turntable camera (`yaw = 0`)
   const storage = makeMemoryStorage();
-  const game = new InfinityBladeGame({ storageBackend: storage, rng: () => 0.5 });
+  const game = new EbbGame({ storageBackend: storage, rng: () => 0.5 });
   await game.boot({ searchParams: '' });
   assert.equal(game.phase, 'TITLE');
   assert.ok(game.sceneActors.hero);
@@ -344,7 +344,7 @@ test('Title boot, Skerrant Cutscene compiler ("Two hundred and twelve. Start aga
   assert.ok(game.slot.unlockedAchievements.ach_sounding_taken);
 
   // 3) Normal Prologue path: landing 2 counter-hits on Shingle Reeve completes Prologue -> Ebb 1!
-  const game2 = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
+  const game2 = new EbbGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
   await game2.boot({ searchParams: '?autostart=prologue' });
   game2.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 5);
   game2.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
@@ -357,7 +357,7 @@ test('Title boot, Skerrant Cutscene compiler ("Two hundred and twelve. Start aga
 });
 
 test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant 1st/2nd .glb Disarm', async () => {
-  const game = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.25 });
+  const game = new EbbGame({ storageBackend: makeMemoryStorage(), rng: () => 0.25 });
   await game.boot({ searchParams: '?autostart=combat' });
   assert.equal(game.slot.currentNodeId, 'NODE_01');
   assert.equal(game.phase, 'COMBAT');
@@ -459,7 +459,7 @@ test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant
   assert.equal(potRes.ok, true);
   assert.equal(game.slot.currentHP, game.slot.maxHP);
 
-  // Test Giant (`titan_22` Tide-Ox) 1st & 2nd Weapon Disarm `.glb` attachment swap + `infinity` sword trail!
+  // Test Giant (`titan_22` Tide-Ox) 1st & 2nd Weapon Disarm `.glb` attachment swap + `relic` sword trail!
   game.currentEncounterSpec = {
     nodeId: 'NODE_04',
     foeId: 'titan_22',
@@ -474,7 +474,7 @@ test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant
   assert.equal(game.sceneActors.foe.attachments.has('weapon'), true);
   await game.engageCurrentEncounter({ skipIntro: true });
 
-  // 1st Parry Break -> swaps 1H club to 2H `wpn_giant_trunk.glb` & samples `infinity` sword ribbon trail!
+  // 1st Parry Break -> swaps 1H club to 2H `wpn_giant_trunk.glb` & samples `relic` sword ribbon trail!
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 2.95, 6);
   await new Promise((r) => setTimeout(r, 5));
   assert.equal(game.combatFSM.foe.disarmStage, 1);
@@ -483,7 +483,7 @@ test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant
   );
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   game.stepFrame(FIXED_DT);
-  assert.equal(game.renderer.vfx.trails.get('player_sword')?.paletteKey, 'infinity');
+  assert.equal(game.renderer.vfx.trails.get('player_sword')?.paletteKey, 'relic');
 
   // 2nd Parry Break -> detaches weapon completely (`Bare-Handed Brawler`)!
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 2.95, 6);
@@ -494,7 +494,7 @@ test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant
 
 test('the Keeper Ending: Break (BEACONS Hologram), Throat vaults, Bellman -> the Cantor Ending: The Root (COAST_LIGHT) & Arena Modes', async () => {
   // 1) Lantern the Keeper Victory -> Ending: Break (`FLOOR_GLOW` Hologram + Store `wpn_43` unlock, NOT free drop!)
-  const game = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
+  const game = new EbbGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
   await game.boot({ searchParams: '?autostart=throne' });
   assert.equal(game.slot.currentNodeId, 'NODE_11');
   assert.equal(game.slot.itemProgress.wpn_43.owned, false);
@@ -513,11 +513,11 @@ test('the Keeper Ending: Break (BEACONS Hologram), Throat vaults, Bellman -> the
   await game.continueAfterVictoryModal();
 
   assert.equal(game.renderer.hologramMode, 'FLOOR_GLOW');
-  assert.equal(game.slot.infinityBladeStoreUnlocked, true);
+  assert.equal(game.slot.relicStoreUnlocked, true);
   assert.equal(game.slot.itemProgress.wpn_43.owned, false); // Strictly unlocked in Store for 514,900g, never free!
 
   // 2) Throat Throat vaults (`NODE_15` the Tallywife -> guaranteed `Leviathan` `wpn_44` drop!)
-  const gameCell = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
+  const gameCell = new EbbGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
   await gameCell.boot({ searchParams: '?autostart=root_vault' });
   gameCell.slot.throatBossesCleared = { tallywife: false, windlass: false, briner: false };
   delete gameCell.slot.itemProgress.wpn_44;
@@ -531,7 +531,7 @@ test('the Keeper Ending: Break (BEACONS Hologram), Throat vaults, Bellman -> the
   assert.equal(gameCell.slot.itemProgress.wpn_44.owned, true); // Guaranteed Leviathan drop!
 
   // 3) Root (`NODE_18`): Bellman -> Zero-Heal Mirror-Stat the Cantor -> Ending: The Root (`COAST_LIGHT`)!
-  const gameRootVault = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
+  const gameRootVault = new EbbGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
   await gameRootVault.boot({ searchParams: '?autostart=root_vault' });
   assert.equal(gameRootVault.combatFSM.foe.id, 'titan_28'); // Phase 1: Bellman
   assert.deepEqual([...gameRootVault.sceneActors.foe.scale], [1, 1, 1]); // Baked .glb scale must not double-scale!
@@ -565,7 +565,7 @@ test('the Keeper Ending: Break (BEACONS Hologram), Throat vaults, Bellman -> the
   assert.equal(gameRootVault.slot.newGamePlusEligible, true);
 
   // 4) Update 1.3 Survivor Mode & 1v1 Play-as-Foe Mode QA Autostart
-  const gameSurv = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
+  const gameSurv = new EbbGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
   await gameSurv.boot({ searchParams: '?autostart=survivor' });
   assert.ok(gameSurv.survivorSession);
   gameSurv.combatFSM.player.hp = 333;
@@ -576,7 +576,7 @@ test('the Keeper Ending: Break (BEACONS Hologram), Throat vaults, Bellman -> the
   await new Promise((r) => setTimeout(r, 10));
   assert.equal(gameSurv.survivorSession.persistentHP, 333); // HP persists without auto-regen!
 
-  const gamePvP = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
+  const gamePvP = new EbbGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
   await gamePvP.boot({ searchParams: '?autostart=pvp' });
   assert.equal(gamePvP.phase, 'ARENA_PVP');
   assert.ok(gamePvP.arenaFoeCtrl);
@@ -606,8 +606,8 @@ test('the Keeper Ending: Break (BEACONS Hologram), Throat vaults, Bellman -> the
 test('Full UIManager DOM mounting (`index.html` IDs), Magic Rune Y-inversion, Store UI actions & Ending: Tend + NG+', async () => {
   const { doc, canvas, uiRoot } = createMockDOM();
 
-  // Verify `bootInfinityBladeBrowser` discovers `#game-canvas` and `#ui-root` matching `public/index.html`!
-  const bootedGame = await bootInfinityBladeBrowser(doc);
+  // Verify `bootGameBrowser` discovers `#game-canvas` and `#ui-root` matching `public/index.html`!
+  const bootedGame = await bootGameBrowser(doc);
   assert.ok(bootedGame);
   assert.equal(bootedGame.canvas, canvas);
   assert.equal(bootedGame.uiRoot, uiRoot);
@@ -625,7 +625,7 @@ test('Full UIManager DOM mounting (`index.html` IDs), Magic Rune Y-inversion, St
   // Verify `SOLO CAMPAIGN` (`START_CAMPAIGN`) plays full real-time Prologue Cutscene (`SCENE_01_FALSE_LIGHT`)
   // instead of auto-skipping in <800ms -> Shingle Reeve Tutorial -> the Keeper Execution -> `"The First Ebb"` -> `"Two hundred and twelve. Start again."`!
   const { doc: docPro, canvas: canvasPro, uiRoot: uiRootPro } = createMockDOM();
-  const proGame = new InfinityBladeGame({
+  const proGame = new EbbGame({
     canvas: canvasPro,
     uiRoot: uiRootPro,
     storageBackend: makeMemoryStorage(),
@@ -666,7 +666,7 @@ test('Full UIManager DOM mounting (`index.html` IDs), Magic Rune Y-inversion, St
 
   // Mount full UIManager-backed game instance with memory storage
   const { doc: doc2, canvas: canvas2, uiRoot: uiRoot2, mockWin: win2 } = createMockDOM();
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas: canvas2,
     uiRoot: uiRoot2,
     storageBackend: makeMemoryStorage(),
@@ -746,7 +746,7 @@ test('Full UIManager DOM mounting (`index.html` IDs), Magic Rune Y-inversion, St
 });
 
 test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips, Dual-Wield Offhand, 3D Hurtbox Sparks & AABB Picking', async () => {
-  const game = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.99 });
+  const game = new EbbGame({ storageBackend: makeMemoryStorage(), rng: () => 0.99 });
   await game.boot({ searchParams: '' });
   await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
 
@@ -898,7 +898,7 @@ test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips
 test('V5 Diegetic Unsheathe/Sheathe Socket Transfers, Flicker-Free Store Gear Animations & Full 22-Stage HumanPlaytestBot', async () => {
   // 1) Diegetic `Draw_Unsheathe` (`ChestMount -> WeaponMountR/ShieldMountL`) & `Sheathe_Stow` (`WeaponMountR -> ChestMount`)
   const { canvas: c1, uiRoot: u1 } = createMockDOM();
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas: c1,
     uiRoot: u1,
     storageBackend: makeMemoryStorage(),
@@ -936,7 +936,7 @@ test('V5 Diegetic Unsheathe/Sheathe Socket Transfers, Flicker-Free Store Gear An
 
   // 2) Flicker-Free In-Place Store Gear Swaps (`Equip_*` & `Use_Potion_Drink` preserving Renn instance & turntable yaw!)
   const { canvas: c2, uiRoot: u2 } = createMockDOM();
-  const storeGame = new InfinityBladeGame({
+  const storeGame = new EbbGame({
     canvas: c2,
     uiRoot: u2,
     storageBackend: makeMemoryStorage(),
@@ -986,7 +986,7 @@ test('V5 Diegetic Unsheathe/Sheathe Socket Transfers, Flicker-Free Store Gear An
   // 3) Full 22-Stage `HumanPlaytestBot` (`?bot=human&fresh=1`) via strictly real DOM events (`0` anomalies)!
   const { canvas: c3, uiRoot: u3 } = createMockDOM();
   const botStorage = makeMemoryStorage();
-  const botGame = new InfinityBladeGame({
+  const botGame = new EbbGame({
     canvas: c3,
     uiRoot: u3,
     storageBackend: botStorage,
@@ -1020,7 +1020,7 @@ test('V5 Diegetic Unsheathe/Sheathe Socket Transfers, Flicker-Free Store Gear An
 
   // 4) Physiological `?bot=human&human_latency=250&fresh=1` Constrained Playthrough (`250ms` visual RT + `5.13 taps/s` Clash)!
   const { canvas: c4, uiRoot: u4 } = createMockDOM();
-  const humanGame = new InfinityBladeGame({
+  const humanGame = new EbbGame({
     canvas: c4,
     uiRoot: u4,
     storageBackend: makeMemoryStorage(),
@@ -1044,7 +1044,7 @@ test('V5 Diegetic Unsheathe/Sheathe Socket Transfers, Flicker-Free Store Gear An
 
 test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s @ 60 Hz, 0 Leaks, O(1) Latency < 3.5s)', async () => {
   const testStartMs = performance.now();
-  const { IB1_MUSIC_TRACKS } = await import('../public/js/audio/webaudio_mixer.js');
+  const { GAME_MUSIC_TRACKS } = await import('../public/js/audio/webaudio_mixer.js');
   const { advanceToCastleNode } = await import('../public/js/game/bloodlines.js');
 
   const countDomNodes = (el) => {
@@ -1064,7 +1064,7 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
   };
 
   const { doc, canvas, uiRoot } = createMockDOM();
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),
@@ -1076,7 +1076,7 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
   // Attach live mock WebAudio context + pre-cached track buffers so music crossfades allocate & retire real source nodes
   let liveMusicSources = 0;
   const mockTrackBuffer = { duration: 60.0 };
-  for (const spec of Object.values(IB1_MUSIC_TRACKS)) {
+  for (const spec of Object.values(GAME_MUSIC_TRACKS)) {
     game.audio.bufferCache.set(spec.url, mockTrackBuffer);
   }
   game.audio.ctx = {
@@ -1623,7 +1623,7 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
 
 test('8. Cycle 45 1v1 Shingle Reeve Prologue (titan_17 Champion Staging), English Ebb Vow -> NODE_01 Continuity & Live Wrecker Windup Blade-Glint', async () => {
   const { canvas, uiRoot } = createMockDOM();
-  const game = new InfinityBladeGame({
+  const game = new EbbGame({
     canvas,
     uiRoot,
     storageBackend: makeMemoryStorage(),

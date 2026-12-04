@@ -343,7 +343,7 @@
             }
           },
           {
-            "label": "infinity_blade_lampfire_ignite",
+            "label": "relic_blade_lampfire_ignite",
             "cue": "lampfire_surge_charge",
             "targetSec": 16.117,
             "align": "peak",
@@ -1649,7 +1649,7 @@
             }
           },
           {
-            "label": "raise_infinity_blade",
+            "label": "raise_relic_blade",
             "cue": "sword_raise_shift",
             "targetSec": 1.02,
             "align": "onset",

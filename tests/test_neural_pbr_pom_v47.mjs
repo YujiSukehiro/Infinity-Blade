@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { PBR_SKINNED_FS, ZONE_PALETTES } from "../public/js/engine/pbr_shaders.js";
 import {
   THREE,
-  InfinityBladeRenderer,
+  EbbRenderer,
   MAX_FRESNEL_RIM_LINEAR,
   buildJaggedFlameTongueTexture,
   upgradeToPhysicalMaterial,
@@ -156,7 +156,7 @@ test("2. v47 WebGL2 6-Step Parallax Occlusion Mapping (POM), Cavity Self-Shadowi
 });
 
 test("3. Batched Single-Draw-Call Rain Streaks + Brazier Plumes, Cold-Boot < 1.98 MiB & Mobile VRAM <= 135.0 MB", () => {
-  const renderer = new InfinityBladeRenderer(null, {
+  const renderer = new EbbRenderer(null, {
     headlessThree: true,
     mobileFastPath: true,
     width: 932,
