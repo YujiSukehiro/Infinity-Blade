@@ -93,6 +93,7 @@ const CORE_SHELL_ASSETS = [
   "./js/data/castle_graph.js",
   "./js/data/dialogue_skerrant.js",
   "./js/data/enemies_db.js",
+  "./js/data/hero_body.js",
   "./js/data/items_db.js",
   "./js/data/media_registry.js",
   "./js/data/spells_db.js",

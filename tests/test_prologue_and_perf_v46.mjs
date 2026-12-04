@@ -14,6 +14,7 @@ import { buildThreeAssetFromGLBBuffer } from '../public/js/engine/renderer_pbr.j
 import { CASTLE_NODES, resolveEntryVantageSpec } from '../public/js/data/castle_graph.js';
 import { completePrologueNormal } from '../public/js/game/ebbs.js';
 import { DIR, DIR_VECTORS } from '../public/js/combat/gestures.js';
+import { BODY_KINDS, fighterInstances, isFoeBody } from './helpers/body_kinds.mjs';
 import { FIXED_DT } from '../public/js/combat/combat_fsm.js';
 import { UI_SCREENS } from '../public/js/ui/ui_manager.js';
 import { MEDIA_REGISTRY_JSON } from './helpers/media_counts.mjs';
@@ -262,7 +263,7 @@ function collectDOMText(el) {
 /* 1. 1v1 Shingle Reeve Prologue (`NODE_00`) — Zero Dual-Boss Hand-Holding      */
 /* -------------------------------------------------------------------------- */
 
-test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Eliminates Dual-Boss Floor Observer & Displays KEEPER'S CHAMPION Callout", async () => {
+async function prologueSingleWreckerChecks(kind) {
   const { canvas, uiRoot } = createMockDOM();
   const game = new EbbGame({
     canvas,
@@ -278,7 +279,7 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
     return origLoadGLB(url);
   };
 
-  await game.boot({ searchParams: '?skip_splash=1' });
+  await game.boot({ searchParams: '?skip_splash=1' + kind.query });
   assert.equal(game.phase, 'TITLE');
 
   loadedUrls.length = 0;
@@ -299,11 +300,9 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
 
   const introReeve = game.sceneActors.foe;
   assert.ok(introReeve, 'The Shingle Reeve (foe_17) must be staged cleanly');
-  assert.match(String(introReeve.url || introReeve._assetRef?.url || ''), /foe_17/);
+  assert.ok(isFoeBody(introReeve, 'foe_17'), `the staged Wrecker is foe_17 (${kind.name} body: ${introReeve.url})`);
 
-  const foeInstancesDuringIntro = [...game.renderer.instances].filter((inst) =>
-    /foe_\d+/.test(String(inst.url || inst._assetRef?.url || ''))
-  );
+  const foeInstancesDuringIntro = fighterInstances(game);
   assert.equal(foeInstancesDuringIntro.length, 1, 'Strictly 1 Wrecker instance may exist in NODE_00');
 
   // Complete SCENE_01_FALSE_LIGHT -> instant 1v1 combat with exact same Shingle Reeve instance!
@@ -314,9 +313,7 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
   assert.equal(game.sceneActors.foe, introReeve, 'NODE_00 combat must reuse exact Shingle Reeve instance with zero pop');
   assert.equal(game._prologueThroneObserver, null, 'the Keeper floor observer must NOT stand behind Shingle Reeve in NODE_00 combat');
 
-  const foeInstancesDuringCombat = [...game.renderer.instances].filter((inst) =>
-    /foe_\d+/.test(String(inst.url || inst._assetRef?.url || ''))
-  );
+  const foeInstancesDuringCombat = fighterInstances(game);
   assert.equal(foeInstancesDuringCombat.length, 1, 'NODE_00 combat must render strictly 1 Foe (foe_17)');
 
   // Verify clear diegetic champion callout + persistent boss role subtitle in CombatHUD!
@@ -363,11 +360,15 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
   assert.equal(game.sceneActors.arena, stagedArena);
 
   game.destroy();
-});
+}
 
 /* -------------------------------------------------------------------------- */
 /* 2. Zero WebGL GPU Contention Behind `<video>` Cutscenes + Warm Frame Exit  */
 /* -------------------------------------------------------------------------- */
+
+test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Eliminates Dual-Boss Floor Observer & Displays KEEPER'S CHAMPION Callout", async () => {
+  for (const kind of BODY_KINDS) await prologueSingleWreckerChecks(kind);
+});
 
 test('2. Browser RAF Skips 100% of WebGL renderFrame(dt) While Cutscene <video> Covers Viewport & Renders 1 Clean Warm Frame on Completion', async () => {
   const { canvas, uiRoot } = createMockDOM();

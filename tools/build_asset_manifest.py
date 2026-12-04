@@ -5,10 +5,11 @@ in `public/assets/` (`arenas`, `characters`, `equipment`, `props`, `textures`, `
 so `DeviceAssetStore` (`public/js/engine/device_asset_store.js`) can download and verify the game pack
 onto persistent on-device storage (`IndexedDB`) once.
 
-Cutscene films (`assets/video/`) are on-demand media: they are listed under `onDemand` (path, bytes, hash, mime)
+Cutscene films (`assets/video/`) and cast bodies (`assets/models/characters/cast/`) are on-demand media: they are listed under `onDemand` (path, bytes, hash, mime)
 and NOT in `files`, so neither the device installer nor the service worker downloads them up front. The cutscene
 player streams a film when its scene plays (HTTP Range through the service worker, which keeps a copy once it has
-been watched) and asks for it as `<path>?v=<hash>` so an updated film is never served from a stale cache.
+been watched) and asks for it as `<path>?v=<hash>` so an updated film is never served from a stale cache. A cast body
+is fetched by the loader the first time a fight needs it and stored on the device (DeviceAssetStore.fetchArrayBuffer).
 `totalFiles` / `totalBytes` / `totalMiB` describe the precached pack only; `onDemandFiles` / `onDemandBytes` /
 `onDemandMiB` the streamed media.
 """
@@ -76,11 +77,14 @@ def classify_priority(rel_path: str) -> int:
     return 2
 
 
-ON_DEMAND_PREFIXES = ("assets/video/",)
+# cutscene films, and the cast bodies (real cast meshes are 8-10 MiB with their 2048 maps): fetched the first time a
+# scene / fight needs them and kept on the device from then on; offline before that, a film is skipped and a fighter
+# falls back to its precached old model (enemies_db modelPath), the hero to her armour body
+ON_DEMAND_PREFIXES = ("assets/video/", "assets/models/characters/cast/")
 
 
 def is_on_demand(rel_path: str) -> bool:
-    """Streamed when played, never precached (cutscene films)."""
+    """Streamed when first needed, never precached (cutscene films, cast bodies)."""
     return rel_path.startswith(ON_DEMAND_PREFIXES)
 
 

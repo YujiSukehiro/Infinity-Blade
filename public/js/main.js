@@ -9,6 +9,7 @@ import {WebAudioMixer,resolveGameAmbienceZone,resolveGameMusicTrack,resolveEquip
 import {ALL_ITEMS,ITEMS_BY_ID,getEffectiveItemSpec,isItemUnlockedInStore,} from './data/items_db.js';
 import {getRingAvailableSpells} from './data/spells_db.js';
 import {getFoeById,STAB_SOCKETS} from './data/enemies_db.js';
+import {HERO_CAST_BODY} from './data/hero_body.js';
 import {ATTACK_CHAINS} from './combat/enemy_ai.js';
 import {CASTLE_NODES,POI_CATEGORIES,buildGuidedPoiWalkPlan,evaluateCatmullRom3D,getAvailableOutgoingLinks,getNodeVantageWaypoints,getSkeletonKeyCount,resolveEntryVantageSpec,} from './data/castle_graph.js';
 import {CUTSCENES,VOICE_LINES,formatGenerationalCard,selectThroneConfrontationCutscene} from './data/dialogue_skerrant.js';
@@ -572,12 +573,20 @@ const outBase=Vec3.create(tip[0]+(base[0]-tip[0])*s,tip[1]+(base[1]-tip[1])*s,ti
 );
 return[outBase,tip];
 }
+/** An actor holds a weapon in `slot` when an item is attached there or its body declares a baked-in weapon segment. */
+export function actorHoldsWeapon(actor,slot='weapon'){if(!actor)return false;
+if(typeof actor.hasWeaponSegment==='function')return actor.hasWeaponSegment(slot);
+return Boolean(actor.attachments?.has?.(slot));
+}
 function getActorOffhandBladeSegmentWorld(actor,bladeLength=1.05){const outBase=Vec3.create();
 const outTip=Vec3.create();
 const offAtt=actor?.attachments?.get?.('offhand');
 if(offAtt&&offAtt.hasWorldPose&&offAtt.worldMatrix){Vec3.transformMat4(outBase,[0,0.04,0],offAtt.worldMatrix);
 Vec3.transformMat4(outTip,[0,0.04+bladeLength,0],offAtt.worldMatrix);
 return[outBase,outTip];
+}
+// a body with a declared off-hand segment (asset.extras.weapons) and no item in that hand: the segment is the blade
+if(actor?.parsed?.weaponDecl&&typeof actor.getDeclaredWeaponSegmentWorld==='function'&&actor.getDeclaredWeaponSegmentWorld('offhand',outBase,outTip)){return[outBase,outTip];
 }
 if(typeof actor?.resolveBoneNode==='function'&&typeof actor?._resolveLiveNodeWorldMatrix==='function'){const offNode=actor.resolveBoneNode('OffhandMountL',10);
 const mat=actor._resolveLiveNodeWorldMatrix(offNode,actor._scratchMat);
@@ -1163,6 +1172,16 @@ const arenaAsset=await this._safeLoadGLB(modelPath);
 if(stillCurrent&&!stillCurrent())return null;
 this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
 return this.sceneActors.arena;}
+/** Load a GLB or null on failure (no procedural stand-in): used for on-demand cast bodies so the caller can fall back to a precached model. */
+async _loadGLBOrNull(path){try{return await this.renderer.loadGLBAsset(path);
+}catch{return null;
+}
+}
+/** The player character's body: Odalie Renn's cast body (public/js/data/hero_body.js) unless ?hero=0, else the equipped armour's knight body. */
+_resolveHeroBodyPath(eq,armSpec){const armourPath=armSpec?.modelPath||`assets/models/equipment/hero_${eq?.armor || 'arm_01'}.glb`;
+if(this._heroCastEnabled===true&&HERO_CAST_BODY?.modelPath)return{path:HERO_CAST_BODY.modelPath,cast:true,fallback:armourPath};
+return{path:armourPath,cast:false,fallback:null};
+}
 async _safeLoadGLB(path){try{return await this.renderer.loadGLBAsset(path);
 }catch{const fallbackParsed=createProceduralFallbackParsedGLB(path);
 if(this.renderer.gl&&this.renderer.fallbackTextures){const uploaded=await uploadParsedGLB(this.renderer.gl,fallbackParsed,this.renderer.fallbackTextures
@@ -1184,8 +1203,14 @@ const wpnSpec=eq.weapon?getEffectiveItemSpec(eq.weapon):null;
 const shdSpec=getEffectiveItemSpec(eq.shield||'shd_01');
 const hlmSpec=getEffectiveItemSpec(eq.helmet||'hlm_01');
 this._syncWeaponTrailElement(wpnSpec);
-const[armAsset,wpnAsset,shdAsset,hlmAsset]=await Promise.all([this._safeLoadGLB(armSpec?.modelPath||`assets/models/equipment/hero_${eq.armor || 'arm_01'}.glb`),this._safeLoadGLB(wpnSpec?.modelPath||`assets/models/equipment/${eq.weapon || 'wpn_01'}.glb`),this._safeLoadGLB(shdSpec?.modelPath||`assets/models/equipment/${eq.shield || 'shd_01'}.glb`),this._safeLoadGLB(hlmSpec?.modelPath||`assets/models/equipment/${eq.helmet || 'hlm_01'}.glb`),]);
+const heroBody=this._resolveHeroBodyPath(eq,armSpec);
+const[bodyAssetRaw,wpnAsset,shdAsset,hlmAsset]=await Promise.all([heroBody.cast?this._loadGLBOrNull(heroBody.path):this._safeLoadGLB(heroBody.path),this._safeLoadGLB(wpnSpec?.modelPath||`assets/models/equipment/${eq.weapon || 'wpn_01'}.glb`),this._safeLoadGLB(shdSpec?.modelPath||`assets/models/equipment/${eq.shield || 'shd_01'}.glb`),this._safeLoadGLB(hlmSpec?.modelPath||`assets/models/equipment/${eq.helmet || 'hlm_01'}.glb`),]);
+let armAsset=bodyAssetRaw;
+let heroIsCast=heroBody.cast&&Boolean(bodyAssetRaw);
+if(!armAsset)armAsset=await this._safeLoadGLB(heroBody.fallback||heroBody.path);
 const hero=this.renderer.spawnInstance(armAsset);
+hero._castBody=heroIsCast;
+hero._wearsHelmet=!heroIsCast||HERO_CAST_BODY?.wearsHelmet!==false;
 const resolvedTarget=
 faceTarget||
 (this.phase==='TITLE'||this.phase==='STORE'
@@ -1202,7 +1227,7 @@ this._cacheOrigRootPose(wpnInst);
 this._cacheOrigRootPose(shdInst);
 hero.attachEquipment('weapon',wpnInst);
 hero.attachEquipment('shield',shdInst);
-hero.attachEquipment('helmet',hlmInst);
+if(hero._wearsHelmet)hero.attachEquipment('helmet',hlmInst);
 hero._gearStowedOnBack=false;
 hero._inStorePortraitStage=false;
 hero._spawnedEquippedIds={armor:eq.armor||'arm_01',weapon:eq.weapon||'wpn_01',shield:eq.shield||'shd_01',helmet:eq.helmet||'hlm_01',ring:eq.ring||null,};
@@ -1431,13 +1456,13 @@ playBestClip(hero,cam.isWalkingRail
 :['Idle_Exploration','Idle_Combat'],{loop:true,speed:1.0,restart:false}
 );
 }
-/** New-cast body (enemies_db castModelPath, installed by tools/character_contract/install_cast.py) with ?cast=1; else the old model. */
+/** New-cast body (enemies_db castModelPath, installed by tools/character_contract/install_cast.py) unless ?cast=0; else the old model. */
 _resolveFoeModelPath(dbFoe,foeId){if(this._castEnabled===true&&dbFoe?.castModelPath)return dbFoe.castModelPath;
 return dbFoe?.modelPath||`assets/models/characters/${foeId}.glb`;
 }
 async _spawnAdditionalFoeInstance(foeId,position=[0,0,-2.2],disarmStage=0,faceTarget=[0,0,1.8]){const dbFoe=getFoeById(foeId)||getFoeById('foe_09');
 let modelPath=this._resolveFoeModelPath(dbFoe,foeId);
-let foeAsset=await this._safeLoadGLB(modelPath);
+let foeAsset=modelPath===dbFoe?.castModelPath?await this._loadGLBOrNull(modelPath):await this._safeLoadGLB(modelPath);
 if(!foeAsset&&modelPath!==dbFoe?.modelPath&&dbFoe?.modelPath){modelPath=dbFoe.modelPath;
 foeAsset=await this._safeLoadGLB(modelPath);
 }
@@ -1525,9 +1550,26 @@ if(this.combatFSM&&typeof this.combatFSM.getDuelPerformanceReport==='function'){
 }
 return null;
 }
+/** Disarm on a body whose weapon cannot leave its hand (asset.extras.weapons.disarm "stagger"): the foe reels, nothing drops. */
+_presentBodyWeaponDisarm(foeInst,dbFoe,stage,mode='stagger'){this._lastWeaponDisarmPresentation={foeId:dbFoe?.id||null,stage,mode,droppedMesh:false};
+if(mode==='stagger'&&foeInst){playBestClip(foeInst,['Dizzy_Stun_Open','Shield_Break_Stagger','Hit_React_Heavy','Hit_React'],{loop:false,speed:1.0,restart:true});
+}
+return this._lastWeaponDisarmPresentation;
+}
 async _syncFoeWeaponAttachment(foeInst,dbFoe,disarmStage=0){if(!foeInst||!dbFoe)return;
-// new-cast bodies carry their own weapon and shield in the body mesh (the sockets still drive hits and trails)
-if(foeInst._castBody){foeInst.attachEquipment?.('weapon',null);foeInst.attachEquipment?.('shield',null);foeInst.attachEquipment?.('helmet',null);foeInst.attachEquipment?.('offhand',null);return;
+// new-cast bodies wear their own costume (no shield / helmet items). Their weapon follows asset.extras.weapons:
+// mesh "baked" = the weapon is part of the body (no item; a disarm staggers instead of dropping a mesh),
+// mesh "item" (or no declaration) = the fighter's enemies_db weapon item, laid along the declared segment by attachEquipment.
+if(foeInst._castBody){foeInst.attachEquipment?.('shield',null);foeInst.attachEquipment?.('helmet',null);
+const pres=foeInst.getWeaponPresentation?.()||{mesh:null,disarm:'drop'};
+if(pres.mesh==='baked'){foeInst.attachEquipment?.('weapon',null);foeInst.attachEquipment?.('offhand',null);
+if(dbFoe.rigClass==='RIG_D_GIANT'&&dbFoe.id!=='foe_25'){const weaponStage=getGiantWeaponStage(disarmStage);
+this._lastGiantWeaponStage=weaponStage;
+this.renderer?.setFoeWeaponStage?.(weaponStage);
+}
+if(disarmStage>0)this._presentBodyWeaponDisarm(foeInst,dbFoe,disarmStage,pres.disarm);
+return;
+}
 }
 if(dbFoe.rigClass==='RIG_D_GIANT'&&dbFoe.id!=='foe_25'){const weaponStage=getGiantWeaponStage(disarmStage);
 this._lastGiantWeaponStage=weaponStage;
@@ -1541,6 +1583,7 @@ const trunkAsset=await this._safeLoadGLB(`assets/models/equipment/${stage1Prop}.
 foeInst.attachEquipment('weapon',new GLTFInstance(trunkAsset));
 }else{foeInst.attachEquipment('weapon',null);
 }
+if(disarmStage>0)this._lastWeaponDisarmPresentation={foeId:dbFoe.id,stage:disarmStage,mode:'drop',droppedMesh:true};
 return;
 }
 if(dbFoe.rigClass==='RIG_D_GIANT'&&dbFoe.id==='foe_25'){this._lastGiantWeaponStage=GIANT_WEAPON_STAGES.CLUB;
@@ -1571,7 +1614,7 @@ async boot({searchParams=null}={}){const params=searchParams instanceof URLSearc
 :(globalThis.location?.search||'')
 );
 this._bootSearchParams=params;
-/* new-cast bodies are opt-in (?cast=1) until they carry a separate weapon node: their weapon is baked into the body mesh, so foe weapon trails, weapon swaps and the giant disarm stages cannot run on them yet */this._castEnabled=params.get('cast')==='1'||this.settings?.castBodies===true;
+/* new-cast bodies (enemies_db castModelPath) are the default; ?cast=0 (or settings.castBodies === false) keeps the old models. Weapons on cast bodies follow asset.extras.weapons (see _syncFoeWeaponAttachment). */this._castEnabled=params.get('cast')!=='0'&&this.settings?.castBodies!==false;this._heroCastEnabled=params.get('hero')!=='0'&&this.settings?.heroCastBody!==false;
 // Secret Spring Tide route: the prologue is unloseable unless the player arms the
 // old 'die to the Reeve' secret with ?springtide=1 (or settings.secretSpringTideRoute).
 this._springTideRouteArmed=params.get('springtide')==='1'||this.settings?.secretSpringTideRoute===true;
@@ -3873,7 +3916,7 @@ else if((eq.ring||null)!==(prevEq.ring||null))detectedSlot='ring';
 }
 const canUpdateInPlace=
 Boolean(existingHero&&existingHero._inStorePortraitStage&&prevEq)&&
-(eq.armor||'arm_01')===(prevEq.armor||'arm_01');
+((eq.armor||'arm_01')===(prevEq.armor||'arm_01')||existingHero._castBody===true);
 if(canUpdateInPlace){existingHero.visible=true;
 existingHero.desiredIdleClip='Idle_Store_Portrait';
 if(existingHero._gearStowedOnBack){this._setKnightGearStowedOnBack(existingHero,false,{smoothTransferSec:0});
@@ -3897,7 +3940,7 @@ existingHero.attachEquipment('shield',sInst);
 }
 if((eq.helmet||'hlm_01')!==(prevEq.helmet||'hlm_01')){const hlmSpec=getEffectiveItemSpec(eq.helmet||'hlm_01');
 swapTasks.push(this._safeLoadGLB(hlmSpec?.modelPath||`assets/models/equipment/${eq.helmet || 'hlm_01'}.glb`).then((hlmAsset)=>{const hInst=new GLTFInstance(hlmAsset);
-existingHero.attachEquipment('helmet',hInst);
+if(existingHero._wearsHelmet!==false)existingHero.attachEquipment('helmet',hInst);
 }
 )
 );
@@ -5794,7 +5837,7 @@ this.mpMatch?.playerRole==='foe'&&
 (isFoeWindup||isFoeActiveSwing||this._pvpFoeTrailRemainSec>0);
 const foeSwingingVisual=
 this.sceneActors.foe&&
-this.sceneActors.foe.attachments.has('weapon')&&
+actorHoldsWeapon(this.sceneActors.foe,'weapon')&&
 (isFoePvpSwinging||
 isFoeActiveSwing||
 (isFoeWindup&&curSw&&windupU>=0.12));
@@ -5831,7 +5874,7 @@ this._activeFoeTelegraph=
 !isFoePvpRole&&(isFoeWindup||isFoeActiveSwing)&&curSw
 ?{active:true,swingDirX:swX,swingDirY:swY,parryDirX:-swX,parryDirY:-swY,kind:glintKind,windupU:swU,phase:swPhase,}
 :null;
-if(this.sceneActors.foe.attachments.has('offhand')){const dbFoeActive=getFoeById(this.combatFSM.foe.id);
+if(actorHoldsWeapon(this.sceneActors.foe,'offhand')){const dbFoeActive=getFoeById(this.combatFSM.foe.id);
 const offWpnId=dbFoeActive?.equipment?.offhandWeaponId||dbFoeActive?.equipment?.weaponId;
 const offWpnSpec=offWpnId?ITEMS_BY_ID[offWpnId]:null;
 const offLen=offWpnSpec?.visualRecipe?.length??1.05;

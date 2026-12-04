@@ -41,7 +41,9 @@ Where files go:
 | Role | Path | Registered in |
 |---|---|---|
 | Fighter | `public/assets/models/characters/foe_NN.glb` | `modelPath` of the fighter's entry in `public/js/data/enemies_db.js` |
-| Hero body (one per armour) | `public/assets/models/equipment/hero_arm_NN.glb` | the equipped armour item's `modelPath`, else `hero_<armour id>.glb` |
+| Hero body (one per armour, fallback) | `public/assets/models/equipment/hero_arm_NN.glb` | the equipped armour item's `modelPath`, else `hero_<armour id>.glb` |
+| Hero cast body (default) | `public/assets/models/characters/cast/<cast>.glb` | `public/js/data/hero_body.js` (`?hero=0` = per-armour bodies); armour keeps its stats, no helmet item on her head |
+| Fighter cast body (default) | `public/assets/models/characters/cast/<cast>.glb` | `castModelPath` of the `enemies_db.js` entry (`?cast=0` = `modelPath`) |
 | Shared clip library | `public/assets/models/characters/forge_shared_clips.glb` | loaded by the renderer |
 
 An `enemies_db.js` entry also carries `rigClass` (`RIG_A_KNIGHT`, `RIG_B_BRUTE`, `RIG_C_DUAL`, `RIG_D_GIANT`,
@@ -154,7 +156,8 @@ own rest transform is the grip.
 | `ChestMount` | `spine_03` | chest piece, stab target | `spine_03` |
 
 Weapon axis: the blade runs along the socket's local **+Y**, starting 4 cm up from the socket origin
-(`getWeaponBladeSegmentWorld`). Hit tests, trails and the clash point all use that segment. Reference rest
+(`getWeaponBladeSegmentWorld`). Hit tests, trails and the clash point all use that segment. A body with a weapon
+declaration (5.3) uses the declared segment instead, and an attached weapon item is laid along it. Reference rest
 transforms from the shipped rigs, which the new cast already copies:
 
 | Socket | translation (m) | rotation (x, y, z, w) |
@@ -169,7 +172,47 @@ Stab targets resolve by bone name: head → `head`, chest → `spine_03`, left s
 `spine_02`, stomach → `pelvis`, left knee → `calf_l`. The hurtbox is the bounding box of all joints except
 fingers and sockets.
 
-### 5.2 Materials and textures
+### 5.3 Weapon declaration (`asset.extras.weapons`)
+
+A body declares the weapon its clips were animated with, as a segment in the local frame of the hand bone. Trails,
+the foe blade glint, the parry-direction telegraph and the clash point read this segment; no weapon mesh is needed for
+any of them.
+
+```json
+"asset": { "extras": { "weapons": {
+  "version": 1,
+  "mesh": "item",            // "item": no weapon geometry in the body; "baked": the weapon is part of the body mesh
+  "disarm": "drop",          // "drop": a disarm removes / swaps the item; "stagger": the fighter reels, nothing drops
+  "source": "gaffman_cast_animated.weapons.json",
+  "segments": [
+    { "slot": "weapon",  "bone": "hand_r", "base": [0.015, 0.114, 0.277], "tip": [0.66, 0.11, 1.44],
+      "radius": 0.022, "kind": "spear", "name": "spear_shaft" }
+  ]
+} } }
+```
+
+| Field | Meaning |
+|---|---|
+| `segments[].slot` | `weapon` (main hand) or `offhand` (dual rigs) |
+| `segments[].bone` | the bone the weapon is rigid to, normally `hand_r` / `hand_l` |
+| `base`, `tip` | metres, in that bone's local (rest) frame; the blade runs base -> tip, 0.1 to 4 m long |
+| `mesh` | `item`: the game attaches the fighter's `enemies_db` weapon item (the hero's equipped weapon) and lays its +Y along the segment with its origin on the segment's axis nearest the socket (`computeDeclaredWeaponGrip`). `baked`: nothing is attached; the body counts as armed (`hasWeaponSegment`) and the segment is the blade. |
+| `disarm` | `drop` (default for `item`): giant disarm stages swap / remove the item as for the shipped rigs. `stagger` (default for `baked`): the fighter plays `Dizzy_Stun_Open` / `Shield_Break_Stagger`, nothing drops, it stays armed (`_presentBodyWeaponDisarm`). |
+
+Engine API (`gltf_loader.js`): `parsed.weaponDecl`, `getDeclaredWeaponSegment(slot)`, `getDeclaredWeaponSegmentWorld(slot)`,
+`hasWeaponSegment(slot)`, `getWeaponPresentation()`; `getWeaponBladeSegmentWorld()` uses the attached item when there is
+one, else the declared segment, else the socket's +Y. `main.js` gates trails and telegraphs on `actorHoldsWeapon`.
+
+`install_character.py` writes the declaration from the forge's `<animated stem>.weapons.json` (the capsules
+`tools/forge_v4/weapon_proxies.py` swept for the clearance gate, already in hand-local coordinates): per hand, the longest
+`kind: "weapon"` capsule gives `base`, the farthest point of that hand's weapon capsules (the butt behind the grip excluded)
+gives `tip`. Without capsules it falls back to the socket's +Y from 4 cm up, as long as the character spec's weapon
+(`tools/forge_v4/character_specs/<id>.json`, else 1 m). `--weapon-mesh item|baked` and `--disarm` set the two modes
+(per character in `cast_manifest.json`). Every forge_v4 animated file so far has **no** weapon geometry (the forge's
+weapons are preview proxies), so all cast entries are `item`. The checker rejects a malformed declaration and warns when a
+new-contract rig has none.
+
+### 5.4 Materials and textures
 
 - One material, glTF metallic-roughness. The loader reads `baseColorTexture`, `metallicRoughnessTexture`
   (G = roughness, B = metallic), `normalTexture`, `emissiveTexture`, the factors and `doubleSided`.
@@ -321,7 +364,18 @@ from 6.4.
 
 ## 7. Before handing a character over
 
-`python3 tools/character_contract/install_character.py <animated.glb> [--target foe_NN|hero_arm_NN] [--dry-run]` does
+**Whole cast, re-runnable:** `python3 tools/character_contract/install_cast.py [--dry-run] [--only <cast>]` finds every
+candidate for each `cast_manifest.json` entry in `build/forge_v4/animated/` and installs the best that passes:
+`<cast>_cast_animated` > `*_on_<cast>_rigged_skinfix_animated` > `*_on_<cast>_rigged_animated` > `<cast>_v5_animated`
+(stand-in rig), honouring `build/ebbsworn_cast/STATUS.json` (`accepted: false` skips a real mesh), newest first. It prints
+the choice and the reason per character and writes `build/character_install/cast_table.{json,md}`. Size target: 10 MiB for
+a real cast mesh (its 2048 colour / normal maps are kept; `--downscale-to-budget` exists but is off), 3.5 MiB for a
+stand-in, each +10%. Cast bodies are on-demand media (`asset_manifest.json` `onDemand`), not in the precached pack; the
+old models stay precached as the offline fallback. Role `foe` sets `castModelPath` (default on, `?cast=0` = old model);
+role `hero` with target `hero` writes `public/js/data/hero_body.js` (default on, `?hero=0` = per-armour bodies). The
+installed file records `asset.extras.castBody` (`kind: real|standin`, `source`).
+
+`python3 tools/character_contract/install_character.py <animated.glb> [--target foe_NN|hero_arm_NN|hero] [--dry-run]` does
 steps 1 and 2 below in one go: it re-encodes embedded PNGs as WebP (colour maps lossy at luma PSNR >= 42 dB, data
 maps near-lossless), runs the checker, and copies the file into `public/` only if the checker passes, the target has
 an `enemies_db.js` / `items_db.js` entry and the file is within 10% of 3.5 MiB. Crops and `report.json` go to

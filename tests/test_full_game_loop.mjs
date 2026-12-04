@@ -20,6 +20,7 @@ import {
   compileCutsceneForUI,
   syncSaveSlotState,
 } from '../public/js/main.js';
+import { heroWearsEquippedHelmet, holdsWeapon, isFoeBody } from './helpers/body_kinds.mjs';
 import { DIR, DIR_VECTORS } from '../public/js/combat/gestures.js';
 import { DUEL_STATES, FIXED_DT } from '../public/js/combat/combat_fsm.js';
 import { CUTSCENES } from '../public/js/data/dialogue_skerrant.js';
@@ -313,7 +314,7 @@ test('Title boot, Skerrant Cutscene compiler ("Two hundred and twelve. Start aga
   assert.ok(Math.abs(game.sceneActors.hero.rotation[3]) > 0.99);
   assert.ok(game.sceneActors.hero.attachments.has('weapon'));
   assert.ok(game.sceneActors.hero.attachments.has('shield'));
-  assert.ok(game.sceneActors.hero.attachments.has('helmet'));
+  assert.ok(heroWearsEquippedHelmet(game.sceneActors.hero), 'the equipped helmet is worn (attached, or the hero body wears its own head)');
 
   // 2) Secret Spring Tide `-1` trigger: die in NODE_00 Prologue with 0 counter-hits!
   await game.boot({ searchParams: '?autostart=prologue&springtide=1' });
@@ -471,7 +472,7 @@ test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant
     isBoss: false,
   };
   await game.spawnFoeActor('foe_22', [0, 0, -2.2], 0);
-  assert.equal(game.sceneActors.foe.attachments.has('weapon'), true);
+  assert.equal(holdsWeapon(game.sceneActors.foe, 'weapon'), true);
   await game.engageCurrentEncounter({ skipIntro: true });
 
   // 1st Parry Break -> swaps 1H club to 2H `wpn_giant_trunk.glb` & samples `relic` sword ribbon trail!
@@ -876,7 +877,7 @@ test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips
 
   // 7) Dual-Wield `RIG_C_DUAL` (`foe_21` the Tallywife) attaches BOTH `'weapon'` AND `'offhand'` (`OffhandMountL`)!
   await game.enterNode('NODE_15', { autoEngage: true, skipIntro: true });
-  assert.equal(game.sceneActors.foe.attachments.has('weapon'), true);
+  assert.equal(holdsWeapon(game.sceneActors.foe, 'weapon'), true);
   assert.equal(
     game.sceneActors.foe.attachments.has('offhand'),
     true,
@@ -1647,7 +1648,7 @@ test('8. Cycle 45 1v1 Shingle Reeve Prologue (foe_17 Champion Staging), English 
   assert.equal(game._prewarmedPrologueFoe, null, 'Dual-boss _prewarmedPrologueFoe floor staging must be null');
   assert.equal(game._prologueThroneObserver, null, 'Dual-boss _prologueThroneObserver floor staging must be null');
   assert.equal(reeveIntro.visible, true, 'Shingle Reeve champion must be visible from frame 1');
-  assert.match(String(reeveIntro._assetRef?.url || reeveIntro.url || ''), /foe_17/);
+  assert.ok(isFoeBody(reeveIntro, 'foe_17'), `the staged Wrecker is foe_17 (${reeveIntro.url})`);
 
   // 2) Complete `SCENE_01_FALSE_LIGHT` -> Shingle Reeve enters 1v1 combat (EXACT same instance) with clear champion callout!
   game.ui.emit('CUTSCENE_COMPLETE', {});

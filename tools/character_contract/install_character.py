@@ -104,6 +104,65 @@ def write_glb(js, views: list[bytes], path: Path):
     return total
 
 
+# ---- weapon declaration (asset.extras.weapons, contract section 5.3) ----------------------------------------------------
+def _q_rotate(q, v):
+    x, y, z, w = q
+    ix, iy, iz, iw = w * v[0] + y * v[2] - z * v[1], w * v[1] + z * v[0] - x * v[2], w * v[2] + x * v[1] - y * v[0], -x * v[0] - y * v[1] - z * v[2]
+    return [ix * w + iw * -x + iy * -z - iz * -y, iy * w + iw * -y + iz * -x - ix * -z, iz * w + iw * -z + ix * -y - iy * -x]
+
+
+def find_weapons_json(src: Path) -> Path | None:
+    """The forge writes `<animated stem>.weapons.json` next to the animated file (tools/forge_v4/weapon_proxies.py)."""
+    cand = src.with_name(src.stem + ".weapons.json")
+    return cand if cand.is_file() else None
+
+
+def weapon_declaration(js, weapons_json: Path | None, spec_length: float | None, mesh: str = "item", disarm: str | None = None) -> dict:
+    """Weapon segment(s) in the hand bone's local frame.
+
+    From the forge's weapon capsules when present (the virtual weapon the clips were animated and clearance-checked with):
+    per hand, base = start of the longest weapon capsule, tip = the endpoint of that hand's weapon capsules farthest from
+    the base, ignoring the butt behind the grip. Without capsules: the socket's +Y from 4 cm up, `spec_length` long
+    (the character spec's weapon length, else 1.0 m), the engine's legacy blade convention.
+    """
+    names = {n.get("name"): i for i, n in enumerate(js.get("nodes", []))}
+    segs, source = [], None
+    if weapons_json:
+        caps = [c for c in json.loads(weapons_json.read_text()).get("capsules", []) if c.get("kind") == "weapon"]
+        for side, slot in (("r", "weapon"), ("l", "offhand")):
+            mine = [c for c in caps if c.get("bone") == f"hand_{side}" and "butt" not in c.get("name", "")]
+            if not mine or f"hand_{side}" not in names:
+                continue
+            main = max(mine, key=lambda c: math.dist(c["p0"], c["p1"]))
+            base = [round(float(x), 5) for x in main["p0"]]
+            tip = max((pt for c in mine for pt in (c["p0"], c["p1"])), key=lambda pt: math.dist(pt, base))
+            kind = re.sub(r"_(blade|shaft|handle|hook\d*)$", "", main.get("name", "")) or None
+            segs.append({"slot": slot, "bone": f"hand_{side}", "base": base, "tip": [round(float(x), 5) for x in tip],
+                         "radius": round(float(main.get("radius", 0.03)), 4), "kind": kind, "name": main.get("name")})
+        source = weapons_json.name if segs else None
+    if not segs and "WeaponMountR" in names and "hand_r" in names:
+        nd = js["nodes"][names["WeaponMountR"]]
+        t, r = nd.get("translation", [0, 0, 0]), nd.get("rotation", [0, 0, 0, 1])
+        L = float(spec_length or 1.0)
+        base = [t[i] + v for i, v in enumerate(_q_rotate(r, [0, 0.04, 0]))]
+        tip = [t[i] + v for i, v in enumerate(_q_rotate(r, [0, 0.04 + L, 0]))]
+        segs.append({"slot": "weapon", "bone": "hand_r", "base": [round(x, 5) for x in base], "tip": [round(x, 5) for x in tip],
+                     "radius": 0.03, "kind": None, "name": "socket_default"})
+        source = "WeaponMountR +Y" + (f", spec length {L} m" if spec_length else ", default 1.0 m")
+    if not segs:
+        return {}
+    disarm = disarm or ("stagger" if mesh == "baked" else "drop")
+    return {"version": 1, "mesh": mesh, "disarm": disarm, "source": source, "segments": segs}
+
+
+def inject_extras(glb: Path, extras: dict) -> None:
+    """Merge keys into asset.extras (weapons, castBody) and rewrite the file."""
+    js, bin_ = read_glb(glb)
+    views = [view_bytes(js, bin_, i) for i in range(len(js.get("bufferViews", [])))]
+    js.setdefault("asset", {}).setdefault("extras", {}).update(extras)
+    write_glb(js, views, glb)
+
+
 # ---- images --------------------------------------------------------------------------------------------------------------
 def image_roles(js):
     """image index -> role, from the materials that use it (first role wins in a fixed priority)."""
@@ -217,7 +276,26 @@ def save_crop(src_arr, dec_arr, yx, path: Path):
     Image.fromarray(pair).resize((pair.shape[1] * 2, s * 2), Image.NEAREST).save(path, "JPEG", quality=92)
 
 
-def convert(src: Path, dst: Path, crops_dir: Path, reduce_anim: bool = True, quantize: bool = True) -> dict:
+def downscale(img, role: str, max_px: int):
+    """Halve until the longest side is <= max_px (Lanczos); normal maps are re-normalised after filtering."""
+    import numpy as np  # noqa: PLC0415
+    from PIL import Image  # noqa: PLC0415
+    w, h = img.size
+    if max(w, h) <= max_px:
+        return img
+    f = max_px / max(w, h)
+    mode = "RGBA" if img.mode in ("RGBA", "LA") else "RGB"
+    out = img.convert(mode).resize((max(1, round(w * f)), max(1, round(h * f))), Image.LANCZOS)
+    if role == "normal":
+        a = np.asarray(out).astype(np.float64)
+        v = a[..., :3] / 127.5 - 1.0
+        v /= np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-6)
+        a[..., :3] = np.clip((v + 1.0) * 127.5, 0, 255)
+        out = Image.fromarray(a.round().astype(np.uint8), mode)
+    return out
+
+
+def convert(src: Path, dst: Path, crops_dir: Path, reduce_anim: bool = True, quantize: bool = True, max_px: dict | None = None) -> dict:
     import numpy as np  # noqa: PLC0415
     from PIL import Image  # noqa: PLC0415
     js, bin_ = read_glb(src)
@@ -240,7 +318,11 @@ def convert(src: Path, dst: Path, crops_dir: Path, reduce_anim: bool = True, qua
         img = Image.open(io.BytesIO(data))
         img.load()
         entry = {"index": i, "name": im.get("name"), "role": role, "size": list(img.size), "mime": im.get("mimeType"), "srcBytes": len(data)}
-        if im.get("mimeType") == "image/webp":
+        cap = (max_px or {}).get("color" if role in LOSSY_ROLES else "data")
+        if cap and max(img.size) > cap:
+            img = downscale(img, role, cap)
+            entry["downscaledTo"] = list(img.size)
+        if im.get("mimeType") == "image/webp" and "downscaledTo" not in entry:
             entry["kept"] = "already WebP"
         else:
             webp, info = encode_webp(img, role)
@@ -677,6 +759,21 @@ def set_cast_model_path(target: str, rel: str) -> bool:
     return True
 
 
+HERO_BODY = ROOT / "public" / "js" / "data" / "hero_body.js"
+
+
+def write_hero_body(rel: str, cast: str, source: str) -> None:
+    """public/js/data/hero_body.js: the player character's body (default on; ?hero=0 keeps the per-armour knight bodies)."""
+    HERO_BODY.write_text(
+        "// Written by tools/character_contract/install_character.py --role hero --target hero (via install_cast.py).\n"
+        "// The player character's own body. The game wears it whatever armour is equipped (armour keeps its stats);\n"
+        "// ?hero=0 falls back to the per-armour hero_arm_NN bodies, and so does a failed load.\n"
+        "export const HERO_CAST_BODY = Object.freeze({\n"
+        f"  id: '{cast}',\n  name: '{cast.replace('_', ' ').title()}',\n  modelPath: '{rel}',\n  source: '{source}',\n"
+        "  // the body wears its own head and hair: no helmet item is attached; the shield and weapon items still are\n"
+        "  wearsHelmet: false,\n});\n", encoding="utf-8")
+
+
 def run_checker(path: Path, role: str) -> dict:
     res = subprocess.run(["node", str(CHECKER), str(path), "--role", role, "--json"], capture_output=True, text=True, cwd=ROOT)
     try:
@@ -696,6 +793,15 @@ def main() -> int:
     ap.add_argument("--out-dir", type=Path, default=ROOT / "build" / "character_install")
     ap.add_argument("--no-key-reduction", action="store_true", help="keep every animation key (and float rotations)")
     ap.add_argument("--no-quantize", action="store_true", help="reduce keys but keep rotations as floats")
+    ap.add_argument("--downscale-to-budget", action="store_true",
+                    help="halve textures (data maps first) when over budget; off by default: the 2048 maps are the point of a real cast body")
+    ap.add_argument("--weapons-json", type=Path, help="forge weapon capsules (default: <glb stem>.weapons.json next to the glb)")
+    ap.add_argument("--weapon-length", type=float, help="weapon length (m) when there are no capsules (the character spec's)")
+    ap.add_argument("--weapon-mesh", choices=("item", "baked"), default="item",
+                    help="item: the body has no weapon geometry, the game lays the fighter's weapon item along the segment; "
+                         "baked: the weapon is part of the body mesh (no item, a disarm staggers)")
+    ap.add_argument("--body-kind", choices=("real", "standin"), help="recorded in asset.extras.castBody (install_cast.py sets it)")
+    ap.add_argument("--disarm", choices=("drop", "stagger"), help="what a disarm does (default: drop for item, stagger for baked)")
     a = ap.parse_args()
     if not a.glb.is_file():
         print(f"no such file: {a.glb}", file=sys.stderr)
@@ -714,12 +820,25 @@ def main() -> int:
         conv = Path(td) / f"{target or name}.glb"
         try:
             rep = convert(a.glb, conv, work, reduce_anim=not a.no_key_reduction, quantize=not a.no_quantize)
+            # over budget: halve the data maps (normal / metallic-roughness) to 1024, then the colour maps too
+            for step in ({"data": 1024}, {"data": 1024, "color": 1024}):
+                if not a.downscale_to_budget or rep["bytes"] <= int(a.budget_mib * 1048576 * 1.10):
+                    break
+                rep = convert(a.glb, conv, work, reduce_anim=not a.no_key_reduction, quantize=not a.no_quantize, max_px=step)
+                rep["downscaled"] = step
         except Exception as exc:  # noqa: BLE001 - reported as a failure of this file
             summary.update(ok=False, stage="convert", errors=[str(exc)])
             (work / "report.json").write_text(json.dumps(summary, indent=1))
             print(f"FAIL  {a.glb.name}: cannot convert: {exc}")
             return 1
         summary["convert"] = rep
+        wj = a.weapons_json or find_weapons_json(a.glb)
+        decl = weapon_declaration(read_glb(conv)[0], wj, a.weapon_length, a.weapon_mesh, a.disarm)
+        if decl or a.body_kind:
+            inject_extras(conv, {**({"weapons": decl} if decl else {}),
+                                 **({"castBody": {"kind": a.body_kind, "source": a.glb.name}} if a.body_kind else {})})
+            rep["bytes"] = conv.stat().st_size
+        summary["weapons"] = decl or None
         shutil.copyfile(conv, work / "converted.glb")
         chk = run_checker(conv, role)
         pose = run_pose_verifier(a.glb, conv) if not a.no_key_reduction else {"ok": True, "skipped": "no key reduction"}
@@ -742,9 +861,13 @@ def main() -> int:
             errors.append("no --target given and no enemies_db.js name matches the file name")
         dest = None
         if target:
-            if role == "hero":
+            if role == "hero" and target == "hero":
+                # the player character's own body (public/js/data/hero_body.js), worn whatever armour is equipped
+                dest = CAST_DIR / f"{a.cast_name or 'hero'}.glb"
+                summary["targetName"] = summary.get("targetName") or (a.cast_name or "hero")
+            elif role == "hero":
                 if not re.fullmatch(r"hero_arm_\d\d", target):
-                    errors.append(f"hero target must be hero_arm_NN, got {target}")
+                    errors.append(f"hero target must be hero_arm_NN or hero, got {target}")
                 dest = EQUIP_DIR / f"{target}.glb"
                 rel = f"assets/models/equipment/{target}.glb"
                 if rel not in ITEMS_DB.read_text(encoding="utf-8"):
@@ -790,6 +913,9 @@ def main() -> int:
         if not errors and not a.dry_run:
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(conv, dest)
+            if role == "hero" and target == "hero":
+                write_hero_body(dest.relative_to(ROOT / "public").as_posix(), a.cast_name or "hero", a.glb.name)
+                print(f"      hero body: {HERO_BODY.relative_to(ROOT)} -> {dest.relative_to(ROOT / 'public').as_posix()}")
             if role == "foe":
                 rel = dest.relative_to(ROOT / "public").as_posix()
                 for t in summary.get("targets", [target]):

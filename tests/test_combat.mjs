@@ -45,6 +45,7 @@ import {
   ArenaFoeController,
   CombatFSM,
 } from '../public/js/combat/combat_fsm.js';
+import { holdsWeapon } from './helpers/body_kinds.mjs';
 
 /* -------------------------------------------------------------------------- */
 /* 1. Touch Input, 8-Way Quantization, Early-Fire, Buffer & Desktop Fallback  */
@@ -1013,7 +1014,7 @@ test('Cycle 03 Weapon-Weight Feel (42ms/58ms/78ms Hitstop, Ribbon Span, SFX Pitc
   await dualGame.boot({ searchParams: '?autostart=root_vault' });
   await dualGame.enterNode('NODE_15', { autoEngage: true, skipIntro: true });
   assert.equal(dualGame.combatFSM.foe.id, 'foe_21');
-  assert.equal(dualGame.sceneActors.foe.attachments.has('offhand'), true);
+  assert.equal(holdsWeapon(dualGame.sceneActors.foe, 'offhand'), true);
   dualGame.combatFSM.startFoeChain([
     {
       name: 'Twin Scissor Slash',
@@ -1690,7 +1691,7 @@ test('Cycle 08 6-Foe Playable 1v1 PvP Roster (`MP_PLAYABLE_FOES`) & Escalating T
     await game._launchMultiplayerRound();
     assert.equal(game.combatFSM.foe.id, t.foeId);
     assert.equal(game.arenaFoeCtrl.maxPips, t.maxChainDots);
-    assert.equal(game.sceneActors.foe.attachments.has('weapon'), true, `${t.foeId} must attach canonical weapon`);
+    assert.equal(holdsWeapon(game.sceneActors.foe, 'weapon'), true, `${t.foeId} must hold its canonical weapon`);
   }
 
   const shockwaves = [];

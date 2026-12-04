@@ -342,7 +342,8 @@ export function parseGLB(arrayBuffer, baseUrl = "") {
   if (!Number.isFinite(boundsMin[0])) { boundsMin.set([-0.5, 0, -0.5]); boundsMax.set([0.5, 1.8, 0.5]); }
   const fx = json.asset?.extras?.skinFixups;
   const skinFixups = fx && typeof fx === "object" ? fx : null;
-  const parsed = { nodes, restWorldRotations: restPose.worldRot, restWorldMatrices: restPose.worldMat, meshes, materials, images, skins, animations, boundsMin, boundsMax, skinFixups };
+  const weaponDecl = normalizeWeaponDeclaration(json.asset?.extras?.weapons, nodes);
+  const parsed = { nodes, restWorldRotations: restPose.worldRot, restWorldMatrices: restPose.worldMat, meshes, materials, images, skins, animations, boundsMin, boundsMax, skinFixups, weaponDecl, weaponDeclRaw: json.asset?.extras?.weapons ?? null };
   // Rigs whose skin is weighted to the arm twist bones: those bones are always derived from the arm pose, whatever the file keyed.
   if (skinFixups) for (const anim of animations) driveTwistBoneChannels(anim, parsed, { replace: true });
   return parsed;
@@ -360,6 +361,77 @@ const TWO_PI = Math.PI * 2;
  * overwritten; without it they are kept. Rigs without `skinFixups` are never touched. Returns the number of
  * channels written.
  */
+/**
+ * `asset.extras.weapons` (docs/CHARACTER_PIPELINE_CONTRACT.md section 5.3): the weapon segment(s) a body's clips were
+ * animated with, in the local frame of the hand bone, plus how the game shows the weapon (`mesh`) and what a disarm does
+ * (`disarm`). Returns null when absent or malformed, so such a file behaves like a shipped rig.
+ *   { version: 1, mesh: "item" | "baked", disarm: "drop" | "stagger",
+ *     segments: [{ slot: "weapon" | "offhand", bone: "hand_r", base: [x,y,z], tip: [x,y,z], radius?, kind?, name? }] }
+ */
+export const WEAPON_MESH_MODES = Object.freeze(["item", "baked"]);
+export const WEAPON_DISARM_MODES = Object.freeze(["drop", "stagger"]);
+export function normalizeWeaponDeclaration(raw, nodes = []) {
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.segments)) return null;
+  const vec = (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
+  const segments = [];
+  for (const sg of raw.segments) {
+    if (!sg || (sg.slot !== "weapon" && sg.slot !== "offhand") || !vec(sg.base) || !vec(sg.tip)) continue;
+    const boneNode = nodes.findIndex((n) => n?.name === sg.bone);
+    if (boneNode < 0) continue;
+    const d = [sg.tip[0] - sg.base[0], sg.tip[1] - sg.base[1], sg.tip[2] - sg.base[2]];
+    const length = Math.hypot(d[0], d[1], d[2]);
+    if (!(length > 0.05)) continue;
+    segments.push({ slot: sg.slot, bone: sg.bone, boneNode, base: sg.base.slice(), tip: sg.tip.slice(), length,
+      dir: [d[0] / length, d[1] / length, d[2] / length], radius: Number(sg.radius) || 0.03, kind: sg.kind || null, name: sg.name || null });
+  }
+  if (segments.length === 0) return null;
+  return { version: Number(raw.version) || 1, mesh: WEAPON_MESH_MODES.includes(raw.mesh) ? raw.mesh : "item",
+    disarm: WEAPON_DISARM_MODES.includes(raw.disarm) ? raw.disarm : (raw.mesh === "baked" ? "stagger" : "drop"), segments };
+}
+
+/** Rotation taking unit vector a to unit vector b (shortest arc), as [x, y, z, w]. */
+function quatFromTo(a, b) {
+  const dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  if (dot < -0.999999) {
+    let ax = [0, -a[2], a[1]];
+    if (Math.hypot(ax[0], ax[1], ax[2]) < 1e-6) ax = [-a[1], a[0], 0];
+    const l = Math.hypot(ax[0], ax[1], ax[2]);
+    return [ax[0] / l, ax[1] / l, ax[2] / l, 0];
+  }
+  const c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const q = [c[0], c[1], c[2], 1 + dot];
+  const l = Math.hypot(q[0], q[1], q[2], q[3]);
+  return [q[0] / l, q[1] / l, q[2] / l, q[3] / l];
+}
+function quatRotate(q, v) {
+  const [x, y, z, w] = q;
+  const ix = w * v[0] + y * v[2] - z * v[1], iy = w * v[1] + z * v[0] - x * v[2], iz = w * v[2] + x * v[1] - y * v[0], iw = -x * v[0] - y * v[1] - z * v[2];
+  return [ix * w + iw * -x + iy * -z - iz * -y, iy * w + iw * -y + iz * -x - ix * -z, iz * w + iw * -z + ix * -y - iy * -x];
+}
+
+/**
+ * Local transform (relative to the mount node an equipment piece hangs from) that puts a weapon item's grip on the
+ * declared segment's axis and its +Y along the segment, so a store / enemies_db weapon lies where the clips swing it.
+ * The mount is the socket (child of the segment's bone) or the bone itself.
+ */
+export function computeDeclaredWeaponGrip(parsed, segment, mountNode) {
+  if (!segment || mountNode == null || mountNode < 0) return null;
+  let t = [0, 0, 0], r = [0, 0, 0, 1];
+  if (mountNode !== segment.boneNode) {
+    const mn = parsed.nodes[mountNode];
+    if (!mn || mn.parent !== segment.boneNode) return null;
+    t = mn.translation ? [...mn.translation] : t; r = mn.rotation ? [...mn.rotation] : r;
+  }
+  const rInv = [-r[0], -r[1], -r[2], r[3]];
+  const b = quatRotate(rInv, [segment.base[0] - t[0], segment.base[1] - t[1], segment.base[2] - t[2]]);
+  const d = quatRotate(rInv, segment.dir);
+  const along = -(b[0] * d[0] + b[1] * d[1] + b[2] * d[2]);
+  const grip = [b[0] + d[0] * along, b[1] + d[1] * along, b[2] + d[2] * along];
+  const q = quatFromTo([0, 1, 0], d);
+  return { matrix: Mat4.fromTRS(Mat4.create(), grip, q, [1, 1, 1]), position: grip, quaternion: q,
+    reachFromGrip: Math.max(0.05, segment.length - Math.max(0, along)) };
+}
+
 export function driveTwistBoneChannels(anim, parsed, { replace = false } = {}) {
   const fix = parsed?.skinFixups;
   if (!fix || !anim || !Array.isArray(anim.channels) || !Array.isArray(anim.samplers)) return 0;
@@ -1048,10 +1120,19 @@ export class GLTFInstance {
       this.attachments.delete(prevAtt.slot);
     }
 
+    // a body that declares its weapon segment (asset.extras.weapons) holds a weapon item along that segment, not along the
+    // socket's +Y: the clips were animated around the declared weapon
+    let grip = null;
+    if ((slot === "weapon" || slot === "offhand") && options?.alignToDeclaredSegment !== false) {
+      grip = computeDeclaredWeaponGrip(this.parsed, this.getDeclaredWeaponSegment(slot), boneIndex);
+    }
     const entry = {
       slot,
       boneNodeIndex: boneIndex,
       instance: childInstance,
+      gripMatrix: grip ? grip.matrix : null,
+      gripPosition: grip ? grip.position : null,
+      gripQuaternion: grip ? grip.quaternion : null,
       transfer,
       worldMatrix: Mat4.create(),
       worldPos: Vec3.create(),
@@ -1151,6 +1232,20 @@ export class GLTFInstance {
   }
 
   _sampleAnimation(anim, t) {
+    // New-contract rigs are key-reduced at export: a joint a clip never keys (root, thigh_twist) is held at its bind rest,
+    // not left wherever the previous clip (e.g. a retargeted library clip that keys it) put it.
+    if (this.parsed.skinFixups && this.parsed.skins?.[0]) {
+      if (!anim._ebUnkeyedJoints || anim._ebUnkeyedFor !== this.parsed) {
+        const keyed = new Set();
+        for (const ch of anim.channels) if (ch.path === "rotation") keyed.add(ch.targetNodeName ?? this.parsed.nodes[ch.targetNode]?.name);
+        anim._ebUnkeyedJoints = this.parsed.skins[0].joints.filter((j) => !keyed.has(this.parsed.nodes[j]?.name));
+        anim._ebUnkeyedFor = this.parsed;
+      }
+      for (const j of anim._ebUnkeyedJoints) {
+        const rest = this.parsed.nodes[j].rotation, cur = this.localRotations[j];
+        if (cur && (cur[0] !== rest[0] || cur[1] !== rest[1] || cur[2] !== rest[2] || cur[3] !== rest[3])) { cur.set(rest); this.parsed.nodes[j]._animDirty = true; }
+      }
+    }
     for (const ch of anim.channels) {
       const samp = anim.samplers[ch.samplerIndex], times = samp.input, vals = samp.output, nKeys = times.length;
       if (nKeys === 0) continue;
@@ -1261,6 +1356,7 @@ export class GLTFInstance {
       else if (boneNodeIndex >= 0 && boneNodeIndex < this.nodeWorldMatrices.length) Mat4.multiply(this._scratchMat, this.modelMatrix, this.nodeWorldMatrices[boneNodeIndex]);
       else Mat4.copy(this._scratchMat, this.modelMatrix);
       const deltaMat = this._computeChildDeltaMatrix(instance, this._scratchDeltaMat);
+      if (att.gripMatrix) Mat4.multiply(this._scratchMat, this._scratchMat, att.gripMatrix);
       Mat4.multiply(this._scratchTargetMat, this._scratchMat, deltaMat);
       if (transfer && transfer.duration > 0) {
         const alpha = clamp(transfer.elapsed / transfer.duration, 0.0, 1.0);
@@ -1304,8 +1400,40 @@ export class GLTFInstance {
     return localOffset ? Vec3.transformMat4(out, localOffset, targetM) : Mat4.getTranslation(out, targetM);
   }
 
+  /** The body's declared weapon segment for `slot` ("weapon" | "offhand"), or null (asset.extras.weapons). */
+  getDeclaredWeaponSegment(slot = "weapon") {
+    return this.parsed?.weaponDecl?.segments?.find((sg) => sg.slot === slot) || null;
+  }
+
+  /** How this body shows its weapon and what a disarm does: { mesh: "item"|"baked"|null, disarm: "drop"|"stagger" }. */
+  getWeaponPresentation() {
+    const d = this.parsed?.weaponDecl;
+    return d ? { mesh: d.mesh, disarm: d.disarm, declared: true } : { mesh: null, disarm: "drop", declared: false };
+  }
+
+  /**
+   * Whether the actor is holding a weapon in `slot` right now: an attached weapon item, or a weapon that is part of the
+   * body ("baked" declaration). Trails, blade glints and parry telegraphs key off this, never off a mesh being present.
+   */
+  hasWeaponSegment(slot = "weapon") {
+    if (this.attachments.has(slot)) return true;
+    const d = this.parsed?.weaponDecl;
+    return Boolean(d && d.mesh === "baked" && this.getDeclaredWeaponSegment(slot));
+  }
+
+  /** World [base, tip] of the declared segment for `slot` on the live pose, or null. */
+  getDeclaredWeaponSegmentWorld(slot = "weapon", outBase = Vec3.create(), outTip = Vec3.create()) {
+    const sg = this.getDeclaredWeaponSegment(slot);
+    if (!sg) return null;
+    const mat = this._resolveLiveNodeWorldMatrix(sg.boneNode, this._scratchMat);
+    Vec3.transformMat4(outBase, sg.base, mat);
+    Vec3.transformMat4(outTip, sg.tip, mat);
+    return [outBase, outTip];
+  }
+
   getWeaponBladeSegmentWorld(bladeLength = 1.15, outBase = Vec3.create(), outTip = Vec3.create()) {
     const wpnAtt = this.attachments.get("weapon");
+    if (!(wpnAtt && wpnAtt.hasWorldPose) && this.parsed?.weaponDecl && this.getDeclaredWeaponSegmentWorld("weapon", outBase, outTip)) return [outBase, outTip];
     const mat = wpnAtt && wpnAtt.hasWorldPose ? wpnAtt.worldMatrix : this._resolveLiveNodeWorldMatrix(this.resolveBoneNode("WeaponMountR", BONE_INDEX.WEAPON_MOUNT_R), this._scratchMat);
     Vec3.transformMat4(outBase, [0, 0.04, 0], mat);
     Vec3.transformMat4(outTip, [0, 0.04 + bladeLength, 0], mat);

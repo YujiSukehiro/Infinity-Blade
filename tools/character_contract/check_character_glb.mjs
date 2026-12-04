@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
-const { parseGLB, GLTFInstance, CLIP_FALLBACK_ALIASES } = await import(pathToFileURL(path.join(ROOT, 'public/js/engine/gltf_loader.js')).href);
+const { parseGLB, GLTFInstance, CLIP_FALLBACK_ALIASES, WEAPON_MESH_MODES, WEAPON_DISARM_MODES } = await import(pathToFileURL(path.join(ROOT, 'public/js/engine/gltf_loader.js')).href);
 const { MAX_SKIN_JOINTS } = await import(pathToFileURL(path.join(ROOT, 'public/js/engine/pbr_shaders.js')).href);
 
 export const SHARED_CLIPS_PATH = path.join(ROOT, 'public/assets/models/characters/forge_shared_clips.glb');
@@ -185,6 +185,21 @@ export function checkCharacter(parsed, { role = 'foe', sharedParsed = loadShared
   if (fix) { const tw = auditTwistWeights(parsed); errors.push(...tw.errors); warnings.push(...tw.warnings); }
   if (!diag.socketBindValid) errors.push('a socket resolves to a degenerate transform');
 
+  // --- weapon declaration (asset.extras.weapons, section 5.3)
+  const wraw = parsed.weaponDeclRaw, wd = parsed.weaponDecl;
+  if (wraw != null && !wd) errors.push('asset.extras.weapons is present but has no usable segment (slot weapon|offhand, bone, base, tip in metres)');
+  if (wraw != null && wd) {
+    if (wraw.mesh != null && !WEAPON_MESH_MODES.includes(wraw.mesh)) errors.push(`asset.extras.weapons.mesh is "${wraw.mesh}", expected one of ${WEAPON_MESH_MODES.join(', ')}`);
+    if (wraw.disarm != null && !WEAPON_DISARM_MODES.includes(wraw.disarm)) errors.push(`asset.extras.weapons.disarm is "${wraw.disarm}", expected one of ${WEAPON_DISARM_MODES.join(', ')}`);
+    if ((wraw.segments || []).length !== wd.segments.length) errors.push(`asset.extras.weapons: ${(wraw.segments || []).length - wd.segments.length} segment(s) unusable (unknown bone, bad slot or zero length)`);
+    for (const sg of wd.segments) {
+      if (sg.length < 0.1 || sg.length > 4.0) errors.push(`weapon segment ${sg.slot} is ${sg.length.toFixed(2)} m long; expected 0.1 - 4 m`);
+      if (Math.hypot(...sg.base) > 0.6) warnings.push(`weapon segment ${sg.slot} starts ${Math.hypot(...sg.base).toFixed(2)} m from ${sg.bone}; the grip should be in the hand`);
+    }
+    if (!wd.segments.some((sg) => sg.slot === 'weapon')) warnings.push('asset.extras.weapons declares no main-hand ("weapon") segment');
+  }
+  if (wraw == null && parsed.skinFixups) warnings.push('no asset.extras.weapons: trails and the weapon item follow WeaponMountR +Y, not the weapon the clips were animated with');
+
   // --- materials
   if (parsed.materials.length === 0) errors.push('no material');
   parsed.materials.forEach((m) => {
@@ -235,6 +250,7 @@ export function checkCharacter(parsed, { role = 'foe', sharedParsed = loadShared
     joints: jointNames.length, vertices: verts, heightM: +height.toFixed(3), materials: parsed.materials.map((m) => m.name),
     nativeClips: parsed.animations.map((a) => a.name), skinFixups: fix || null, maxTwistSkinWeight: +diag.maxTwistSkinWeight.toFixed(4),
     sockets: diag.sockets,
+    weapons: parsed.weaponDecl ? { mesh: parsed.weaponDecl.mesh, disarm: parsed.weaponDecl.disarm, segments: parsed.weaponDecl.segments.map((sg) => ({ slot: sg.slot, bone: sg.bone, lengthM: +sg.length.toFixed(3), kind: sg.kind })) } : null,
   };
   return { ok: errors.length === 0, errors, warnings, info, clips };
 }

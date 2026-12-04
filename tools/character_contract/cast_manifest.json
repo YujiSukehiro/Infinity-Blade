@@ -1,33 +1,156 @@
 {
-  "_comment": "Which forge_v4 animated body becomes which enemies_db fighter (castModelPath; the old modelPath stays the default (cast bodies are opt-in with ?cast=1 until their weapon is a separate node) and the load-failure fallback). Sources are tried in order; the first that passes the install checks is installed. Re-run with: python3 tools/character_contract/install_cast.py",
-  "excluded": {
-    "bank_dual_v5_animated.glb": "stand-in body, not a bible character",
-    "bank_mech_v5_animated.glb": "stand-in body, not a bible character",
-    "knight_v4_animated.glb": "stand-in body, not a bible character",
-    "knight_v5_animated.glb": "stand-in body, not a bible character",
-    "monster_v4_animated.glb": "stand-in body, not a bible character",
-    "monster_v5_animated.glb": "stand-in body, not a bible character",
-    "odalie_renn_v5_animated.glb": "the hero (Renn); hero bodies install as hero_arm_NN armour, not as a foe",
-    "odalie_renn_on_odalie_renn_rigged_skinfix_animated.glb": "the hero (Renn); hero bodies install as hero_arm_NN armour, not as a foe"
+ "_comment": "Which forge_v4 body becomes which game character. install_cast.py discovers the candidates for each cast name itself (C_cast_animated > *_on_C_rigged_skinfix_animated > *_on_C_rigged_animated > C_v5_animated, STATUS.json verdicts, newest first) and installs the best one that passes; \"sources\" only adds extra file names. role foe -> castModelPath of the targets (default on, ?cast=0 = old models); role hero -> public/js/data/hero_body.js (default on, ?hero=0 = per-armour bodies). weaponMesh / disarm go into the body's asset.extras.weapons (contract 5.3): \"item\" = the body has no weapon geometry (true of every forge_v4 animated file so far: the forge's weapons are preview proxies), the game lays the fighter's weapon item along the declared segment and a disarm drops it; \"baked\" = the weapon is part of the body mesh, no item is attached and a disarm staggers. Re-run: python3 tools/character_contract/install_cast.py",
+ "defaults": {
+  "weaponMesh": "item"
+ },
+ "excluded": {
+  "bank_dual_v5_animated.glb": "stand-in body, not a bible character",
+  "bank_mech_v5_animated.glb": "stand-in body, not a bible character",
+  "knight_v4_animated.glb": "stand-in body, not a bible character",
+  "knight_v5_animated.glb": "stand-in body, not a bible character",
+  "monster_v4_animated.glb": "stand-in body, not a bible character",
+  "monster_v5_animated.glb": "stand-in body, not a bible character",
+  "odalie_renn_v5_animated.glb": "the hero on the stand-in knight rig; the hero entry below prefers her real mesh"
+ },
+ "cast": [
+  {
+   "cast": "shingle_picker",
+   "targets": [
+    "foe_01"
+   ],
+   "weaponMesh": "item"
   },
-  "cast": [
-    {"cast": "shingle_picker", "targets": ["foe_01"], "sources": ["shingle_picker_on_shingle_picker_rigged_animated.glb", "shingle_picker_v5_animated.glb"]},
-    {"cast": "gaffman", "targets": ["foe_02"], "sources": ["gaffman_on_gaffman_rigged_animated.glb", "gaffman_v5_animated.glb"]},
-    {"cast": "prize_master", "targets": ["foe_03"], "sources": ["prize_master_v5_animated.glb"]},
-    {"cast": "chainwarden", "targets": ["foe_04"], "sources": ["chainwarden_v5_animated.glb"]},
-    {"cast": "lantern_jack", "targets": ["foe_05"], "sources": ["lantern_jack_v5_animated.glb"]},
-    {"cast": "pressed_hand", "targets": ["foe_06"], "sources": ["pressed_hand_v5_animated.glb"]},
-    {"cast": "the_keeper", "targets": ["foe_07"], "sources": ["the_keeper_v5_animated.glb"]},
-    {"cast": "mistress_evenlode", "targets": ["foe_08"], "sources": ["mistress_evenlode_v5_animated.glb"]},
-    {"cast": "signal_brute", "targets": ["foe_10", "foe_11", "foe_12", "foe_13"], "sources": ["signal_brute_v5_animated.glb"]},
-    {"cast": "stevedore", "targets": ["foe_14"], "sources": ["stevedore_v5_animated.glb"]},
-    {"cast": "ballast_bearer", "targets": ["foe_15"], "sources": ["ballast_bearer_v5_animated.glb"]},
-    {"cast": "brannoch_tole", "targets": ["foe_17"], "sources": ["brannoch_tole_on_brannoch_tole_rigged_skinfix_animated.glb", "brannoch_tole_v5_animated.glb"]},
-    {"cast": "rigger", "targets": ["foe_19"], "sources": ["rigger_v5_animated.glb"]},
-    {"cast": "isaude_pell", "targets": ["foe_21"], "sources": ["isaude_pell_v5_animated.glb"]},
-    {"cast": "hulk", "targets": ["foe_22", "foe_23", "foe_24"], "sources": ["hulk_v5_animated.glb"]},
-    {"cast": "hob_capstan", "targets": ["foe_25"], "sources": ["hob_capstan_v5_animated.glb"]},
-    {"cast": "lamp_engine", "targets": ["foe_26"], "sources": ["lamp_engine_v5_animated.glb"]},
-    {"cast": "fathom_nine", "targets": ["foe_28"], "sources": ["fathom_nine_v5_animated.glb"]}
-  ]
+  {
+   "cast": "gaffman",
+   "targets": [
+    "foe_02"
+   ],
+   "weaponMesh": "item"
+  },
+  {
+   "cast": "prize_master",
+   "targets": [
+    "foe_03"
+   ],
+   "weaponMesh": "item"
+  },
+  {
+   "cast": "chainwarden",
+   "targets": [
+    "foe_04"
+   ],
+   "weaponMesh": "item"
+  },
+  {
+   "cast": "lantern_jack",
+   "targets": [
+    "foe_05"
+   ],
+   "weaponMesh": "item"
+  },
+  {
+   "cast": "pressed_hand",
+   "targets": [
+    "foe_06"
+   ],
+   "weaponMesh": "item"
+  },
+  {
+   "cast": "the_keeper",
+   "targets": [
+    "foe_07"
+   ],
+   "weaponMesh": "item"
+  },
+  {
+   "cast": "mistress_evenlode",
+   "targets": [
+    "foe_08"
+   ],
+   "weaponMesh": "item"
+  },
+  {
+   "cast": "signal_brute",
+   "targets": [
+    "foe_10",
+    "foe_11",
+    "foe_12",
+    "foe_13"
+   ],
+   "weaponMesh": "item"
+  },
+  {
+   "cast": "stevedore",
+   "targets": [
+    "foe_14"
+   ],
+   "weaponMesh": "item"
+  },
+  {
+   "cast": "ballast_bearer",
+   "targets": [
+    "foe_15"
+   ],
+   "weaponMesh": "item"
+  },
+  {
+   "cast": "brannoch_tole",
+   "targets": [
+    "foe_17"
+   ],
+   "weaponMesh": "item"
+  },
+  {
+   "cast": "rigger",
+   "targets": [
+    "foe_19"
+   ],
+   "weaponMesh": "item"
+  },
+  {
+   "cast": "isaude_pell",
+   "targets": [
+    "foe_21"
+   ],
+   "weaponMesh": "item"
+  },
+  {
+   "cast": "hulk",
+   "targets": [
+    "foe_22",
+    "foe_23",
+    "foe_24"
+   ],
+   "weaponMesh": "item"
+  },
+  {
+   "cast": "hob_capstan",
+   "targets": [
+    "foe_25"
+   ],
+   "weaponMesh": "item"
+  },
+  {
+   "cast": "lamp_engine",
+   "targets": [
+    "foe_26"
+   ],
+   "weaponMesh": "item"
+  },
+  {
+   "cast": "fathom_nine",
+   "targets": [
+    "foe_28"
+   ],
+   "weaponMesh": "item"
+  },
+  {
+   "cast": "odalie_renn",
+   "role": "hero",
+   "targets": [
+    "hero"
+   ],
+   "weaponMesh": "item"
+  }
+ ]
 }
