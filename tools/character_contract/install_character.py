@@ -278,6 +278,8 @@ def convert(src: Path, dst: Path, crops_dir: Path, reduce_anim: bool = True, qua
             if sp:
                 sp["indices"]["bufferView"] = view_map[sp["indices"]["bufferView"]]
                 sp["values"]["bufferView"] = view_map[sp["values"]["bufferView"]]
+    if quantize:
+        report["geometry"] = quantize_geometry(js, views)
     if reduce_anim:
         views, report["animation"] = reduce_animations(js, views, quantize_rotations=quantize)
     js.setdefault("asset", {})["generator"] = (js["asset"].get("generator", "") + " + install_character.py webp"
@@ -286,8 +288,82 @@ def convert(src: Path, dst: Path, crops_dir: Path, reduce_anim: bool = True, qua
     return report
 
 
+# ---- geometry: core-glTF compact accessor types (no extension needed) -------------------------------------------------------
+def quantize_geometry(js, views):
+    """Lossless / sub-texel storage the glTF 2.0 core spec allows without KHR_mesh_quantization, read by three's GLTFLoader
+    and by gltf_loader.js (normalized attributes are decoded to floats at load):
+      indices    UNSIGNED_INT -> UNSIGNED_SHORT when every index < 65536 (exact)
+      WEIGHTS_0  FLOAT -> normalized UNSIGNED_SHORT, each vertex re-summed to exactly 65535 (error <= 1/65535)
+      TEXCOORD_0 FLOAT -> normalized UNSIGNED_SHORT when every UV is inside [0, 1] (error <= 0.5/65535, 0.008 texel at 1K)
+    Only accessors that own their buffer view (no interleaving, no sharing) are rewritten, in place."""
+    import numpy as np  # noqa: PLC0415
+    owners: dict[int, int] = {}
+    for a in js.get("accessors", []):
+        if "bufferView" in a:
+            owners[a["bufferView"]] = owners.get(a["bufferView"], 0) + 1
+    done = set()
+    rep = {"indicesToU16": 0, "weightsToU16": 0, "uvToU16": 0, "bytesBefore": 0, "bytesAfter": 0, "maxWeightErr": 0.0, "maxUvErr": 0.0}
+
+    def own(ai):
+        a = js["accessors"][ai]
+        bv = js["bufferViews"][a.get("bufferView", -1)] if "bufferView" in a else None
+        return bv is not None and owners.get(a["bufferView"]) == 1 and not bv.get("byteStride") and not a.get("sparse") and ai not in done
+
+    def put(ai, arr, comp, normalized):
+        a = js["accessors"][ai]
+        b = arr.tobytes()
+        rep["bytesBefore"] += len(views[a["bufferView"]])
+        rep["bytesAfter"] += len(b)
+        views[a["bufferView"]] = b
+        js["bufferViews"][a["bufferView"]]["byteLength"] = len(b)
+        js["bufferViews"][a["bufferView"]].pop("byteStride", None)
+        a["byteOffset"] = 0
+        a["componentType"] = comp
+        if normalized:
+            a["normalized"] = True
+        else:
+            a.pop("normalized", None)
+        if normalized:                      # float min/max no longer describe the stored integers; optional here
+            a.pop("min", None)
+            a.pop("max", None)
+        done.add(ai)
+
+    for m in js.get("meshes", []):
+        for pr in m.get("primitives", []):
+            ii = pr.get("indices")
+            if ii is not None and own(ii) and js["accessors"][ii]["componentType"] == 5125:
+                idx = read_accessor(js, views, ii)[:, 0]
+                if idx.size and idx.max() < 65536:
+                    put(ii, idx.astype("<u2"), 5123, False)
+                    rep["indicesToU16"] += 1
+            wi = pr.get("attributes", {}).get("WEIGHTS_0")
+            if wi is not None and own(wi) and js["accessors"][wi]["componentType"] == 5126:
+                w = np.clip(read_accessor(js, views, wi), 0.0, None)
+                s = w.sum(axis=1, keepdims=True)
+                w = np.where(s > 1e-9, w / np.maximum(s, 1e-9), w)
+                q = np.floor(w * 65535 + 0.5).astype(np.int64)
+                resid = 65535 - q.sum(axis=1)
+                big = q.argmax(axis=1)
+                q[np.arange(len(q)), big] += np.where(s[:, 0] > 1e-9, resid, 0)
+                q = np.clip(q, 0, 65535)
+                rep["maxWeightErr"] = max(rep["maxWeightErr"], float(np.abs(q / 65535 - w).max()))
+                put(wi, q.astype("<u2"), 5123, True)
+                rep["weightsToU16"] += 1
+            ui = pr.get("attributes", {}).get("TEXCOORD_0")
+            if ui is not None and own(ui) and js["accessors"][ui]["componentType"] == 5126:
+                uv = read_accessor(js, views, ui)
+                if uv.size and uv.min() >= 0.0 and uv.max() <= 1.0:
+                    q = np.floor(uv * 65535 + 0.5)
+                    rep["maxUvErr"] = max(rep["maxUvErr"], float(np.abs(q / 65535 - uv).max()))
+                    put(ui, q.astype("<u2"), 5123, True)
+                    rep["uvToU16"] += 1
+    rep["maxWeightErr"] = round(rep["maxWeightErr"], 7)
+    rep["maxUvErr"] = round(rep["maxUvErr"], 8)
+    return rep
+
+
 # ---- animation key reduction ---------------------------------------------------------------------------------------------
-ROT_TOL_DEG = 0.48         # per dropped key, local to its bone; + normalized-SHORT quantisation stays <= 0.5 deg
+ROT_TOL_DEG = 0.25         # per dropped key, local to its bone; + normalized-SHORT quantisation stays <= 0.5 deg
 POS_TOL_M = 0.001          # largest translation change a dropped key may cause (1 mm)
 SCALE_TOL = 0.001          # largest scale change a dropped key may cause
 _NCOMP = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
@@ -332,25 +408,78 @@ def _qang_deg(a, b):
     return math.degrees(2 * math.acos(min(1.0, d)))
 
 
-def reduce_keys(times, vals, path):
+JOINT_WORLD_BUDGET_M = 0.0006  # per joint: a dropped rotation key may move the farthest descendant joint at most this far
+
+
+def _node_reach(js):
+    """Per node: rest-pose distance (m, world units) to its farthest descendant, for lever-arm aware rotation tolerance."""
+    import numpy as np  # noqa: PLC0415
+    nodes = js.get("nodes", [])
+    parent = [-1] * len(nodes)
+    for i, nd in enumerate(nodes):
+        for c in nd.get("children", []):
+            parent[c] = i
+
+    def local(nd):
+        if "matrix" in nd:
+            return np.array(nd["matrix"], dtype=np.float64).reshape(4, 4).T
+        x, y, z, w = nd.get("rotation", [0, 0, 0, 1])
+        r = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                      [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                      [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+        m = np.eye(4)
+        m[:3, :3] = r * np.array(nd.get("scale", [1, 1, 1]))
+        m[:3, 3] = nd.get("translation", [0, 0, 0])
+        return m
+
+    world = [None] * len(nodes)
+
+    def w(i):
+        if world[i] is None:
+            world[i] = local(nodes[i]) if parent[i] < 0 else w(parent[i]) @ local(nodes[i])
+        return world[i]
+
+    pos = [w(i)[:3, 3] for i in range(len(nodes))]
+    reach = [0.0] * len(nodes)
+    for i in range(len(nodes)):
+        p = parent[i]
+        while p >= 0:
+            reach[p] = max(reach[p], float(np.linalg.norm(pos[i] - pos[p])))
+            p = parent[p]
+    return reach
+
+
+def reduce_keys(times, vals, path, tol=None):
     """Greedy LINEAR key reduction: from each kept key, extend the segment while every skipped key is reproduced
     within tolerance by interpolating the segment's ends. Returns the kept indices (first and last always kept)."""
     n = len(times)
     if n <= 2:
         return list(range(n))
-    tol = ROT_TOL_DEG if path == "rotation" else POS_TOL_M if path == "translation" else SCALE_TOL
+    if tol is None:
+        tol = ROT_TOL_DEG if path == "rotation" else POS_TOL_M if path == "translation" else SCALE_TOL
 
-    def err(i, j, k):
-        t = (times[k] - times[i]) / max(1e-9, times[j] - times[i])
-        if path == "rotation":
-            return _qang_deg(_slerp(vals[i], vals[j], t), vals[k])
-        return float(np.linalg.norm(vals[i] + t * (vals[j] - vals[i]) - vals[k]))
+    def at(i, j, tk):
+        t = (tk - times[i]) / max(1e-9, times[j] - times[i])
+        return _slerp(vals[i], vals[j], t) if path == "rotation" else vals[i] + t * (vals[j] - vals[i])
+
+    def diff(a, b):
+        return _qang_deg(a, b) if path == "rotation" else float(np.linalg.norm(a - b))
+
+    def seg_ok(i, j):
+        # every skipped key, and the midpoint of every original segment (the source curve between its own keys)
+        for k in range(i + 1, j + 1):
+            if k < j and diff(at(i, j, times[k]), vals[k]) > tol:
+                return False
+            tm = 0.5 * (times[k - 1] + times[k])
+            if diff(at(i, j, tm), at(k - 1, k, tm)) > tol:
+                return False
+        return True
 
     import numpy as np  # noqa: PLC0415
     keep, i = [0], 0
     while i < n - 1:
         j = i + 1
-        while j + 1 < n and all(err(i, j + 1, k) <= tol for k in range(i + 1, j + 1)):
+        while j + 1 < n and seg_ok(i, j + 1):
             j += 1
         keep.append(j)
         i = j
@@ -376,12 +505,18 @@ def reduce_animations(js, views, quantize_rotations=True):
     for sk in js.get("skins", []):
         if sk.get("inverseBindMatrices") is not None:
             used_elsewhere.add(sk["inverseBindMatrices"])
+    # gltf_loader.js derives the arm twist bones from the upper-arm / forearm / hand keys at load (skinFixups rigs), so
+    # thinning those keys bends the derived twist curve too: keep every key on the drivers and the twist bones themselves
+    names = [nd.get("name", "") for nd in js.get("nodes", [])]
+    keep_all_nodes = {i for i, nm in enumerate(names) if re.fullmatch(r"(upperarm|lowerarm|hand)(_twist_01)?_[lr]", nm or "")}
+    reach = _node_reach(js)
     before = after = 0
     worst = {"rotation": 0.0, "translation": 0.0, "scale": 0.0}
     new_bytes = []          # (accessor dict, bytes)
     input_cache = {}        # bytes of a time array -> accessor index (identical key times shared)
     for an in anims:
         tgt_path = {ch["sampler"]: ch["target"].get("path") for ch in an["channels"]}
+        tgt_node = {ch["sampler"]: ch["target"].get("node") for ch in an["channels"]}
         for si, smp in enumerate(an["samplers"]):
             path = tgt_path.get(si)
             if smp.get("interpolation", "LINEAR") != "LINEAR" or path not in ("rotation", "translation", "scale"):
@@ -395,7 +530,11 @@ def reduce_animations(js, views, quantize_rotations=True):
                 for k in range(1, len(v)):          # one hemisphere, so slerp between kept keys takes the same path
                     if np.dot(v[k], v[k - 1]) < 0:
                         v[k] = -v[k]
-            keep = reduce_keys(t, v, path)
+            node = tgt_node.get(si)
+            tol = None
+            if path == "rotation" and node is not None and reach[node] > 1e-6:
+                tol = min(ROT_TOL_DEG, math.degrees(JOINT_WORLD_BUDGET_M / reach[node]))
+            keep = list(range(len(t))) if node in keep_all_nodes else reduce_keys(t, v, path, tol)
             before += len(t)
             after += len(keep)
             tk, vk = t[keep].astype("<f4"), v[keep]
@@ -506,6 +645,38 @@ def guess_target(glb: Path):
     return None, None, None
 
 
+POSE_VERIFIER = Path(__file__).with_name("verify_pose_deviation.mjs")
+CAST_DIR = ROOT / "public" / "assets" / "models" / "characters" / "cast"
+
+
+def run_pose_verifier(src: Path, conv: Path) -> dict:
+    """Sample every source clip at its keys and midpoints in both files with the game's loader and compare the joints."""
+    res = subprocess.run(["node", str(POSE_VERIFIER), str(src), str(conv), "--json"], capture_output=True, text=True, cwd=ROOT)
+    try:
+        rep = json.loads(res.stdout)
+        return {"ok": rep["ok"], "worst": rep["worst"], "tolerance": rep["tolerance"], "missingClips": rep["missingClips"],
+                "clips": len(rep["clips"]), "samples": sum(c["samples"] for c in rep["clips"])}
+    except (json.JSONDecodeError, KeyError):
+        return {"ok": False, "error": f"pose verifier did not run: {res.stderr.strip()[-400:]}"}
+
+
+def set_cast_model_path(target: str, rel: str) -> bool:
+    """Point enemies_db.js entry `target` at its cast body (castModelPath) and keep modelPath as the default (cast bodies are opt-in: ?cast=1) and fallback."""
+    txt = ENEMIES_DB.read_text(encoding="utf-8")
+    m = re.search(r"id:\s*'" + re.escape(target) + r"',\s*\n", txt)
+    if not m:
+        return False
+    mp = re.compile(r"(\n(\s*)modelPath:\s*'[^']*',)(\n\s*castModelPath:\s*'[^']*',)?")
+    mm = mp.search(txt, m.end(), m.end() + 1500)
+    if not mm:
+        return False
+    new = f"{mm.group(1)}\n{mm.group(2)}castModelPath: '{rel}',"
+    if mm.group(0) == new:
+        return True
+    ENEMIES_DB.write_text(txt[: mm.start()] + new + txt[mm.end():], encoding="utf-8")
+    return True
+
+
 def run_checker(path: Path, role: str) -> dict:
     res = subprocess.run(["node", str(CHECKER), str(path), "--role", role, "--json"], capture_output=True, text=True, cwd=ROOT)
     try:
@@ -517,7 +688,8 @@ def run_checker(path: Path, role: str) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("glb", type=Path)
-    ap.add_argument("--target")
+    ap.add_argument("--target", help="enemies_db id (or comma list of ids sharing one cast body), or hero_arm_NN")
+    ap.add_argument("--cast-name", help="file name of the cast body under assets/models/characters/cast/ (default: the first target)")
     ap.add_argument("--role", choices=("foe", "hero"))
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--budget-mib", type=float, default=3.5, help="target size; >10%% over blocks the install")
@@ -548,7 +720,10 @@ def main() -> int:
             print(f"FAIL  {a.glb.name}: cannot convert: {exc}")
             return 1
         summary["convert"] = rep
+        shutil.copyfile(conv, work / "converted.glb")
         chk = run_checker(conv, role)
+        pose = run_pose_verifier(a.glb, conv) if not a.no_key_reduction else {"ok": True, "skipped": "no key reduction"}
+        summary["pose"] = pose
         summary["checker"] = {"ok": chk.get("ok"), "errors": chk.get("errors", []), "warnings": chk.get("warnings", []),
                               "nativeClips": chk.get("info", {}).get("nativeClips")}
         errors = []
@@ -561,6 +736,8 @@ def main() -> int:
                           f"(images {img / 1048576:.2f} MiB, geometry + {len((summary.get('checker') or {}).get('nativeClips') or [])} clips "
                           f"{(rep['bytes'] - img) / 1048576:.2f} MiB)")
         errors += [f"checker: {e}" for e in chk.get("errors", [])]
+        if not pose.get("ok"):
+            errors.append(f"pose deviation over tolerance after key reduction: {pose.get('worst') or pose.get('error')}")
         if not target:
             errors.append("no --target given and no enemies_db.js name matches the file name")
         dest = None
@@ -574,12 +751,16 @@ def main() -> int:
                     errors.append(f"items_db.js has no armour with modelPath {rel}")
             else:
                 ent = {fid: (nm, mp) for fid, nm, mp in fighter_entries()}
-                if target not in ent:
-                    errors.append(f"enemies_db.js has no entry {target}; add one by hand (rigClass, scale, equipment, combat) first")
+                targets = [t.strip() for t in target.split(",") if t.strip()]
+                bad = [t for t in targets if t not in ent]
+                if bad:
+                    errors.append(f"enemies_db.js has no entry {', '.join(bad)}; add one by hand (rigClass, scale, equipment, combat) first")
                 else:
-                    tname, tpath = ent[target]
-                    dest = ROOT / "public" / tpath
-                    summary["targetName"] = tname
+                    # the cast body goes next to the old model, which stays the default (cast bodies load with ?cast=1) and the fallback on a failed load
+                    dest = CAST_DIR / f"{a.cast_name or targets[0]}.glb"
+                    summary["targets"] = targets
+                    summary["targetName"] = " / ".join(ent[t][0] for t in targets)
+                    summary["fallbackModelPath"] = {t: ent[t][1] for t in targets}
         summary["dest"] = str(dest) if dest else None
         summary["errors"] = errors
         summary["warnings"] = warnings
@@ -587,6 +768,11 @@ def main() -> int:
         mib = rep["bytes"] / 1048576
         print(f"{'PASS' if not errors else 'FAIL'}  {a.glb.name} -> {target or '?'} ({summary.get('targetName') or '-'}, {role}): "
               f"{rep['sourceBytes'] / 1048576:.2f} MiB -> {mib:.2f} MiB")
+        if rep.get("animation"):
+            an = rep["animation"]
+            print(f"      animation keys {an.get('keysBefore')} -> {an.get('keysAfter')}"
+                  + (f"; loader pose check: worst {pose['worst']['rotDeg']} deg, joint world {pose['worst']['worldPosMm']} mm over {pose['samples']} samples"
+                     if pose.get("worst") else ""))
         for im in rep["images"]:
             if "dedupedInto" in im:
                 print(f"      image {im['index']}: identical to image {im['dedupedInto']}, stored once")
@@ -604,6 +790,12 @@ def main() -> int:
         if not errors and not a.dry_run:
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(conv, dest)
+            if role == "foe":
+                rel = dest.relative_to(ROOT / "public").as_posix()
+                for t in summary.get("targets", [target]):
+                    if not set_cast_model_path(t, rel):
+                        summary["ok"] = False
+                        print(f"      error: could not set castModelPath on {t} in enemies_db.js")
             res = subprocess.run([sys.executable, str(ROOT / "tools" / "build_asset_manifest.py")], capture_output=True, text=True, cwd=ROOT)
             summary["manifest"] = (res.stdout or res.stderr).strip().splitlines()[-1:] if (res.stdout or res.stderr).strip() else []
             print(f"      installed {dest.relative_to(ROOT)}; asset manifest rebuilt (exit {res.returncode})")

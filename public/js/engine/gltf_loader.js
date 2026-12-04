@@ -160,12 +160,21 @@ function computeRestWorldTransforms(nodes) {
   return { worldRot, worldMat };
 }
 
-function readAccessorTyped(json, binBuffer, accessorIndex) {
-  const acc = json.accessors[accessorIndex], bv = json.bufferViews[acc.bufferView];
+function readAccessorTyped(json, binBuffer, accessorIndex, rawInts = false) {
+  const acc0 = json.accessors[accessorIndex], acc = rawInts ? { ...acc0, normalized: false } : acc0, bv = json.bufferViews[acc.bufferView];
   const TypedCtor = COMPONENT_ARRAY[acc.componentType];
   if (!TypedCtor) throw new Error(`Unsupported glTF componentType: ${acc.componentType}`);
   const numComp = TYPE_COMPONENTS[acc.type], elemBytes = TypedCtor.BYTES_PER_ELEMENT, itemBytes = elemBytes * numComp;
   const stride = bv.byteStride || itemBytes, baseOffset = (bv.byteOffset || 0) + (acc.byteOffset || 0), totalCount = acc.count * numComp;
+  if (acc.normalized && acc.componentType !== 5126) {
+    // core glTF 2.0 normalized attributes (TEXCOORD / WEIGHTS / COLOR as UNSIGNED_BYTE / UNSIGNED_SHORT, ...): the
+    // rest of the engine reads floats, so decode here exactly as three's GLTFLoader does
+    const div = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 }[acc.componentType] || 1;
+    const raw = readAccessorTyped(json, binBuffer, accessorIndex, true);
+    const out = new Float32Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = Math.max(raw[i] / div, -1);
+    return out;
+  }
   if (stride === itemBytes && baseOffset % elemBytes === 0) return new TypedCtor(binBuffer, baseOffset, totalCount);
   const out = new TypedCtor(totalCount), dv = new DataView(binBuffer);
   for (let i = 0; i < acc.count; i++) {
@@ -186,12 +195,7 @@ function readAccessorTyped(json, binBuffer, accessorIndex) {
  * exactly as three's GLTFLoader does (max(v / 32767, -1)).
  */
 function readAnimationOutput(json, binBuffer, accessorIndex) {
-  const raw = readAccessorTyped(json, binBuffer, accessorIndex), acc = json.accessors[accessorIndex];
-  if (!acc.normalized || acc.componentType === 5126) return raw;
-  const div = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 }[acc.componentType] || 1;
-  const out = new Float32Array(raw.length);
-  for (let i = 0; i < raw.length; i++) out[i] = Math.max(raw[i] / div, -1);
-  return out;
+  return readAccessorTyped(json, binBuffer, accessorIndex); // normalized outputs are decoded there
 }
 
 function generateFlatTangents(positions, normals) {

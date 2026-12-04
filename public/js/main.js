@@ -1431,8 +1431,8 @@ playBestClip(hero,cam.isWalkingRail
 :['Idle_Exploration','Idle_Combat'],{loop:true,speed:1.0,restart:false}
 );
 }
-/** New-cast body (enemies_db castModelPath, installed by tools/character_contract/install_cast.py) unless ?cast=0. */
-_resolveFoeModelPath(dbFoe,foeId){if(this._castEnabled!==false&&dbFoe?.castModelPath)return dbFoe.castModelPath;
+/** New-cast body (enemies_db castModelPath, installed by tools/character_contract/install_cast.py) with ?cast=1; else the old model. */
+_resolveFoeModelPath(dbFoe,foeId){if(this._castEnabled===true&&dbFoe?.castModelPath)return dbFoe.castModelPath;
 return dbFoe?.modelPath||`assets/models/characters/${foeId}.glb`;
 }
 async _spawnAdditionalFoeInstance(foeId,position=[0,0,-2.2],disarmStage=0,faceTarget=[0,0,1.8]){const dbFoe=getFoeById(foeId)||getFoeById('foe_09');
@@ -1571,7 +1571,7 @@ async boot({searchParams=null}={}){const params=searchParams instanceof URLSearc
 :(globalThis.location?.search||'')
 );
 this._bootSearchParams=params;
-this._castEnabled=params.get('cast')!=='0';
+/* new-cast bodies are opt-in (?cast=1) until they carry a separate weapon node: their weapon is baked into the body mesh, so foe weapon trails, weapon swaps and the giant disarm stages cannot run on them yet */this._castEnabled=params.get('cast')==='1'||this.settings?.castBodies===true;
 // Secret Spring Tide route: the prologue is unloseable unless the player arms the
 // old 'die to the Reeve' secret with ?springtide=1 (or settings.secretSpringTideRoute).
 this._springTideRouteArmed=params.get('springtide')==='1'||this.settings?.secretSpringTideRoute===true;
@@ -2632,8 +2632,10 @@ this.playCutscene(CUTSCENES.SCENE_01_FALSE_LIGHT,async()=>{await this.engageCurr
 return null;
 }
 if(!skipIntro){const pendingRegistryScene=this._nextRegistryTriggeredCutscene('PRE_FIGHT',nodeId,encSpec);
-if(pendingRegistryScene){this.playCutscene(pendingRegistryScene,()=>{this.engageCurrentEncounter({skipIntro:false,preserveAllState});
+if(pendingRegistryScene){let resumed=null;this.playCutscene(pendingRegistryScene,()=>{resumed=this.engageCurrentEncounter({skipIntro:false,preserveAllState});
 });
+/* with no cutscene UI (headless) the scene completes at once: hand back the started encounter like the no-scene path */
+if(resumed)return await resumed;
 return null;
 }
 }

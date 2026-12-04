@@ -370,6 +370,7 @@ export const FOES_DB = Object.freeze([
     isBoss: false,
     isMiniBoss: false,
     modelPath: 'assets/models/characters/foe_01.glb',
+    castModelPath: 'assets/models/characters/cast/shingle_picker.glb',
     equipment: {
       weaponId: 'wpn_09',
       altWeaponIds: ['wpn_01', 'wpn_04'],
@@ -418,6 +419,7 @@ export const FOES_DB = Object.freeze([
     isBoss: false,
     isMiniBoss: false,
     modelPath: 'assets/models/characters/foe_02.glb',
+    castModelPath: 'assets/models/characters/cast/gaffman.glb',
     equipment: {
       weaponId: 'wpn_08',
       altWeaponIds: ['wpn_09', 'wpn_02'],
@@ -466,6 +468,7 @@ export const FOES_DB = Object.freeze([
     isBoss: false,
     isMiniBoss: false,
     modelPath: 'assets/models/characters/foe_03.glb',
+    castModelPath: 'assets/models/characters/cast/prize_master.glb',
     equipment: {
       weaponId: 'wpn_05',
       altWeaponIds: ['wpn_37'],
@@ -514,6 +517,7 @@ export const FOES_DB = Object.freeze([
     isBoss: false,
     isMiniBoss: false,
     modelPath: 'assets/models/characters/foe_04.glb',
+    castModelPath: 'assets/models/characters/cast/chainwarden.glb',
     equipment: {
       weaponId: 'wpn_52',
       altWeaponIds: ['wpn_27'],
@@ -562,6 +566,7 @@ export const FOES_DB = Object.freeze([
     isBoss: false,
     isMiniBoss: false,
     modelPath: 'assets/models/characters/foe_05.glb',
+    castModelPath: 'assets/models/characters/cast/lantern_jack.glb',
     equipment: {
       weaponId: 'wpn_21',
       altWeaponIds: ['wpn_09'],
@@ -610,6 +615,7 @@ export const FOES_DB = Object.freeze([
     isBoss: false,
     isMiniBoss: false,
     modelPath: 'assets/models/characters/foe_06.glb',
+    castModelPath: 'assets/models/characters/cast/pressed_hand.glb',
     equipment: {
       weaponId: 'wpn_24',
       altWeaponIds: ['wpn_25'],
@@ -658,6 +664,7 @@ export const FOES_DB = Object.freeze([
     isBoss: true,
     isMiniBoss: false,
     modelPath: 'assets/models/characters/foe_07.glb',
+    castModelPath: 'assets/models/characters/cast/the_keeper.glb',
     equipment: {
       weaponId: 'wpn_43',
       altWeaponIds: ['wpn_34'],
@@ -714,6 +721,7 @@ export const FOES_DB = Object.freeze([
     isBoss: true,
     isMiniBoss: false,
     modelPath: 'assets/models/characters/foe_08.glb',
+    castModelPath: 'assets/models/characters/cast/mistress_evenlode.glb',
     equipment: {
       weaponId: 'wpn_10',
       altWeaponIds: [],
@@ -816,6 +824,7 @@ export const FOES_DB = Object.freeze([
     isBoss: false,
     isMiniBoss: false,
     modelPath: 'assets/models/characters/foe_10.glb',
+    castModelPath: 'assets/models/characters/cast/signal_brute.glb',
     equipment: {
       weaponId: 'wpn_07',
       altWeaponIds: [],
@@ -864,6 +873,7 @@ export const FOES_DB = Object.freeze([
     isBoss: false,
     isMiniBoss: false,
     modelPath: 'assets/models/characters/foe_11.glb',
+    castModelPath: 'assets/models/characters/cast/signal_brute.glb',
     equipment: {
       weaponId: 'wpn_18',
       altWeaponIds: ['wpn_29'],
@@ -912,6 +922,7 @@ export const FOES_DB = Object.freeze([
     isBoss: false,
     isMiniBoss: false,
     modelPath: 'assets/models/characters/foe_12.glb',
+    castModelPath: 'assets/models/characters/cast/signal_brute.glb',
     equipment: {
       weaponId: 'wpn_17',
       altWeaponIds: ['wpn_33'],
@@ -960,6 +971,7 @@ export const FOES_DB = Object.freeze([
     isBoss: false,
     isMiniBoss: false,
     modelPath: 'assets/models/characters/foe_13.glb',
+    castModelPath: 'assets/models/characters/cast/signal_brute.glb',
     equipment: {
       weaponId: 'wpn_25',
       altWeaponIds: [],
@@ -1008,6 +1020,7 @@ export const FOES_DB = Object.freeze([
     isBoss: false,
     isMiniBoss: false,
     modelPath: 'assets/models/characters/foe_14.glb',
+    castModelPath: 'assets/models/characters/cast/stevedore.glb',
     equipment: {
       weaponId: 'wpn_11',
       altWeaponIds: [],
@@ -1056,6 +1069,7 @@ export const FOES_DB = Object.freeze([
     isBoss: false,
     isMiniBoss: true,
     modelPath: 'assets/models/characters/foe_15.glb',
+    castModelPath: 'assets/models/characters/cast/ballast_bearer.glb',
     equipment: {
       weaponId: 'wpn_15',
       altWeaponIds: [],
@@ -1152,6 +1166,7 @@ export const FOES_DB = Object.freeze([
     isBoss: true,
     isMiniBoss: true,
     modelPath: 'assets/models/characters/foe_17.glb',
+    castModelPath: 'assets/models/characters/cast/brannoch_tole.glb',
     equipment: {
       weaponId: 'wpn_32',
       altWeaponIds: [],
@@ -1256,6 +1271,7 @@ export const FOES_DB = Object.freeze([
     isBoss: false,
     isMiniBoss: false,
     modelPath: 'assets/models/characters/foe_19.glb',
+    castModelPath: 'assets/models/characters/cast/rigger.glb',
     equipment: {
       weaponId: 'wpn_26',
       altWeaponIds: ['wpn_05'],
@@ -1352,6 +1368,7 @@ export const FOES_DB = Object.freeze([
     isBoss: true,
     isMiniBoss: false,
     modelPath: 'assets/models/characters/foe_21.glb',
+    castModelPath: 'assets/models/characters/cast/isaude_pell.glb',
     equipment: {
       weaponId: 'wpn_05',
       altWeaponIds: ['wpn_45'],
@@ -1405,6 +1422,7 @@ export const FOES_DB = Object.freeze([
     isBoss: false,
     isMiniBoss: true,
     modelPath: 'assets/models/characters/foe_22.glb',
+    castModelPath: 'assets/models/characters/cast/hulk.glb',
     equipment: {
       weaponId: 'wpn_31',
       altWeaponIds: [],
@@ -1454,6 +1472,7 @@ export const FOES_DB = Object.freeze([
     isBoss: false,
     isMiniBoss: true,
     modelPath: 'assets/models/characters/foe_23.glb',
+    castModelPath: 'assets/models/characters/cast/hulk.glb',
     equipment: {
       weaponId: 'wpn_05',
       altWeaponIds: [],
@@ -1508,6 +1527,7 @@ export const FOES_DB = Object.freeze([
     isBoss: false,
     isMiniBoss: true,
     modelPath: 'assets/models/characters/foe_24.glb',
+    castModelPath: 'assets/models/characters/cast/hulk.glb',
     equipment: {
       weaponId: 'wpn_36',
       altWeaponIds: [],
@@ -1558,6 +1578,7 @@ export const FOES_DB = Object.freeze([
     isBoss: true,
     isMiniBoss: false,
     modelPath: 'assets/models/characters/foe_25.glb',
+    castModelPath: 'assets/models/characters/cast/hob_capstan.glb',
     equipment: {
       weaponId: 'prop_skeleton_pillar',
       altWeaponIds: [],
@@ -1613,6 +1634,7 @@ export const FOES_DB = Object.freeze([
     isBoss: false,
     isMiniBoss: true,
     modelPath: 'assets/models/characters/foe_26.glb',
+    castModelPath: 'assets/models/characters/cast/lamp_engine.glb',
     equipment: {
       weaponId: 'wpn_28',
       altWeaponIds: [],
@@ -1718,6 +1740,7 @@ export const FOES_DB = Object.freeze([
     isBoss: true,
     isMiniBoss: false,
     modelPath: 'assets/models/characters/foe_28.glb',
+    castModelPath: 'assets/models/characters/cast/fathom_nine.glb',
     equipment: {
       weaponId: 'wpn_53',
       altWeaponIds: ['wpn_54'],
