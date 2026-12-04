@@ -1,4 +1,5 @@
 // V3 Binary glTF 2.0 (.glb) Loader, 128-Joint Skin Evaluator & Twist-Safe Shared Clip Retargeter
+// What a character .glb has to contain: docs/CHARACTER_PIPELINE_CONTRACT.md
 import { Mat4, Quat, Vec3, clamp, intersectRayAABB, closestPointSegmentAABB } from "./math.js";
 import { MAX_SKIN_JOINTS } from "./pbr_shaders.js";
 import { deviceAssetStore } from "./device_asset_store.js";
@@ -321,7 +322,81 @@ export function parseGLB(arrayBuffer, baseUrl = "") {
     return { name: currentClipName(anim.name || `anim_${aIdx}`), duration: Math.max(duration, 0.001), samplers, channels };
   });
   if (!Number.isFinite(boundsMin[0])) { boundsMin.set([-0.5, 0, -0.5]); boundsMax.set([0.5, 1.8, 0.5]); }
-  return { nodes, restWorldRotations: restPose.worldRot, restWorldMatrices: restPose.worldMat, meshes, materials, images, skins, animations, boundsMin, boundsMax };
+  const fx = json.asset?.extras?.skinFixups;
+  const skinFixups = fx && typeof fx === "object" ? fx : null;
+  const parsed = { nodes, restWorldRotations: restPose.worldRot, restWorldMatrices: restPose.worldMat, meshes, materials, images, skins, animations, boundsMin, boundsMax, skinFixups };
+  // Rigs whose skin is weighted to the arm twist bones: those bones are always derived from the arm pose, whatever the file keyed.
+  if (skinFixups) for (const anim of animations) driveTwistBoneChannels(anim, parsed, { replace: true });
+  return parsed;
+}
+
+const TWO_PI = Math.PI * 2;
+
+/**
+ * Arm twist bones for rigs that declare `asset.extras.skinFixups` (skin weighted to `upperarm_twist_01_*` and
+ * `lowerarm_twist_01_*`; see docs/CHARACTER_PIPELINE_CONTRACT.md). Same rule the offline retargeter bakes:
+ *   upperarm_twist_01 = twist(upper-arm axis, -upperarm_twist_frac * twist of upperarm relative to rest) * rest
+ *   lowerarm_twist_01 = twist(forearm axis,   +lowerarm_twist_frac * twist of hand relative to rest) * rest
+ * The result is written into the clip as ordinary rotation channels, so skinning stays plain linear blend.
+ * With `replace` (what the loader and the shared-clip retargeter pass) keys already on a twist bone are
+ * overwritten; without it they are kept. Rigs without `skinFixups` are never touched. Returns the number of
+ * channels written.
+ */
+export function driveTwistBoneChannels(anim, parsed, { replace = false } = {}) {
+  const fix = parsed?.skinFixups;
+  if (!fix || !anim || !Array.isArray(anim.channels) || !Array.isArray(anim.samplers)) return 0;
+  const nodes = parsed.nodes, byName = new Map();
+  for (const nd of nodes) byName.set(nd.name, nd.index);
+  const rotChannelOf = (idx) => anim.channels.find((ch) => ch.path === "rotation" && (ch.targetNodeName ? ch.targetNodeName === nodes[idx].name : ch.targetNode === idx)) || null;
+  const jobs = [];
+  for (const s of ["l", "r"]) {
+    if (fix.upperarm_twist === "counter") jobs.push([`upperarm_twist_01_${s}`, `upperarm_${s}`, `lowerarm_${s}`, -(Number(fix.upperarm_twist_frac) || 0.5), true]);
+    if (fix.lowerarm_twist === "with_wrist") jobs.push([`lowerarm_twist_01_${s}`, `hand_${s}`, `hand_${s}`, Number(fix.lowerarm_twist_frac) || 0.75, false]);
+  }
+  let written = 0;
+  const q = Quat.create(), d = Quat.create(), qc = Quat.create(), qt = Quat.create();
+  for (const [twistName, driverName, axisName, gain, restFirst] of jobs) {
+    const ti = byName.get(twistName), di = byName.get(driverName), ai = byName.get(axisName);
+    if (ti == null || di == null || ai == null) continue;
+    const existing = rotChannelOf(ti);
+    if (existing && !replace) continue;
+    const drv = rotChannelOf(di), samp = drv ? anim.samplers[drv.samplerIndex] : null;
+    const nKeys = samp?.input?.length || 0;
+    if (!nKeys) {
+      // driver unkeyed: it stays at rest, so the twist bone does too
+      if (existing) anim.channels.splice(anim.channels.indexOf(existing), 1);
+      continue;
+    }
+    const at = nodes[ai].translation, aLen = Math.hypot(at[0], at[1], at[2]);
+    if (aLen < 1e-6) continue;
+    const ax = [at[0] / aLen, at[1] / aLen, at[2] / aLen];
+    const cubic = samp.interpolation === "CUBICSPLINE" && samp.output.length === nKeys * 12;
+    const restDrv = nodes[di].rotation, restTw = nodes[ti].rotation, out = new Float32Array(nKeys * 4);
+    quatConjugate(qc, restDrv);
+    let prevRaw = 0, ang = 0, px = 0, py = 0, pz = 0, pw = 1, offset = 0;
+    for (let k = 0; k < nKeys; k++) {
+      const o = cubic ? k * 12 + 4 : k * 4, v = samp.output;
+      q[0] = v[o]; q[1] = v[o + 1]; q[2] = v[o + 2]; q[3] = v[o + 3];
+      if (restFirst) Quat.multiply(d, qc, q); else Quat.multiply(d, q, qc);
+      if (k > 0 && d[0] * px + d[1] * py + d[2] * pz + d[3] * pw < 0) { d[0] = -d[0]; d[1] = -d[1]; d[2] = -d[2]; d[3] = -d[3]; }
+      px = d[0]; py = d[1]; pz = d[2]; pw = d[3];
+      const raw = 2 * Math.atan2(d[0] * ax[0] + d[1] * ax[1] + d[2] * ax[2], d[3]);
+      if (k === 0) { ang = raw; offset = TWO_PI * Math.round(raw / TWO_PI); }
+      else { let dl = raw - prevRaw; dl -= TWO_PI * Math.round(dl / TWO_PI); ang += dl; }
+      prevRaw = raw;
+      Quat.setAxisAngle(qt, ax, gain * (ang - offset));
+      Quat.multiply(qt, qt, restTw);
+      Quat.normalize(qt, qt);
+      out[k * 4] = qt[0]; out[k * 4 + 1] = qt[1]; out[k * 4 + 2] = qt[2]; out[k * 4 + 3] = qt[3];
+    }
+    const samplerIndex = anim.samplers.length;
+    anim.samplers.push({ input: samp.input, output: out, interpolation: samp.interpolation === "STEP" ? "STEP" : "LINEAR" });
+    if (existing) existing.samplerIndex = samplerIndex;
+    else anim.channels.push({ samplerIndex, targetNode: ti, targetNodeName: twistName, path: "rotation" });
+    written++;
+  }
+  if (written) anim._twistChannelsDriven = (anim._twistChannelsDriven || 0) + written;
+  return written;
 }
 
 function quatShortestArc(out, uFrom, uTo) {
@@ -607,12 +682,15 @@ export function retargetSharedClipToParsed(srcAnim, sharedParsed, targetParsed) 
     });
   }
 
-  return {
+  const retargeted = {
     name: srcAnim.name,
     duration: srcAnim.duration,
     samplers: newSamplers,
     channels: newChannels,
   };
+  // A shared clip carries the source rig's (idle) twist keys; a target with weighted twist bones gets them derived from its own arm pose.
+  if (targetParsed.skinFixups) driveTwistBoneChannels(retargeted, targetParsed, { replace: true });
+  return retargeted;
 }
 
 export async function fetchAndParseGLB(url) {
@@ -1008,7 +1086,7 @@ export class GLTFInstance {
     }
     d.skinCount = this.parsed.skins.length; d.boneCount = boneCount; d.maxSkinJoints = MAX_SKIN_JOINTS;
     d.finiteJointMatrices = finiteJoints; d.twistJointCount = twistCount; d.maxTwistSkinWeight = this.parsed._maxTwistW;
-    d.twistRestIntegrity = twistOk; d.socketBindValid = sockOk;
+    d.twistRestIntegrity = twistOk; d.socketBindValid = sockOk; d.twistDriven = Boolean(this.parsed.skinFixups);
     return d;
   }
 
