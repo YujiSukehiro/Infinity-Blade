@@ -491,7 +491,7 @@ export const VALID_CUTSCENE_SHARED_CLIPS = Object.freeze([
   'talk_nod_listen',
   'skill_sovereign_wrath',
   'Magic_Cast_Rune',
-  'GodKing_Infinity_Flurry',
+  'Keeper_Lens_Flurry',
   'Stepback_Retreat',
   'Dodge_Left',
   'Block_Idle',
@@ -937,7 +937,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.54, -1.20],
         fov: 34,
         sirisAnim: 'Idle_Combat',
-        titanAnim: 'GodKing_Infinity_Flurry'
+        titanAnim: 'Keeper_Lens_Flurry'
       }
     ]
   },

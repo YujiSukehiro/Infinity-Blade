@@ -2160,7 +2160,7 @@
       "maxKneeTwistDeg": 0.86,
       "maxWristBendDeg": 58.0
     },
-    "GodKing_Infinity_Flurry": {
+    "Keeper_Lens_Flurry": {
       "duration": 1.58,
       "maxOmegaRadS": 28.228,
       "minFootY": -0.0031,
@@ -2173,7 +2173,7 @@
       "maxKneeTwistDeg": 0.55,
       "maxWristBendDeg": 53.35
     },
-    "Raidriar_Helio_Tempest": {
+    "Keeper_Helio_Tempest": {
       "duration": 1.68,
       "maxOmegaRadS": 29.011,
       "minFootY": -0.005,
@@ -2186,7 +2186,7 @@
       "maxKneeTwistDeg": 16.0,
       "maxWristBendDeg": 58.0
     },
-    "Raidriar_Blade_Skyward": {
+    "Keeper_Blade_Skyward": {
       "duration": 1.8,
       "maxOmegaRadS": 0.201,
       "minFootY": -0.0007,
@@ -2199,7 +2199,7 @@
       "maxKneeTwistDeg": 0.03,
       "maxWristBendDeg": 58.0
     },
-    "ZeroMech_Hydraulic_Slam": {
+    "Bellman_Hydraulic_Slam": {
       "duration": 1.82,
       "maxOmegaRadS": 28.671,
       "minFootY": -0.0065,
@@ -2212,7 +2212,7 @@
       "maxKneeTwistDeg": 4.82,
       "maxWristBendDeg": 58.0
     },
-    "Archarin_Mirror_Fury": {
+    "Cantor_Mirror_Fury": {
       "duration": 1.62,
       "maxOmegaRadS": 29.786,
       "minFootY": -0.005,
@@ -2225,7 +2225,7 @@
       "maxKneeTwistDeg": 1.7,
       "maxWristBendDeg": 58.0
     },
-    "Titan_Shield_Bash_Kick": {
+    "Foe_Shield_Bash_Kick": {
       "duration": 1.38,
       "maxOmegaRadS": 26.646,
       "minFootY": -0.0051,
@@ -2238,7 +2238,7 @@
       "maxKneeTwistDeg": 16.0,
       "maxWristBendDeg": 58.0
     },
-    "Titan_Unblockable_Sky_Cleave": {
+    "Foe_Unblockable_Sky_Cleave": {
       "duration": 1.62,
       "maxOmegaRadS": 29.782,
       "minFootY": -0.0051,
@@ -2251,7 +2251,7 @@
       "maxKneeTwistDeg": 1.26,
       "maxWristBendDeg": 58.0
     },
-    "Intro_Taunt_Raidriar": {
+    "Intro_Taunt_Keeper": {
       "duration": 1.88,
       "maxOmegaRadS": 16.725,
       "minFootY": -0.0048,
@@ -2264,7 +2264,7 @@
       "maxKneeTwistDeg": 0.45,
       "maxWristBendDeg": 58.0
     },
-    "Intro_Taunt_ZeroMech": {
+    "Intro_Taunt_Bellman": {
       "duration": 1.92,
       "maxOmegaRadS": 11.907,
       "minFootY": -0.0047,
@@ -2277,7 +2277,7 @@
       "maxKneeTwistDeg": 0.72,
       "maxWristBendDeg": 58.0
     },
-    "Intro_Taunt_Gortoel": {
+    "Intro_Taunt_Windlass": {
       "duration": 1.96,
       "maxOmegaRadS": 14.497,
       "minFootY": -0.0049,
@@ -2290,7 +2290,7 @@
       "maxKneeTwistDeg": 0.41,
       "maxWristBendDeg": 58.0
     },
-    "Intro_Taunt_Kuero": {
+    "Intro_Taunt_Tallywife": {
       "duration": 1.76,
       "maxOmegaRadS": 26.714,
       "minFootY": -0.005,
@@ -2303,7 +2303,7 @@
       "maxKneeTwistDeg": 0.97,
       "maxWristBendDeg": 58.0
     },
-    "Intro_Taunt_Ealoseum": {
+    "Intro_Taunt_Briner": {
       "duration": 1.84,
       "maxOmegaRadS": 16.992,
       "minFootY": -0.005,
@@ -2316,7 +2316,7 @@
       "maxKneeTwistDeg": 0.49,
       "maxWristBendDeg": 58.0
     },
-    "Boss_Intro_Raidriar": {
+    "Boss_Intro_Keeper": {
       "duration": 1.88,
       "maxOmegaRadS": 16.725,
       "minFootY": -0.0048,
@@ -2329,7 +2329,7 @@
       "maxKneeTwistDeg": 0.45,
       "maxWristBendDeg": 58.0
     },
-    "Boss_Intro_ZeroMech": {
+    "Boss_Intro_Bellman": {
       "duration": 1.92,
       "maxOmegaRadS": 11.907,
       "minFootY": -0.0047,
@@ -2342,7 +2342,7 @@
       "maxKneeTwistDeg": 0.72,
       "maxWristBendDeg": 58.0
     },
-    "Boss_Intro_Gortoel": {
+    "Boss_Intro_Windlass": {
       "duration": 1.96,
       "maxOmegaRadS": 14.497,
       "minFootY": -0.0049,
@@ -2355,7 +2355,7 @@
       "maxKneeTwistDeg": 0.41,
       "maxWristBendDeg": 58.0
     },
-    "Boss_Intro_Kuero": {
+    "Boss_Intro_Tallywife": {
       "duration": 1.76,
       "maxOmegaRadS": 26.714,
       "minFootY": -0.005,
@@ -2368,7 +2368,7 @@
       "maxKneeTwistDeg": 0.97,
       "maxWristBendDeg": 58.0
     },
-    "Boss_Intro_Ealoseum": {
+    "Boss_Intro_Briner": {
       "duration": 1.84,
       "maxOmegaRadS": 16.992,
       "minFootY": -0.005,
@@ -2576,7 +2576,7 @@
       "maxKneeTwistDeg": 16.0,
       "maxWristBendDeg": 58.0
     },
-    "Cutscene_Plunge_Obelisk": {
+    "Cutscene_Plunge_Tide_Door": {
       "duration": 3.2,
       "maxOmegaRadS": 28.16,
       "minFootY": -0.005,

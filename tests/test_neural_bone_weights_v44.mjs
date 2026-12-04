@@ -260,7 +260,7 @@ test('5. Physics 3,118-Clip Suite & Scapulohumeral Overhead Clavicle Elevation V
 
   // Verify the Keeper (`titan_07`) & Renn (`siris_arm_06`) actively elevate `clavicle_r` shoulder socket on overhead apex!
   for (const [rel, clip, tApex] of [
-    ['assets/models/characters/titan_07.glb', 'Raidriar_Helio_Tempest', 0.85],
+    ['assets/models/characters/titan_07.glb', 'Keeper_Helio_Tempest', 0.85],
     ['assets/models/equipment/siris_arm_06.glb', 'Combo_Finish_Ultra', 0.62],
   ]) {
     const inst = loadGLBInstance(rel);

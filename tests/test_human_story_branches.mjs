@@ -1326,13 +1326,13 @@ test('Cycle 13 Full 18-Cutscene / 57-Beat Continuous 60 Hz Stepping: Smoothstep 
   assert.equal(defyEvt?.speakerGestureClip, 'Equip_Weapon_Flourish');
 
   const kueroEvt = actingEvents.find((e) => e.sceneId === 'SCENE_07B_TALLYWIFE' && e.beatIndex === 1);
-  assert.equal(kueroEvt?.speakerGestureClip, 'Intro_Taunt_Kuero');
+  assert.equal(kueroEvt?.speakerGestureClip, 'Intro_Taunt_Tallywife');
 
   const gortoelEvt = actingEvents.find((e) => e.sceneId === 'SCENE_07C_WINDLASS' && e.beatIndex === 1);
-  assert.equal(gortoelEvt?.speakerGestureClip, 'Intro_Taunt_Gortoel');
+  assert.equal(gortoelEvt?.speakerGestureClip, 'Intro_Taunt_Windlass');
 
   const ealoseumEvt = actingEvents.find((e) => e.sceneId === 'SCENE_07D_BRINER' && e.beatIndex === 2);
-  assert.equal(ealoseumEvt?.speakerGestureClip, 'Intro_Taunt_Ealoseum');
+  assert.equal(ealoseumEvt?.speakerGestureClip, 'Intro_Taunt_Briner');
 
   const earthHoloEvt = actingEvents.find((e) => e.sceneId === 'SCENE_08C_DAWN_CAUSEWAY' && e.beatIndex === 4);
   assert.match(earthHoloEvt?.subtitle || '', /Another light, further up the coast/i);
@@ -1342,15 +1342,15 @@ test('Cycle 13 Full 18-Cutscene / 57-Beat Continuous 60 Hz Stepping: Smoothstep 
 });
 
 /* -------------------------------------------------------------------------- */
-/* 7. Cycle 14 Raidriar_Blade_Skyward Staging & Beat-Synced Storm/Dawn Moods  */
+/* 7. Cycle 14 Keeper_Blade_Skyward Staging & Beat-Synced Storm/Dawn Moods  */
 /* -------------------------------------------------------------------------- */
 
-test('Cycle 14 Raidriar_Blade_Skyward Challenge Staging, Climactic Storm Lightning Spikes, Emerald-Cyan Throat vault Pulses & SCENE_08C Dawn Swell', async () => {
+test('Cycle 14 Keeper_Blade_Skyward Challenge Staging, Climactic Storm Lightning Spikes, Emerald-Cyan Throat vault Pulses & SCENE_08C Dawn Swell', async () => {
   // 1) Verify exact `RAIDRIAR_BLADE_SKYWARD_FALLBACKS` chain & shorthand cutscene aliases
   assert.deepEqual(
     RAIDRIAR_BLADE_SKYWARD_FALLBACKS,
-    ['Raidriar_Blade_Skyward', 'Intro_Taunt_Raidriar', 'Magic_Cast_Rune'],
-    'Raidriar_Blade_Skyward must expose exact 3-clip fallback chain'
+    ['Keeper_Blade_Skyward', 'Intro_Taunt_Keeper', 'Magic_Cast_Rune'],
+    'Keeper_Blade_Skyward must expose exact 3-clip fallback chain'
   );
   assert.equal(resolveCanonicalCutsceneId('SCENE_04_THRONE_CONFRONTATION'), 'SCENE_04A_LANTERN_FIRST');
   assert.equal(resolveCanonicalCutsceneId('SCENE_05_THE_LENS_CHOICE'), 'SCENE_05_THE_LENS');
@@ -1364,37 +1364,37 @@ test('Cycle 14 Raidriar_Blade_Skyward Challenge Staging, Climactic Storm Lightni
   assert.ok(evaluateCutsceneStormFlashEnvelope(0.248, 0.46) > 0.70, 'Secondary sheet-lightning stroke must peak > 0.70');
   assert.equal(evaluateCutsceneStormFlashEnvelope(0.46, 0.46), 0.0);
 
-  // 2) Verify the Keeper Throne Challenge beats route to `Raidriar_Blade_Skyward` + fallback chain
+  // 2) Verify the Keeper Throne Challenge beats route to `Keeper_Blade_Skyward` + fallback chain
   const tlPrologue = compileCutsceneBeatTimeline('SCENE_01_FALSE_LIGHT');
-  assert.equal(tlPrologue.beats[0].titanClip, 'Raidriar_Blade_Skyward');
+  assert.equal(tlPrologue.beats[0].titanClip, 'Keeper_Blade_Skyward');
   assert.deepEqual(tlPrologue.beats[0].titanClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
-  assert.equal(tlPrologue.beats[2].titanClip, 'Raidriar_Blade_Skyward');
+  assert.equal(tlPrologue.beats[2].titanClip, 'Keeper_Blade_Skyward');
   assert.deepEqual(tlPrologue.beats[2].titanClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
 
   const tlThrone = compileCutsceneBeatTimeline('SCENE_04_THRONE_CONFRONTATION');
-  assert.equal(tlThrone.beats[0].titanClip, 'Raidriar_Blade_Skyward');
+  assert.equal(tlThrone.beats[0].titanClip, 'Keeper_Blade_Skyward');
   assert.equal(tlThrone.beats[0].thematicCue, 'YOUR_BLOODLINE_ENDS_HERE');
   assert.deepEqual(tlThrone.beats[0].titanClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
-  assert.equal(tlThrone.beats[2].titanClip, 'Raidriar_Blade_Skyward');
+  assert.equal(tlThrone.beats[2].titanClip, 'Keeper_Blade_Skyward');
 
   const tlReborn = compileCutsceneBeatTimeline('SCENE_04B_LANTERN_NEW_KEEPER');
-  assert.equal(tlReborn.beats[1].titanClip, 'Raidriar_Blade_Skyward');
+  assert.equal(tlReborn.beats[1].titanClip, 'Keeper_Blade_Skyward');
   assert.deepEqual(tlReborn.beats[1].titanClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
 
   const tlLensPrompt = compileCutsceneBeatTimeline('SCENE_05_THE_LENS_CHOICE');
-  assert.equal(tlLensPrompt.beats[2].titanClip, 'Raidriar_Blade_Skyward');
+  assert.equal(tlLensPrompt.beats[2].titanClip, 'Keeper_Blade_Skyward');
   assert.deepEqual(tlLensPrompt.beats[2].titanClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
 
   const tlBreak = compileCutsceneBeatTimeline('SCENE_05B_BREAK_PHASE_2');
   assert.equal(tlBreak.beats[2].voiceLineId, 'vo_17_keeper_hands_off_light');
   assert.match(tlBreak.beats[2].subtitle, /Hands off the Light/i);
-  assert.equal(tlBreak.beats[2].titanClip, 'Raidriar_Blade_Skyward');
+  assert.equal(tlBreak.beats[2].titanClip, 'Keeper_Blade_Skyward');
   assert.deepEqual(tlBreak.beats[2].titanClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
 
-  // 3) Verify live fallback chain resolution (`Raidriar_Blade_Skyward` -> `Intro_Taunt_Raidriar` -> `Magic_Cast_Rune`)
+  // 3) Verify live fallback chain resolution (`Keeper_Blade_Skyward` -> `Intro_Taunt_Keeper` -> `Magic_Cast_Rune`)
   for (const [supportedSet, expectedResolved] of [
-    [new Set(['Raidriar_Blade_Skyward', 'Intro_Taunt_Raidriar', 'Magic_Cast_Rune']), 'Raidriar_Blade_Skyward'],
-    [new Set(['Intro_Taunt_Raidriar', 'Magic_Cast_Rune']), 'Intro_Taunt_Raidriar'],
+    [new Set(['Keeper_Blade_Skyward', 'Intro_Taunt_Keeper', 'Magic_Cast_Rune']), 'Keeper_Blade_Skyward'],
+    [new Set(['Intro_Taunt_Keeper', 'Magic_Cast_Rune']), 'Intro_Taunt_Keeper'],
     [new Set(['Magic_Cast_Rune']), 'Magic_Cast_Rune'],
   ]) {
     const titanActor = {
@@ -1404,7 +1404,7 @@ test('Cycle 14 Raidriar_Blade_Skyward Challenge Staging, Climactic Storm Lightni
     };
     const fallbackDirector = new CutsceneDirector({ actors: { siris: null, titan: titanActor } });
     await fallbackDirector.mountScene('SCENE_04A_LANTERN_FIRST');
-    assert.equal(titanActor.lastDirectedClip, 'Raidriar_Blade_Skyward');
+    assert.equal(titanActor.lastDirectedClip, 'Keeper_Blade_Skyward');
     assert.equal(titanActor.lastResolvedClip, expectedResolved);
     fallbackDirector.disposeScene();
   }
@@ -1515,7 +1515,7 @@ test('Cycle 14 Raidriar_Blade_Skyward Challenge Staging, Climactic Storm Lightni
 /* 8. Cycle 16 Master 6x3 All-18-Cutscenes Storyboard Capstone Audit          */
 /* -------------------------------------------------------------------------- */
 
-test('Cycle 16 Master 6x3 All-18-Cutscenes Storyboard Audit: Raidriar_Blade_Skyward Ocular Arch, NODE_01 Belfry Spire Balustrade, NODE_14A Floor Runes & NODE_18 QIP Pods', () => {
+test('Cycle 16 Master 6x3 All-18-Cutscenes Storyboard Audit: Keeper_Blade_Skyward Ocular Arch, NODE_01 Belfry Spire Balustrade, NODE_14A Floor Runes & NODE_18 QIP Pods', () => {
   // 1) Verify SCENE_02_FIRST_EBB OTS faces -Z down NODE_01's open Gothic bridge balustrade toward the Belfry Spire
   const ots02 = CUTSCENE_OTS_CINEMATOGRAPHY.SCENE_02_FIRST_EBB;
   assert.ok(ots02.lookAt[2] < -4.0, 'SCENE_02 OTS camera must look toward -Z Stack Cathedral Belfry Spire vista');
@@ -1548,7 +1548,7 @@ test('Cycle 16 Master 6x3 All-18-Cutscenes Storyboard Audit: Raidriar_Blade_Skyw
   assert.equal(rep.totalCutscenesRendered, 18);
   const byId = new Map(rep.scenes.map((s) => [s.sceneId, s]));
 
-  // 01A, 04A, 04B, 05B must stage Raidriar_Blade_Skyward + climactic storm lightning glint!
+  // 01A, 04A, 04B, 05B must stage Keeper_Blade_Skyward + climactic storm lightning glint!
   for (const skywardId of [
     'SCENE_01_FALSE_LIGHT',
     'SCENE_04A_LANTERN_FIRST',
@@ -1556,16 +1556,16 @@ test('Cycle 16 Master 6x3 All-18-Cutscenes Storyboard Audit: Raidriar_Blade_Skyw
     'SCENE_05B_BREAK_PHASE_2',
   ]) {
     const sc = byId.get(skywardId);
-    assert.equal(sc?.titanAnim, 'Raidriar_Blade_Skyward', `${skywardId} storyboard cell must stage Raidriar_Blade_Skyward`);
+    assert.equal(sc?.titanAnim, 'Keeper_Blade_Skyward', `${skywardId} storyboard cell must stage Keeper_Blade_Skyward`);
     assert.equal(sc?.stormLightning, true, `${skywardId} storyboard cell must enable storm lightning glint`);
   }
   assert.equal(byId.get('SCENE_02_FIRST_EBB')?.stormLightning, true);
 
   // 07B..08A must showcase bespoke Lamp Court & Bellman entrance choreographies!
-  assert.equal(byId.get('SCENE_07B_TALLYWIFE')?.titanAnim, 'Intro_Taunt_Kuero');
-  assert.equal(byId.get('SCENE_07C_WINDLASS')?.titanAnim, 'Intro_Taunt_Gortoel');
-  assert.equal(byId.get('SCENE_07D_BRINER')?.titanAnim, 'Intro_Taunt_Ealoseum');
-  assert.equal(byId.get('SCENE_08A_BELLMAN')?.titanAnim, 'Intro_Taunt_ZeroMech');
+  assert.equal(byId.get('SCENE_07B_TALLYWIFE')?.titanAnim, 'Intro_Taunt_Tallywife');
+  assert.equal(byId.get('SCENE_07C_WINDLASS')?.titanAnim, 'Intro_Taunt_Windlass');
+  assert.equal(byId.get('SCENE_07D_BRINER')?.titanAnim, 'Intro_Taunt_Briner');
+  assert.equal(byId.get('SCENE_08A_BELLMAN')?.titanAnim, 'Intro_Taunt_Bellman');
   assert.equal(byId.get('SCENE_08C_DAWN_CAUSEWAY')?.zone, 'ZONE_D_DAWN');
 
   for (const sc of rep.scenes) {

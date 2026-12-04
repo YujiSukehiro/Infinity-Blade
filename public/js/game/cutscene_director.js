@@ -75,8 +75,8 @@ export const TOTAL_CANONICAL_CUTSCENE_BEATS = 57;
 export const MIN_VO_TAIL_MARGIN_SEC = 0.38;
 
 export const RAIDRIAR_BLADE_SKYWARD_FALLBACKS = Object.freeze([
-  'Raidriar_Blade_Skyward',
-  'Intro_Taunt_Raidriar',
+  'Keeper_Blade_Skyward',
+  'Intro_Taunt_Keeper',
   'Magic_Cast_Rune',
 ]);
 
@@ -92,7 +92,7 @@ export const CUTSCENE_STORY_ACTING_CLIPS = Object.freeze([
   'Cutscene_Offer_Hand',
   'Cutscene_Kneel_Fealty',
   'Cutscene_Reclaim_Sword_Rise',
-  'Cutscene_Plunge_Obelisk',
+  'Cutscene_Plunge_Tide_Door',
   'Cutscene_Break_Chains_Roar',
   'Cutscene_Pod_Awaken',
   'Cutscene_Awe_Hologram',
@@ -160,7 +160,7 @@ export function evaluateCutsceneStormFlashEnvelope(ageSec, durationSec = 0.46) {
 
 /**
  * Compiles all beats of `sceneIdOrSpec` into a continuous real-time camera dolly, lateral drift,
- * `±2.2°` FOV breathing, speaker/listener beat-acting, `Raidriar_Blade_Skyward` challenge staging,
+ * `±2.2°` FOV breathing, speaker/listener beat-acting, `Keeper_Blade_Skyward` challenge staging,
  * and `beatLightingMood` / `stormFlashTrigger` timeline (`57` total beats across `SCENE_01..08C`).
  */
 export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
@@ -236,22 +236,22 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
     // Cycle 14: Route the Keeper's iconic Throne challenge beats + expressive boss/story beats
     if (canonicalId === 'SCENE_01_FALSE_LIGHT' && (beatIndex === 0 || beatIndex === 2)) {
       speakerActor = 'titan';
-      titanClip = 'Raidriar_Blade_Skyward';
+      titanClip = 'Keeper_Blade_Skyward';
       useRaidriarSkywardChallenge = true;
     } else if (canonicalId === 'SCENE_01_FALSE_LIGHT' && beatIndex === 1) {
       speakerActor = 'siris';
-      titanClip = 'Raidriar_Blade_Skyward';
+      titanClip = 'Keeper_Blade_Skyward';
       useRaidriarSkywardChallenge = true;
     } else if (
       canonicalId === 'SCENE_04A_LANTERN_FIRST' &&
       (beat.voiceLineId === 'vo_08_keeper_youre_early' || beat.voiceLineId === 'vo_10_keeper_choose_where')
     ) {
       speakerActor = 'titan';
-      titanClip = 'Raidriar_Blade_Skyward';
+      titanClip = 'Keeper_Blade_Skyward';
       useRaidriarSkywardChallenge = true;
     } else if (canonicalId === 'SCENE_04B_LANTERN_NEW_KEEPER' && beat.voiceLineId === 'vo_12_keeper_light_isnt') {
       speakerActor = 'titan';
-      titanClip = 'Raidriar_Blade_Skyward';
+      titanClip = 'Keeper_Blade_Skyward';
       useRaidriarSkywardChallenge = true;
     } else if (beat.voiceLineId === 'vo_14_keeper_want_trimming') {
       speakerActor = 'titan';
@@ -264,24 +264,24 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
     } else if (beat.voiceLineId === 'vo_17_keeper_hands_off_light') {
       // "Hands off the Light! Back to the sea, drowned one!" (`SCENE_05B_BREAK_PHASE_2` Beat 2)
       speakerActor = 'titan';
-      titanClip = 'Raidriar_Blade_Skyward';
+      titanClip = 'Keeper_Blade_Skyward';
       sirisClip = 'Idle_Combat';
       useRaidriarSkywardChallenge = true;
     } else if (canonicalId === 'SCENE_07B_TALLYWIFE' && beatIndex === 1) {
       speakerActor = 'titan';
-      titanClip = 'Intro_Taunt_Kuero';
+      titanClip = 'Intro_Taunt_Tallywife';
       sirisClip = 'Idle_Combat';
     } else if (canonicalId === 'SCENE_07C_WINDLASS' && beatIndex === 1) {
       speakerActor = 'titan';
-      titanClip = 'Intro_Taunt_Gortoel';
+      titanClip = 'Intro_Taunt_Windlass';
       sirisClip = 'Equip_Shield_Brace';
     } else if (canonicalId === 'SCENE_07D_BRINER' && beatIndex === 2) {
       speakerActor = 'titan';
-      titanClip = 'Intro_Taunt_Ealoseum';
+      titanClip = 'Intro_Taunt_Briner';
       sirisClip = 'Draw_Unsheathe';
     } else if (canonicalId === 'SCENE_08A_BELLMAN' && beatIndex === 0) {
       speakerActor = 'titan';
-      titanClip = 'Intro_Taunt_ZeroMech';
+      titanClip = 'Intro_Taunt_Bellman';
       sirisClip = 'Draw_Unsheathe';
     } else if (canonicalId === 'SCENE_08C_DAWN_CAUSEWAY' && beatIndex === cs.beats.length - 1) {
       speakerActor = 'siris';
@@ -289,7 +289,7 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       titanClip = 'Death_Collapse';
     } else if (beat.kind === 'diegetic_3d_choice') {
       speakerActor = 'titan';
-      titanClip = 'Raidriar_Blade_Skyward';
+      titanClip = 'Keeper_Blade_Skyward';
       sirisClip = 'Dizzy_Stun_Open';
       useRaidriarSkywardChallenge = true;
     } else if (beat.kind === 'fade_black') {

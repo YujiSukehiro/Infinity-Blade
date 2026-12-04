@@ -86,7 +86,7 @@ import {
   xpRequiredForNextLevel,
 } from '../public/js/game/progression_xp.js';
 import { isItemUnlockedInStore } from '../public/js/data/items_db.js';
-import { parseGLB } from '../public/js/engine/gltf_loader.js';
+import { currentClipName, parseGLB } from '../public/js/engine/gltf_loader.js';
 import { CameraChoreographer } from '../public/js/engine/camera_rails.js';
 import { Vec3 } from '../public/js/engine/math.js';
 
@@ -600,7 +600,7 @@ test('10. All 18 Cutscenes Camera Choreography, forge_shared_clips.glb Binary Ve
   const glbBuf = fs.readFileSync(path.join(ROOT_DIR, 'public/assets/models/characters/forge_shared_clips.glb'));
   const jsonChunkLen = glbBuf.readUInt32LE(12);
   const glbJson = JSON.parse(glbBuf.subarray(20, 20 + jsonChunkLen).toString('utf8'));
-  const actualSharedClips = new Set((glbJson.animations || []).map((a) => a.name));
+  const actualSharedClips = new Set((glbJson.animations || []).map((a) => currentClipName(a.name)));
 
   for (const clipName of VALID_CUTSCENE_SHARED_CLIPS) {
     assert.ok(actualSharedClips.has(clipName), `VALID_CUTSCENE_SHARED_CLIPS entry ${clipName} missing from forge_shared_clips.glb`);

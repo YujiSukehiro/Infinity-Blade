@@ -61,40 +61,40 @@ export const ANIMATION_MANIFEST = Object.freeze({
     loop: false,
     fallbacks: Object.freeze(['Intro_Taunt', 'Idle_Combat']),
   }),
-  Intro_Taunt_Raidriar: Object.freeze({
-    name: 'Intro_Taunt_Raidriar',
+  Intro_Taunt_Keeper: Object.freeze({
+    name: 'Intro_Taunt_Keeper',
     titanId: 'titan_07',
     durationSec: 1.52,
     loop: false,
-    fallbacks: Object.freeze(['Intro_Taunt_Raidriar', 'Intro_Taunt', 'Idle_Combat']),
+    fallbacks: Object.freeze(['Intro_Taunt_Keeper', 'Intro_Taunt', 'Idle_Combat']),
   }),
-  Intro_Taunt_ZeroMech: Object.freeze({
-    name: 'Intro_Taunt_ZeroMech',
+  Intro_Taunt_Bellman: Object.freeze({
+    name: 'Intro_Taunt_Bellman',
     titanId: 'titan_28',
     durationSec: 1.56,
     loop: false,
-    fallbacks: Object.freeze(['Intro_Taunt_ZeroMech', 'Intro_Taunt', 'Idle_Combat']),
+    fallbacks: Object.freeze(['Intro_Taunt_Bellman', 'Intro_Taunt', 'Idle_Combat']),
   }),
-  Intro_Taunt_Gortoel: Object.freeze({
-    name: 'Intro_Taunt_Gortoel',
+  Intro_Taunt_Windlass: Object.freeze({
+    name: 'Intro_Taunt_Windlass',
     titanId: 'titan_25',
     durationSec: 1.50,
     loop: false,
-    fallbacks: Object.freeze(['Intro_Taunt_Gortoel', 'Intro_Taunt', 'Idle_Combat']),
+    fallbacks: Object.freeze(['Intro_Taunt_Windlass', 'Intro_Taunt', 'Idle_Combat']),
   }),
-  Intro_Taunt_Kuero: Object.freeze({
-    name: 'Intro_Taunt_Kuero',
+  Intro_Taunt_Tallywife: Object.freeze({
+    name: 'Intro_Taunt_Tallywife',
     titanId: 'titan_21',
     durationSec: 1.46,
     loop: false,
-    fallbacks: Object.freeze(['Intro_Taunt_Kuero', 'Intro_Taunt', 'Idle_Combat']),
+    fallbacks: Object.freeze(['Intro_Taunt_Tallywife', 'Intro_Taunt', 'Idle_Combat']),
   }),
-  Intro_Taunt_Ealoseum: Object.freeze({
-    name: 'Intro_Taunt_Ealoseum',
+  Intro_Taunt_Briner: Object.freeze({
+    name: 'Intro_Taunt_Briner',
     titanId: 'titan_18',
     durationSec: 1.50,
     loop: false,
-    fallbacks: Object.freeze(['Intro_Taunt_Ealoseum', 'Intro_Taunt', 'Idle_Combat']),
+    fallbacks: Object.freeze(['Intro_Taunt_Briner', 'Intro_Taunt', 'Idle_Combat']),
   }),
 
   // Signature Perfect-Parry Counter-Slash Riposte Flourish (Cycle 12)
@@ -106,24 +106,24 @@ export const ANIMATION_MANIFEST = Object.freeze({
   }),
 
   // Wrecker Shield-Break & Climactic Unblockable Heavy Big-Move Signatures (Cycle 15)
-  Titan_Shield_Bash_Kick: Object.freeze({
-    name: 'Titan_Shield_Bash_Kick',
+  Foe_Shield_Bash_Kick: Object.freeze({
+    name: 'Foe_Shield_Bash_Kick',
     durationSec: 1.38,
     loop: false,
     fallbacks: Object.freeze([
-      'Titan_Shield_Bash_Kick',
+      'Foe_Shield_Bash_Kick',
       'Attack_Shield_Bash',
       'Attack_Kick_Roundhouse',
       'Block_Impact',
       'Slash_L2R',
     ]),
   }),
-  Titan_Unblockable_Sky_Cleave: Object.freeze({
-    name: 'Titan_Unblockable_Sky_Cleave',
+  Foe_Unblockable_Sky_Cleave: Object.freeze({
+    name: 'Foe_Unblockable_Sky_Cleave',
     durationSec: 1.62,
     loop: false,
     fallbacks: Object.freeze([
-      'Titan_Unblockable_Sky_Cleave',
+      'Foe_Unblockable_Sky_Cleave',
       'Combo_Finish_Heavy',
       'Slash_U2D',
     ]),
@@ -181,13 +181,13 @@ export const ANIMATION_MANIFEST = Object.freeze({
 
 export const CLASH_STRAIN_CLIP_CANDIDATES = ANIMATION_MANIFEST.Clash_Strain_Loop.fallbacks;
 export const PARRY_COUNTER_SLASH_CANDIDATES = ANIMATION_MANIFEST.Parry_Counter_Slash.fallbacks;
-export const TITAN_SHIELD_BASH_KICK_CANDIDATES = ANIMATION_MANIFEST.Titan_Shield_Bash_Kick.fallbacks;
+export const TITAN_SHIELD_BASH_KICK_CANDIDATES = ANIMATION_MANIFEST.Foe_Shield_Bash_Kick.fallbacks;
 export const TITAN_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES =
-  ANIMATION_MANIFEST.Titan_Unblockable_Sky_Cleave.fallbacks;
+  ANIMATION_MANIFEST.Foe_Unblockable_Sky_Cleave.fallbacks;
 
 /**
- * Resolves ordered clip candidates for Cycle 15 Wrecker Big Moves (`Titan_Shield_Bash_Kick` for
- * shield-break bashes/kicks, and `Titan_Unblockable_Sky_Cleave` for climactic combo-ending
+ * Resolves ordered clip candidates for Cycle 15 Wrecker Big Moves (`Foe_Shield_Bash_Kick` for
+ * shield-break bashes/kicks, and `Foe_Unblockable_Sky_Cleave` for climactic combo-ending
  * `GUARD_CRUSH_UNBLOCKABLE` overhead heavies) with rig-aware graceful fallbacks, or `null`
  * when standard directional/signature routing applies.
  */
@@ -198,7 +198,7 @@ export function resolveTitanBigMoveCandidates(swing = {}, dbTitan = {}) {
   const titanId = String(dbTitan?.id || '').trim();
 
   if (cat === 'BODY_KICK' || cat === 'BODY_KICK_STOMP') {
-    return ['Titan_Shield_Bash_Kick', 'Attack_Kick_Roundhouse', 'Giant_Foot_Stomp', 'Slash_R2L'];
+    return ['Foe_Shield_Bash_Kick', 'Attack_Kick_Roundhouse', 'Giant_Foot_Stomp', 'Slash_R2L'];
   }
   if (
     cat === 'SHIELD_BASH' &&
@@ -206,7 +206,7 @@ export function resolveTitanBigMoveCandidates(swing = {}, dbTitan = {}) {
       swing.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE' ||
       swing.blockBehavior === 'BLOCKABLE')
   ) {
-    return ['Titan_Shield_Bash_Kick', 'Attack_Shield_Bash', 'Block_Impact', 'Slash_L2R'];
+    return ['Foe_Shield_Bash_Kick', 'Attack_Shield_Bash', 'Block_Impact', 'Slash_L2R'];
   }
 
   const isUnblockable = swing.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE';
@@ -236,25 +236,25 @@ export function resolveTitanBigMoveCandidates(swing = {}, dbTitan = {}) {
     // Preserve bespoke primary signatures on the 3 unique story bosses while chaining Sky_Cleave fallback
     if (titanId === 'titan_07') {
       return [
-        'Raidriar_Helio_Tempest',
-        'Titan_Unblockable_Sky_Cleave',
-        'GodKing_Infinity_Flurry',
+        'Keeper_Helio_Tempest',
+        'Foe_Unblockable_Sky_Cleave',
+        'Keeper_Lens_Flurry',
         'Combo_Finish_Heavy',
         'Slash_U2D',
       ];
     }
     if (titanId === 'titan_28') {
       return [
-        'ZeroMech_Hydraulic_Slam',
-        'Titan_Unblockable_Sky_Cleave',
+        'Bellman_Hydraulic_Slam',
+        'Foe_Unblockable_Sky_Cleave',
         'Combo_Finish_Heavy',
         'Slash_U2D',
       ];
     }
     if (titanId === 'titan_08') {
       return [
-        'Archarin_Mirror_Fury',
-        'Titan_Unblockable_Sky_Cleave',
+        'Cantor_Mirror_Fury',
+        'Foe_Unblockable_Sky_Cleave',
         'Combo_Finish_Ultra',
         'Combo_Finish_Heavy',
         'Slash_U2D',
@@ -262,7 +262,7 @@ export function resolveTitanBigMoveCandidates(swing = {}, dbTitan = {}) {
     }
     if (rig === 'RIG_D_GIANT') {
       return [
-        'Titan_Unblockable_Sky_Cleave',
+        'Foe_Unblockable_Sky_Cleave',
         'Giant_Overhead_Smash',
         'Giant_Pillar_Sweep',
         'Combo_Finish_Heavy',
@@ -271,7 +271,7 @@ export function resolveTitanBigMoveCandidates(swing = {}, dbTitan = {}) {
     }
     if (rig === 'RIG_C_DUAL') {
       return [
-        'Titan_Unblockable_Sky_Cleave',
+        'Foe_Unblockable_Sky_Cleave',
         'Dual_Cross_Scissor',
         'Combo_Finish_Heavy',
         'Slash_U2D',
@@ -279,13 +279,13 @@ export function resolveTitanBigMoveCandidates(swing = {}, dbTitan = {}) {
     }
     if (rig === 'RIG_E_MECH') {
       return [
-        'Titan_Unblockable_Sky_Cleave',
-        'ZeroMech_Hydraulic_Slam',
+        'Foe_Unblockable_Sky_Cleave',
+        'Bellman_Hydraulic_Slam',
         'Combo_Finish_Heavy',
         'Slash_U2D',
       ];
     }
-    return ['Titan_Unblockable_Sky_Cleave', 'Combo_Finish_Heavy', 'Slash_U2D'];
+    return ['Foe_Unblockable_Sky_Cleave', 'Combo_Finish_Heavy', 'Slash_U2D'];
   }
 
   return null;
@@ -354,11 +354,11 @@ export function resolveRigDeathShockwaveSchedule(rigOrTitan) {
 }
 
 export const BOSS_INTRO_TAUNT_BY_TITAN_ID = Object.freeze({
-  titan_07: 'Intro_Taunt_Raidriar',
-  titan_28: 'Intro_Taunt_ZeroMech',
-  titan_25: 'Intro_Taunt_Gortoel',
-  titan_21: 'Intro_Taunt_Kuero',
-  titan_18: 'Intro_Taunt_Ealoseum',
+  titan_07: 'Intro_Taunt_Keeper',
+  titan_28: 'Intro_Taunt_Bellman',
+  titan_25: 'Intro_Taunt_Windlass',
+  titan_21: 'Intro_Taunt_Tallywife',
+  titan_18: 'Intro_Taunt_Briner',
 });
 
 /**
@@ -545,11 +545,11 @@ export function resolveExaggeratedChoreographyProfile(clipName = '') {
     return EXAGGERATED_CHOREOGRAPHY_PROFILES.KINETIC_WHIPLASH;
   }
   if (
-    n === 'Raidriar_Helio_Tempest' ||
-    n === 'ZeroMech_Hydraulic_Slam' ||
-    n === 'Archarin_Mirror_Fury' ||
-    n === 'Titan_Shield_Bash_Kick' ||
-    n === 'Titan_Unblockable_Sky_Cleave' ||
+    n === 'Keeper_Helio_Tempest' ||
+    n === 'Bellman_Hydraulic_Slam' ||
+    n === 'Cantor_Mirror_Fury' ||
+    n === 'Foe_Shield_Bash_Kick' ||
+    n === 'Foe_Unblockable_Sky_Cleave' ||
     n === 'Giant_Overhead_Smash' ||
     n === 'Giant_Pillar_Sweep' ||
     n === 'Super_Strike'

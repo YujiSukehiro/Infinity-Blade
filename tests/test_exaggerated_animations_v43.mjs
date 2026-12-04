@@ -142,11 +142,11 @@ test('1. Elden Ring Delayed Coil, Deep Knee Drop & Full-Body Torsion Across Renn
 
   // Verify Wrecker signature strikes (the Keeper, Bellman, the Cantor, Shield-Bash Kick, Sky Cleave)
   const titanChecks = [
-    ['assets/models/characters/titan_07.glb', 'Raidriar_Helio_Tempest', 1.68, -0.20],
-    ['assets/models/characters/titan_28.glb', 'ZeroMech_Hydraulic_Slam', 1.82, -0.18],
-    ['assets/models/characters/titan_08.glb', 'Archarin_Mirror_Fury', 1.62, -0.18],
-    ['assets/models/characters/titan_01.glb', 'Titan_Shield_Bash_Kick', 1.38, -0.14],
-    ['assets/models/characters/titan_01.glb', 'Titan_Unblockable_Sky_Cleave', 1.62, -0.22],
+    ['assets/models/characters/titan_07.glb', 'Keeper_Helio_Tempest', 1.68, -0.20],
+    ['assets/models/characters/titan_28.glb', 'Bellman_Hydraulic_Slam', 1.82, -0.18],
+    ['assets/models/characters/titan_08.glb', 'Cantor_Mirror_Fury', 1.62, -0.18],
+    ['assets/models/characters/titan_01.glb', 'Foe_Shield_Bash_Kick', 1.38, -0.14],
+    ['assets/models/characters/titan_01.glb', 'Foe_Unblockable_Sky_Cleave', 1.62, -0.22],
   ];
   for (const [glbPath, clip, dur, reqDrop] of titanChecks) {
     const titan = loadGLBInstance(glbPath);
@@ -166,7 +166,7 @@ test('1. Elden Ring Delayed Coil, Deep Knee Drop & Full-Body Torsion Across Renn
       dropRatio <= reqDrop,
       `${clip} normalized hip sink (${dropRatio.toFixed(3)}) must be <= ${reqDrop}`
     );
-    if (clip === 'Raidriar_Helio_Tempest' || clip === 'Titan_Unblockable_Sky_Cleave') {
+    if (clip === 'Keeper_Helio_Tempest' || clip === 'Foe_Unblockable_Sky_Cleave') {
       assert.ok(
         maxY - basePelY >= 0.18,
         `${clip} must achieve unmistakable airborne sky-hang apex (+${(maxY - basePelY).toFixed(3)}m)`
@@ -305,7 +305,7 @@ test('3. Visceral Defensive Parries, Low-Slung Athletic Dodges, Whiplash Hit-Rea
   assert.ok(pelHH[1] - pel0[1] <= -0.18, `Hit_React_Heavy knee buckle (${(pelHH[1] - pel0[1]).toFixed(3)}m) <= -0.18m`);
 
   // Boss Intro & Death_Collapse presence
-  assert.equal(resolveBossIntroTauntCandidates('titan_07')[0], 'Intro_Taunt_Raidriar');
+  assert.equal(resolveBossIntroTauntCandidates('titan_07')[0], 'Intro_Taunt_Keeper');
   assert.equal(resolveRigDeathCollapseCandidates('RIG_D_GIANT')[0], 'Death_Collapse_Giant');
 });
 
@@ -518,9 +518,9 @@ test('5. Coherent 360° Whole-Body Spin, Scapulohumeral Elevation & Hard Anatomi
   };
 
   const subjects = [
-    ['assets/models/characters/titan_07.glb', ['Raidriar_Helio_Tempest', 'Titan_Unblockable_Sky_Cleave', 'Archarin_Mirror_Fury', 'Slash_L2R', 'Slash_UL2DR']],
+    ['assets/models/characters/titan_07.glb', ['Keeper_Helio_Tempest', 'Foe_Unblockable_Sky_Cleave', 'Cantor_Mirror_Fury', 'Slash_L2R', 'Slash_UL2DR']],
     ['assets/models/equipment/siris_arm_06.glb', ['Combo_Finish_Mega', 'Combo_Finish_Ultra', 'Super_Strike', 'Slash_L2R', 'Dodge_Left', 'Parry_Counter_Slash']],
-    ['assets/models/characters/titan_28.glb', ['ZeroMech_Hydraulic_Slam', 'Mech_Turret_Spin', 'Titan_Unblockable_Sky_Cleave']],
+    ['assets/models/characters/titan_28.glb', ['Bellman_Hydraulic_Slam', 'Mech_Turret_Spin', 'Foe_Unblockable_Sky_Cleave']],
   ];
 
   for (const [rel, clips] of subjects) {

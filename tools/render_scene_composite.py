@@ -1442,10 +1442,10 @@ def main() -> None:
         sky_tint=np.array([0.34, 0.44, 0.60], dtype=np.float32),
     )
 
-    # 4. Master Live Plate 04 (`gold_04`: Throne Cutscene Rule-of-Thirds OTS vs the Keeper Raising Dead Reckoning (`Raidriar_Blade_Skyward`) + Open Ocular Storm Vista!)
+    # 4. Master Live Plate 04 (`gold_04`: Throne Cutscene Rule-of-Thirds OTS vs the Keeper Raising Dead Reckoning (`Keeper_Blade_Skyward`) + Open Ocular Storm Vista!)
     raidriar_scene_probe = load_scene_from_path_or_bytes(WORKSPACE / "public/assets/models/characters/titan_07.glb")
-    has_skyward_clip = any(a.name == "Raidriar_Blade_Skyward" for a in (raidriar_scene_probe.gltf.animations or []))
-    raidriar_clip = "Raidriar_Blade_Skyward" if has_skyward_clip else "Magic_Cast_Rune"
+    has_skyward_clip = any(a.name == "Keeper_Blade_Skyward" for a in (raidriar_scene_probe.gltf.animations or []))
+    raidriar_clip = "Keeper_Blade_Skyward" if has_skyward_clip else "Magic_Cast_Rune"
     raidriar_time = 0.95 if has_skyward_clip else 0.44
     print(f"[render_scene_composite] Plate 04 the Keeper clip={raidriar_clip} (t={raidriar_time}s)")
 

@@ -137,7 +137,7 @@ test("3. Animation clip mapping & WebAudioMixer live combat dodge/riposte/finish
   assert.equal(resolveAnimationVocalEvent("Combo_Finish_Ultra", { isPlayer: true }), COMBAT_VOCAL_EVENTS.SIRIS_FINISHER);
   assert.equal(resolveAnimationVocalEvent("Slash_UL2DR", { isPlayer: true }), COMBAT_VOCAL_EVENTS.SIRIS_ATTACK);
   assert.equal(resolveAnimationVocalEvent("Slash_R2L", { isPlayer: false }), COMBAT_VOCAL_EVENTS.TITAN_ATTACK);
-  assert.equal(resolveAnimationVocalEvent("Raidriar_Helio_Tempest", { isPlayer: false }), COMBAT_VOCAL_EVENTS.TITAN_HEAVY_ATTACK);
+  assert.equal(resolveAnimationVocalEvent("Keeper_Helio_Tempest", { isPlayer: false }), COMBAT_VOCAL_EVENTS.TITAN_HEAVY_ATTACK);
   assert.equal(resolveAnimationVocalEvent("Dizzy_Stun_Open", { isPlayer: false }), COMBAT_VOCAL_EVENTS.TITAN_STAGGER);
   assert.equal(resolveAnimationVocalEvent("Hit_React_Heavy", { isPlayer: true }), COMBAT_VOCAL_EVENTS.SIRIS_STAGGER);
 
@@ -166,7 +166,7 @@ test("3. Animation clip mapping & WebAudioMixer live combat dodge/riposte/finish
 
   // 4) Direct playAnimationVocal helper works for both Renn and Wreckers
   mixer.resetCombatVocals();
-  const animRes = await mixer.playAnimationVocal("Raidriar_Helio_Tempest", {
+  const animRes = await mixer.playAnimationVocal("Keeper_Helio_Tempest", {
     isPlayer: false,
     titanId: "titan_07",
   });

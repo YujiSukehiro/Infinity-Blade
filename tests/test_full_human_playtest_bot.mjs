@@ -535,7 +535,7 @@ function resolveTitanSwingCandidates(swing, dbTitan) {
       swing?.triggersBlockBreakOnFinal || swing?.isHeavyOvercommit || swing?.isChop
     );
     if (isFinisher) {
-      if (dbTitan?.id === 'titan_07') candidates.push('GodKing_Infinity_Flurry', 'Combo_Finish_Heavy');
+      if (dbTitan?.id === 'titan_07') candidates.push('Keeper_Lens_Flurry', 'Combo_Finish_Heavy');
       else if (rig === 'RIG_D_GIANT') candidates.push('Giant_Pillar_Sweep', 'Combo_Finish_Heavy');
       else if (rig === 'RIG_C_DUAL') candidates.push('Dual_Cross_Scissor', 'Combo_Finish_Heavy');
       else if (travel === 'D' || travel === 'CENTER') candidates.push('Combo_Finish_Heavy');

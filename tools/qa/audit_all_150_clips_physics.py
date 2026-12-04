@@ -39,7 +39,7 @@ LOOP_CLIP_NAMES = {
     "Clash_Strain_Loop",
     "Dizzy_Stun_Open",
     "Walk_Exploration",
-    "Raidriar_Blade_Skyward",
+    "Keeper_Blade_Skyward",
     "idle",
     "guard_loop",
     "bind_lock_loop",
@@ -63,13 +63,13 @@ HEAVY_STRIKE_NAMES = {
     "Giant_Foot_Stomp",
     "Giant_Pillar_Sweep",
     "Giant_Overhead_Smash",
-    "Raidriar_Helio_Tempest",
-    "ZeroMech_Hydraulic_Slam",
-    "Archarin_Mirror_Fury",
-    "GodKing_Infinity_Flurry",
+    "Keeper_Helio_Tempest",
+    "Bellman_Hydraulic_Slam",
+    "Cantor_Mirror_Fury",
+    "Keeper_Lens_Flurry",
     "Parry_Counter_Slash",
-    "Titan_Shield_Bash_Kick",
-    "Titan_Unblockable_Sky_Cleave",
+    "Foe_Shield_Bash_Kick",
+    "Foe_Unblockable_Sky_Cleave",
 }
 
 
@@ -593,8 +593,8 @@ def audit_exaggerated_combat_telemetry(shared_path: Path, arm01_path: Path, tita
     sp3_t = n2i_t["spine_03"]
     titan_yaws = [
         math.degrees(math.atan2(
-            float(sc_t.evaluate_world_nodes("Raidriar_Helio_Tempest", float(t))[sp3_t][0, 2]),
-            float(sc_t.evaluate_world_nodes("Raidriar_Helio_Tempest", float(t))[sp3_t][2, 2]),
+            float(sc_t.evaluate_world_nodes("Keeper_Helio_Tempest", float(t))[sp3_t][0, 2]),
+            float(sc_t.evaluate_world_nodes("Keeper_Helio_Tempest", float(t))[sp3_t][2, 2]),
         ))
         for t in np.linspace(0.0, 1.68, 25)
     ]
@@ -684,7 +684,7 @@ def main() -> None:
     all_failures.extend(exag_rep["failures"])
 
     # v46 Story-Acting Telemetry Verification (`Cutscene_Kneel_Wounded` pelvis drop `-0.48m..-0.41m` & `min_foot_y >= -0.015m`,
-    # `Cutscene_Awe_Hologram` `+18°..24°` gaze elevation, `Cutscene_Plunge_Obelisk` & `Cutscene_Execute_Impale` vertical plunges!)
+    # `Cutscene_Awe_Hologram` `+18°..24°` gaze elevation, `Cutscene_Plunge_Tide_Door` & `Cutscene_Execute_Impale` vertical plunges!)
     sc_s1 = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_01.glb")
     n2i_s1 = {nd.name: i for i, nd in enumerate(sc_s1.gltf.nodes or []) if nd.name}
     pel_bind_s1 = float(sc_s1.evaluate_world_nodes(None, 0.0)[n2i_s1["pelvis"]][1, 3])
@@ -696,11 +696,11 @@ def main() -> None:
     ah_gaze_deg = math.degrees(math.asin(float(np.clip(wm_ah_s1[n2i_s1["head"]][1, 2], -1.0, 1.0))))
     if not (18.0 <= ah_gaze_deg <= 25.0):
         all_failures.append(f"siris_arm_01::Cutscene_Awe_Hologram gaze elevation {ah_gaze_deg:.2f}° outside [18.0°, 25.0°]")
-    wm_po_hi = sc_s1.evaluate_world_nodes("Cutscene_Plunge_Obelisk", 1.36)
-    wm_po_lo = sc_s1.evaluate_world_nodes("Cutscene_Plunge_Obelisk", 1.82)
+    wm_po_hi = sc_s1.evaluate_world_nodes("Cutscene_Plunge_Tide_Door", 1.36)
+    wm_po_lo = sc_s1.evaluate_world_nodes("Cutscene_Plunge_Tide_Door", 1.82)
     po_plunge_m = float(wm_po_hi[n2i_s1["WeaponMountR"]][1, 3] - wm_po_lo[n2i_s1["WeaponMountR"]][1, 3])
     if po_plunge_m < 0.65:
-        all_failures.append(f"siris_arm_01::Cutscene_Plunge_Obelisk vertical plunge {po_plunge_m:.3f}m < 0.65m")
+        all_failures.append(f"siris_arm_01::Cutscene_Plunge_Tide_Door vertical plunge {po_plunge_m:.3f}m < 0.65m")
 
     report = dict(
         sharedClipCount=shared_rep["clipCount"],
@@ -1108,14 +1108,14 @@ def render_iter11_boss_intros_and_stab_sheet() -> None:
         f"Stab_Thrust lunge/pronation check failed: lead_step_z={lead_step_z:.3f}m, pronation={pronation_deg:.1f}° (req >= 42°)"
     )
 
-    kuero_half = render_titan_cell("titan_21", "Intro_Taunt_Kuero", 0.96, yaw=14.0, zoom=1.18, w=256)
-    ealo_half = render_titan_cell("titan_18", "Intro_Taunt_Ealoseum", 1.24, yaw=14.0, zoom=1.14, w=256)
+    kuero_half = render_titan_cell("titan_21", "Intro_Taunt_Tallywife", 0.96, yaw=14.0, zoom=1.18, w=256)
+    ealo_half = render_titan_cell("titan_18", "Intro_Taunt_Briner", 1.24, yaw=14.0, zoom=1.14, w=256)
     cell_4 = np.concatenate([kuero_half, ealo_half], axis=1)
 
     top_row = [
-        render_titan_cell("titan_07", "Intro_Taunt_Raidriar", 0.80, yaw=12.0, zoom=1.18),
-        render_titan_cell("titan_28", "Intro_Taunt_ZeroMech", 1.32, yaw=16.0, zoom=1.12),
-        render_titan_cell("titan_25", "Intro_Taunt_Gortoel", 1.04, yaw=14.0, zoom=1.10),
+        render_titan_cell("titan_07", "Intro_Taunt_Keeper", 0.80, yaw=12.0, zoom=1.18),
+        render_titan_cell("titan_28", "Intro_Taunt_Bellman", 1.32, yaw=16.0, zoom=1.12),
+        render_titan_cell("titan_25", "Intro_Taunt_Windlass", 1.04, yaw=14.0, zoom=1.10),
         cell_4,
     ]
     bot_row = [
@@ -1125,9 +1125,9 @@ def render_iter11_boss_intros_and_stab_sheet() -> None:
         render_siris_cell("Stab_Thrust", 1.02, yaw=56.0),
     ]
     labels = [
-        "1. Intro_Taunt_Raidriar — Regal Blade Salute & +16° Sun-Crown Chin Lift",
-        "2. Intro_Taunt_ZeroMech — Hydraulic Boot-Up -> Twin Arm-Cannon Lock",
-        "3. Intro_Taunt_Gortoel — Ferocious Overhead QIP Chain-Snap Roar!",
+        "1. Intro_Taunt_Keeper — Regal Blade Salute & +16° Sun-Crown Chin Lift",
+        "2. Intro_Taunt_Bellman — Hydraulic Boot-Up -> Twin Arm-Cannon Lock",
+        "3. Intro_Taunt_Windlass — Ferocious Overhead QIP Chain-Snap Roar!",
         "4. the Tallywife X-Draw Crouch (L) | the Briner Chest-Pound Roar (R)",
         "5. Stab_Thrust @0.24s — Coiled Step-1 Fencing Hilt-Back Gather",
         "6. Stab_Thrust @0.52s — Explosive +0.46m Lead-Boot Fencing Lunge",
@@ -1589,7 +1589,7 @@ def render_iter14_store_pose_bronze_and_skyward_sheet() -> None:
       1. `Idle_Store_Portrait`: `40..45 deg` knightly diagonal blade (`>= 0.22m` lateral clearance from `HeadMount`,
          `0%` visor occlusion, `ShieldMountL` `+Z` `dot > 0.75`).
       2. `siris_arm_04` warm `#C89B54` antique bronze-gold trim accents + `siris_arm_01/03/04` steel roughness `>= 0.22` (`rSpan >= 0.30`).
-      3. `Raidriar_Blade_Skyward` (`1.80s` loopable challenge hold): `+48 deg` aloft blade with `|x_edge · [0,0,1]| < 0.35`.
+      3. `Keeper_Blade_Skyward` (`1.80s` loopable challenge hold): `+48 deg` aloft blade with `|x_edge · [0,0,1]| < 0.35`.
     """
     import io
     import pygltflib
@@ -1663,18 +1663,18 @@ def render_iter14_store_pose_bronze_and_skyward_sheet() -> None:
             warm_px = int(np.sum((alb_im[:, :, 0] - alb_im[:, :, 2]) > 0.14))
             assert warm_px >= 4000, f"siris_arm_04 missing baked #C89B54 bronze trim texels (warm_px={warm_px} < 4000)!"
 
-    # 3. Verify `Raidriar_Blade_Skyward` on `titan_07.glb` & `forge_shared_clips.glb` (+48 deg aloft, |x_edge · Z| < 0.35)!
+    # 3. Verify `Keeper_Blade_Skyward` on `titan_07.glb` & `forge_shared_clips.glb` (+48 deg aloft, |x_edge · Z| < 0.35)!
     sc_r = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_07.glb")
     n2i_r = {nd.name: i for i, nd in enumerate(sc_r.gltf.nodes or []) if nd.name}
-    assert any(a.name == "Raidriar_Blade_Skyward" for a in (sc_r.gltf.animations or [])), "Missing Raidriar_Blade_Skyward on titan_07.glb!"
-    wm_r = sc_r.evaluate_world_nodes("Raidriar_Blade_Skyward", 0.0)
+    assert any(a.name == "Keeper_Blade_Skyward" for a in (sc_r.gltf.animations or [])), "Missing Keeper_Blade_Skyward on titan_07.glb!"
+    wm_r = sc_r.evaluate_world_nodes("Keeper_Blade_Skyward", 0.0)
     m_wr = wm_r[n2i_r["WeaponMountR"]]
     yb_r = m_wr[:3, 1] / max(1e-8, float(np.linalg.norm(m_wr[:3, 1])))
     xb_r = m_wr[:3, 0] / max(1e-8, float(np.linalg.norm(m_wr[:3, 0])))
     sky_deg = math.degrees(math.atan2(float(yb_r[1]), float(math.hypot(yb_r[0], yb_r[2]))))
     x_dot_z = abs(float(xb_r[2]))
-    assert 42.0 <= sky_deg <= 56.0, f"Raidriar_Blade_Skyward blade elevation {sky_deg:.1f} deg outside [42, 56] deg!"
-    assert x_dot_z < 0.35, f"Raidriar_Blade_Skyward |x_edge · [0,0,1]| = {x_dot_z:.3f} >= 0.35!"
+    assert 42.0 <= sky_deg <= 56.0, f"Keeper_Blade_Skyward blade elevation {sky_deg:.1f} deg outside [42, 56] deg!"
+    assert x_dot_z < 0.35, f"Keeper_Blade_Skyward |x_edge · [0,0,1]| = {x_dot_z:.3f} >= 0.35!"
 
     def render_siris(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, yaw: float, closeup: bool = False) -> np.ndarray:
         sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{arm_id}.glb")
@@ -1694,8 +1694,8 @@ def render_iter14_store_pose_bronze_and_skyward_sheet() -> None:
         return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=5.0, zoom=1.18, ssaa=2)
 
     def render_raidriar(t_sec: float, yaw: float, zoom: float = 1.12) -> np.ndarray:
-        body_dcs, _, _ = sc_r.collect_posed_drawcalls("Raidriar_Blade_Skyward", t_sec)
-        wm = sc_r.evaluate_world_nodes("Raidriar_Blade_Skyward", t_sec)
+        body_dcs, _, _ = sc_r.collect_posed_drawcalls("Keeper_Blade_Skyward", t_sec)
+        wm = sc_r.evaluate_world_nodes("Keeper_Blade_Skyward", t_sec)
         all_dcs = list(body_dcs)
         all_dcs.extend(_transform_equip_dcs(get_eq("wpn_43"), wm[n2i_r["WeaponMountR"]]))
         all_dcs.extend(_transform_equip_dcs(get_eq("shd_23"), wm[n2i_r["ShieldMountL"]]))
@@ -1729,8 +1729,8 @@ def render_iter14_store_pose_bronze_and_skyward_sheet() -> None:
         f"3. siris_arm_04 Front (0 deg) - {min_hm_lat_m*100:.0f}cm HeadMount Clearance (0% Clip)",
         "4. siris_arm_01 Original Gunmetal - Brushed Roughness >= 0.26",
         "5. Gold Ref 04 Target - the Keeper Skyward Dead Reckoning Challenge",
-        f"6. Raidriar_Blade_Skyward @0.0s - +{sky_deg:.1f} deg Aloft (|x.Z|={x_dot_z:.2f})",
-        "7. Raidriar_Blade_Skyward @0.9s - Seamless 1.80s Loop Inhale",
+        f"6. Keeper_Blade_Skyward @0.0s - +{sky_deg:.1f} deg Aloft (|x.Z|={x_dot_z:.2f})",
+        "7. Keeper_Blade_Skyward @0.9s - Seamless 1.80s Loop Inhale",
         "8. siris_arm_03 Brushed Slate Plate - Roughness Floor >= 0.32",
     ]
     grid = np.concatenate([np.concatenate(top_row, axis=1), np.concatenate(bot_row, axis=1)], axis=0)
@@ -1760,8 +1760,8 @@ def render_iter15_twotone_armors_and_titan_bigmoves_sheet() -> None:
     Cycle 15 (`#269` Section 2): Quantitative Verification + `4 x 2` (`2048 x 1024`) Contact Sheet:
       1. `siris_arm_03` (#C6D0DC burnished silver-steel trim over dark charcoal-iron, `r_min >= 0.28`, `rSpan >= 0.30`)
          & `siris_arm_05` (#D8BE74 champagne-gold filigree trim over sea-emerald adamant, `r_min >= 0.26`, `rSpan >= 0.30`).
-      2. `Titan_Shield_Bash_Kick` (`1.38s`, `>= 520ms` coil -> `+0.44m` Spartan boot-kick / shield barge) &
-         `Titan_Unblockable_Sky_Cleave` (`1.62s`, `>= 42 deg` hip-shoulder torque + `+18cm` hop @ `0.68s` -> `-26cm` slam)
+      2. `Foe_Shield_Bash_Kick` (`1.38s`, `>= 520ms` coil -> `+0.44m` Spartan boot-kick / shield barge) &
+         `Foe_Unblockable_Sky_Cleave` (`1.62s`, `>= 42 deg` hip-shoulder torque + `+18cm` hop @ `0.68s` -> `-26cm` slam)
          embedded across all 28 Titans (`titan_01..28.glb`) + `forge_shared_clips.glb`!
     """
     import io
@@ -1810,41 +1810,41 @@ def render_iter15_twotone_armors_and_titan_bigmoves_sheet() -> None:
             emerald_px = int(np.sum((alb_im[:, :, 1] - alb_im[:, :, 0]) > 0.05))
             assert gold_px >= 1500 and emerald_px >= 5000, f"siris_arm_05 missing champagne-gold ({gold_px}) or sea-emerald ({emerald_px}) two-tone palette!"
 
-    # 2. Verify `Titan_Shield_Bash_Kick` & `Titan_Unblockable_Sky_Cleave` across ALL 28 Wreckers + biomechanical metrics!
+    # 2. Verify `Foe_Shield_Bash_Kick` & `Foe_Unblockable_Sky_Cleave` across ALL 28 Wreckers + biomechanical metrics!
     for idx_t in range(1, 29):
         tid = f"titan_{idx_t:02d}"
         gp_t = WORKSPACE / "public" / "assets" / "models" / "characters" / f"{tid}.glb"
         g_t = pygltflib.GLTF2().load(str(gp_t))
         anms = {a.name for a in (g_t.animations or [])}
-        assert "Titan_Shield_Bash_Kick" in anms and "Titan_Unblockable_Sky_Cleave" in anms, (
-            f"{tid}.glb missing Titan_Shield_Bash_Kick or Titan_Unblockable_Sky_Cleave!"
+        assert "Foe_Shield_Bash_Kick" in anms and "Foe_Unblockable_Sky_Cleave" in anms, (
+            f"{tid}.glb missing Foe_Shield_Bash_Kick or Foe_Unblockable_Sky_Cleave!"
         )
 
     sc_ref = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_07.glb")
     n2i_r = {nd.name: i for i, nd in enumerate(sc_ref.gltf.nodes or []) if nd.name}
-    wm_k0 = sc_ref.evaluate_world_nodes("Titan_Shield_Bash_Kick", 0.0)
-    wm_kc = sc_ref.evaluate_world_nodes("Titan_Shield_Bash_Kick", 0.56)
-    wm_ki = sc_ref.evaluate_world_nodes("Titan_Shield_Bash_Kick", 0.78)
+    wm_k0 = sc_ref.evaluate_world_nodes("Foe_Shield_Bash_Kick", 0.0)
+    wm_kc = sc_ref.evaluate_world_nodes("Foe_Shield_Bash_Kick", 0.56)
+    wm_ki = sc_ref.evaluate_world_nodes("Foe_Shield_Bash_Kick", 0.78)
     kick_fwd_z = float(wm_ki[n2i_r["foot_l"]][2, 3] - wm_k0[n2i_r["foot_l"]][2, 3])
     kick_lift_y = float(wm_ki[n2i_r["foot_l"]][1, 3] - wm_k0[n2i_r["foot_l"]][1, 3])
     coil_back_z = float(wm_kc[n2i_r["pelvis"]][2, 3] - wm_k0[n2i_r["pelvis"]][2, 3])
     assert coil_back_z <= -0.05 and kick_fwd_z >= 0.34 and kick_lift_y >= 0.38, (
-        f"Titan_Shield_Bash_Kick kinematics weak: coil_z={coil_back_z:.3f}m, kick_z={kick_fwd_z:.3f}m, kick_y={kick_lift_y:.3f}m"
+        f"Foe_Shield_Bash_Kick kinematics weak: coil_z={coil_back_z:.3f}m, kick_z={kick_fwd_z:.3f}m, kick_y={kick_lift_y:.3f}m"
     )
 
-    wm_u0 = sc_ref.evaluate_world_nodes("Titan_Unblockable_Sky_Cleave", 0.0)
-    wm_ua = sc_ref.evaluate_world_nodes("Titan_Unblockable_Sky_Cleave", 0.68)
-    wm_us = sc_ref.evaluate_world_nodes("Titan_Unblockable_Sky_Cleave", 0.98)
+    wm_u0 = sc_ref.evaluate_world_nodes("Foe_Unblockable_Sky_Cleave", 0.0)
+    wm_ua = sc_ref.evaluate_world_nodes("Foe_Unblockable_Sky_Cleave", 0.68)
+    wm_us = sc_ref.evaluate_world_nodes("Foe_Unblockable_Sky_Cleave", 0.98)
     hop_dy = float(wm_ua[n2i_r["pelvis"]][1, 3] - wm_u0[n2i_r["pelvis"]][1, 3])
     slam_dy = float(wm_us[n2i_r["pelvis"]][1, 3] - wm_u0[n2i_r["pelvis"]][1, 3])
     max_sky_torque = 0.0
     for u_s in np.linspace(0.0, 1.62, 25):
-        wm_q = sc_ref.evaluate_world_nodes("Titan_Unblockable_Sky_Cleave", float(u_s))
+        wm_q = sc_ref.evaluate_world_nodes("Foe_Unblockable_Sky_Cleave", float(u_s))
         r_rel = wm_q[n2i_r["pelvis"]][:3, :3].T @ wm_q[n2i_r["spine_03"]][:3, :3]
         sep_d = math.degrees(math.acos(float(np.clip((np.trace(r_rel) - 1.0) * 0.5, -1.0, 1.0))))
         max_sky_torque = max(max_sky_torque, sep_d)
     assert hop_dy >= 0.14 and slam_dy <= -0.18 and max_sky_torque >= 42.0, (
-        f"Titan_Unblockable_Sky_Cleave weak: hop_dy={hop_dy:.3f}m, slam_dy={slam_dy:.3f}m, torque={max_sky_torque:.1f}deg"
+        f"Foe_Unblockable_Sky_Cleave weak: hop_dy={hop_dy:.3f}m, slam_dy={slam_dy:.3f}m, torque={max_sky_torque:.1f}deg"
     )
 
     def render_siris_closeup(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, yaw: float) -> np.ndarray:
@@ -1881,16 +1881,16 @@ def render_iter15_twotone_armors_and_titan_bigmoves_sheet() -> None:
         return rgp.render_single_view(all_dcs, fmin, fmax, w, 512, yaw_deg=yaw, pitch_deg=8.0, zoom=1.10, ssaa=2)
 
     cell_kick_09 = np.concatenate([
-        render_titan_action("titan_09", "Titan_Shield_Bash_Kick", 0.56, yaw=36.0, w=256),
-        render_titan_action("titan_09", "Titan_Shield_Bash_Kick", 0.78, yaw=52.0, w=256),
+        render_titan_action("titan_09", "Foe_Shield_Bash_Kick", 0.56, yaw=36.0, w=256),
+        render_titan_action("titan_09", "Foe_Shield_Bash_Kick", 0.78, yaw=52.0, w=256),
     ], axis=1)
     cell_sky_18 = np.concatenate([
-        render_titan_action("titan_18", "Titan_Unblockable_Sky_Cleave", 0.68, yaw=26.0, w=256),
-        render_titan_action("titan_18", "Titan_Unblockable_Sky_Cleave", 0.98, yaw=34.0, w=256),
+        render_titan_action("titan_18", "Foe_Unblockable_Sky_Cleave", 0.68, yaw=26.0, w=256),
+        render_titan_action("titan_18", "Foe_Unblockable_Sky_Cleave", 0.98, yaw=34.0, w=256),
     ], axis=1)
     cell_sky_giant_mech = np.concatenate([
-        render_titan_action("titan_25", "Titan_Unblockable_Sky_Cleave", 0.68, yaw=24.0, w=256),
-        render_titan_action("titan_28", "Titan_Unblockable_Sky_Cleave", 0.98, yaw=32.0, w=256),
+        render_titan_action("titan_25", "Foe_Unblockable_Sky_Cleave", 0.68, yaw=24.0, w=256),
+        render_titan_action("titan_28", "Foe_Unblockable_Sky_Cleave", 0.98, yaw=32.0, w=256),
     ], axis=1)
 
     top_row = [
@@ -1901,7 +1901,7 @@ def render_iter15_twotone_armors_and_titan_bigmoves_sheet() -> None:
     ]
     bot_row = [
         cell_kick_09,
-        render_titan_action("titan_07", "Titan_Shield_Bash_Kick", 0.78, yaw=54.0, w=512),
+        render_titan_action("titan_07", "Foe_Shield_Bash_Kick", 0.78, yaw=54.0, w=512),
         cell_sky_18,
         cell_sky_giant_mech,
     ]
@@ -2935,12 +2935,12 @@ def render_iter20_dual_wield_and_giant_disarm_sheet() -> None:
 def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
     """
     Cycle 21 (`#315` Section 4):
-      1. Quantitatively audits *Bellman* (`titan_28`) across `Boss_Intro_ZeroMech`, `Mech_Laser_Cannon`,
+      1. Quantitatively audits *Bellman* (`titan_28`) across `Boss_Intro_Bellman`, `Mech_Laser_Cannon`,
          `Mech_Turret_Spin` (`>= 180.0 deg` one-way turret/chest yaw sweep), and `Mech_Jet_Leap_Slam`
          (`>= 0.28m` normalized jet-boost apex -> grounded crater slam with `min_foot_y >= -0.025m`).
-      2. Quantitatively audits Lamp Court Sovereigns: *the Keeper* (`titan_07`) `GodKing_Infinity_Flurry`,
-         *the Cantor* (`titan_08`) `Combo_Finish_Ultra`, *the Tallywife* (`titan_21`) `Boss_Intro_Kuero`, and
-         *the Windlass* (`titan_25`) `Boss_Intro_Gortoel`.
+      2. Quantitatively audits Lamp Court Sovereigns: *the Keeper* (`titan_07`) `Keeper_Lens_Flurry`,
+         *the Cantor* (`titan_08`) `Combo_Finish_Ultra`, *the Tallywife* (`titan_21`) `Boss_Intro_Tallywife`, and
+         *the Windlass* (`titan_25`) `Boss_Intro_Windlass`.
       3. Renders `build/previews/iter21_boss_big_moves_and_zeromech_sheet.png` (`2048 x 1024`, `4 x 2` = 8 PBR cells @ `2x SSAA`).
     """
     from PIL import Image, ImageDraw
@@ -2976,7 +2976,7 @@ def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
     sc_zm = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / by_id["titan_28"]["modelPath"])
     n2i_zm = {nd.name: i for i, nd in enumerate(sc_zm.gltf.nodes or []) if nd.name}
     zm_anims = {a.name for a in (sc_zm.gltf.animations or [])}
-    for req_m in ("Boss_Intro_ZeroMech", "Mech_Laser_Cannon", "Mech_Turret_Spin", "Mech_Jet_Leap_Slam"):
+    for req_m in ("Boss_Intro_Bellman", "Mech_Laser_Cannon", "Mech_Turret_Spin", "Mech_Jet_Leap_Slam"):
         assert req_m in zm_anims, f"titan_28.glb missing {req_m}!"
 
     bwm_zm = sc_zm.evaluate_world_nodes(None, 0.0)
@@ -3023,10 +3023,10 @@ def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
 
     # Verify Sovereign Boss Clips on `titan_07`, `titan_08`, `titan_21`, `titan_25`
     for b_tid, b_clip in (
-        ("titan_07", "GodKing_Infinity_Flurry"),
+        ("titan_07", "Keeper_Lens_Flurry"),
         ("titan_08", "Combo_Finish_Ultra"),
-        ("titan_21", "Boss_Intro_Kuero"),
-        ("titan_25", "Boss_Intro_Gortoel"),
+        ("titan_21", "Boss_Intro_Tallywife"),
+        ("titan_25", "Boss_Intro_Windlass"),
     ):
         sc_b = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / by_id[b_tid]["modelPath"])
         b_anims = {a.name for a in (sc_b.gltf.animations or [])}
@@ -3047,7 +3047,7 @@ def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
         sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         h = 1.85 * float(titan.get("scale", 1.20))
-        top_pad = 1.46 if cname in ("Mech_Jet_Leap_Slam", "Boss_Intro_Gortoel", "Combo_Finish_Ultra") else 1.26
+        top_pad = 1.46 if cname in ("Mech_Jet_Leap_Slam", "Boss_Intro_Windlass", "Combo_Finish_Ultra") else 1.26
         rx = h * (0.72 if tid in ("titan_07", "titan_08", "titan_21") else 0.62)
         fmin = np.array([-rx, -0.04, -h * 0.52], dtype=np.float32)
         fmax = np.array([rx, h * top_pad, h * 0.58], dtype=np.float32)
@@ -3075,16 +3075,16 @@ def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
         return np.clip(comp, 0.0, 255.0).astype(np.uint8)
 
     row1 = [
-        render_boss_echo_cell("titan_28", "Boss_Intro_ZeroMech", 0.44, 1.28, yaw=18.0),
+        render_boss_echo_cell("titan_28", "Boss_Intro_Bellman", 0.44, 1.28, yaw=18.0),
         render_boss_echo_cell("titan_28", "Mech_Laser_Cannon", 0.36, 0.66, yaw=-22.0),
         render_boss_echo_cell("titan_28", "Mech_Turret_Spin", 0.32, 0.90, yaw=14.0),
         render_boss_echo_cell("titan_28", "Mech_Jet_Leap_Slam", 0.64, 0.98, yaw=20.0),
     ]
     row2 = [
-        render_boss_echo_cell("titan_07", "GodKing_Infinity_Flurry", 1.15, 2.25, yaw=18.0),
+        render_boss_echo_cell("titan_07", "Keeper_Lens_Flurry", 1.15, 2.25, yaw=18.0),
         render_boss_echo_cell("titan_08", "Combo_Finish_Ultra", 0.46, 0.74, yaw=20.0),
-        render_boss_echo_cell("titan_21", "Boss_Intro_Kuero", 0.42, 0.90, yaw=-12.0),
-        render_boss_echo_cell("titan_25", "Boss_Intro_Gortoel", 0.46, 0.96, yaw=16.0),
+        render_boss_echo_cell("titan_21", "Boss_Intro_Tallywife", 0.42, 0.90, yaw=-12.0),
+        render_boss_echo_cell("titan_25", "Boss_Intro_Windlass", 0.46, 0.96, yaw=16.0),
     ]
 
     grid = np.concatenate([np.concatenate(row1, axis=1), np.concatenate(row2, axis=1)], axis=0)
@@ -3095,14 +3095,14 @@ def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
     draw.line([(0, 512), (2048, 512)], fill=(62, 88, 116), width=2)
 
     labels = [
-        "1. Zero Mech (#28) - Boss_Intro_ZeroMech | Hydraulic Boot->Lock",
+        "1. Zero Mech (#28) - Boss_Intro_Bellman | Hydraulic Boot->Lock",
         "2. Zero Mech (#28) - Mech_Laser_Cannon | Aegis Forearm Discharge",
         f"3. Zero Mech (#28) - Mech_Turret_Spin | {turret_span_deg:.0f} deg Servo Sweep",
         f"4. Zero Mech (#28) - Mech_Jet_Leap_Slam | +{jet_apex_world_m:.2f}m Jet->Slam",
-        "5. Raidriar (#07) - GodKing_Infinity_Flurry | Sovereign Cataclysm",
+        "5. Raidriar (#07) - Keeper_Lens_Flurry | Sovereign Cataclysm",
         "6. Archarin (#08) - Combo_Finish_Ultra | Skybreaker->Execution",
-        "7. Kuero (#21) - Boss_Intro_Kuero | Inverted X-Draw->Crouch",
-        "8. Gortoel (#25) - Boss_Intro_Gortoel | QIP Shackle-Snap Roar",
+        "7. Kuero (#21) - Boss_Intro_Tallywife | Inverted X-Draw->Crouch",
+        "8. Gortoel (#25) - Boss_Intro_Windlass | QIP Shackle-Snap Roar",
     ]
     for idx, lbl in enumerate(labels):
         r, c = divmod(idx, 4)
@@ -3171,17 +3171,17 @@ def render_iter22_28titans_active_apex_reach_sheet() -> None:
         "titan_05": ("Slash_U2D", 0.45, 24.0),
         "titan_06": ("Slash_DL2UR", 0.45, 22.0),
         "titan_07": ("Slash_UL2DR", 0.45, 22.0),
-        "titan_08": ("Archarin_Mirror_Fury", 1.06, 22.0),
-        "titan_09": ("Titan_Unblockable_Sky_Cleave", 0.98, 24.0),
+        "titan_08": ("Cantor_Mirror_Fury", 1.06, 22.0),
+        "titan_09": ("Foe_Unblockable_Sky_Cleave", 0.98, 24.0),
         "titan_10": ("Slash_L2R", 0.45, 24.0),
         "titan_11": ("Combo_Finish_Huge", 0.58, -22.0),
         "titan_12": ("Slash_UR2DL", 0.45, -24.0),
         "titan_13": ("Stab_Thrust", 0.52, 26.0),
         "titan_14": ("Slash_U2D", 0.45, 24.0),
-        "titan_15": ("Titan_Unblockable_Sky_Cleave", 0.98, 22.0),
+        "titan_15": ("Foe_Unblockable_Sky_Cleave", 0.98, 22.0),
         "titan_16": ("Slash_DR2UL", 0.45, -22.0),
         "titan_17": ("Slash_UL2DR", 0.45, 22.0),
-        "titan_18": ("Titan_Unblockable_Sky_Cleave", 0.98, 24.0),
+        "titan_18": ("Foe_Unblockable_Sky_Cleave", 0.98, 24.0),
         "titan_19": ("Jester_Owl_Spin_Flip", 0.78, 20.0),
         "titan_20": ("Dual_Whirlwind", 0.88, -20.0),
         "titan_21": ("Dual_Cross_Scissor", 0.48, 18.0),
@@ -3190,8 +3190,8 @@ def render_iter22_28titans_active_apex_reach_sheet() -> None:
         "titan_24": ("Giant_Pillar_Sweep", 0.80, 24.0),
         "titan_25": ("Giant_Pillar_Sweep", 0.80, -24.0),
         "titan_26": ("Mech_Jet_Leap_Slam", 0.98, 24.0),
-        "titan_27": ("ZeroMech_Hydraulic_Slam", 0.98, -24.0),
-        "titan_28": ("ZeroMech_Hydraulic_Slam", 0.98, 24.0),
+        "titan_27": ("Bellman_Hydraulic_Slam", 0.98, -24.0),
+        "titan_28": ("Bellman_Hydraulic_Slam", 0.98, 24.0),
     }
 
     cell_px = 384

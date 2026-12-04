@@ -3537,7 +3537,7 @@ def get_physics_mode_for_ib_clip(ib_name: str, kind: str, stem: str) -> str:
     if ib_name in (
         "Combo_Finish_Heavy",
         "Attack_Shield_Bash",
-        "GodKing_Infinity_Flurry",
+        "Keeper_Lens_Flurry",
         "Giant_Foot_Stomp",
         "Giant_Pillar_Sweep",
         "Giant_Bear_Grab",
@@ -3676,23 +3676,23 @@ def get_clip_mapping_for_rig(
         m["Mech_Jet_Leap_Slam"] = ("shared", "v5_mech_jet_leap_slam")
 
     if rig_class != "PLAYER_KNIGHT":
-        m["GodKing_Infinity_Flurry"] = ("shared", "v5_raidriar_helio_tempest" if is_heavy_rig else "skill_sovereign_wrath")
-        m["Raidriar_Helio_Tempest"] = ("shared", "v5_raidriar_helio_tempest")
-        m["Raidriar_Blade_Skyward"] = ("shared", "v5_raidriar_blade_skyward")
-        m["ZeroMech_Hydraulic_Slam"] = ("shared", "v5_zeromech_hydraulic_slam")
-        m["Archarin_Mirror_Fury"] = ("shared", "v5_archarin_mirror_fury")
-        m["Titan_Shield_Bash_Kick"] = ("shared", "v5_titan_shield_bash_kick")
-        m["Titan_Unblockable_Sky_Cleave"] = ("shared", "v5_titan_unblockable_sky_cleave")
-        m["Intro_Taunt_Raidriar"] = ("shared", "v5_intro_taunt_raidriar")
-        m["Intro_Taunt_ZeroMech"] = ("shared", "v5_intro_taunt_zeromech")
-        m["Intro_Taunt_Gortoel"] = ("shared", "v5_intro_taunt_gortoel")
-        m["Intro_Taunt_Kuero"] = ("shared", "v5_intro_taunt_kuero")
-        m["Intro_Taunt_Ealoseum"] = ("shared", "v5_intro_taunt_ealoseum")
-        m["Boss_Intro_Raidriar"] = ("shared", "v5_intro_taunt_raidriar")
-        m["Boss_Intro_ZeroMech"] = ("shared", "v5_intro_taunt_zeromech")
-        m["Boss_Intro_Gortoel"] = ("shared", "v5_intro_taunt_gortoel")
-        m["Boss_Intro_Kuero"] = ("shared", "v5_intro_taunt_kuero")
-        m["Boss_Intro_Ealoseum"] = ("shared", "v5_intro_taunt_ealoseum")
+        m["Keeper_Lens_Flurry"] = ("shared", "v5_raidriar_helio_tempest" if is_heavy_rig else "skill_sovereign_wrath")
+        m["Keeper_Helio_Tempest"] = ("shared", "v5_raidriar_helio_tempest")
+        m["Keeper_Blade_Skyward"] = ("shared", "v5_raidriar_blade_skyward")
+        m["Bellman_Hydraulic_Slam"] = ("shared", "v5_zeromech_hydraulic_slam")
+        m["Cantor_Mirror_Fury"] = ("shared", "v5_archarin_mirror_fury")
+        m["Foe_Shield_Bash_Kick"] = ("shared", "v5_titan_shield_bash_kick")
+        m["Foe_Unblockable_Sky_Cleave"] = ("shared", "v5_titan_unblockable_sky_cleave")
+        m["Intro_Taunt_Keeper"] = ("shared", "v5_intro_taunt_raidriar")
+        m["Intro_Taunt_Bellman"] = ("shared", "v5_intro_taunt_zeromech")
+        m["Intro_Taunt_Windlass"] = ("shared", "v5_intro_taunt_gortoel")
+        m["Intro_Taunt_Tallywife"] = ("shared", "v5_intro_taunt_kuero")
+        m["Intro_Taunt_Briner"] = ("shared", "v5_intro_taunt_ealoseum")
+        m["Boss_Intro_Keeper"] = ("shared", "v5_intro_taunt_raidriar")
+        m["Boss_Intro_Bellman"] = ("shared", "v5_intro_taunt_zeromech")
+        m["Boss_Intro_Windlass"] = ("shared", "v5_intro_taunt_gortoel")
+        m["Boss_Intro_Tallywife"] = ("shared", "v5_intro_taunt_kuero")
+        m["Boss_Intro_Briner"] = ("shared", "v5_intro_taunt_ealoseum")
 
     # Note: Legacy raw `local_clips_dir` Sovereign mocap files contained inverted humerus/thigh bone rolls
     # (`7.35x-12.25x` mesh stretch on `titan_15/17/18/23/25/28`). All Wreckers now use our per-slug anatomically
@@ -7165,12 +7165,12 @@ def synthesize_v5_diegetic_clips_for_slug(
 
     # ==========================================================================
     # Cycle 04 `#175` Item 1.2: Three Bespoke Lamp Court Boss Signature Moves!
-    #   1) `Raidriar_Helio_Tempest` (`1.68s` Sweeping 360° Helio Spin -> Airborne Overhead Cataclysm!)
-    #   2) `ZeroMech_Hydraulic_Slam` (`1.82s` Heavy +44cm Servo-Stomp -> Twin-Piston Overhead Crush!)
-    #   3) `Archarin_Mirror_Fury` (`1.62s` Blazing 3-Beat Descendant Mirror Cross-Flurry!)
+    #   1) `Keeper_Helio_Tempest` (`1.68s` Sweeping 360° Helio Spin -> Airborne Overhead Cataclysm!)
+    #   2) `Bellman_Hydraulic_Slam` (`1.82s` Heavy +44cm Servo-Stomp -> Twin-Piston Overhead Crush!)
+    #   3) `Cantor_Mirror_Fury` (`1.62s` Blazing 3-Beat Descendant Mirror Cross-Flurry!)
     # ==========================================================================
 
-    # 28. `Raidriar_Helio_Tempest` (`1.68s` Whole-Body 360° Helio Cyclone Spin -> Airborne Overhead Cataclysm!)
+    # 28. `Keeper_Helio_Tempest` (`1.68s` Whole-Body 360° Helio Cyclone Spin -> Airborne Overhead Cataclysm!)
     dR_rh_coil, dp_rh_coil = make_combat_action_pose(
         dp_offset_185=[-0.04, -0.20, -0.06],
         ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.26],
@@ -7217,7 +7217,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         (1.68, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # 29. `ZeroMech_Hydraulic_Slam` (`1.82s` Heavy Servo-Stomp -> Twin-Piston Overhead Crush!)
+    # 29. `Bellman_Hydraulic_Slam` (`1.82s` Heavy Servo-Stomp -> Twin-Piston Overhead Crush!)
     dR_zm_crouch, dp_zm_crouch = make_combat_action_pose(
         dp_offset_185=[-0.04, -0.18, -0.06],
         ank_l_off_185=[0.06, 0.0, 0.16], ank_r_off_185=[-0.06, 0.0, -0.22],
@@ -7264,7 +7264,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         (1.82, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # 30. `Archarin_Mirror_Fury` (`1.62s` Blazing 3-Beat Descendant Mirror Cross-Flurry!)
+    # 30. `Cantor_Mirror_Fury` (`1.62s` Blazing 3-Beat Descendant Mirror Cross-Flurry!)
     dR_am_coil, dp_am_coil = make_combat_action_pose(
         dp_offset_185=[0.04, -0.18, -0.06],
         ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.28],
@@ -7423,8 +7423,8 @@ def synthesize_v5_diegetic_clips_for_slug(
     # ==========================================================================
     # Cycle 11 `#234` Item 2.1 & 2.2:
     #   A) Coiled Two-Step Fencing `Stab_Thrust` / `Attack_Stab` (`+0.46m` Lead Boot -> `+46°` Impale Pronation Twist -> Rip-Out!)
-    #   B) 5 Bespoke Boss Entrance Clips (`Intro_Taunt_Raidriar`, `Intro_Taunt_ZeroMech`, `Intro_Taunt_Gortoel`,
-    #      `Intro_Taunt_Kuero`, `Intro_Taunt_Ealoseum`)
+    #   B) 5 Bespoke Boss Entrance Clips (`Intro_Taunt_Keeper`, `Intro_Taunt_Bellman`, `Intro_Taunt_Windlass`,
+    #      `Intro_Taunt_Tallywife`, `Intro_Taunt_Briner`)
     # ==========================================================================
 
     # A) `Stab_Thrust` / `Attack_Stab` (`1.38s` Martial `56°` Hip-Chamber Hold -> Viper Lunge -> `+52°` Corkscrew Twist -> Rip-Out!)
@@ -7474,7 +7474,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         (1.38, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # B1) `Intro_Taunt_Raidriar` (`1.88s` — Regal Slow Blade Presentation & `+16°` Sun-Crown Chin Lift)
+    # B1) `Intro_Taunt_Keeper` (`1.88s` — Regal Slow Blade Presentation & `+16°` Sun-Crown Chin Lift)
     dR_ir_pres, dp_ir_pres = make_combat_action_pose(
         dp_offset_185=[0.0, -0.03, -0.02],
         ank_l_off_185=[0.02, 0.0, 0.18], ank_r_off_185=[-0.02, 0.0, -0.20],
@@ -7497,7 +7497,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         (1.88, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # B2) `Intro_Taunt_ZeroMech` (`1.92s` — Heavy Hydraulic Crouch Boot-Up -> Twin Arm-Cannon / Blade Lock)
+    # B2) `Intro_Taunt_Bellman` (`1.92s` — Heavy Hydraulic Crouch Boot-Up -> Twin Arm-Cannon / Blade Lock)
     dR_iz_boot, dp_iz_boot = make_combat_action_pose(
         dp_offset_185=[0.0, -0.28, -0.04],
         ank_l_off_185=[0.06, 0.0, 0.22], ank_r_off_185=[-0.06, 0.0, -0.22],
@@ -7528,7 +7528,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         (1.92, dR_gi_0, dp_gi_0),
     ], preserve_pelvis_xz=True)
 
-    # B3) `Intro_Taunt_Gortoel` (`1.96s` — Crossed QIP Wrist Shackles -> Ferocious Overhead Chain-Snap Roar!)
+    # B3) `Intro_Taunt_Windlass` (`1.96s` — Crossed QIP Wrist Shackles -> Ferocious Overhead Chain-Snap Roar!)
     dR_ig_bind, dp_ig_bind = make_combat_action_pose(
         dp_offset_185=[0.0, -0.26, -0.04],
         ank_l_off_185=[0.06, 0.0, 0.22], ank_r_off_185=[-0.06, 0.0, -0.24],
@@ -7551,7 +7551,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         (1.96, dR_gi_0, dp_gi_0),
     ], preserve_pelvis_xz=True)
 
-    # B4) `Intro_Taunt_Kuero` (`1.76s` — Dual-Blade Inverted X-Draw & Predatory Low Assassin Crouch!)
+    # B4) `Intro_Taunt_Tallywife` (`1.76s` — Dual-Blade Inverted X-Draw & Predatory Low Assassin Crouch!)
     dR_ik_xdraw, dp_ik_xdraw = make_dual_blade_pose(
         dp_offset_185=[0.0, -0.06, -0.02],
         ank_l_off_185=[0.04, 0.0, 0.20], ank_r_off_185=[-0.04, 0.0, -0.20],
@@ -7574,7 +7574,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         (1.76, dR_du_0, dp_du_0),
     ], preserve_pelvis_xz=True)
 
-    # B5) `Intro_Taunt_Ealoseum` (`1.84s` — Double Chest-Pound Colossus Salute & Arena Conqueror Roar!)
+    # B5) `Intro_Taunt_Briner` (`1.84s` — Double Chest-Pound Colossus Salute & Arena Conqueror Roar!)
     dR_ie_hit, dp_ie_hit = make_combat_action_pose(
         dp_offset_185=[0.0, -0.16, 0.02],
         ank_l_off_185=[0.05, 0.0, 0.24], ank_r_off_185=[-0.05, 0.0, -0.24],
@@ -7922,7 +7922,7 @@ def synthesize_v5_diegetic_clips_for_slug(
     ], preserve_pelvis_xz=True)
 
     # ==========================================================================
-    # Cycle 14 `#261` Item 1.2: `Raidriar_Blade_Skyward` (`1.80s` Loopable Challenge Hold — `gold_04` Bullseye!)
+    # Cycle 14 `#261` Item 1.2: `Keeper_Blade_Skyward` (`1.80s` Loopable Challenge Hold — `gold_04` Bullseye!)
     # the Keeper holds the cyan-glowing Dead Reckoning (`wpn_43`) high aloft (`+48.0°` above horizontal,
     # `wpn_rel_sp3_185 = [-0.46, +0.30, +0.16]`) with the broad rune-etched flat turned directly toward `-Z`
     # (`|x_edge · [0,0,1]| = 0.105 < 0.35`, broad face gleaming straight toward the Throne approach camera!).
@@ -7968,11 +7968,11 @@ def synthesize_v5_diegetic_clips_for_slug(
     ], preserve_pelvis_xz=True)
 
     # ==========================================================================
-    # Cycle 15 `#269` Item 2.2: Wrecker Heavy Signature Big-Move Flourishes (`Titan_Shield_Bash_Kick` 1.38s
-    # & `Titan_Unblockable_Sky_Cleave` 1.62s across all 5 Rig Families!)
+    # Cycle 15 `#269` Item 2.2: Wrecker Heavy Signature Big-Move Flourishes (`Foe_Shield_Bash_Kick` 1.38s
+    # & `Foe_Unblockable_Sky_Cleave` 1.62s across all 5 Rig Families!)
     # ==========================================================================
 
-    # A) `Titan_Shield_Bash_Kick` (`1.38s` — Deep Rear-Leg Coil 0.00->0.56s -> +0.44m Spartan Front Kick / Shield Barge -> Plant!)
+    # A) `Foe_Shield_Bash_Kick` (`1.38s` — Deep Rear-Leg Coil 0.00->0.56s -> +0.44m Spartan Front Kick / Shield Barge -> Plant!)
     dR_tbk_1, dp_tbk_1 = make_combat_action_pose(
         dp_offset_185=[-0.03, -0.18, -0.14],
         ank_l_off_185=[0.03, 0.10, 0.04], ank_r_off_185=[-0.04, 0.0, -0.26],
@@ -8017,7 +8017,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         (1.38, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # B) `Titan_Unblockable_Sky_Cleave` (`1.62s` — Wide-Chest `60°` Torsion + `100ms` Sky-Apex Hang @ 0.58..0.68s -> -30cm Execution Slam!)
+    # B) `Foe_Unblockable_Sky_Cleave` (`1.62s` — Wide-Chest `60°` Torsion + `100ms` Sky-Apex Hang @ 0.58..0.68s -> -30cm Execution Slam!)
     dR_tusc_coil, dp_tusc_coil = make_combat_action_pose(
         dp_offset_185=[-0.04, -0.22, -0.08],
         ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.05, 0.0, -0.28],
@@ -8271,23 +8271,23 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
         "Mech_Turret_Spin": ("shared", "v5_mech_turret_spin"),
         "Mech_Laser_Cannon": ("shared", "v5_mech_laser_cannon"),
         "Mech_Jet_Leap_Slam": ("shared", "v5_mech_jet_leap_slam"),
-        "GodKing_Infinity_Flurry": ("shared", "skill_sovereign_wrath"),
-        "Raidriar_Helio_Tempest": ("shared", "v5_raidriar_helio_tempest"),
-        "Raidriar_Blade_Skyward": ("shared", "v5_raidriar_blade_skyward"),
-        "ZeroMech_Hydraulic_Slam": ("shared", "v5_zeromech_hydraulic_slam"),
-        "Archarin_Mirror_Fury": ("shared", "v5_archarin_mirror_fury"),
-        "Titan_Shield_Bash_Kick": ("shared", "v5_titan_shield_bash_kick"),
-        "Titan_Unblockable_Sky_Cleave": ("shared", "v5_titan_unblockable_sky_cleave"),
-        "Intro_Taunt_Raidriar": ("shared", "v5_intro_taunt_raidriar"),
-        "Intro_Taunt_ZeroMech": ("shared", "v5_intro_taunt_zeromech"),
-        "Intro_Taunt_Gortoel": ("shared", "v5_intro_taunt_gortoel"),
-        "Intro_Taunt_Kuero": ("shared", "v5_intro_taunt_kuero"),
-        "Intro_Taunt_Ealoseum": ("shared", "v5_intro_taunt_ealoseum"),
-        "Boss_Intro_Raidriar": ("shared", "v5_intro_taunt_raidriar"),
-        "Boss_Intro_ZeroMech": ("shared", "v5_intro_taunt_zeromech"),
-        "Boss_Intro_Gortoel": ("shared", "v5_intro_taunt_gortoel"),
-        "Boss_Intro_Kuero": ("shared", "v5_intro_taunt_kuero"),
-        "Boss_Intro_Ealoseum": ("shared", "v5_intro_taunt_ealoseum"),
+        "Keeper_Lens_Flurry": ("shared", "skill_sovereign_wrath"),
+        "Keeper_Helio_Tempest": ("shared", "v5_raidriar_helio_tempest"),
+        "Keeper_Blade_Skyward": ("shared", "v5_raidriar_blade_skyward"),
+        "Bellman_Hydraulic_Slam": ("shared", "v5_zeromech_hydraulic_slam"),
+        "Cantor_Mirror_Fury": ("shared", "v5_archarin_mirror_fury"),
+        "Foe_Shield_Bash_Kick": ("shared", "v5_titan_shield_bash_kick"),
+        "Foe_Unblockable_Sky_Cleave": ("shared", "v5_titan_unblockable_sky_cleave"),
+        "Intro_Taunt_Keeper": ("shared", "v5_intro_taunt_raidriar"),
+        "Intro_Taunt_Bellman": ("shared", "v5_intro_taunt_zeromech"),
+        "Intro_Taunt_Windlass": ("shared", "v5_intro_taunt_gortoel"),
+        "Intro_Taunt_Tallywife": ("shared", "v5_intro_taunt_kuero"),
+        "Intro_Taunt_Briner": ("shared", "v5_intro_taunt_ealoseum"),
+        "Boss_Intro_Keeper": ("shared", "v5_intro_taunt_raidriar"),
+        "Boss_Intro_Bellman": ("shared", "v5_intro_taunt_zeromech"),
+        "Boss_Intro_Windlass": ("shared", "v5_intro_taunt_gortoel"),
+        "Boss_Intro_Tallywife": ("shared", "v5_intro_taunt_kuero"),
+        "Boss_Intro_Briner": ("shared", "v5_intro_taunt_ealoseum"),
         "Parry_Counter_Slash": ("shared", "v5_parry_counter_slash"),
         "Death_Collapse_Knight": ("shared", "v5_death_collapse_knight"),
         "Death_Collapse_Brute": ("shared", "v5_death_collapse_brute"),
@@ -8316,7 +8316,7 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
         "Cutscene_Offer_Hand": "v5_cutscene_offer_hand",
         "Cutscene_Kneel_Fealty": "v5_cutscene_kneel_fealty",
         "Cutscene_Reclaim_Sword_Rise": "v5_cutscene_reclaim_sword_rise",
-        "Cutscene_Plunge_Obelisk": "v5_cutscene_plunge_obelisk",
+        "Cutscene_Plunge_Tide_Door": "v5_cutscene_plunge_obelisk",
         "Cutscene_Break_Chains_Roar": "v5_cutscene_break_chains_roar",
         "Cutscene_Pod_Awaken": "v5_cutscene_pod_awaken",
         "Cutscene_Awe_Hologram": "v5_cutscene_awe_hologram",
@@ -9602,10 +9602,10 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     # Sheet E (Cycle 04 Primary Deliverable): `iter04_omega_tabard_and_boss_signatures.png` (3x2 grid:
     # 1. `siris_arm_08` Omega Groin-Tabard Close-Up (0 Dark Slit — 100% Solid Porcelain-Platinum Plate!)
     # 2. `siris_arm_08` Omega Full Equipped Portrait (`hlm_30` Fusion + `wpn_28` Kraken + `shd_28` Tempest)
-    # 3. `titan_07` the Keeper `Raidriar_Helio_Tempest` @ t=0.82s (360° Helio Spin -> Airborne Sky-Apex!)
-    # 4. `titan_07` the Keeper `Raidriar_Helio_Tempest` @ t=1.06s (Planted Overhead Ebbsworn Slam!)
-    # 5. `titan_28` Bellman `ZeroMech_Hydraulic_Slam` @ t=0.98s (Servo-Stomp -> Twin-Piston Hydraulic Crush!)
-    # 6. `titan_08` the Cantor `Archarin_Mirror_Fury` @ t=0.64s (Blazing 3-Beat Descendant Mirror Cross-Flurry!))
+    # 3. `titan_07` the Keeper `Keeper_Helio_Tempest` @ t=0.82s (360° Helio Spin -> Airborne Sky-Apex!)
+    # 4. `titan_07` the Keeper `Keeper_Helio_Tempest` @ t=1.06s (Planted Overhead Ebbsworn Slam!)
+    # 5. `titan_28` Bellman `Bellman_Hydraulic_Slam` @ t=0.98s (Servo-Stomp -> Twin-Piston Hydraulic Crush!)
+    # 6. `titan_08` the Cantor `Cantor_Mirror_Fury` @ t=0.64s (Blazing 3-Beat Descendant Mirror Cross-Flurry!))
     raidriar_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_07.glb")
     archarin_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_08.glb")
     zeromech_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_28.glb")
@@ -9616,9 +9616,9 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
 
     # Cycle 04 Strict Boss Signature & Tabard Assertions:
     for b_sc, b_clip, b_dur, min_p_dy, min_w_span in (
-        (raidriar_sc, "Raidriar_Helio_Tempest", 1.68, 0.45, 0.85),
-        (zeromech_sc, "ZeroMech_Hydraulic_Slam", 1.82, 0.50, 1.40),
-        (archarin_sc, "Archarin_Mirror_Fury", 1.62, 0.35, 0.85),
+        (raidriar_sc, "Keeper_Helio_Tempest", 1.68, 0.45, 0.85),
+        (zeromech_sc, "Bellman_Hydraulic_Slam", 1.82, 0.50, 1.40),
+        (archarin_sc, "Cantor_Mirror_Fury", 1.62, 0.35, 0.85),
     ):
         bn2i = {nd.name: i for i, nd in enumerate(b_sc.gltf.nodes or []) if nd.name}
         b_samples = [b_sc.evaluate_world_nodes(b_clip, u * b_dur) for u in np.linspace(0.0, 1.0, 18)]
@@ -9660,10 +9660,10 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         siris_a08_sc, "Idle_Store_Portrait", 0.0, yaw=12.0, pitch=6.0, zoom=1.12,
         portrait_closeup=False, custom_gear=(hlm30_dcs, shd28_dcs, wpn28_dcs)
     )
-    i4_p3 = render_titan_wpn_shd_panel(raidriar_sc, "Raidriar_Helio_Tempest", 0.82, yaw=24.0, pitch=10.0, zoom=1.06, w_dcs=wpn_dcs, s_dcs=shd_dcs, h_max=2.55)
-    i4_p4 = render_titan_wpn_shd_panel(raidriar_sc, "Raidriar_Helio_Tempest", 1.06, yaw=28.0, pitch=12.0, zoom=1.06, w_dcs=wpn_dcs, s_dcs=shd_dcs, h_max=2.55)
-    i4_p5 = render_titan_wpn_shd_panel(zeromech_sc, "ZeroMech_Hydraulic_Slam", 0.98, yaw=26.0, pitch=12.0, zoom=1.02, w_dcs=wpn53_dcs, s_dcs=None, h_max=4.35)
-    i4_p6 = render_titan_wpn_shd_panel(archarin_sc, "Archarin_Mirror_Fury", 0.64, yaw=22.0, pitch=10.0, zoom=1.08, w_dcs=wpn_dcs, s_dcs=shd28_dcs, h_max=2.45)
+    i4_p3 = render_titan_wpn_shd_panel(raidriar_sc, "Keeper_Helio_Tempest", 0.82, yaw=24.0, pitch=10.0, zoom=1.06, w_dcs=wpn_dcs, s_dcs=shd_dcs, h_max=2.55)
+    i4_p4 = render_titan_wpn_shd_panel(raidriar_sc, "Keeper_Helio_Tempest", 1.06, yaw=28.0, pitch=12.0, zoom=1.06, w_dcs=wpn_dcs, s_dcs=shd_dcs, h_max=2.55)
+    i4_p5 = render_titan_wpn_shd_panel(zeromech_sc, "Bellman_Hydraulic_Slam", 0.98, yaw=26.0, pitch=12.0, zoom=1.02, w_dcs=wpn53_dcs, s_dcs=None, h_max=4.35)
+    i4_p6 = render_titan_wpn_shd_panel(archarin_sc, "Cantor_Mirror_Fury", 0.64, yaw=22.0, pitch=10.0, zoom=1.08, w_dcs=wpn_dcs, s_dcs=shd28_dcs, h_max=2.45)
 
     grid_i4 = np.concatenate([
         np.concatenate([i4_p1, i4_p2, i4_p3], axis=1),
@@ -9677,10 +9677,10 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     for (lx, ly), lbl in [
         ((12, 10), "1. siris_arm_08 Omega Tabard Close-Up (0 Dark Slit, Solid Porcelain)"),
         ((524, 10), "2. siris_arm_08 Omega + Fusion + Kraken + Tempest Portrait"),
-        ((1036, 10), "3. Raidriar_Helio_Tempest @0.82s (360° Spin -> Airborne Apex)"),
-        ((12, 522), "4. Raidriar_Helio_Tempest @1.06s (Planted Ebbsworn Slam)"),
-        ((524, 522), "5. ZeroMech_Hydraulic_Slam @0.98s (Servo-Stomp & Piston Crush)"),
-        ((1036, 522), "6. Archarin_Mirror_Fury @0.64s (3-Beat Descendant Cross-Flurry)"),
+        ((1036, 10), "3. Keeper_Helio_Tempest @0.82s (360° Spin -> Airborne Apex)"),
+        ((12, 522), "4. Keeper_Helio_Tempest @1.06s (Planted Ebbsworn Slam)"),
+        ((524, 522), "5. Bellman_Hydraulic_Slam @0.98s (Servo-Stomp & Piston Crush)"),
+        ((1036, 522), "6. Cantor_Mirror_Fury @0.64s (3-Beat Descendant Cross-Flurry)"),
     ]:
         draw_i4.rectangle([lx - 4, ly - 2, lx + 482, ly + 16], fill=(8, 13, 20))
         draw_i4.text((lx, ly), lbl, fill=(185, 232, 255))

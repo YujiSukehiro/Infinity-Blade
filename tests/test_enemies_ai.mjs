@@ -39,6 +39,7 @@ import {
 import {
   BONE_NAME_ALIASES,
   GLTFInstance,
+  currentClipName,
   parseGLB,
 } from '../public/js/engine/gltf_loader.js';
 import { Mat4, Quat, Vec3 } from '../public/js/engine/math.js';
@@ -706,7 +707,7 @@ test('11. Cycle 22 All-16-Attack-Chains (`A1..GK-3`) x All-28-Titans Zero-Fallba
     assert.equal(buf.readUInt32LE(0), 0x46546c67, `${glbAbsPath} must have glTF magic header`);
     const jsonChunkLen = buf.readUInt32LE(12);
     const gltfJson = JSON.parse(buf.subarray(20, 20 + jsonChunkLen).toString('utf8'));
-    const names = new Set((gltfJson.animations || []).map((a) => a.name));
+    const names = new Set((gltfJson.animations || []).map((a) => currentClipName(a.name)));
     return {
       names,
       animArray: [...names].map((name) => ({ name, duration: 1.25 })),
@@ -908,7 +909,7 @@ test('13. Cycle 24 Renn 12-Signature-Actions Across All 9 Armors (`siris_arm_01.
           assert.ok(Number.isFinite(vals[k]), `${glbAbsPath}::${anim.name} non-finite keyframe value`);
         }
       }
-      animInfo.set(anim.name, { durationSec: maxTime, sampleCount });
+      animInfo.set(currentClipName(anim.name), { durationSec: maxTime, sampleCount });
     }
     return { nodeNames, animInfo };
   }
@@ -1816,7 +1817,7 @@ test('19. Cycle 36 Screen-Space 8-Octant Wrecker-Swing-to-Parry 3D Camera Projec
     );
   }
 
-  // Also verify GUARD_CRUSH_UNBLOCKABLE overhead heavy still routes to Titan_Unblockable_Sky_Cleave!
+  // Also verify GUARD_CRUSH_UNBLOCKABLE overhead heavy still routes to Foe_Unblockable_Sky_Cleave!
   const skyCleaveRes = resolveTitanSwingAnimAndSpeed(
     {
       attackCategory: 'WEAPON_HEAVY',
@@ -1829,7 +1830,7 @@ test('19. Cycle 36 Screen-Space 8-Octant Wrecker-Swing-to-Parry 3D Camera Projec
     titan01Db,
     titan01Inst
   );
-  assert.equal(skyCleaveRes.matchedClipName, 'Titan_Unblockable_Sky_Cleave');
+  assert.equal(skyCleaveRes.matchedClipName, 'Foe_Unblockable_Sky_Cleave');
 
   // 2) Verify 100% of horizontal/diagonal/rising parryable strikes across ALL 16 ATTACK_CHAINS match screen-octant travel!
   const rigSampleTitans = {

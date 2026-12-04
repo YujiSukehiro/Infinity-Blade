@@ -102,7 +102,7 @@ const SIRIS_STORY_CUTSCENE_CLIPS = [
   'Cutscene_Disarmed_Stumble_Kneel',
   'Cutscene_Kneel_Fealty',
   'Cutscene_Reclaim_Sword_Rise',
-  'Cutscene_Plunge_Obelisk',
+  'Cutscene_Plunge_Tide_Door',
   'Cutscene_Awe_Hologram',
 ];
 
@@ -110,14 +110,14 @@ const TITAN_STORY_CUTSCENE_MAP = {
   titan_07: [
     'Cutscene_Throne_Command', 'Cutscene_Champion_Step_Down', 'Cutscene_Kneel_Wounded',
     'Cutscene_Execute_Impale', 'Cutscene_Impaled_Collapse', 'Cutscene_Offer_Hand',
-    'Raidriar_Helio_Tempest', 'Raidriar_Blade_Skyward', 'GodKing_Infinity_Flurry', 'Intro_Taunt_Raidriar',
+    'Keeper_Helio_Tempest', 'Keeper_Blade_Skyward', 'Keeper_Lens_Flurry', 'Intro_Taunt_Keeper',
   ],
-  titan_08: ['Cutscene_Pod_Awaken', 'Cutscene_Kneel_Wounded', 'Cutscene_Impaled_Collapse', 'Archarin_Mirror_Fury'],
+  titan_08: ['Cutscene_Pod_Awaken', 'Cutscene_Kneel_Wounded', 'Cutscene_Impaled_Collapse', 'Cantor_Mirror_Fury'],
   titan_17: ['Cutscene_Champion_Step_Down', 'Cutscene_Impaled_Collapse'],
-  titan_18: ['Cutscene_Throne_Command', 'Cutscene_Champion_Step_Down', 'Cutscene_Offer_Hand', 'Intro_Taunt_Ealoseum'],
-  titan_21: ['Cutscene_Break_Chains_Roar', 'Intro_Taunt_Kuero'],
-  titan_25: ['Cutscene_Break_Chains_Roar', 'Intro_Taunt_Gortoel'],
-  titan_28: ['Cutscene_Champion_Step_Down', 'Cutscene_Break_Chains_Roar', 'Intro_Taunt_ZeroMech'],
+  titan_18: ['Cutscene_Throne_Command', 'Cutscene_Champion_Step_Down', 'Cutscene_Offer_Hand', 'Intro_Taunt_Briner'],
+  titan_21: ['Cutscene_Break_Chains_Roar', 'Intro_Taunt_Tallywife'],
+  titan_25: ['Cutscene_Break_Chains_Roar', 'Intro_Taunt_Windlass'],
+  titan_28: ['Cutscene_Champion_Step_Down', 'Cutscene_Break_Chains_Roar', 'Intro_Taunt_Bellman'],
 };
 
 const DUAL_CLIPS = [
@@ -156,7 +156,7 @@ test('1. All 37 character GLBs embed 100% of combat, weapon-class & cutscene cli
     const inst = new GLTFInstance(parsed);
     inst.bindSharedAnimations(sharedParsed);
 
-    const needed = [...UNIVERSAL_REQUIRED_CLIPS, 'Titan_Shield_Bash_Kick', 'Titan_Unblockable_Sky_Cleave'];
+    const needed = [...UNIVERSAL_REQUIRED_CLIPS, 'Foe_Shield_Bash_Kick', 'Foe_Unblockable_Sky_Cleave'];
     if (titan.rigClass === 'RIG_C_DUAL' || titan.id === 'titan_02' || titan.id === 'titan_08' || titan.id === 'titan_15') {
       needed.push(...DUAL_CLIPS);
     } else {
@@ -168,7 +168,7 @@ test('1. All 37 character GLBs embed 100% of combat, weapon-class & cutscene cli
       assert.equal(inst.nativeClipNames.has('Giant_Pillar_Sweep'), false, `${titan.id} (${titan.rigClass}) must prune unused Giant_Pillar_Sweep`);
     }
     if (titan.rigClass === 'RIG_E_MECH') {
-      needed.push('Mech_Turret_Spin', 'Mech_Laser_Cannon', 'Mech_Jet_Leap_Slam', 'ZeroMech_Hydraulic_Slam');
+      needed.push('Mech_Turret_Spin', 'Mech_Laser_Cannon', 'Mech_Jet_Leap_Slam', 'Bellman_Hydraulic_Slam');
     } else {
       assert.equal(inst.nativeClipNames.has('Mech_Turret_Spin'), false, `${titan.id} (${titan.rigClass}) must prune unused Mech_Turret_Spin`);
     }
@@ -362,7 +362,7 @@ test('3. Grounded Brute/Monster/Construct/Mecha Wreckers have ZERO 360° balleri
   const sp2BindRT = tr3(getWorldRot3(zmBind, sp2Idx));
 
   const zmInst = new GLTFInstance(zmParsed);
-  for (const clip of ['Idle_Combat', 'Walk_Exploration', 'Slash_L2R', 'Combo_Finish_Mega', 'ZeroMech_Hydraulic_Slam', 'Mech_Turret_Spin']) {
+  for (const clip of ['Idle_Combat', 'Walk_Exploration', 'Slash_L2R', 'Combo_Finish_Mega', 'Bellman_Hydraulic_Slam', 'Mech_Turret_Spin']) {
     assert.equal(zmInst.playAnimation(clip, { loop: false, crossFade: 0 }), true);
     const dur = zmInst.activeAnim.duration;
     for (let k = 0; k <= 20; k += 1) {
@@ -497,13 +497,13 @@ test('5. v46 Expressive Physical Story-Acting Cutscene Clips (15 clips) exhibit 
   assert.ok(rsHandY <= 0.45, `Cutscene_Reclaim_Sword_Rise floor reach hand_r.y (${rsHandY.toFixed(3)}m) > 0.45m`);
   assert.ok(rsRiseY >= bindPelYS - 0.05, 'Cutscene_Reclaim_Sword_Rise must surge back to full standing height');
 
-  // Cutscene_Plunge_Obelisk & Cutscene_Awe_Hologram
-  sampleAt(siris, 'Cutscene_Plunge_Obelisk', 1.36);
+  // Cutscene_Plunge_Tide_Door & Cutscene_Awe_Hologram
+  sampleAt(siris, 'Cutscene_Plunge_Tide_Door', 1.36);
   const poApexY = getNodePos(siris, sWpn)[1];
-  assert.ok(siris.nodeWorldMatrices[sWpn][5] <= -0.85, 'Cutscene_Plunge_Obelisk blade must point vertically tip-down');
-  sampleAt(siris, 'Cutscene_Plunge_Obelisk', 1.82);
+  assert.ok(siris.nodeWorldMatrices[sWpn][5] <= -0.85, 'Cutscene_Plunge_Tide_Door blade must point vertically tip-down');
+  sampleAt(siris, 'Cutscene_Plunge_Tide_Door', 1.82);
   const poLowY = getNodePos(siris, sWpn)[1];
-  assert.ok(poApexY - poLowY >= 0.65, `Cutscene_Plunge_Obelisk vertical plunge (${(poApexY - poLowY).toFixed(3)}m) < 0.65m`);
+  assert.ok(poApexY - poLowY >= 0.65, `Cutscene_Plunge_Tide_Door vertical plunge (${(poApexY - poLowY).toFixed(3)}m) < 0.65m`);
 
   sampleAt(siris, 'Cutscene_Awe_Hologram', 2.18);
   const ahHdR = getWorldRot3(siris, sHd);

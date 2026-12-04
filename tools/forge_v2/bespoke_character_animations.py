@@ -296,7 +296,7 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
             "Cutscene_Disarmed_Stumble_Kneel": "v5_cutscene_disarmed_stumble_kneel",
             "Cutscene_Kneel_Fealty": "v5_cutscene_kneel_fealty",
             "Cutscene_Reclaim_Sword_Rise": "v5_cutscene_reclaim_sword_rise",
-            "Cutscene_Plunge_Obelisk": "v5_cutscene_plunge_obelisk",
+            "Cutscene_Plunge_Tide_Door": "v5_cutscene_plunge_obelisk",
             "Cutscene_Awe_Hologram": "v5_cutscene_awe_hologram",
         })
 
@@ -309,8 +309,8 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
         m["Jester_Owl_Spin_Flip"] = "v5_dual_owl_spin_flip"
 
     if not is_siris:
-        m["Titan_Shield_Bash_Kick"] = "v5_titan_shield_bash_kick"
-        m["Titan_Unblockable_Sky_Cleave"] = "v5_titan_unblockable_sky_cleave"
+        m["Foe_Shield_Bash_Kick"] = "v5_titan_shield_bash_kick"
+        m["Foe_Unblockable_Sky_Cleave"] = "v5_titan_unblockable_sky_cleave"
 
         if rig_class == "RIG_D_GIANT":
             m["Giant_Foot_Stomp"] = "v5_giant_foot_stomp"
@@ -323,15 +323,15 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
             m["Mech_Turret_Spin"] = "v5_bespoke_mech_turret_sweep"
             m["Mech_Laser_Cannon"] = "v5_mech_laser_cannon"
             m["Mech_Jet_Leap_Slam"] = "v5_mech_jet_leap_slam"
-            m["ZeroMech_Hydraulic_Slam"] = "v5_zeromech_hydraulic_slam"
+            m["Bellman_Hydraulic_Slam"] = "v5_zeromech_hydraulic_slam"
 
         if char_id == "titan_07":  # The Keeper of the False Light
-            m["GodKing_Infinity_Flurry"] = "v5_raidriar_helio_tempest"
-            m["Raidriar_Helio_Tempest"] = "v5_raidriar_helio_tempest"
-            m["Raidriar_Blade_Skyward"] = "v5_raidriar_blade_skyward"
-            m["Archarin_Mirror_Fury"] = "v5_archarin_mirror_fury"
-            m["Intro_Taunt_Raidriar"] = "v5_intro_taunt_raidriar"
-            m["Boss_Intro_Raidriar"] = "v5_intro_taunt_raidriar"
+            m["Keeper_Lens_Flurry"] = "v5_raidriar_helio_tempest"
+            m["Keeper_Helio_Tempest"] = "v5_raidriar_helio_tempest"
+            m["Keeper_Blade_Skyward"] = "v5_raidriar_blade_skyward"
+            m["Cantor_Mirror_Fury"] = "v5_archarin_mirror_fury"
+            m["Intro_Taunt_Keeper"] = "v5_intro_taunt_raidriar"
+            m["Boss_Intro_Keeper"] = "v5_intro_taunt_raidriar"
             m["Intro_Taunt"] = "v5_intro_taunt_raidriar"
             m["Cutscene_Throne_Command"] = "v5_cutscene_throne_command"
             m["Cutscene_Champion_Step_Down"] = "v5_cutscene_champion_step_down"
@@ -340,7 +340,7 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
             m["Cutscene_Impaled_Collapse"] = "v5_cutscene_impaled_collapse"
             m["Cutscene_Offer_Hand"] = "v5_cutscene_offer_hand"
         elif char_id == "titan_08":  # the Cantor
-            m["Archarin_Mirror_Fury"] = "v5_archarin_mirror_fury"
+            m["Cantor_Mirror_Fury"] = "v5_archarin_mirror_fury"
             m["Cutscene_Pod_Awaken"] = "v5_cutscene_pod_awaken"
             m["Cutscene_Kneel_Wounded"] = "v5_cutscene_kneel_wounded"
             m["Cutscene_Impaled_Collapse"] = "v5_cutscene_impaled_collapse"
@@ -349,25 +349,25 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
             m["Cutscene_Champion_Step_Down"] = "v5_cutscene_champion_step_down"
             m["Cutscene_Impaled_Collapse"] = "v5_cutscene_impaled_collapse"
         elif char_id == "titan_18":  # the Briner
-            m["Intro_Taunt_Ealoseum"] = "v5_intro_taunt_ealoseum"
-            m["Boss_Intro_Ealoseum"] = "v5_intro_taunt_ealoseum"
+            m["Intro_Taunt_Briner"] = "v5_intro_taunt_ealoseum"
+            m["Boss_Intro_Briner"] = "v5_intro_taunt_ealoseum"
             m["Intro_Taunt"] = "v5_intro_taunt_ealoseum"
             m["Cutscene_Throne_Command"] = "v5_cutscene_throne_command"
             m["Cutscene_Champion_Step_Down"] = "v5_cutscene_champion_step_down"
             m["Cutscene_Offer_Hand"] = "v5_cutscene_offer_hand"
         elif char_id == "titan_21":  # the Tallywife
-            m["Intro_Taunt_Kuero"] = "v5_intro_taunt_kuero"
-            m["Boss_Intro_Kuero"] = "v5_intro_taunt_kuero"
+            m["Intro_Taunt_Tallywife"] = "v5_intro_taunt_kuero"
+            m["Boss_Intro_Tallywife"] = "v5_intro_taunt_kuero"
             m["Intro_Taunt"] = "v5_intro_taunt_kuero"
             m["Cutscene_Break_Chains_Roar"] = "v5_cutscene_break_chains_roar"
         elif char_id == "titan_25":  # the Windlass
-            m["Intro_Taunt_Gortoel"] = "v5_intro_taunt_gortoel"
-            m["Boss_Intro_Gortoel"] = "v5_intro_taunt_gortoel"
+            m["Intro_Taunt_Windlass"] = "v5_intro_taunt_gortoel"
+            m["Boss_Intro_Windlass"] = "v5_intro_taunt_gortoel"
             m["Intro_Taunt"] = "v5_intro_taunt_gortoel"
             m["Cutscene_Break_Chains_Roar"] = "v5_cutscene_break_chains_roar"
         elif char_id == "titan_28":  # Bellman
-            m["Intro_Taunt_ZeroMech"] = "v5_intro_taunt_zeromech"
-            m["Boss_Intro_ZeroMech"] = "v5_intro_taunt_zeromech"
+            m["Intro_Taunt_Bellman"] = "v5_intro_taunt_zeromech"
+            m["Boss_Intro_Bellman"] = "v5_intro_taunt_zeromech"
             m["Intro_Taunt"] = "v5_intro_taunt_zeromech"
             m["Cutscene_Champion_Step_Down"] = "v5_cutscene_champion_step_down"
             m["Cutscene_Break_Chains_Roar"] = "v5_cutscene_break_chains_roar"
@@ -1993,7 +1993,7 @@ def synthesize_bespoke_character_clips(
             (2.95, dR_rs4, dp_rs4),
         ])
 
-    # 12) `Cutscene_Plunge_Obelisk` (Raises Dead Reckoning vertically overhead tip-down in 2 hands -> drives straight down into Tide Door!)
+    # 12) `Cutscene_Plunge_Tide_Door` (Raises Dead Reckoning vertically overhead tip-down in 2 hands -> drives straight down into Tide Door!)
     if build_all_story or "v5_cutscene_plunge_obelisk" in needed_stems:
         dR_po0, dp_po0 = make_character_pose(
             dp_185=[0.0, -0.03, -0.08],

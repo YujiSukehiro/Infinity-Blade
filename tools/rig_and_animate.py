@@ -1034,7 +1034,7 @@ def build_animation_specifications(skel: RigSkeletonSpec, titan_id: str | None =
         gk1 = _merge_pose(g, {"hips_pos": (0.03, -0.13, 0.16), "Hips": (10.0, 22.0, 4.0), "Chest": (12.0, 36.0, 4.0), "UpperArm.R": (-72.0, 58.0, 18.0), "ForeArm.R": (-12.0, 32.0, 42.0)})
         gk2 = _merge_pose(g, {"hips_pos": (-0.03, -0.13, 0.16), "Hips": (10.0, -28.0, -4.0), "Chest": (10.0, -34.0, -4.0), "UpperArm.R": (-74.0, -58.0, -46.0), "ForeArm.R": (-12.0, -26.0, -36.0)})
         clips.append({
-            "name": "GodKing_Infinity_Flurry",
+            "name": "Keeper_Lens_Flurry",
             "times": [0.0, 0.22, 0.44, 0.68, 0.94, 1.22, 1.50],
             "poses": [sb, gk1, gk2, kick_snap, fin_air, fin_slam, g],
         })

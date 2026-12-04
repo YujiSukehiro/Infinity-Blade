@@ -299,13 +299,13 @@ test('3. Heavy Brute, Colossal Giant & Mech Wreckers satisfy strict forearm, kne
 
     const clipsToCheck = [
       'Idle_Combat', 'Slash_L2R', 'Slash_UL2DR', 'Slash_U2D',
-      'Combo_Finish_Heavy', 'Combo_Finish_Huge', 'Titan_Unblockable_Sky_Cleave',
+      'Combo_Finish_Heavy', 'Combo_Finish_Huge', 'Foe_Unblockable_Sky_Cleave',
       'Hit_React_Heavy', 'Death_Collapse',
     ];
     if (t.rigClass === 'RIG_D_GIANT') {
       clipsToCheck.push('Giant_Overhead_Smash', 'Giant_Pillar_Sweep', 'Giant_Foot_Stomp');
     } else if (t.rigClass === 'RIG_E_MECH') {
-      clipsToCheck.push('ZeroMech_Hydraulic_Slam', 'Mech_Turret_Spin', 'Mech_Jet_Leap_Slam');
+      clipsToCheck.push('Bellman_Hydraulic_Slam', 'Mech_Turret_Spin', 'Mech_Jet_Leap_Slam');
     }
 
     const inst = makeInst(parsed);

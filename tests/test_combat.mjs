@@ -1155,7 +1155,7 @@ test('Cycle 04 First-Class Mac Keyboard + Right-Mouse Controls, spawnLootFountai
   }
   game.destroy();
 
-  // 3) Lamp Court Boss Signature Clip Priority Mapping (`Raidriar_Helio_Tempest`, `ZeroMech_Hydraulic_Slam`, `Archarin_Mirror_Fury`)
+  // 3) Lamp Court Boss Signature Clip Priority Mapping (`Keeper_Helio_Tempest`, `Bellman_Hydraulic_Slam`, `Cantor_Mirror_Fury`)
   const heavyFinisher = {
     attackCategory: 'WEAPON_HEAVY',
     trajectory: 'Up -> Down',
@@ -1165,15 +1165,15 @@ test('Cycle 04 First-Class Mac Keyboard + Right-Mouse Controls, spawnLootFountai
   };
   assert.equal(
     resolveTitanSwingAnimAndSpeed(heavyFinisher, getTitanById('titan_07'), null).candidates[0],
-    'Raidriar_Helio_Tempest'
+    'Keeper_Helio_Tempest'
   );
   assert.equal(
     resolveTitanSwingAnimAndSpeed(heavyFinisher, getTitanById('titan_28'), null).candidates[0],
-    'ZeroMech_Hydraulic_Slam'
+    'Bellman_Hydraulic_Slam'
   );
   assert.equal(
     resolveTitanSwingAnimAndSpeed(heavyFinisher, getTitanById('titan_08'), null).candidates[0],
-    'Archarin_Mirror_Fury'
+    'Cantor_Mirror_Fury'
   );
 });
 
@@ -1192,9 +1192,9 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
     'Combo_Finish_Ultra',
     'Stab_Thrust',
     'Super_Strike',
-    'Raidriar_Helio_Tempest',
-    'ZeroMech_Hydraulic_Slam',
-    'Archarin_Mirror_Fury',
+    'Keeper_Helio_Tempest',
+    'Bellman_Hydraulic_Slam',
+    'Cantor_Mirror_Fury',
   ];
   for (const clipName of requiredClips) {
     const spec = resolveStrikeApexSpec(clipName);
@@ -1210,19 +1210,19 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
   }
 
   // 2) Verify `resolveTitanSwingAnimAndSpeed` tempo-syncs full-duration Lamp Court Boss Signature clips
-  //    (`Raidriar_Helio_Tempest` 1.68s @ 0.655, `ZeroMech_Hydraulic_Slam` 1.82s @ 0.605, `Archarin_Mirror_Fury` 1.62s @ 0.680)
+  //    (`Keeper_Helio_Tempest` 1.68s @ 0.655, `Bellman_Hydraulic_Slam` 1.82s @ 0.605, `Cantor_Mirror_Fury` 1.62s @ 0.680)
   //    so `clipDurationSec * apexFrac` aligns 1:1 with `scaledWindupSec + 0.5 * activeWindowSec`!
   const bossMockInst = {
     animations: [
-      { name: 'Raidriar_Helio_Tempest', duration: 1.68 },
-      { name: 'ZeroMech_Hydraulic_Slam', duration: 1.82 },
-      { name: 'Archarin_Mirror_Fury', duration: 1.62 },
+      { name: 'Keeper_Helio_Tempest', duration: 1.68 },
+      { name: 'Bellman_Hydraulic_Slam', duration: 1.82 },
+      { name: 'Cantor_Mirror_Fury', duration: 1.62 },
     ],
   };
   for (const [titanId, expectedClip, expectedApexFrac] of [
-    ['titan_07', 'Raidriar_Helio_Tempest', 0.655],
-    ['titan_28', 'ZeroMech_Hydraulic_Slam', 0.605],
-    ['titan_08', 'Archarin_Mirror_Fury', 0.680],
+    ['titan_07', 'Keeper_Helio_Tempest', 0.655],
+    ['titan_28', 'Bellman_Hydraulic_Slam', 0.605],
+    ['titan_08', 'Cantor_Mirror_Fury', 0.680],
   ]) {
     const sw = {
       attackCategory: 'WEAPON_HEAVY',
@@ -1992,11 +1992,11 @@ test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) 
 
   // 1) Canonical 5 Bespoke Boss Entrance Routings + Graceful `Intro_Taunt` Fallback
   const expectedBossIntros = [
-    ['titan_07', 'Intro_Taunt_Raidriar', 'NODE_11'],
-    ['titan_28', 'Intro_Taunt_ZeroMech', 'NODE_18'],
-    ['titan_25', 'Intro_Taunt_Gortoel', 'NODE_16'],
-    ['titan_21', 'Intro_Taunt_Kuero', 'NODE_15'],
-    ['titan_18', 'Intro_Taunt_Ealoseum', 'NODE_17'],
+    ['titan_07', 'Intro_Taunt_Keeper', 'NODE_11'],
+    ['titan_28', 'Intro_Taunt_Bellman', 'NODE_18'],
+    ['titan_25', 'Intro_Taunt_Windlass', 'NODE_16'],
+    ['titan_21', 'Intro_Taunt_Tallywife', 'NODE_15'],
+    ['titan_18', 'Intro_Taunt_Briner', 'NODE_17'],
   ];
   assert.equal(Object.keys(BOSS_INTRO_TAUNT_BY_TITAN_ID).length, 5);
   assert.deepEqual(resolveBossIntroTauntCandidates('titan_09'), ['Intro_Taunt', 'Idle_Combat']);
@@ -2025,7 +2025,7 @@ test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) 
   // Verify graceful fallback to `Intro_Taunt` when a boss GLB lacks the bespoke `Intro_Taunt_<Boss>` clip!
   game.slot.currentRun.clearedEncounterNodes = [];
   await game.enterNode('NODE_11', { autoEngage: false, skipWalk: true });
-  game.sceneActors.titan.animMap?.delete('Intro_Taunt_Raidriar');
+  game.sceneActors.titan.animMap?.delete('Intro_Taunt_Keeper');
   if (game.currentEncounterSpec) game.currentEncounterSpec._cutscenePlayed = true;
   await game.engageCurrentEncounter({ skipIntro: false });
   assert.equal(
@@ -3121,7 +3121,7 @@ test('Cycle 14 All-8-Spells Noisy Human-Jitter (±22°, Uneven Speed, 0.44s Lift
   game.destroy();
 });
 
-test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Graceful Fallbacks + BL 1..50 Floors) & SHIELD_BROKEN Zero-Lockout Survival Audit', async () => {
+test('Cycle 15 Foe_Shield_Bash_Kick & Foe_Unblockable_Sky_Cleave Routing (Graceful Fallbacks + BL 1..50 Floors) & SHIELD_BROKEN Zero-Lockout Survival Audit', async () => {
   const { InfinityBladeGame, resolveTitanSwingAnimAndSpeed } = await import('../public/js/main.js');
   const {
     ANIMATION_MANIFEST,
@@ -3136,33 +3136,33 @@ test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Gr
   const { getTitanById } = await import('../public/js/data/enemies_db.js');
 
   // 1) Manifest & Apex Spec Registration Check
-  assert.equal(ANIMATION_MANIFEST.Titan_Shield_Bash_Kick?.durationSec, 1.38);
-  assert.equal(ANIMATION_MANIFEST.Titan_Unblockable_Sky_Cleave?.durationSec, 1.62);
-  assert.equal(TITAN_SHIELD_BASH_KICK_CANDIDATES[0], 'Titan_Shield_Bash_Kick');
-  assert.equal(TITAN_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES[0], 'Titan_Unblockable_Sky_Cleave');
-  assert.equal(STRIKE_CLIP_APEX_SPECS.Titan_Shield_Bash_Kick?.apexFrac, 0.580);
-  assert.equal(STRIKE_CLIP_APEX_SPECS.Titan_Unblockable_Sky_Cleave?.apexFrac, 0.642);
+  assert.equal(ANIMATION_MANIFEST.Foe_Shield_Bash_Kick?.durationSec, 1.38);
+  assert.equal(ANIMATION_MANIFEST.Foe_Unblockable_Sky_Cleave?.durationSec, 1.62);
+  assert.equal(TITAN_SHIELD_BASH_KICK_CANDIDATES[0], 'Foe_Shield_Bash_Kick');
+  assert.equal(TITAN_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES[0], 'Foe_Unblockable_Sky_Cleave');
+  assert.equal(STRIKE_CLIP_APEX_SPECS.Foe_Shield_Bash_Kick?.apexFrac, 0.580);
+  assert.equal(STRIKE_CLIP_APEX_SPECS.Foe_Unblockable_Sky_Cleave?.apexFrac, 0.642);
 
   // 2) Routing & Apex Frame Sync across all 5 Rig Families (with clips present AND graceful fallback when absent!)
   const mockWithBigMoves = {
     animations: [
-      { name: 'Titan_Shield_Bash_Kick', duration: 1.38 },
-      { name: 'Titan_Unblockable_Sky_Cleave', duration: 1.62 },
+      { name: 'Foe_Shield_Bash_Kick', duration: 1.38 },
+      { name: 'Foe_Unblockable_Sky_Cleave', duration: 1.62 },
       { name: 'Attack_Shield_Bash', duration: 1.05 },
       { name: 'Attack_Kick_Roundhouse', duration: 1.00 },
       { name: 'Giant_Overhead_Smash', duration: 1.36 },
       { name: 'Dual_Cross_Scissor', duration: 1.18 },
-      { name: 'ZeroMech_Hydraulic_Slam', duration: 1.40 },
+      { name: 'Bellman_Hydraulic_Slam', duration: 1.40 },
       { name: 'Combo_Finish_Heavy', duration: 1.12 },
     ],
   };
   const mockFallbackOnly = {
     animations: mockWithBigMoves.animations.filter(
-      (a) => a.name !== 'Titan_Shield_Bash_Kick' && a.name !== 'Titan_Unblockable_Sky_Cleave'
+      (a) => a.name !== 'Foe_Shield_Bash_Kick' && a.name !== 'Foe_Unblockable_Sky_Cleave'
     ),
   };
 
-  // (a) `SHIELD_BASH` and `BODY_KICK` / `BODY_KICK_STOMP` -> `Titan_Shield_Bash_Kick` -> graceful fallback
+  // (a) `SHIELD_BASH` and `BODY_KICK` / `BODY_KICK_STOMP` -> `Foe_Shield_Bash_Kick` -> graceful fallback
   for (const [cat, expectedFallback] of [
     ['SHIELD_BASH', 'Attack_Shield_Bash'],
     ['BODY_KICK', 'Attack_Kick_Roundhouse'],
@@ -3177,21 +3177,21 @@ test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Gr
       activeWindowSec: 0.12,
     };
     const cands = resolveTitanBigMoveCandidates(sw, getTitanById('titan_09'));
-    assert.equal(cands?.[0], 'Titan_Shield_Bash_Kick');
+    assert.equal(cands?.[0], 'Foe_Shield_Bash_Kick');
     const primaryRes = resolveTitanSwingAnimAndSpeed(sw, getTitanById('titan_09'), mockWithBigMoves);
-    assert.equal(primaryRes.matchedClipName, 'Titan_Shield_Bash_Kick');
+    assert.equal(primaryRes.matchedClipName, 'Foe_Shield_Bash_Kick');
     assert.equal(primaryRes.apexFrac, 0.580);
     const fbRes = resolveTitanSwingAnimAndSpeed(sw, getTitanById('titan_09'), mockFallbackOnly);
     assert.equal(fbRes.matchedClipName, expectedFallback);
   }
 
-  // (b) Climactic `GUARD_CRUSH_UNBLOCKABLE` Overhead Heavies across all 5 Rig families -> `Titan_Unblockable_Sky_Cleave` + rig fallback!
+  // (b) Climactic `GUARD_CRUSH_UNBLOCKABLE` Overhead Heavies across all 5 Rig families -> `Foe_Unblockable_Sky_Cleave` + rig fallback!
   for (const [titanId, expectedRigFallback] of [
     ['titan_01', 'Combo_Finish_Heavy'],   // RIG_A_KNIGHT
     ['titan_09', 'Combo_Finish_Heavy'],   // RIG_B_BRUTE
     ['titan_21', 'Dual_Cross_Scissor'],   // RIG_C_DUAL
     ['titan_22', 'Giant_Overhead_Smash'], // RIG_D_GIANT
-    ['titan_26', 'ZeroMech_Hydraulic_Slam'], // RIG_E_MECH (Lamp-Engine)
+    ['titan_26', 'Bellman_Hydraulic_Slam'], // RIG_E_MECH (Lamp-Engine)
   ]) {
     const sw = {
       moveName: 'Climactic Unblockable Sky Cleave',
@@ -3207,8 +3207,8 @@ test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Gr
     const primaryRes = resolveTitanSwingAnimAndSpeed(sw, dbT, mockWithBigMoves);
     assert.equal(
       primaryRes.matchedClipName,
-      'Titan_Unblockable_Sky_Cleave',
-      `${titanId} (${dbT.rigClass}) unblockable overhead finisher must route to Titan_Unblockable_Sky_Cleave`
+      'Foe_Unblockable_Sky_Cleave',
+      `${titanId} (${dbT.rigClass}) unblockable overhead finisher must route to Foe_Unblockable_Sky_Cleave`
     );
     assert.equal(primaryRes.apexFrac, 0.642);
     const fbRes = resolveTitanSwingAnimAndSpeed(sw, dbT, mockFallbackOnly);
@@ -3288,7 +3288,7 @@ test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Gr
   fsm.titan.parriesRequiredToBreak = 1;
 
   // Step A: Block Hit 1 -> Shatters shield (`shieldHP === 0`, `shieldBroken === true`, `PLAYER_HIT_STAGGER` 0.35s)
-  //         Buffer `DODGE_LEFT` DURING `PLAYER_HIT_STAGGER` -> must evade Hit 2 (`Titan_Shield_Bash_Kick`) with ZERO lockout!
+  //         Buffer `DODGE_LEFT` DURING `PLAYER_HIT_STAGGER` -> must evade Hit 2 (`Foe_Shield_Bash_Kick`) with ZERO lockout!
   fsm.handleIntent({ type: 'BLOCK_START' });
   game.advanceTime(0.06);
   fsm.startTitanChain([
@@ -3342,15 +3342,15 @@ test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Gr
   assert.equal(fsm.state, DUEL_STATES.PLAYER_HIT_STAGGER);
   fsm.handleIntent({ type: 'DODGE_LEFT' });
 
-  // Step out of `PLAYER_HIT_STAGGER` into Hit 2 (`SHIELD_BASH` -> `Titan_Shield_Bash_Kick`)
+  // Step out of `PLAYER_HIT_STAGGER` into Hit 2 (`SHIELD_BASH` -> `Foe_Shield_Bash_Kick`)
   while (fsm.state === DUEL_STATES.PLAYER_HIT_STAGGER) {
     game.stepFrame(FIXED_DT);
   }
   assert.equal(fsm.state, DUEL_STATES.TITAN_WINDUP);
   assert.equal(
     game._lastTitanSwingRouting?.playedClip,
-    'Titan_Shield_Bash_Kick',
-    'Hit 2 SHIELD_BASH must play Titan_Shield_Bash_Kick'
+    'Foe_Shield_Bash_Kick',
+    'Hit 2 SHIELD_BASH must play Foe_Shield_Bash_Kick'
   );
   assert.notEqual(
     fsm.dodge.phase,
@@ -3380,8 +3380,8 @@ test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Gr
   assert.equal(fsm.dodge.side, 'RIGHT', 'Renn must immediately switch/chain into DODGE_RIGHT with zero lockout');
   assert.equal(
     game._lastTitanSwingRouting?.playedClip,
-    'Titan_Shield_Bash_Kick',
-    'Hit 3 BODY_KICK must also play Titan_Shield_Bash_Kick'
+    'Foe_Shield_Bash_Kick',
+    'Hit 3 BODY_KICK must also play Foe_Shield_Bash_Kick'
   );
   while (fsm.chainIndex === 2) {
     game.stepFrame(FIXED_DT);
@@ -3403,7 +3403,7 @@ test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Gr
   );
   assert.equal(fsm.parryCounterWindow.active, true);
 
-  // Step D: Mid-Combo Defensive Cancel (`>= 0.200s` into slash) -> `DODGE_LEFT` against `Titan_Unblockable_Sky_Cleave`!
+  // Step D: Mid-Combo Defensive Cancel (`>= 0.200s` into slash) -> `DODGE_LEFT` against `Foe_Unblockable_Sky_Cleave`!
   fsm.hitstopTimerSec = 0;
   fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
   assert.equal(fsm.slashBuffer.isSwinging(), true);
@@ -3414,7 +3414,7 @@ test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Gr
   fsm.handleIntent({ type: 'DODGE_END', side: 'LEFT' });
   game.advanceTime(0.60);
 
-  // Launch `Titan_Unblockable_Sky_Cleave` while `shieldBroken === true` and evade via `DODGE_RIGHT` -> `DODGE_BREAK`!
+  // Launch `Foe_Unblockable_Sky_Cleave` while `shieldBroken === true` and evade via `DODGE_RIGHT` -> `DODGE_BREAK`!
   fsm._enterNeutralStandoff(0.1);
   fsm.startTitanChain([
     {
@@ -3430,8 +3430,8 @@ test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Gr
   ]);
   assert.equal(
     game._lastTitanSwingRouting?.playedClip,
-    'Titan_Unblockable_Sky_Cleave',
-    'Climactic GUARD_CRUSH_UNBLOCKABLE chop must play Titan_Unblockable_Sky_Cleave'
+    'Foe_Unblockable_Sky_Cleave',
+    'Climactic GUARD_CRUSH_UNBLOCKABLE chop must play Foe_Unblockable_Sky_Cleave'
   );
   while (fsm.state !== DUEL_STATES.TITAN_ACTIVE_SWING) {
     game.stepFrame(FIXED_DT);
@@ -3441,7 +3441,7 @@ test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Gr
   while (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) {
     game.stepFrame(FIXED_DT);
   }
-  assert.equal(fsm.state, DUEL_STATES.BREAK_STUN_WINDOW, 'Evading Titan_Unblockable_Sky_Cleave must open DODGE_BREAK');
+  assert.equal(fsm.state, DUEL_STATES.BREAK_STUN_WINDOW, 'Evading Foe_Unblockable_Sky_Cleave must open DODGE_BREAK');
   assert.equal(fsm.player.hp, hpAfterShatter, 'Renn must survive entire shattered-shield gauntlet with 0 damage taken');
 
   game.destroy();

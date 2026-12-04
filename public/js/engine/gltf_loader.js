@@ -111,7 +111,7 @@ export const CLIP_FALLBACK_ALIASES = {
   Attack_Kick_Roundhouse: ["kick_roundhouse", "Slash_D2U", "Slash_L2R"],
   Giant_Foot_Stomp: ["foot_stomp", "aoe_signature_cataclysm", "Slash_U2D"],
   Attack_Punch_Backhand: ["punch_backhand", "Slash_R2L", "Slash_L2R"],
-  GodKing_Infinity_Flurry: ["combo_chain_finisher", "Combo_Finish_Heavy", "Slash_U2D"],
+  Keeper_Lens_Flurry: ["combo_chain_finisher", "Combo_Finish_Heavy", "Slash_U2D"],
   Giant_Pillar_Sweep: ["heavy_unblockable_crush", "Combo_Finish_Heavy", "Slash_L2R"],
   Dual_Cross_Scissor: ["Combo_Finish_Heavy", "Slash_UL2DR", "Slash_L2R"],
   Draw_Unsheathe: ["Draw_Unsheathe", "Intro_Taunt", "sns_carry", "Idle_Combat"],
@@ -188,6 +188,35 @@ function generateFlatTangents(positions, normals) {
     out[i * 4] = tx / len; out[i * 4 + 1] = ty / len; out[i * 4 + 2] = tz / len; out[i * 4 + 3] = 1;
   }
   return out;
+}
+
+/**
+ * Clip names baked into the shipped .glb files -> the names the code uses.
+ * The left-hand names cannot change without re-exporting the animation clips, so every
+ * loader renames them here, once, at parse time. Remove an entry when its clip is re-exported.
+ */
+export const EMBEDDED_CLIP_NAME_COMPAT = Object.freeze({
+  GodKing_Infinity_Flurry: 'Keeper_Lens_Flurry', // LEGACY-KEEP
+  Raidriar_Helio_Tempest: 'Keeper_Helio_Tempest', // LEGACY-KEEP
+  Raidriar_Blade_Skyward: 'Keeper_Blade_Skyward', // LEGACY-KEEP
+  ZeroMech_Hydraulic_Slam: 'Bellman_Hydraulic_Slam', // LEGACY-KEEP
+  Archarin_Mirror_Fury: 'Cantor_Mirror_Fury', // LEGACY-KEEP
+  Titan_Shield_Bash_Kick: 'Foe_Shield_Bash_Kick', // LEGACY-KEEP
+  Titan_Unblockable_Sky_Cleave: 'Foe_Unblockable_Sky_Cleave', // LEGACY-KEEP
+  Intro_Taunt_Raidriar: 'Intro_Taunt_Keeper', // LEGACY-KEEP
+  Intro_Taunt_ZeroMech: 'Intro_Taunt_Bellman', // LEGACY-KEEP
+  Intro_Taunt_Gortoel: 'Intro_Taunt_Windlass', // LEGACY-KEEP
+  Intro_Taunt_Kuero: 'Intro_Taunt_Tallywife', // LEGACY-KEEP
+  Intro_Taunt_Ealoseum: 'Intro_Taunt_Briner', // LEGACY-KEEP
+  Boss_Intro_Raidriar: 'Boss_Intro_Keeper', // LEGACY-KEEP
+  Boss_Intro_ZeroMech: 'Boss_Intro_Bellman', // LEGACY-KEEP
+  Boss_Intro_Gortoel: 'Boss_Intro_Windlass', // LEGACY-KEEP
+  Boss_Intro_Kuero: 'Boss_Intro_Tallywife', // LEGACY-KEEP
+  Boss_Intro_Ealoseum: 'Boss_Intro_Briner', // LEGACY-KEEP
+  Cutscene_Plunge_Obelisk: 'Cutscene_Plunge_Tide_Door', // LEGACY-KEEP
+});
+export function currentClipName(name) {
+  return EMBEDDED_CLIP_NAME_COMPAT[name] || name;
 }
 
 export function parseGLB(arrayBuffer, baseUrl = "") {
@@ -289,7 +318,7 @@ export function parseGLB(arrayBuffer, baseUrl = "") {
     const channels = (anim.channels || []).filter((ch) => ch.target && ch.target.node != null).map((ch) => ({
       samplerIndex: ch.sampler, targetNode: ch.target.node, targetNodeName: nodes[ch.target.node]?.name || null, path: ch.target.path,
     }));
-    return { name: anim.name || `anim_${aIdx}`, duration: Math.max(duration, 0.001), samplers, channels };
+    return { name: currentClipName(anim.name || `anim_${aIdx}`), duration: Math.max(duration, 0.001), samplers, channels };
   });
   if (!Number.isFinite(boundsMin[0])) { boundsMin.set([-0.5, 0, -0.5]); boundsMax.set([0.5, 1.8, 0.5]); }
   return { nodes, restWorldRotations: restPose.worldRot, restWorldMatrices: restPose.worldMat, meshes, materials, images, skins, animations, boundsMin, boundsMax };

@@ -604,7 +604,7 @@ export function resolveWeaponWeightProfile(weaponOrId = {}) {
 /**
  * Cycle 05 Forward-Kinematics 3D Blade-to-Hurtbox Apex Frame Sync Table:
  * Maps every player directional `Slash_*` clip, 3-tier `Combo_Finish_*`, `Stab_Thrust`, `Super_Strike`,
- * and Lamp Court Boss signature clip (`Raidriar_Helio_Tempest`, `ZeroMech_Hydraulic_Slam`, `Archarin_Mirror_Fury`)
+ * and Lamp Court Boss signature clip (`Keeper_Helio_Tempest`, `Bellman_Hydraulic_Slam`, `Cantor_Mirror_Fury`)
  * to its exact measured maximum forward 3D blade-extension fraction (`apexFrac = t_apex / clipDur`)
  * and pre-apex ribbon sweep lead fraction (`leadFrac`).
  */
@@ -634,12 +634,12 @@ export const STRIKE_CLIP_APEX_SPECS = Object.freeze({
   Magic_Cast_Rune: Object.freeze({ apexFrac: 0.320, leadFrac: 0.140, overshootHoldFrac: 0.620, hitstopScale: 0.0 }),
 
   // Lamp Court Boss Signature Finisher Clips & Wrecker Attacks (`titan_01..28.glb`)
-  Titan_Shield_Bash_Kick: Object.freeze({ apexFrac: 0.580, leadFrac: 0.406, overshootHoldFrac: 0.725, hitstopScale: 0.95 }),
-  Titan_Unblockable_Sky_Cleave: Object.freeze({ apexFrac: 0.642, leadFrac: 0.420, overshootHoldFrac: 0.790, hitstopScale: 1.35 }),
-  Raidriar_Helio_Tempest: Object.freeze({ apexFrac: 0.655, leadFrac: 0.480, overshootHoldFrac: 0.785, hitstopScale: 1.25 }),
-  ZeroMech_Hydraulic_Slam: Object.freeze({ apexFrac: 0.605, leadFrac: 0.440, overshootHoldFrac: 0.750, hitstopScale: 1.35 }),
-  Archarin_Mirror_Fury: Object.freeze({ apexFrac: 0.680, leadFrac: 0.500, overshootHoldFrac: 0.815, hitstopScale: 1.20 }),
-  GodKing_Infinity_Flurry: Object.freeze({ apexFrac: 0.720, leadFrac: 0.560, overshootHoldFrac: 0.840, hitstopScale: 1.20 }),
+  Foe_Shield_Bash_Kick: Object.freeze({ apexFrac: 0.580, leadFrac: 0.406, overshootHoldFrac: 0.725, hitstopScale: 0.95 }),
+  Foe_Unblockable_Sky_Cleave: Object.freeze({ apexFrac: 0.642, leadFrac: 0.420, overshootHoldFrac: 0.790, hitstopScale: 1.35 }),
+  Keeper_Helio_Tempest: Object.freeze({ apexFrac: 0.655, leadFrac: 0.480, overshootHoldFrac: 0.785, hitstopScale: 1.25 }),
+  Bellman_Hydraulic_Slam: Object.freeze({ apexFrac: 0.605, leadFrac: 0.440, overshootHoldFrac: 0.750, hitstopScale: 1.35 }),
+  Cantor_Mirror_Fury: Object.freeze({ apexFrac: 0.680, leadFrac: 0.500, overshootHoldFrac: 0.815, hitstopScale: 1.20 }),
+  Keeper_Lens_Flurry: Object.freeze({ apexFrac: 0.720, leadFrac: 0.560, overshootHoldFrac: 0.840, hitstopScale: 1.20 }),
   Giant_Overhead_Smash: Object.freeze({ apexFrac: 0.580, leadFrac: 0.400, overshootHoldFrac: 0.730, hitstopScale: 1.30 }),
   Giant_Pillar_Sweep: Object.freeze({ apexFrac: 0.560, leadFrac: 0.380, overshootHoldFrac: 0.720, hitstopScale: 1.20 }),
   Dual_Cross_Scissor: Object.freeze({ apexFrac: 0.540, leadFrac: 0.360, overshootHoldFrac: 0.680, hitstopScale: 1.05 }),

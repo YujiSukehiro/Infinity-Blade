@@ -1874,7 +1874,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
     # 4. Exaggerated Wrecker Boss & Heavy Signatures (`Elden Ring` Sky-Hangs & Crater Locks)
     # ==========================================================================
 
-    # A) `Raidriar_Helio_Tempest` (`1.68s`, `apexFrac = 0.655` -> `1.10s`):
+    # A) `Keeper_Helio_Tempest` (`1.68s`, `apexFrac = 0.655` -> `1.10s`):
     #    Coherent 360° Sovereign Tornado (`0 -> -120 -> -240 -> -360`) + Scapulohumeral Sky-Hang + Meteor Impact!
     dR_rh_coil, dp_rh_coil = make_combat_action_pose(
         dp_offset_185=[-0.06, -0.26, -0.10],
@@ -1929,7 +1929,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
         easing_powers={6: 0.72},
     )
 
-    # B) `ZeroMech_Hydraulic_Slam` (`1.82s`, `apexFrac = 0.605` -> `1.10s`):
+    # B) `Bellman_Hydraulic_Slam` (`1.82s`, `apexFrac = 0.605` -> `1.10s`):
     dR_zm_crouch, dp_zm_crouch = make_combat_action_pose(
         dp_offset_185=[-0.05, -0.24, -0.08],
         ank_l_off_185=[0.06, 0.0, 0.16], ank_r_off_185=[-0.06, 0.0, -0.24],
@@ -1982,7 +1982,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
         easing_powers={5: 0.70},
     )
 
-    # C) `Archarin_Mirror_Fury` (`1.62s`, `apexFrac = 0.680` -> `1.10s`):
+    # C) `Cantor_Mirror_Fury` (`1.62s`, `apexFrac = 0.680` -> `1.10s`):
     dR_am_coil, dp_am_coil = make_combat_action_pose(
         dp_offset_185=[0.05, -0.24, -0.09],
         ank_l_off_185=[0.04, 0.04, 0.24], ank_r_off_185=[-0.05, 0.0, -0.31],
@@ -2036,7 +2036,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
         easing_powers={6: 0.74},
     )
 
-    # D) `Titan_Shield_Bash_Kick` (`1.38s`, `apexFrac = 0.580` -> `0.80s`):
+    # D) `Foe_Shield_Bash_Kick` (`1.38s`, `apexFrac = 0.580` -> `0.80s`):
     dR_tbk_1, dp_tbk_1 = make_combat_action_pose(
         dp_offset_185=[-0.04, -0.23, -0.18],
         ank_l_off_185=[0.03, 0.12, 0.02], ank_r_off_185=[-0.05, 0.0, -0.30],
@@ -2087,7 +2087,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
         easing_powers={3: 0.72},
     )
 
-    # E) `Titan_Unblockable_Sky_Cleave` (`1.62s`, `apexFrac = 0.642` -> `1.04s`):
+    # E) `Foe_Unblockable_Sky_Cleave` (`1.62s`, `apexFrac = 0.642` -> `1.04s`):
     dR_tusc_coil, dp_tusc_coil = make_combat_action_pose(
         dp_offset_185=[-0.05, -0.27, -0.11],
         ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.05, 0.0, -0.31],
