@@ -15,7 +15,7 @@ import {
 } from '../public/js/main.js';
 import { DUEL_STATES, FIXED_DT } from '../public/js/combat/combat_fsm.js';
 import { DIR, DIR_VECTORS, oppositeDir } from '../public/js/combat/gestures.js';
-import { CUTSCENES, VOICE_LINES } from '../public/js/data/dialogue_pangean.js';
+import { CUTSCENES, VOICE_LINES } from '../public/js/data/dialogue_skerrant.js';
 import {
   ALL_18_CUTSCENE_IDS,
   MIN_VO_TAIL_MARGIN_SEC,

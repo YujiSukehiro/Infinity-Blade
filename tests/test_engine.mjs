@@ -3016,10 +3016,10 @@ test("Cycle 26: Generational Ebb 4-Atmospheres 2x2 Showcase Sheet (pairwiseLabDi
   assert.ok(p3.sunColorRGB[2] > p3.sunColorRGB[0] * 1.25, "Silver Moonlight must shift key light cobalt-silver (B > R)");
   assert.ok(pNeg1.rimColorRGB[0] > pNeg1.rimColorRGB[1] * 2.0, "Blood-Eclipse must project crimson corona rim light");
 
-  // 2. Verify Cycle 26 2x2 PBR Showcase Sheet report (`iter_26_bloodline_4atmospheres_report.json` & `iter26_ebb_4atmospheres_sheet.png`)
-  const reportPath = path.join(WORKSPACE, "build/audits/iter_26_bloodline_4atmospheres_report.json");
+  // 2. Verify Cycle 26 2x2 PBR Showcase Sheet report (`iter_26_ebb_4atmospheres_report.json` & `iter26_ebb_4atmospheres_sheet.png`)
+  const reportPath = path.join(WORKSPACE, "build/audits/iter_26_ebb_4atmospheres_report.json");
   const previewPath = path.join(WORKSPACE, "build/previews/iter26_ebb_4atmospheres_sheet.png");
-  assert.ok(fs.existsSync(reportPath), "Missing iter_26_bloodline_4atmospheres_report.json");
+  assert.ok(fs.existsSync(reportPath), "Missing iter_26_ebb_4atmospheres_report.json");
   assert.ok(fs.existsSync(previewPath) && fs.statSync(previewPath).size > 400_000, "iter26_ebb_4atmospheres_sheet.png must exist and be >400KB");
 
   const rep = JSON.parse(fs.readFileSync(reportPath, "utf-8"));

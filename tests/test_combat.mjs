@@ -1636,7 +1636,7 @@ test('Cycle 07 Musical 5-Hit Combo Crescendo Tempo/Pitch & Dramatic Giant Weapon
 
 test('Cycle 08 6-Foe Playable 1v1 PvP Roster (`MP_PLAYABLE_FOES`) & Escalating T1/T2/T3 Fury Tier Specials (`[data-foe-special]` + `Space`)', async () => {
   const { EbbGame } = await import('../public/js/main.js');
-  const { MP_PLAYABLE_FOES, MultiplayerArenaMatch } = await import('../public/js/game/bloodlines.js');
+  const { MP_PLAYABLE_FOES, MultiplayerArenaMatch } = await import('../public/js/game/ebbs.js');
   const { createFreshSaveSlot } = await import('../public/js/game/save_system.js');
 
   // 1) Verify `MP_PLAYABLE_FOES` has all 6 iconic Wreckers with `foe_01` (*Shingle-Picker*) first (`unlockGold: 0`)!
@@ -5430,7 +5430,7 @@ test('Cycle 24 Post-Duel Combat Craft Telemetry & Rank Evaluator (S+ Flawless / 
   } = await import('../public/js/main.js');
   const {
     completePrologueNormal,
-  } = await import('../public/js/game/bloodlines.js');
+  } = await import('../public/js/game/ebbs.js');
   const {
     computeBattleGoldDrop,
     computeBattleVictoryXP,
@@ -5892,7 +5892,7 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
   const { ALL_ITEMS, ITEMS_BY_ID } = await import('../public/js/data/items_db.js');
   const { DIR } = await import('../public/js/combat/gestures.js');
   const { EbbGame, HeadlessSceneRenderer } = await import('../public/js/main.js');
-  const { completePrologueNormal } = await import('../public/js/game/bloodlines.js');
+  const { completePrologueNormal } = await import('../public/js/game/ebbs.js');
 
   // 1) All 54 Ebbsworn weapons classify cleanly into the 4 canonical `WEAPON_WEIGHT_CLASSES`
   assert.deepEqual(WEAPON_WEIGHT_CLASSES, [
@@ -6414,7 +6414,7 @@ test('Cycle 27 1,000-Step Seeded Multi-Device Adversarial / Boundary-Frame Chaos
     '../public/js/combat/combat_fsm.js'
   );
   const { DIR, DIR_VECTORS } = await import('../public/js/combat/gestures.js');
-  const { completePrologueNormal } = await import('../public/js/game/bloodlines.js');
+  const { completePrologueNormal } = await import('../public/js/game/ebbs.js');
   const { grantFreeItemDrop, equipItem } = await import('../public/js/game/progression_xp.js');
 
   const validDuelStates = new Set(Object.values(DUEL_STATES));

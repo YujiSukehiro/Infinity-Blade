@@ -118,7 +118,7 @@ export const VOICE_PROFILES = Object.freeze({
 /**
  * Vowel/Consonant -> 4-Formant Klatt Phoneme Target Compiler
  * Produces deterministic formant trajectories [F1, F2, F3, F4] + bandwidths + durationMs
- * so tools/audio_builders/build_pangean_voices.py can synthesize every Skerrant phrase directly!
+ * so tools/audio_builders/build_skerrant_voices.py can synthesize every Skerrant phrase directly!
  */
 const VOWEL_FORMANTS = Object.freeze({
   a: [730, 1090, 2440, 3400],

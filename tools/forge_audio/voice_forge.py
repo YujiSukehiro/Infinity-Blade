@@ -111,7 +111,7 @@ from tools.forge_audio.audio_critic import (
     score_vo_clip,
 )
 
-DIALOGUE_JS_PATH = WORKSPACE_ROOT / "public/js/data/dialogue_pangean.js"
+DIALOGUE_JS_PATH = WORKSPACE_ROOT / "public/js/data/dialogue_skerrant.js"
 JSON_PATH = WORKSPACE_ROOT / "public/assets/data/voice_lines.json"
 OUT_DIR = WORKSPACE_ROOT / "public/assets/audio/vo"
 TMP_DIR = WORKSPACE_ROOT / "build/audio_tmp/vo"
@@ -1478,7 +1478,7 @@ def encode_m4a_with_verified_tp(
 
 def sync_catalog_durations_to_natural_speech(pcm_durations_by_id: Dict[str, float]) -> None:
     """
-    Updates `durationSec` in `public/js/data/dialogue_pangean.js` and re-serializes
+    Updates `durationSec` in `public/js/data/dialogue_skerrant.js` and re-serializes
     `public/assets/data/voice_lines.json` from `VOICE_LINES_CATALOG` so every human-acted
     English VO line plays at 100% un-warped natural cadence with exact `+0.28s` `padSec`
     and `deepEqual` JS<->JSON parity!
@@ -1498,7 +1498,7 @@ def sync_catalog_durations_to_natural_speech(pcm_durations_by_id: Dict[str, floa
         )
         updated, count = pattern.subn(rf"\g<1>{new_dur}\g<3>", updated, count=1)
         if count == 0:
-            print(f"  [WARN] Could not locate durationSec literal for {line_id} in dialogue_pangean.js")
+            print(f"  [WARN] Could not locate durationSec literal for {line_id} in dialogue_skerrant.js")
 
     DIALOGUE_JS_PATH.write_text(updated, encoding="utf-8")
     subprocess.run(
@@ -1506,7 +1506,7 @@ def sync_catalog_durations_to_natural_speech(pcm_durations_by_id: Dict[str, floa
             "node",
             "-e",
             (
-                'import("./public/js/data/dialogue_pangean.js").then(async ({ VOICE_LINES_CATALOG }) => {'
+                'import("./public/js/data/dialogue_skerrant.js").then(async ({ VOICE_LINES_CATALOG }) => {'
                 '  const fs = await import("node:fs");'
                 '  fs.writeFileSync("public/assets/data/voice_lines.json", JSON.stringify(VOICE_LINES_CATALOG, null, 2) + "\\n", "utf8");'
                 "});"
@@ -1515,7 +1515,7 @@ def sync_catalog_durations_to_natural_speech(pcm_durations_by_id: Dict[str, floa
         cwd=str(WORKSPACE_ROOT),
         check=True,
     )
-    print(f"  [Sync] Updated natural English `durationSec` (+0.28s pad) across {len(pcm_durations_by_id)} lines in dialogue_pangean.js & voice_lines.json")
+    print(f"  [Sync] Updated natural English `durationSec` (+0.28s pad) across {len(pcm_durations_by_id)} lines in dialogue_skerrant.js & voice_lines.json")
 
 
 def load_kokoro_model_and_voices() -> Tuple[KokoroPyTorchCPU, Dict[str, torch.Tensor]]:

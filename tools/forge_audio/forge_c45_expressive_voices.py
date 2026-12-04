@@ -30,7 +30,7 @@ model weights as needed to tailor them to what you need") via 100% pure-neural w
      Synthesizes & masters all 33 `public/assets/audio/vo/vo_01..33.m4a` (`44.1 kHz` stereo AAC-LC,
      `-15.0 dBFS` target active loudness, `maxAbsSample <= 0.88`, `0` clipping) + all 10 spoken
      `public/assets/audio/sfx/vox_taunt_*.m4a` (`peak <= 0.85`), syncs `durationSec` (`+0.30s`
-     cutscene tail margin `>= 0.28s`) across `dialogue_pangean.js` & `voice_lines.json`, and
+     cutscene tail margin `>= 0.28s`) across `dialogue_skerrant.js` & `voice_lines.json`, and
      writes full before/after telemetry to `tools/forge_audio/c45_expressive_voice_report.json`.
 """
 
@@ -63,7 +63,7 @@ UV_CACHE = "/Users/connor/.cache/uv"
 
 VO_OUT_DIR = WORKSPACE_ROOT / "public/assets/audio/vo"
 SFX_OUT_DIR = WORKSPACE_ROOT / "public/assets/audio/sfx"
-DIALOGUE_JS_PATH = WORKSPACE_ROOT / "public/js/data/dialogue_pangean.js"
+DIALOGUE_JS_PATH = WORKSPACE_ROOT / "public/js/data/dialogue_skerrant.js"
 VOICE_LINES_JSON = WORKSPACE_ROOT / "public/assets/data/voice_lines.json"
 VOICES_SRC_DIR = WORKSPACE_ROOT / "assets_src/voices"
 
@@ -1428,7 +1428,7 @@ def sync_vo_durations_with_margin(pcm_durations_by_id: Dict[str, float], tail_ma
         )
         updated, count = pattern.subn(rf"\g<1>{new_dur}\g<3>", updated, count=1)
         if count != 1:
-            raise RuntimeError(f"Failed to update durationSec literal for {line_id} in dialogue_pangean.js")
+            raise RuntimeError(f"Failed to update durationSec literal for {line_id} in dialogue_skerrant.js")
 
     DIALOGUE_JS_PATH.write_text(updated, encoding="utf-8")
     subprocess.run(
@@ -1436,7 +1436,7 @@ def sync_vo_durations_with_margin(pcm_durations_by_id: Dict[str, float], tail_ma
             "node",
             "-e",
             (
-                'import("./public/js/data/dialogue_pangean.js").then(async ({ VOICE_LINES_CATALOG }) => {'
+                'import("./public/js/data/dialogue_skerrant.js").then(async ({ VOICE_LINES_CATALOG }) => {'
                 '  const fs = await import("node:fs");'
                 '  fs.writeFileSync("public/assets/data/voice_lines.json", JSON.stringify(VOICE_LINES_CATALOG, null, 2) + "\\n", "utf8");'
                 "});"
@@ -1751,7 +1751,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             f"-> {enc['pcmDurationSec']:.2f}s (pk={enc['postAacMaxAbsSample']:.3f})"
         )
 
-    # Sync `dialogue_pangean.js` and `voice_lines.json` preserving cutscene beat windows where valid
+    # Sync `dialogue_skerrant.js` and `voice_lines.json` preserving cutscene beat windows where valid
     if pcm_durs:
         sync_vo_durations_with_margin(pcm_durs, tail_margin_sec=0.32)
 

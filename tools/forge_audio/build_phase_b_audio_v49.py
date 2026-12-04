@@ -754,7 +754,7 @@ def step_vo(cp: Dict[str, Any], force: bool) -> Dict[str, Any]:
         # 1a. Distinct fierce armored-knight taunt for `vo_06_wrecker_bark_no_name` ("No name, no debt!")
         # Raw Veo acted take `Armored_knight_confronts_Keeper_faef3b0d.mp4` [4.98..7.72s] (unused across all 33 VO).
         # Target input length 120,614 samples (2.7350s) -> AAC decoded duration ~2.758s (within 2.76s +/- 0.03s
-        # AND padSec = 2.76 - pcmDur in [-0.06, 0.75] so dialogue_pangean.js requires zero edits).
+        # AND padSec = 2.76 - pcmDur in [-0.06, 0.75] so dialogue_skerrant.js requires zero edits).
         src_faef = decode_media_to_stereo_44k(VEO_DIR / "Armored_knight_confronts_Keeper_faef3b0d.mp4", scratch_dir=scratch)
         raw_06 = extract_valley_snapped_window(src_faef, 4.97, 7.73, sr=SR, snap_ms=15.0, fade_in_ms=12.0, fade_out_ms=28.0, hp_hz=45.0)
         tilted_06 = apply_linear_warmth_tilt(raw_06, low_boost_db=2.2, low_cutoff_hz=360.0, hi_cut_db=-2.0, hi_cutoff_hz=2200.0)

@@ -19,7 +19,7 @@
  */
 
 import { CASTLE_NODES } from '../data/castle_graph.js';
-import { CUTSCENES, FOE_TAUNT_VOICE_IDS, VOICE_LINES } from '../data/dialogue_pangean.js';
+import { CUTSCENES, FOE_TAUNT_VOICE_IDS, VOICE_LINES } from '../data/dialogue_skerrant.js';
 import { Quat, Vec3 } from '../engine/math.js';
 import {
   NATIVE_AUDIO_VIDEO_SCENES,

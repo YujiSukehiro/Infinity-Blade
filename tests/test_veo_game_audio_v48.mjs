@@ -17,7 +17,7 @@ import {
   CUTSCENES,
   VOICE_LINES,
   VOICE_LINES_CATALOG,
-} from "../public/js/data/dialogue_pangean.js";
+} from "../public/js/data/dialogue_skerrant.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -28,7 +28,7 @@ const SFX_DIR = path.join(ROOT_DIR, "public/assets/audio/sfx");
 const VO_DIR = path.join(ROOT_DIR, "public/assets/audio/vo");
 const MUSIC_DIR = path.join(ROOT_DIR, "public/assets/audio/music");
 const VOICE_LINES_JSON = path.join(ROOT_DIR, "public/assets/data/voice_lines.json");
-const DIALOGUE_JS_PATH = path.join(ROOT_DIR, "public/js/data/dialogue_pangean.js");
+const DIALOGUE_JS_PATH = path.join(ROOT_DIR, "public/js/data/dialogue_skerrant.js");
 
 function parseMp4TopLevelBoxes(buf) {
   const boxes = [];
@@ -146,5 +146,5 @@ test("3. Veo 3.1 Soundstage SFX, Combat Vocals, Campaign VO & Music Stems meet t
   assert.equal(Object.keys(VOICE_LINES).length, 33);
   assert.equal(Object.keys(CUTSCENES).length, 18);
   assert.equal(Object.keys(COMBAT_VOCALS_CATALOG).length, 44);
-  assert.ok(fs.statSync(DIALOGUE_JS_PATH).size < 60_000, "dialogue_pangean.js exceeded cold-boot budget");
+  assert.ok(fs.statSync(DIALOGUE_JS_PATH).size < 60_000, "dialogue_skerrant.js exceeded cold-boot budget");
 });

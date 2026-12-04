@@ -29,7 +29,7 @@ import {
   VOICE_PROFILES,
   formatGenerationalCard,
   selectThroneConfrontationCutscene
-} from '../public/js/data/dialogue_pangean.js';
+} from '../public/js/data/dialogue_skerrant.js';
 
 import {
   ACHIEVEMENTS_DB,
@@ -74,7 +74,7 @@ import {
   restartEbbOne,
   startNewGamePlus,
   triggerSpringTideFromPrologue
-} from '../public/js/game/bloodlines.js';
+} from '../public/js/game/ebbs.js';
 
 import {
   computeBattleGoldDrop,

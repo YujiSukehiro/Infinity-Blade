@@ -940,8 +940,8 @@ test('13. Cycle 24 Renn 12-Signature-Actions Across All 9 Armors (`hero_arm_01..
     }
   }
 
-  // 2. Verify forward-kinematics grounded & socket precision report (`iter_24_siris_12_signature_actions_report.json`)
-  const rep24Path = path.join(WORKSPACE_ROOT, 'build/audits/iter_24_siris_12_signature_actions_report.json');
+  // 2. Verify forward-kinematics grounded & socket precision report (`iter_24_hero_12_signature_actions_report.json`)
+  const rep24Path = path.join(WORKSPACE_ROOT, 'build/audits/iter_24_hero_12_signature_actions_report.json');
   assert.ok(fs.existsSync(rep24Path), `Missing Cycle 24 audit report: ${rep24Path}`);
   const rep24 = JSON.parse(fs.readFileSync(rep24Path, 'utf8'));
 
@@ -962,7 +962,7 @@ test('13. Cycle 24 Renn 12-Signature-Actions Across All 9 Armors (`hero_arm_01..
 });
 
 test('14. Cycle 25 Remastered 9x3=27 Two-Tone Renn Armor Panoply Turntable (`0 / 35 / 180 deg`) Verification Lock', () => {
-  const repPath = path.join(WORKSPACE_ROOT, 'build/audits/iter_09_siris_9armors_turntable_report.json');
+  const repPath = path.join(WORKSPACE_ROOT, 'build/audits/iter_09_hero_9armors_turntable_report.json');
   assert.ok(fs.existsSync(repPath), `Missing turntable report: ${repPath}`);
   const rep = JSON.parse(fs.readFileSync(repPath, 'utf8'));
 
@@ -1002,8 +1002,8 @@ test('14. Cycle 25 Remastered 9x3=27 Two-Tone Renn Armor Panoply Turntable (`0 /
   }
 });
 
-test('15. Cycle 26 Remastered 7x4=28 Equipped Wreckers Roster (`iter06_all_28_titans_roster.png`) & Blind Critic >= 97.1 / 100 Lock', () => {
-  const rosterRepPath = path.join(WORKSPACE_ROOT, 'build/audits/iter_26_all_28_titans_roster_report.json');
+test('15. Cycle 26 Remastered 7x4=28 Equipped Wreckers Roster (`iter06_all_28_foes_roster.png`) & Blind Critic >= 97.1 / 100 Lock', () => {
+  const rosterRepPath = path.join(WORKSPACE_ROOT, 'build/audits/iter_26_all_28_foes_roster_report.json');
   assert.ok(fs.existsSync(rosterRepPath), `Missing Cycle 26 28-Foe roster report: ${rosterRepPath}`);
   const rosterRep = JSON.parse(fs.readFileSync(rosterRepPath, 'utf8'));
 
@@ -1038,9 +1038,9 @@ test('15. Cycle 26 Remastered 7x4=28 Equipped Wreckers Roster (`iter06_all_28_ti
   });
 
   // Verify rendered 7x4 master PNG & Blind Visual Quality Critic (`>= 97.1 / 100`, `maxClip <= 1.2%`)
-  const rosterPng = path.join(WORKSPACE_ROOT, 'build/previews/iter06_all_28_titans_roster.png');
+  const rosterPng = path.join(WORKSPACE_ROOT, 'build/previews/iter06_all_28_foes_roster.png');
   assert.ok(fs.existsSync(rosterPng), `Missing 28-Foe roster PNG: ${rosterPng}`);
-  assert.ok(fs.statSync(rosterPng).size > 400000, 'iter06_all_28_titans_roster.png must be non-trivial');
+  assert.ok(fs.statSync(rosterPng).size > 400000, 'iter06_all_28_foes_roster.png must be non-trivial');
 
   const criticPath = path.join(WORKSPACE_ROOT, 'build/audits/iter_17_visual_critic_report.json');
   assert.ok(fs.existsSync(criticPath), `Missing visual critic report: ${criticPath}`);

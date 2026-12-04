@@ -30,7 +30,7 @@ import { EXPLORATION_PAN_DRAG_THRESHOLD_PX } from '../public/js/ui/exploration_h
 import { UIManager, UI_SCREENS } from '../public/js/ui/ui_manager.js';
 import { WebAudioMixer } from '../public/js/audio/webaudio_mixer.js';
 import { SaveSystem } from '../public/js/game/save_system.js';
-import { completePrologueNormal } from '../public/js/game/bloodlines.js';
+import { completePrologueNormal } from '../public/js/game/ebbs.js';
 import { equipItem, grantFreeItemDrop } from '../public/js/game/progression_xp.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

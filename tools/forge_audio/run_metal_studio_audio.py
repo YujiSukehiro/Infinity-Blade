@@ -14,7 +14,7 @@ Zero-Synth Pure Neural Studio Music & SFX upgrade across all 81 `.m4a` assets:
        **English** (`--lang en`, `0` ring-mod, `0` harsh helm bandpass, `wet <= 0.09`).
      - Closed-loop best-of-2 `(exaggeration, cfg_weight)` selection verified by cached
        `mlx-community/parakeet-tdt-0.6b-v3` English ASR (anti-stutter & WER critic), plus
-       automatic natural `durationSec` sync across `dialogue_pangean.js` & `voice_lines.json`.
+       automatic natural `durationSec` sync across `dialogue_skerrant.js` & `voice_lines.json`.
   2. **Music (`11/11` `public/assets/audio/music/track_01..11.m4a`)**:
      - `facebook/musicgen-stereo-medium` (1.5B stereo 32 kHz on PyTorch `mps`) generating
        full-duration (`18–22.5s` continuous stereo, ZERO `3s` tiling, **`neural_mix_weight = 1.0`,

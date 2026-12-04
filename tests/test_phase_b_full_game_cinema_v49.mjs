@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { CUTSCENES, VOICE_LINES } from "../public/js/data/dialogue_pangean.js";
+import { CUTSCENES, VOICE_LINES } from "../public/js/data/dialogue_skerrant.js";
 import {
   ALL_18_CUTSCENE_IDS,
   CutsceneDirector,
@@ -25,7 +25,7 @@ import {
   hasNativeCinemaAudio,
 } from "../public/js/ui/cutscene_player.js";
 import { EbbGame, compileCutsceneForUI } from "../public/js/main.js";
-import { advanceToCastleNode } from "../public/js/game/bloodlines.js";
+import { advanceToCastleNode } from "../public/js/game/ebbs.js";
 import { FIXED_DT } from "../public/js/combat/combat_fsm.js";
 import { DIR, DIR_VECTORS } from "../public/js/combat/gestures.js";
 import { UI_SCREENS } from "../public/js/ui/ui_manager.js";

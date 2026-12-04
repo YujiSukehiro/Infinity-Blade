@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Cycle 26 Remastered Full 28-Foe Equipped Roster Visual Auditor (`tools/qa/render_all_28_titans_roster.py`)
+Cycle 26 Remastered Full 28-Foe Equipped Roster Visual Auditor (`tools/qa/render_all_28_foes_roster.py`)
 
 Renders a 7x4 (2688x1536, 384x384 per cell @ 2x2 SSAA) labeled 3D portrait contact sheet of ALL 28
 Foes (`foe_01..28.glb`) in `Idle_Combat` wearing their canonical weapons, shields, and offhand
 twin blades from `public/assets/data/enemies_catalog.json` (`FOES_DB`), showcasing Cycle 08-25
 upgrades (3-octave hammered patina, medieval sabatons, LAMPFIRE shackles, twin daggers, Bellman chassis),
-and writes `build/audits/iter_26_all_28_titans_roster_report.json`.
+and writes `build/audits/iter_26_all_28_foes_roster_report.json`.
 """
 from __future__ import annotations
 
@@ -24,8 +24,8 @@ sys.path.insert(0, str(WORKSPACE / "tools"))
 
 import render_glb_preview as rgp  # noqa: E402
 
-OUT_SHEET = WORKSPACE / "build" / "previews" / "iter06_all_28_titans_roster.png"
-OUT_REPORT = WORKSPACE / "build" / "audits" / "iter_26_all_28_titans_roster_report.json"
+OUT_SHEET = WORKSPACE / "build" / "previews" / "iter06_all_28_foes_roster.png"
+OUT_REPORT = WORKSPACE / "build" / "audits" / "iter_26_all_28_foes_roster_report.json"
 
 WEAPON_ID_FALLBACKS = {
     "prop_skeleton_pillar": "wpn_giant_pillar",

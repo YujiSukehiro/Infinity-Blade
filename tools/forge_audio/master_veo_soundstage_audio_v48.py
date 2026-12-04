@@ -15,7 +15,7 @@ Capabilities:
      - SFX & Combat Vocals (`public/assets/audio/sfx/*.m4a`): pure linear true-peak normalization `<= 0.78`
        verified post-AAC via `/usr/bin/afconvert -f WAVE -d LEF32@44100` (`0` clipped samples, crisp transient crest).
      - Campaign VO (`public/assets/audio/vo/*.m4a`): `-15.0 dBFS` active speech loudness with post-AAC true peak `<= 0.85`,
-       synced 1:1 across `public/js/data/dialogue_pangean.js` and `public/assets/data/voice_lines.json`.
+       synced 1:1 across `public/js/data/dialogue_skerrant.js` and `public/assets/data/voice_lines.json`.
      - Orchestral Dark-Fantasy Music (`public/assets/audio/music/track_01..11.m4a`): `1.8s` equal-power phrase &
        seamless loop crossfades (`track_02..11`), `-15.0 dBFS` overall loudness, anti-screech verified.
   3. Multi-Shot `Veo 3.1` Cutscene Film Mastering (`SCENE_01_FALSE_LIGHT.mp4`, `SCENE_01B_BOARDING.mp4`, `SCENE_02_FIRST_EBB.mp4`):
@@ -85,7 +85,7 @@ VO_DIR = PUBLIC_DIR / "assets" / "audio" / "vo"
 SFX_DIR = PUBLIC_DIR / "assets" / "audio" / "sfx"
 MUSIC_DIR = PUBLIC_DIR / "assets" / "audio" / "music"
 CUTSCENES_DIR = PUBLIC_DIR / "assets" / "video" / "cutscenes"
-DIALOGUE_JS_PATH = PUBLIC_DIR / "js" / "data" / "dialogue_pangean.js"
+DIALOGUE_JS_PATH = PUBLIC_DIR / "js" / "data" / "dialogue_skerrant.js"
 VOICE_LINES_JSON = PUBLIC_DIR / "assets" / "data" / "voice_lines.json"
 V48_REPORT_PATH = WORKSPACE_ROOT / "build" / "audits" / "v48_veo_soundstage_audio_report.json"
 
@@ -1070,13 +1070,13 @@ def master_cutscene_film_mp4(
 
 
 # ============================================================================
-# 5. Catalog Duration Sync (`dialogue_pangean.js` <-> `voice_lines.json`) & Parity Reports
+# 5. Catalog Duration Sync (`dialogue_skerrant.js` <-> `voice_lines.json`) & Parity Reports
 # ============================================================================
 
 def sync_vo_catalog_and_parity_reports(scratch_dir: Path) -> Dict[str, Any]:
     """
     Syncs `durationSec = round(pcm_dur + 0.30, 2)` across all 33 `VOICE_LINES` in
-    `public/js/data/dialogue_pangean.js` + `public/assets/data/voice_lines.json`,
+    `public/js/data/dialogue_skerrant.js` + `public/assets/data/voice_lines.json`,
     and refreshes `c45` / `v47` voice parity telemetry reports from disk `.m4a`s.
     """
     cur_catalog = json.loads(VOICE_LINES_JSON.read_text(encoding="utf-8"))
@@ -1106,7 +1106,7 @@ def sync_vo_catalog_and_parity_reports(scratch_dir: Path) -> Dict[str, Any]:
         )
         updated_js, cnt = pattern.subn(rf"\g<1>{new_dur}\g<3>", updated_js, count=1)
         if cnt != 1:
-            raise RuntimeError(f"Failed to locate durationSec for {vid} in dialogue_pangean.js")
+            raise RuntimeError(f"Failed to locate durationSec for {vid} in dialogue_skerrant.js")
         changes.append(f"{vid}: {old_dur:.2f}s -> {new_dur:.2f}s (pcm={pcm_sec:.3f}s)")
 
     if updated_js != js_src:
@@ -1116,7 +1116,7 @@ def sync_vo_catalog_and_parity_reports(scratch_dir: Path) -> Dict[str, Any]:
                 "node",
                 "-e",
                 (
-                    'import("./public/js/data/dialogue_pangean.js").then(async ({ VOICE_LINES_CATALOG }) => {'
+                    'import("./public/js/data/dialogue_skerrant.js").then(async ({ VOICE_LINES_CATALOG }) => {'
                     '  const fs = await import("node:fs");'
                     '  fs.writeFileSync("public/assets/data/voice_lines.json", JSON.stringify(VOICE_LINES_CATALOG, null, 2) + "\\n", "utf8");'
                     "});"
@@ -1668,7 +1668,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     ap.add_argument("--inspect", nargs="*", help="Inspect and auto-slice one or more Veo 3.1 .mp4 reels")
     ap.add_argument("--dump-slices-dir", type=str, default=None, help="Scratch directory to write sliced candidate .wavs")
     ap.add_argument("--manifest", type=str, default=None, help="Execute a v48 JSON mastering manifest")
-    ap.add_argument("--sync-only", action="store_true", help="Sync dialogue_pangean.js, voice_lines.json, and voice reports")
+    ap.add_argument("--sync-only", action="store_true", help="Sync dialogue_skerrant.js, voice_lines.json, and voice reports")
     ap.add_argument("--audit-only", action="store_true", help="Write live v48 audio/cutscene report without modifying media")
     ap.add_argument("--relevel-in-game", action="store_true", help="Linearly level out-of-window non-AI-Studio VO, SFX & Music")
     return ap.parse_args(argv)

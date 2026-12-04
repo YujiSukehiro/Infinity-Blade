@@ -15,7 +15,7 @@ Mastering & Purity Guarantees (`$0.00` local DSP):
   - `44.1 kHz` stereo `192 kbps` AAC-LC (`-movflags +faststart`), `15ms` raised-cosine fade-in / `35ms`
     raised-cosine fade-out, `-15.0 dBFS` active VO speech loudness, and closed-loop `/usr/bin/afconvert`
     post-AAC true-peak verification (`<= 0.85` for VO, `<= 0.78` for `vox_*` combat vocals/taunts).
-  - Syncs `durationSec` in `public/js/data/dialogue_pangean.js` and `public/assets/data/voice_lines.json`
+  - Syncs `durationSec` in `public/js/data/dialogue_skerrant.js` and `public/assets/data/voice_lines.json`
     without altering `CUTSCENES` structure.
 """
 
@@ -72,7 +72,7 @@ GOLDEN_DIR = WORKSPACE_ROOT / "build" / "forge_raw" / "golden_voices"
 SLICED_WAV_DIR = GOLDEN_DIR / "sliced"
 VO_DIR = WORKSPACE_ROOT / "public" / "assets" / "audio" / "vo"
 SFX_DIR = WORKSPACE_ROOT / "public" / "assets" / "audio" / "sfx"
-DIALOGUE_JS_PATH = WORKSPACE_ROOT / "public" / "js" / "data" / "dialogue_pangean.js"
+DIALOGUE_JS_PATH = WORKSPACE_ROOT / "public" / "js" / "data" / "dialogue_skerrant.js"
 VOICE_LINES_JSON = WORKSPACE_ROOT / "public" / "assets" / "data" / "voice_lines.json"
 REPORT_PATH = WORKSPACE_ROOT / "build" / "audits" / "v48_aistudio_golden_slice_report.json"
 
@@ -890,12 +890,12 @@ def master_studio_m4a(
 
 
 # ============================================================================
-# 4. Exact `durationSec` Sync (`dialogue_pangean.js` <-> `voice_lines.json`)
+# 4. Exact `durationSec` Sync (`dialogue_skerrant.js` <-> `voice_lines.json`)
 # ============================================================================
 
 def sync_vo_durations_only(updated_vo_ids: Sequence[str], scratch_dir: Path) -> Dict[str, Any]:
     """
-    Updates ONLY `durationSec` on `VOICE_LINES` in `public/js/data/dialogue_pangean.js`
+    Updates ONLY `durationSec` on `VOICE_LINES` in `public/js/data/dialogue_skerrant.js`
     whose on-disk `.m4a` duration falls outside the `[0.285s, 0.68s]` subtitle pad window,
     and re-serializes `public/assets/data/voice_lines.json` directly from `VOICE_LINES_CATALOG`
     so `CUTSCENES` structure is 100% untouched and `deepEqual` parity holds identically.
@@ -938,7 +938,7 @@ def sync_vo_durations_only(updated_vo_ids: Sequence[str], scratch_dir: Path) -> 
         )
         updated_js, cnt = pattern.subn(rf"\g<1>{new_dur}\g<3>", updated_js, count=1)
         if cnt != 1:
-            raise RuntimeError(f"Failed to locate durationSec for {vid} in dialogue_pangean.js")
+            raise RuntimeError(f"Failed to locate durationSec for {vid} in dialogue_skerrant.js")
         changes.append(f"{vid}: {old_dur:.2f}s -> {new_dur:.2f}s (pcm={pcm_sec:.3f}s)")
 
     if updated_js != js_src:
@@ -948,7 +948,7 @@ def sync_vo_durations_only(updated_vo_ids: Sequence[str], scratch_dir: Path) -> 
                 "node",
                 "-e",
                 (
-                    'import("./public/js/data/dialogue_pangean.js").then(async ({ VOICE_LINES_CATALOG }) => {'
+                    'import("./public/js/data/dialogue_skerrant.js").then(async ({ VOICE_LINES_CATALOG }) => {'
                     '  const fs = await import("node:fs");'
                     '  fs.writeFileSync("public/assets/data/voice_lines.json", JSON.stringify(VOICE_LINES_CATALOG, null, 2) + "\\n", "utf8");'
                     "});"

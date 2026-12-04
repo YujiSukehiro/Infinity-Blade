@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
 Cycle 26 Generational Ebb Sky & Exterior Atmosphere `2 × 2` (`4`-Cell) PBR Showcase Sheet
-(`tools/qa/render_bloodline_4atmospheres_sheet.py`)
+(`tools/qa/render_ebb_4atmospheres_sheet.py`)
 
 Renders `build/previews/iter26_ebb_4atmospheres_sheet.png` (`2048 × 1208` `2 × 2` widescreen `16:9` @ `2x SSAA`)
-and `build/audits/iter_26_bloodline_4atmospheres_report.json` across all 4 canonical Ebbsworn generational moods:
+and `build/audits/iter_26_ebb_4atmospheres_report.json` across all 4 canonical Ebbsworn generational moods:
   1. Cell 1 (`Ebb 1` — Golden Storm, `NODE_05` Long Bridge): Warm amber horizon sun breaks, slate storm clouds & wet stone puddles
   2. Cell 2 (`Ebb 2` — Crimson Dusk, `NODE_02` Drawbridge): Deep scarlet-crimson sunset horizon, warm ember rim & crimson puddle reflections
   3. Cell 3 (`Ebb 3+` — Silver Moonlight, `NODE_05` Long Bridge): Cool celestial indigo-silver nocturnal sky, moonlit Gothic battlements & specular silver stone
@@ -49,7 +49,7 @@ from render_scene_composite import (
 )
 
 OUT_PREVIEW = WORKSPACE / "build" / "previews" / "iter26_ebb_4atmospheres_sheet.png"
-OUT_REPORT = WORKSPACE / "build" / "audits" / "iter_26_bloodline_4atmospheres_report.json"
+OUT_REPORT = WORKSPACE / "build" / "audits" / "iter_26_ebb_4atmospheres_report.json"
 ARTIFACT_DIR = Path("/Users/connor/.gemini/antigravity/brain/5202dda1-c474-4f6d-a02c-e6abc8c3767f")
 
 

@@ -11,7 +11,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-import { CUTSCENES, VOICE_LINES } from "../public/js/data/dialogue_pangean.js";
+import { CUTSCENES, VOICE_LINES } from "../public/js/data/dialogue_skerrant.js";
 import {
   ALL_18_CUTSCENE_IDS,
   CUTSCENE_STORY_ACTING_CLIPS,

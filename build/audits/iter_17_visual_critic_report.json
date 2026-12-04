@@ -72,7 +72,7 @@
         "maxSurfaceHighlightClipPct": 0.762
       },
       "all_28_foes": {
-        "file": "iter06_all_28_titans_roster.png",
+        "file": "iter06_all_28_foes_roster.png",
         "resolution": [
           2688,
           1536
@@ -5132,7 +5132,7 @@
       ]
     },
     "all_28_foes": {
-      "file": "iter06_all_28_titans_roster.png",
+      "file": "iter06_all_28_foes_roster.png",
       "resolution": [
         2688,
         1536

@@ -11,7 +11,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
-import { CUTSCENES } from "../public/js/data/dialogue_pangean.js";
+import { CUTSCENES } from "../public/js/data/dialogue_skerrant.js";
 import { compileCinemaVideoBeatSchedule } from "../public/js/game/cutscene_director.js";
 import {
   CINEMA_AUDIO_TRANSITIONS,

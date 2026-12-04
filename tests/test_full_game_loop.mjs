@@ -22,7 +22,7 @@ import {
 } from '../public/js/main.js';
 import { DIR, DIR_VECTORS } from '../public/js/combat/gestures.js';
 import { DUEL_STATES, FIXED_DT } from '../public/js/combat/combat_fsm.js';
-import { CUTSCENES } from '../public/js/data/dialogue_pangean.js';
+import { CUTSCENES } from '../public/js/data/dialogue_skerrant.js';
 import { UI_SCREENS } from '../public/js/ui/ui_manager.js';
 
 function makeMemoryStorage() {
@@ -331,7 +331,7 @@ test('Title boot, Skerrant Cutscene compiler ("Two hundred and twelve. Start aga
   assert.equal(game.combatFSM.state, DUEL_STATES.PLAYER_DEFEAT);
 
   // Trigger "Restart Stack" -> Spring Tide -1 wearing loaned Drowned Bellman set!
-  const { triggerSpringTideFromPrologue } = await import('../public/js/game/bloodlines.js');
+  const { triggerSpringTideFromPrologue } = await import('../public/js/game/ebbs.js');
   const negRes = triggerSpringTideFromPrologue(game.slot, {
     landedCounterHitsInTutorial: 0,
     selectedRestartCastle: true,
@@ -387,7 +387,7 @@ test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant
   );
 
   // Advance to NODE_02 (has free wooden chest_01 + RNG pickups + FORK_A + curated Vantage POIs!)
-  const { advanceToCastleNode } = await import('../public/js/game/bloodlines.js');
+  const { advanceToCastleNode } = await import('../public/js/game/ebbs.js');
   advanceToCastleNode(game.slot, 'NODE_02');
   await game.enterNode('NODE_02');
   assert.equal(game.sceneActors.hero.visible, true);
@@ -1045,7 +1045,7 @@ test('V5 Diegetic Unsheathe/Sheathe Socket Transfers, Flicker-Free Store Gear An
 test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s @ 60 Hz, 0 Leaks, O(1) Latency < 3.5s)', async () => {
   const testStartMs = performance.now();
   const { GAME_MUSIC_TRACKS } = await import('../public/js/audio/webaudio_mixer.js');
-  const { advanceToCastleNode } = await import('../public/js/game/bloodlines.js');
+  const { advanceToCastleNode } = await import('../public/js/game/ebbs.js');
 
   const countDomNodes = (el) => {
     if (!el) return 0;

@@ -52,7 +52,7 @@ UV_CACHE = "/Users/connor/.cache/uv"
 
 VO_OUT_DIR = WORKSPACE_ROOT / "public/assets/audio/vo"
 SFX_OUT_DIR = WORKSPACE_ROOT / "public/assets/audio/sfx"
-DIALOGUE_JS_PATH = WORKSPACE_ROOT / "public/js/data/dialogue_pangean.js"
+DIALOGUE_JS_PATH = WORKSPACE_ROOT / "public/js/data/dialogue_skerrant.js"
 VOICE_LINES_JSON = WORKSPACE_ROOT / "public/assets/data/voice_lines.json"
 VOICES_SRC_DIR = WORKSPACE_ROOT / "assets_src/voices"
 
@@ -1384,7 +1384,7 @@ def sync_slice_vo_durations(pcm_durs: Dict[str, float]) -> List[str]:
         )
         updated, cnt = pattern.subn(rf"\g<1>{new_dur}\g<3>", updated, count=1)
         if cnt != 1:
-            raise RuntimeError(f"Failed to sync durationSec for {line_id} in dialogue_pangean.js")
+            raise RuntimeError(f"Failed to sync durationSec for {line_id} in dialogue_skerrant.js")
         changes.append(f"{line_id}: {old_dur:.2f}s -> {new_dur:.2f}s (pcm={pcm_sec:.3f}s)")
 
     DIALOGUE_JS_PATH.write_text(updated, encoding="utf-8")
@@ -1393,7 +1393,7 @@ def sync_slice_vo_durations(pcm_durs: Dict[str, float]) -> List[str]:
             "node",
             "-e",
             (
-                'import("./public/js/data/dialogue_pangean.js").then(async ({ VOICE_LINES_CATALOG }) => {'
+                'import("./public/js/data/dialogue_skerrant.js").then(async ({ VOICE_LINES_CATALOG }) => {'
                 '  const fs = await import("node:fs");'
                 '  fs.writeFileSync("public/assets/data/voice_lines.json", JSON.stringify(VOICE_LINES_CATALOG, null, 2) + "\\n", "utf8");'
                 "});"
@@ -1771,7 +1771,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 dur_changes = sync_slice_vo_durations(vo_pcm_durs)
 
         # 4. Refresh c45 parity & write v47 report
-        print("[4/4] Syncing durationSec in dialogue_pangean.js & voice_lines.json + writing v47 audit report...")
+        print("[4/4] Syncing durationSec in dialogue_skerrant.js & voice_lines.json + writing v47 audit report...")
         vlines_after = json.loads(VOICE_LINES_JSON.read_text(encoding="utf-8"))["voiceLines"]
         vo_after = {}
         for sp in V47_VERTICAL_SLICE_VO_SPECS:

@@ -15,7 +15,7 @@ import {
   CUTSCENES,
   formatGenerationalCard,
   selectThroneConfrontationCutscene
-} from '../data/dialogue_pangean.js';
+} from '../data/dialogue_skerrant.js';
 import { evaluateAndUnlockAchievements } from './achievements.js';
 import {
   DROWNED_BELLMAN_ITEM_IDS,

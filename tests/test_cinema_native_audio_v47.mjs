@@ -7,7 +7,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { CUTSCENES } from "../public/js/data/dialogue_pangean.js";
+import { CUTSCENES } from "../public/js/data/dialogue_skerrant.js";
 import { compileCutsceneForUI } from "../public/js/main.js";
 import {
   CANONICAL_CHAPTER_PLATES,

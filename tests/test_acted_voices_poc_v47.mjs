@@ -17,7 +17,7 @@ import {
   FOE_TAUNT_VOICE_IDS,
   VOICE_LINES,
   VOICE_LINES_CATALOG,
-} from "../public/js/data/dialogue_pangean.js";
+} from "../public/js/data/dialogue_skerrant.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -25,7 +25,7 @@ const FORGE_AUDIO_DIR = path.join(ROOT_DIR, "tools/forge_audio");
 const VO_DIR = path.join(ROOT_DIR, "public/assets/audio/vo");
 const SFX_DIR = path.join(ROOT_DIR, "public/assets/audio/sfx");
 const VOICE_LINES_JSON = path.join(ROOT_DIR, "public/assets/data/voice_lines.json");
-const DIALOGUE_JS_PATH = path.join(ROOT_DIR, "public/js/data/dialogue_pangean.js");
+const DIALOGUE_JS_PATH = path.join(ROOT_DIR, "public/js/data/dialogue_skerrant.js");
 const V47_REPORT_PATH = path.join(ROOT_DIR, "build/audits/v47_acted_voices_poc_report.json");
 
 const V47_SLICE_VO_IDS = [
@@ -185,7 +185,7 @@ test("3. v47 before-vs-after expressiveness telemetry, register contrast, and 1:
   const diskJson = JSON.parse(fs.readFileSync(VOICE_LINES_JSON, "utf8"));
   assert.deepEqual(diskJson, JSON.parse(JSON.stringify(VOICE_LINES_CATALOG)));
   const jsSize = fs.statSync(DIALOGUE_JS_PATH).size;
-  assert.ok(jsSize < 60_000, `dialogue_pangean.js grew unexpectedly large (${jsSize}B)`);
+  assert.ok(jsSize < 60_000, `dialogue_skerrant.js grew unexpectedly large (${jsSize}B)`);
 
   for (const vid of V47_SLICE_VO_IDS) {
     const spec = VOICE_LINES[vid];

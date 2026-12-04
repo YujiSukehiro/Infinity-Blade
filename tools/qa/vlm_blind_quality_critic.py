@@ -8,7 +8,7 @@ Audits all 11 canonical rendered master verification & showcase sheets (`285` in
   1. `build/previews/iter13_gold_reference_vs_live_4plates.png` (`4 x 2` = 8 cells + 4 Gold-vs-Live deltas)
   2. `build/previews/iter16_all_18_cutscenes_sheet.png`        (`6 x 3` = 18 cells)
   3. `build/previews/iter12_all_22_arenas_grid.png`            (`6 x 4` = 24 cells)
-  4. `build/previews/iter06_all_28_titans_roster.png`          (`7 x 4` = 28 cells)
+  4. `build/previews/iter06_all_28_foes_roster.png`          (`7 x 4` = 28 cells)
   5. `build/previews/iter17_hero_9armors_turntable.png`       (`3 x 9` = 27 cells)
   6–11. All 41 Helms, 54 Weapons + 29 Shields, 23 Rings + 8 Spells, 12 Signature Actions,
         4 Ebb Atmospheres, and Master 6-Pillar Showcase (`180` extended cells).
@@ -629,7 +629,7 @@ CORE_SHEET_SPECS = [
     },
     {
         "key": "all_28_foes",
-        "file": "iter06_all_28_titans_roster.png",
+        "file": "iter06_all_28_foes_roster.png",
         "fallbackFile": None,
         "cols": 7,
         "rows": 4,

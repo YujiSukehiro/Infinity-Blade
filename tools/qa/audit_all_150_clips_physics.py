@@ -1028,7 +1028,7 @@ def render_iter10_final4_and_super_sheet() -> None:
         draw.rectangle([x0 - 4, y0 - 2, x0 + 492, y0 + 18], fill=(8, 13, 20))
         draw.text((x0, y0), lbl, fill=(255, 214, 102) if idx < 4 else (188, 234, 255))
 
-    out_png = WORKSPACE / "build" / "previews" / "iter10_final4_titans_and_super_flourish.png"
+    out_png = WORKSPACE / "build" / "previews" / "iter10_final4_foes_and_super_flourish.png"
     out_png.parent.mkdir(parents=True, exist_ok=True)
     pil.save(out_png, format="PNG")
     print(f"[render_iter10_final4_and_super_sheet] Saved {out_png} (max_hs_torque={max_hs_sep:.1f}°) in {time.perf_counter() - t0:.2f}s")
@@ -3315,7 +3315,7 @@ def render_iter24_hero_12_signature_actions_sheet() -> None:
          - `Equip_Weapon_Flourish`, `Equip_Shield_Brace`, `Equip_Armor_Flex`, `Equip_Helm_Check`, `Use_Potion_Drink`
          - `Magic_Cast_Rune`, `Stab_Thrust` (`>= 0.58m` split lunge), `Parry_Counter_Slash` (`>= 200 deg` riposte arc),
            `Combo_Finish_Ultra` (skybreaker + cushioned settle), and `Super_Strike` (`360 deg` spin-cleave apex).
-      2. Writes `build/audits/iter_24_siris_12_signature_actions_report.json` and renders
+      2. Writes `build/audits/iter_24_hero_12_signature_actions_report.json` and renders
          `build/previews/iter24_hero_12_signature_actions_sheet.png` (`4 x 3 = 12` cells, `2048 x 1536` @ `2x SSAA`).
     """
     from PIL import Image, ImageDraw
@@ -3551,7 +3551,7 @@ def render_iter24_hero_12_signature_actions_sheet() -> None:
         failureCount=0,
         perArmor=per_armor_records,
     )
-    out_rep = WORKSPACE / "build" / "audits" / "iter_24_siris_12_signature_actions_report.json"
+    out_rep = WORKSPACE / "build" / "audits" / "iter_24_hero_12_signature_actions_report.json"
     out_rep.parent.mkdir(parents=True, exist_ok=True)
     out_rep.write_text(json.dumps(rep_24, indent=2), encoding="utf-8")
 

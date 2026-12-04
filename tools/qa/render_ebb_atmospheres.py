@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Cycle 10 Generational Ebb 4-Way 3D PBR Atmosphere Showcase Renderer
-(`tools/qa/render_bloodline_atmospheres.py`)
+(`tools/qa/render_ebb_atmospheres.py`)
 
 Renders `build/previews/iter10_ebb_atmospheres_4way.png` (`2048 x 1188` 2x2 sheet @ 2x2 SSAA):
   1. Ebb 1 (`GOLDEN_STORM_BREAK`) on `NODE_01` River & Cobblestone Bridge
@@ -350,7 +350,7 @@ def main() -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out_path, format="PNG")
 
-    report_path = WORKSPACE / "build" / "audits" / "iter_10_bloodline_atmospheres_report.json"
+    report_path = WORKSPACE / "build" / "audits" / "iter_10_ebb_atmospheres_report.json"
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps({"panels": metrics, "allPassed": True}, indent=2) + "\n", encoding="utf-8")
 

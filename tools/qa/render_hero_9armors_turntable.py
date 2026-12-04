@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Cycle 09 Canonical 9-Set Renn Full-Panoply 9x3 Studio Turntable Auditor
-(`tools/qa/render_siris_9armors_turntable.py`)
+(`tools/qa/render_hero_9armors_turntable.py`)
 
 Renders all 9 Renn Armors (`hero_arm_01..09.glb`, read-only), each equipped with its
 canonical lore-matched Helmet (`HeadMount`), Sword (`WeaponMountR`), Shield (`ShieldMountL`),
@@ -13,7 +13,7 @@ and Magic Ring (`ring_01_r` finger attachment + high-res corner studio inset) ac
 
 Outputs:
   - `build/previews/iter09_hero_9armors_turntable.png` (`1536 x 4608`, 9 rows x 3 cols of `512 x 512` @ `2x SSAA`)
-  - `build/audits/iter_09_siris_9armors_turntable_report.json`
+  - `build/audits/iter_09_hero_9armors_turntable_report.json`
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ EQUIP_DIR = WORKSPACE / "public" / "assets" / "models" / "equipment"
 PREVIEW_OUT = WORKSPACE / "build" / "previews" / "iter09_hero_9armors_turntable.png"
 PREVIEW_ITER15_OUT = WORKSPACE / "build" / "previews" / "iter15_hero_9armors_turntable.png"
 PREVIEW_ITER17_OUT = WORKSPACE / "build" / "previews" / "iter17_hero_9armors_turntable.png"
-REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_09_siris_9armors_turntable_report.json"
+REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_09_hero_9armors_turntable_report.json"
 
 # Canonical 9-Panoply Ebbsworn Progression Sets (Armor, Set Title, Helm, Weapon, Shield, Ring)
 CANONICAL_PANOPLIES = [

@@ -16,7 +16,7 @@ import {
   VOICE_LINES,
   VOICE_LINES_CATALOG,
   VOICE_PROFILES,
-} from "../public/js/data/dialogue_pangean.js";
+} from "../public/js/data/dialogue_skerrant.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");

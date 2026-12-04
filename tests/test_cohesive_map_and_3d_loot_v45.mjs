@@ -25,7 +25,7 @@ import {
 } from '../public/js/data/castle_graph.js';
 import { Vec3 } from '../public/js/engine/math.js';
 import { CAMERA_STATES, CameraChoreographer } from '../public/js/engine/camera_rails.js';
-import { completePrologueNormal } from '../public/js/game/bloodlines.js';
+import { completePrologueNormal } from '../public/js/game/ebbs.js';
 import { UIManager, UI_SCREENS } from '../public/js/ui/ui_manager.js';
 import { WebAudioMixer } from '../public/js/audio/webaudio_mixer.js';
 import { SaveSystem } from '../public/js/game/save_system.js';

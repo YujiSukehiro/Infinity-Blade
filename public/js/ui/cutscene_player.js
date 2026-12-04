@@ -1,6 +1,6 @@
 import {
 CUTSCENES,VOICE_LINES}
-from "../data/dialogue_pangean.js";
+from "../data/dialogue_skerrant.js";
 import {
 deviceAssetStore,resolveRelativeAssetUrl}
 from "../engine/device_asset_store.js";

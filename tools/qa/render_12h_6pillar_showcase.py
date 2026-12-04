@@ -158,7 +158,7 @@ def main() -> None:
     critic_rep = json.loads((AUDITS_DIR / "iter_17_visual_critic_report.json").read_text("utf-8"))
     clips_rep = json.loads((AUDITS_DIR / "iter_08_150_clips_physics_report.json").read_text("utf-8"))
     deform_rep = json.loads((AUDITS_DIR / "iter_08_9armors_extreme_poses_report.json").read_text("utf-8"))
-    atmo_rep = json.loads((AUDITS_DIR / "iter_26_bloodline_4atmospheres_report.json").read_text("utf-8"))
+    atmo_rep = json.loads((AUDITS_DIR / "iter_26_ebb_4atmospheres_report.json").read_text("utf-8"))
     modular_rep = json.loads((AUDITS_DIR / "iter_02_modular_matrix_report.json").read_text("utf-8"))
     icons_rep = json.loads((AUDITS_DIR / "iter_05_shop_icons_report.json").read_text("utf-8"))
 

@@ -40,7 +40,7 @@ import {
   VOICE_LINES,
   VOICE_PROFILES,
   formatGenerationalCard,
-} from '../public/js/data/dialogue_pangean.js';
+} from '../public/js/data/dialogue_skerrant.js';
 import { MAX_LOOT_UPPER_ROUTE } from '../public/js/data/castle_graph.js';
 import {
   ACHIEVEMENTS_DB,
@@ -1724,7 +1724,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
     MP_PLAYABLE_FOES,
     advanceToCastleNode,
     handlePlayerDeath,
-  } = await import('../public/js/game/bloodlines.js');
+  } = await import('../public/js/game/ebbs.js');
   const { DROWNED_BELLMAN_ITEM_IDS } = await import('../public/js/game/save_system.js');
   const { isItemUnlockedInStore } = await import('../public/js/data/items_db.js');
   const { getAvailableOutgoingLinks } = await import('../public/js/data/castle_graph.js');

@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { EbbGame, syncSaveSlotState } from '../public/js/main.js';
 import { buildThreeAssetFromGLBBuffer } from '../public/js/engine/renderer_pbr.js';
 import { CASTLE_NODES, resolveEntryVantageSpec } from '../public/js/data/castle_graph.js';
-import { completePrologueNormal } from '../public/js/game/bloodlines.js';
+import { completePrologueNormal } from '../public/js/game/ebbs.js';
 import { DIR, DIR_VECTORS } from '../public/js/combat/gestures.js';
 import { FIXED_DT } from '../public/js/combat/combat_fsm.js';
 import { UI_SCREENS } from '../public/js/ui/ui_manager.js';
