@@ -302,7 +302,12 @@ slot.characterXP=slot.currentLevelXP??slot.characterXP??0;
 slot.currentLevelXP=slot.characterXP;
 return totals;
 }
-function playBestClip(inst,candidates,opts={loop:true,speed:1.0,restart:true}){if(!inst)return false;
+export function playBestClip(inst,candidates,opts={loop:true,speed:1.0,restart:true}){if(!inst)return false;
+/* New-contract rigs (asset.extras.skinFixups): embedded exact name, then the shared library's exact name, then family
+   stand-ins among the model's own clips (GLTFInstance.resolveContractClipName). Shipped rigs keep the order below. */
+if(inst.parsed?.skinFixups&&typeof inst.resolveContractClipName==='function'){const exact=inst.resolveContractClipName(candidates);
+if(exact&&inst.playAnimation(exact,opts))return true;
+}
 const hasAnimMap=inst.animMap instanceof Map&&inst.animMap.size>0;
 if(hasAnimMap){for(const name of candidates){if(!name)continue;
 if(inst.animMap.has(name)&&inst.playAnimation(name,opts))return true;

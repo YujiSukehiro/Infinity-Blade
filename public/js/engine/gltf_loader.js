@@ -879,6 +879,30 @@ export class GLTFInstance {
     return null;
   }
 
+  /**
+   * New-contract rigs (asset.extras.skinFixups) answer a clip request in this order (docs/CHARACTER_PIPELINE_CONTRACT.md
+   * section 6.1): an embedded clip with one of the requested names, else the shared clip library's clip with exactly one
+   * of those names (retargeted, twist bones driven), and only then main.js playBestClip's same-family stand-ins.
+   * Returns the clip name to play, or null when neither the model nor the library has any requested name.
+   * Rigs without skinFixups never call this; they keep the shipped order.
+   */
+  resolveContractClipName(candidates) {
+    const names = [];
+    for (const c of candidates || []) {
+      if (typeof c !== "string" || !c) continue;
+      names.push(c);
+      const alt = c.replace("_Diag_", "_");
+      if (alt !== c) names.push(alt);
+    }
+    for (const n of names) if (this.nativeClipNames.has(n)) return n;
+    if (!this._sharedClipsSource) return null;
+    for (const n of names) {
+      if (this._retargetCache.has(n)) { if (this._retargetCache.get(n)) return n; continue; }
+      if (this._sharedClipsSource.animations.some((a) => a.name === n)) return n;
+    }
+    return null;
+  }
+
   getAnimationSourceTelemetry() {
     return {
       nativeEmbeddedCount: this.nativeClipNames.size,

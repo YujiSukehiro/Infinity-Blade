@@ -199,6 +199,17 @@ then, once two clips have been fetched from it, step 2 answers later requests wi
 only some of the slashes therefore telegraphs the wrong direction, and the 8-way parry reads wrongly. **Embed the
 full list.** The checker reports each required clip that would be substituted.
 
+**New-contract rigs** (those that declare `asset.extras.skinFixups`) use a stricter order, so a missing clip plays
+the right move instead of a wrong-direction stand-in:
+
+1. an embedded clip with one of the requested names (or its `_Diag_` / plain twin);
+2. otherwise the shared library's clip with exactly one of those names, retargeted with the twist bones driven
+   (`GLTFInstance.resolveContractClipName`; the renderer binds the library to these rigs even when they embed clips);
+3. only then the same-family stand-ins of step 2 above, then the alias chain.
+
+Rigs without `skinFixups` (every shipped model) keep the order above unchanged (`tests/test_clip_fallback_contract.mjs`).
+The checker still requires the full list embedded: the library's clips were authored on another body.
+
 Lookups also accept the `Slash_Diag_*` spelling for the four diagonals; embed the plain names.
 
 ### 6.2 Clip format
