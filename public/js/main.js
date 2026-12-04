@@ -204,7 +204,7 @@ const registryVideoFile=cid?MEDIA_REGISTRY.cutscenes[cid]?.video?.file:null;
 const videoUrl=cutsceneSpec.videoUrl||(registryVideoFile&&registryVideoFile!==`assets/video/cutscenes/${cid}.mp4`?registryVideoFile:null);
 return{id:cutsceneSpec.id,title:rawTitle||cutsceneSpec.id,musicTrack:cutsceneSpec.musicTrack||null,...(typeof cutsceneSpec.hasNativeVideoAudio==='boolean'?{hasNativeVideoAudio:cutsceneSpec.hasNativeVideoAudio}:{}),...(videoUrl?{videoUrl}:{}),lines:alignedLines,};
 }
-export const TITLE_SHOT=Object.freeze({heroPos:[0.75,0,0.8],heroFaces:[0.75,0,1.8],eye:[-0.45,1.3,3.75],target:[-0.45,1.1,-6.0],fovDeg:48});
+export const TITLE_SHOT=Object.freeze({heroPos:[1.75,0,0.6],heroFaces:[1.75,0,1.6],eye:[-0.45,1.3,3.75],target:[-0.45,1.1,-6.0],fovDeg:48});
 export const ARENA_MULTIPLAYER_FOES=MP_PLAYABLE_FOES;
 export {CAREER_STATS_STORAGE_PREFIX};
 export function normalizeCareerStats(raw=null,slot=null){const src=raw&&typeof raw==='object'?raw:{};
