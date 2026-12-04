@@ -29,6 +29,7 @@ import { advanceToCastleNode } from "../public/js/game/ebbs.js";
 import { FIXED_DT } from "../public/js/combat/combat_fsm.js";
 import { DIR, DIR_VECTORS } from "../public/js/combat/gestures.js";
 import { UI_SCREENS } from "../public/js/ui/ui_manager.js";
+import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -240,8 +241,8 @@ function createMockDOM(viewportW = 932, viewportH = 430) {
 /* -------------------------------------------------------------------------- */
 
 test("1. All 18 canonical cutscenes enroll in NATIVE_AUDIO_VIDEO_SCENES + CINEMA_AUDIO_TRANSITIONS with +faststart .m4a/.mp4 masters and 1:1 beat timing", () => {
-  assert.equal(ALL_18_CUTSCENE_IDS.length, 18);
-  assert.equal(NATIVE_AUDIO_VIDEO_SCENES.size, 18);
+  assert.equal(ALL_18_CUTSCENE_IDS.length, MEDIA_COUNTS.directedCutscenes);
+  assert.equal(NATIVE_AUDIO_VIDEO_SCENES.size, MEDIA_COUNTS.nativeAudioCutscenes);
 
   for (const sid of ALL_18_CUTSCENE_IDS) {
     assert.equal(NATIVE_AUDIO_VIDEO_SCENES.has(sid), true, `Missing ${sid} in NATIVE_AUDIO_VIDEO_SCENES`);

@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "_comment": "Copy to shotlist.json and replace every entry. Ids and prompts here are placeholders, not story content.",
+  "scenes": {
+    "cs_intro": {
+      "title": "Placeholder Scene",
+      "chapterTitle": "PLACEHOLDER CHAPTER",
+      "chapterSubtitle": "PLACEHOLDER SUBTITLE",
+      "nodeId": "NODE_01",
+      "musicTrack": "music_sample_01",
+      "trigger": {
+        "type": "MANUAL"
+      }
+    }
+  },
+  "entries": [
+    {
+      "id": "cs_intro_01",
+      "kind": "cutscene_shot",
+      "scene": "cs_intro",
+      "order": 1,
+      "tool": "Flow (Veo), 16:9, 720p, 8 s",
+      "title": "PLACEHOLDER: first shot of scene cs_intro",
+      "prompt": "REPLACE WITH THE VEO PROMPT FOR THIS SHOT. Describe subject, action, camera move, lighting, and the sound you want on the clip.",
+      "durationSec": 6.0,
+      "dest": "assets/video/cutscenes/cs_intro.mp4",
+      "subtitle": {
+        "s": "Speaker",
+        "e": "PLACEHOLDER subtitle shown during this shot."
+      },
+      "voiceLines": [
+        "vo_sample_01"
+      ]
+    },
+    {
+      "id": "cs_intro_02",
+      "kind": "cutscene_shot",
+      "scene": "cs_intro",
+      "order": 2,
+      "tool": "Flow (Veo), 16:9, 720p, 8 s",
+      "title": "PLACEHOLDER: second shot of scene cs_intro",
+      "prompt": "REPLACE WITH THE VEO PROMPT FOR THIS SHOT.",
+      "durationSec": 4.0,
+      "startSec": 0.5,
+      "audio": "native",
+      "dest": "assets/video/cutscenes/cs_intro.mp4"
+    },
+    {
+      "id": "vo_sample_01",
+      "kind": "vo",
+      "tool": "AI Studio speech generation",
+      "title": "PLACEHOLDER: one spoken line",
+      "prompt": "REPLACE WITH THE LINE TO SPEAK AND THE DELIVERY NOTES (voice, pace, emotion).",
+      "durationSec": 3.0,
+      "dest": "assets/audio/vo/vo_sample_01.m4a",
+      "speaker": "HERO_PILOT",
+      "speakerName": "Speaker",
+      "text": "PLACEHOLDER words as spoken.",
+      "subtitle": "",
+      "direction": "PLACEHOLDER delivery note.",
+      "scene": "cs_intro"
+    },
+    {
+      "id": "sfx_sample_01",
+      "kind": "sfx",
+      "tool": "Flow (Veo) clip, audio track only",
+      "title": "PLACEHOLDER: one sound effect",
+      "prompt": "REPLACE WITH A DESCRIPTION OF ONE ISOLATED SOUND, no music, no speech.",
+      "durationSec": 1.0,
+      "dest": "assets/audio/sfx/sfx_sample_01.m4a",
+      "mixer": {
+        "bus": "combat",
+        "priority": 0.8
+      }
+    },
+    {
+      "id": "music_sample_01",
+      "kind": "music",
+      "tool": "AI Studio music generation",
+      "title": "PLACEHOLDER: one looping music cue",
+      "prompt": "REPLACE WITH THE MUSIC PROMPT (genre, tempo, instrumentation, mood). Instrumental, no vocals.",
+      "durationSec": 30.0,
+      "loopCrossfadeSec": 1.5,
+      "dest": "assets/audio/music/music_sample_01.m4a",
+      "trackTitle": "Placeholder Cue",
+      "bpm": 90,
+      "loop": true
+    }
+  ]
+}

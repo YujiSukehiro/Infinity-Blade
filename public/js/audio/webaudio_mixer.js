@@ -20,6 +20,7 @@ resolveCharacterVocalProfile,
 resolvePlayerWeaponAudio,
 resolveFoeActionAudio,
 } from "./character_audio_profiles.js";
+import { buildMusicTrackTable, buildSfxManifestTable } from "../data/media_registry.js";
 export {
 ARCHETYPE_CUE_POOLS,
 BESPOKE_WEAPON_AND_FOE_FOLEY_CUES,
@@ -39,19 +40,8 @@ resolvePlayerWeaponAudio,
 resolveFoeActionAudio,
 resolveFoeVocalArchetype,
 };
-export const GAME_MUSIC_TRACKS = Object.freeze({
-track_01: { id: "track_01", title: "Two Hundred and Twelve", bpm: 72, loop: false, url: "assets/audio/music/track_01.m4a", baseHz: 73.42 },
-track_02: { id: "track_02", title: "Ebbs", bpm: 66, loop: true, url: "assets/audio/music/track_02.m4a", baseHz: 73.42 },
-track_03: { id: "track_03", title: "Guardian of the Gate", bpm: 118, loop: true, url: "assets/audio/music/track_03.m4a", baseHz: 82.41 },
-track_04: { id: "track_04", title: "Iron and Blood", bpm: 126, loop: true, url: "assets/audio/music/track_04.m4a", baseHz: 65.41 },
-track_05: { id: "track_05", title: "Stack", bpm: 60, loop: true, url: "assets/audio/music/track_05.m4a", baseHz: 110.0 },
-track_06: { id: "track_06", title: "The Blade Master", bpm: 134, loop: true, url: "assets/audio/music/track_06.m4a", baseHz: 92.50 },
-track_07: { id: "track_07", title: "Throat", bpm: 56, loop: true, url: "assets/audio/music/track_07.m4a", baseHz: 55.00 },
-track_08: { id: "track_08", title: "The Officers Below", bpm: 122, loop: true, url: "assets/audio/music/track_08.m4a", baseHz: 73.42 },
-track_09: { id: "track_09", title: "The Tower", bpm: 68, loop: true, url: "assets/audio/music/track_09.m4a", baseHz: 110.0 },
-track_10: { id: "track_10", title: "Shingle Reeve", bpm: 128, loop: true, url: "assets/audio/music/track_10.m4a", baseHz: 98.00 },
-track_11: { id: "track_11", title: "They'll Be Coming for You Now", bpm: 130, loop: true, url: "assets/audio/music/track_11.m4a", baseHz: 73.42 },
-});
+// Music tracks and SFX mixer rows come from assets/data/media_registry.json (`music`, `sfx`).
+export const GAME_MUSIC_TRACKS = Object.freeze(buildMusicTrackTable());
 export const SIDECHAIN_DUCK_GAIN = 0.78;
 export const SIDECHAIN_DUCK_DB = -2.2;
 export const SIDECHAIN_ATTACK_SEC = 0.008;
@@ -64,74 +54,7 @@ new Set([
 "shield_shatter",
 ])
 );
-export const GAME_SFX_MANIFEST = Object.freeze({
-slash_whoosh: { pitchVar: 0.03, priority: 0.85, kind: "whoosh", bus: "combat", sidechainDb: 0 },
-foe_whoosh_light: { pitchVar: 0.03, priority: 0.88, kind: "whoosh_light", bus: "combat", sidechainDb: 0 },
-foe_whoosh_heavy: { pitchVar: 0.03, priority: 0.90, kind: "whoosh_heavy", bus: "combat", sidechainDb: 0 },
-parry_clang: { pitchVar: 0.03, priority: 1.00, kind: "parry", bus: "combat", sidechainDb: 0 },
-parry_perfect_ring: { pitchVar: 0.025, priority: 1.00, kind: "parry", bus: "combat", sidechainDb: -2.2 },
-parry_break_chord: { pitchVar: 0.02, priority: 1.00, kind: "break_chord", bus: "combat", sidechainDb: -2.2 },
-clash_lock_tick: { pitchVar: 0.03, priority: 1.00, kind: "clash", bus: "combat", sidechainDb: 0 },
-shield_block_thud: { pitchVar: 0.03, priority: 0.92, kind: "block", bus: "combat", sidechainDb: 0 },
-shield_shatter: { pitchVar: 0.00, priority: 1.00, kind: "shatter", bus: "combat", sidechainDb: -2.2 },
-shield_raise: { pitchVar: 0.03, priority: 0.84, kind: "shield_raise", bus: "combat", sidechainDb: 0 },
-shield_release: { pitchVar: 0.03, priority: 0.78, kind: "shield_release", bus: "combat", sidechainDb: 0 },
-dodge_evade: { pitchVar: 0.03, priority: 0.85, kind: "dodge", bus: "combat", sidechainDb: 0 },
-hit_flesh_armor: { pitchVar: 0.03, priority: 0.90, kind: "hit", bus: "combat", sidechainDb: 0 },
-hit_huge: { pitchVar: 0.025, priority: 1.00, kind: "finisher_1", bus: "combat", sidechainDb: 0 },
-hit_mega: { pitchVar: 0.025, priority: 1.00, kind: "finisher_2", bus: "combat", sidechainDb: 0 },
-hit_ultra: { pitchVar: 0.02, priority: 1.00, kind: "finisher_3", bus: "combat", sidechainDb: -2.2 },
-stab_pierce: { pitchVar: 0.03, priority: 0.98, kind: "stab", bus: "combat", sidechainDb: 0 },
-super_ready: { pitchVar: 0.00, priority: 0.88, kind: "chime_high", bus: "combat", sidechainDb: 0 },
-super_burst: { pitchVar: 0.00, priority: 1.00, kind: "super_burst", bus: "combat", sidechainDb: 0 },
-magic_ready: { pitchVar: 0.00, priority: 0.86, kind: "chime_magic", bus: "combat", sidechainDb: 0 },
-magic_canvas_hum: { pitchVar: 0.02, priority: 0.85, kind: "magic_hum", bus: "combat", sidechainDb: 0 },
-magic_cast_fire: { pitchVar: 0.025, priority: 0.98, kind: "cast_fire", bus: "combat", sidechainDb: 0 },
-magic_cast_ice: { pitchVar: 0.025, priority: 0.98, kind: "cast_ice", bus: "combat", sidechainDb: 0 },
-magic_cast_shock: { pitchVar: 0.025, priority: 0.98, kind: "cast_shock", bus: "combat", sidechainDb: 0 },
-magic_cast_poison: { pitchVar: 0.025, priority: 0.98, kind: "cast_poison", bus: "combat", sidechainDb: 0 },
-magic_cast_light: { pitchVar: 0.025, priority: 0.98, kind: "cast_light", bus: "combat", sidechainDb: 0 },
-magic_cast_dark: { pitchVar: 0.025, priority: 0.98, kind: "cast_dark", bus: "combat", sidechainDb: 0 },
-magic_cast_heal: { pitchVar: 0.025, priority: 0.98, kind: "cast_heal", bus: "combat", sidechainDb: 0 },
-magic_cast_shield: { pitchVar: 0.025, priority: 0.98, kind: "cast_shield", bus: "combat", sidechainDb: 0 },
-magic_fizzle: { pitchVar: 0.00, priority: 0.75, kind: "fizzle", bus: "combat", sidechainDb: 0 },
-relic_blade_swing: { pitchVar: 0.03, priority: 0.90, kind: "eb_plasma", bus: "combat", sidechainDb: 0 },
-balloon_of_war_squeak: { pitchVar: 0.03, priority: 0.88, kind: "balloon", bus: "combat", sidechainDb: 0 },
-lady_finger_clack: { pitchVar: 0.03, priority: 0.88, kind: "bone_clack", bus: "combat", sidechainDb: 0 },
-touch_of_death_chime: { pitchVar: 0.03, priority: 0.88, kind: "dark_whisper", bus: "combat", sidechainDb: 0 },
-loot_gold: { pitchVar: 0.03, priority: 0.80, kind: "gold", bus: "world", sidechainDb: 0 },
-loot_chest: { pitchVar: 0.02, priority: 0.85, kind: "chest", bus: "world", sidechainDb: 0 },
-loot_potion: { pitchVar: 0.025, priority: 0.82, kind: "potion", bus: "world", sidechainDb: 0 },
-ui_tap: { pitchVar: 0.025, priority: 0.82, kind: "ui_tap", bus: "ui", sidechainDb: 0 },
-ui_back: { pitchVar: 0.025, priority: 0.82, kind: "ui_back", bus: "ui", sidechainDb: 0 },
-ui_tab_switch: { pitchVar: 0.025, priority: 0.82, kind: "ui_tab", bus: "ui", sidechainDb: 0 },
-ui_card_select: { pitchVar: 0.025, priority: 0.80, kind: "ui_card", bus: "ui", sidechainDb: 0 },
-ui_modal_open: { pitchVar: 0.02, priority: 0.86, kind: "ui_modal_open", bus: "ui", sidechainDb: 0 },
-ui_modal_close: { pitchVar: 0.02, priority: 0.85, kind: "ui_modal_close", bus: "ui", sidechainDb: 0 },
-ui_purchase_gold: { pitchVar: 0.025, priority: 0.92, kind: "gold", bus: "ui", sidechainDb: 0 },
-ui_equip: { pitchVar: 0.025, priority: 0.85, kind: "ui_equip", bus: "ui", sidechainDb: 0 },
-ui_equip_weapon: { pitchVar: 0.025, priority: 0.90, kind: "ui_equip_weapon", bus: "ui", sidechainDb: 0 },
-ui_equip_armor: { pitchVar: 0.025, priority: 0.89, kind: "ui_equip_armor", bus: "ui", sidechainDb: 0 },
-ui_equip_shield: { pitchVar: 0.025, priority: 0.89, kind: "ui_equip_shield", bus: "ui", sidechainDb: 0 },
-ui_equip_ring: { pitchVar: 0.025, priority: 0.89, kind: "ui_equip_ring", bus: "ui", sidechainDb: 0 },
-ui_stat_upgrade: { pitchVar: 0.02, priority: 0.94, kind: "mastered", bus: "ui", sidechainDb: 0 },
-ui_engage_duel: { pitchVar: 0.015, priority: 0.98, kind: "engage_duel", bus: "ui", sidechainDb: 0 },
-ui_mastered: { pitchVar: 0.00, priority: 0.96, kind: "mastered", bus: "ui", sidechainDb: 0 },
-...HEAVY_FOLEY_CUES,
-...BESPOKE_WEAPON_AND_FOE_FOLEY_CUES,
-...Object.fromEntries(
-Object.values(COMBAT_VOCALS_CATALOG).map((v) => [
-v.id,
-{
-pitchVar: v.pitchVar,
-priority: v.priority,
-kind: v.isTaunt ? "combat_taunt" : "combat_grunt",
-bus: "combat",
-sidechainDb: 0,
-},
-])
-),
-});
+export const GAME_SFX_MANIFEST = Object.freeze(buildSfxManifestTable());
 export function resolveEquipFoleyCue(categoryOrItem = "weapon") {
 const raw =
 categoryOrItem && typeof categoryOrItem === "object"

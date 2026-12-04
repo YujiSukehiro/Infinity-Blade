@@ -15,6 +15,7 @@ import {
   NATIVE_AUDIO_VIDEO_SCENES,
   hasNativeCinemaAudio,
 } from "../public/js/ui/cutscene_player.js";
+import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
 
 class MockMediaNode {
   constructor(tag, doc, { rejectUnmutedPlay = false } = {}) {
@@ -197,7 +198,7 @@ function createTestEnv({ rejectUnmutedPlay = false, audioOpts = {} } = {}) {
 }
 
 test("1. NATIVE_AUDIO_VIDEO_SCENES allowlist covers all 18 canonical cutscenes and honors explicit hasNativeVideoAudio overrides", () => {
-  assert.equal(NATIVE_AUDIO_VIDEO_SCENES.size, 18);
+  assert.equal(NATIVE_AUDIO_VIDEO_SCENES.size, MEDIA_COUNTS.nativeAudioCutscenes);
   assert.deepEqual([...NATIVE_AUDIO_VIDEO_SCENES].sort(), Object.keys(CANONICAL_CHAPTER_PLATES).sort());
   assert.equal(hasNativeCinemaAudio("SCENE_01_FALSE_LIGHT"), true);
   assert.equal(hasNativeCinemaAudio("SCENE_01"), true);

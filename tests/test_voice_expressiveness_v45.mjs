@@ -17,6 +17,7 @@ import {
   VOICE_LINES_CATALOG,
   VOICE_PROFILES,
 } from "../public/js/data/dialogue_skerrant.js";
+import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -63,7 +64,7 @@ test("1. Expressive v45 neural weight checkpoints, pure-neural zero-oscillator h
   const mixer = new WebAudioMixer();
   assert.equal(mixer.zoneConvolver, null, "WebAudioMixer.zoneConvolver must remain null");
 
-  assert.equal(Object.keys(GAME_SFX_MANIFEST).length, 112);
+  assert.equal(Object.keys(GAME_SFX_MANIFEST).length, MEDIA_COUNTS.sfx);
   for (const [cueId, spec] of Object.entries(GAME_SFX_MANIFEST)) {
     assert.ok(
       spec.pitchVar >= 0 && spec.pitchVar <= 0.035,
@@ -154,8 +155,8 @@ test("3. VOICE_LINES <-> voice_lines.json 1:1 parity & >= 0.28s cutscene VO tail
   const diskCatalog = JSON.parse(fs.readFileSync(VOICE_LINES_JSON, "utf8"));
   assert.deepEqual(diskCatalog, JSON.parse(JSON.stringify(VOICE_LINES_CATALOG)));
   assert.equal(Object.keys(VOICE_PROFILES).length, 9);
-  assert.equal(Object.keys(VOICE_LINES).length, 33);
-  assert.equal(Object.keys(CUTSCENES).length, 18);
+  assert.equal(Object.keys(VOICE_LINES).length, MEDIA_COUNTS.voiceLines);
+  assert.equal(Object.keys(CUTSCENES).length, MEDIA_COUNTS.cutscenes);
 
   const report = JSON.parse(fs.readFileSync(C45_REPORT_PATH, "utf8"));
   for (const [vid, spec] of Object.entries(VOICE_LINES)) {

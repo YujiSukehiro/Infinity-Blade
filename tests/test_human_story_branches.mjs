@@ -69,6 +69,7 @@ import {
   isHologramContinentLatLon,
   resolveCanonicalCutsceneId,
 } from '../public/js/game/cutscene_director.js';
+import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -906,8 +907,8 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tal
 
 test('Cycle 09 CutsceneDirector 3D Stage Props (wpn_43 Pedestal/Fallen, SCENE_07A Tide Door Beam, SCENE_08C far coast light) & 18-Cutscene Storyboard', async () => {
   // 1) Verify all 18 canonical cutscenes (`SCENE_01..08C`) are covered 1:1 in `CUTSCENE_STORYBOARD_SPECS`
-  assert.equal(ALL_18_CUTSCENE_IDS.length, 18);
-  assert.equal(CUTSCENE_STORYBOARD_SPECS.length, 18);
+  assert.equal(ALL_18_CUTSCENE_IDS.length, MEDIA_COUNTS.directedCutscenes);
+  assert.equal(CUTSCENE_STORYBOARD_SPECS.length, MEDIA_COUNTS.directedCutscenes);
   assert.deepEqual(ALL_18_CUTSCENE_IDS, Object.keys(CUTSCENES));
 
   for (const spec of CUTSCENE_STORYBOARD_SPECS) {
@@ -1310,7 +1311,7 @@ test('Cycle 13 Full 18-Cutscene / 57-Beat Continuous 60 Hz Stepping: Smoothstep 
 
   // Verify global 18-Cutscene / 57-Beat coverage & iconic speaker acting hooks!
   assert.equal(visitedBeatKeys.size, TOTAL_CANONICAL_CUTSCENE_BEATS, 'Must step & verify all 57/57 canonical cutscene beats');
-  assert.equal(actingEvents.length, 57, `Expected 57 beat-acting transition events, got ${actingEvents.length}`);
+  assert.equal(actingEvents.length, MEDIA_COUNTS.directedCutsceneBeats, `Expected 57 beat-acting transition events, got ${actingEvents.length}`);
   assert.ok(totalFramesStepped > 9_000, `Expected >9,000 60 Hz frames across all 18 cutscenes, got ${totalFramesStepped}`);
   assert.ok(heroPlayedClips.length >= 57 && foePlayedClips.length >= 57);
   assert.ok(disposedThreeGeoms >= 20 && disposedThreeMats >= 20);
@@ -1589,14 +1590,14 @@ test('Cycle 18 Complete 33/33 Skerrant Voiceover Beat Mapping, .m4a Binary Parit
 
   // 1) Audit all 33/33 canonical Skerrant voice lines across `VOICE_LINES`, `voice_lines.json`, and `.m4a` disk binaries!
   const audit = auditAll33VoiceLinesCatalog(voiceLinesJson);
-  assert.equal(audit.totalVoiceLines, 33, 'Expected exact 33 canonical Skerrant voiceover lines');
+  assert.equal(audit.totalVoiceLines, MEDIA_COUNTS.voiceLines, 'Expected exact 33 canonical Skerrant voiceover lines');
   assert.equal(audit.cutsceneVoicedBeats, 29, 'Expected 29 voiced cutscene dialogue beats across SCENE_01..08C');
   assert.equal(audit.combatTauntVoiceLines, 4, 'Expected 4 pre-combat Wrecker Skerrant taunts (vo_04..vo_07)');
-  assert.equal(audit.cutsceneVoicedBeats + audit.combatTauntVoiceLines, 33);
+  assert.equal(audit.cutsceneVoicedBeats + audit.combatTauntVoiceLines, MEDIA_COUNTS.voiceLines);
   assert.equal(audit.unmappedCount, 0, `Expected 0 unmapped voice lines, got: ${audit.unmappedIds.join(', ')}`);
 
   const jsonIds = Object.keys(voiceLinesJson.voiceLines || {});
-  assert.equal(jsonIds.length, 33, 'voice_lines.json must define all 33 voice lines');
+  assert.equal(jsonIds.length, MEDIA_COUNTS.voiceLines, 'voice_lines.json must define all 33 voice lines');
 
   let conversationalEnglishCount = 0;
   for (const entry of audit.entries) {
@@ -1696,7 +1697,7 @@ test('Cycle 18 Complete 33/33 Skerrant Voiceover Beat Mapping, .m4a Binary Parit
     assert.equal(mockDuckingState, false, `Combat taunt ${tauntId} release() must restore 1.0x gain`);
   }
 
-  assert.equal(new Set(playedVoiceIds).size, 33, 'All 33/33 canonical Skerrant VO lines must trigger cleanly');
+  assert.equal(new Set(playedVoiceIds).size, MEDIA_COUNTS.voiceLines, 'All 33/33 canonical Skerrant VO lines must trigger cleanly');
   assert.deepEqual([...new Set(playedVoiceIds)].sort(), Object.keys(VOICE_LINES).sort());
 
   // 4) Mid-Voiced-Beat Skip / `disposeScene()` Interrupt Gate: must immediately stop VO & release ducking!
@@ -1733,7 +1734,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
     fs.readFileSync(path.join(ROOT_DIR, 'public/assets/data/voice_lines.json'), 'utf8')
   );
   const voiceCatalogMap = voiceLinesJson.voiceLines || {};
-  assert.equal(Object.keys(voiceCatalogMap).length, 33);
+  assert.equal(Object.keys(voiceCatalogMap).length, MEDIA_COUNTS.voiceLines);
 
   const experiencedCutscenes = new Set();
   const experiencedVoiceLines = new Set();
@@ -2234,12 +2235,12 @@ test('11. Cycle 27 Complete 33-VO Skerrant Lexicon Consistency, Zero-Overlapping
 
   const voIds = Object.keys(VOICE_LINES);
   const jsonVoIds = Object.keys(voiceLinesJson.voiceLines || {});
-  assert.equal(voIds.length, 33, 'Expected exact 33 Skerrant VO lines in VOICE_LINES');
-  assert.equal(jsonVoIds.length, 33, 'Expected exact 33 Skerrant VO lines in voice_lines.json');
+  assert.equal(voIds.length, MEDIA_COUNTS.voiceLines, 'Expected exact 33 Skerrant VO lines in VOICE_LINES');
+  assert.equal(jsonVoIds.length, MEDIA_COUNTS.voiceLines, 'Expected exact 33 Skerrant VO lines in voice_lines.json');
   assert.deepEqual([...jsonVoIds].sort(), [...voIds].sort(), 'voice_lines.json keys must match VOICE_LINES 1:1');
 
   const catalogAudit = auditAll33VoiceLinesCatalog(voiceLinesJson);
-  assert.equal(catalogAudit.totalVoiceLines, 33);
+  assert.equal(catalogAudit.totalVoiceLines, MEDIA_COUNTS.voiceLines);
   assert.equal(catalogAudit.unmappedCount, 0);
   const displaySubtitleById = new Map(catalogAudit.entries.map((e) => [e.id, e.displaySubtitle]));
 
@@ -2484,7 +2485,7 @@ test('11. Cycle 27 Complete 33-VO Skerrant Lexicon Consistency, Zero-Overlapping
   let totalMultiLineCutscenes = 0;
   let maxObservedBeatBoundaryDeltaSec = -Infinity;
 
-  assert.equal(ALL_18_CUTSCENE_IDS.length, 18, 'Must audit all 18 canonical cutscenes');
+  assert.equal(ALL_18_CUTSCENE_IDS.length, MEDIA_COUNTS.directedCutscenes, 'Must audit all 18 canonical cutscenes');
 
   for (const sceneId of ALL_18_CUTSCENE_IDS) {
     const timeline = compileCutsceneBeatTimeline(sceneId);

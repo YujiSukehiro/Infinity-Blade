@@ -20,6 +20,12 @@
 
 import { CASTLE_NODES } from '../data/castle_graph.js';
 import { CUTSCENES, FOE_TAUNT_VOICE_IDS, VOICE_LINES } from '../data/dialogue_skerrant.js';
+import {
+  MEDIA_REGISTRY,
+  countDirectedCutsceneBeats,
+  getAllCutsceneIds,
+  getDirectedCutsceneIds,
+} from '../data/media_registry.js';
 import { Quat, Vec3 } from '../engine/math.js';
 import {
   NATIVE_AUDIO_VIDEO_SCENES,
@@ -36,26 +42,11 @@ export {
   configureVeoCinemaScene,
 };
 
-export const ALL_18_CUTSCENE_IDS = Object.freeze([
-  'SCENE_01_FALSE_LIGHT',
-  'SCENE_01B_BOARDING',
-  'SCENE_02_FIRST_EBB',
-  'SCENE_03_THE_FLOOD',
-  'SCENE_04A_LANTERN_FIRST',
-  'SCENE_04B_LANTERN_NEW_KEEPER',
-  'SCENE_04C_BLEACHED',
-  'SCENE_05_THE_LENS',
-  'SCENE_05A_ENDING_TEND',
-  'SCENE_05B_BREAK_PHASE_2',
-  'SCENE_06_ENDING_BREAK',
-  'SCENE_07A_TIDE_DOOR',
-  'SCENE_07B_TALLYWIFE',
-  'SCENE_07C_WINDLASS',
-  'SCENE_07D_BRINER',
-  'SCENE_08A_BELLMAN',
-  'SCENE_08B_THE_ROOT',
-  'SCENE_08C_DAWN_CAUSEWAY',
-]);
+// Built from assets/data/media_registry.json. ALL_18_CUTSCENE_IDS: the directed story scenes (`cutsceneOrder`,
+// full 3D staging, audited below). ALL_CUTSCENE_IDS: those plus every other registered cutscene (video scenes
+// added by tools/google_import/ingest.py), which play through the same player without 3D staging data.
+export const ALL_18_CUTSCENE_IDS = Object.freeze(getDirectedCutsceneIds());
+export const ALL_CUTSCENE_IDS = Object.freeze(getAllCutsceneIds());
 
 function eulerXYZToQuat(rx = 0, ry = 0, rz = 0) {
   const qx = Quat.setAxisAngle(Quat.create(), [1, 0, 0], rx);
@@ -71,7 +62,7 @@ export function smoothstep01(t) {
 }
 
 const HERO_SPEAKER_PROFILES = new Set(['HERO_PILOT', 'WREN_MATE']);
-export const TOTAL_CANONICAL_CUTSCENE_BEATS = 57;
+export const TOTAL_CANONICAL_CUTSCENE_BEATS = countDirectedCutsceneBeats();
 export const MIN_VO_TAIL_MARGIN_SEC = 0.38;
 
 export const KEEPER_BLADE_SKYWARD_FALLBACKS = Object.freeze([
@@ -930,7 +921,7 @@ export function resolveCanonicalCutsceneId(sceneIdOrSpec) {
   if (CUTSCENES[rawId]) return rawId;
   if (PREFIX_ALIASES[rawId]) return PREFIX_ALIASES[rawId];
   if (rawId === 'SCENE_VOW') return 'SCENE_02_FIRST_EBB';
-  const matched = ALL_18_CUTSCENE_IDS.find((id) => id.startsWith(rawId));
+  const matched = ALL_CUTSCENE_IDS.find((id) => id.startsWith(rawId));
   return matched || rawId;
 }
 
@@ -938,8 +929,8 @@ export const CINEMA_VIDEO_BASE_DIR = 'assets/video/cutscenes';
 
 export function resolveCinemaCutsceneVideoPath(sceneIdOrSpec) {
   const canonicalId = resolveCanonicalCutsceneId(sceneIdOrSpec);
-  if (!ALL_18_CUTSCENE_IDS.includes(canonicalId)) return null;
-  return `${CINEMA_VIDEO_BASE_DIR}/${canonicalId}.mp4`;
+  if (!ALL_CUTSCENE_IDS.includes(canonicalId)) return null;
+  return MEDIA_REGISTRY.cutscenes[canonicalId]?.video?.file || `${CINEMA_VIDEO_BASE_DIR}/${canonicalId}.mp4`;
 }
 
 export function compileCinemaVideoBeatSchedule(sceneIdOrSpec) {

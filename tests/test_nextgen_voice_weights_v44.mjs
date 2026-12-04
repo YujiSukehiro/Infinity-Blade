@@ -14,6 +14,7 @@ import {
   resolveCharacterVocalProfile,
 } from "../public/js/audio/character_audio_profiles.js";
 import { GAME_SFX_MANIFEST } from "../public/js/audio/webaudio_mixer.js";
+import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -28,7 +29,7 @@ test("1. Next-Gen v44 pipeline metadata, 9 curated actor voice directories, and 
   assert.deepEqual(NEXTGEN_VOICE_PIPELINE_V44.supportedEngines, ["chatterbox", "qwen3_tts", "csm", "kokoro"]);
   assert.equal(NEXTGEN_VOICE_PIPELINE_V44.gruntEngine, "tangoflux-v44-lora");
   assert.equal(Object.keys(COMBAT_VOCALS_CATALOG).length, 44);
-  assert.equal(Object.keys(GAME_SFX_MANIFEST).length, 112);
+  assert.equal(Object.keys(GAME_SFX_MANIFEST).length, MEDIA_COUNTS.sfx);
 
   const requiredRoleDirs = [
     "hero",
@@ -52,7 +53,7 @@ test("1. Next-Gen v44 pipeline metadata, 9 curated actor voice directories, and 
 
   const voiceCatalog = JSON.parse(fs.readFileSync(VOICE_LINES_JSON, "utf8"));
   const voIds = Object.keys(voiceCatalog.voiceLines);
-  assert.equal(voIds.length, 33, "Expected exact 33 English campaign VO lines");
+  assert.equal(voIds.length, MEDIA_COUNTS.voiceLines, "Expected exact 33 English campaign VO lines");
   for (const vid of voIds) {
     const voFile = path.join(VO_DIR, `${vid}.m4a`);
     assert.ok(fs.existsSync(voFile), `Missing campaign VO file: ${vid}.m4a`);

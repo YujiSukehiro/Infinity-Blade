@@ -18,6 +18,7 @@ import {
   VOICE_LINES,
   VOICE_LINES_CATALOG,
 } from "../public/js/data/dialogue_skerrant.js";
+import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -143,8 +144,8 @@ test("3. Veo 3.1 Soundstage SFX, Combat Vocals, Campaign VO & Music Stems meet t
   // Exact JS <-> JSON parity & cold-boot shell size budget preserved
   const diskJson = JSON.parse(fs.readFileSync(VOICE_LINES_JSON, "utf8"));
   assert.deepEqual(diskJson, JSON.parse(JSON.stringify(VOICE_LINES_CATALOG)));
-  assert.equal(Object.keys(VOICE_LINES).length, 33);
-  assert.equal(Object.keys(CUTSCENES).length, 18);
+  assert.equal(Object.keys(VOICE_LINES).length, MEDIA_COUNTS.voiceLines);
+  assert.equal(Object.keys(CUTSCENES).length, MEDIA_COUNTS.cutscenes);
   assert.equal(Object.keys(COMBAT_VOCALS_CATALOG).length, 44);
   assert.ok(fs.statSync(DIALOGUE_JS_PATH).size < 60_000, "dialogue_skerrant.js exceeded cold-boot budget");
 });

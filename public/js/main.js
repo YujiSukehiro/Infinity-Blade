@@ -12,6 +12,7 @@ import {getFoeById,STAB_SOCKETS} from './data/enemies_db.js';
 import {ATTACK_CHAINS} from './combat/enemy_ai.js';
 import {CASTLE_NODES,POI_CATEGORIES,buildGuidedPoiWalkPlan,evaluateCatmullRom3D,getAvailableOutgoingLinks,getNodeVantageWaypoints,getSkeletonKeyCount,resolveEntryVantageSpec,} from './data/castle_graph.js';
 import {CUTSCENES,VOICE_LINES,formatGenerationalCard,selectThroneConfrontationCutscene} from './data/dialogue_skerrant.js';
+import {MEDIA_REGISTRY,findTriggeredCutsceneIds} from './data/media_registry.js';
 import {ALL_ACHIEVEMENT_IDS,ACHIEVEMENTS_DB,evaluateAndUnlockAchievements,} from './game/achievements.js';
 import {SaveSystem,STARTER_LOADOUT,PROLOGUE_LOADOUT,CAREER_STATS_STORAGE_PREFIX,migrateLegacyIdentityTokens} from './game/save_system.js';
 import {beginCastleRun,completePrologueNormal,triggerSpringTideFromPrologue,restartEbbOne,computeNodeEncounterSpec,advanceToCastleNode,collectWorldPickup,openCastleChest,activateTideDoorInDungeon,recordNodeVictory,handlePlayerDeath,resolveKeeperMidFightChoice,completeKeeperVictory,completeRootVaultVictory,continueCurrentCycleAfterCantor,startNewGamePlus as startEbbNewGamePlus,SurvivorArenaSession,MultiplayerArenaMatch,ARENA_PLAYABLE_FOES,MP_PLAYABLE_FOES,} from './game/ebbs.js';
@@ -198,7 +199,9 @@ const allowNative=hasNativeCinemaAudio(cutsceneSpec);
 const alignedLines=cid
 ?buildVeoAlignedLines(lines,cid,Boolean(cutsceneSpec.preserveLineDurations),allowNative).map((l)=>l.voiceId&&VOICE_LINES[l.voiceId]?{...l,durationSec:Math.max(l.durationSec,VOICE_LINES[l.voiceId].durationSec)}:l)
 :lines;
-return{id:cutsceneSpec.id,title:rawTitle||cutsceneSpec.id,musicTrack:cutsceneSpec.musicTrack||null,...(typeof cutsceneSpec.hasNativeVideoAudio==='boolean'?{hasNativeVideoAudio:cutsceneSpec.hasNativeVideoAudio}:{}),lines:alignedLines,};
+const registryVideoFile=cid?MEDIA_REGISTRY.cutscenes[cid]?.video?.file:null;
+const videoUrl=cutsceneSpec.videoUrl||(registryVideoFile&&registryVideoFile!==`assets/video/cutscenes/${cid}.mp4`?registryVideoFile:null);
+return{id:cutsceneSpec.id,title:rawTitle||cutsceneSpec.id,musicTrack:cutsceneSpec.musicTrack||null,...(typeof cutsceneSpec.hasNativeVideoAudio==='boolean'?{hasNativeVideoAudio:cutsceneSpec.hasNativeVideoAudio}:{}),...(videoUrl?{videoUrl}:{}),lines:alignedLines,};
 }
 export const ARENA_MULTIPLAYER_FOES=MP_PLAYABLE_FOES;
 export {CAREER_STATS_STORAGE_PREFIX};
@@ -2009,6 +2012,24 @@ jobs.push(this._prewarmCutsceneMedia('SCENE_08C_DAWN_CAUSEWAY'));
 }
 return Promise.all(jobs);
 }
+_nextRegistryTriggeredCutscene(triggerType,nodeId,onceHolder=null){const played=onceHolder?(onceHolder._registryCutscenesPlayed||(onceHolder._registryCutscenesPlayed=new Set())):null;
+for(const id of findTriggeredCutsceneIds(triggerType,nodeId)){if(played?.has(id))continue;
+const spec=CUTSCENES[id];
+if(!spec)continue;
+const trig=MEDIA_REGISTRY.cutscenes[id]?.trigger||{};
+if(trig.once!==false&&this._registryCutscenesSeenThisSession?.has(id))continue;
+played?.add(id);
+(this._registryCutscenesSeenThisSession||(this._registryCutscenesSeenThisSession=new Set())).add(id);
+return spec;
+}
+return null;
+}
+playCutsceneById(cutsceneId,onComplete=null){const cid=resolveCinemaVideoSceneId(cutsceneId)||String(cutsceneId||'').trim();
+const spec=CUTSCENES[cid];
+if(!spec)return false;
+this.playCutscene(spec,onComplete);
+return true;
+}
 playCutscene(cutsceneSpec,onComplete,cameraShot=null){this._closeAchievementsModal();
 this.phase='CUTSCENE';
 if(this.sceneActors.hero){this.sceneActors.hero.visible=true;
@@ -2568,6 +2589,12 @@ this.playCutscene(CUTSCENES.SCENE_01_FALSE_LIGHT,async()=>{await this.engageCurr
 },{eye:[0.22,1.50,1.58],target:[0.0,1.46,-0.32],fov:36.0,}
 );
 return null;
+}
+if(!skipIntro){const pendingRegistryScene=this._nextRegistryTriggeredCutscene('PRE_FIGHT',nodeId,encSpec);
+if(pendingRegistryScene){this.playCutscene(pendingRegistryScene,()=>{this.engageCurrentEncounter({skipIntro:false,preserveAllState});
+});
+return null;
+}
 }
 if(!skipIntro&&encSpec.preFightCutscene&&!encSpec._cutscenePlayed){encSpec._cutscenePlayed=true;
 this.playCutscene(encSpec.preFightCutscene,()=>{this.engageCurrentEncounter({skipIntro:true,preserveAllState});

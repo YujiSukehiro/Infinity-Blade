@@ -23,6 +23,7 @@ import {
 } from "../public/js/audio/webaudio_mixer.js";
 import { ALL_ITEMS } from "../public/js/data/items_db.js";
 import { FOES_DB } from "../public/js/data/enemies_db.js";
+import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -93,7 +94,7 @@ test("1. Cycle 41 Pure Direct WebAudioMixer: zoneConvolver === null, gentle 0.78
 });
 
 test("2. Distinct Weapon Classes, Elemental Overlays & Wrecker Archetypes resolve to distinct neural .m4a files on disk", () => {
-  assert.equal(Object.keys(GAME_SFX_MANIFEST).length, 112, "Expected exact 112 SFX cues in GAME_SFX_MANIFEST");
+  assert.equal(Object.keys(GAME_SFX_MANIFEST).length, MEDIA_COUNTS.sfx, "Expected exact 112 SFX cues in GAME_SFX_MANIFEST");
   assert.equal(Object.keys(COMBAT_VOCALS_CATALOG).length, 44, "Expected exact 44 combat vocal cues");
 
   for (const cueId of Object.keys(BESPOKE_WEAPON_AND_FOE_FOLEY_CUES)) {

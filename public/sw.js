@@ -94,6 +94,7 @@ const CORE_SHELL_ASSETS = [
   "./js/data/dialogue_skerrant.js",
   "./js/data/enemies_db.js",
   "./js/data/items_db.js",
+  "./js/data/media_registry.js",
   "./js/data/spells_db.js",
   "./js/engine/camera_rails.js",
   "./js/engine/device_asset_store.js",
@@ -139,6 +140,7 @@ const CORE_SHELL_ASSETS = [
   "./assets/data/enemies_catalog.json",
   "./assets/data/castle_nodes.json",
   "./assets/data/voice_lines.json",
+  "./assets/data/media_registry.json",
 ];
 
 const IMMUTABLE_BINARY_EXT_RE = /\.(glb|webp|png|jpg|jpeg|m4a|mp4|wav)$/i;

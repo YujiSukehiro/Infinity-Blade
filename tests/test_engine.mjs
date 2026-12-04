@@ -55,6 +55,7 @@ import {
   resolveThreeMountObject,
   upgradeToPhysicalMaterial,
 } from "../public/js/engine/renderer_pbr.js";
+import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORKSPACE = path.resolve(__dirname, "..");
@@ -3480,7 +3481,7 @@ test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -
   } = await import("../public/js/audio/sound_engine.js");
 
   // 1) Verify exact 112 SFX manifest cues & 44 combat vocals including FERAL_ASSASSIN + EXO_MECH
-  assert.equal(Object.keys(GAME_SFX_MANIFEST).length, 112, "Expected 112 canonical SFX manifest entries");
+  assert.equal(Object.keys(GAME_SFX_MANIFEST).length, MEDIA_COUNTS.sfx, "Expected 112 canonical SFX manifest entries");
   assert.equal(Object.keys(COMBAT_VOCALS_CATALOG).length, 44, "Expected 44 combat vocal entries");
   assert.equal(resolveFoeVocalArchetype({ foeId: "foe_21", rigClass: "RIG_C_DUAL" }), FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN);
   assert.equal(resolveFoeVocalArchetype({ name: "Shadow Assassin" }), FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN);

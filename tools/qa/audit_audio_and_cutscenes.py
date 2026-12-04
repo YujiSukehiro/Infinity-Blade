@@ -55,11 +55,15 @@ CASTLE_NODES_JSON = WORKSPACE / "public" / "assets" / "data" / "castle_nodes.jso
 SHARED_CLIPS_GLB = WORKSPACE / "public" / "assets" / "models" / "characters" / "forge_shared_clips.glb"
 REPORT_PATH = WORKSPACE / "build" / "audits" / "iter_06_audio_and_cutscenes_report.json"
 
+MEDIA_REGISTRY_JSON = WORKSPACE / "public" / "assets" / "data" / "media_registry.json"
+# Expected file counts follow the media registry (the list the game itself loads), not literals.
+_MEDIA_REGISTRY = json.loads(MEDIA_REGISTRY_JSON.read_text(encoding="utf-8"))
 EXPECTED_COUNTS = {
-    "vo": 33,
-    "sfx": 112,
-    "music": 11,
+    "vo": len(_MEDIA_REGISTRY["voiceLines"]),
+    "sfx": len(_MEDIA_REGISTRY["sfx"]),
+    "music": len(_MEDIA_REGISTRY["music"]),
 }
+EXPECTED_CUTSCENE_COUNT = len(_MEDIA_REGISTRY["cutscenes"])
 
 # Cycle 22 + Cycle 41 Pure-Neural Mastering & Anti-Screech Thresholds across ALL 143 .m4a files (33 VO + 99 SFX + 11 Music)
 MAX_ABS_SAMPLE_CEILING = 0.985
@@ -445,8 +449,8 @@ def run_audit() -> tuple[dict, list[str]]:
     dialogue_beats = 0
     cutscene_summaries = []
 
-    if len(cutscenes) != 18:
-        all_errors.append(f"CUTSCENES: expected 18 cutscenes, found {len(cutscenes)}")
+    if len(cutscenes) != EXPECTED_CUTSCENE_COUNT:
+        all_errors.append(f"CUTSCENES: expected {EXPECTED_CUTSCENE_COUNT} cutscenes, found {len(cutscenes)}")
 
     for sid, sc in cutscenes.items():
         ch_title = sc.get("chapterTitle", "")
@@ -668,7 +672,7 @@ def main() -> int:
         f"(VO={report['countsByCategory']['vo']} activeRMS=[{min(vo_rms):.1f}..{max(vo_rms):.1f} dBFS], "
         f"SFX={report['countsByCategory']['sfx']} RMS=[{min(sfx_rms):.1f}..{max(sfx_rms):.1f} dBFS], "
         f"MUSIC={report['countsByCategory']['music']} RMS=[{min(mus_rms):.1f}..{max(mus_rms):.1f} dBFS]) | "
-        f"cutscenes={report['totalCutscenesAudited']}/18 beats={report['totalBeatsAudited']} "
+        f"cutscenes={report['totalCutscenesAudited']}/{EXPECTED_CUTSCENE_COUNT} beats={report['totalBeatsAudited']} "
         f"(playable={report['playableBeatsAudited']}, dialogue={report['dialogueBeatsAudited']}) | "
         f"errors={report['errorCount']} ({report['elapsedSec']}s)"
     )

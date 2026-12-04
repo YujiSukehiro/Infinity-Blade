@@ -34,6 +34,7 @@ import { ALL_ITEMS, ARMORS, HOLIDAY_HELM_VARIANTS } from '../public/js/data/item
 import { FOES_DB } from '../public/js/data/enemies_db.js';
 import { CASTLE_NODES } from '../public/js/data/castle_graph.js';
 import { GAME_MUSIC_TRACKS, GAME_SFX_MANIFEST } from '../public/js/audio/webaudio_mixer.js';
+import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORKSPACE_ROOT = path.resolve(__dirname, '..');
@@ -352,8 +353,8 @@ test('2. All 156 Studio Shop Icons (.webp), 73 V2 PBR & Panorama Maps (.webp), T
 test('3. All 156 Mastered AAC .m4a Audio Files (11 OST + 112 SFX + 33 Skerrant VO) match manifests and are non-silent', () => {
   const musicIds = Object.keys(GAME_MUSIC_TRACKS);
   const sfxIds = Object.keys(GAME_SFX_MANIFEST);
-  assert.equal(musicIds.length, 11);
-  assert.equal(sfxIds.length, 112);
+  assert.equal(musicIds.length, MEDIA_COUNTS.music);
+  assert.equal(sfxIds.length, MEDIA_COUNTS.sfx);
 
   for (const id of musicIds) {
     assertValidM4A(`assets/audio/music/${id}.m4a`, 50_000);
@@ -368,7 +369,7 @@ test('3. All 156 Mastered AAC .m4a Audio Files (11 OST + 112 SFX + 33 Skerrant V
   const voList = Array.isArray(vlJson.voiceLines)
     ? vlJson.voiceLines
     : Object.values(vlJson.voiceLines);
-  assert.equal(voList.length, 33);
+  assert.equal(voList.length, MEDIA_COUNTS.voiceLines);
   for (const vo of voList) {
     assertValidM4A(vo.audioPath, 4_000);
   }
@@ -660,9 +661,9 @@ test('6. Case-Sensitive Disk Asset-Graph Referential Integrity & Cold-Boot Shell
   assert.ok(countExt('.glb', 'assets/models/') >= 215, 'Expected >= 215 binary .glb models with exact casing');
   assert.equal(countExt('.webp', 'assets/ui/icons/'), 156, 'Expected 156 .webp shop icons');
   assert.equal(countExt('.webp', 'assets/textures/'), 73, 'Expected 73 .webp PBR & sky panorama textures');
-  assert.equal(countExt('.m4a', 'assets/audio/'), 174, 'Expected 174 .m4a AAC audio files (33 VO + 112 SFX + 11 Music + 18 Cutscene Masters)');
-  assert.equal(countExt('.m4a', 'assets/audio/cutscenes/'), 18, 'Expected 18 continuous cutscene master .m4a files');
-  assert.equal(countExt('.mp4', 'assets/video/cutscenes/'), 18, 'Expected 18 cinema cutscene .mp4 files');
+  assert.equal(countExt('.m4a', 'assets/audio/'), MEDIA_COUNTS.audioFiles + MEDIA_COUNTS.nativeAudioCutscenes, 'Expected 174 .m4a AAC audio files (33 VO + 112 SFX + 11 Music + 18 Cutscene Masters)');
+  assert.equal(countExt('.m4a', 'assets/audio/cutscenes/'), MEDIA_COUNTS.nativeAudioCutscenes, 'Expected 18 continuous cutscene master .m4a files');
+  assert.equal(countExt('.mp4', 'assets/video/cutscenes/'), MEDIA_COUNTS.cutscenes, 'Expected 18 cinema cutscene .mp4 files');
   {
     const mp4RelPaths = [...exactDiskFiles.keys()].filter((p) => p.startsWith('assets/video/cutscenes/') && p.endsWith('.mp4'));
     let totalMp4Bytes = 0;

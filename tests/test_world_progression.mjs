@@ -89,6 +89,7 @@ import { isItemUnlockedInStore } from '../public/js/data/items_db.js';
 import { currentClipName, parseGLB } from '../public/js/engine/gltf_loader.js';
 import { CameraChoreographer } from '../public/js/engine/camera_rails.js';
 import { Vec3 } from '../public/js/engine/math.js';
+import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -197,7 +198,7 @@ test('3. Skerrant screenplay, verbatim canonical lines & Klatt formant voice_lin
   assert.equal(VOICE_LINES.vo_28_renn_name_it.englishSubtitle, 'Give it a name.');
 
   // Every voice line must have valid Klatt formant synthesis trajectories & audio path
-  assert.equal(Object.keys(VOICE_LINES).length, 33);
+  assert.equal(Object.keys(VOICE_LINES).length, MEDIA_COUNTS.voiceLines);
   assert.equal(FOE_TAUNT_VOICE_IDS.length, 4);
   for (const line of Object.values(VOICE_LINES)) {
     assert.ok(VOICE_PROFILES[line.speakerProfileId]);
@@ -591,7 +592,7 @@ test('9. Seamless cross-module SaveSlotState compatibility with progression_xp.j
 
 test('10. All 18 Cutscenes Camera Choreography, forge_shared_clips.glb Binary Verification & Boss Intros', () => {
   const cutsceneIds = Object.keys(CUTSCENES);
-  assert.equal(cutsceneIds.length, 18, 'Expected all 18 directed cutscenes (including the Tallywife, the Windlass, Bellman intros)');
+  assert.equal(cutsceneIds.length, MEDIA_COUNTS.cutscenes, 'Expected all 18 directed cutscenes (including the Tallywife, the Windlass, Bellman intros)');
   assert.ok(CUTSCENES.SCENE_07B_TALLYWIFE);
   assert.ok(CUTSCENES.SCENE_07C_WINDLASS);
   assert.ok(CUTSCENES.SCENE_08A_BELLMAN);
@@ -883,10 +884,10 @@ test('12. Automated 156-File Pure-Neural Audio Mastering (33 VO + 112 SFX + 11 M
   const sfxFiles = fs.readdirSync(sfxDir).filter((f) => f.endsWith('.m4a')).sort();
   const musicFiles = fs.readdirSync(musicDir).filter((f) => f.endsWith('.m4a')).sort();
 
-  assert.equal(voFiles.length, 33, 'Expected all 33 spoken Skerrant VO .m4a files');
-  assert.equal(sfxFiles.length, 112, 'Expected all 112 SFX .m4a files');
-  assert.equal(musicFiles.length, 11, 'Expected all 11 Music stem .m4a files');
-  assert.equal(voFiles.length + sfxFiles.length + musicFiles.length, 156, 'Expected 156 total .m4a audio files');
+  assert.equal(voFiles.length, MEDIA_COUNTS.voiceLines, 'Expected all 33 spoken Skerrant VO .m4a files');
+  assert.equal(sfxFiles.length, MEDIA_COUNTS.sfx, 'Expected all 112 SFX .m4a files');
+  assert.equal(musicFiles.length, MEDIA_COUNTS.music, 'Expected all 11 Music stem .m4a files');
+  assert.equal(voFiles.length + sfxFiles.length + musicFiles.length, MEDIA_COUNTS.audioFiles, 'Expected 156 total .m4a audio files');
 
   // Execute full 156-file PCM waveform, anti-screech & 18-cutscene beat auditor (`tools/qa/audit_audio_and_cutscenes.py`)
   const pyBin = fs.existsSync(path.join(ROOT_DIR, '.venv/bin/python'))
@@ -897,16 +898,16 @@ test('12. Automated 156-File Pure-Neural Audio Mastering (33 VO + 112 SFX + 11 M
     [path.join(ROOT_DIR, 'tools/qa/audit_audio_and_cutscenes.py')],
     { cwd: ROOT_DIR, encoding: 'utf8', timeout: 45000 }
   );
-  assert.match(stdout, /files=156\/156/);
+  assert.match(stdout, new RegExp(`files=${MEDIA_COUNTS.audioFiles}\\/${MEDIA_COUNTS.audioFiles}`));
   assert.match(stdout, /errors=0/);
 
   const reportPath = path.join(ROOT_DIR, 'build/audits/iter_06_audio_and_cutscenes_report.json');
   const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
-  assert.equal(report.totalAudioFilesAudited, 156);
+  assert.equal(report.totalAudioFilesAudited, MEDIA_COUNTS.audioFiles);
   assert.equal(report.antiMushSpectralSummary?.allSpectralGatesPassed, true);
   assert.equal(report.antiMushSpectralSummary?.allMusicAntiScreechClean, true);
   assert.ok(report.antiMushSpectralSummary?.parryPerfectRingCrestDb >= 10.5);
-  assert.equal(report.totalCutscenesAudited, 18);
+  assert.equal(report.totalCutscenesAudited, MEDIA_COUNTS.cutscenes);
   assert.ok(report.totalBeatsAudited >= 50, `Expected >= 50 cutscene beats audited, got ${report.totalBeatsAudited}`);
   assert.equal(report.errorCount, 0);
 
@@ -2918,7 +2919,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   assert.deepEqual(finalSummary.nonFiniteFields, []);
   assert.equal(finalSummary.achievementsUnlocked, 15, `Missing achievements: ${finalSummary.missingAchievementIds.join(', ')}`);
   assert.equal(finalSummary.achievementPointsEarned, TOTAL_ACHIEVEMENT_POINTS);
-  assert.equal(finalSummary.cutscenesExperienced, 18, `Missing cutscenes: ${finalSummary.missingCutsceneIds.join(', ')}`);
+  assert.equal(finalSummary.cutscenesExperienced, MEDIA_COUNTS.directedCutscenes, `Missing cutscenes: ${finalSummary.missingCutsceneIds.join(', ')}`);
   assert.equal(finalSummary.bestSurvivorWave, 15);
   assert.equal(finalSummary.multiplayerMatchesWon, 1);
 });
@@ -2995,8 +2996,8 @@ test('19. Cycle 20 Exhaustive 22-Node Camera-Rail & 18-Cutscene 60 Hz Frame-by-F
     dt: 1 / 60,
   });
 
-  assert.equal(csReport.cutscenesStepped, 18, 'Must step all 18 canonical cutscenes');
-  assert.equal(csReport.beatsStepped, 57, 'Must step all 57/57 canonical cutscene beats');
+  assert.equal(csReport.cutscenesStepped, MEDIA_COUNTS.directedCutscenes, 'Must step all 18 canonical cutscenes');
+  assert.equal(csReport.beatsStepped, MEDIA_COUNTS.directedCutsceneBeats, 'Must step all 57/57 canonical cutscene beats');
   assert.ok(csReport.totalFramesStepped > 9_500, `Expected >9,500 60 Hz cutscene samples, got ${csReport.totalFramesStepped}`);
   assert.equal(csReport.nanCount, 0, 'Zero NaN/Infinity transforms allowed across 60 Hz cutscene stepping');
   assert.equal(csReport.gimbalFlipCount, 0, 'Zero gimbal flips (|dot(fwd, up)| >= 0.96) allowed across all 57 beats');
@@ -3006,7 +3007,7 @@ test('19. Cycle 20 Exhaustive 22-Node Camera-Rail & 18-Cutscene 60 Hz Frame-by-F
   );
   assert.ok(csReport.minIntraBeatForwardDot > 0.98, 'Intra-beat 60 Hz camera tracking must be ultra-smooth');
 
-  assert.equal(csReport.voiceLinesAudited, 33, 'Must audit all 33/33 voice_lines.json entries');
+  assert.equal(csReport.voiceLinesAudited, MEDIA_COUNTS.voiceLines, 'Must audit all 33/33 voice_lines.json entries');
   assert.equal(csReport.clippedVoCount, 0, 'Zero Skerrant VO lines may clip mid-word');
   assert.ok(
     csReport.minJsonTailMarginSec >= 0.25,
@@ -3035,8 +3036,8 @@ test('20. Cycle 22 + Cycle 42 Deep PCM Waveform & Anti-Screech Audit Across All 
     report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
   }
 
-  assert.equal(report.totalAudioFilesAudited, 156, 'Must decode-verify all 156 .m4a files');
-  assert.deepEqual(report.countsByCategory, { vo: 33, sfx: 112, music: 11 });
+  assert.equal(report.totalAudioFilesAudited, MEDIA_COUNTS.audioFiles, 'Must decode-verify all 156 .m4a files');
+  assert.deepEqual(report.countsByCategory, { vo: MEDIA_COUNTS.voiceLines, sfx: MEDIA_COUNTS.sfx, music: MEDIA_COUNTS.music });
   assert.equal(report.errorCount, 0, `Audio waveform mastering errors: ${(report.errors || []).join('; ')}`);
 
   const summary = report.waveformMasteringSummary;
@@ -3063,7 +3064,7 @@ test('20. Cycle 22 + Cycle 42 Deep PCM Waveform & Anti-Screech Audit Across All 
     fs.readFileSync(path.join(ROOT_DIR, 'public/assets/data/voice_lines.json'), 'utf8')
   );
   const voiceLinesMap = voiceLinesJson.voiceLines || {};
-  assert.equal(Object.keys(voiceLinesMap).length, 33);
+  assert.equal(Object.keys(voiceLinesMap).length, MEDIA_COUNTS.voiceLines);
 
   const allMetrics = [
     ...(report.audioMetrics.vo || []),

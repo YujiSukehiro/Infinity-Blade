@@ -26,6 +26,7 @@ import {
   resolveCinemaVideoSceneId,
 } from "../public/js/ui/cutscene_player.js";
 import { compileCutsceneForUI } from "../public/js/main.js";
+import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORKSPACE_ROOT = path.resolve(__dirname, "..");
@@ -196,9 +197,9 @@ function createMockDoc() {
 }
 
 test("1. All 18 pre-rendered cinema .mp4 cutscenes exist with valid ISO BMFF ftyp & +faststart atom order", () => {
-  assert.equal(ALL_18_CUTSCENE_IDS.length, 18);
-  assert.equal(Object.keys(CANONICAL_CHAPTER_PLATES).length, 18);
-  assert.equal(CUTSCENE_STORYBOARD_SPECS.length, 18);
+  assert.equal(ALL_18_CUTSCENE_IDS.length, MEDIA_COUNTS.directedCutscenes);
+  assert.equal(Object.keys(CANONICAL_CHAPTER_PLATES).length, MEDIA_COUNTS.cutscenes);
+  assert.equal(CUTSCENE_STORYBOARD_SPECS.length, MEDIA_COUNTS.directedCutscenes);
   assert.equal(CUTSCENE_STORY_ACTING_CLIPS.length, 15);
 
   let totalBytes = 0;

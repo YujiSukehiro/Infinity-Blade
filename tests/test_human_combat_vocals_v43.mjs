@@ -19,6 +19,7 @@ import {
 } from "../public/js/audio/combat_vocals.js";
 import { resolveCharacterVocalProfile } from "../public/js/audio/character_audio_profiles.js";
 import { GAME_SFX_MANIFEST, WebAudioMixer } from "../public/js/audio/webaudio_mixer.js";
+import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -27,7 +28,7 @@ const SFX_DIR = path.join(ROOT_DIR, "public/assets/audio/sfx");
 test("1. All 44 human combat & animation vocal .m4a cues exist on disk with natural pitchVar <= 0.035", () => {
   const catalogIds = Object.keys(COMBAT_VOCALS_CATALOG);
   assert.equal(catalogIds.length, 44, "Expected 44 total vox_* cues (31 upgraded + 13 new animation vocals)");
-  assert.equal(Object.keys(GAME_SFX_MANIFEST).length, 112, "Expected 112 total SFX cues in GAME_SFX_MANIFEST");
+  assert.equal(Object.keys(GAME_SFX_MANIFEST).length, MEDIA_COUNTS.sfx, "Expected 112 total SFX cues in GAME_SFX_MANIFEST");
 
   const requiredNewCues = [
     "vox_hero_atk_03",

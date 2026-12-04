@@ -69,6 +69,7 @@ import {
 } from "../public/js/ui/title_options_ui.js";
 import { SaveSystem } from "../public/js/world/save_system.js";
 import { ALL_ITEMS, ITEMS_BY_ID } from "../public/js/data/items_db.js";
+import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
 
 class MockElement {
   constructor(tag, doc) {
@@ -264,7 +265,7 @@ function createMockDoc() {
 }
 
 test("1. WebAudioMixer maps canonical Ebbsworn Tracks 01-11, zone ambience & novelty weapon SFX", async () => {
-  assert.equal(Object.keys(GAME_MUSIC_TRACKS).length, 11);
+  assert.equal(Object.keys(GAME_MUSIC_TRACKS).length, MEDIA_COUNTS.music);
   assert.equal(resolveGameMusicTrack({ screen: "TITLE" }), "track_02");
   assert.equal(resolveGameMusicTrack({ screen: "COMBAT", nodeId: "NODE_01" }), "track_03");
   assert.equal(resolveGameMusicTrack({ screen: "COMBAT", foeId: "foe_07" }), "track_11");
@@ -1627,7 +1628,7 @@ test("14. Cycle 20 Ebb-1 Tutorial Coaching Prompts (0 px² Overlap, >=2 Demo & B
       `Step ${step}: concurrent music nodes exceeded cap (active=${stressMixer.getActiveMusicNodeCount()}, live=${liveBufferSources})`
     );
   }
-  assert.equal(visitedTracks.size, 11, `Expected all 11 Ebbsworn music tracks visited, got ${visitedTracks.size}`);
+  assert.equal(visitedTracks.size, MEDIA_COUNTS.music, `Expected all 11 Ebbsworn music tracks visited, got ${visitedTracks.size}`);
 
   // Wait for final 25ms crossfade tail -> strictly 1 active track, 0 fading leaks
   await new Promise((r) => setTimeout(r, 80));

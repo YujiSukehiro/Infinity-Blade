@@ -4,54 +4,22 @@ from "../data/dialogue_skerrant.js";
 import {
 deviceAssetStore,resolveRelativeAssetUrl}
 from "../engine/device_asset_store.js";
-export const CANONICAL_CHAPTER_PLATES=Object.freeze({
-SCENE_01_FALSE_LIGHT:{
-chapterTitle:"PROLOGUE • A LIGHT WHERE NO LIGHT SHOULD BE",chapterSubtitle:"THE PATIENT WREN — NIGHT ON THE VENNAR REACH"},SCENE_01B_BOARDING:{
-chapterTitle:"BOARDING",chapterSubtitle:"THE SHINGLE REEVE COMES OVER THE RAIL"},SCENE_02_FIRST_EBB:{
-chapterTitle:"FIRST EBB",chapterSubtitle:"THE SHINGLE — SLACK WATER BELOW GARROW STACK"},SCENE_03_THE_FLOOD:{
-chapterTitle:"THE FLOOD",chapterSubtitle:"THE REACH RETURNS THE UNFINISHED"},SCENE_04A_LANTERN_FIRST:{
-chapterTitle:"THE LANTERN",chapterSubtitle:"SABETH MARL, KEEPER OF THE FALSE LIGHT"},SCENE_04B_LANTERN_NEW_KEEPER:{
-chapterTitle:"A DIFFERENT KEEPER",chapterSubtitle:"THE MANTLE HAS PASSED"},SCENE_04C_BLEACHED:{
-chapterTitle:"BLEACHED",chapterSubtitle:"SWEPT FROM THE LENS GALLERY"},SCENE_05_THE_LENS:{
-chapterTitle:"THE LENS",chapterSubtitle:"TEND OR BREAK"},SCENE_05A_ENDING_TEND:{
-chapterTitle:"ENDING: TEND",chapterSubtitle:"A SHIP ALTERS COURSE"},SCENE_05B_BREAK_PHASE_2:{
-chapterTitle:"BREAK THE LENS",chapterSubtitle:"THE KEEPER DEFENDS THE LAMP"},SCENE_06_ENDING_BREAK:{
-chapterTitle:"ENDING: BREAK",chapterSubtitle:"LIGHT THROUGH THE FLOORBOARDS"},SCENE_07A_TIDE_DOOR:{
-chapterTitle:"THE TIDE DOOR",chapterSubtitle:"THE THROAT — THE OFFICERS BELOW"},SCENE_07B_TALLYWIFE:{
-chapterTitle:"THE COUNTING VAULT",chapterSubtitle:"ISAUDE PELL, THE TALLYWIFE"},SCENE_07C_WINDLASS:{
-chapterTitle:"THE WINDLASS PIT",chapterSubtitle:"HOB CAPSTAN, THE WINDLASS"},SCENE_07D_BRINER:{
-chapterTitle:"THE BRINE CISTERN",chapterSubtitle:"THE BRINER"},SCENE_08A_BELLMAN:{
-chapterTitle:"THE BELL CHAMBER",chapterSubtitle:"FATHOM NINE, THE BELLMAN"},SCENE_08B_THE_ROOT:{
-chapterTitle:"THE ROOT",chapterSubtitle:"MISTRESS EVENLODE, THE CANTOR"},SCENE_08C_DAWN_CAUSEWAY:{
-chapterTitle:"ENDING: THE ROOT",chapterSubtitle:"DAWN ON THE CAUSEWAY"},});
-export const NATIVE_AUDIO_VIDEO_SCENES=Object.freeze(new Set(["SCENE_01_FALSE_LIGHT","SCENE_01B_BOARDING","SCENE_02_FIRST_EBB","SCENE_03_THE_FLOOD","SCENE_04A_LANTERN_FIRST","SCENE_04B_LANTERN_NEW_KEEPER","SCENE_04C_BLEACHED","SCENE_05_THE_LENS","SCENE_05A_ENDING_TEND","SCENE_05B_BREAK_PHASE_2","SCENE_06_ENDING_BREAK","SCENE_07A_TIDE_DOOR","SCENE_07B_TALLYWIFE","SCENE_07C_WINDLASS","SCENE_07D_BRINER","SCENE_08A_BELLMAN","SCENE_08B_THE_ROOT","SCENE_08C_DAWN_CAUSEWAY"]));
+import {buildCutscenePlayerTables} from "../data/media_registry.js";
+// Every table below is built from assets/data/media_registry.json (see js/data/media_registry.js):
+// cutscenes.<id>.plate -> CANONICAL_CHAPTER_PLATES, .video.nativeAudio -> NATIVE_AUDIO_VIDEO_SCENES,
+// .shots[].durationSec / .subtitle -> VEO_CINEMA_BEAT_DURATIONS / VEO_CINEMA_SUBTITLES, .video.durationSec ->
+// VEO_CINEMA_VIDEO_DURATIONS, .audioTransition -> CINEMA_AUDIO_TRANSITIONS, .cantBeatIndex and cutsceneAliases.
+const REGISTRY_TABLES=buildCutscenePlayerTables();
+export const CANONICAL_CHAPTER_PLATES=Object.freeze(REGISTRY_TABLES.plates);
+export const NATIVE_AUDIO_VIDEO_SCENES=Object.freeze(new Set(REGISTRY_TABLES.nativeAudio));
 export const CUTSCENE_VO_TAIL_MARGIN_SEC=0.38;
-export const VEO_CINEMA_BEAT_DURATIONS={SCENE_01_FALSE_LIGHT:[10.2917,9.7917,5.0,5.2917,4.5],SCENE_01B_BOARDING:[3.0,3.875,3.75,4.75],SCENE_02_FIRST_EBB:[2.25,2.25,4.5]};
-export const VEO_CINEMA_VIDEO_DURATIONS={SCENE_01_FALSE_LIGHT:34.875,SCENE_01B_BOARDING:15.375,SCENE_02_FIRST_EBB:9.0};
-export const VEO_CINEMA_SUBTITLES={SCENE_01_FALSE_LIGHT:[{e:"On the Vennar Reach stands a steady light that is on no chart."},{e:"Ships steer by it onto the reef — until the sea sends one pilot back to climb."},{s:"Mate",e:"Pilot. The chart shows nothing on that bearing."},{s:"Renn",e:"It is steady. Steer for the light."},{e:""}],SCENE_01B_BOARDING:[{e:""},{s:"Shingle Reeve",e:"Wreck-taker! Over the rail!"},{s:"Shingle Reeve",e:"The sea collects its debt."},{s:"Mate",e:"Pilot... keep the roll!"}],SCENE_02_FIRST_EBB:[{e:""},{e:""},{s:"Renn",e:"Two hundred and twelve. Start again."}]};
+export const VEO_CINEMA_BEAT_DURATIONS=REGISTRY_TABLES.beatDurations;
+export const VEO_CINEMA_VIDEO_DURATIONS=REGISTRY_TABLES.videoDurations;
+export const VEO_CINEMA_SUBTITLES=REGISTRY_TABLES.subtitles;
 // Phase A + Phase B audio handoffs across all 18 native scenes. headFadeSec: master fade-in on start.
 // tailFadeSec: master fade-out before the last frame. leadInSec: when CUTSCENE_AUDIO_TAIL fires so the
 // next music bed (nextTrackId) overlaps the cinema tail instead of starting after a hard cut.
-export const CINEMA_AUDIO_TRANSITIONS=Object.freeze({
-SCENE_01_FALSE_LIGHT:Object.freeze({headFadeSec:0.18,tailFadeSec:0.28,leadInSec:0.25,nextTrackId:"track_10",nextFadeSec:0.25,nextNodeId:"NODE_00",nextZone:"astral_hall",nextInCombat:true}),
-SCENE_01B_BOARDING:Object.freeze({headFadeSec:0.20,tailFadeSec:0.32,leadInSec:0.32,nextTrackId:"track_02",nextFadeSec:0.45,nextNodeId:null,nextZone:"garrow_wind",nextInCombat:false}),
-SCENE_02_FIRST_EBB:Object.freeze({headFadeSec:0.25,tailFadeSec:0.25,leadInSec:0.25,nextTrackId:"track_05",nextFadeSec:0.65,nextNodeId:"NODE_01",nextZone:"garrow_wind",nextInCombat:false}),
-SCENE_03_THE_FLOOD:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.25,nextTrackId:"track_02",nextFadeSec:0.30,nextNodeId:null,nextZone:"garrow_wind",nextInCombat:false}),
-SCENE_04A_LANTERN_FIRST:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.26,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:true}),
-SCENE_04B_LANTERN_NEW_KEEPER:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.26,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:true}),
-SCENE_04C_BLEACHED:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_02",nextFadeSec:0.30,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:false}),
-SCENE_05_THE_LENS:Object.freeze({headFadeSec:0.22,tailFadeSec:0.22,leadInSec:0,nextTrackId:null,nextFadeSec:0.22,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:false}),
-SCENE_05A_ENDING_TEND:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.28,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:false}),
-SCENE_05B_BREAK_PHASE_2:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.25,nextTrackId:"track_11",nextFadeSec:0.25,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:true}),
-SCENE_06_ENDING_BREAK:Object.freeze({headFadeSec:0.24,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.28,nextNodeId:"NODE_11",nextZone:"astral_hall",nextInCombat:false}),
-SCENE_07A_TIDE_DOOR:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.24,nextTrackId:"track_07",nextFadeSec:0.28,nextNodeId:"NODE_14A",nextZone:"dungeon_braziers",nextInCombat:false}),
-SCENE_07B_TALLYWIFE:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.24,nextTrackId:"track_06",nextFadeSec:0.25,nextNodeId:"NODE_15",nextZone:"dungeon_braziers",nextInCombat:true}),
-SCENE_07C_WINDLASS:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.24,nextTrackId:"track_08",nextFadeSec:0.25,nextNodeId:"NODE_16",nextZone:"dungeon_braziers",nextInCombat:true}),
-SCENE_07D_BRINER:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.25,nextTrackId:"track_08",nextFadeSec:0.26,nextNodeId:"NODE_17",nextZone:"dungeon_braziers",nextInCombat:true}),
-SCENE_08A_BELLMAN:Object.freeze({headFadeSec:0.22,tailFadeSec:0.26,leadInSec:0.24,nextTrackId:"track_08",nextFadeSec:0.25,nextNodeId:"NODE_18",nextZone:"astral_hall",nextInCombat:true}),
-SCENE_08B_THE_ROOT:Object.freeze({headFadeSec:0.22,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.26,nextNodeId:"NODE_18",nextZone:"astral_hall",nextInCombat:true}),
-SCENE_08C_DAWN_CAUSEWAY:Object.freeze({headFadeSec:0.24,tailFadeSec:0.28,leadInSec:0.26,nextTrackId:"track_11",nextFadeSec:0.28,nextNodeId:"NODE_18",nextZone:"astral_hall",nextInCombat:false}),
-});
+export const CINEMA_AUDIO_TRANSITIONS=Object.freeze(REGISTRY_TABLES.transitions);
 // Start barrier for native scenes: wait for the decoded scene master (bounded) and <video> readyState >= 3
 // (or primeMs after src assignment, because iOS may not buffer past metadata before play()).
 export const CINEMA_START_BARRIER=Object.freeze({minReadyState:3,primeMs:900,masterTimeoutMs:2500,readyPollMs:60});
@@ -63,7 +31,7 @@ if(Array.isArray(subtitles)){VEO_CINEMA_SUBTITLES[cid]=subtitles.slice();}
 if(Number.isFinite(videoDurationSec)&&videoDurationSec>0){VEO_CINEMA_VIDEO_DURATIONS[cid]=Number(videoDurationSec);}
 return{sceneId:cid,beatDurations:VEO_CINEMA_BEAT_DURATIONS[cid]||null,subtitles:VEO_CINEMA_SUBTITLES[cid]||null,videoDurationSec:VEO_CINEMA_VIDEO_DURATIONS[cid]??null};
 }
-const NATIVE_SKERRANT_BEAT_INDEX=Object.freeze({SCENE_01_FALSE_LIGHT:2,SCENE_01B_BOARDING:2,SCENE_02_FIRST_EBB:2});
+const NATIVE_SKERRANT_BEAT_INDEX=Object.freeze(REGISTRY_TABLES.cantBeatIndex);
 export function buildVeoAlignedLines(rawLines,canonicalId,preserveLineDurations=false,allowNativeMaster=true){
 const src=Array.isArray(rawLines)?rawLines:[];
 if(src.length===0)return src;
@@ -96,8 +64,7 @@ else if(veoDurs.length!==src.length&&i>=src.length){line.voiceId=null;}
 return line;
 });
 }
-const VIDEO_SCENE_ALIASES=Object.freeze({
-SCENE_01:"SCENE_01_FALSE_LIGHT",SCENE_02:"SCENE_02_FIRST_EBB",SCENE_VOW:"SCENE_02_FIRST_EBB",SCENE_03:"SCENE_03_THE_FLOOD",SCENE_04:"SCENE_04A_LANTERN_FIRST",SCENE_04_THRONE_CONFRONTATION:"SCENE_04A_LANTERN_FIRST",SCENE_05:"SCENE_05_THE_LENS",SCENE_05_THE_LENS_CHOICE:"SCENE_05_THE_LENS",SCENE_05B_BREAK:"SCENE_05B_BREAK_PHASE_2",SCENE_06:"SCENE_06_ENDING_BREAK",SCENE_07A:"SCENE_07A_TIDE_DOOR",SCENE_07B:"SCENE_07B_TALLYWIFE",SCENE_07C:"SCENE_07C_WINDLASS",SCENE_07D:"SCENE_07D_BRINER",SCENE_08A:"SCENE_08A_BELLMAN",SCENE_08B:"SCENE_08B_THE_ROOT",SCENE_08C:"SCENE_08C_DAWN_CAUSEWAY",});
+const VIDEO_SCENE_ALIASES=Object.freeze(REGISTRY_TABLES.aliases);
 export function resolveCinemaVideoSceneId(rawId){
 const s=String(rawId||"").trim();
 if(!s)return null;

@@ -1,0 +1,3311 @@
+{
+ "schemaVersion": 1,
+ "description": "Ebbsworn media registry: every cutscene, voice line, music track and sound effect the game can play. Loaded at boot by public/js/data/media_registry.js; the JS tables (CUTSCENES, VOICE_LINES, the cutscene player tables, GAME_MUSIC_TRACKS, GAME_SFX_MANIFEST) are built from this file. tools/google_import/ingest.py adds and updates entries.",
+ "paths": {
+  "video": "assets/video/cutscenes",
+  "cutsceneMasterAudio": "assets/audio/cutscenes",
+  "vo": "assets/audio/vo",
+  "sfx": "assets/audio/sfx",
+  "music": "assets/audio/music"
+ },
+ "cutsceneOrder": [
+  "SCENE_01_FALSE_LIGHT",
+  "SCENE_01B_BOARDING",
+  "SCENE_02_FIRST_EBB",
+  "SCENE_03_THE_FLOOD",
+  "SCENE_04A_LANTERN_FIRST",
+  "SCENE_04B_LANTERN_NEW_KEEPER",
+  "SCENE_04C_BLEACHED",
+  "SCENE_05_THE_LENS",
+  "SCENE_05A_ENDING_TEND",
+  "SCENE_05B_BREAK_PHASE_2",
+  "SCENE_06_ENDING_BREAK",
+  "SCENE_07A_TIDE_DOOR",
+  "SCENE_07B_TALLYWIFE",
+  "SCENE_07C_WINDLASS",
+  "SCENE_07D_BRINER",
+  "SCENE_08A_BELLMAN",
+  "SCENE_08B_THE_ROOT",
+  "SCENE_08C_DAWN_CAUSEWAY"
+ ],
+ "cutsceneAliases": {
+  "SCENE_01": "SCENE_01_FALSE_LIGHT",
+  "SCENE_02": "SCENE_02_FIRST_EBB",
+  "SCENE_VOW": "SCENE_02_FIRST_EBB",
+  "SCENE_03": "SCENE_03_THE_FLOOD",
+  "SCENE_04": "SCENE_04A_LANTERN_FIRST",
+  "SCENE_04_THRONE_CONFRONTATION": "SCENE_04A_LANTERN_FIRST",
+  "SCENE_05": "SCENE_05_THE_LENS",
+  "SCENE_05_THE_LENS_CHOICE": "SCENE_05_THE_LENS",
+  "SCENE_05B_BREAK": "SCENE_05B_BREAK_PHASE_2",
+  "SCENE_06": "SCENE_06_ENDING_BREAK",
+  "SCENE_07A": "SCENE_07A_TIDE_DOOR",
+  "SCENE_07B": "SCENE_07B_TALLYWIFE",
+  "SCENE_07C": "SCENE_07C_WINDLASS",
+  "SCENE_07D": "SCENE_07D_BRINER",
+  "SCENE_08A": "SCENE_08A_BELLMAN",
+  "SCENE_08B": "SCENE_08B_THE_ROOT",
+  "SCENE_08C": "SCENE_08C_DAWN_CAUSEWAY"
+ },
+ "cutscenes": {
+  "SCENE_01_FALSE_LIGHT": {
+   "id": "SCENE_01_FALSE_LIGHT",
+   "plate": {
+    "chapterTitle": "PROLOGUE • A LIGHT WHERE NO LIGHT SHOULD BE",
+    "chapterSubtitle": "THE PATIENT WREN — NIGHT ON THE VENNAR REACH"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_01_FALSE_LIGHT.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_01_FALSE_LIGHT.m4a",
+    "nativeAudio": true,
+    "durationSec": 34.875
+   },
+   "shots": [
+    {
+     "durationSec": 10.2917,
+     "subtitle": {
+      "e": "On the Vennar Reach stands a steady light that is on no chart."
+     }
+    },
+    {
+     "durationSec": 9.7917,
+     "subtitle": {
+      "e": "Ships steer by it onto the reef — until the sea sends one pilot back to climb."
+     }
+    },
+    {
+     "durationSec": 5,
+     "subtitle": {
+      "s": "Mate",
+      "e": "Pilot. The chart shows nothing on that bearing."
+     }
+    },
+    {
+     "durationSec": 5.2917,
+     "subtitle": {
+      "s": "Renn",
+      "e": "It is steady. Steer for the light."
+     }
+    },
+    {
+     "durationSec": 4.5,
+     "subtitle": {
+      "e": ""
+     }
+    }
+   ],
+   "cantBeatIndex": 2,
+   "audioTransition": {
+    "headFadeSec": 0.18,
+    "tailFadeSec": 0.28,
+    "leadInSec": 0.25,
+    "nextTrackId": "track_10",
+    "nextFadeSec": 0.25,
+    "nextNodeId": "NODE_00",
+    "nextZone": "astral_hall",
+    "nextInCombat": true
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_01_FALSE_LIGHT",
+    "nodeId": "NODE_00",
+    "titleCard": "GARROW STACK",
+    "chapterTitle": "PROLOGUE • A LIGHT WHERE NO LIGHT SHOULD BE",
+    "chapterSubtitle": "THE PATIENT WREN — NIGHT ON THE VENNAR REACH",
+    "musicTrack": "track_01",
+    "usesPlayerEquippedGear": false,
+    "skippable": true,
+    "beats": [
+     {
+      "kind": "camera_crane",
+      "durationSec": 1.6,
+      "from": [
+       0,
+       5.4,
+       11.2
+      ],
+      "to": [
+       -1.15,
+       1.2,
+       3.35
+      ],
+      "eyeFrom": [
+       0,
+       5.4,
+       11.2
+      ],
+      "eyeTo": [
+       -1.15,
+       1.2,
+       3.35
+      ],
+      "lookAt": [
+       0,
+       1.85,
+       -3.2
+      ],
+      "fov": 42,
+      "heroPos": [
+       -0.45,
+       0,
+       1.8
+      ],
+      "foePos": [
+       0,
+       0.95,
+       -4.85
+      ],
+      "heroAnim": "Walk_Exploration",
+      "foeAnim": "skill_sovereign_wrath"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_01_mate_chart_shows_nothing",
+      "anim": "Renn_GiveBearingAtWheel",
+      "eyeFrom": [
+       0.86,
+       1.54,
+       -0.35
+      ],
+      "eyeTo": [
+       0.68,
+       1.5,
+       0.15
+      ],
+      "lookAt": [
+       -0.25,
+       1.48,
+       1.8
+      ],
+      "fov": 36,
+      "heroPos": [
+       -0.25,
+       0,
+       1.8
+      ],
+      "foePos": [
+       0,
+       0.95,
+       -4.85
+      ],
+      "heroAnim": "Draw_Unsheathe",
+      "foeAnim": "idle_marshal_stand"
+     },
+     {
+      "kind": "gesture",
+      "actor": "foe_07",
+      "anim": "Reeve_GrapnelOverRail",
+      "durationSec": 1.2,
+      "eyeFrom": [
+       -0.62,
+       1.24,
+       -0.15
+      ],
+      "eyeTo": [
+       -0.42,
+       1.3,
+       -0.55
+      ],
+      "lookAt": [
+       0,
+       1.56,
+       -2.2
+      ],
+      "fov": 35,
+      "heroPos": [
+       0,
+       0,
+       1.8
+      ],
+      "foePos": [
+       0,
+       0,
+       -2.2
+      ],
+      "heroAnim": "Idle_Combat",
+      "foeAnim": "Intro_Taunt"
+     }
+    ]
+   }
+  },
+  "SCENE_01B_BOARDING": {
+   "id": "SCENE_01B_BOARDING",
+   "plate": {
+    "chapterTitle": "BOARDING",
+    "chapterSubtitle": "THE SHINGLE REEVE COMES OVER THE RAIL"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_01B_BOARDING.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_01B_BOARDING.m4a",
+    "nativeAudio": true,
+    "durationSec": 15.375
+   },
+   "shots": [
+    {
+     "durationSec": 3,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 3.875,
+     "subtitle": {
+      "s": "Shingle Reeve",
+      "e": "Wreck-taker! Over the rail!"
+     }
+    },
+    {
+     "durationSec": 3.75,
+     "subtitle": {
+      "s": "Shingle Reeve",
+      "e": "The sea collects its debt."
+     }
+    },
+    {
+     "durationSec": 4.75,
+     "subtitle": {
+      "s": "Mate",
+      "e": "Pilot... keep the roll!"
+     }
+    }
+   ],
+   "cantBeatIndex": 2,
+   "audioTransition": {
+    "headFadeSec": 0.2,
+    "tailFadeSec": 0.32,
+    "leadInSec": 0.32,
+    "nextTrackId": "track_02",
+    "nextFadeSec": 0.45,
+    "nextNodeId": null,
+    "nextZone": "garrow_wind",
+    "nextInCombat": false
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_01B_BOARDING",
+    "nodeId": "NODE_00",
+    "titleCard": null,
+    "chapterTitle": "BOARDING",
+    "chapterSubtitle": "THE SHINGLE REEVE COMES OVER THE RAIL",
+    "musicTrack": "track_01",
+    "usesPlayerEquippedGear": false,
+    "skippable": true,
+    "beats": [
+     {
+      "kind": "action",
+      "anim": "Renn_ShovedAcrossTiltingDeck",
+      "durationSec": 1.2,
+      "eyeFrom": [
+       -1.45,
+       1.28,
+       1.65
+      ],
+      "eyeTo": [
+       -1.05,
+       1.18,
+       1.05
+      ],
+      "lookAt": [
+       0,
+       1.25,
+       -0.2
+      ],
+      "fov": 40,
+      "heroAnim": "Shield_Break_Stagger",
+      "foeAnim": "Attack_Shield_Bash"
+     },
+     {
+      "kind": "action",
+      "anim": "Reeve_HookPilotOverSide",
+      "vfx": "hook_chain_spark",
+      "durationSec": 1.2,
+      "eyeFrom": [
+       1.18,
+       1.22,
+       0.65
+      ],
+      "eyeTo": [
+       0.82,
+       1.28,
+       0.35
+      ],
+      "lookAt": [
+       0,
+       1.28,
+       -0.35
+      ],
+      "fov": 36,
+      "heroAnim": "Dizzy_Stun_Open",
+      "foeAnim": "Stab_Thrust"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_02_reeve_sea_collects",
+      "anim": "Reeve_SpeakOverTheRail",
+      "eyeFrom": [
+       0.68,
+       1.38,
+       0.75
+      ],
+      "eyeTo": [
+       0.48,
+       1.42,
+       0.35
+      ],
+      "lookAt": [
+       0,
+       1.46,
+       -1.2
+      ],
+      "fov": 34,
+      "heroAnim": "Death_Collapse",
+      "foeAnim": "talk_explain"
+     },
+     {
+      "kind": "fade_black",
+      "durationSec": 1
+     }
+    ]
+   }
+  },
+  "SCENE_02_FIRST_EBB": {
+   "id": "SCENE_02_FIRST_EBB",
+   "plate": {
+    "chapterTitle": "FIRST EBB",
+    "chapterSubtitle": "THE SHINGLE — SLACK WATER BELOW GARROW STACK"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_02_FIRST_EBB.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_02_FIRST_EBB.m4a",
+    "nativeAudio": true,
+    "durationSec": 9
+   },
+   "shots": [
+    {
+     "durationSec": 2.25,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 2.25,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 4.5,
+     "subtitle": {
+      "s": "Renn",
+      "e": "Two hundred and twelve. Start again."
+     }
+    }
+   ],
+   "cantBeatIndex": 2,
+   "audioTransition": {
+    "headFadeSec": 0.25,
+    "tailFadeSec": 0.25,
+    "leadInSec": 0.25,
+    "nextTrackId": "track_05",
+    "nextFadeSec": 0.65,
+    "nextNodeId": "NODE_01",
+    "nextZone": "garrow_wind",
+    "nextInCombat": false
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_02_FIRST_EBB",
+    "nodeId": "NODE_01",
+    "titleCardTemplate": "{TIDES} TIDES UNDER\nEBB {EBB}",
+    "chapterTitle": "FIRST EBB",
+    "chapterSubtitle": "THE SHINGLE — SLACK WATER BELOW GARROW STACK",
+    "musicTrack": "track_01",
+    "usesPlayerEquippedGear": true,
+    "skippable": true,
+    "beats": [
+     {
+      "kind": "camera_orbit",
+      "durationSec": 1.7,
+      "from": [
+       -1.85,
+       1.38,
+       -0.45
+      ],
+      "to": [
+       -1.15,
+       1.48,
+       0.15
+      ],
+      "eyeFrom": [
+       -1.85,
+       1.38,
+       -0.45
+      ],
+      "eyeTo": [
+       -1.15,
+       1.48,
+       0.15
+      ],
+      "lookAt": [
+       0,
+       1.48,
+       1.8
+      ],
+      "fov": 42,
+      "heroPos": [
+       0,
+       0,
+       1.8
+      ],
+      "heroAnim": "Idle_Exploration",
+      "foeAnim": null
+     },
+     {
+      "kind": "action",
+      "anim": "Renn_ReadMusterRollAndStand",
+      "durationSec": 1.4,
+      "eyeFrom": [
+       0.82,
+       1.52,
+       -0.25
+      ],
+      "eyeTo": [
+       0.62,
+       1.48,
+       0.22
+      ],
+      "lookAt": [
+       0,
+       1.5,
+       1.8
+      ],
+      "fov": 36,
+      "heroPos": [
+       0,
+       0,
+       1.8
+      ],
+      "heroAnim": "Equip_Helm_Check",
+      "foeAnim": null
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_03_renn_two_hundred_twelve",
+      "anim": "Renn_LookUpAtTheStack",
+      "eyeFrom": [
+       -0.88,
+       1.18,
+       -0.35
+      ],
+      "eyeTo": [
+       -0.62,
+       1.24,
+       0.15
+      ],
+      "lookAt": [
+       0,
+       1.54,
+       1.8
+      ],
+      "fov": 40,
+      "heroPos": [
+       0,
+       0,
+       1.8
+      ],
+      "heroAnim": "skill_sovereign_wrath",
+      "foeAnim": null
+     }
+    ]
+   }
+  },
+  "SCENE_03_THE_FLOOD": {
+   "id": "SCENE_03_THE_FLOOD",
+   "plate": {
+    "chapterTitle": "THE FLOOD",
+    "chapterSubtitle": "THE REACH RETURNS THE UNFINISHED"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_03_THE_FLOOD.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_03_THE_FLOOD.m4a",
+    "nativeAudio": true,
+    "durationSec": null
+   },
+   "shots": null,
+   "cantBeatIndex": null,
+   "audioTransition": {
+    "headFadeSec": 0.22,
+    "tailFadeSec": 0.26,
+    "leadInSec": 0.25,
+    "nextTrackId": "track_02",
+    "nextFadeSec": 0.3,
+    "nextNodeId": null,
+    "nextZone": "garrow_wind",
+    "nextInCombat": false
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_03_THE_FLOOD",
+    "nodeId": null,
+    "titleCard": null,
+    "chapterTitle": "THE FLOOD",
+    "chapterSubtitle": "THE REACH RETURNS THE UNFINISHED",
+    "musicTrack": "track_02",
+    "usesPlayerEquippedGear": true,
+    "skippable": true,
+    "beats": [
+     {
+      "kind": "action",
+      "anim": "Renn_OvertakenByFloodOnStair",
+      "durationSec": 2.6,
+      "eyeFrom": [
+       1.38,
+       1.06,
+       -0.45
+      ],
+      "eyeTo": [
+       1.65,
+       1.18,
+       0.15
+      ],
+      "lookAt": [
+       0,
+       0.96,
+       0.65
+      ],
+      "fov": 38,
+      "heroAnim": "Death_Collapse",
+      "foeAnim": "Combo_Finish_Heavy"
+     },
+     {
+      "kind": "fade_black",
+      "durationSec": 0.9
+     }
+    ]
+   }
+  },
+  "SCENE_04A_LANTERN_FIRST": {
+   "id": "SCENE_04A_LANTERN_FIRST",
+   "plate": {
+    "chapterTitle": "THE LANTERN",
+    "chapterSubtitle": "SABETH MARL, KEEPER OF THE FALSE LIGHT"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_04A_LANTERN_FIRST.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_04A_LANTERN_FIRST.m4a",
+    "nativeAudio": true,
+    "durationSec": null
+   },
+   "shots": null,
+   "cantBeatIndex": null,
+   "audioTransition": {
+    "headFadeSec": 0.22,
+    "tailFadeSec": 0.28,
+    "leadInSec": 0.26,
+    "nextTrackId": "track_11",
+    "nextFadeSec": 0.26,
+    "nextNodeId": "NODE_11",
+    "nextZone": "astral_hall",
+    "nextInCombat": true
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_04A_LANTERN_FIRST",
+    "nodeId": "NODE_11",
+    "titleCard": null,
+    "chapterTitle": "THE LANTERN",
+    "chapterSubtitle": "THE WATCH ROOM — SABETH MARL, KEEPER OF THE FALSE LIGHT",
+    "musicTrack": "track_11",
+    "usesPlayerEquippedGear": true,
+    "skippable": true,
+    "beats": [
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_08_keeper_youre_early",
+      "anim": "Keeper_TrimWickBackTurned",
+      "eyeFrom": [
+       -1.18,
+       1.16,
+       3.35
+      ],
+      "eyeTo": [
+       -0.88,
+       1.24,
+       2.75
+      ],
+      "lookAt": [
+       0,
+       1.82,
+       -4.6
+      ],
+      "fov": 42,
+      "heroPos": [
+       -0.45,
+       0,
+       1.8
+      ],
+      "foePos": [
+       0,
+       0.95,
+       -4.85
+      ],
+      "heroAnim": "idle_marshal_stand",
+      "foeAnim": "skill_sovereign_wrath"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_09_renn_steering_at_you",
+      "anim": "Renn_GuardReady",
+      "eyeFrom": [
+       0.82,
+       1.52,
+       -0.45
+      ],
+      "eyeTo": [
+       0.62,
+       1.48,
+       0.05
+      ],
+      "lookAt": [
+       -0.15,
+       1.48,
+       1.8
+      ],
+      "fov": 36,
+      "heroPos": [
+       -0.15,
+       0,
+       1.8
+      ],
+      "foePos": [
+       0,
+       0.45,
+       -3.2
+      ],
+      "heroAnim": "Draw_Unsheathe",
+      "foeAnim": "idle_marshal_stand"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_10_keeper_choose_where",
+      "anim": "Keeper_TakeUpSnufferUnhurried",
+      "eyeFrom": [
+       -0.62,
+       1.22,
+       0.65
+      ],
+      "eyeTo": [
+       -0.42,
+       1.28,
+       0.25
+      ],
+      "lookAt": [
+       0,
+       1.52,
+       -1.2
+      ],
+      "fov": 35,
+      "heroPos": [
+       0,
+       0,
+       0.85
+      ],
+      "foePos": [
+       0,
+       0,
+       -1.2
+      ],
+      "heroAnim": "Idle_Combat",
+      "foeAnim": "Equip_Weapon_Flourish"
+     }
+    ]
+   }
+  },
+  "SCENE_04B_LANTERN_NEW_KEEPER": {
+   "id": "SCENE_04B_LANTERN_NEW_KEEPER",
+   "plate": {
+    "chapterTitle": "A DIFFERENT KEEPER",
+    "chapterSubtitle": "THE MANTLE HAS PASSED"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_04B_LANTERN_NEW_KEEPER.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_04B_LANTERN_NEW_KEEPER.m4a",
+    "nativeAudio": true,
+    "durationSec": null
+   },
+   "shots": null,
+   "cantBeatIndex": null,
+   "audioTransition": {
+    "headFadeSec": 0.22,
+    "tailFadeSec": 0.28,
+    "leadInSec": 0.26,
+    "nextTrackId": "track_11",
+    "nextFadeSec": 0.26,
+    "nextNodeId": "NODE_11",
+    "nextZone": "astral_hall",
+    "nextInCombat": true
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_04B_LANTERN_NEW_KEEPER",
+    "nodeId": "NODE_11",
+    "titleCard": null,
+    "chapterTitle": "A DIFFERENT KEEPER",
+    "chapterSubtitle": "THE LANTERN — THE MANTLE HAS PASSED",
+    "musicTrack": "track_11",
+    "usesPlayerEquippedGear": true,
+    "skippable": true,
+    "beats": [
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_11_renn_marl_is_dead",
+      "anim": "Renn_StopShortAtNewKeeper",
+      "eyeFrom": [
+       0.76,
+       1.52,
+       -0.95
+      ],
+      "eyeTo": [
+       0.56,
+       1.48,
+       -0.55
+      ],
+      "lookAt": [
+       0,
+       1.48,
+       0.85
+      ],
+      "fov": 35,
+      "heroAnim": "Stepback_Retreat",
+      "foeAnim": "idle_marshal_stand"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_12_keeper_light_isnt",
+      "anim": "Keeper_TurnUnderLensCrown",
+      "eyeFrom": [
+       -0.68,
+       1.18,
+       0.65
+      ],
+      "eyeTo": [
+       -0.44,
+       1.26,
+       0.2
+      ],
+      "lookAt": [
+       0,
+       1.54,
+       -1.2
+      ],
+      "fov": 36,
+      "heroAnim": "Idle_Combat",
+      "foeAnim": "skill_sovereign_wrath"
+     }
+    ]
+   }
+  },
+  "SCENE_04C_BLEACHED": {
+   "id": "SCENE_04C_BLEACHED",
+   "plate": {
+    "chapterTitle": "BLEACHED",
+    "chapterSubtitle": "SWEPT FROM THE LENS GALLERY"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_04C_BLEACHED.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_04C_BLEACHED.m4a",
+    "nativeAudio": true,
+    "durationSec": null
+   },
+   "shots": null,
+   "cantBeatIndex": null,
+   "audioTransition": {
+    "headFadeSec": 0.22,
+    "tailFadeSec": 0.28,
+    "leadInSec": 0.26,
+    "nextTrackId": "track_02",
+    "nextFadeSec": 0.3,
+    "nextNodeId": "NODE_11",
+    "nextZone": "astral_hall",
+    "nextInCombat": false
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_04C_BLEACHED",
+    "nodeId": "NODE_11",
+    "titleCard": null,
+    "chapterTitle": "BLEACHED",
+    "chapterSubtitle": "SWEPT FROM THE LENS GALLERY",
+    "musicTrack": "track_02",
+    "usesPlayerEquippedGear": true,
+    "skippable": true,
+    "beats": [
+     {
+      "kind": "action",
+      "anim": "Keeper_TurnBullseyeBleachPilot",
+      "durationSec": 2.3,
+      "eyeFrom": [
+       1.55,
+       1.26,
+       0.35
+      ],
+      "eyeTo": [
+       1.1,
+       1.18,
+       0.55
+      ],
+      "lookAt": [
+       0,
+       1.18,
+       0.15
+      ],
+      "fov": 38,
+      "heroAnim": "Shield_Break_Stagger",
+      "foeAnim": "Stab_Thrust"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_13_keeper_not_one_ship",
+      "anim": "Keeper_WatchPilotSweptFromGallery",
+      "eyeFrom": [
+       -0.62,
+       1.12,
+       0.75
+      ],
+      "eyeTo": [
+       -0.42,
+       1.18,
+       0.35
+      ],
+      "lookAt": [
+       0,
+       1.48,
+       -1.2
+      ],
+      "fov": 35,
+      "heroAnim": "Death_Collapse",
+      "foeAnim": "talk_explain"
+     },
+     {
+      "kind": "fade_black",
+      "durationSec": 1
+     }
+    ]
+   }
+  },
+  "SCENE_05_THE_LENS": {
+   "id": "SCENE_05_THE_LENS",
+   "plate": {
+    "chapterTitle": "THE LENS",
+    "chapterSubtitle": "TEND OR BREAK"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_05_THE_LENS.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_05_THE_LENS.m4a",
+    "nativeAudio": true,
+    "durationSec": null
+   },
+   "shots": null,
+   "cantBeatIndex": null,
+   "audioTransition": {
+    "headFadeSec": 0.22,
+    "tailFadeSec": 0.22,
+    "leadInSec": 0,
+    "nextTrackId": null,
+    "nextFadeSec": 0.22,
+    "nextNodeId": "NODE_11",
+    "nextZone": "astral_hall",
+    "nextInCombat": false
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_05_THE_LENS",
+    "nodeId": "NODE_11",
+    "titleCard": null,
+    "chapterTitle": "THE LENS",
+    "chapterSubtitle": "THE LIGHT DIMS AND WAITS — TEND OR BREAK",
+    "musicTrack": "track_11",
+    "usesPlayerEquippedGear": true,
+    "skippable": false,
+    "beats": [
+     {
+      "kind": "action",
+      "anim": "Keeper_FallsLensCrownRollsFree",
+      "durationSec": 2,
+      "eyeFrom": [
+       1.45,
+       1.34,
+       0.62
+      ],
+      "eyeTo": [
+       1.08,
+       1.26,
+       1.05
+      ],
+      "lookAt": [
+       0,
+       1.22,
+       -0.15
+      ],
+      "fov": 40,
+      "heroAnim": "Shield_Break_Stagger",
+      "foeAnim": "Attack_Shield_Bash"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_14_keeper_want_trimming",
+      "anim": "Keeper_GestureToDimmedLight",
+      "eyeFrom": [
+       -0.82,
+       1.38,
+       1.65
+      ],
+      "eyeTo": [
+       -0.62,
+       1.34,
+       1.15
+      ],
+      "lookAt": [
+       0,
+       1.42,
+       -1.2
+      ],
+      "fov": 40,
+      "heroAnim": "Dizzy_Stun_Open",
+      "foeAnim": "talk_explain"
+     },
+     {
+      "kind": "diegetic_3d_choice",
+      "choices": [
+       {
+        "id": "CHOICE_TEND_LIGHT",
+        "targetActor": "foe_07",
+        "worldAnchor": [
+         0,
+         1.55,
+         -2.8
+        ],
+        "outcome": "ENDING_TEND"
+       },
+       {
+        "id": "CHOICE_BREAK_LENS",
+        "targetActor": "fallen_player_sword",
+        "worldAnchor": [
+         0.65,
+         0.12,
+         0.45
+        ],
+        "outcome": "BREAK_PHASE_2"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "SCENE_05A_ENDING_TEND": {
+   "id": "SCENE_05A_ENDING_TEND",
+   "plate": {
+    "chapterTitle": "ENDING: TEND",
+    "chapterSubtitle": "A SHIP ALTERS COURSE"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_05A_ENDING_TEND.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_05A_ENDING_TEND.m4a",
+    "nativeAudio": true,
+    "durationSec": null
+   },
+   "shots": null,
+   "cantBeatIndex": null,
+   "audioTransition": {
+    "headFadeSec": 0.22,
+    "tailFadeSec": 0.28,
+    "leadInSec": 0.26,
+    "nextTrackId": "track_11",
+    "nextFadeSec": 0.28,
+    "nextNodeId": "NODE_11",
+    "nextZone": "astral_hall",
+    "nextInCombat": false
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_05A_ENDING_TEND",
+    "nodeId": "NODE_11",
+    "titleCard": null,
+    "chapterTitle": "ENDING: TEND",
+    "chapterSubtitle": "A SHIP ALTERS COURSE",
+    "musicTrack": "track_11",
+    "usesPlayerEquippedGear": true,
+    "skippable": true,
+    "unlocksAchievementId": "ach_off_the_chart",
+    "beats": [
+     {
+      "kind": "action",
+      "anim": "Renn_LiftLensCrown",
+      "durationSec": 2.8,
+      "eyeFrom": [
+       0.88,
+       1.36,
+       -0.65
+      ],
+      "eyeTo": [
+       0.66,
+       1.28,
+       -0.25
+      ],
+      "lookAt": [
+       0,
+       1.32,
+       0.85
+      ],
+      "fov": 39,
+      "heroAnim": "Sheathe_Stow",
+      "foeAnim": "idle_marshal_stand"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_15_keeper_false_light_true_light",
+      "anim": "Keeper_PointToShipAlteringCourse",
+      "eyeFrom": [
+       -0.65,
+       1.42,
+       1.85
+      ],
+      "eyeTo": [
+       -0.35,
+       2.05,
+       3.45
+      ],
+      "lookAt": [
+       0,
+       1.48,
+       -1.2
+      ],
+      "fov": 43,
+      "heroAnim": "talk_nod_listen",
+      "foeAnim": "talk_explain"
+     },
+     {
+      "kind": "roll_credits",
+      "endingCode": "ENDING_TEND"
+     }
+    ]
+   }
+  },
+  "SCENE_05B_BREAK_PHASE_2": {
+   "id": "SCENE_05B_BREAK_PHASE_2",
+   "plate": {
+    "chapterTitle": "BREAK THE LENS",
+    "chapterSubtitle": "THE KEEPER DEFENDS THE LAMP"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_05B_BREAK_PHASE_2.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_05B_BREAK_PHASE_2.m4a",
+    "nativeAudio": true,
+    "durationSec": null
+   },
+   "shots": null,
+   "cantBeatIndex": null,
+   "audioTransition": {
+    "headFadeSec": 0.22,
+    "tailFadeSec": 0.26,
+    "leadInSec": 0.25,
+    "nextTrackId": "track_11",
+    "nextFadeSec": 0.25,
+    "nextNodeId": "NODE_11",
+    "nextZone": "astral_hall",
+    "nextInCombat": true
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_05B_BREAK_PHASE_2",
+    "nodeId": "NODE_11",
+    "titleCard": null,
+    "chapterTitle": "BREAK THE LENS",
+    "chapterSubtitle": "THE KEEPER DEFENDS THE LAMP",
+    "musicTrack": "track_11",
+    "usesPlayerEquippedGear": true,
+    "skippable": false,
+    "beats": [
+     {
+      "kind": "action",
+      "anim": "Renn_TurnBladeOnTheLens",
+      "durationSec": 1.3,
+      "eyeFrom": [
+       -1.05,
+       0.96,
+       -0.65
+      ],
+      "eyeTo": [
+       -0.65,
+       1.26,
+       -0.25
+      ],
+      "lookAt": [
+       0,
+       1.18,
+       0.85
+      ],
+      "fov": 40,
+      "heroAnim": "Dodge_Left",
+      "foeAnim": "idle_marshal_stand"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_16_renn_its_warm",
+      "anim": "Renn_HandOnWarmCrown",
+      "eyeFrom": [
+       0.74,
+       1.48,
+       -0.88
+      ],
+      "eyeTo": [
+       0.54,
+       1.44,
+       -0.48
+      ],
+      "lookAt": [
+       0,
+       1.46,
+       0.85
+      ],
+      "fov": 36,
+      "heroAnim": "Equip_Weapon_Flourish",
+      "foeAnim": "Idle_Combat"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_17_keeper_hands_off_light",
+      "anim": "Keeper_RiseToDefendLamp",
+      "eyeFrom": [
+       -0.58,
+       1.2,
+       0.62
+      ],
+      "eyeTo": [
+       -0.38,
+       1.28,
+       0.18
+      ],
+      "lookAt": [
+       0,
+       1.54,
+       -1.2
+      ],
+      "fov": 34,
+      "heroAnim": "Idle_Combat",
+      "foeAnim": "Keeper_Lens_Flurry"
+     }
+    ]
+   }
+  },
+  "SCENE_06_ENDING_BREAK": {
+   "id": "SCENE_06_ENDING_BREAK",
+   "plate": {
+    "chapterTitle": "ENDING: BREAK",
+    "chapterSubtitle": "LIGHT THROUGH THE FLOORBOARDS"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_06_ENDING_BREAK.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_06_ENDING_BREAK.m4a",
+    "nativeAudio": true,
+    "durationSec": null
+   },
+   "shots": null,
+   "cantBeatIndex": null,
+   "audioTransition": {
+    "headFadeSec": 0.24,
+    "tailFadeSec": 0.28,
+    "leadInSec": 0.26,
+    "nextTrackId": "track_11",
+    "nextFadeSec": 0.28,
+    "nextNodeId": "NODE_11",
+    "nextZone": "astral_hall",
+    "nextInCombat": false
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_06_ENDING_BREAK",
+    "nodeId": "NODE_11",
+    "titleCard": null,
+    "chapterTitle": "ENDING: BREAK",
+    "chapterSubtitle": "DEAD RECKONING — LIGHT THROUGH THE FLOORBOARDS",
+    "musicTrack": "track_11",
+    "usesPlayerEquippedGear": true,
+    "skippable": true,
+    "unlocksAchievementId": "ach_lamp_out",
+    "hologramType": "LIGHT_THROUGH_FLOORBOARDS",
+    "beats": [
+     {
+      "kind": "action",
+      "anim": "Renn_DriveBladeIntoLens",
+      "vfx": "lens_splinter_burst",
+      "durationSec": 2.9,
+      "eyeFrom": [
+       1.35,
+       1.28,
+       0.35
+      ],
+      "eyeTo": [
+       0.85,
+       1.34,
+       0.05
+      ],
+      "lookAt": [
+       0,
+       1.26,
+       -0.85
+      ],
+      "fov": 38,
+      "heroAnim": "Stab_Thrust",
+      "foeAnim": "Hit_React"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_18_keeper_look_down",
+      "anim": "Keeper_SinkBesideLamp",
+      "eyeFrom": [
+       -0.64,
+       1.18,
+       0.58
+      ],
+      "eyeTo": [
+       -0.44,
+       1.12,
+       0.18
+      ],
+      "lookAt": [
+       0,
+       1.18,
+       -1.2
+      ],
+      "fov": 35,
+      "heroAnim": "idle_marshal_stand",
+      "foeAnim": "Death_Collapse"
+     },
+     {
+      "kind": "action",
+      "anim": "Renn_TakePrismShard_LightThroughFloorboards",
+      "durationSec": 4.5,
+      "eyeFrom": [
+       0,
+       1.78,
+       2.25
+      ],
+      "eyeTo": [
+       0,
+       3.05,
+       4.65
+      ],
+      "lookAt": [
+       0,
+       1.85,
+       -2
+      ],
+      "fov": 46,
+      "heroAnim": "skill_sovereign_wrath",
+      "foeAnim": "Death_Collapse"
+     },
+     {
+      "kind": "roll_credits",
+      "endingCode": "ENDING_BREAK"
+     }
+    ]
+   }
+  },
+  "SCENE_07A_TIDE_DOOR": {
+   "id": "SCENE_07A_TIDE_DOOR",
+   "plate": {
+    "chapterTitle": "THE TIDE DOOR",
+    "chapterSubtitle": "THE THROAT — THE OFFICERS BELOW"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_07A_TIDE_DOOR.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_07A_TIDE_DOOR.m4a",
+    "nativeAudio": true,
+    "durationSec": null
+   },
+   "shots": null,
+   "cantBeatIndex": null,
+   "audioTransition": {
+    "headFadeSec": 0.22,
+    "tailFadeSec": 0.26,
+    "leadInSec": 0.24,
+    "nextTrackId": "track_07",
+    "nextFadeSec": 0.28,
+    "nextNodeId": "NODE_14A",
+    "nextZone": "dungeon_braziers",
+    "nextInCombat": false
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_07A_TIDE_DOOR",
+    "nodeId": "NODE_14A",
+    "titleCard": null,
+    "chapterTitle": "THE TIDE DOOR",
+    "chapterSubtitle": "THE THROAT — THE OFFICERS BELOW",
+    "musicTrack": "track_07",
+    "usesPlayerEquippedGear": true,
+    "skippable": true,
+    "unlocksAchievementId": "ach_tide_door",
+    "beats": [
+     {
+      "kind": "action",
+      "anim": "Renn_FitShardToTideDoor",
+      "vfx": "tide_door_weed_part",
+      "durationSec": 2.8,
+      "eyeFrom": [
+       1.25,
+       1.28,
+       -0.35
+      ],
+      "eyeTo": [
+       0.85,
+       1.36,
+       0.15
+      ],
+      "lookAt": [
+       0,
+       1.25,
+       -1.5
+      ],
+      "fov": 40,
+      "heroAnim": "Stab_Thrust",
+      "foeAnim": null
+     },
+     {
+      "kind": "action",
+      "anim": "TideDoor_GroanOpenToTheThroat",
+      "durationSec": 2.2,
+      "eyeFrom": [
+       0,
+       1.85,
+       2.85
+      ],
+      "eyeTo": [
+       0,
+       2.55,
+       4.65
+      ],
+      "lookAt": [
+       0,
+       1.45,
+       -3.5
+      ],
+      "fov": 46,
+      "heroAnim": "Magic_Cast_Rune",
+      "foeAnim": null
+     }
+    ]
+   }
+  },
+  "SCENE_07B_TALLYWIFE": {
+   "id": "SCENE_07B_TALLYWIFE",
+   "plate": {
+    "chapterTitle": "THE COUNTING VAULT",
+    "chapterSubtitle": "ISAUDE PELL, THE TALLYWIFE"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_07B_TALLYWIFE.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_07B_TALLYWIFE.m4a",
+    "nativeAudio": true,
+    "durationSec": null
+   },
+   "shots": null,
+   "cantBeatIndex": null,
+   "audioTransition": {
+    "headFadeSec": 0.22,
+    "tailFadeSec": 0.26,
+    "leadInSec": 0.24,
+    "nextTrackId": "track_06",
+    "nextFadeSec": 0.25,
+    "nextNodeId": "NODE_15",
+    "nextZone": "dungeon_braziers",
+    "nextInCombat": true
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_07B_TALLYWIFE",
+    "nodeId": "NODE_15",
+    "titleCard": null,
+    "chapterTitle": "THE COUNTING VAULT",
+    "chapterSubtitle": "ISAUDE PELL, THE TALLYWIFE",
+    "musicTrack": "track_08",
+    "usesPlayerEquippedGear": true,
+    "skippable": true,
+    "beats": [
+     {
+      "kind": "action",
+      "anim": "Tallywife_LookUpFromLedger",
+      "durationSec": 1.4,
+      "eyeFrom": [
+       -1.05,
+       1.32,
+       1.85
+      ],
+      "eyeTo": [
+       -0.68,
+       1.4,
+       1.05
+      ],
+      "lookAt": [
+       0,
+       1.48,
+       -1.2
+      ],
+      "fov": 40,
+      "heroAnim": "Draw_Unsheathe",
+      "foeAnim": "idle_marshal_stand"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_19_tallywife_lot_213",
+      "anim": "Tallywife_DrawTallyHooks",
+      "eyeFrom": [
+       0.62,
+       1.42,
+       0.68
+      ],
+      "eyeTo": [
+       0.42,
+       1.46,
+       0.22
+      ],
+      "lookAt": [
+       0,
+       1.52,
+       -1.2
+      ],
+      "fov": 35,
+      "heroAnim": "Idle_Combat",
+      "foeAnim": "Intro_Taunt"
+     }
+    ]
+   }
+  },
+  "SCENE_07C_WINDLASS": {
+   "id": "SCENE_07C_WINDLASS",
+   "plate": {
+    "chapterTitle": "THE WINDLASS PIT",
+    "chapterSubtitle": "HOB CAPSTAN, THE WINDLASS"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_07C_WINDLASS.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_07C_WINDLASS.m4a",
+    "nativeAudio": true,
+    "durationSec": null
+   },
+   "shots": null,
+   "cantBeatIndex": null,
+   "audioTransition": {
+    "headFadeSec": 0.22,
+    "tailFadeSec": 0.26,
+    "leadInSec": 0.24,
+    "nextTrackId": "track_08",
+    "nextFadeSec": 0.25,
+    "nextNodeId": "NODE_16",
+    "nextZone": "dungeon_braziers",
+    "nextInCombat": true
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_07C_WINDLASS",
+    "nodeId": "NODE_16",
+    "titleCard": null,
+    "chapterTitle": "THE WINDLASS PIT",
+    "chapterSubtitle": "HOB CAPSTAN, THE WINDLASS",
+    "musicTrack": "track_08",
+    "usesPlayerEquippedGear": true,
+    "skippable": true,
+    "beats": [
+     {
+      "kind": "action",
+      "anim": "Windlass_LetGoTheWinch",
+      "durationSec": 1.5,
+      "eyeFrom": [
+       1.05,
+       0.84,
+       2.25
+      ],
+      "eyeTo": [
+       0.75,
+       0.96,
+       1.35
+      ],
+      "lookAt": [
+       0,
+       2.05,
+       -1.65
+      ],
+      "fov": 45,
+      "heroAnim": "Block_Idle",
+      "foeAnim": "Giant_Foot_Stomp"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_20_windlass_ebb_flood",
+      "anim": "Windlass_ShoulderCapstanBar",
+      "eyeFrom": [
+       -0.78,
+       0.92,
+       0.95
+      ],
+      "eyeTo": [
+       -0.52,
+       1.04,
+       0.42
+      ],
+      "lookAt": [
+       0,
+       2.15,
+       -1.65
+      ],
+      "fov": 44,
+      "heroAnim": "Equip_Shield_Brace",
+      "foeAnim": "Giant_Bear_Grab"
+     }
+    ]
+   }
+  },
+  "SCENE_07D_BRINER": {
+   "id": "SCENE_07D_BRINER",
+   "plate": {
+    "chapterTitle": "THE BRINE CISTERN",
+    "chapterSubtitle": "THE BRINER"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_07D_BRINER.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_07D_BRINER.m4a",
+    "nativeAudio": true,
+    "durationSec": null
+   },
+   "shots": null,
+   "cantBeatIndex": null,
+   "audioTransition": {
+    "headFadeSec": 0.22,
+    "tailFadeSec": 0.28,
+    "leadInSec": 0.25,
+    "nextTrackId": "track_08",
+    "nextFadeSec": 0.26,
+    "nextNodeId": "NODE_17",
+    "nextZone": "dungeon_braziers",
+    "nextInCombat": true
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_07D_BRINER",
+    "nodeId": "NODE_17",
+    "titleCard": null,
+    "chapterTitle": "THE BRINE CISTERN",
+    "chapterSubtitle": "THE BRINER",
+    "musicTrack": "track_08",
+    "usesPlayerEquippedGear": true,
+    "skippable": true,
+    "beats": [
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_21_briner_piece_of_it",
+      "anim": "Briner_EyeTheShard",
+      "eyeFrom": [
+       -0.92,
+       1.28,
+       1.45
+      ],
+      "eyeTo": [
+       -0.66,
+       1.34,
+       0.85
+      ],
+      "lookAt": [
+       0,
+       1.56,
+       -1.37
+      ],
+      "fov": 39,
+      "heroAnim": "idle_marshal_stand",
+      "foeAnim": "talk_explain"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_22_renn_what_is_kept",
+      "anim": "Renn_GuardReady",
+      "eyeFrom": [
+       0.76,
+       1.5,
+       -0.85
+      ],
+      "eyeTo": [
+       0.56,
+       1.46,
+       -0.42
+      ],
+      "lookAt": [
+       0,
+       1.48,
+       0.98
+      ],
+      "fov": 36,
+      "heroAnim": "talk_emphatic",
+      "foeAnim": "idle_marshal_stand"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_23_briner_kept_in_salt",
+      "anim": "Briner_HeftBrineCask",
+      "eyeFrom": [
+       -0.62,
+       1.22,
+       0.68
+      ],
+      "eyeTo": [
+       -0.4,
+       1.3,
+       0.15
+      ],
+      "lookAt": [
+       0,
+       1.58,
+       -1.37
+      ],
+      "fov": 35,
+      "heroAnim": "Draw_Unsheathe",
+      "foeAnim": "skill_sovereign_wrath"
+     }
+    ]
+   }
+  },
+  "SCENE_08A_BELLMAN": {
+   "id": "SCENE_08A_BELLMAN",
+   "plate": {
+    "chapterTitle": "THE BELL CHAMBER",
+    "chapterSubtitle": "FATHOM NINE, THE BELLMAN"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_08A_BELLMAN.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_08A_BELLMAN.m4a",
+    "nativeAudio": true,
+    "durationSec": null
+   },
+   "shots": null,
+   "cantBeatIndex": null,
+   "audioTransition": {
+    "headFadeSec": 0.22,
+    "tailFadeSec": 0.26,
+    "leadInSec": 0.24,
+    "nextTrackId": "track_08",
+    "nextFadeSec": 0.25,
+    "nextNodeId": "NODE_18",
+    "nextZone": "astral_hall",
+    "nextInCombat": true
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_08A_BELLMAN",
+    "nodeId": "NODE_18",
+    "titleCard": null,
+    "chapterTitle": "THE BELL CHAMBER",
+    "chapterSubtitle": "FATHOM NINE, THE BELLMAN",
+    "musicTrack": "track_08",
+    "usesPlayerEquippedGear": true,
+    "skippable": true,
+    "beats": [
+     {
+      "kind": "action",
+      "anim": "Bellman_BellowsFillPortholeLights",
+      "durationSec": 1.5,
+      "eyeFrom": [
+       -1.35,
+       0.96,
+       2.45
+      ],
+      "eyeTo": [
+       -0.82,
+       1.26,
+       1.35
+      ],
+      "lookAt": [
+       0,
+       2.1,
+       -1.65
+      ],
+      "fov": 44,
+      "heroAnim": "Draw_Unsheathe",
+      "foeAnim": "Mech_Turret_Spin"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_24_bellman_nine_bells",
+      "anim": "Bellman_StrikeNine",
+      "eyeFrom": [
+       0.74,
+       1.18,
+       0.95
+      ],
+      "eyeTo": [
+       0.48,
+       1.32,
+       0.35
+      ],
+      "lookAt": [
+       0,
+       2.15,
+       -1.65
+      ],
+      "fov": 40,
+      "heroAnim": "Idle_Combat",
+      "foeAnim": "Intro_Taunt"
+     }
+    ]
+   }
+  },
+  "SCENE_08B_THE_ROOT": {
+   "id": "SCENE_08B_THE_ROOT",
+   "plate": {
+    "chapterTitle": "THE ROOT",
+    "chapterSubtitle": "MISTRESS EVENLODE, THE CANTOR"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_08B_THE_ROOT.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_08B_THE_ROOT.m4a",
+    "nativeAudio": true,
+    "durationSec": null
+   },
+   "shots": null,
+   "cantBeatIndex": null,
+   "audioTransition": {
+    "headFadeSec": 0.22,
+    "tailFadeSec": 0.28,
+    "leadInSec": 0.26,
+    "nextTrackId": "track_11",
+    "nextFadeSec": 0.26,
+    "nextNodeId": "NODE_18",
+    "nextZone": "astral_hall",
+    "nextInCombat": true
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_08B_THE_ROOT",
+    "nodeId": "NODE_18",
+    "titleCard": null,
+    "chapterTitle": "THE ROOT",
+    "chapterSubtitle": "MISTRESS EVENLODE, THE CANTOR",
+    "musicTrack": "track_11",
+    "usesPlayerEquippedGear": true,
+    "skippable": true,
+    "beats": [
+     {
+      "kind": "action",
+      "anim": "Bellman_FallsSilent_CantorLowersFlags",
+      "durationSec": 2.8,
+      "eyeFrom": [
+       -1.22,
+       1.24,
+       1.85
+      ],
+      "eyeTo": [
+       -0.82,
+       1.34,
+       1.05
+      ],
+      "lookAt": [
+       0,
+       1.5,
+       -1.65
+      ],
+      "fov": 41,
+      "heroAnim": "idle_marshal_stand",
+      "foeAnim": "idle_relaxed"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_25_cantor_true_eye",
+      "anim": "Cantor_WadeFromBlackWater",
+      "eyeFrom": [
+       -0.66,
+       1.38,
+       0.45
+      ],
+      "eyeTo": [
+       -0.44,
+       1.44,
+       -0.05
+      ],
+      "lookAt": [
+       0,
+       1.5,
+       -1.65
+      ],
+      "fov": 35,
+      "heroAnim": "idle_marshal_stand",
+      "foeAnim": "talk_explain"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_26_renn_what_is_it",
+      "anim": "Renn_SeeTheStalk",
+      "eyeFrom": [
+       0.76,
+       1.52,
+       -0.75
+      ],
+      "eyeTo": [
+       0.56,
+       1.48,
+       -0.32
+      ],
+      "lookAt": [
+       0,
+       1.48,
+       1.1
+      ],
+      "fov": 35,
+      "heroAnim": "Stepback_Retreat",
+      "foeAnim": "idle_marshal_stand"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_27_cantor_where_its_feeding",
+      "anim": "Cantor_GestureToGlowingStalk",
+      "eyeFrom": [
+       -1.65,
+       1.72,
+       1.35
+      ],
+      "eyeTo": [
+       1.65,
+       1.72,
+       1.35
+      ],
+      "lookAt": [
+       0,
+       1.52,
+       -1.65
+      ],
+      "fov": 44,
+      "heroAnim": "talk_nod_listen",
+      "foeAnim": "talk_explain"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_28_renn_name_it",
+      "anim": "Renn_GripShardLevel",
+      "eyeFrom": [
+       0.54,
+       1.5,
+       -0.45
+      ],
+      "eyeTo": [
+       0.36,
+       1.48,
+       -0.08
+      ],
+      "lookAt": [
+       0,
+       1.5,
+       1.1
+      ],
+      "fov": 33,
+      "heroAnim": "talk_emphatic",
+      "foeAnim": "idle_marshal_stand"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_29_cantor_sing_the_bearing",
+      "anim": "Cantor_RaiseFlagSpearAndMirror",
+      "eyeFrom": [
+       -0.68,
+       1.28,
+       0.55
+      ],
+      "eyeTo": [
+       -0.42,
+       1.34,
+       0.05
+      ],
+      "lookAt": [
+       0,
+       1.5,
+       -1.65
+      ],
+      "fov": 36,
+      "heroAnim": "Idle_Combat",
+      "foeAnim": "Dual_Cross_Scissor"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_30_renn_answer_for_them",
+      "anim": "Renn_ShowMusterRoll",
+      "eyeFrom": [
+       -0.72,
+       1.48,
+       -0.78
+      ],
+      "eyeTo": [
+       -0.5,
+       1.46,
+       -0.32
+      ],
+      "lookAt": [
+       0,
+       1.48,
+       1.1
+      ],
+      "fov": 35,
+      "heroAnim": "Equip_Weapon_Flourish",
+      "foeAnim": "Idle_Combat"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_31_cantor_read_the_flags",
+      "anim": "Cantor_SetFlagsToGuard",
+      "eyeFrom": [
+       0.58,
+       1.26,
+       0.35
+      ],
+      "eyeTo": [
+       0.38,
+       1.32,
+       -0.12
+      ],
+      "lookAt": [
+       0,
+       1.52,
+       -1.65
+      ],
+      "fov": 34,
+      "heroAnim": "Idle_Combat",
+      "foeAnim": "Intro_Taunt"
+     }
+    ]
+   }
+  },
+  "SCENE_08C_DAWN_CAUSEWAY": {
+   "id": "SCENE_08C_DAWN_CAUSEWAY",
+   "plate": {
+    "chapterTitle": "ENDING: THE ROOT",
+    "chapterSubtitle": "DAWN ON THE CAUSEWAY"
+   },
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_08C_DAWN_CAUSEWAY.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_08C_DAWN_CAUSEWAY.m4a",
+    "nativeAudio": true,
+    "durationSec": null
+   },
+   "shots": null,
+   "cantBeatIndex": null,
+   "audioTransition": {
+    "headFadeSec": 0.24,
+    "tailFadeSec": 0.28,
+    "leadInSec": 0.26,
+    "nextTrackId": "track_11",
+    "nextFadeSec": 0.28,
+    "nextNodeId": "NODE_18",
+    "nextZone": "astral_hall",
+    "nextInCombat": false
+   },
+   "trigger": {
+    "type": "ENGINE"
+   },
+   "spec": {
+    "id": "SCENE_08C_DAWN_CAUSEWAY",
+    "nodeId": "NODE_18",
+    "titleCard": null,
+    "chapterTitle": "ENDING: THE ROOT",
+    "chapterSubtitle": "DAWN ON THE CAUSEWAY",
+    "musicTrack": "track_11",
+    "usesPlayerEquippedGear": true,
+    "skippable": true,
+    "unlocksAchievementId": "ach_all_hands_answered",
+    "hologramType": "ANOTHER_LIGHT_UP_THE_COAST",
+    "beats": [
+     {
+      "kind": "action",
+      "anim": "Renn_CutTheStalk_GlowSinks",
+      "vfx": "stalk_glow_sink",
+      "durationSec": 2.6,
+      "eyeFrom": [
+       1.32,
+       1.28,
+       0.25
+      ],
+      "eyeTo": [
+       0.82,
+       1.34,
+       -0.15
+      ],
+      "lookAt": [
+       0,
+       1.25,
+       -1.15
+      ],
+      "fov": 38,
+      "heroAnim": "Stab_Thrust",
+      "foeAnim": "Hit_React"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_32_cantor_another_light",
+      "anim": "Cantor_SinkIntoBlackWater",
+      "eyeFrom": [
+       -0.58,
+       1.14,
+       0.35
+      ],
+      "eyeTo": [
+       -0.4,
+       1.06,
+       -0.05
+      ],
+      "lookAt": [
+       0,
+       1.08,
+       -1.3
+      ],
+      "fov": 35,
+      "heroAnim": "idle_marshal_stand",
+      "foeAnim": "Death_Collapse"
+     },
+     {
+      "kind": "dialogue",
+      "voiceLineId": "vo_33_renn_then_ill_walk",
+      "anim": "Renn_SheatheAndTurnToDawn",
+      "eyeFrom": [
+       0.66,
+       1.48,
+       -0.88
+      ],
+      "eyeTo": [
+       0.46,
+       1.46,
+       -0.48
+      ],
+      "lookAt": [
+       0,
+       1.48,
+       0.78
+      ],
+      "fov": 35,
+      "heroAnim": "Sheathe_Stow",
+      "foeAnim": "Death_Collapse"
+     },
+     {
+      "kind": "roll_credits",
+      "endingCode": "ENDING_ROOT"
+     },
+     {
+      "kind": "action",
+      "anim": "PostCredits_DawnCauseway_AnotherLightUpTheCoast",
+      "durationSec": 5.5,
+      "eyeFrom": [
+       0,
+       1.62,
+       1.85
+      ],
+      "eyeTo": [
+       0,
+       2.95,
+       4.85
+      ],
+      "lookAt": [
+       0,
+       1.95,
+       -2.5
+      ],
+      "fov": 46,
+      "heroAnim": "idle_marshal_stand",
+      "foeAnim": "Death_Collapse"
+     }
+    ]
+   }
+  }
+ },
+ "foeTauntVoiceIds": [
+  "vo_04_wrecker_bark_wreck_taker",
+  "vo_05_wrecker_bark_flood_coming",
+  "vo_06_wrecker_bark_no_name",
+  "vo_07_wrecker_bark_come_drowned"
+ ],
+ "atmosphericEnglishScript": {
+  "vo_01_mate_chart_shows_nothing": "Pilot. The chart shows nothing on that bearing. Nothing at all.",
+  "vo_02_reeve_sea_collects": "Wreck-taker. The sea collects its debt.",
+  "vo_19_tallywife_lot_213": "Lot two-thirteen. One pilot, water-damaged. Do I hear an opening bid?",
+  "vo_20_windlass_ebb_flood": "Ebb... flood... ebb...",
+  "vo_24_bellman_nine_bells": "Nine bells."
+ },
+ "voiceLines": {
+  "vo_01_mate_chart_shows_nothing": {
+   "id": "vo_01_mate_chart_shows_nothing",
+   "speakerProfileId": "WREN_MATE",
+   "cantText": "Pilot. The chart shows nothing on that bearing. Nothing at all.",
+   "englishSubtitle": "",
+   "durationSec": 4.95,
+   "file": "assets/audio/vo/vo_01_mate_chart_shows_nothing.m4a"
+  },
+  "vo_02_reeve_sea_collects": {
+   "id": "vo_02_reeve_sea_collects",
+   "speakerProfileId": "WRECKER_BARK",
+   "cantText": "Brask grep. Esk harr korr.",
+   "englishSubtitle": "",
+   "durationSec": 4.12,
+   "file": "assets/audio/vo/vo_02_reeve_sea_collects.m4a"
+  },
+  "vo_03_renn_two_hundred_twelve": {
+   "id": "vo_03_renn_two_hundred_twelve",
+   "speakerProfileId": "HERO_PILOT",
+   "cantText": "Two hundred and twelve. Start again.",
+   "englishSubtitle": "Two hundred and twelve. Start again.",
+   "durationSec": 4.3,
+   "file": "assets/audio/vo/vo_03_renn_two_hundred_twelve.m4a"
+  },
+  "vo_04_wrecker_bark_wreck_taker": {
+   "id": "vo_04_wrecker_bark_wreck_taker",
+   "speakerProfileId": "WRECKER_BARK",
+   "cantText": "Brask grep! Ve, brask grep!",
+   "englishSubtitle": "Wreck-taker! Come on, wreck-taker!",
+   "durationSec": 4.18,
+   "file": "assets/audio/vo/vo_04_wrecker_bark_wreck_taker.m4a"
+  },
+  "vo_05_wrecker_bark_flood_coming": {
+   "id": "vo_05_wrecker_bark_flood_coming",
+   "speakerProfileId": "WRECKER_BARK",
+   "cantText": "Vask ve! Dreth thu harr.",
+   "englishSubtitle": "Flood's coming! The sea sinks you.",
+   "durationSec": 2.62,
+   "file": "assets/audio/vo/vo_05_wrecker_bark_flood_coming.m4a"
+  },
+  "vo_06_wrecker_bark_no_name": {
+   "id": "vo_06_wrecker_bark_no_name",
+   "speakerProfileId": "WRECKER_BARK",
+   "cantText": "Na-nem, na-korr!",
+   "englishSubtitle": "No name, no debt!",
+   "durationSec": 2.76,
+   "file": "assets/audio/vo/vo_06_wrecker_bark_no_name.m4a"
+  },
+  "vo_07_wrecker_bark_come_drowned": {
+   "id": "vo_07_wrecker_bark_come_drowned",
+   "speakerProfileId": "WRECKER_BARK",
+   "cantText": "Ve, drenn — esk sal, esk sket, dreth!",
+   "englishSubtitle": "Come, drowned one — give back the salt, give back the blade, and sink!",
+   "durationSec": 5.62,
+   "file": "assets/audio/vo/vo_07_wrecker_bark_come_drowned.m4a"
+  },
+  "vo_08_keeper_youre_early": {
+   "id": "vo_08_keeper_youre_early",
+   "speakerProfileId": "KEEPER_VOICE",
+   "cantText": "Ve, drenn. Thu tal hael? Ve thu na-thol. Harr esk korr na-ve.",
+   "englishSubtitle": "Come in, drowned one. Have you counted right? You're early. The sea usually takes longer to send the bill.",
+   "durationSec": 10.02,
+   "file": "assets/audio/vo/vo_08_keeper_youre_early.m4a"
+  },
+  "vo_09_renn_steering_at_you": {
+   "id": "vo_09_renn_steering_at_you",
+   "speakerProfileId": "HERO_PILOT",
+   "cantText": "I steered by you. Now I'm steering at you.",
+   "englishSubtitle": "I steered by you. Now I'm steering at you.",
+   "durationSec": 3.5,
+   "file": "assets/audio/vo/vo_09_renn_steering_at_you.m4a"
+  },
+  "vo_10_keeper_choose_where": {
+   "id": "vo_10_keeper_choose_where",
+   "speakerProfileId": "KEEPER_VOICE",
+   "cantText": "Harr grep kesh-en. Mi tal skar. Orn lum!",
+   "englishSubtitle": "The sea was always going to have them. I only choose where. Eyes to the light!",
+   "durationSec": 6.18,
+   "file": "assets/audio/vo/vo_10_keeper_choose_where.m4a"
+  },
+  "vo_11_renn_marl_is_dead": {
+   "id": "vo_11_renn_marl_is_dead",
+   "speakerProfileId": "HERO_PILOT",
+   "cantText": "Marl is dead. I put her down myself.",
+   "englishSubtitle": "Marl is dead. I put her down myself.",
+   "durationSec": 4.19,
+   "file": "assets/audio/vo/vo_11_renn_marl_is_dead.m4a"
+  },
+  "vo_12_keeper_light_isnt": {
+   "id": "vo_12_keeper_light_isnt",
+   "speakerProfileId": "KEEPER_VOICE",
+   "cantText": "Marl dreth. Lum na-dreth. Thu sket lum? Na — thu sket varn. Varn ve, varn ve.",
+   "englishSubtitle": "Marl's dead. The Light isn't. What did you think you were killing? A keeper. There is always another keeper.",
+   "durationSec": 8,
+   "file": "assets/audio/vo/vo_12_keeper_light_isnt.m4a"
+  },
+  "vo_13_keeper_not_one_ship": {
+   "id": "vo_13_keeper_not_one_ship",
+   "speakerProfileId": "KEEPER_VOICE",
+   "cantText": "Na-esk mi kesh. Dreth, drenn. Vask grep thu, thol esk thu.",
+   "englishSubtitle": "Not one ship I didn't weep for. Not one I'd give back. Down you go — the ebb will hand you up again.",
+   "durationSec": 7.94,
+   "file": "assets/audio/vo/vo_13_keeper_not_one_ship.m4a"
+  },
+  "vo_14_keeper_want_trimming": {
+   "id": "vo_14_keeper_want_trimming",
+   "speakerProfileId": "KEEPER_VOICE",
+   "cantText": "Lum korr varn. Varn dreth, varn ve. Grep lum — na-grep lum.",
+   "englishSubtitle": "It'll want trimming by morning. Somebody will. Tend it, or break it.",
+   "durationSec": 7.07,
+   "file": "assets/audio/vo/vo_14_keeper_want_trimming.m4a"
+  },
+  "vo_15_keeper_false_light_true_light": {
+   "id": "vo_15_keeper_false_light_true_light",
+   "speakerProfileId": "KEEPER_VOICE",
+   "cantText": "Lum valm, lum hael, lum. Grep orn-dol. Kesh ve harr. Tal thu kesh-en, varn. Na-nem thu.",
+   "englishSubtitle": "False light, true light: light. Lift the crown. There — a ship is already altering course toward you. Count them as they come, Keeper. You won't need the names any more.",
+   "durationSec": 15.3,
+   "file": "assets/audio/vo/vo_15_keeper_false_light_true_light.m4a"
+  },
+  "vo_16_renn_its_warm": {
+   "id": "vo_16_renn_its_warm",
+   "speakerProfileId": "HERO_PILOT",
+   "cantText": "It's warm. Of course it's warm.",
+   "englishSubtitle": "It's warm. Of course it's warm.",
+   "durationSec": 3.46,
+   "file": "assets/audio/vo/vo_16_renn_its_warm.m4a"
+  },
+  "vo_17_keeper_hands_off_light": {
+   "id": "vo_17_keeper_hands_off_light",
+   "speakerProfileId": "KEEPER_VOICE",
+   "cantText": "Na-grep lum! Esk harr, drenn!",
+   "englishSubtitle": "Hands off the Light! Back to the sea, drowned one!",
+   "durationSec": 3.26,
+   "file": "assets/audio/vo/vo_17_keeper_hands_off_light.m4a"
+  },
+  "vo_18_keeper_look_down": {
+   "id": "vo_18_keeper_look_down",
+   "speakerProfileId": "KEEPER_VOICE",
+   "cantText": "Sket lum... lum na-dreth. Orn skar, drenn. Orn thol.",
+   "englishSubtitle": "Break the lens... the Light does not sink. Look down, drowned one. Look below.",
+   "durationSec": 6.49,
+   "file": "assets/audio/vo/vo_18_keeper_look_down.m4a"
+  },
+  "vo_19_tallywife_lot_213": {
+   "id": "vo_19_tallywife_lot_213",
+   "speakerProfileId": "TALLYWIFE_VOICE",
+   "cantText": "Tal: drenn varn, harr sal. Korr?",
+   "englishSubtitle": "",
+   "durationSec": 2.76,
+   "file": "assets/audio/vo/vo_19_tallywife_lot_213.m4a"
+  },
+  "vo_20_windlass_ebb_flood": {
+   "id": "vo_20_windlass_ebb_flood",
+   "speakerProfileId": "WINDLASS_VOICE",
+   "cantText": "Thol... vask... thol...",
+   "englishSubtitle": "",
+   "durationSec": 3.09,
+   "file": "assets/audio/vo/vo_20_windlass_ebb_flood.m4a"
+  },
+  "vo_21_briner_piece_of_it": {
+   "id": "vo_21_briner_piece_of_it",
+   "speakerProfileId": "BRINER_VOICE",
+   "cantText": "Thu grep sket lum, na?",
+   "englishSubtitle": "You're carrying a piece of it, aren't you?",
+   "durationSec": 3.18,
+   "file": "assets/audio/vo/vo_21_briner_piece_of_it.m4a"
+  },
+  "vo_22_renn_what_is_kept": {
+   "id": "vo_22_renn_what_is_kept",
+   "speakerProfileId": "HERO_PILOT",
+   "cantText": "What are you keeping down here?",
+   "englishSubtitle": "What are you keeping down here?",
+   "durationSec": 3.23,
+   "file": "assets/audio/vo/vo_22_renn_what_is_kept.m4a"
+  },
+  "vo_23_briner_kept_in_salt": {
+   "id": "vo_23_briner_kept_in_salt",
+   "speakerProfileId": "BRINER_VOICE",
+   "cantText": "Sal grep drenn-en. Harr na-esk, mi na-esk. Sket lum orn thu — na-tal thu. Ve, drenn — dreth thu, dreth mi.",
+   "englishSubtitle": "What the Court can't sell, I keep in salt. The sea doesn't give back, and neither do I. That shard has seen you, and you can't count what it saw. Come on, then — one of us goes in the cask.",
+   "durationSec": 8.28,
+   "file": "assets/audio/vo/vo_23_briner_kept_in_salt.m4a"
+  },
+  "vo_24_bellman_nine_bells": {
+   "id": "vo_24_bellman_nine_bells",
+   "speakerProfileId": "BELLMAN_VOICE",
+   "cantText": "Dol dol dol — dol dol dol — dol dol dol.",
+   "englishSubtitle": "",
+   "durationSec": 3.63,
+   "file": "assets/audio/vo/vo_24_bellman_nine_bells.m4a"
+  },
+  "vo_25_cantor_true_eye": {
+   "id": "vo_25_cantor_true_eye",
+   "speakerProfileId": "CANTOR_VOICE",
+   "cantText": "Hael orn, varn. Thu ve skar-thol.",
+   "englishSubtitle": "A true eye, pilot. You held your course all the way down.",
+   "durationSec": 4.95,
+   "file": "assets/audio/vo/vo_25_cantor_true_eye.m4a"
+  },
+  "vo_26_renn_what_is_it": {
+   "id": "vo_26_renn_what_is_it",
+   "speakerProfileId": "HERO_PILOT",
+   "cantText": "That stalk. What is it?",
+   "englishSubtitle": "That stalk. What is it?",
+   "durationSec": 2.82,
+   "file": "assets/audio/vo/vo_26_renn_what_is_it.m4a"
+  },
+  "vo_27_cantor_where_its_feeding": {
+   "id": "vo_27_cantor_where_its_feeding",
+   "speakerProfileId": "CANTOR_VOICE",
+   "cantText": "Na-ve mi kesh-en. Mi tal skar: lum grep. Varn-en kesh skar orn.",
+   "englishSubtitle": "We don't lure ships. We only tell you where it's feeding. The Court built its house around the mouth.",
+   "durationSec": 6.01,
+   "file": "assets/audio/vo/vo_27_cantor_where_its_feeding.m4a"
+  },
+  "vo_28_renn_name_it": {
+   "id": "vo_28_renn_name_it",
+   "speakerProfileId": "HERO_PILOT",
+   "cantText": "Give it a name.",
+   "englishSubtitle": "Give it a name.",
+   "durationSec": 1.57,
+   "file": "assets/audio/vo/vo_28_renn_name_it.m4a"
+  },
+  "vo_29_cantor_sing_the_bearing": {
+   "id": "vo_29_cantor_sing_the_bearing",
+   "speakerProfileId": "CANTOR_VOICE",
+   "cantText": "Na-nem lum. Lum orn, harr grep. Mi dol lum: mi tal, lum esk. Hael korr.",
+   "englishSubtitle": "It has no name. It is an eye, and the sea is its hand. I sing it the bearing it wants, and it gives the Reach slack water in return. An honest debt.",
+   "durationSec": 8.39,
+   "file": "assets/audio/vo/vo_29_cantor_sing_the_bearing.m4a"
+  },
+  "vo_30_renn_answer_for_them": {
+   "id": "vo_30_renn_answer_for_them",
+   "speakerProfileId": "HERO_PILOT",
+   "cantText": "Two hundred and twelve went down on your bearing. I answer for them.",
+   "englishSubtitle": "Two hundred and twelve went down on your bearing. I answer for them.",
+   "durationSec": 4.51,
+   "file": "assets/audio/vo/vo_30_renn_answer_for_them.m4a"
+  },
+  "vo_31_cantor_read_the_flags": {
+   "id": "vo_31_cantor_read_the_flags",
+   "speakerProfileId": "CANTOR_VOICE",
+   "cantText": "Orn mi grep-en, varn. Hael... valm.",
+   "englishSubtitle": "Then read my flags, pilot. Some of them are true.",
+   "durationSec": 4.3,
+   "file": "assets/audio/vo/vo_31_cantor_read_the_flags.m4a"
+  },
+  "vo_32_cantor_another_light": {
+   "id": "vo_32_cantor_another_light",
+   "speakerProfileId": "CANTOR_VOICE",
+   "cantText": "Sket lum... skar-harr lum ve...",
+   "englishSubtitle": "Cut it, then... there is always another light, further up the coast...",
+   "durationSec": 4.01,
+   "file": "assets/audio/vo/vo_32_cantor_another_light.m4a"
+  },
+  "vo_33_renn_then_ill_walk": {
+   "id": "vo_33_renn_then_ill_walk",
+   "speakerProfileId": "HERO_PILOT",
+   "cantText": "Then I'll walk.",
+   "englishSubtitle": "Then I'll walk.",
+   "durationSec": 2.45,
+   "file": "assets/audio/vo/vo_33_renn_then_ill_walk.m4a"
+  }
+ },
+ "music": {
+  "track_01": {
+   "id": "track_01",
+   "title": "Two Hundred and Twelve",
+   "bpm": 72,
+   "loop": false,
+   "url": "assets/audio/music/track_01.m4a",
+   "baseHz": 73.42
+  },
+  "track_02": {
+   "id": "track_02",
+   "title": "Ebbs",
+   "bpm": 66,
+   "loop": true,
+   "url": "assets/audio/music/track_02.m4a",
+   "baseHz": 73.42
+  },
+  "track_03": {
+   "id": "track_03",
+   "title": "Guardian of the Gate",
+   "bpm": 118,
+   "loop": true,
+   "url": "assets/audio/music/track_03.m4a",
+   "baseHz": 82.41
+  },
+  "track_04": {
+   "id": "track_04",
+   "title": "Iron and Blood",
+   "bpm": 126,
+   "loop": true,
+   "url": "assets/audio/music/track_04.m4a",
+   "baseHz": 65.41
+  },
+  "track_05": {
+   "id": "track_05",
+   "title": "Stack",
+   "bpm": 60,
+   "loop": true,
+   "url": "assets/audio/music/track_05.m4a",
+   "baseHz": 110
+  },
+  "track_06": {
+   "id": "track_06",
+   "title": "The Blade Master",
+   "bpm": 134,
+   "loop": true,
+   "url": "assets/audio/music/track_06.m4a",
+   "baseHz": 92.5
+  },
+  "track_07": {
+   "id": "track_07",
+   "title": "Throat",
+   "bpm": 56,
+   "loop": true,
+   "url": "assets/audio/music/track_07.m4a",
+   "baseHz": 55
+  },
+  "track_08": {
+   "id": "track_08",
+   "title": "The Officers Below",
+   "bpm": 122,
+   "loop": true,
+   "url": "assets/audio/music/track_08.m4a",
+   "baseHz": 73.42
+  },
+  "track_09": {
+   "id": "track_09",
+   "title": "The Tower",
+   "bpm": 68,
+   "loop": true,
+   "url": "assets/audio/music/track_09.m4a",
+   "baseHz": 110
+  },
+  "track_10": {
+   "id": "track_10",
+   "title": "Shingle Reeve",
+   "bpm": 128,
+   "loop": true,
+   "url": "assets/audio/music/track_10.m4a",
+   "baseHz": 98
+  },
+  "track_11": {
+   "id": "track_11",
+   "title": "They'll Be Coming for You Now",
+   "bpm": 130,
+   "loop": true,
+   "url": "assets/audio/music/track_11.m4a",
+   "baseHz": 73.42
+  }
+ },
+ "sfx": {
+  "slash_whoosh": {
+   "pitchVar": 0.03,
+   "priority": 0.85,
+   "kind": "whoosh",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "foe_whoosh_light": {
+   "pitchVar": 0.03,
+   "priority": 0.88,
+   "kind": "whoosh_light",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "foe_whoosh_heavy": {
+   "pitchVar": 0.03,
+   "priority": 0.9,
+   "kind": "whoosh_heavy",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "parry_clang": {
+   "pitchVar": 0.03,
+   "priority": 1,
+   "kind": "parry",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "parry_perfect_ring": {
+   "pitchVar": 0.025,
+   "priority": 1,
+   "kind": "parry",
+   "bus": "combat",
+   "sidechainDb": -2.2
+  },
+  "parry_break_chord": {
+   "pitchVar": 0.02,
+   "priority": 1,
+   "kind": "break_chord",
+   "bus": "combat",
+   "sidechainDb": -2.2
+  },
+  "clash_lock_tick": {
+   "pitchVar": 0.03,
+   "priority": 1,
+   "kind": "clash",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "shield_block_thud": {
+   "pitchVar": 0.03,
+   "priority": 0.92,
+   "kind": "block",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "shield_shatter": {
+   "pitchVar": 0,
+   "priority": 1,
+   "kind": "shatter",
+   "bus": "combat",
+   "sidechainDb": -2.2
+  },
+  "shield_raise": {
+   "pitchVar": 0.03,
+   "priority": 0.84,
+   "kind": "shield_raise",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "shield_release": {
+   "pitchVar": 0.03,
+   "priority": 0.78,
+   "kind": "shield_release",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "dodge_evade": {
+   "pitchVar": 0.03,
+   "priority": 0.85,
+   "kind": "dodge",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "hit_flesh_armor": {
+   "pitchVar": 0.03,
+   "priority": 0.9,
+   "kind": "hit",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "hit_huge": {
+   "pitchVar": 0.025,
+   "priority": 1,
+   "kind": "finisher_1",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "hit_mega": {
+   "pitchVar": 0.025,
+   "priority": 1,
+   "kind": "finisher_2",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "hit_ultra": {
+   "pitchVar": 0.02,
+   "priority": 1,
+   "kind": "finisher_3",
+   "bus": "combat",
+   "sidechainDb": -2.2
+  },
+  "stab_pierce": {
+   "pitchVar": 0.03,
+   "priority": 0.98,
+   "kind": "stab",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "super_ready": {
+   "pitchVar": 0,
+   "priority": 0.88,
+   "kind": "chime_high",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "super_burst": {
+   "pitchVar": 0,
+   "priority": 1,
+   "kind": "super_burst",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "magic_ready": {
+   "pitchVar": 0,
+   "priority": 0.86,
+   "kind": "chime_magic",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "magic_canvas_hum": {
+   "pitchVar": 0.02,
+   "priority": 0.85,
+   "kind": "magic_hum",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "magic_cast_fire": {
+   "pitchVar": 0.025,
+   "priority": 0.98,
+   "kind": "cast_fire",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "magic_cast_ice": {
+   "pitchVar": 0.025,
+   "priority": 0.98,
+   "kind": "cast_ice",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "magic_cast_shock": {
+   "pitchVar": 0.025,
+   "priority": 0.98,
+   "kind": "cast_shock",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "magic_cast_poison": {
+   "pitchVar": 0.025,
+   "priority": 0.98,
+   "kind": "cast_poison",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "magic_cast_light": {
+   "pitchVar": 0.025,
+   "priority": 0.98,
+   "kind": "cast_light",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "magic_cast_dark": {
+   "pitchVar": 0.025,
+   "priority": 0.98,
+   "kind": "cast_dark",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "magic_cast_heal": {
+   "pitchVar": 0.025,
+   "priority": 0.98,
+   "kind": "cast_heal",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "magic_cast_shield": {
+   "pitchVar": 0.025,
+   "priority": 0.98,
+   "kind": "cast_shield",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "magic_fizzle": {
+   "pitchVar": 0,
+   "priority": 0.75,
+   "kind": "fizzle",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "relic_blade_swing": {
+   "pitchVar": 0.03,
+   "priority": 0.9,
+   "kind": "eb_plasma",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "balloon_of_war_squeak": {
+   "pitchVar": 0.03,
+   "priority": 0.88,
+   "kind": "balloon",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "lady_finger_clack": {
+   "pitchVar": 0.03,
+   "priority": 0.88,
+   "kind": "bone_clack",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "touch_of_death_chime": {
+   "pitchVar": 0.03,
+   "priority": 0.88,
+   "kind": "dark_whisper",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "loot_gold": {
+   "pitchVar": 0.03,
+   "priority": 0.8,
+   "kind": "gold",
+   "bus": "world",
+   "sidechainDb": 0
+  },
+  "loot_chest": {
+   "pitchVar": 0.02,
+   "priority": 0.85,
+   "kind": "chest",
+   "bus": "world",
+   "sidechainDb": 0
+  },
+  "loot_potion": {
+   "pitchVar": 0.025,
+   "priority": 0.82,
+   "kind": "potion",
+   "bus": "world",
+   "sidechainDb": 0
+  },
+  "ui_tap": {
+   "pitchVar": 0.025,
+   "priority": 0.82,
+   "kind": "ui_tap",
+   "bus": "ui",
+   "sidechainDb": 0
+  },
+  "ui_back": {
+   "pitchVar": 0.025,
+   "priority": 0.82,
+   "kind": "ui_back",
+   "bus": "ui",
+   "sidechainDb": 0
+  },
+  "ui_tab_switch": {
+   "pitchVar": 0.025,
+   "priority": 0.82,
+   "kind": "ui_tab",
+   "bus": "ui",
+   "sidechainDb": 0
+  },
+  "ui_card_select": {
+   "pitchVar": 0.025,
+   "priority": 0.8,
+   "kind": "ui_card",
+   "bus": "ui",
+   "sidechainDb": 0
+  },
+  "ui_modal_open": {
+   "pitchVar": 0.02,
+   "priority": 0.86,
+   "kind": "ui_modal_open",
+   "bus": "ui",
+   "sidechainDb": 0
+  },
+  "ui_modal_close": {
+   "pitchVar": 0.02,
+   "priority": 0.85,
+   "kind": "ui_modal_close",
+   "bus": "ui",
+   "sidechainDb": 0
+  },
+  "ui_purchase_gold": {
+   "pitchVar": 0.025,
+   "priority": 0.92,
+   "kind": "gold",
+   "bus": "ui",
+   "sidechainDb": 0
+  },
+  "ui_equip": {
+   "pitchVar": 0.025,
+   "priority": 0.85,
+   "kind": "ui_equip",
+   "bus": "ui",
+   "sidechainDb": 0
+  },
+  "ui_equip_weapon": {
+   "pitchVar": 0.025,
+   "priority": 0.9,
+   "kind": "ui_equip_weapon",
+   "bus": "ui",
+   "sidechainDb": 0
+  },
+  "ui_equip_armor": {
+   "pitchVar": 0.025,
+   "priority": 0.89,
+   "kind": "ui_equip_armor",
+   "bus": "ui",
+   "sidechainDb": 0
+  },
+  "ui_equip_shield": {
+   "pitchVar": 0.025,
+   "priority": 0.89,
+   "kind": "ui_equip_shield",
+   "bus": "ui",
+   "sidechainDb": 0
+  },
+  "ui_equip_ring": {
+   "pitchVar": 0.025,
+   "priority": 0.89,
+   "kind": "ui_equip_ring",
+   "bus": "ui",
+   "sidechainDb": 0
+  },
+  "ui_stat_upgrade": {
+   "pitchVar": 0.02,
+   "priority": 0.94,
+   "kind": "mastered",
+   "bus": "ui",
+   "sidechainDb": 0
+  },
+  "ui_engage_duel": {
+   "pitchVar": 0.015,
+   "priority": 0.98,
+   "kind": "engage_duel",
+   "bus": "ui",
+   "sidechainDb": 0
+  },
+  "ui_mastered": {
+   "pitchVar": 0,
+   "priority": 0.96,
+   "kind": "mastered",
+   "bus": "ui",
+   "sidechainDb": 0
+  },
+  "shield_block_steel": {
+   "pitchVar": 0.03,
+   "priority": 0.94,
+   "kind": "block",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "shield_block_wood": {
+   "pitchVar": 0.035,
+   "priority": 0.92,
+   "kind": "block",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "footstep_stone": {
+   "pitchVar": 0.035,
+   "priority": 0.72,
+   "kind": "footstep_stone",
+   "bus": "world",
+   "sidechainDb": 0
+  },
+  "footstep_wood": {
+   "pitchVar": 0.035,
+   "priority": 0.72,
+   "kind": "footstep_wood",
+   "bus": "world",
+   "sidechainDb": 0
+  },
+  "wpn_swing_light": {
+   "pitchVar": 0.03,
+   "priority": 0.86,
+   "kind": "whoosh",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "wpn_swing_heavy": {
+   "pitchVar": 0.03,
+   "priority": 0.89,
+   "kind": "whoosh_heavy",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "wpn_hit_slash_light": {
+   "pitchVar": 0.03,
+   "priority": 0.9,
+   "kind": "hit",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "wpn_hit_heavy_crush": {
+   "pitchVar": 0.03,
+   "priority": 0.94,
+   "kind": "finisher_1",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "wpn_elem_fire": {
+   "pitchVar": 0.03,
+   "priority": 0.91,
+   "kind": "cast_fire",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "wpn_elem_ice": {
+   "pitchVar": 0.03,
+   "priority": 0.91,
+   "kind": "cast_ice",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "wpn_elem_shock": {
+   "pitchVar": 0.03,
+   "priority": 0.91,
+   "kind": "cast_shock",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "foe_swing_colossus": {
+   "pitchVar": 0.03,
+   "priority": 0.93,
+   "kind": "whoosh_heavy",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "foe_hit_colossus": {
+   "pitchVar": 0.025,
+   "priority": 0.96,
+   "kind": "finisher_2",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "foe_swing_assassin": {
+   "pitchVar": 0.03,
+   "priority": 0.89,
+   "kind": "whoosh_light",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "foe_swing_mech": {
+   "pitchVar": 0.025,
+   "priority": 0.92,
+   "kind": "whoosh_heavy",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "foe_hit_mech": {
+   "pitchVar": 0.025,
+   "priority": 0.95,
+   "kind": "finisher_2",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_taunt_keeper_01": {
+   "pitchVar": 0.015,
+   "priority": 0.98,
+   "kind": "combat_taunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_taunt_keeper_02": {
+   "pitchVar": 0.015,
+   "priority": 0.98,
+   "kind": "combat_taunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_taunt_keeper_03": {
+   "pitchVar": 0.015,
+   "priority": 0.98,
+   "kind": "combat_taunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_taunt_keeper_04": {
+   "pitchVar": 0.015,
+   "priority": 0.99,
+   "kind": "combat_taunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_taunt_knight_01": {
+   "pitchVar": 0.02,
+   "priority": 0.96,
+   "kind": "combat_taunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_taunt_knight_02": {
+   "pitchVar": 0.02,
+   "priority": 0.96,
+   "kind": "combat_taunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_taunt_knight_03": {
+   "pitchVar": 0.02,
+   "priority": 0.96,
+   "kind": "combat_taunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_taunt_knight_04": {
+   "pitchVar": 0.02,
+   "priority": 0.96,
+   "kind": "combat_taunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_taunt_brute_01": {
+   "pitchVar": 0.02,
+   "priority": 0.96,
+   "kind": "combat_taunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_taunt_brute_02": {
+   "pitchVar": 0.02,
+   "priority": 0.96,
+   "kind": "combat_taunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_knight_atk_01": {
+   "pitchVar": 0.03,
+   "priority": 0.88,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_knight_atk_02": {
+   "pitchVar": 0.03,
+   "priority": 0.88,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_knight_atk_03": {
+   "pitchVar": 0.03,
+   "priority": 0.9,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_keeper_atk_01": {
+   "pitchVar": 0.025,
+   "priority": 0.92,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_keeper_atk_02": {
+   "pitchVar": 0.025,
+   "priority": 0.92,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_keeper_heavy_01": {
+   "pitchVar": 0.025,
+   "priority": 0.94,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_brute_atk_01": {
+   "pitchVar": 0.03,
+   "priority": 0.91,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_brute_atk_02": {
+   "pitchVar": 0.03,
+   "priority": 0.93,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_brute_hit_01": {
+   "pitchVar": 0.03,
+   "priority": 0.92,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_assassin_atk_01": {
+   "pitchVar": 0.03,
+   "priority": 0.9,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_assassin_atk_02": {
+   "pitchVar": 0.03,
+   "priority": 0.9,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_assassin_hit_01": {
+   "pitchVar": 0.03,
+   "priority": 0.91,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_assassin_hit_02": {
+   "pitchVar": 0.03,
+   "priority": 0.93,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_monster_roar_01": {
+   "pitchVar": 0.035,
+   "priority": 0.92,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_monster_roar_02": {
+   "pitchVar": 0.035,
+   "priority": 0.93,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_monster_hit_01": {
+   "pitchVar": 0.035,
+   "priority": 0.91,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_monster_hit_02": {
+   "pitchVar": 0.03,
+   "priority": 0.94,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_mech_atk_01": {
+   "pitchVar": 0.025,
+   "priority": 0.91,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_mech_hit_01": {
+   "pitchVar": 0.025,
+   "priority": 0.92,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_foe_hit_01": {
+   "pitchVar": 0.03,
+   "priority": 0.89,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_foe_hit_02": {
+   "pitchVar": 0.03,
+   "priority": 0.89,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_foe_hit_03": {
+   "pitchVar": 0.03,
+   "priority": 0.9,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_foe_stagger_01": {
+   "pitchVar": 0.03,
+   "priority": 0.94,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_knight_stagger_01": {
+   "pitchVar": 0.03,
+   "priority": 0.94,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_hero_atk_01": {
+   "pitchVar": 0.03,
+   "priority": 0.87,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_hero_atk_02": {
+   "pitchVar": 0.03,
+   "priority": 0.88,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_hero_atk_03": {
+   "pitchVar": 0.03,
+   "priority": 0.88,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_hero_heavy_01": {
+   "pitchVar": 0.025,
+   "priority": 0.93,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_hero_riposte_01": {
+   "pitchVar": 0.025,
+   "priority": 0.94,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_hero_dodge_01": {
+   "pitchVar": 0.03,
+   "priority": 0.84,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_hero_dodge_02": {
+   "pitchVar": 0.03,
+   "priority": 0.84,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_hero_hit_01": {
+   "pitchVar": 0.03,
+   "priority": 0.91,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_hero_hit_02": {
+   "pitchVar": 0.03,
+   "priority": 0.92,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  },
+  "vox_hero_stagger_01": {
+   "pitchVar": 0.025,
+   "priority": 0.94,
+   "kind": "combat_grunt",
+   "bus": "combat",
+   "sidechainDb": 0
+  }
+ }
+}

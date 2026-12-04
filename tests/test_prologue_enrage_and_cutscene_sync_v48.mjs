@@ -32,6 +32,7 @@ import {
   configureVeoCinemaScene,
 } from '../public/js/ui/cutscene_player.js';
 import { UI_SCREENS } from '../public/js/ui/ui_manager.js';
+import { MEDIA_COUNTS } from './helpers/media_counts.mjs';
 
 function makeMemoryStorage() {
   const map = new Map();
@@ -661,7 +662,7 @@ test('4. All 18 cutscenes (SCENE_01..SCENE_08C) activate native master audio, en
     `Expected CUTSCENE_VO_TAIL_MARGIN_SEC >= 0.35s, got ${CUTSCENE_VO_TAIL_MARGIN_SEC}`
   );
 
-  assert.equal(NATIVE_AUDIO_VIDEO_SCENES.size, 18);
+  assert.equal(NATIVE_AUDIO_VIDEO_SCENES.size, MEDIA_COUNTS.nativeAudioCutscenes);
   const phaseBScenes = ALL_18_CUTSCENE_IDS.slice(3);
   assert.equal(phaseBScenes.length, 15);
 
