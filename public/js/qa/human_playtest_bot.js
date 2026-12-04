@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0–v1.4) — Full Human-Player Emulator & 60 Hz Telemetry Bot
+ * Ebbsworn — Full Human-Player Emulator & 60 Hz Telemetry Bot
  * (`public/js/qa/human_playtest_bot.js`)
  *
  * Drives a complete, non-partial human playthrough strictly via real DOM events

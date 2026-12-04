@@ -2,7 +2,7 @@
  * Cycle 05 Unattended Dual-Viewport Full-Emulator Playtest Gate (`tests/test_dual_viewport_emulator.mjs`)
  * Exclusive Owner: @research-verifier
  *
- * Exercises the complete Infinity Blade (2010, v1.0–v1.4) build across BOTH target hardware form factors
+ * Exercises the complete Ebbsworn build across BOTH target hardware form factors
  * under physiological `250ms` human reaction latency (`humanLatencyMs: 250`) from a fresh save (`fresh=1`):
  *
  *   1. Viewport 1 — iPhone Landscape Emulator (`932 × 430`, DPR `3`, `pointerType: 'touch'`):
@@ -1250,7 +1250,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     );
     mouseClickEl(queryVisible(mac.uiRoot, '[data-close-opt]'));
 
-    // Grant & equip Ring of Elements (`rng_05`) so we can test Mac `KeyE` + `Digit1` Magic Cast in real combat!
+    // Grant & equip Four-Winds Knot (`rng_05`) so we can test Mac `KeyE` + `Digit1` Magic Cast in real combat!
     grantFreeItemDrop(game.slot, 'rng_05');
     equipItem(game.slot, 'rng_05');
     syncSaveSlotState(game.slot);

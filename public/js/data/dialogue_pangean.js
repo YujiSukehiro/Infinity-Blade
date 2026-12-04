@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0-v1.4) - Complete Pangean Screenplay, Cutscene Manifest & Klatt Voice Specs
+ * Ebbsworn - Complete Pangean Screenplay, Cutscene Manifest & Klatt Voice Specs
  * Every character in IB1 speaks Pangean aloud with crisp English lower-third subtitles,
  * rendered in real time wearing Siris's currently equipped Sword, Shield, Helmet, and Armor.
  */
@@ -31,7 +31,7 @@ export const VOICE_PROFILES = Object.freeze({
   },
   RAIDRIAR_GOD_KING: {
     id: 'RAIDRIAR_GOD_KING',
-    characterName: 'Raidriar, The God King',
+    characterName: 'The Keeper of the False Light',
     f0BaseHz: 94,
     f0RangeHz: [82, 110],
     speechRate: 0.86,
@@ -390,7 +390,7 @@ export const VOICE_LINES = Object.freeze({
     8.28
   ),
 
-  // Scene 8: The Rebirth Chamber - Zero Mech & Verbatim Archarin Twist Monologue
+  // Scene 8: The Root - Zero Mech & Verbatim Archarin Twist Monologue
   vo_24_zeromech_engage: createVoiceLine(
     'vo_24_zeromech_engage',
     'ZERO_MECH_SYNTH',
@@ -575,7 +575,7 @@ export const CUTSCENES = Object.freeze({
     nodeId: 'NODE_00',
     titleCard: null,
     chapterTitle: 'THE FALL OF AUSAR',
-    chapterSubtitle: 'TEMPERING OF THE INFINITY BLADE',
+    chapterSubtitle: 'TEMPERING OF DEAD RECKONING',
     musicTrack: 'track_01',
     usesPlayerEquippedGear: false,
     skippable: true,
@@ -708,7 +708,7 @@ export const CUTSCENES = Object.freeze({
         voiceLineId: 'vo_08_raidriar_cycle',
         anim: 'Raidriar_RiseFromThrone',
         // Exact `gold_04_cutscene_throne_and_ui.jpg` low-angle composition:
-        // foreground-left Siris silhouette looking up at Raidriar raising The Infinity Blade under the Throne Arch!
+        // foreground-left Siris silhouette looking up at Raidriar raising Dead Reckoning under the Throne Arch!
         eyeFrom: [-1.18, 1.16, 3.35],
         eyeTo: [-0.88, 1.24, 2.75],
         lookAt: [0.0, 1.82, -4.60],
@@ -869,7 +869,7 @@ export const CUTSCENES = Object.freeze({
     musicTrack: 'track_11',
     usesPlayerEquippedGear: true,
     skippable: true,
-    unlocksAchievementId: 'ach_not_in_kansas',
+    unlocksAchievementId: 'ach_off_the_chart',
     beats: [
       {
         kind: 'action',
@@ -952,7 +952,7 @@ export const CUTSCENES = Object.freeze({
     musicTrack: 'track_11',
     usesPlayerEquippedGear: true,
     skippable: true,
-    unlocksAchievementId: 'ach_now_stay_down',
+    unlocksAchievementId: 'ach_lamp_out',
     hologramType: 'GLOBAL_CITADEL_BEACONS', // Distinct from Ending C's Earth + Shattered Moon!
     beats: [
       {
@@ -1002,7 +1002,7 @@ export const CUTSCENES = Object.freeze({
     musicTrack: 'track_07',
     usesPlayerEquippedGear: true,
     skippable: true,
-    unlocksAchievementId: 'ach_prison_break',
+    unlocksAchievementId: 'ach_tide_door',
     beats: [
       {
         kind: 'action',
@@ -1292,7 +1292,7 @@ export const CUTSCENES = Object.freeze({
     musicTrack: 'track_11',
     usesPlayerEquippedGear: true,
     skippable: true,
-    unlocksAchievementId: 'ach_all_good_things',
+    unlocksAchievementId: 'ach_all_hands_answered',
     hologramType: 'PLANET_EARTH_AND_SHATTERED_MOON',
     beats: [
       {

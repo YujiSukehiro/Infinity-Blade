@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade v49 — Phase B Slice B1: `vo_06` Dedup, Speaker Timbre Alignment & 15 Scene 3-Stem Masters
+Ebbsworn v49 — Phase B Slice B1: `vo_06` Dedup, Speaker Timbre Alignment & 15 Scene 3-Stem Masters
 (`tools/forge_audio/build_phase_b_audio_v49.py`)
 
 Deterministic and resumable. Each step and each individual scene writes its outputs, verifies them

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade v48 — Google Flow Veo 3.1 Cinema Soundstage Audio Slicer & Film Masterer
+Ebbsworn v48 — Google Flow Veo 3.1 Cinema Soundstage Audio Slicer & Film Masterer
 (`tools/forge_audio/master_veo_soundstage_audio_v48.py`)
 
 Capabilities:

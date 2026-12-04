@@ -2,7 +2,7 @@
  * Master Asset, Manifest, Binary GLB, Audio & HTTP 200/206 Integrity Suite (`tests/test_asset_integrity.mjs`)
  * Exclusive Owner: @research-verifier
  *
- * Verifies zero missing/corrupt assets across the entire Infinity Blade (2010, v1.0-v1.4) V3 build:
+ * Verifies zero missing/corrupt assets across the entire Ebbsworn V3 build:
  *   1. All 215 Binary `.glb` v2 3D Models (159 Equipment + 28 TRELLIS.2 Titans + 1 `forge_shared_clips.glb`
  *      Kimodo mocap bank + 22 Citadel/Arena Stages + 5 TRELLIS.2 World Props) parsed via
  *      `public/js/engine/gltf_loader.js` (`parseGLB`), checking 52..128-bone `humanoid_ue5` skins,
@@ -242,7 +242,7 @@ test('1. All 215 V3 .glb Models (37 1024^3 TRELLIS.2 Characters + 125-Clip Kimod
     }
   }
 
-  // B) 10 Holiday Helm Calendar Variants (hlm_09_a .. hlm_09_j) + 3 Giant Disarm Weapons
+  // B) 10 Feast-Day Hood Calendar Variants (hlm_09_a .. hlm_09_j) + 3 Giant Disarm Weapons
   assert.equal(HOLIDAY_HELM_VARIANTS.length, 10);
   for (const variant of HOLIDAY_HELM_VARIANTS) {
     readGLBFile(variant.modelPath);

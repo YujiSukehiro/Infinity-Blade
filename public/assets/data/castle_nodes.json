@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "gameTitle": "Infinity Blade (2010, v1.0-v1.4)",
-  "citadelName": "The Dark Citadel (Temple of Lantimor)",
+  "gameTitle": "Ebbsworn",
+  "citadelName": "Garrow Stack (the Garrowlight)",
   "totalCanonicalRooms": 19,
   "totalCampaignSubNodes": 21,
   "totalArenaNodes": 1,
@@ -13,7 +13,7 @@
   "lightingZones": {
     "ZONE_A_EXTERIOR": {
       "id": "ZONE_A_EXTERIOR",
-      "name": "Sun-Bleached Coastal Limestone Exterior",
+      "name": "Shingle and Causeway Overcast",
       "sunDir": [
         0.58,
         0.64,
@@ -46,7 +46,7 @@
     },
     "ZONE_B_GREAT_HALL": {
       "id": "ZONE_B_GREAT_HALL",
-      "name": "Vaulted Gothic Interior & Torch-Lit Stone",
+      "name": "Hull-Roofed Halls, Whale-Oil Light",
       "sunDir": [
         0.32,
         0.78,
@@ -79,7 +79,7 @@
     },
     "ZONE_C_THRONE_PEAK": {
       "id": "ZONE_C_THRONE_PEAK",
-      "name": "Shattered Apex Sanctuary & Stormy Sky",
+      "name": "Lantern Gallery, Night Beams",
       "sunDir": [
         0.18,
         0.84,
@@ -112,7 +112,7 @@
     },
     "ZONE_D_DUNGEON_SCIFI": {
       "id": "ZONE_D_DUNGEON_SCIFI",
-      "name": "Subterranean QIP Prison & Sterile Rebirth Lab",
+      "name": "The Throat, Black Water and Root-Glow",
       "sunDir": [
         0,
         0.95,
@@ -161,7 +161,7 @@
   "nodes": {
     "NODE_00": {
       "id": "NODE_00",
-      "name": "Throne Room (Prologue — 20 Years Earlier)",
+      "name": "Deck of the Patient Wren (Prologue — the Night of the Wreck)",
       "zone": "ZONE_C_THRONE_PEAK",
       "modelPath": "assets/models/arenas/node_00_prologue_throne.glb",
       "musicExplorationTrack": "track_01",
@@ -303,7 +303,7 @@
     },
     "NODE_01": {
       "id": "NODE_01",
-      "name": "The River & Cobblestone Bridge",
+      "name": "The Shingle",
       "zone": "ZONE_A_EXTERIOR",
       "modelPath": "assets/models/arenas/node_01_river_bridge.glb",
       "musicExplorationTrack": "track_05",
@@ -493,7 +493,7 @@
     },
     "NODE_02": {
       "id": "NODE_02",
-      "name": "Outer Gate & Castle Drawbridge",
+      "name": "The Causeway and Chain Gate",
       "zone": "ZONE_A_EXTERIOR",
       "modelPath": "assets/models/arenas/node_02_drawbridge_tree.glb",
       "musicExplorationTrack": "track_05",
@@ -717,7 +717,7 @@
     },
     "NODE_03A": {
       "id": "NODE_03A",
-      "name": "Courtyard Entry Archway",
+      "name": "Stern Gate Passage",
       "zone": "ZONE_A_EXTERIOR",
       "modelPath": "assets/models/arenas/node_03a_courtyard_arch.glb",
       "musicExplorationTrack": "track_05",
@@ -876,7 +876,7 @@
     },
     "NODE_03B": {
       "id": "NODE_03B",
-      "name": "Courtyard Balcony 1",
+      "name": "Quarter Gallery",
       "zone": "ZONE_A_EXTERIOR",
       "modelPath": "assets/models/arenas/node_03b_balcony_1.glb",
       "musicExplorationTrack": "track_05",
@@ -1052,7 +1052,7 @@
         {
           "id": "link_03B_to_04",
           "targetNodeId": "NODE_04",
-          "label": "Return to Statue Courtyard",
+          "label": "Return to Figurehead Yard",
           "forkId": null,
           "worldAnchor": [
             -2.15,
@@ -1065,7 +1065,7 @@
     },
     "NODE_04": {
       "id": "NODE_04",
-      "name": "Statue Courtyard",
+      "name": "Figurehead Yard",
       "zone": "ZONE_A_EXTERIOR",
       "modelPath": "assets/models/arenas/node_04_statue_courtyard.glb",
       "musicExplorationTrack": "track_05",
@@ -1253,7 +1253,7 @@
         {
           "id": "link_04_to_05",
           "targetNodeId": "NODE_05",
-          "label": "Cross The Long Bridge",
+          "label": "Cross The Ropewalk",
           "forkId": null,
           "worldAnchor": [
             -1.85,
@@ -1266,7 +1266,7 @@
     },
     "NODE_05": {
       "id": "NODE_05",
-      "name": "The Long Bridge",
+      "name": "The Ropewalk",
       "zone": "ZONE_A_EXTERIOR",
       "modelPath": "assets/models/arenas/node_05_long_bridge.glb",
       "musicExplorationTrack": "track_05",
@@ -1478,7 +1478,7 @@
     },
     "NODE_06": {
       "id": "NODE_06",
-      "name": "Central Gate / Lower Hall",
+      "name": "The Auction Floor",
       "zone": "ZONE_B_GREAT_HALL",
       "modelPath": "assets/models/arenas/node_06_lower_hall.glb",
       "musicExplorationTrack": "track_05",
@@ -1681,7 +1681,7 @@
     },
     "NODE_07": {
       "id": "NODE_07",
-      "name": "Central Stairway",
+      "name": "Bidders' Stair",
       "zone": "ZONE_B_GREAT_HALL",
       "modelPath": "assets/models/arenas/node_07_central_stairway.glb",
       "musicExplorationTrack": "track_05",
@@ -1859,7 +1859,7 @@
     },
     "NODE_08": {
       "id": "NODE_08",
-      "name": "Central Balcony (Balcony 2)",
+      "name": "The Gallery of Bells",
       "zone": "ZONE_A_EXTERIOR",
       "modelPath": "assets/models/arenas/node_08_balcony_2.glb",
       "musicExplorationTrack": "track_05",
@@ -2051,7 +2051,7 @@
     },
     "NODE_09": {
       "id": "NODE_09",
-      "name": "The Atrium & Elevator Pit",
+      "name": "The Oil Stair and Hoist",
       "zone": "ZONE_B_GREAT_HALL",
       "modelPath": "assets/models/arenas/node_09_atrium_elevator.glb",
       "musicExplorationTrack": "track_09",
@@ -2253,7 +2253,7 @@
     },
     "NODE_10": {
       "id": "NODE_10",
-      "name": "Throne Room Antechamber",
+      "name": "The Watch Room",
       "zone": "ZONE_C_THRONE_PEAK",
       "modelPath": "assets/models/arenas/node_10_throne_antechamber.glb",
       "musicExplorationTrack": "track_09",
@@ -2440,7 +2440,7 @@
     },
     "NODE_11": {
       "id": "NODE_11",
-      "name": "The God King's Throne Room",
+      "name": "The Lantern",
       "zone": "ZONE_C_THRONE_PEAK",
       "modelPath": "assets/models/arenas/node_11_throne_room.glb",
       "musicExplorationTrack": "track_09",
@@ -2626,7 +2626,7 @@
     },
     "NODE_12": {
       "id": "NODE_12",
-      "name": "The Prison / Well Landing",
+      "name": "The Sump",
       "zone": "ZONE_D_DUNGEON_SCIFI",
       "modelPath": "assets/models/arenas/node_12_prison_well.glb",
       "musicExplorationTrack": "track_07",
@@ -2802,7 +2802,7 @@
         {
           "id": "link_12_to_13",
           "targetNodeId": "NODE_13",
-          "label": "Advance into Dungeon Corridor",
+          "label": "Advance into The Bilgeway",
           "forkId": null,
           "worldAnchor": [
             0,
@@ -2815,7 +2815,7 @@
     },
     "NODE_13": {
       "id": "NODE_13",
-      "name": "Dungeon Corridor",
+      "name": "The Bilgeway",
       "zone": "ZONE_D_DUNGEON_SCIFI",
       "modelPath": "assets/models/arenas/node_13_dungeon_corridor.glb",
       "musicExplorationTrack": "track_07",
@@ -2991,7 +2991,7 @@
         {
           "id": "link_13_to_14A",
           "targetNodeId": "NODE_14A",
-          "label": "Enter Dungeon Obelisk Chamber",
+          "label": "Enter The Tide Door",
           "forkId": null,
           "worldAnchor": [
             0,
@@ -3004,7 +3004,7 @@
     },
     "NODE_14A": {
       "id": "NODE_14A",
-      "name": "Dungeon Obelisk Chamber",
+      "name": "The Tide Door",
       "zone": "ZONE_D_DUNGEON_SCIFI",
       "modelPath": "assets/models/arenas/node_14a_obelisk_rotunda.glb",
       "musicExplorationTrack": "track_07",
@@ -3081,7 +3081,7 @@
           0.22,
           -1.5
         ],
-        "lockedInspectionText": "An ancient stone pedestal carved with a recess shaped like The Infinity Blade.",
+        "lockedInspectionText": "An ancient stone pedestal carved with a recess shaped like Dead Reckoning.",
         "unlockCutsceneId": "SCENE_07A_OBELISK_ACTIVATE",
         "unlocksNodes": [
           "NODE_15",
@@ -3169,7 +3169,7 @@
         {
           "id": "link_14A_to_15",
           "targetNodeId": "NODE_15",
-          "label": "Enter Kuero's Soul Cell (Center)",
+          "label": "Enter The Counting Vault",
           "forkId": "DUNGEON_HUB",
           "worldAnchor": [
             2.25,
@@ -3181,7 +3181,7 @@
         {
           "id": "link_14A_to_16",
           "targetNodeId": "NODE_16",
-          "label": "Enter Gortoel's Soul Cell (Right)",
+          "label": "Enter The Windlass Pit",
           "forkId": "DUNGEON_HUB",
           "worldAnchor": [
             4.45,
@@ -3193,7 +3193,7 @@
         {
           "id": "link_14A_to_17",
           "targetNodeId": "NODE_17",
-          "label": "Enter Ealoseum's Soul Cell (Left)",
+          "label": "Enter The Brine Cistern",
           "forkId": "DUNGEON_HUB",
           "worldAnchor": [
             -2.25,
@@ -3205,7 +3205,7 @@
         {
           "id": "link_14A_to_18",
           "targetNodeId": "NODE_18",
-          "label": "Enter The Rebirth Chamber",
+          "label": "Enter The Root",
           "forkId": "DUNGEON_HUB",
           "worldAnchor": [
             0,
@@ -3218,7 +3218,7 @@
     },
     "NODE_14B": {
       "id": "NODE_14B",
-      "name": "Dungeon Ascent Stairwell",
+      "name": "Weeded Stair",
       "zone": "ZONE_B_GREAT_HALL",
       "modelPath": "assets/models/arenas/node_14b_dungeon_stairs.glb",
       "musicExplorationTrack": "track_07",
@@ -3386,7 +3386,7 @@
     },
     "NODE_15": {
       "id": "NODE_15",
-      "name": "Kuero's Soul Cell (Center)",
+      "name": "The Counting Vault",
       "zone": "ZONE_D_DUNGEON_SCIFI",
       "modelPath": "assets/models/arenas/node_15_soul_cell_kuero.glb",
       "musicExplorationTrack": "track_07",
@@ -3555,7 +3555,7 @@
     },
     "NODE_16": {
       "id": "NODE_16",
-      "name": "Gortoel's Soul Cell (Right)",
+      "name": "The Windlass Pit",
       "zone": "ZONE_D_DUNGEON_SCIFI",
       "modelPath": "assets/models/arenas/node_16_soul_cell_gortoel.glb",
       "musicExplorationTrack": "track_07",
@@ -3724,7 +3724,7 @@
     },
     "NODE_17": {
       "id": "NODE_17",
-      "name": "Ealoseum's Soul Cell (Left)",
+      "name": "The Brine Cistern",
       "zone": "ZONE_D_DUNGEON_SCIFI",
       "modelPath": "assets/models/arenas/node_17_soul_cell_ealoseum.glb",
       "musicExplorationTrack": "track_07",
@@ -3893,7 +3893,7 @@
     },
     "NODE_18": {
       "id": "NODE_18",
-      "name": "The Rebirth Chamber",
+      "name": "The Root",
       "zone": "ZONE_D_DUNGEON_SCIFI",
       "modelPath": "assets/models/arenas/node_18_rebirth_chamber.glb",
       "musicExplorationTrack": "track_07",
@@ -4054,7 +4054,7 @@
     },
     "ARENA_COLISEUM": {
       "id": "ARENA_COLISEUM",
-      "name": "The Arena Coliseum (v1.3 Survivor & 1v1 PvP)",
+      "name": "The Dry Dock (Survivor & 1v1 Versus)",
       "zone": "ZONE_A_EXTERIOR",
       "modelPath": "assets/models/arenas/arena_coliseum.glb",
       "musicExplorationTrack": "track_02",

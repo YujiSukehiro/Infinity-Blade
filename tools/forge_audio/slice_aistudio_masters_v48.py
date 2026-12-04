@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade v48 — Google AI Studio Golden Masters Deterministic Slicer & Studio Mastering Pipeline
+Ebbsworn v48 — Google AI Studio Golden Masters Deterministic Slicer & Studio Mastering Pipeline
 (`tools/forge_audio/slice_aistudio_masters_v48.py`)
 
 Slices all 7 user-approved Google AI Studio lossless `.wav` voice masters into:
@@ -375,7 +375,7 @@ MASTER_SPECS: List[Dict[str, Any]] = [
                 "voxId": "vox_taunt_raidriar_04",
                 "startSec": 35.25,
                 "endSec": 38.20,
-                "transcript": "Face the Infinity Blade!",
+                "transcript": "Face Ebbsworn!",
             },
             {
                 "id": "vox_raidriar_atk_01",

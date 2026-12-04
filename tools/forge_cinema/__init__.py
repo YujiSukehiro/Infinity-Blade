@@ -1,1 +1,1 @@
-"""Offline AAA Cinema Cutscene Renderer & Shot Choreographer for Infinity Blade v45."""
+"""Offline AAA Cinema Cutscene Renderer & Shot Choreographer for Ebbsworn v45."""

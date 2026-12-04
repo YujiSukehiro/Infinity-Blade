@@ -3,14 +3,14 @@
 Cycle 07 Close-Up Lore & Headgear Verification Sheet (`tools/qa/render_iter07_closeup_sheet.py`)
 
 Renders a 4x2 (2048x1024, 512x512 per cell @ 2x2 SSAA) high-resolution close-up sheet inspecting:
-  1. #09 Horned Guardian [MINI] — Upper-Body Minotaur Greathelm Close-Up (0 sci-fi glow!)
-  2. #09 Horned Guardian [MINI] — Full Equipped Drawbridge Stance (Medieval War-Greaves & Pauldrons)
+  1. #09 Figurehead-Bearer [MINI] — Upper-Body Minotaur Greathelm Close-Up (0 sci-fi glow!)
+  2. #09 Figurehead-Bearer [MINI] — Full Equipped Drawbridge Stance (Medieval War-Greaves & Pauldrons)
   3. #03 Cavalier — Gilded Plumed Morion / Bascinet Visor Helm Close-Up
-  4. #01 Hedge Knight — Weathered Steel Kettle-Barbute Helm Close-Up
-  5. #05 Knight Templar — Flat-Topped Crusader Greathelm w/ Gilded Cross Close-Up
-  6. #06 Rogue Knight — Blackened Houndskull Visor & Dark Leather Hood Cowl Close-Up
-  7. #26 Iron Golem — Wrought-Iron Riveted Furnace-Grate Helm & War-Sabatons
-  8. #27 Plated Golem — Antique Electrum-Bronze Rune-Grate Helm & War-Sabatons
+  4. #01 Shingle-Picker — Weathered Steel Kettle-Barbute Helm Close-Up
+  5. #05 Lantern-Jack — Flat-Topped Crusader Greathelm w/ Gilded Cross Close-Up
+  6. #06 Pressed Hand — Blackened Houndskull Visor & Dark Leather Hood Cowl Close-Up
+  7. #26 Lamp-Engine — Wrought-Iron Riveted Furnace-Grate Helm & War-Sabatons
+  8. #27 Buoy-Walker — Antique Electrum-Bronze Rune-Grate Helm & War-Sabatons
 """
 from __future__ import annotations
 
@@ -79,14 +79,14 @@ def main() -> None:
         return equip_cache[mapped_id]
 
     specs = [
-        ("titan_09", True,  16.0, 6.0, 1.22, "1. #09 Horned Guardian [MINI] — Minotaur Greathelm Close-Up"),
-        ("titan_09", False, 16.0, 7.0, 1.14, "2. #09 Horned Guardian [MINI] — Full Medieval Drawbridge Boss"),
+        ("titan_09", True,  16.0, 6.0, 1.22, "1. #09 Figurehead-Bearer [MINI] — Minotaur Greathelm Close-Up"),
+        ("titan_09", False, 16.0, 7.0, 1.14, "2. #09 Figurehead-Bearer [MINI] — Full Medieval Drawbridge Boss"),
         ("titan_03", True,  20.0, 6.0, 1.24, "3. #03 Cavalier — Gilded Plumed Morion / Bascinet Helm"),
-        ("titan_01", True,  16.0, 6.0, 1.24, "4. #01 Hedge Knight — Steel Kettle-Barbute Visor Helm"),
-        ("titan_05", True,  14.0, 6.0, 1.24, "5. #05 Knight Templar — Crusader Greathelm w/ Brass Cross"),
-        ("titan_06", True,  18.0, 6.0, 1.24, "6. #06 Rogue Knight — Blackened Houndskull & Leather Cowl"),
-        ("titan_26", False, 16.0, 7.0, 1.14, "7. #26 Iron Golem — Wrought-Iron Furnace-Grate & Sabatons"),
-        ("titan_27", False, 16.0, 7.0, 1.14, "8. #27 Plated Golem — Electrum Rune-Grate & Sabatons"),
+        ("titan_01", True,  16.0, 6.0, 1.24, "4. #01 Shingle-Picker — Steel Kettle-Barbute Visor Helm"),
+        ("titan_05", True,  14.0, 6.0, 1.24, "5. #05 Lantern-Jack — Crusader Greathelm w/ Brass Cross"),
+        ("titan_06", True,  18.0, 6.0, 1.24, "6. #06 Pressed Hand — Blackened Houndskull & Leather Cowl"),
+        ("titan_26", False, 16.0, 7.0, 1.14, "7. #26 Lamp-Engine — Wrought-Iron Furnace-Grate & Sabatons"),
+        ("titan_27", False, 16.0, 7.0, 1.14, "8. #27 Buoy-Walker — Electrum Rune-Grate & Sabatons"),
     ]
 
     cells = []

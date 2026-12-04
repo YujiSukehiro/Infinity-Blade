@@ -1,5 +1,5 @@
 /**
- * Infinity Blade v47 — Native Veo 3.1 Cinema Audio Unmute, Volume Sync & Autoplay/Track Fallback Suite
+ * Ebbsworn v47 — Native Veo 3.1 Cinema Audio Unmute, Volume Sync & Autoplay/Track Fallback Suite
  * (`tests/test_cinema_native_audio_v47.mjs`)
  * Exclusive Owner: @poc-verifier
  */

@@ -85,7 +85,7 @@ INGREDIENT_SPECS: List[Dict] = [
             "and Elden Ring, imposing low-angle medium shot of Raidriar the immortal God King, tall aristocratic "
             "sovereign clad in masterwork brushed platinum-silver and royal gold-filigree Gothic plate armor with "
             "layered fluted pauldrons and a regal crown-helm of swept golden solar spires over a stern silver mask "
-            "visor, holding the legendary Infinity Blade—a bifurcated twin-pronged platinum relic greatsword with "
+            "visor, holding the legendary Dead Reckoning—a bifurcated twin-pronged platinum relic greatsword with "
             "glowing cyan rune channels along its split fuller—inside a monumental black-obsidian Gothic throne room "
             "with golden storm clouds behind a giant stone halo arch, dramatic chiaroscuro rim lighting, 8k photorealism, zero text"
         ),
@@ -178,7 +178,7 @@ TURNAROUND_SPECS: List[Dict] = [
         "id": "titan_09",
         "seed": 4805,
         "prompt": (
-            "Orthographic front-facing 3D character asset turnaround of the Horned Guardian colossus brute armor on a "
+            "Orthographic front-facing 3D character asset turnaround of the Figurehead-Bearer colossus brute armor on a "
             "solid flat neutral mid-gray #808080 studio background, symmetric wide A-pose, hulking heavy-forged dark cast-iron "
             "and corroded bronze siege-plate cuirass, massive riveted iron pauldrons with carved ram-skull reliefs, "
             "brutal iron war-helm with two thick ridged curved ram horns, battle-dented heavy metal, even studio lighting, isolated object, no weapon, no floor shadow"
@@ -189,7 +189,7 @@ TURNAROUND_SPECS: List[Dict] = [
         "id": "wpn_43",
         "seed": 4811,
         "prompt": (
-            "Orthographic straight-on front product render of The Infinity Blade legendary relic greatsword pointing "
+            "Orthographic straight-on front product render of Dead Reckoning legendary relic greatsword pointing "
             "straight vertically upward on a solid flat neutral mid-gray #808080 studio background, symmetrical bifurcated "
             "twin-pronged brushed platinum-silver blade with an elongated central cutout ring, intricate bronze-gold "
             "ancient Pangean circuitry relief and glowing cyan energy rune inlays along the fuller, sculpted angular "
@@ -200,7 +200,7 @@ TURNAROUND_SPECS: List[Dict] = [
         "id": "wpn_22",
         "seed": 4812,
         "prompt": (
-            "Orthographic straight-on front product render of Iron Claw dark-fantasy gothic broadsword pointing straight "
+            "Orthographic straight-on front product render of Grapnel dark-fantasy gothic broadsword pointing straight "
             "vertically upward on a solid flat neutral mid-gray #808080 studio background, forged Damascus gunmetal-steel "
             "blade with serrated talon-notched spine, deep fuller groove with tarnished bronze rune engravings, fierce "
             "sculpted iron dragon-claw crossguard, braided dark leather hilt and clawed iron pommel, Demon's Souls Remake realism, isolated asset, no shadow"
@@ -241,7 +241,7 @@ TURNAROUND_SPECS: List[Dict] = [
         "id": "shd_18",
         "seed": 4816,
         "prompt": (
-            "Orthographic straight-on front view of The Patriot royal ancestral heater kite shield centered on a solid "
+            "Orthographic straight-on front view of Ensign Board royal ancestral heater kite shield centered on a solid "
             "flat neutral mid-gray #808080 studio background, heavy forged dark-steel curved knight shield framed in "
             "bevelled antique-gold border trim with raised high-relief Gothic heraldic eagle-and-sword crest in the center, "
             "realistic sword dents and weathered patina, Demon's Souls Remake PBR metal, isolated asset, no shadow"
@@ -262,7 +262,7 @@ TURNAROUND_SPECS: List[Dict] = [
         "id": "hlm_22",
         "seed": 4818,
         "prompt": (
-            "Orthographic straight-on front view of Oroku ornate dark-fantasy blademaster knight war-helm centered on a "
+            "Orthographic straight-on front view of Crab Shell ornate dark-fantasy blademaster knight war-helm centered on a "
             "solid flat neutral mid-gray #808080 studio background, blackened Damascus steel close-visor helmet with "
             "swept gilded bronze crescent crest horns, sculpted Demon's Souls Gothic cheek-plates, narrow shadowed visor "
             "slit, layered neck guard lames and intricate gold relief trim, photorealistic PBR metal, isolated asset, no shadow"

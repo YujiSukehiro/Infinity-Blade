@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade — v47 Next-Gen Method-Acted Emotional Voice & Dual-Reference 16-RVQ
+Ebbsworn — v47 Next-Gen Method-Acted Emotional Voice & Dual-Reference 16-RVQ
 Voice-Cloning Forge (`tools/forge_audio/forge_v47_method_acted_voices.py`)
 
 Replaces flat, monotone Kokoro-82M audiobook narration on the Opening Prologue, Bloodline Vow,
@@ -45,7 +45,7 @@ import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-WORKSPACE_ROOT = Path("/Users/connor/Coding/Personal/Games/Infinity Blade")
+WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 HF_HUB_CACHE = Path("/Users/connor/.cache/huggingface/hub")
 UV_BIN = Path("/Users/connor/.local/bin/uv")
 UV_CACHE = "/Users/connor/.cache/uv"
@@ -143,7 +143,7 @@ V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
         "id": "vo_02_prologue_sacrifice_whisper",
         "scene": "SCENE_01_EXECUTION",
         "role": "RAIDRIAR_GOD_KING",
-        "character": "Raidriar, The God King",
+        "character": "The Keeper of the False Light",
         "script": "A worthy sacrifice... not yet.",
         "mode": "ensemble",
         "ref_actor": "death",
@@ -358,22 +358,22 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
     {
         "id": "vox_taunt_raidriar_04",
         "role": "RAIDRIAR_GOD_KING",
-        "script": "Face the Infinity Blade!",
+        "script": "Face Ebbsworn!",
         "eq_profile": "raidriar_roar",
-        "director_note": "Majestic, terrifying battle-cry raising The Infinity Blade!",
+        "director_note": "Majestic, terrifying battle-cry raising Ebbsworn!",
         "takes": [
             {
                 "kind": "manifold",
                 "preset": "raidriar_roar",
-                "text": "Face the Infinity Blade!",
-                "instruct": "Bark and roar in a commanding, wrathful, booming dark-fantasy sovereign voice! Explosive chest projection on 'Face the Infinity Blade!'",
+                "text": "Face Ebbsworn!",
+                "instruct": "Bark and roar in a commanding, wrathful, booming dark-fantasy sovereign voice! Explosive chest projection on 'Face Ebbsworn!'",
                 "temp": 0.84,
                 "seed": 1135,
             },
             {
                 "kind": "manifold",
                 "preset": "raidriar_roar",
-                "text": "Face the Infinity Blade!",
+                "text": "Face Ebbsworn!",
                 "instruct": "Shout fiercely with thunderous God-King authority and deep warrior chest voice!",
                 "temp": 0.82,
                 "seed": 1137,
@@ -381,7 +381,7 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
             {
                 "kind": "manifold",
                 "preset": "raidriar_roar",
-                "text": "Face the Infinity Blade!",
+                "text": "Face Ebbsworn!",
                 "instruct": "Roar aggressively mid-battle in a powerful dark-fantasy sovereign baritone-bass!",
                 "temp": 0.85,
                 "seed": 1139,

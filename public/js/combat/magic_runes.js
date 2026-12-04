@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0-v1.4) - Slow-Mo Magic Rune Canvas & Hybrid
+ * Ebbsworn - Slow-Mo Magic Rune Canvas & Hybrid
  * Topological + `$P` Point-Cloud Multi-Stroke Gesture Recognizer.
  *
  * Implements all 8 canonical IB1 castable spells (`fire`, `ice`, `shock`,

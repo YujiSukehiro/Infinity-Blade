@@ -169,7 +169,7 @@ test('2. Catmull-Rom camera rail interpolation & exploration pan limits', () => 
 
   // Walking clamp: ±22 yaw, ±12 pitch
   assert.deepEqual(clampNodeLookPan('NODE_04', 'walk', 50, -30), { yawDeg: 22, pitchDeg: -12 });
-  // Wide Statue Courtyard idle clamp: ±75 yaw, -18..+28 pitch
+  // Wide Figurehead Yard idle clamp: ±75 yaw, -18..+28 pitch
   assert.deepEqual(clampNodeLookPan('NODE_04', 'idle', 90, 40), { yawDeg: 75, pitchDeg: 28 });
   assert.deepEqual(clampNodeLookPan('NODE_04', 'idle', -90, -40), { yawDeg: -75, pitchDeg: -18 });
   // Pre-combat inspect clamp: ±35 yaw, ±15 pitch
@@ -230,10 +230,10 @@ test('4. Prologue -> Bloodline 1 starter stats, forks, and Elevator infinite gri
   assert.deepEqual(slot.equipped, STARTER_LOADOUT);
   assert.deepEqual(slot.ownedItems, STARTER_OWNED_ITEMS);
   assert.equal(slot.maxHP, 600);
-  assert.ok(slot.unlockedAchievements.ach_training_day);
+  assert.ok(slot.unlockedAchievements.ach_first_ebb);
   assert.equal(res.generationalCard.headline, '20 YEARS LATER');
 
-  // Bloodline 1 Fight #1 on NODE_01 MUST be Level 1 Horned Guardian (titan_09)
+  // Bloodline 1 Fight #1 on NODE_01 MUST be Level 1 Figurehead-Bearer (titan_09)
   const e1Spec = computeNodeEncounterSpec('NODE_01', slot);
   assert.equal(e1Spec.titanId, 'titan_09');
   assert.equal(e1Spec.level, 1);
@@ -287,7 +287,7 @@ test('5. Secret Negative Bloodlines (-1 to -10), Dark Mech unlock, and Restart B
   assert.equal(slot.bloodline, -1);
   assert.deepEqual(slot.equipped, DARK_MECH_LOADOUT);
   assert.equal(slot.maxHP, 3120);
-  assert.ok(slot.unlockedAchievements.ach_howd_you_do_that);
+  assert.ok(slot.unlockedAchievements.ach_sounding_taken);
 
   // In Bloodline -1, regular castle Titans scale immediately to Level 51+!
   const negTitanSpec = computeNodeEncounterSpec('NODE_01', slot);
@@ -299,7 +299,7 @@ test('5. Secret Negative Bloodlines (-1 to -10), Dark Mech unlock, and Restart B
   }
   assert.equal(slot.bloodline, -10);
   assert.equal(slot.darkMechUnlocked, true);
-  assert.ok(slot.unlockedAchievements.ach_delved_too_deeply);
+  assert.ok(slot.unlockedAchievements.ach_below_the_waterline);
 
   // Give player earned gold & level, then "Restart Bloodline 1"
   slot.gold = 85000;
@@ -404,10 +404,10 @@ test('6. Endings A & B, Raidriar scaling/immunity, and "Waste Not, Want Not" 100
   assert.equal(endB.hologramType, 'GLOBAL_CITADEL_BEACONS');
   assert.equal(endB.infinityBladeGrantedFree, false);
   assert.equal(endB.infinityBladeStorePriceGold, 514900);
-  assert.ok(!slot.ownedItems.includes('wpn_43'), 'The Infinity Blade must NOT be granted free');
-  assert.ok(slot.unlockedAchievements.ach_now_stay_down);
-  assert.ok(slot.unlockedAchievements.ach_waste_not_want_not);
-  assert.ok(slot.unlockedAchievements.ach_circle_of_life);
+  assert.ok(!slot.ownedItems.includes('wpn_43'), 'Dead Reckoning must NOT be granted free');
+  assert.ok(slot.unlockedAchievements.ach_lamp_out);
+  assert.ok(slot.unlockedAchievements.ach_nothing_overboard);
+  assert.ok(slot.unlockedAchievements.ach_ebb_and_flood);
   assert.equal(slot.bloodline, 2);
 
   // On Bloodline 2, Raidriar is now Level 100, 100% Magic & Elemental Immune, and plays Reborn cutscene!
@@ -420,7 +420,7 @@ test('6. Endings A & B, Raidriar scaling/immunity, and "Waste Not, Want Not" 100
   // Test Ending A ("Join Me" -> "Not In Kansas") without incrementing godKingKills
   const endA = resolveGodKingMidFightChoice(slot, 'CHOICE_JOIN_RAIDRIAR');
   assert.equal(endA.endingCode, 'ENDING_A');
-  assert.ok(slot.unlockedAchievements.ach_not_in_kansas);
+  assert.ok(slot.unlockedAchievements.ach_off_the_chart);
   assert.equal(slot.godKingKills, 1);
   assert.equal(slot.bloodline, 3);
 });
@@ -428,7 +428,7 @@ test('6. Endings A & B, Raidriar scaling/immunity, and "Waste Not, Want Not" 100
 test('7. Dungeon Obelisk, Soul Cells (Dragoor Drops), Zero-Heal Archarin Mirror Duel, Ending C & NewGame+', () => {
   const slot = createFreshSaveSlot(3);
   completePrologueNormal(slot);
-  // Advance to Bloodline 2 so Well shortcut (FORK_A -> NODE_12) is open, and buy The Infinity Blade (wpn_43)
+  // Advance to Bloodline 2 so Well shortcut (FORK_A -> NODE_12) is open, and buy Dead Reckoning (wpn_43)
   handlePlayerDeath(slot);
   assert.equal(slot.bloodline, 2);
 
@@ -455,9 +455,9 @@ test('7. Dungeon Obelisk, Soul Cells (Dragoor Drops), Zero-Heal Archarin Mirror 
   // Activate Obelisk with wpn_43 -> unlocks all 3 Soul Cells
   const obRes = activateObeliskInDungeon(slot);
   assert.equal(obRes.unlocked, true);
-  assert.ok(slot.unlockedAchievements.ach_prison_break);
+  assert.ok(slot.unlockedAchievements.ach_tide_door);
 
-  // Clear Kuero (NODE_15 -> rng_17 Dragoor Scale), Gortoel (NODE_16 -> shd_25 Dragoor Bone), Ealoseum (NODE_17 -> wpn_44 Dragoor Blade)
+  // Clear Kuero (NODE_15 -> rng_17 Leviathan Barb), Gortoel (NODE_16 -> shd_25 Leviathan Scale), Ealoseum (NODE_17 -> wpn_44 Leviathan Tooth)
   advanceToCastleNode(slot, 'NODE_15');
   assert.equal(computeNodeEncounterSpec('NODE_15', slot).level, 50);
   assert.equal(recordNodeVictory(slot, 'NODE_15').droppedItemId, 'rng_17');
@@ -471,10 +471,10 @@ test('7. Dungeon Obelisk, Soul Cells (Dragoor Drops), Zero-Heal Archarin Mirror 
   advanceToCastleNode(slot, 'NODE_17');
   assert.equal(computeNodeEncounterSpec('NODE_17', slot).level, 150);
   assert.equal(recordNodeVictory(slot, 'NODE_17').droppedItemId, 'wpn_44');
-  assert.ok(slot.unlockedAchievements.ach_king_slayer);
+  assert.ok(slot.unlockedAchievements.ach_officers_below);
   advanceToCastleNode(slot, 'NODE_14A');
 
-  // Now NODE_18 (The Rebirth Chamber) blast door is open!
+  // Now NODE_18 (The Root) blast door is open!
   advanceToCastleNode(slot, 'NODE_18');
   const zeroMechSpec = computeNodeEncounterSpec('NODE_18', slot, { phase: 1 });
   assert.equal(zeroMechSpec.titanId, 'titan_28');
@@ -494,7 +494,7 @@ test('7. Dungeon Obelisk, Soul Cells (Dragoor Drops), Zero-Heal Archarin Mirror 
   const endC = completeRebirthChamberVictory(slot);
   assert.equal(endC.endingCode, 'ENDING_C');
   assert.equal(endC.hologramType, 'PLANET_EARTH_AND_SHATTERED_MOON');
-  assert.ok(slot.unlockedAchievements.ach_all_good_things);
+  assert.ok(slot.unlockedAchievements.ach_all_hands_answered);
 
   // Enter New Game+ (Cycle 1): wipes gold & gear to 4 starter items, keeps Level & allocatedStats, scales Titans +50 / Dungeon +100!
   const ngRes = startNewGamePlus(slot);
@@ -512,7 +512,7 @@ test('7. Dungeon Obelisk, Soul Cells (Dragoor Drops), Zero-Heal Archarin Mirror 
 
   // Completing an NG+ Bloodline awards "New Mastery"
   continueCurrentCycleAfterArcharin(slot);
-  assert.ok(slot.unlockedAchievements.ach_new_mastery);
+  assert.ok(slot.unlockedAchievements.ach_hand_of_every_trade);
 });
 
 test('8. Update 1.3 Arena Modes (Survivor zero-auto-heal & 1v1 Multiplayer Comeback Gold) + 5-Slot SaveSystem', () => {
@@ -531,7 +531,7 @@ test('8. Update 1.3 Arena Modes (Survivor zero-auto-heal & 1v1 Multiplayer Comeb
     assert.equal(out.persistentHP, 420 - w * 10, 'HP must NOT auto-regenerate between Survivor waves');
     assert.equal(out.shieldHP, 25, 'Shield must refill 100% between Survivor waves');
   }
-  assert.ok(slot.unlockedAchievements.ach_survivor);
+  assert.ok(slot.unlockedAchievements.ach_dry_dock_standing);
 
   // Multiplayer 1v1 Match: Best-of-7 (First to 4), Comeback Gold > Winner Gold, 6 Titan tiers
   assert.equal(ARENA_PLAYABLE_TITANS.length, 6);
@@ -552,7 +552,7 @@ test('8. Update 1.3 Arena Modes (Survivor zero-auto-heal & 1v1 Multiplayer Comeb
   const finalRound = mp.recordRoundResult('titan');
   assert.equal(finalRound.matchOver, true);
   assert.equal(finalRound.matchWinner, 'titan');
-  assert.ok(slot.unlockedAchievements.ach_titan_master);
+  assert.ok(slot.unlockedAchievements.ach_wreckers_bane);
 
   // Persist & reload across all 5 slots + clamp global settings
   saveSys.saveSlot(4, slot);
@@ -582,7 +582,7 @@ test('9. Seamless cross-module SaveSlotState compatibility with progression_xp.j
   assert.equal(totalsBL1.totalStats.magic, 10);
   assert.equal(totalsBL1.occupiedSlotCount, 4);
 
-  // Before defeating Raidriar, wpn_43 (The Infinity Blade) is locked in Store; after Ending B, it unlocks!
+  // Before defeating Raidriar, wpn_43 (Dead Reckoning) is locked in Store; after Ending B, it unlocks!
   assert.equal(isItemUnlockedInStore('wpn_43', slot), false);
   completeGodKingVictory(slot);
   assert.equal(slot.unlockFlags.defeatedGodKing, true);
@@ -1121,12 +1121,12 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
     game.advanceTime(2.85); // Complete 1.75s Finishing Bonus + 0.95s Victory Sheathe
   };
 
-  // 1) Secret Negative Bloodline -1 (`ach_howd_you_do_that`) -> -10 (`ach_delved_too_deeply`)
+  // 1) Secret Negative Bloodline -1 (`ach_sounding_taken`) -> -10 (`ach_below_the_waterline`)
   await game.enterNode('NODE_00', { autoEngage: true, skipIntro: true });
   game.combatFSM._applyTitanHitToPlayer(9999, 0, null, 'PROLOGUE_FAIL');
   game.ui.emit('PROLOGUE_ENTER_NEGATIVE_BLOODLINE', {});
   await new Promise((r) => setTimeout(r, 15));
-  assert.ok(game.slot.unlockedAchievements.ach_howd_you_do_that, '1/15 Howd You Do That?');
+  assert.ok(game.slot.unlockedAchievements.ach_sounding_taken, '1/15 Howd You Do That?');
 
   for (let i = 0; i < 9; i++) {
     game.ui.emit('DEFEAT_NEXT_BLOODLINE', {});
@@ -1134,9 +1134,9 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
     game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
   }
   assert.equal(game.slot.bloodline, -10);
-  assert.ok(game.slot.unlockedAchievements.ach_delved_too_deeply, '2/15 Delved Too Deeply');
+  assert.ok(game.slot.unlockedAchievements.ach_below_the_waterline, '2/15 Delved Too Deeply');
 
-  // 2) Replay Prologue Tutorial & land 2 counter-hits -> `ach_training_day` (resets cleanly to Bloodline 1!)
+  // 2) Replay Prologue Tutorial & land 2 counter-hits -> `ach_first_ebb` (resets cleanly to Bloodline 1!)
   game.ui.emit('REPLAY_TUTORIAL', {});
   await new Promise((r) => setTimeout(r, 20));
   if (game.phase === 'CUTSCENE') {
@@ -1148,7 +1148,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   game.advanceTime(0.25);
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
   await new Promise((r) => setTimeout(r, 20));
-  assert.ok(game.slot.unlockedAchievements.ach_training_day, '3/15 Training Day');
+  assert.ok(game.slot.unlockedAchievements.ach_first_ebb, '3/15 Training Day');
   game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
   await new Promise((r) => setTimeout(r, 20));
   game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
@@ -1164,7 +1164,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   await new Promise((r) => setTimeout(r, 15));
 
   // 3) Traverse 100% of MAX_LOOT_UPPER_ROUTE collecting every chest & pickup + slaying Raidriar ->
-  //    unlocks `ach_now_stay_down`, `ach_waste_not_want_not`, and `ach_circle_of_life`!
+  //    unlocks `ach_lamp_out`, `ach_nothing_overboard`, and `ach_ebb_and_flood`!
   for (let idx = 0; idx < MAX_LOOT_UPPER_ROUTE.length; idx++) {
     const nid = MAX_LOOT_UPPER_ROUTE[idx];
     if (idx > 0) {
@@ -1195,17 +1195,17 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
       }
     }
   }
-  assert.ok(game.slot.unlockedAchievements.ach_now_stay_down, '4/15 Now Stay Down!');
-  assert.ok(game.slot.unlockedAchievements.ach_waste_not_want_not, '5/15 Waste Not, Want Not');
-  assert.ok(game.slot.unlockedAchievements.ach_circle_of_life, '6/15 Circle of Life');
+  assert.ok(game.slot.unlockedAchievements.ach_lamp_out, '4/15 Now Stay Down!');
+  assert.ok(game.slot.unlockedAchievements.ach_nothing_overboard, '5/15 Waste Not, Want Not');
+  assert.ok(game.slot.unlockedAchievements.ach_ebb_and_flood, '6/15 Circle of Life');
   game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
 
-  // 4) Ending A (`ach_not_in_kansas`) & Bloodline 5 (`ach_royal_bloodline`)
+  // 4) Ending A (`ach_off_the_chart`) & Bloodline 5 (`ach_five_ebbs`)
   await game.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
   game._showDiegeticThroneChoice();
   game.ui.emit('THRONE_CHOICE_JOIN', {});
   await new Promise((r) => setTimeout(r, 15));
-  assert.ok(game.slot.unlockedAchievements.ach_not_in_kansas, '7/15 Not In Kansas');
+  assert.ok(game.slot.unlockedAchievements.ach_off_the_chart, '7/15 Not In Kansas');
   game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
 
   while (game.slot.bloodline < 5) {
@@ -1213,25 +1213,25 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
     await new Promise((r) => setTimeout(r, 5));
     game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
   }
-  assert.ok(game.slot.unlockedAchievements.ach_royal_bloodline, '8/15 Royal Bloodline');
+  assert.ok(game.slot.unlockedAchievements.ach_five_ebbs, '8/15 Royal Bloodline');
 
-  // 5) 5x God King Kills (`ach_usurper`)
+  // 5) 5x God King Kills (`ach_lens_breaker`)
   while ((game.slot.godKingKillsTotal ?? 0) < 5) {
     await game.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
     await slayActiveTitanWithComboStabAndMagic();
     await game.continueAfterVictoryModal();
     game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
   }
-  assert.ok(game.slot.unlockedAchievements.ach_usurper, '9/15 Usurper');
+  assert.ok(game.slot.unlockedAchievements.ach_lens_breaker, '9/15 Usurper');
 
-  // 6) Buy The Infinity Blade (`wpn_43`) -> Activate Obelisk (`ach_prison_break`) -> Slay 3 Deathless Kings (`ach_king_slayer`) -> Slay Zero Mech & Archarin (`ach_all_good_things`)
+  // 6) Buy Dead Reckoning (`wpn_43`) -> Activate Obelisk (`ach_tide_door`) -> Slay 3 Deathless Kings (`ach_officers_below`) -> Slay Zero Mech & Archarin (`ach_all_hands_answered`)
   game.slot.gold = 900000;
   game.ui.emit('BUY_ITEM', { itemId: 'wpn_43' });
   await new Promise((r) => setTimeout(r, 15));
 
   await game.enterNode('NODE_14A', { skipWalk: true });
   game.handleCollectWorldLoot('obelisk_14a', 'obelisk');
-  assert.ok(game.slot.unlockedAchievements.ach_prison_break, '10/15 Prison Break');
+  assert.ok(game.slot.unlockedAchievements.ach_tide_door, '10/15 Prison Break');
   game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
 
   for (const cellNode of ['NODE_15', 'NODE_16', 'NODE_17']) {
@@ -1239,7 +1239,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
     await slayActiveTitanWithComboStabAndMagic();
     await game.continueAfterVictoryModal();
   }
-  assert.ok(game.slot.unlockedAchievements.ach_king_slayer, '11/15 King Slayer');
+  assert.ok(game.slot.unlockedAchievements.ach_officers_below, '11/15 King Slayer');
 
   await game.enterNode('NODE_18', { autoEngage: true, skipIntro: true });
   await slayActiveTitanWithComboStabAndMagic(); // Phase 1 Zero Mech -> Phase 2 Archarin cutscene
@@ -1250,10 +1250,10 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   }
   await slayActiveTitanWithComboStabAndMagic(); // Phase 2 Archarin
   await game.continueAfterVictoryModal();
-  assert.ok(game.slot.unlockedAchievements.ach_all_good_things, '12/15 All Good Things...');
+  assert.ok(game.slot.unlockedAchievements.ach_all_hands_answered, '12/15 All Good Things...');
   game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
 
-  // 7) Start New Game+ (`Item^2` Re-Mastery + Bloodline Completion -> `ach_new_mastery`)
+  // 7) Start New Game+ (`Item^2` Re-Mastery + Bloodline Completion -> `ach_hand_of_every_trade`)
   game.ui.emit('START_NEW_GAME_PLUS', {});
   await new Promise((r) => setTimeout(r, 15));
   game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
@@ -1264,9 +1264,9 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   game.ui.emit('DEFEAT_NEXT_BLOODLINE', {});
   await new Promise((r) => setTimeout(r, 10));
   game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
-  assert.ok(game.slot.unlockedAchievements.ach_new_mastery, '13/15 New Mastery');
+  assert.ok(game.slot.unlockedAchievements.ach_hand_of_every_trade, '13/15 New Mastery');
 
-  // 8) Single-Player Survivor Arena Wave 10 (`ach_survivor`)
+  // 8) Single-Player Survivor Arena Wave 10 (`ach_dry_dock_standing`)
   await game.startSurvivorMode();
   for (let w = 1; w <= 10; w++) {
     if (w > 1) {
@@ -1274,9 +1274,9 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
     }
     await slayActiveTitanWithComboStabAndMagic();
   }
-  assert.ok(game.slot.unlockedAchievements.ach_survivor, '14/15 Survivor');
+  assert.ok(game.slot.unlockedAchievements.ach_dry_dock_standing, '14/15 Survivor');
 
-  // 9) 1v1 Multiplayer 4-Round Match Win (`ach_titan_master`)
+  // 9) 1v1 Multiplayer 4-Round Match Win (`ach_wreckers_bane`)
   await game.startMultiplayerMode({ autoStartRoundAsTitan: true });
   for (let r = 1; r <= 4; r++) {
     if (r > 1) {
@@ -1285,7 +1285,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
     game.combatFSM._applyTitanHitToPlayer(99999, 0, null, 'TITAN_WIN_ROUND');
     await new Promise((res) => setTimeout(res, 10));
   }
-  assert.ok(game.slot.unlockedAchievements.ach_titan_master, '15/15 Titan Master');
+  assert.ok(game.slot.unlockedAchievements.ach_wreckers_bane, '15/15 Titan Master');
 
   // 10) Final 15/15 Completeness, Toast Uniqueness & Achievements Modal Verification
   const summary = getAchievementProgressSummary(game.slot);
@@ -1302,7 +1302,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   game.destroy();
 });
 
-test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor Heal, Scaling, ach_survivor) & 6-Titan 1v1 Multiplayer Lifecycle', async () => {
+test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor Heal, Scaling, ach_dry_dock_standing) & 6-Titan 1v1 Multiplayer Lifecycle', async () => {
   const { InfinityBladeGame } = await import('../public/js/main.js');
   const { DIR, DIR_VECTORS } = await import('../public/js/combat/gestures.js');
   const { DUEL_STATES } = await import('../public/js/combat/combat_fsm.js');
@@ -1645,7 +1645,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
       game.combatFSM.player.shieldHP = 2;
 
       if (w === 9) {
-        assert.ok(!game.slot.unlockedAchievements.ach_survivor, 'ach_survivor must remain locked before Wave 10');
+        assert.ok(!game.slot.unlockedAchievements.ach_dry_dock_standing, 'ach_dry_dock_standing must remain locked before Wave 10');
       }
 
       const goldBefore = game.slot.gold;
@@ -1659,11 +1659,11 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
       assert.equal(game.survivorSession.shieldHP, game.combatFSM.player.maxShieldHP, `Wave ${w} must refill 100% Shield`);
 
       if (w === 9) {
-        assert.ok(!game.slot.unlockedAchievements.ach_survivor, 'ach_survivor must NOT unlock on Wave 9');
+        assert.ok(!game.slot.unlockedAchievements.ach_dry_dock_standing, 'ach_dry_dock_standing must NOT unlock on Wave 9');
       }
       if (w === 10) {
-        assert.ok(game.slot.unlockedAchievements.ach_survivor, 'ach_survivor MUST unlock upon clearing Wave 10');
-        assert.ok(toasts.some((t) => t.title === 'Survivor'), 'Clearing Wave 10 must fire live Survivor achievement toast');
+        assert.ok(game.slot.unlockedAchievements.ach_dry_dock_standing, 'ach_dry_dock_standing MUST unlock upon clearing Wave 10');
+        assert.ok(toasts.some((t) => t.title === 'Dry Dock Standing'), 'Clearing Wave 10 must fire live Dry Dock Standing achievement toast');
       }
     }
 
@@ -1717,10 +1717,10 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
   assert.deepEqual(
     MP_PLAYABLE_TITANS.map((t) => t.titanId),
     ['titan_01', 'titan_09', 'titan_11', 'titan_14', 'titan_17', 'titan_26'],
-    'MP_PLAYABLE_TITANS must expose Hedge Knight, Horned Guardian, Inferno Paladin, Brute, The Dark Knight, and Iron Golem'
+    'MP_PLAYABLE_TITANS must expose Shingle-Picker, Figurehead-Bearer, Flare Brute, Brute, The Dark Knight, and Lamp-Engine'
   );
   assert.deepEqual(MP_PLAYABLE_TITANS.map((t) => t.tier), [1, 2, 3, 4, 5, 6], 'Playable Titan tiers must be 1..6');
-  assert.equal(MP_PLAYABLE_TITANS[0].unlockGold, 0, 'Tier 1 Hedge Knight (titan_01) must be unlocked free (0 Gold)');
+  assert.equal(MP_PLAYABLE_TITANS[0].unlockGold, 0, 'Tier 1 Shingle-Picker (titan_01) must be unlocked free (0 Gold)');
 
   // 2) Boot Multiplayer Lobby & test selecting + spawning ALL 6 Playable Titans!
   await mpGame.startMultiplayerMode();
@@ -1798,7 +1798,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
     assert.equal(mpGame.combatFSM.currentSwing.parryable, false, `T${targetTier} Fury Special opener must be unparryable`);
   }
 
-  // 4) Full Best-of-7 (First-to-4) Competitive Match Lifecycle, Comeback Gold & `ach_titan_master`!
+  // 4) Full Best-of-7 (First-to-4) Competitive Match Lifecycle, Comeback Gold & `ach_wreckers_bane`!
   await mpGame.startMultiplayerMode();
   assert.equal(mpGame.mpMatch.round, 1);
   assert.equal(mpGame.mpMatch.knightWins, 0);
@@ -1830,7 +1830,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
   mpGame.ui.emit('ARENA_SELECT_TITAN', { titanId: comebackSpec.titanId });
   assert.equal(mpGame.mpMatch.getActivePlayableTitanSpec().titanId, comebackSpec.titanId);
 
-  // Rounds 3, 4, 5, 6: Titan stages a 4-round reverse-sweep comeback (`0-2 -> 4-2`) -> unlocks `ach_titan_master`!
+  // Rounds 3, 4, 5, 6: Titan stages a 4-round reverse-sweep comeback (`0-2 -> 4-2`) -> unlocks `ach_wreckers_bane`!
   for (let r = 3; r <= 6; r++) {
     const kGoldBefore = mpGame.mpMatch.knightGold;
     const tGoldBefore = mpGame.mpMatch.titanGold;
@@ -1838,7 +1838,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
     assert.equal(mpGame.combatFSM.titan.id, comebackSpec.titanId);
 
     if (r < 6) {
-      assert.ok(!mpGame.slot.unlockedAchievements.ach_titan_master, `ach_titan_master must not unlock before 4th Titan round win (R${r})`);
+      assert.ok(!mpGame.slot.unlockedAchievements.ach_wreckers_bane, `ach_wreckers_bane must not unlock before 4th Titan round win (R${r})`);
     }
 
     mpGame.combatFSM._applyTitanHitToPlayer(99999, 0, null, `TITAN_COMEBACK_R${r}`);
@@ -1855,8 +1855,8 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
   assert.equal(mpGame.mpMatch.titanWins, 4, 'First-to-4 wins ends the Best-of-7 match at 4-2');
   assert.equal(mpGame.mpMatch.matchWinner, 'titan');
   assert.equal(mpGame.slot.multiplayerMatchesWon, 1);
-  assert.ok(mpGame.slot.unlockedAchievements.ach_titan_master, 'Winning 4 rounds as Titan MUST unlock ach_titan_master');
-  assert.ok(mpToasts.some((t) => t.title === 'Titan Master'), 'Winning 1v1 match must fire live Titan Master toast');
+  assert.ok(mpGame.slot.unlockedAchievements.ach_wreckers_bane, 'Winning 4 rounds as Titan MUST unlock ach_wreckers_bane');
+  assert.ok(mpToasts.some((t) => t.title === 'Wrecker\'s Bane'), 'Winning 1v1 match must fire live Wrecker\'s Bane toast');
   mpGame.destroy();
 });
 
@@ -1977,10 +1977,10 @@ test('15. Cycle 11 50-Bloodline Generational Endurance, NewGame+ (Item^2 / Item^
 
   assert.equal(slot0.bloodline, 50, 'Must reach Bloodline 50 cleanly');
   assert.equal(slot0.godKingKills, 5, 'Must accumulate 5 God King kills across 50-Bloodline climb');
-  assert.ok(slot0.unlockedAchievements.ach_royal_bloodline, 'BL 50 climb must unlock Royal Bloodline');
-  assert.ok(slot0.unlockedAchievements.ach_usurper, '5 God King kills must unlock Usurper');
+  assert.ok(slot0.unlockedAchievements.ach_five_ebbs, 'BL 50 climb must unlock Royal Bloodline');
+  assert.ok(slot0.unlockedAchievements.ach_lens_breaker, '5 God King kills must unlock Usurper');
 
-  // Verify `wpn_01` (Steel Sword) is mastered in Original Game Cycle 0 (`Item^1`, `masteryCount === 1`)
+  // Verify `wpn_01` (Ship's Cutlass) is mastered in Original Game Cycle 0 (`Item^1`, `masteryCount === 1`)
   if (!isItemMasteredInCycle(slot0, 'wpn_01')) {
     slot0.gold += 50_000;
     masterItemWithGold(slot0, 'wpn_01');
@@ -2455,23 +2455,23 @@ test('16. Cycle 15 Castle Exploration Pickups, Wooden vs Ornate Skeleton-Key Che
   assert.equal(getBranchRouteDescriptors('NODE_14B', bl1Slot).find((b) => b.targetNodeId === 'NODE_09').iconCategory, 'ELEVATOR');
   const throneBranch = getBranchRouteDescriptors('NODE_10', bl1Slot).find((b) => b.targetNodeId === 'NODE_11');
   assert.equal(throneBranch.iconCategory, 'BOSS');
-  assert.equal(throneBranch.destinationTitle, "The God King's Throne Room");
+  assert.equal(throneBranch.destinationTitle, "The Lantern");
 
-  // Obelisk (`NODE_09 -> NODE_14A` & `NODE_14A -> NODE_15..18`): verify Infinity Blade seal hint -> unlock -> Rebirth Chamber unlock!
+  // Obelisk (`NODE_09 -> NODE_14A` & `NODE_14A -> NODE_15..18`): verify Dead Reckoning seal hint -> unlock -> Rebirth Chamber unlock!
   const toObeliskLocked = getBranchRouteDescriptors('NODE_09', bl1Slot).find((b) => b.targetNodeId === 'NODE_14A');
   assert.equal(toObeliskLocked.iconCategory, 'OBELISK');
   assert.equal(toObeliskLocked.requiresInfinityBlade, true);
-  assert.match(toObeliskLocked.lockHint || '', /Infinity Blade/i);
+  assert.match(toObeliskLocked.lockHint || '', /Dead Reckoning/i);
 
   const obeliskBranchesSealed = getBranchRouteDescriptors('NODE_14A', bl1Slot);
   for (const cellId of ['NODE_15', 'NODE_16', 'NODE_17', 'NODE_18']) {
     const cb = obeliskBranchesSealed.find((b) => b.targetNodeId === cellId);
     assert.equal(cb.iconCategory, 'BOSS');
     assert.equal(cb.isUnlocked, false);
-    assert.match(cb.lockHint || '', /Infinity Blade/i);
+    assert.match(cb.lockHint || '', /Dead Reckoning/i);
   }
 
-  // Equip/own `wpn_43` (*The Infinity Blade*) and unseal Obelisk via `ExplorationController`!
+  // Equip/own `wpn_43` (*Dead Reckoning*) and unseal Obelisk via `ExplorationController`!
   bl1Slot.ownedItems.push('wpn_43');
   bl1Slot.itemProgress.wpn_43.owned = true;
   const ctrl = new ExplorationController({ slot: bl1Slot, renderer: mockRenderer });
@@ -2488,11 +2488,11 @@ test('16. Cycle 15 Castle Exploration Pickups, Wooden vs Ornate Skeleton-Key Che
   assert.equal(rebirthStillLocked.isUnlocked, false);
   assert.match(rebirthStillLocked.lockHint || '', /Kuero.*Gortoel.*Ealoseum/i);
 
-  // Clear all 3 Soul Cells -> `NODE_18` (*The Rebirth Chamber*) unlocks cleanly!
+  // Clear all 3 Soul Cells -> `NODE_18` (*The Root*) unlocks cleanly!
   bl1Slot.soulCellsCleared = { kuero: true, gortoel: true, ealoseum: true };
   const rebirthUnlocked = ctrl.getBranches('NODE_14A').find((b) => b.targetNodeId === 'NODE_18');
   assert.equal(rebirthUnlocked.iconCategory, 'BOSS');
-  assert.equal(rebirthUnlocked.destinationTitle, 'The Rebirth Chamber');
+  assert.equal(rebirthUnlocked.destinationTitle, 'The Root');
   assert.equal(rebirthUnlocked.isUnlocked, true);
   assert.equal(rebirthUnlocked.lockHint, null);
 });
@@ -2513,7 +2513,7 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
     syncSlotOwnedItemTables,
   } = await import('../public/js/world/exploration_controller.js');
 
-  // 1) Exhaustive Static Obtainability & Zero-Orphan Matrix Audit across all 146 items + 10 Holiday Helm skins
+  // 1) Exhaustive Static Obtainability & Zero-Orphan Matrix Audit across all 146 items + 10 Feast-Day Hood skins
   const matrix = auditAll146ItemObtainabilityMatrix();
   assert.equal(matrix.totalItems, 146, 'Must account for all 146 canonical equippable items in items_db.js');
   assert.equal(matrix.orphanCount, 0, `Expected 0 unreachable orphan items, found: ${matrix.orphanIds.join(', ')}`);
@@ -2531,7 +2531,7 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
     146
   );
   assert.equal(matrix.holidayHelmVariantCount, 10);
-  assert.equal(matrix.reachableHolidayVariantCount, 10, 'All 10 calendar Holiday Helm variants must resolve cleanly');
+  assert.equal(matrix.reachableHolidayVariantCount, 10, 'All 10 calendar Feast-Day Hood variants must resolve cleanly');
 
   // 2) Pre-Unlock Gate Verification on Fresh Bloodline 1 SaveSlotState
   const freshBL1 = createFreshSaveSlot(0);
@@ -2593,7 +2593,7 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
   completeRebirthChamberVictory(slot);
   startNewGamePlus(slot);
   assert.equal(slot.ngPlusCycle, 1);
-  // Verify NG+^1 unlocks the 7 Omega / X-SC2 / Cog / Thorne items while keeping NG+^2 `wpn_52` Shard locked!
+  // Verify NG+^1 unlocks the 7 Omega / Bellman's Clapper / Cog / Thorne items while keeping NG+^2 `wpn_52` Shard locked!
   for (const ng1Id of ['wpn_51', 'wpn_53', 'shd_28', 'hlm_30', 'arm_08', 'rng_21', 'rng_22']) {
     assert.equal(isItemUnlockedInStore(ng1Id, slot), true, `${ng1Id} must unlock in NG+ Cycle 1`);
   }
@@ -2638,14 +2638,14 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
     'Only the 3 Soul-Cell Dragoor items may remain before clearing NODE_15..17'
   );
 
-  // Unseal `NODE_14A` Obelisk using purchased `wpn_43` (*The Infinity Blade*) and slay Kuero, Gortoel & Ealoseum!
+  // Unseal `NODE_14A` Obelisk using purchased `wpn_43` (*Dead Reckoning*) and slay Kuero, Gortoel & Ealoseum!
   const ctrl = new ExplorationController({ slot });
   const obUnlock = ctrl.activateObelisk();
   assert.equal(obUnlock.unlocked, true, 'Owning wpn_43 must unseal NODE_14A Obelisk');
 
-  assert.equal(claimSoulCellBossDrop(slot, 'NODE_15').itemId, 'rng_17'); // Kuero -> Dragoor Scale
-  assert.equal(claimSoulCellBossDrop(slot, 'NODE_16').itemId, 'shd_25'); // Gortoel -> Dragoor Bone
-  assert.equal(claimSoulCellBossDrop(slot, 'NODE_17').itemId, 'wpn_44'); // Ealoseum -> Dragoor Blade
+  assert.equal(claimSoulCellBossDrop(slot, 'NODE_15').itemId, 'rng_17'); // Kuero -> Leviathan Barb
+  assert.equal(claimSoulCellBossDrop(slot, 'NODE_16').itemId, 'shd_25'); // Gortoel -> Leviathan Scale
+  assert.equal(claimSoulCellBossDrop(slot, 'NODE_17').itemId, 'wpn_44'); // Ealoseum -> Leviathan Tooth
 
   // Final Gate: Verify 146 / 146 (100.0%) Canonical Items Simultaneously Owned with 0 Orphans!
   syncSlotOwnedItemTables(slot);
@@ -2711,7 +2711,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   await playAndVerifyCutscene('SCENE_01_PROLOGUE_INTRO');
   triggerNegativeBloodlineFromPrologue(slot, { counterHitsLanded: 0 });
   assert.equal(slot.bloodline, -1);
-  assert.ok(slot.unlockedAchievements.ach_howd_you_do_that, '1/15 Howd You Do That?');
+  assert.ok(slot.unlockedAchievements.ach_sounding_taken, '1/15 Howd You Do That?');
   assert.equal(slot.darkMechLoanActive, true);
 
   // Fall across Negative Bloodlines -1 -> -10, experiencing both Mid-Castle Death (SCENE_03) & Throne Death (SCENE_04C)!
@@ -2724,7 +2724,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   }
   assert.equal(slot.bloodline, -10);
   assert.equal(slot.darkMechUnlocked, true);
-  assert.ok(slot.unlockedAchievements.ach_delved_too_deeply, '2/15 Delved Too Deeply');
+  assert.ok(slot.unlockedAchievements.ach_below_the_waterline, '2/15 Delved Too Deeply');
   slot = checkpointSaveRoundTrip(slot, 'Checkpoint 1: Post-Bloodline -10');
 
   // Complete Prologue Execution & Tutorial -> Restart Bloodline 1!
@@ -2734,7 +2734,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   await playAndVerifyCutscene('SCENE_02_BLOODLINE_VOW');
   assert.equal(slot.bloodline, 1);
   assert.equal(slot.darkMechUnlocked, true, 'Dark Mech permanent Store unlock must survive Restart BL 1');
-  assert.ok(slot.unlockedAchievements.ach_training_day, '3/15 Training Day');
+  assert.ok(slot.unlockedAchievements.ach_first_ebb, '3/15 Training Day');
 
   /* ========================================================================
    * PHASE 2: Bloodline 1 Climb -> Ending A -> Scion Climb -> Ending B (wpn_43)
@@ -2773,11 +2773,11 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   await playAndVerifyCutscene(endARes.cutscene);
   assert.equal(endARes.endingCode, 'ENDING_A');
   assert.equal(slot.bloodline, 2);
-  assert.ok(slot.unlockedAchievements.ach_not_in_kansas, '4/15 Not In Kansas');
-  assert.ok(slot.unlockedAchievements.ach_circle_of_life, '5/15 Circle of Life');
+  assert.ok(slot.unlockedAchievements.ach_off_the_chart, '4/15 Not In Kansas');
+  assert.ok(slot.unlockedAchievements.ach_ebb_and_flood, '5/15 Circle of Life');
   slot = checkpointSaveRoundTrip(slot, 'Checkpoint 2: Post-Ending A');
 
-  // Bloodline 2 Scion: 100% Upper-Castle Loot Sweep (`ach_waste_not_want_not`) -> Refuse Raidriar (`SCENE_05B`) -> Ending B (`SCENE_06`)!
+  // Bloodline 2 Scion: 100% Upper-Castle Loot Sweep (`ach_nothing_overboard`) -> Refuse Raidriar (`SCENE_05B`) -> Ending B (`SCENE_06`)!
   walkUpperCastle(true);
   await playAndVerifyCutscene('SCENE_05_JOIN_ME_DISARM_PROMPT');
   const refuseRes = resolveGodKingMidFightChoice(slot, 'CHOICE_RECLAIM_SWORD');
@@ -2787,8 +2787,8 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   await playAndVerifyCutscene(endBRes.cutscene);
   assert.equal(slot.bloodline, 3);
   assert.equal(slot.defeatedGodKing, true);
-  assert.ok(slot.unlockedAchievements.ach_waste_not_want_not, '6/15 Waste Not, Want Not');
-  assert.ok(slot.unlockedAchievements.ach_now_stay_down, '7/15 Now Stay Down!');
+  assert.ok(slot.unlockedAchievements.ach_nothing_overboard, '6/15 Waste Not, Want Not');
+  assert.ok(slot.unlockedAchievements.ach_lamp_out, '7/15 Now Stay Down!');
   slot = checkpointSaveRoundTrip(slot, 'Checkpoint 3: Post-Ending B');
 
   /* ========================================================================
@@ -2805,13 +2805,13 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
     await playAndVerifyCutscene(rebornScene);
     completeGodKingVictory(slot);
   }
-  assert.ok(slot.unlockedAchievements.ach_royal_bloodline, '8/15 Royal Bloodline');
-  assert.ok(slot.unlockedAchievements.ach_usurper, '9/15 Usurper');
+  assert.ok(slot.unlockedAchievements.ach_five_ebbs, '8/15 Royal Bloodline');
+  assert.ok(slot.unlockedAchievements.ach_lens_breaker, '9/15 Usurper');
 
-  // Purchase & equip `wpn_43` (*The Infinity Blade*) from Store, descend Stone Well (`NODE_02 -> 12 -> 13 -> 14A`), and unseal Obelisk!
+  // Purchase & equip `wpn_43` (*Dead Reckoning*) from Store, descend Stone Well (`NODE_02 -> 12 -> 13 -> 14A`), and unseal Obelisk!
   slot.gold += 1_500_000;
   const buyIB = buyStoreItem(slot, 'wpn_43', { autoEquip: true });
-  assert.equal(buyIB.ok, true, 'The Infinity Blade (wpn_43) must purchase cleanly after Ending B');
+  assert.equal(buyIB.ok, true, 'Dead Reckoning (wpn_43) must purchase cleanly after Ending B');
   syncSlotOwnedItemTables(slot);
 
   recordNodeVictory(slot, 'NODE_01');
@@ -2827,7 +2827,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   const obRes = ctrl.activateObelisk();
   assert.equal(obRes.unlocked, true);
   await playAndVerifyCutscene(obRes.cutscene);
-  assert.ok(slot.unlockedAchievements.ach_prison_break, '10/15 Prison Break');
+  assert.ok(slot.unlockedAchievements.ach_tide_door, '10/15 Prison Break');
 
   // Slay Kuero (`NODE_15`), Gortoel (`NODE_16`), and Ealoseum (`NODE_17`), claiming all 3 Dragoor relics!
   for (const [cellNode, introScene, expectedDrop] of [
@@ -2841,7 +2841,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
     assert.equal(dropRes.itemId, expectedDrop);
     ctrl.navigateTo('NODE_14A');
   }
-  assert.ok(slot.unlockedAchievements.ach_king_slayer, '11/15 King Slayer');
+  assert.ok(slot.unlockedAchievements.ach_officers_below, '11/15 King Slayer');
 
   // Enter `NODE_18` Rebirth Chamber: Zero Mech (`SCENE_08A`) -> Zero-Heal Archarin (`SCENE_08B`) -> True Awakening (`SCENE_08C`)!
   ctrl.navigateTo('NODE_18');
@@ -2853,10 +2853,10 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
 
   const endCRes = completeRebirthChamberVictory(slot);
   await playAndVerifyCutscene(endCRes.cutscene);
-  assert.ok(slot.unlockedAchievements.ach_all_good_things, '12/15 All Good Things...');
+  assert.ok(slot.unlockedAchievements.ach_all_hands_answered, '12/15 All Good Things...');
   slot = checkpointSaveRoundTrip(slot, 'Checkpoint 4: Post-Ending C');
 
-  // Enter `NewGame+` (`ngPlusCycle === 1`), achieve `Item^2` re-mastery on `wpn_01`, and complete an NG+ Bloodline (`ach_new_mastery`)!
+  // Enter `NewGame+` (`ngPlusCycle === 1`), achieve `Item^2` re-mastery on `wpn_01`, and complete an NG+ Bloodline (`ach_hand_of_every_trade`)!
   // First master `wpn_01` in Cycle 0 if not yet mastered, or master directly inside NG+ Cycle 1 (`Item^2`)!
   startNewGamePlus(slot);
   assert.equal(slot.ngPlusCycle, 1);
@@ -2866,12 +2866,12 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   const remasterRes = masterItemWithGold(slot, 'wpn_01');
   assert.equal(remasterRes.ok, true);
   assert.equal(slot.itemProgress.wpn_01.masteryCount, 2, 'NewGame+ must support Item^2 re-mastery');
-  handlePlayerDeath(slot); // Completes NG+ Bloodline 1 -> NG+ Bloodline 2 (`ach_new_mastery`)!
-  assert.ok(slot.unlockedAchievements.ach_new_mastery, '13/15 New Mastery');
+  handlePlayerDeath(slot); // Completes NG+ Bloodline 1 -> NG+ Bloodline 2 (`ach_hand_of_every_trade`)!
+  assert.ok(slot.unlockedAchievements.ach_hand_of_every_trade, '13/15 New Mastery');
   slot = checkpointSaveRoundTrip(slot, 'Checkpoint 5: Post-NewGame+ Item^2');
 
   /* ========================================================================
-   * PHASE 4: 15-Wave Arena Survivor (`ach_survivor`) & 6-Titan 1v1 PvP (`ach_titan_master`)
+   * PHASE 4: 15-Wave Arena Survivor (`ach_dry_dock_standing`) & 6-Titan 1v1 PvP (`ach_wreckers_bane`)
    * ======================================================================== */
   const survivor = new SurvivorArenaSession(slot, { seed: 1919 });
   let runningHP = survivor.persistentHP;
@@ -2886,9 +2886,9 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
     assert.equal(wRes.shieldHP, 25, 'Survivor must refill Shield 100% between waves');
   }
   assert.equal(slot.bestSurvivorWave, 15);
-  assert.ok(slot.unlockedAchievements.ach_survivor, '14/15 Survivor');
+  assert.ok(slot.unlockedAchievements.ach_dry_dock_standing, '14/15 Survivor');
 
-  // 1v1 Multiplayer Match exercising all 6 Playable Titans (`MP_PLAYABLE_TITANS`) & winning 4-2 (`ach_titan_master`)!
+  // 1v1 Multiplayer Match exercising all 6 Playable Titans (`MP_PLAYABLE_TITANS`) & winning 4-2 (`ach_wreckers_bane`)!
   const mpMatch = new MultiplayerArenaMatch(slot, { playerRole: 'knight' });
   assert.equal(mpMatch.getPlayableTitans().length, 6);
   mpMatch.titanGold = 25_000;
@@ -2901,7 +2901,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   }
   assert.equal(mpMatch.matchWinner, 'knight');
   assert.equal(slot.multiplayerMatchesWon, 1);
-  assert.ok(slot.unlockedAchievements.ach_titan_master, '15/15 Titan Master');
+  assert.ok(slot.unlockedAchievements.ach_wreckers_bane, '15/15 Titan Master');
 
   /* ========================================================================
    * FINAL GATE: Full-Bundle JSON Round-Trip + 15/15 Achievements + 18/18 Cutscenes
@@ -3288,7 +3288,7 @@ test('21. Cycle 23 SaveSystem QuotaExceededError Fallback, Legacy v1 Schema Migr
       '"equipped":{"weapon":"toString","shield":"wpn_fake_999","helmet":"__proto__","armor":"constructor","ring":"valueOf"},' +
       '"ownedItems":["wpn_01","wpn_does_not_exist","__proto__","toString","constructor"],' +
       '"masteredItems":["wpn_01","toString","wpn_ghost"],' +
-      '"unlockedAchievements":{"__proto__":{"achPolluted":true},"ach_training_day":true,"evil_script_key":true},' +
+      '"unlockedAchievements":{"__proto__":{"achPolluted":true},"ach_first_ebb":true,"evil_script_key":true},' +
       '"currentNodeId":"constructor",' +
       '"openedChests":["chest_01","__proto__",""],' +
       '"accessibility":{"colorblindMode":"HACKED_MODE","reducedMotionScale":99,"subtitleSize":"GIANT_999","stickDeadzone":-5,"swipeSensitivity":99}' +
@@ -3328,7 +3328,7 @@ test('21. Cycle 23 SaveSystem QuotaExceededError Fallback, Legacy v1 Schema Migr
   assert.deepEqual(clean.equipped, STARTER_LOADOUT, 'Object.prototype method names ("toString", "constructor", "valueOf") must NEVER pass item lookup');
   assert.deepEqual(clean.ownedItems.sort(), [...STARTER_OWNED_ITEMS].sort());
   assert.deepEqual(clean.masteredItems, ['wpn_01']);
-  assert.deepEqual(clean.unlockedAchievements, { ach_training_day: true });
+  assert.deepEqual(clean.unlockedAchievements, { ach_first_ebb: true });
   assert.equal(clean.currentNodeId, 'NODE_01', '"constructor" nodeId must repair to NODE_01');
   assert.deepEqual(clean.openedChests, ['chest_01']);
   assert.equal(clean.accessibility.colorblindMode, 'NONE');
@@ -3439,7 +3439,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart Bloo
   assert.equal(resA.endingCode, 'ENDING_A');
   assert.equal(sEndA.bloodline, 7);
   assert.equal(sEndA.godKingKills, 0, 'Ending A Kneel must NOT increment godKingKills');
-  assert.ok(sEndA.unlockedAchievements.ach_not_in_kansas);
+  assert.ok(sEndA.unlockedAchievements.ach_off_the_chart);
   assert.equal(sEndA.level, 24);
   assert.equal(totalSkillPointBudget(sEndA), baseSPBudget);
   assert.equal(sEndA.gold, 642_500);

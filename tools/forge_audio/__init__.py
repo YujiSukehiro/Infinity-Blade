@@ -1,5 +1,5 @@
 """
-Infinity Blade — Pillar 4 Dedicated Audio Forge (`tools/forge_audio`)
+Ebbsworn — Pillar 4 Dedicated Audio Forge (`tools/forge_audio`)
 
 100% offline dedicated neural speech, method-acted emotional voice cloning,
 music, and foley synthesis + closed-loop model weight-tuning A/B optimization:

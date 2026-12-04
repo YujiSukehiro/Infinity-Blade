@@ -325,7 +325,7 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
             m["Mech_Jet_Leap_Slam"] = "v5_mech_jet_leap_slam"
             m["ZeroMech_Hydraulic_Slam"] = "v5_zeromech_hydraulic_slam"
 
-        if char_id == "titan_07":  # Raidriar, The God King
+        if char_id == "titan_07":  # The Keeper of the False Light
             m["GodKing_Infinity_Flurry"] = "v5_raidriar_helio_tempest"
             m["Raidriar_Helio_Tempest"] = "v5_raidriar_helio_tempest"
             m["Raidriar_Blade_Skyward"] = "v5_raidriar_blade_skyward"
@@ -1673,7 +1673,7 @@ def synthesize_bespoke_character_clips(
             (3.20, dR_kw2, dp_kw2),
         ])
 
-    # 5) `Cutscene_Execute_Impale` (Two-handed overhead Infinity Blade raise -> apex pause -> downward impale -> wrench back!)
+    # 5) `Cutscene_Execute_Impale` (Two-handed overhead Dead Reckoning raise -> apex pause -> downward impale -> wrench back!)
     if build_all_story or "v5_cutscene_execute_impale" in needed_stems:
         dR_ei0, dp_ei0 = make_character_pose(
             dp_185=[0.0, -0.03, -0.06],
@@ -1993,7 +1993,7 @@ def synthesize_bespoke_character_clips(
             (2.95, dR_rs4, dp_rs4),
         ])
 
-    # 12) `Cutscene_Plunge_Obelisk` (Raises Infinity Blade vertically overhead tip-down in 2 hands -> drives straight down into Obelisk!)
+    # 12) `Cutscene_Plunge_Obelisk` (Raises Dead Reckoning vertically overhead tip-down in 2 hands -> drives straight down into Obelisk!)
     if build_all_story or "v5_cutscene_plunge_obelisk" in needed_stems:
         dR_po0, dp_po0 = make_character_pose(
             dp_185=[0.0, -0.03, -0.08],

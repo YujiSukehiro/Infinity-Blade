@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade v49 — Phase B Slice B2 Video Beat-Lock Conformer & 15-Scene Audio Muxer
+Ebbsworn v49 — Phase B Slice B2 Video Beat-Lock Conformer & 15-Scene Audio Muxer
 (`tools/forge_cinema/mux_phase_b_cutscenes_v49.py`)
 
 Exclusive Owner: @cinema-builder

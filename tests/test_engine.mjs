@@ -337,8 +337,8 @@ test("pbr_shaders.js: Canonical IB1 Zone palettes & WebGL2 #version 300 es 128-j
   }
 });
 
-test("vfx_trails.js: 120Hz Catmull-Rom sword trails (#FF5A1F default vs #00D8FF Infinity Blade) & particle physics", () => {
-  // Verify canonical V2 white-hot core + IB1 physical red-orange (#FF5A1F) vs Infinity Blade cyan (#00D8FF) edges
+test("vfx_trails.js: 120Hz Catmull-Rom sword trails (#FF5A1F default vs #00D8FF Dead Reckoning) & particle physics", () => {
+  // Verify canonical V2 white-hot core + IB1 physical red-orange (#FF5A1F) vs Dead Reckoning cyan (#00D8FF) edges
   assert.ok(TRAIL_PALETTES.physical.core[0] > 0.95 && TRAIL_PALETTES.physical.core[2] > 0.85);
   assert.ok(TRAIL_PALETTES.physical.edge[0] > 0.95 && TRAIL_PALETTES.physical.edge[2] < 0.2);
   assert.ok(TRAIL_PALETTES.infinity.edge[0] < 0.05 && TRAIL_PALETTES.infinity.edge[2] > 0.95);
@@ -3254,7 +3254,7 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
     renderer.removeInstance(inst);
   }
 
-  // Verify `titan_07` (Raidriar), `titan_09` (Horned Guardian), and the other repaired ForgeV2 Titans (`14, 21, 26, 27`)!
+  // Verify `titan_07` (Raidriar), `titan_09` (Figurehead-Bearer), and the other repaired ForgeV2 Titans (`14, 21, 26, 27`)!
   const titanChecks = [
     "assets/models/characters/titan_07.glb",
     "assets/models/characters/titan_09.glb",
@@ -3492,13 +3492,13 @@ test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -
   assert.equal(resolvePlayerWeaponAudio("wpn_30").swingCue, "balloon_of_war_squeak");
   assert.equal(resolvePlayerWeaponAudio("wpn_20").swingCue, "lady_finger_clack");
   assert.equal(resolvePlayerWeaponAudio("wpn_35").swingCue, "touch_of_death_chime");
-  const lightWpn = resolvePlayerWeaponAudio("wpn_19"); // Thorneblade rapier
+  const lightWpn = resolvePlayerWeaponAudio("wpn_19"); // Urchin rapier
   assert.equal(lightWpn.swingCue, "wpn_swing_light");
   assert.equal(lightWpn.hitCue, "wpn_hit_slash_light");
-  const heavyWpn = resolvePlayerWeaponAudio("wpn_10"); // Claymourn heavy broadsword
+  const heavyWpn = resolvePlayerWeaponAudio("wpn_10"); // Keelson heavy broadsword
   assert.equal(heavyWpn.swingCue, "wpn_swing_heavy");
   assert.equal(heavyWpn.hitCue, "wpn_hit_heavy_crush");
-  const stdWpn = resolvePlayerWeaponAudio("wpn_01"); // Steel Sword
+  const stdWpn = resolvePlayerWeaponAudio("wpn_01"); // Ship's Cutlass
   assert.equal(stdWpn.swingCue, "slash_whoosh");
   assert.equal(stdWpn.hitCue, "hit_flesh_armor");
   assert.equal(resolvePlayerWeaponAudio("wpn_04").elementalCue, "wpn_elem_fire");
@@ -3623,7 +3623,7 @@ test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -
     assert.ok(duckEvents.some(([op, v, t]) => op === "linRamp" && Math.abs(v - 0.78) < 1e-6 && Math.abs(t - 2.508) < 1e-6));
 
     // 5) Convenience weapon & Titan playback helpers + subtle <=3% pitch round-robin without shelf filter coloration
-    const swRes = await mixer.playWeaponSwing("wpn_44"); // Dragoor Blade (heavy + fire)
+    const swRes = await mixer.playWeaponSwing("wpn_44"); // Leviathan Tooth (heavy + fire)
     assert.equal(swRes.cueId, "wpn_swing_heavy");
     const hitRes = await mixer.playWeaponHit("wpn_44");
     assert.equal(hitRes.cueId, "wpn_hit_heavy_crush");

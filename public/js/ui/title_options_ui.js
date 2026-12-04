@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0–v1.4) — Title & Options 5-Slot Save Backup Helper (`title_options_ui.js`)
+ * Ebbsworn — Title & Options 5-Slot Save Backup Helper (`title_options_ui.js`)
  * Provides shared DOM markup and event wiring for `[data-export-save]` and `[data-import-save]`
  * across both the Title Screen top bar and the Store `OPTIONS & LINEAGE SETTINGS` modal.
  */

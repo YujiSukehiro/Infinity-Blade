@@ -1,5 +1,5 @@
 /**
- * Infinity Blade v49 — Phase A WebAudio Clock-Slaved Cutscene Sync, Gesture Gate,
+ * Ebbsworn v49 — Phase A WebAudio Clock-Slaved Cutscene Sync, Gesture Gate,
  * Zero-Dead-Air Tutorial Transitions & SW Hot 206 Range Cache Suite
  * (`tests/test_phase_a_cinema_sync_v49.mjs`)
  */

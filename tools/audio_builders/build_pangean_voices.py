@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade (2010, v1.0-v1.4) — Neural Pangean Voice Builder (`tools/audio_builders/build_pangean_voices.py`)
+Ebbsworn — Neural Pangean Voice Builder (`tools/audio_builders/build_pangean_voices.py`)
 
 Routes through Pillar 4 Dedicated Voice Forge (`tools/forge_audio/voice_forge.py`):
   - `--engine kokoro` (default): 100% offline `Kokoro-82M-bf16` neural TTS with split `[510, 128]`
@@ -17,7 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path("/Users/connor/Coding/Personal/Games/Infinity Blade")
+ROOT = Path(__file__).resolve().parents[2]
 VOICE_FORGE = ROOT / "tools" / "forge_audio" / "voice_forge.py"
 
 

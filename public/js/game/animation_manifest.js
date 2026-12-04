@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0-v1.4) — Canonical 3D Character Animation Manifest &
+ * Ebbsworn — Canonical 3D Character Animation Manifest &
  * Directional Hit-React / Clash-Strain Routing (`public/js/game/animation_manifest.js`).
  *
  * Maps incoming 8-way strike vectors (`LEFT` / `RIGHT` / `OVERHEAD` / `HEAVY`) to

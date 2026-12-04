@@ -1837,7 +1837,7 @@ export function auditScreenViewportCell(
     leveledUp: true,
     newLevel: 12,
     unspentStatPoints: 2,
-    slotResults: [{ itemName: "Infinity Blade", justMastered: true, xpGained: 300, pct: 100 }],
+    slotResults: [{ itemName: "Dead Reckoning", justMastered: true, xpGained: 300, pct: 100 }],
    };
    ui.showScreen(UI_SCREENS.VICTORY, { autoMusic: false, ...vicPayload });
    mountedNodeCount = ui.modals.el.querySelectorAll("button").length;

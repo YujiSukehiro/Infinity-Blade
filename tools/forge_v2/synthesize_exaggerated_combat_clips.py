@@ -2,7 +2,7 @@
 """
 Cycle 42 Exaggerated Game-Like Animation Synthesizer (`tools/forge_v2/synthesize_exaggerated_combat_clips.py`)
 
-Transforms Infinity Blade's character & Titan animation suite (`forge_shared_clips.glb`,
+Transforms Ebbsworn's character & Titan animation suite (`forge_shared_clips.glb`,
 `siris_arm_01..09.glb`, `titan_01..28.glb`) with dramatic *Elden Ring* + *Lost Ark* physicality
 WITHOUT modifying `tools/mesh_builders/build_characters.py`:
   1. **Elden Ring Delayed Coil & Wide Silhouette Anticipation**:

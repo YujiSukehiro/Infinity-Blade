@@ -1,5 +1,5 @@
 /**
- * Infinity Blade v48 — Playable Prologue Phase-2 Dark Knight Enrage Overdrive
+ * Ebbsworn v48 — Playable Prologue Phase-2 Dark Knight Enrage Overdrive
  * & Video-Clock-Locked Cutscene Voice Sync Suite (`tests/test_prologue_enrage_and_cutscene_sync_v48.mjs`)
  * Exclusive Owner: @prologue-enrage
  */

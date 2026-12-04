@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade — Cycle 42 (`v43`) Human Fighting Grunts & Animation Voices Forge
+Ebbsworn — Cycle 42 (`v43`) Human Fighting Grunts & Animation Voices Forge
 (`tools/forge_audio/forge_c42_human_combat_vocals.py`)
 
 Eliminates robotic TTS letter-reading (`"Hyah!" -> "Hi"`, `"Argh!" -> "Are"`, `"Guh!" -> "Good"`)
@@ -39,7 +39,7 @@ import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-WORKSPACE_ROOT = Path("/Users/connor/Coding/Personal/Games/Infinity Blade")
+WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 UV_BIN = Path("/Users/connor/.local/bin/uv")
 UV_CACHE = "/Users/connor/.cache/uv"
 SFX_OUT_DIR = WORKSPACE_ROOT / "public/assets/audio/sfx"

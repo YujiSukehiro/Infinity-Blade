@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade — Cycle 43 (`v44`) Next-Gen 2025–2026 Voice/Audio Model Benchmark &
+Ebbsworn — Cycle 43 (`v44`) Next-Gen 2025–2026 Voice/Audio Model Benchmark &
 Differentiable Neural Voice/Grunt Weight Optimizer (`tools/forge_audio/train_voice_and_grunt_weights.py`)
 
 Implements Pillar 2 (`v44`):
@@ -53,7 +53,7 @@ import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-WORKSPACE_ROOT = Path("/Users/connor/Coding/Personal/Games/Infinity Blade")
+WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 HF_HUB_CACHE = Path("/Users/connor/.cache/huggingface/hub")
 UV_BIN = Path("/Users/connor/.local/bin/uv")
 UV_CACHE = "/Users/connor/.cache/uv"
@@ -138,7 +138,7 @@ SOTA_2026_VOICE_SURVEY: List[dict] = [
         "mlxAudioModule": "mlx_audio.tts.models.qwen3_tts",
         "voiceForgeEngineFlag": "--engine qwen3_tts",
         "strengths": "Ultra-low 97ms streaming latency, 9 expressive speakers (ryan/uncle_fu/aiden), natural-language emotion instruct prompts, unquantized BF16 codec embeddings.",
-        "v44Integration": "Speaker codec_embedding [3072, 1024] & text_projection [1024, 2048] extracted and gradient-aligned to 9 Infinity Blade actor targets in nextgen_sota_conditioning_weights.safetensors; wired in Qwen3TTSBackend.",
+        "v44Integration": "Speaker codec_embedding [3072, 1024] & text_projection [1024, 2048] extracted and gradient-aligned to 9 Ebbsworn actor targets in nextgen_sota_conditioning_weights.safetensors; wired in Qwen3TTSBackend.",
     },
     {
         "modelId": "mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit",
@@ -637,7 +637,7 @@ def optimize_nextgen_qwen3_and_chatterbox_latents(steps: int = 80) -> dict:
     cb_base_spk = cb_conds["t3.speaker_emb"].float().detach().clone()  # [1, 256]
     cb_base_gen = cb_conds["gen.embedding"].float().detach().clone()  # [1, 192]
 
-    # Build 30-dim acoustic-prosody target feature matrix for all 9 Infinity Blade roles
+    # Build 30-dim acoustic-prosody target feature matrix for all 9 Ebbsworn roles
     feat_rows = []
     base_exags = []
     for rid in role_ids:
@@ -978,7 +978,7 @@ V44_TAUNT_CANDIDATE_SPECS: List[dict] = [
     {
         "id": "vox_taunt_raidriar_04",
         "role": "RAIDRIAR_GOD_KING",
-        "text": "Face the Infinity Blade!",
+        "text": "Face Ebbsworn!",
         "speed": 0.90,
         "f0_scale_mul": 1.00,
         "f0_bias_add": 0.0,

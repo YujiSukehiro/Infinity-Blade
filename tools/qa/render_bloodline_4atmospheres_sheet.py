@@ -847,7 +847,7 @@ def main() -> None:
     sdraw.rectangle([0, 0, sheet_w - 1, header_h - 1], fill=(14, 20, 32), outline=(214, 172, 74), width=1)
     sdraw.text(
         (18, 8),
-        "INFINITY BLADE (2010, v1.0–v1.4) — CYCLE 26 GENERATIONAL BLOODLINE SKY & EXTERIOR ATMOSPHERES SHOWCASE (2 × 2 @ 2x SSAA)",
+        "DEAD RECKONING (2010, v1.0–v1.4) — CYCLE 26 GENERATIONAL BLOODLINE SKY & EXTERIOR ATMOSPHERES SHOWCASE (2 × 2 @ 2x SSAA)",
         font=f_h1,
         fill=(248, 212, 112),
     )

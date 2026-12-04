@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade — Turnkey Apple Metal GPU Studio Audio Synthesis Runner
+Ebbsworn — Turnkey Apple Metal GPU Studio Audio Synthesis Runner
 (`tools/forge_audio/run_metal_studio_audio.py`)
 
 One-command M5 Pro Metal GPU pipeline executing Cycle 37's 100% Real-Actor English VO +
@@ -47,7 +47,7 @@ import time
 from pathlib import Path
 from typing import List, Optional
 
-WORKSPACE_ROOT = Path("/Users/connor/Coding/Personal/Games/Infinity Blade")
+WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 UV_BIN = Path("/Users/connor/.local/bin/uv")
 UV_CACHE = "/Users/connor/.cache/uv"
 REPORT_PATH = WORKSPACE_ROOT / "build/audits/audio_forge_weight_tuning_report.json"
@@ -192,7 +192,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     t0 = time.perf_counter()
     device = resolve_default_device(args.device)
     only_set = set(args.only.split(",")) if args.only else None
-    print(f"=== Infinity Blade Cycle 37 Studio Audio Runner (PyTorch device='{device}', Voice='{args.voice_engine}') ===")
+    print(f"=== Ebbsworn Cycle 37 Studio Audio Runner (PyTorch device='{device}', Voice='{args.voice_engine}') ===")
 
     vo_results = []
     music_results = []

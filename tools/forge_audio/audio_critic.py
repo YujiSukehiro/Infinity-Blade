@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade — Dedicated Audio Critic, ASR Anti-Stutter & Pure-Neural Foley Scorer
+Ebbsworn — Dedicated Audio Critic, ASR Anti-Stutter & Pure-Neural Foley Scorer
 (`tools/forge_audio/audio_critic.py`)
 
 Cycle 37 Studio Upgrades:
@@ -39,7 +39,7 @@ import numpy as np
 import soundfile as sf
 from scipy import signal
 
-WORKSPACE_ROOT = Path("/Users/connor/Coding/Personal/Games/Infinity Blade")
+WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 HF_HUB_CACHE = Path("/Users/connor/.cache/huggingface/hub")
 FFMPEG_BIN = "/opt/homebrew/bin/ffmpeg"
 AFCONVERT_BIN = "/usr/bin/afconvert"

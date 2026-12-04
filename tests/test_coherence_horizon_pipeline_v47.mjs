@@ -1,5 +1,5 @@
 /**
- * Infinity Blade v47 — Empirical Veo 3.1 Coherence Horizon Profiler & Pre-Horizon Relative-Anchor Relay Suite
+ * Ebbsworn v47 — Empirical Veo 3.1 Coherence Horizon Profiler & Pre-Horizon Relative-Anchor Relay Suite
  * (`tests/test_coherence_horizon_pipeline_v47.mjs`)
  * Exclusive Owner: @poc-verifier
  */

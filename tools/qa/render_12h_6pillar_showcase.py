@@ -337,7 +337,7 @@ def main() -> None:
     sdraw.rectangle([0, 0, sheet_w - 1, header_h - 1], fill=(12, 18, 28), outline=(224, 180, 78), width=2)
     sdraw.text(
         (28, 11),
-        "INFINITY BLADE (2010, v1.0–v1.4) — 12-HOUR AUTONOMOUS OVERNIGHT 6-PILLAR MASTER QUALITY BENCHMARK SHOWCASE (3840 × 1620 UHD)",
+        "DEAD RECKONING (2010, v1.0–v1.4) — 12-HOUR AUTONOMOUS OVERNIGHT 6-PILLAR MASTER QUALITY BENCHMARK SHOWCASE (3840 × 1620 UHD)",
         font=f_h1,
         fill=(250, 216, 118),
     )

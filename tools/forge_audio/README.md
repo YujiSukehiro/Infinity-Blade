@@ -1,4 +1,4 @@
-# Infinity Blade — Pillar 4: Dedicated Studio Audio Forge (`tools/forge_audio/`)
+# Ebbsworn — Pillar 4: Dedicated Studio Audio Forge (`tools/forge_audio/`)
 
 100% offline, `$0.00` dedicated neural audio synthesis & closed-loop quality critic suite (**zero procedural sine/sawtooth oscillators, zero wave-shapers, and zero synthetic reverb**):
 

@@ -1,130 +1,130 @@
 /**
- * Infinity Blade (2010, v1.0-v1.4) - Complete 15 Game Center Achievements System
+ * Ebbsworn - Complete 15 Game Center Achievements System
  * Synced 1:1 with 03_world_story_and_progression.md Sec 3.7 & 00_MASTER_GAME_DESIGN_BIBLE.md Sec 4.3.
  */
 
 import { MAX_LOOT_UPPER_ROUTE } from '../data/castle_graph.js';
 
 export const ACHIEVEMENTS_DB = Object.freeze({
-  ach_training_day: {
-    id: 'ach_training_day',
-    title: 'Training Day',
+  ach_first_ebb: {
+    id: 'ach_first_ebb',
+    title: "First Ebb",
     points: 10,
     patch: 'v1.0',
     secret: false,
-    description: 'Complete the Prologue combat tutorial lessons in the Throne Room.'
+    description: "Finish the duel on the deck of the Patient Wren and learn to cut, parry, dodge and block."
   },
-  ach_circle_of_life: {
-    id: 'ach_circle_of_life',
-    title: 'Circle of Life',
+  ach_ebb_and_flood: {
+    id: 'ach_ebb_and_flood',
+    title: "Ebb and Flood",
     points: 10,
     patch: 'v1.0',
     secret: false,
-    description: 'Complete Bloodline 1 and continue the generational quest.'
+    description: "Complete Ebb 1 and let the sea set you down on the Shingle again."
   },
-  ach_royal_bloodline: {
-    id: 'ach_royal_bloodline',
-    title: 'Royal Bloodline',
+  ach_five_ebbs: {
+    id: 'ach_five_ebbs',
+    title: "Five Ebbs",
     points: 20,
     patch: 'v1.0',
     secret: false,
-    description: 'Reach Bloodline 5 in a campaign lineage.'
+    description: "Reach Ebb 5 on one muster roll."
   },
-  ach_howd_you_do_that: {
-    id: 'ach_howd_you_do_that',
-    title: "How'd You Do That?",
+  ach_sounding_taken: {
+    id: 'ach_sounding_taken',
+    title: "Sounding Taken",
     points: 15,
     patch: 'v1.0',
     secret: true,
-    description: 'Enter Bloodline -1 by falling to The Dark Knight in the Prologue tutorial and restarting the castle.'
+    description: "Fall to the Shingle Reeve on the deck of the Patient Wren, then go again: enter Spring Tide I."
   },
-  ach_delved_too_deeply: {
-    id: 'ach_delved_too_deeply',
-    title: 'Delved Too Deeply',
+  ach_below_the_waterline: {
+    id: 'ach_below_the_waterline',
+    title: "Below the Waterline",
     points: 30,
     patch: 'v1.0',
     secret: true,
-    description: 'Reach Bloodline -10 and unlock the Dark Mech set.'
+    description: "Reach Spring Tide X and keep the Drowned set."
   },
-  ach_not_in_kansas: {
-    id: 'ach_not_in_kansas',
-    title: 'Not In Kansas',
+  ach_off_the_chart: {
+    id: 'ach_off_the_chart',
+    title: "Off the Chart",
     points: 25,
     patch: 'v1.0',
     secret: true,
-    description: "Accept the God King's offer to join him in the Throne Room (Ending A)."
+    description: "Lift the lens-crown and tend the Light at the Lantern (Ending: Tend)."
   },
-  ach_now_stay_down: {
-    id: 'ach_now_stay_down',
-    title: 'Now Stay Down!',
+  ach_lamp_out: {
+    id: 'ach_lamp_out',
+    title: "Lamp Out",
     points: 50,
     patch: 'v1.0',
     secret: false,
-    description: 'Refuse the God King and defeat Raidriar in the Throne Room (Ending B).'
+    description: "Break the lens and defeat the Keeper of the False Light at the Lantern (Ending: Break)."
   },
-  ach_usurper: {
-    id: 'ach_usurper',
-    title: 'Usurper',
+  ach_lens_breaker: {
+    id: 'ach_lens_breaker',
+    title: "Lens-Breaker",
     points: 50,
     patch: 'v1.0',
     secret: false,
-    description: 'Defeat the God King 5 times across your lineage.'
+    description: "Defeat the Keeper of the False Light 5 times across your ebbs."
   },
-  ach_waste_not_want_not: {
-    id: 'ach_waste_not_want_not',
-    title: 'Waste Not, Want Not',
+  ach_nothing_overboard: {
+    id: 'ach_nothing_overboard',
+    title: "Nothing Overboard",
     points: 30,
     patch: 'v1.0',
     secret: false,
-    description: 'Collect 100% of world chests, spawned gold bags, and potions in a single unbroken Upper Castle run.'
+    description: "Collect 100% of chests, salvage bags and draughts in a single unbroken climb of the upper Stack."
   },
-  ach_prison_break: {
-    id: 'ach_prison_break',
-    title: 'Prison Break',
+  ach_tide_door: {
+    id: 'ach_tide_door',
+    title: "Tide Door",
     points: 20,
     patch: 'v1.2',
     secret: false,
-    description: 'Insert The Infinity Blade into the Dungeon Obelisk to unseal the three Soul Cells.'
+    description: "Fit Dead Reckoning to the Tide Door and open the three working rooms of the Throat."
   },
-  ach_king_slayer: {
-    id: 'ach_king_slayer',
-    title: 'King Slayer',
+  ach_officers_below: {
+    id: 'ach_officers_below',
+    title: "The Officers Below",
     points: 40,
     patch: 'v1.2',
     secret: false,
-    description: 'Permanently slay all three imprisoned Deathless Kings: Kuero, Gortoel, and Ealoseum.'
+    description: "Defeat all three officers at work below the Stack: the Tallywife, the Windlass and the Briner."
   },
-  ach_all_good_things: {
-    id: 'ach_all_good_things',
-    title: 'All Good Things...',
+  ach_all_hands_answered: {
+    id: 'ach_all_hands_answered',
+    title: "All Hands Answered",
     points: 75,
     patch: 'v1.2',
     secret: true,
-    description: 'Destroy Zero Mech and defeat Archarin in the Rebirth Chamber to witness the True Ending (Ending C).'
+    description: "Stop Fathom Nine and defeat the Cantor at the Root to cut the Light at its stalk (the true ending)."
   },
-  ach_new_mastery: {
-    id: 'ach_new_mastery',
-    title: 'New Mastery',
+  ach_hand_of_every_trade: {
+    id: 'ach_hand_of_every_trade',
+    title: "Hand of Every Trade",
     points: 30,
     patch: 'v1.2',
     secret: false,
-    description: 'Complete a Bloodline inside New Game+.'
+    description: "Complete an Ebb under the Next Moon."
   },
-  ach_survivor: {
-    id: 'ach_survivor',
-    title: 'Survivor',
+  ach_dry_dock_standing: {
+    id: 'ach_dry_dock_standing',
+    title: "Dry Dock Standing",
     points: 30,
     patch: 'v1.3',
     secret: false,
-    description: 'Survive 10 consecutive waves in Single-Player Survivor Arena mode.'
+    description: "Survive 10 consecutive waves in Dry Dock Survivor mode."
   },
-  ach_titan_master: {
-    id: 'ach_titan_master',
-    title: 'Titan Master',
+  ach_wreckers_bane: {
+    id: 'ach_wreckers_bane',
+    title: "Wrecker's Bane",
     points: 25,
     patch: 'v1.3',
     secret: false,
-    description: 'Win a full 4-round Multiplayer Arena match.'
+    description: "Win a full 4-round Dry Dock versus match."
   }
 });
 
@@ -201,45 +201,45 @@ export function evaluateAndUnlockAchievements(slotState, event = {}, timestampIs
   };
 
   if (event.type === 'PROLOGUE_COMPLETED' || slotState.prologueCompleted) {
-    grant('ach_training_day');
+    grant('ach_first_ebb');
   }
   if (slotState.bloodline >= 2 || (slotState.completedBloodlinesCount ?? 0) >= 1) {
-    grant('ach_circle_of_life');
+    grant('ach_ebb_and_flood');
   }
   if (slotState.bloodline >= 5) {
-    grant('ach_royal_bloodline');
+    grant('ach_five_ebbs');
   }
   if (slotState.bloodline <= -1) {
-    grant('ach_howd_you_do_that');
+    grant('ach_sounding_taken');
   }
   if (slotState.bloodline <= -10 || slotState.darkMechUnlocked || slotState.unlockFlags?.reachedNegativeBloodline10) {
-    grant('ach_delved_too_deeply');
+    grant('ach_below_the_waterline');
   }
   if (event.type === 'ENDING_A_JOIN_RAIDRIAR' || slotState.joinedGodKing || slotState.unlockFlags?.joinedGodKing) {
     slotState.joinedGodKing = true;
     if (slotState.unlockFlags) slotState.unlockFlags.joinedGodKing = true;
-    grant('ach_not_in_kansas');
+    grant('ach_off_the_chart');
   }
   const totalGkKills = Math.max(slotState.godKingKillsTotal ?? 0, slotState.godKingKills ?? 0);
   if (event.type === 'ENDING_B_GOD_KING_SLAIN' || totalGkKills >= 1 || slotState.defeatedGodKing) {
-    grant('ach_now_stay_down');
+    grant('ach_lamp_out');
   }
   if (totalGkKills >= 5) {
-    grant('ach_usurper');
+    grant('ach_lens_breaker');
   }
   if (event.type === 'ENDING_B_GOD_KING_SLAIN' && checkWasteNotWantNotRun(slotState)) {
-    grant('ach_waste_not_want_not');
+    grant('ach_nothing_overboard');
   }
   if (event.type === 'OBELISK_ACTIVATED' || slotState.obeliskUnlocked) {
-    grant('ach_prison_break');
+    grant('ach_tide_door');
   }
   const cells = slotState.soulCellsCleared || {};
   const flags = slotState.unlockFlags || {};
   if ((cells.kuero && cells.gortoel && cells.ealoseum) || (flags.slainKuero && flags.slainGortoel && flags.slainEaloseum)) {
-    grant('ach_king_slayer');
+    grant('ach_officers_below');
   }
   if (event.type === 'ENDING_C_ARCHARIN_SLAIN' || slotState.newGamePlusEligible || slotState.defeatedZeroMech) {
-    grant('ach_all_good_things');
+    grant('ach_all_hands_answered');
   }
   if (
     event.type === 'NG_PLUS_BLOODLINE_COMPLETED' ||
@@ -248,13 +248,13 @@ export function evaluateAndUnlockAchievements(slotState, event = {}, timestampIs
         (slotState.bloodline ?? 1) >= 2 ||
         event.type === 'ENDING_C_ARCHARIN_SLAIN'))
   ) {
-    grant('ach_new_mastery');
+    grant('ach_hand_of_every_trade');
   }
   if ((event.survivorWaveCleared ?? 0) >= 10 || (slotState.bestSurvivorWave ?? 0) >= 10) {
-    grant('ach_survivor');
+    grant('ach_dry_dock_standing');
   }
   if (event.type === 'ARENA_PVP_MATCH_WON' || (slotState.multiplayerMatchesWon ?? 0) >= 1) {
-    grant('ach_titan_master');
+    grant('ach_wreckers_bane');
   }
 
   return newlyUnlocked;

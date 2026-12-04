@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade v46 — 18-Cutscene Master Contact Sheet Extractor (`tools/qa/render_all_18_cutscenes_sheet.py`)
+Ebbsworn v46 — 18-Cutscene Master Contact Sheet Extractor (`tools/qa/render_all_18_cutscenes_sheet.py`)
 
 Extracts crisp 1280x720 key frames directly from the 18 Apple Metal + Three.js PBR `.mp4`
 cutscenes under `public/assets/video/cutscenes/*.mp4` and builds:
@@ -78,7 +78,7 @@ def main() -> int:
     total_mib = sum((VIDEO_DIR / f"{sid}.mp4").stat().st_size for sid, _, _ in ALL_18_SCENE_IDS) / (1024 * 1024)
     draw.text(
         (16, 12),
-        "INFINITY BLADE v46 — APPLE GPU METAL + THREE.JS PBR STORY-CHOREOGRAPHED CINEMA CUTSCENES (18/18 FILMS • 30 FPS)",
+        "DEAD RECKONING v46 — APPLE GPU METAL + THREE.JS PBR STORY-CHOREOGRAPHED CINEMA CUTSCENES (18/18 FILMS • 30 FPS)",
         fill=(242, 210, 128),
         font=f_hdr,
     )
@@ -134,7 +134,7 @@ def main() -> int:
     it_draw = ImageDraw.Draw(iter16_sheet)
     it_draw.text(
         (16, 12),
-        "INFINITY BLADE v46 — ALL 18 APPLE METAL + THREE.JS PBR STORY CUTSCENES (1280x720 @ 30 FPS)",
+        "DEAD RECKONING v46 — ALL 18 APPLE METAL + THREE.JS PBR STORY CUTSCENES (1280x720 @ 30 FPS)",
         fill=(242, 210, 128),
         font=f_hdr,
     )

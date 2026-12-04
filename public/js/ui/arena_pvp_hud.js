@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, Update 1.3 "The Arena") — Screen 09: Survivor & 1v1 Titan Multiplayer HUD
+ * Ebbsworn (the Dry Dock) — Screen 09: Survivor & 1v1 Titan Multiplayer HUD
  * Canonical Spec: 01_combat_and_controls.md (Sec 8), 04_enemies_and_bosses.md (Sec 7), 05 (Sec 3.4)
  *
  * Implements:
@@ -15,19 +15,19 @@
 
 export const TITAN_ARCHETYPE_META = Object.freeze({
   titan_01: {
-    shortName: "Hedge Knight",
+    shortName: "Shingle-Picker",
     tierLabel: "TIER 1",
     archetype: "VANGUARD • SWORD & SHIELD",
     crestSvg: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 2 L16 5 V10 C16 14 13.4 16.8 10 18 C6.6 16.8 4 14 4 10 V5 Z"/><line x1="10" y1="6" x2="10" y2="14"/><line x1="7" y1="9.5" x2="13" y2="9.5"/></svg>`,
   },
   titan_09: {
-    shortName: "Horned Guardian",
+    shortName: "Figurehead-Bearer",
     tierLabel: "TIER 2",
     archetype: "MINOTAUR • GREATHELM",
     crestSvg: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 5 C2 10 5 11 7 11 L7 16 L13 16 L13 11 C15 11 18 10 18 5"/><line x1="8.5" y1="12.5" x2="11.5" y2="12.5"/></svg>`,
   },
   titan_11: {
-    shortName: "Inferno Paladin",
+    shortName: "Flare Brute",
     tierLabel: "TIER 3",
     archetype: "PALADIN • SOLAR FLAME",
     crestSvg: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 2 C13 6 15 8.5 15 12 A5 5 0 0 1 5 12 C5 9 7 6.5 10 2 Z"/><circle cx="10" cy="12.5" r="1.8"/></svg>`,
@@ -39,13 +39,13 @@ export const TITAN_ARCHETYPE_META = Object.freeze({
     crestSvg: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3 L15 6 L13 13 L6 11 Z"/><line x1="6" y1="3" x2="6" y2="18"/></svg>`,
   },
   titan_17: {
-    shortName: "The Dark Knight",
+    shortName: "Brannoch Tole, the Shingle Reeve",
     tierLabel: "TIER 5",
     archetype: "DEATHLESS • DREAD-PLATE",
     crestSvg: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 16 L6 4 L10 9 L14 4 L15 16 Z"/><line x1="7.5" y1="12" x2="12.5" y2="12"/></svg>`,
   },
   titan_26: {
-    shortName: "Iron Golem",
+    shortName: "Lamp-Engine",
     tierLabel: "TIER 6",
     archetype: "CONSTRUCT • JUGGERNAUT",
     crestSvg: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="10,2 17,6 17,14 10,18 3,14 3,6"/><circle cx="10" cy="10" r="2.6"/></svg>`,
@@ -79,12 +79,12 @@ export class ArenaPvPHUD {
       lobbyCountdownSec: 15,
       arenaGold: 500,
       playableTitans: [
-        { id: "titan_01", name: "Hedge Knight (Tier 1)", cost: 0 },
-        { id: "titan_09", name: "Horned Guardian (Tier 2)", cost: 300 },
-        { id: "titan_11", name: "Inferno Paladin (Tier 3)", cost: 700 },
+        { id: "titan_01", name: "Shingle-Picker (Tier 1)", cost: 0 },
+        { id: "titan_09", name: "Figurehead-Bearer (Tier 2)", cost: 300 },
+        { id: "titan_11", name: "Flare Brute (Tier 3)", cost: 700 },
         { id: "titan_14", name: "Brute (Tier 4)", cost: 1200 },
         { id: "titan_17", name: "The Dark Knight (Tier 5)", cost: 1800 },
-        { id: "titan_26", name: "Iron Golem (Tier 6)", cost: 2600 },
+        { id: "titan_26", name: "Lamp-Engine (Tier 6)", cost: 2600 },
       ],
       selectedTitanId: "titan_01",
       knightHP: 1200,

@@ -45,12 +45,12 @@ REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_08_9armors_extreme_poses_rep
 
 ARMOR_LOADOUTS = [
     ("arm_01", "Original Armor", "hlm_01", "wpn_01", "shd_01"),
-    ("arm_02", "Bronze Armor",   "hlm_03", "wpn_04", "shd_02"),
-    ("arm_03", "Iron Armor",     "hlm_08", "wpn_10", "shd_06"),
-    ("arm_04", "Plate Armor",    "hlm_26", "wpn_43", "shd_14"),
+    ("arm_02", "Cork and Canvas Rig",   "hlm_03", "wpn_04", "shd_02"),
+    ("arm_03", "Chain-Locker Rig",     "hlm_08", "wpn_10", "shd_06"),
+    ("arm_04", "Copper-Sheathed Rig",    "hlm_26", "wpn_43", "shd_14"),
     ("arm_05", "Silver Armor",   "hlm_22", "wpn_45", "shd_18"),
-    ("arm_06", "Helio Armor",    "hlm_23", "wpn_43", "shd_25"),
-    ("arm_07", "Night Armor",    "hlm_11", "wpn_44", "shd_05"),
+    ("arm_06", "Lampwright's Rig",    "hlm_23", "wpn_43", "shd_25"),
+    ("arm_07", "Dark-Lantern Rig",    "hlm_11", "wpn_44", "shd_05"),
     ("arm_08", "Omega Armor",    "hlm_30", "wpn_53", "shd_24"),
     ("arm_09", "Dark Mech",      "hlm_31", "wpn_54", "shd_29"),
 ]

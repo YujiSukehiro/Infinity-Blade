@@ -11,7 +11,7 @@
  *      Arena + 1v1 Play-as-Titan PvP strictly via real DOM/pointer inputs (`anomalies.length === 0`), PLUS
  *      Giant 1st & 2nd Weapon Disarm, Dungeon Obelisk -> Soul Cells (Kuero/Gortoel/Ealoseum), and Rebirth
  *      Chamber (`NODE_18` Zero Mech -> Zero-Heal Archarin -> Ending C `EARTH_MOON`).
- *   2. All 146 Canonical Items (+ 10 Holiday Helm Calendar Variants = 156 `.glb` gear models: 54 weapons,
+ *   2. All 146 Canonical Items (+ 10 Feast-Day Hood Calendar Variants = 156 `.glb` gear models: 54 weapons,
  *      29 shields, 41 helms, 9 headless modular Siris armors, 23 rings) equipped & animated at 60 Hz through
  *      `Equip_*`, `Draw_Unsheathe`, and `Sheathe_Stow`, asserting `< 12cm` (`0.12m`) per-frame smooth world-space
  *      socket transfer continuity, `0` arm/shoulder clipping, and flush single-helmet gorget seating.
@@ -677,7 +677,7 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
     delete bossGame.slot.itemProgress.wpn_44;
     syncSaveSlotState(bossGame.slot);
 
-    // 1) Giant 1st & 2nd Weapon Disarm (`titan_22` Feral Troll @ 60 Hz)
+    // 1) Giant 1st & 2nd Weapon Disarm (`titan_22` Tide-Ox @ 60 Hz)
     await bossGame.enterNode('NODE_04', { autoEngage: false, skipWalk: true });
     bossGame.currentEncounterSpec = {
       nodeId: 'NODE_04',

@@ -4,14 +4,14 @@ v47 Next-Gen Neural High-Poly Sculpt -> Game-Ready Cage Baker for Hero Blades, S
 (`tools/forge_v3_meshes/forge_hero_gear.py`)
 
 Rebuilds the 8 Prologue + River Bridge Vertical Slice equipment `.glb`s under `public/assets/models/equipment/`:
-  - Blades:  `wpn_43.glb` (*The Infinity Blade*, 2048x2048 bake), `wpn_22.glb` (*Iron Claw*), `wpn_01.glb` (*Steel Sword*)
-  - Shields: `shd_01.glb` (*Wooden Shield*), `shd_12.glb` (*Sunstorm*), `shd_18.glb` (*The Patriot*)
-  - Helms:   `hlm_01.glb` (*Steel Helm*), `hlm_22.glb` (*Oroku*)
+  - Blades:  `wpn_43.glb` (*Dead Reckoning*, 2048x2048 bake), `wpn_22.glb` (*Grapnel*), `wpn_01.glb` (*Ship's Cutlass*)
+  - Shields: `shd_01.glb` (*Hatch Cover*), `shd_12.glb` (*Sunstorm*), `shd_18.glb` (*Ensign Board*)
+  - Helms:   `hlm_01.glb` (*Watch Cap*), `hlm_22.glb` (*Crab Shell*)
 
 Each asset:
   1. Reconstructs a `200,000–360,000`-triangle 3D High-Poly Sculpt from `FLUX.2` + `BiRefNet` RGBA
      studio plates + Screened-Poisson / `DetailGen3D` DINOv2 relief displacement (preserving exact
-     `(0,0,0)` grip/mount pivots, `+Y` blade / `+Z` shield & helm axes, pierced *Infinity Blade* fuller
+     `(0,0,0)` grip/mount pivots, `+Y` blade / `+Z` shield & helm axes, pierced *Dead Reckoning* fuller
      slot, rear shield enarme straps, and enclosed 3D volumetric helmet domes).
   2. Builds a clean contour-snapped manifold Low-Poly game mesh (`8,000–14,500` tris) with MikkTSpace/Lengyel
      `VEC4` tangents and raycast-bakes `1024x1024` (`2048x2048` on `wpn_43`) Albedo + Tangent-Space Normal
@@ -192,7 +192,7 @@ def _build_smooth_sdf_from_rgba(
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Loads `1024x1024` RGBA plate, optionally punches internal `#808080` studio-gray cutouts
-    (e.g., *The Infinity Blade*'s hollow central fuller slot & ring pommel hole), and computes
+    (e.g., *Ebbsworn*'s hollow central fuller slot & ring pommel hole), and computes
     a smooth sub-pixel Signed Distance Field `phi` (`>0` inside, `<0` outside) in pixel units.
     """
     im = Image.open(rgba_path).convert("RGBA").resize((1024, 1024), Image.Resampling.LANCZOS)
@@ -423,7 +423,7 @@ def build_contour_snapped_shell(
 
 
 # ==============================================================================
-# 1. Hero Blades (`wpn_43` The Infinity Blade, `wpn_22` Iron Claw, `wpn_01` Steel Sword)
+# 1. Hero Blades (`wpn_43` Dead Reckoning, `wpn_22` Grapnel, `wpn_01` Ship's Cutlass)
 # ==============================================================================
 
 BLADE_SPECS = {
@@ -593,7 +593,7 @@ def build_neural_blade(wid: str) -> Dict:
 
 
 # ==============================================================================
-# 2. Hero Shields (`shd_01` Wooden Shield, `shd_12` Sunstorm, `shd_18` The Patriot)
+# 2. Hero Shields (`shd_01` Hatch Cover, `shd_12` Sunstorm, `shd_18` Ensign Board)
 # ==============================================================================
 
 SHIELD_SPECS = {
@@ -679,7 +679,7 @@ def build_neural_shield(sid: str) -> Dict:
         default_rough=float(spec["default_rough"]),
     )
 
-    # For Wooden Shield (shd_01), separate metallic rim/boss (cool steel) from warm oak planks!
+    # For Hatch Cover (shd_01), separate metallic rim/boss (cool steel) from warm oak planks!
     if sid == "shd_01":
         alb = plate["albedo"]
         warm_oak = np.clip((alb[:, :, 0] - alb[:, :, 2]) * 5.2, 0.0, 1.0)
@@ -779,13 +779,13 @@ def build_neural_shield(sid: str) -> Dict:
 
 
 # ==============================================================================
-# 3. Hero Enclosed Volumetric 3D Helms (`hlm_01` Steel Helm, `hlm_22` Oroku)
+# 3. Hero Enclosed Volumetric 3D Helms (`hlm_01` Watch Cap, `hlm_22` Crab Shell)
 # ==============================================================================
 
 def _build_volumetric_knight_helm_base(hid: str, alpha_1024: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Constructs a taut, battle-authentic 3D volumetric medieval Gothic close-helm / T-visor knight helmet (`hlm_01`)
-    or horned Oroku war-helm (`hlm_22`) with per-scanline silhouette-locked UVs so ZERO background gutter
+    or horned Crab Shell war-helm (`hlm_22`) with per-scanline silhouette-locked UVs so ZERO background gutter
     ever touches the 3D cheek or gorget plates!
     """
     n_theta = 56

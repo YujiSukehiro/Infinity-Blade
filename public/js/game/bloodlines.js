@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0-v1.4) - Bloodline Loop, Negative Bloodlines, Boss Scaling,
+ * Ebbsworn - Bloodline Loop, Negative Bloodlines, Boss Scaling,
  * Endings A/B/C, New Game+, Single-Player Survivor Arena, and 1v1 Multiplayer Match Flow.
  */
 
@@ -28,25 +28,25 @@ import {
  * Canonical 6 Playable Multiplayer Arena Titan Tiers (04_enemies_and_bosses.md Sec 7.2)
  */
 export const ARENA_PLAYABLE_TITANS = Object.freeze([
-  { tier: 1, titanId: 'titan_09', name: 'Horned Guardian', rig: 'RIG_B_BRUTE', unlockGold: 0, attackBonus: 25, maxChainDots: 3, speedScalar: 1.00, chopElement: null },
-  { tier: 2, titanId: 'titan_22', name: 'Feral Troll', rig: 'RIG_D_GIANT', unlockGold: 650, attackBonus: 35, maxChainDots: 3, speedScalar: 0.95, chopElement: 'unblockable_stomp' },
-  { tier: 3, titanId: 'titan_26', name: 'Iron Golem', rig: 'RIG_E_MECH', unlockGold: 1350, attackBonus: 50, maxChainDots: 4, speedScalar: 1.00, chopElement: 'unblockable_ram' },
+  { tier: 1, titanId: 'titan_09', name: 'Figurehead-Bearer', rig: 'RIG_B_BRUTE', unlockGold: 0, attackBonus: 25, maxChainDots: 3, speedScalar: 1.00, chopElement: null },
+  { tier: 2, titanId: 'titan_22', name: 'Tide-Ox', rig: 'RIG_D_GIANT', unlockGold: 650, attackBonus: 35, maxChainDots: 3, speedScalar: 0.95, chopElement: 'unblockable_stomp' },
+  { tier: 3, titanId: 'titan_26', name: 'Lamp-Engine', rig: 'RIG_E_MECH', unlockGold: 1350, attackBonus: 50, maxChainDots: 4, speedScalar: 1.00, chopElement: 'unblockable_ram' },
   { tier: 4, titanId: 'titan_02', name: 'Assassin', rig: 'RIG_A_KNIGHT', unlockGold: 2100, attackBonus: 40, maxChainDots: 4, speedScalar: 1.20, chopElement: 'shock_5' },
   { tier: 5, titanId: 'titan_04', name: 'Iron Guard', rig: 'RIG_A_KNIGHT', unlockGold: 3000, attackBonus: 50, maxChainDots: 5, speedScalar: 1.30, chopElement: 'shock_10' },
-  { tier: 6, titanId: 'titan_07', name: 'The God King', rig: 'RIG_A_KNIGHT', unlockGold: 4200, attackBonus: 60, maxChainDots: 6, speedScalar: 1.40, chopElement: 'shock_15_flurry' }
+  { tier: 6, titanId: 'titan_07', name: 'The Keeper', rig: 'RIG_A_KNIGHT', unlockGold: 4200, attackBonus: 60, maxChainDots: 6, speedScalar: 1.40, chopElement: 'shock_15_flurry' }
 ]);
 
 /**
  * Cycle 08 6-Titan Playable 1v1 Multiplayer Lobby Roster (`MP_PLAYABLE_TITANS`):
- * Keeps `titan_01` (*Hedge Knight*) first (`unlockGold: 0`) for 100% `[data-pick-titan="titan_01"]`
- * `HumanPlaytestBot` compatibility, followed by *Horned Guardian*, *Inferno Paladin*, *Brute*,
- * *The Dark Knight*, and *Iron Golem* — each spawning its authentic `.glb` + canonical `TITANS_DB` gear!
+ * Keeps `titan_01` (*Shingle-Picker*) first (`unlockGold: 0`) for 100% `[data-pick-titan="titan_01"]`
+ * `HumanPlaytestBot` compatibility, followed by *Figurehead-Bearer*, *Flare Brute*, *Brute*,
+ * *The Dark Knight*, and *Lamp-Engine* — each spawning its authentic `.glb` + canonical `TITANS_DB` gear!
  */
 export const MP_PLAYABLE_TITANS = Object.freeze([
   Object.freeze({
     tier: 1,
     titanId: 'titan_01',
-    name: 'Hedge Knight',
+    name: 'Shingle-Picker',
     rig: 'RIG_A_KNIGHT',
     archetype: 'Knight',
     unlockGold: 0,
@@ -60,7 +60,7 @@ export const MP_PLAYABLE_TITANS = Object.freeze([
   Object.freeze({
     tier: 2,
     titanId: 'titan_09',
-    name: 'Horned Guardian',
+    name: 'Figurehead-Bearer',
     rig: 'RIG_B_BRUTE',
     archetype: 'Brute',
     unlockGold: 350,
@@ -74,7 +74,7 @@ export const MP_PLAYABLE_TITANS = Object.freeze([
   Object.freeze({
     tier: 3,
     titanId: 'titan_11',
-    name: 'Inferno Paladin',
+    name: 'Flare Brute',
     rig: 'RIG_B_BRUTE',
     archetype: 'Paladin',
     unlockGold: 750,
@@ -102,7 +102,7 @@ export const MP_PLAYABLE_TITANS = Object.freeze([
   Object.freeze({
     tier: 5,
     titanId: 'titan_17',
-    name: 'The Dark Knight',
+    name: 'Brannoch Tole, the Shingle Reeve',
     rig: 'RIG_A_KNIGHT',
     archetype: 'Deathless',
     unlockGold: 1850,
@@ -116,7 +116,7 @@ export const MP_PLAYABLE_TITANS = Object.freeze([
   Object.freeze({
     tier: 6,
     titanId: 'titan_26',
-    name: 'Iron Golem',
+    name: 'Lamp-Engine',
     rig: 'RIG_E_MECH',
     archetype: 'Construct',
     unlockGold: 2600,
@@ -211,7 +211,7 @@ export function triggerNegativeBloodlineFromPrologue(slot, {
   slot.bloodline = -1;
   slot.darkMechLoanActive = true;
   slot.equipped = { ...DARK_MECH_LOADOUT };
-  // Dark Omega XOS-7 grants +50 Health (+3000 HP) atop innate 2 (+120 HP) = 3,120 HP!
+  // Drowned Fathom Dress grants +50 Health (+3000 HP) atop innate 2 (+120 HP) = 3,120 HP!
   slot.maxHP = 60 * (slot.innateStats.health + slot.allocatedStats.health + 50);
   slot.currentHP = slot.maxHP;
 
@@ -276,7 +276,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
     };
   }
 
-  // 2. Raidriar, The God King (NODE_11): Level = 50 + 50*K + 50*C
+  // 2. The Keeper of the False Light (NODE_11): Level = 50 + 50*K + 50*C
   if (nodeId === 'NODE_11') {
     const effKillIdx = K + C + 1; // 1 on first kill, 2 on Lv 100, 3 on Lv 150...
     const level = 50 * effKillIdx;
@@ -375,10 +375,10 @@ export function computeNodeEncounterSpec(nodeId, slot, {
 
   let titanId = enc.fixedTitanId;
   if (!titanId && B === 1 && C === 0 && enc.fixedTitanIdBL1) {
-    titanId = enc.fixedTitanIdBL1; // Horned Guardian fixed on Bloodline 1 Fight #1
+    titanId = enc.fixedTitanIdBL1; // Figurehead-Bearer fixed on Bloodline 1 Fight #1
   }
   if (!titanId) {
-    const pool = enc.titanPool.filter((id) => id !== 'titan_16' || B >= 3 || C >= 1); // Rookbane appears BL3+
+    const pool = enc.titanPool.filter((id) => id !== 'titan_16' || B >= 3 || C >= 1); // Hatchwarden appears BL3+
     titanId = pool[Math.floor(randomFn() * pool.length)] || enc.titanPool[0];
   }
 
@@ -514,7 +514,7 @@ export function openCastleChest(slot, nodeId, {
 }
 
 /**
- * Taps the NODE_14A Dungeon Obelisk to insert The Infinity Blade (wpn_43).
+ * Taps the NODE_14A Dungeon Obelisk to insert Dead Reckoning (wpn_43).
  */
 export function activateObeliskInDungeon(slot) {
   const result = tryActivateDungeonObelisk(slot.ownedItems);
@@ -657,7 +657,7 @@ export function resolveGodKingMidFightChoice(slot, choiceId, worldEnchantments =
 
 /**
  * Completes Ending B (Slaying Raidriar in NODE_11):
- * - Unlocks wpn_43 (The Infinity Blade) for Store purchase at 514,900 Gold (NOT dropped free into inventory!)
+ * - Unlocks wpn_43 (Dead Reckoning) for Store purchase at 514,900 Gold (NOT dropped free into inventory!)
  * - Checks "Waste Not, Want Not" BEFORE resetting currentRun
  * - Increments godKingKills (+50 Raidriar Level next run) and advances to Bloodline B + 1
  */
@@ -718,7 +718,7 @@ export function continueCurrentCycleAfterArcharin(slot, worldEnchantments = {}) 
 
 /**
  * Post-Ending C Option 2: Start New Game+ (Cycle C -> C + 1)
- * - Wipes Gold -> 0 and Inventory -> 4-piece Starter Loadout (Steel Sword, Wooden Shield, Steel Helm, Leather Armor)
+ * - Wipes Gold -> 0 and Inventory -> 4-piece Starter Loadout (Ship's Cutlass, Hatch Cover, Watch Cap, Oilskin Rig)
  * - Preserves 100% of Character Level, Allocated & Unspent Skill Points, and Dark Mech Store Unlock
  * - Resets statRespecCount -> 0 and Soul Cells for the new cycle, allowing every item to be re-mastered (Item^(C+1))!
  */
@@ -756,7 +756,7 @@ export function startNewGamePlus(slot) {
   slot.soulCellsCleared = { kuero: false, gortoel: false, ealoseum: false };
   slot.dragoorDropsClaimed = { kuero: false, gortoel: false, ealoseum: false };
 
-  // Recompute MaxHP with starter gear (+8 Health from Steel Helm +2 & Leather Armor +6) + preserved allocatedStats!
+  // Recompute MaxHP with starter gear (+8 Health from Watch Cap +2 & Oilskin Rig +6) + preserved allocatedStats!
   slot.maxHP = 60 * (slot.innateStats.health + slot.allocatedStats.health + 8);
   slot.currentHP = slot.maxHP;
 
@@ -879,7 +879,7 @@ export class MultiplayerArenaMatch {
     this.knightGold = 500;
     this.titanGold = 500;
     this.selectedTitanTier = 1;
-    this.selectedTitanId = MP_PLAYABLE_TITANS[0].titanId; // 'titan_01' (Hedge Knight)
+    this.selectedTitanId = MP_PLAYABLE_TITANS[0].titanId; // 'titan_01' (Shingle-Picker)
     this.unlockedTitanIds = new Set([MP_PLAYABLE_TITANS[0].titanId]);
     this._activeTitanSpec = MP_PLAYABLE_TITANS[0];
     this.shopDurationSec = 15;

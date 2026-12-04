@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade — Zero-Dependency Multi-Threaded HTTP (:8080) & HTTPS (:8443) LAN Server
+Ebbsworn — Zero-Dependency Multi-Threaded HTTP (:8080) & HTTPS (:8443) LAN Server
 (`scripts/serve_https_lan.py`)
 
 Features:
@@ -580,7 +580,7 @@ def execute_raw_http_bytes(raw_req: bytes) -> bytes:
 
 def main() -> None:
     global _SIM_WIFI_KBPS, _SIM_LATENCY_MS
-    parser = argparse.ArgumentParser(description="Infinity Blade HTTP/HTTPS Range-enabled PWA Server")
+    parser = argparse.ArgumentParser(description="Ebbsworn HTTP/HTTPS Range-enabled PWA Server")
     parser.add_argument("--host", default="0.0.0.0", help="Bind address (default 0.0.0.0)")
     parser.add_argument("--port", type=int, default=8080, help="HTTP port (default 8080)")
     parser.add_argument("--https", action="store_true", help="Also start self-signed HTTPS server on --https-port")

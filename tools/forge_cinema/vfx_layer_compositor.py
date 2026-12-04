@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade v48 — Layered Hollywood VFX Video Compositor
+Ebbsworn v48 — Layered Hollywood VFX Video Compositor
 (`tools/forge_cinema/vfx_layer_compositor.py`)
 
 Exclusive Owner: @vfx-compositor
@@ -21,7 +21,7 @@ physically integrated, architecturally locked layers:
       * Closed-form O(N) Edge-Preserving Image-Guided Filter at native `1280x720` +
         bidirectional `DISOpticalFlow` temporal alpha stabilization (`24/30 fps`
         razor-sharp crown spikes, capes, and swords with zero edge flicker!).
-      * Emissive *Infinity Blade* (`#40e8ff` cyan / `#ff3820` crimson) multi-octave
+      * Emissive *Dead Reckoning* (`#40e8ff` cyan / `#ff3820` crimson) multi-octave
         linear additive bloom so glowing weapon runes illuminate the background air & stone.
   - Physical Cinema Integration Passes (Linear Scene-Referred AgX / ACES Pipeline):
       1. Scene color-temperature, shadow black-toe, and highlight harmonization.
@@ -761,7 +761,7 @@ def chromakey_and_despill_frame(
 ) -> tuple[np.ndarray, Optional[np.ndarray]]:
     """
     Performs cyan-safe linear hue-preserving despill + computes optional chromakey alpha prior.
-    Crucially protects cyan *Infinity Blade* runes (`#40e8ff`, where `B >= G >> R`) from green-screen
+    Crucially protects cyan *Dead Reckoning* runes (`#40e8ff`, where `B >= G >> R`) from green-screen
     keying or despill discoloration!
     """
     r = frame_srgb_01[..., 0]
@@ -1724,7 +1724,7 @@ def apply_optical_light_wrap_and_bloom(
     """
     Composites `fg_lin` over `bg_lin` in scene-referred linear light with:
       - `3–6 px` Background Optical Light-Wrap (background fire/storm luminance wrapping onto silhouette rim),
-      - Multi-octave additive weapon rune bloom (`#40e8ff` cyan *Infinity Blade* halo onto background air/stone).
+      - Multi-octave additive weapon rune bloom (`#40e8ff` cyan *Dead Reckoning* halo onto background air/stone).
     """
     a = fg_alpha[..., None]
     if light_wrap_px > 0.2 and light_wrap_gain > 1e-3:
@@ -1744,7 +1744,7 @@ def apply_optical_light_wrap_and_bloom(
 
     comp = wrapped_fg * a + bg_lin * (1.0 - a)
 
-    # Multi-octave additive emissive bloom (cyan Infinity Blade / crimson enrage runes illuminate air & background!)
+    # Multi-octave additive emissive bloom (cyan Dead Reckoning / crimson enrage runes illuminate air & background!)
     if emissive_gain > 1e-3 and float(np.max(emissive_lin)) > 0.02:
         b1 = cv2.GaussianBlur(emissive_lin, (0, 0), sigmaX=4.5)
         b2 = cv2.GaussianBlur(emissive_lin, (0, 0), sigmaX=15.0)
@@ -2251,7 +2251,7 @@ def load_job_from_json(spec_path: Path) -> CompositeJobSpec:
 
 
 def _parse_cli_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Infinity Blade v48 Layered Hollywood VFX Video Compositor")
+    p = argparse.ArgumentParser(description="Ebbsworn v48 Layered Hollywood VFX Video Compositor")
     p.add_argument("--spec", type=str, help="Path to JSON CompositeJobSpec manifest")
     p.add_argument("--bg", type=str, help="Layer 0 scene background (.mp4 or locked .png plate)")
     p.add_argument("--preset", type=str, default="throne_sanctuary", choices=sorted(PRESET_DEFAULTS.keys()))

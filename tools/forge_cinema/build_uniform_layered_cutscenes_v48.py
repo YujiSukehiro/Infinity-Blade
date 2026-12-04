@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade v48 — Maximum-Separation Uniform Multi-Layer Cutscene Builder
+Ebbsworn v48 — Maximum-Separation Uniform Multi-Layer Cutscene Builder
 (`tools/forge_cinema/build_uniform_layered_cutscenes_v48.py`)
 
 Exclusive Owner: @layered-cinema
@@ -23,7 +23,7 @@ set with 100% uniform architecture, armor palette, lighting, weather, and color 
   - Layer 2: Physical Grounding
       * Smooth-tracked perspective contact ground shadow
       * Vertically flipped blurred wet-stone specular floor reflection
-      * `4.5px` optical background rim light-wrap + `#40e8ff` cyan Infinity Blade additive bloom
+      * `4.5px` optical background rim light-wrap + `#40e8ff` cyan Dead Reckoning additive bloom
   - Layer 3: Continuous Global Atmosphere & Master AgX Cinema Grade
       * Continuous `10.0°` storm rain + `#ff8428` brazier embers + ground mist across cuts
       * Coordinated lightning flash envelope + single Master AgX Cobalt-Obsidian-Amber 3D grade
@@ -470,7 +470,7 @@ def render_isolated_actor_on_shared_plate(
             strength=ambient_match_strength,
         )
 
-        # Optional Infinity Blade #40e8ff cyan strike bloom surge on Ausar's execution beat
+        # Optional Dead Reckoning #40e8ff cyan strike bloom surge on Ausar's execution beat
         if extra_cyan_chest_surge_sec > 0.0 and t_local < extra_cyan_chest_surge_sec:
             u = t_local / extra_cyan_chest_surge_sec
             pulse = math.sin(math.pi * min(1.0, u * 1.15)) ** 1.4
@@ -1432,12 +1432,12 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
             # Speech-free steel clash & falling sword clatter on wet sanctuary flagstones
             (0.02, VEO_DIR / "Knight_drops_sword_on_floor_827986b3.mp4", 0.02, 1.56, 1.15),
             (1.38, VEO_DIR / "Broadsword_swings_and_sword_parries_ad449f3a.mp4", 1.38, 1.55, 0.92),
-            # Raidriar rising off Throne w/ Infinity Blade energy ring + lightning
+            # Raidriar rising off Throne w/ Ebbsworn energy ring + lightning
             (exec_offsets[1] + 0.15, VEO_DIR / "Creating_sound_effects_for_sword_6bb3cdf4.mp4", 4.28, 1.15, 0.65),
             (exec_offsets[1] + 0.25, VEO_DIR / "Lightning_flashes_behind_obsidia__e151359b.mp4", 0.04, 1.20, 0.55),
             # Raidriar descending wet marble stairs
             (exec_offsets[2] + 0.08, VEO_DIR / "Knight_walking_down_stairs_f318e556.mp4", 0.45, 3.15, 0.82),
-            # Infinity Blade cyan energy strike surge on Ausar
+            # Dead Reckoning cyan energy strike surge on Ausar
             (exec_offsets[3] + 0.02, VEO_DIR / "Creating_sound_effects_for_sword_6bb3cdf4.mp4", 2.90, 1.45, 0.88),
         ],
         rain_bed_gain=0.98,

@@ -5,7 +5,7 @@ WORKSPACE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$WORKSPACE_ROOT"
 
 echo "========================================================================"
-echo "  INFINITY BLADE — OFFLINE CRASH-FREE ASSET & AUDIO PIPELINE BUILD"
+echo "  DEAD RECKONING — OFFLINE CRASH-FREE ASSET & AUDIO PIPELINE BUILD"
 echo "========================================================================"
 
 ./scripts/bootstrap_env.sh

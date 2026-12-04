@@ -588,7 +588,7 @@ ob_wires = [
     Part.makePolygon([V(-0.26, 1.42, -0.19), V(0.26, 1.42, -0.19), V(0.26, 1.42, 0.19), V(-0.26, 1.42, 0.19), V(-0.26, 1.42, -0.19)]),
 ]
 ob_shaft = Part.makeLoft(ob_wires, True, True)
-# Boolean cut physical sunken top sword slot + front/back Infinity Blade keyhole rings!
+# Boolean cut physical sunken top sword slot + front/back Dead Reckoning keyhole rings!
 ob_shaft = ob_shaft.cut(Part.makeBox(0.24, 0.36, 0.065, V(-0.12, 1.12, -0.0325)))
 for z_s in (-0.26, 0.16):
     ring_cut = Part.makeCylinder(0.155, 0.10, V(0.0, 0.94, z_s), V(0.0, 0.0, 1.0)).cut(
@@ -3221,7 +3221,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
             b.add("courtyard_stone", brep_part("groin_vault_ceiling", [0.0, 5.2, z_v], scale=[2.25, 1.15, 1.05]))
             add_molded_transverse_arch_rib(b, "courtyard_stone", span_w=9.2, jamb_h=4.6, arch_rise=2.2, z_pos=z_v - 2.1)
         add_ashlar_pilaster_wall(b, "masonry_bricks", -4.8, -4.8, 8.2, height=7.4, inward_sign=1.0)
-        # Leave East (`+4.8`) bay `z = 3.8..7.8` WIDE OPEN onto the sunlit Courtyard Balcony 1 loggia!
+        # Leave East (`+4.8`) bay `z = 3.8..7.8` WIDE OPEN onto the sunlit Quarter Gallery loggia!
         add_ashlar_pilaster_wall(b, "masonry_bricks", 4.8, -4.8, 8.2, height=7.4, inward_sign=-1.0, skip_z_ranges=((3.8, 7.8),))
         b.add("courtyard_stone", box_part([4.6, 0.28, 5.2], [6.8, -0.12, 5.8]))
         add_open_gothic_bridge_balustrade(b, "courtyard_stone", "vault_marble", 8.6, 3.4, 8.2, rail_h=1.12, buttress_zs=(3.8, 7.8))
@@ -3242,7 +3242,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         return b
 
     if node_id == "NODE_03B":
-        # Courtyard Balcony 1: Open Pointed Gothic Gorge Colonnade + Open Vaulted West Return Gateway (`link_03B_to_04`)!
+        # Quarter Gallery: Open Pointed Gothic Gorge Colonnade + Open Vaulted West Return Gateway (`link_03B_to_04`)!
         add_duel_floor_dais(b, "courtyard_stone", "vault_marble", 10.6, 22.0, seed=302, nx_stones=12, nz_stones=20)
         add_zone_pointlight_braziers(b, node_id)
 
@@ -3298,7 +3298,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         return b
 
     if node_id == "NODE_04":
-        # Statue Courtyard: Sovereign Colossus @ [1.55, -7.8] + Open West-Center Long Bridge Viaduct Gateway (`link_04_to_05` @ [-1.85, 1.55, -8.5])!
+        # Figurehead Yard: Sovereign Colossus @ [1.55, -7.8] + Open West-Center Long Bridge Viaduct Gateway (`link_04_to_05` @ [-1.85, 1.55, -8.5])!
         add_duel_floor_dais(b, "courtyard_stone", "vault_marble", 15.6, 20.0, seed=401, nx_stones=14, nz_stones=18)
         for side in (-1.0, 1.0):
             sx = side * 6.6
@@ -3311,7 +3311,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
                 if zm == 3.8:
                     add_iron_wall_sconce(b, sx - side * 0.82, 2.55, zm, yaw=yaw, scale=0.88)
             add_tattered_deathless_banner(b, sx - side * 0.78, 6.2, 1.8, width=0.98, height=3.8, yaw=yaw, seed=401 + int(side * 7))
-        # Open West-Center Viaduct Gateway (`x = -2.0, z = 10.2`) leading onto The Long Bridge + East Arcade Bays
+        # Open West-Center Viaduct Gateway (`x = -2.0, z = 10.2`) leading onto The Ropewalk + East Arcade Bays
         for ax in (-5.2, -1.85, 2.15, 5.4):
             b.add("masonry_bricks", brep_part("gothic_arcade_bay", [ax, 0.0, 10.2], scale=[0.92, 1.12, 1.0]))
         b.add("bridge_stone", box_part([4.4, 0.36, 6.8], [-1.85, -0.16, 13.4]))
@@ -3341,7 +3341,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         return b
 
     if node_id == "NODE_05":
-        # The Long Bridge: Open Parapet Break for Side Stairway Turret (`[-2.65, 1.85, -7.4]`) + Open Massive Central Gate (`[1.65, 1.75, -8.6]`)!
+        # The Ropewalk: Open Parapet Break for Side Stairway Turret (`[-2.65, 1.85, -7.4]`) + Open Massive Central Gate (`[1.65, 1.75, -8.6]`)!
         add_duel_floor_dais(b, "bridge_stone", "courtyard_stone", 7.6, 26.0, seed=501, nx_stones=10, nz_stones=22)
         # Split West (`-3.62`) balustrade around `z = 5.8..9.2` so `link_05_to_07` Side Stairway is 100% open & clip-free!
         add_open_gothic_bridge_balustrade(b, "bridge_stone", "courtyard_stone", -3.62, -10.5, 5.7, rail_h=1.14, buttress_zs=(-6.2, -0.8, 4.8))
@@ -3433,7 +3433,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         return b
 
     if node_id == "NODE_07":
-        # Central Stairway: Flat Gallery Landing (`z <= 5.8`), Open West Cloud Lancets & Open Upper Balcony Portal (`link_07_to_08`)!
+        # Bidders' Stair: Flat Gallery Landing (`z <= 5.8`), Open West Cloud Lancets & Open Upper Balcony Portal (`link_07_to_08`)!
         add_duel_floor_dais(b, "courtyard_stone", "bridge_stone", 8.8, 18.0, seed=701, nx_stones=11, nz_stones=16)
         for st_i in range(9):
             b.add("courtyard_stone", frustum_part(6.6, 0.84, 6.5, 0.78, 0.29, [0.0, st_i * 0.28, 6.0 + st_i * 0.76]))
@@ -3567,7 +3567,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         return b
 
     if node_id == "NODE_10":
-        # Throne Room Antechamber: Monolithic Sentinel Statues, Crimson Banners & Open Royal Throne Portal (`link_10_to_11`)!
+        # The Watch Room: Monolithic Sentinel Statues, Crimson Banners & Open Royal Throne Portal (`link_10_to_11`)!
         add_duel_floor_dais(b, "vault_marble", "royal_gold", 12.6, 22.0, seed=1001, nx_stones=10, nz_stones=16)
         for cz in (-3.6, 0.8, 5.2):
             b.add("vault_marble", brep_part("groin_vault_ceiling", [0.0, 8.4, cz], scale=[2.5, 1.15, 1.05]))
@@ -3601,7 +3601,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         return b
 
     if node_id == "NODE_12":
-        # The Prison / Well Landing: Overhead Stone Well Daylight Shaft + Bucket, Barred Cells & Open Catacomb Corridor Arch (`link_12_to_13`)!
+        # The Sump: Overhead Stone Well Daylight Shaft + Bucket, Barred Cells & Open Catacomb Corridor Arch (`link_12_to_13`)!
         add_duel_floor_dais(b, "dark_dungeon_bricks", "forged_iron", 11.4, 18.0, seed=1201, nx_stones=12, nz_stones=16)
         b.add(
             "cave_strata_rock",

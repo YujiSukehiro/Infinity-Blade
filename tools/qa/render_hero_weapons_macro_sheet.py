@@ -34,22 +34,22 @@ REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_10_16_weapons_macro_report.j
 
 # (wpn_id, title, macro_subtitle, macro_y_lo, macro_y_hi, yaw_deg, pitch_deg)
 MACRO_WEAPONS = [
-    ("wpn_01", "wpn_01 | Steel Sword",         "Cross Wheel Pommel + Wire Grip + Ricasso Schilt",   -0.23, 0.54, 18.0, 12.0),
-    ("wpn_09", "wpn_09 | Oathborn",            "Crusader Quillons + Squared Ricasso + Fuller Runes", -0.23, 0.56, 18.0, 12.0),
+    ("wpn_01", "wpn_01 | Ship's Cutlass",         "Cross Wheel Pommel + Wire Grip + Ricasso Schilt",   -0.23, 0.54, 18.0, 12.0),
+    ("wpn_09", "wpn_09 | Articles Signed",            "Crusader Quillons + Squared Ricasso + Fuller Runes", -0.23, 0.56, 18.0, 12.0),
     ("wpn_15", "wpn_15 | Marrow",              "Claw Skull Pommel + Horn Quillons + Vertebra Ribs",  -0.23, 0.58, 20.0, 12.0),
     ("wpn_18", "wpn_18 | Fang",                "Split Predator Jaw Quillons + Serrated Venom Spine", -0.23, 0.56, 20.0, 12.0),
-    ("wpn_20", "wpn_20 | Lady Finger",         "Renaissance Bell-Cup + 4 Swept Bows + 3D Heart",     -0.23, 0.48, 22.0, 14.0),
-    ("wpn_26", "wpn_26 | Ellorium",            "Elven Pas-d'Ane Finger Loop + S-Scroll + Pear Pom",  -0.23, 0.52, 20.0, 12.0),
-    ("wpn_30", "wpn_30 | Balloon of War",      "Overhand Rubber Knot + Figure-8 Twisted Latex Ears", -0.20, 0.54, 22.0, 12.0),
+    ("wpn_20", "wpn_20 | Fid and Needle",         "Renaissance Bell-Cup + 4 Swept Bows + 3D Heart",     -0.23, 0.48, 22.0, 14.0),
+    ("wpn_26", "wpn_26 | Brightwater Steel",            "Elven Pas-d'Ane Finger Loop + S-Scroll + Pear Pom",  -0.23, 0.52, 20.0, 12.0),
+    ("wpn_30", "wpn_30 | Bladder Buoy",      "Overhand Rubber Knot + Figure-8 Twisted Latex Ears", -0.20, 0.54, 22.0, 12.0),
     ("wpn_31", "wpn_31 | Brunt (Troll Axe)",   "14-Tooth Iron Cogwheel + Hex-Bolted Boiler Plates",   0.38, 1.12, 18.0, 10.0),
-    ("wpn_35", "wpn_35 | Touch of Death",      "Gilded Cuff Finials + Signet Gem + Knuckle Folds",  -0.16, 0.66, 24.0, 12.0),
-    ("wpn_43", "wpn_43 | The Infinity Blade",  "B-Rep Keyhole Ring + 3 Cyan Grip Gems + Hole Fuller",-0.22, 0.64, 16.0, 10.0),
-    ("wpn_44", "wpn_44 | Dragoor Blade",       "Dragon-Eye Bezel + Swept Gold Wings + Magma Runes",  -0.23, 0.60, 18.0, 10.0),
+    ("wpn_35", "wpn_35 | Last Sounding",      "Gilded Cuff Finials + Signet Gem + Knuckle Folds",  -0.16, 0.66, 24.0, 12.0),
+    ("wpn_43", "wpn_43 | Dead Reckoning",  "B-Rep Keyhole Ring + 3 Cyan Grip Gems + Hole Fuller",-0.22, 0.64, 16.0, 10.0),
+    ("wpn_44", "wpn_44 | Leviathan Tooth",       "Dragon-Eye Bezel + Swept Gold Wings + Magma Runes",  -0.23, 0.60, 18.0, 10.0),
     ("wpn_45", "wpn_45 | Silver (Katana)",     "Kashira & Menuki +Tsuka-Ito + 4-Spoke Sukashi Tsuba",-0.22, 0.46, 22.0, 14.0),
     ("wpn_47", "wpn_47 | Enslaver (War Mace)", "Curved Golden Ram Horns + Double-Bevel Cusp Flanges", 0.36, 1.10, 20.0, 12.0),
     ("wpn_52", "wpn_52 | Shard",               "Hex Reactor Pommel + Dark Chassis + Aegis Splinters",-0.22, 0.54, 20.0, 12.0),
-    ("wpn_53", "wpn_53 | X-SC2",               "Chamfered Hex Emitter + Louvered D-Bow + Split Rail",-0.22, 0.58, 20.0, 12.0),
-    ("wpn_54", "wpn_54 | Dark X-SC2",          "Obsidian Hex Emitter + D-Bow + Crimson Plasma Rails",-0.22, 0.58, 20.0, 12.0),
+    ("wpn_53", "wpn_53 | Bellman's Clapper",               "Chamfered Hex Emitter + Louvered D-Bow + Split Rail",-0.22, 0.58, 20.0, 12.0),
+    ("wpn_54", "wpn_54 | Drowned Clapper",          "Obsidian Hex Emitter + D-Bow + Crimson Plasma Rails",-0.22, 0.58, 20.0, 12.0),
 ]
 
 

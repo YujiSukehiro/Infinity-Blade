@@ -251,7 +251,7 @@ def main() -> None:
     if len(icon_paths) != 156:
         failures.append(f"icons: expected 156 .webp shop icons in {ICONS_DIR}, found {len(icon_paths)}")
 
-    # Verify 1:1 coverage of all 146 canonical catalog items + 10 seasonal Holiday Helm variants
+    # Verify 1:1 coverage of all 146 canonical catalog items + 10 seasonal Feast-Day Hood variants
     expected_icon_stems = {it["id"] for grp in ("weapons", "shields", "helmets", "rings", "armors") for it in catalog.get(grp, [])}
     expected_icon_stems |= {hv["id"] for hv in catalog.get("holidayHelmVariants", [])}
     actual_icon_stems = {p.stem for p in icon_paths}

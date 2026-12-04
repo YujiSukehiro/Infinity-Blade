@@ -203,7 +203,7 @@ if(node.chest&&!openedChests.has(node.chest.id)){const chestCategory=normalizeCh
 const requiresSkeletonKey=chestCategory==='ornate';
 out.push({id:node.chest.id,kind:'chest',chestCategory,label:requiresSkeletonKey?'ORNATE CHEST':'WOODEN CHEST',position:[...node.chest.position],panHint:node.chest.panHint||'',requiresSkeletonKey,canOpenNow:!requiresSkeletonKey||keyCount>=1,lockHint:requiresSkeletonKey&&keyCount<1?LOCKED_ORNATE_CHEST_FEEDBACK:null,});
 }
-if(node.obelisk&&!obeliskUnlocked){out.push({id:node.obelisk.id||'obelisk_14a',kind:'obelisk',chestCategory:null,label:ownsIB?'INSERT THE INFINITY BLADE':'ANCIENT OBELISK SLOT',position:[...node.obelisk.position],panHint:'Center of Dungeon Obelisk Chamber',requiresSkeletonKey:false,requiresInfinityBlade:true,canOpenNow:ownsIB,lockHint:ownsIB?null:'Requires The Infinity Blade (wpn_43) to unseal the Ancient Obelisk',});
+if(node.obelisk&&!obeliskUnlocked){out.push({id:node.obelisk.id||'obelisk_14a',kind:'obelisk',chestCategory:null,label:ownsIB?'INSERT DEAD RECKONING':'ANCIENT OBELISK SLOT',position:[...node.obelisk.position],panHint:'Center of The Tide Door',requiresSkeletonKey:false,requiresInfinityBlade:true,canOpenNow:ownsIB,lockHint:ownsIB?null:'Requires Dead Reckoning (wpn_43) to unseal the Ancient Obelisk',});
 }
 const spawned=saveSlot?.currentRun?.spawnedPickupsByNode?.[nodeId]||[];
 for(const p of spawned){if(p.collected)continue;
@@ -237,22 +237,22 @@ let lockHint=null;
 let requiresInfinityBlade=false;
 if(link.targetNodeId==='NODE_14A'){if(!runState.obeliskUnlocked){requiresInfinityBlade=true;
 lockHint=ownsIB
-?'Insert The Infinity Blade at the Obelisk Pedestal to unseal Soul Cells'
-:'Infinity Blade required to unseal the Obelisk seal';
+?'Insert Dead Reckoning at the Obelisk Pedestal to unseal Soul Cells'
+:'Dead Reckoning required to unseal the Obelisk seal';
 }
 }else if(link.condition==='obelisk_unlocked_and_kuero_alive'||
 link.condition==='obelisk_unlocked_and_gortoel_alive'||
 link.condition==='obelisk_unlocked_and_ealoseum_alive'
 ){if(!runState.obeliskUnlocked){requiresInfinityBlade=true;
-lockHint='Locked — Infinity Blade required for Obelisk seal';
+lockHint='Locked — Dead Reckoning required for Obelisk seal';
 }else if(isCleared){lockHint='Soul Cell Deathless King already slain';
 }
 }else if(link.condition==='all_soul_cells_cleared'){if(!runState.obeliskUnlocked){requiresInfinityBlade=true;
-lockHint='Locked — Infinity Blade required for Obelisk seal & all 3 Soul Cells';
+lockHint='Locked — Dead Reckoning required for Obelisk seal & all 3 Soul Cells';
 }else if(!(cells.kuero&&cells.gortoel&&cells.ealoseum)){lockHint='Locked — Defeat Kuero, Gortoel, and Ealoseum in the 3 Soul Cells';
 }
 }else if(link.condition==='bloodline_gte_2'&&!isUnlocked){lockHint='Locked on Bloodline 1 — Unlocks on Bloodline 2+ (Stone Well Dungeon route)';
-}else if(link.condition==='balcony1_not_visited_this_run'&&visitedSet.has('NODE_03B')){lockHint='Courtyard Balcony 1 already visited this Bloodline';
+}else if(link.condition==='balcony1_not_visited_this_run'&&visitedSet.has('NODE_03B')){lockHint='Quarter Gallery already visited this Bloodline';
 }
 return Object.freeze({linkId:link.id,sourceNodeId:node.id,targetNodeId:link.targetNodeId,label:link.label,destinationTitle:targetNode?targetNode.name:link.targetNodeId,roomTitle:targetNode?targetNode.name:link.targetNodeId,destinationZone:targetNode?targetNode.zone:null,iconCategory,emblemGlyph,forkId:link.forkId||null,condition:link.condition,worldAnchor:Object.freeze([...(link.worldAnchor||[0,1.4,-6.0])]),isUnlocked,isCleared,requiresInfinityBlade,lockHint,});
 });
@@ -284,7 +284,7 @@ for(const b of branches){branchSummary.push({sourceNodeId:id,targetNodeId:b.targ
 }
 return{totalNodes:nodeIds.length,campaignNodes:CANONICAL_NODE_IDS.filter((id)=>id!=='ARENA_COLISEUM').length,woodenChestCount:woodenChestIds.length,ornateChestCount:ornateChestIds.length,totalChests:woodenChestIds.length+ornateChestIds.length,woodenChestIds,ornateChestIds,totalPickupAnchors:pickupAnchorIds.length,pickupAnchorIds,obeliskCount,vantagePointCount,totalOutgoingLinks:branchSummary.length,branches:branchSummary,};
 }
-const SOUL_CELL_DROP_BY_BOSS_ID=Object.freeze({titan_21:Object.freeze({nodeId:'NODE_15',soulCellKey:'kuero',itemId:'rng_17',bossName:'Kuero'}),titan_25:Object.freeze({nodeId:'NODE_16',soulCellKey:'gortoel',itemId:'shd_25',bossName:'Gortoel'}),titan_18:Object.freeze({nodeId:'NODE_17',soulCellKey:'ealoseum',itemId:'wpn_44',bossName:'Ealoseum'}),});
+const SOUL_CELL_DROP_BY_BOSS_ID=Object.freeze({titan_21:Object.freeze({nodeId:'NODE_15',soulCellKey:'kuero',itemId:'rng_17',bossName:'Isaude Pell, the Tallywife'}),titan_25:Object.freeze({nodeId:'NODE_16',soulCellKey:'gortoel',itemId:'shd_25',bossName:'Hob Capstan, the Windlass'}),titan_18:Object.freeze({nodeId:'NODE_17',soulCellKey:'ealoseum',itemId:'wpn_44',bossName:'The Briner'}),});
 export function resolveItemObtainabilityDescriptor(itemOrId,slot=null){const item=typeof itemOrId==='string'?ITEMS_BY_ID[itemOrId]:itemOrId;
 if(!item)return null;
 const rule=item.unlockRule||{};

@@ -38,25 +38,25 @@ PREVIEW_OUT = WORKSPACE / "build" / "previews" / "iter11_16_shields_helms_macro_
 REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_11_16_shields_helms_macro_report.json"
 
 SHIELD_SPECS = [
-    ("shd_01", "shd_01 | Wooden Shield",   "6 Cambered Oak Planks + Iron Umbo + Quilted Enarmes"),
+    ("shd_01", "shd_01 | Hatch Cover",   "6 Cambered Oak Planks + Iron Umbo + Quilted Enarmes"),
     ("shd_05", "shd_05 | Osseous",         "42-Deg Ivory Wyvern Skull + 10 Fangs + 3D Rib-Blades"),
     ("shd_12", "shd_12 | Sunstorm",        "8 Pierced Solar Sectors + Cyan Core + Gold Enarmes"),
-    ("shd_14", "shd_14 | The Wall",        "Riveted Fortress Tower Plate + Riser Straps & Buckle"),
+    ("shd_14", "shd_14 | Bulkhead",        "Riveted Fortress Tower Plate + Riser Straps & Buckle"),
     ("shd_21", "shd_21 | Maximus",         "Imperial Winged Legion Scutum + Brass Buckle Rig"),
-    ("shd_25", "shd_25 | Dragoor Bone",    "Horned Dragon Skull + Molten Slits + Bone Enarmes"),
+    ("shd_25", "shd_25 | Leviathan Scale",    "Horned Dragon Skull + Molten Slits + Bone Enarmes"),
     ("shd_28", "shd_28 | Tempest",         "Sci-Fi Aegis Hex-Projector + Carbon Forearm Rig"),
-    ("shd_29", "shd_29 | Dark Tempest",    "Negative-BL Crimson Hex-Shield + Obsidian Harness"),
+    ("shd_29", "shd_29 | Drowned Porthole",    "Negative-BL Crimson Hex-Shield + Obsidian Harness"),
 ]
 
 HELM_SPECS = [
-    ("hlm_01",   "hlm_01 | Steel Helm",      "Chamfered Eye-Slit Lips + Cheek Vents + Nape Lames"),
-    ("hlm_08",   "hlm_08 | Mighty Helm",     "Open-Slit Crusader Cross + 4-Fleur Gothic Coronet"),
-    ("hlm_09_c", "hlm_09_c | Kaun Holiday",  "Emerald Velvet Top-Hat + Hollow Gold Buckle + Clover"),
-    ("hlm_11",   "hlm_11 | Dark Helm",       "Swept Obsidian Demon Horns + Violet Optic Slits"),
-    ("hlm_23",   "hlm_23 | Helio Helm",      "5 Champagne-Gold Sun Spires + Gold Occipital Lames"),
-    ("hlm_26",   "hlm_26 | Royal Helm",      "6-Fleur Gothic Coronet + Ruby Cabochons + Gold Cross"),
-    ("hlm_30",   "hlm_30 | Fusion Helmet",   "Zero-Mech Exo-Crest + Cyan HUD + Rear Neural Reactor"),
-    ("hlm_31",   "hlm_31 | Dark Fusion",     "Dark-Mech Exo-Crest + Crimson HUD + Rear Reactor Ring"),
+    ("hlm_01",   "hlm_01 | Watch Cap",      "Chamfered Eye-Slit Lips + Cheek Vents + Nape Lames"),
+    ("hlm_08",   "hlm_08 | Bollard",     "Open-Slit Crusader Cross + 4-Fleur Gothic Coronet"),
+    ("hlm_09_c", "hlm_09_c | Greenweed Holiday",  "Emerald Velvet Top-Hat + Hollow Gold Buckle + Clover"),
+    ("hlm_11",   "hlm_11 | Tarred Cowl",       "Swept Obsidian Demon Horns + Violet Optic Slits"),
+    ("hlm_23",   "hlm_23 | Lens Hood",      "5 Champagne-Gold Sun Spires + Gold Occipital Lames"),
+    ("hlm_26",   "hlm_26 | Keeper's Circlet",      "6-Fleur Gothic Coronet + Ruby Cabochons + Gold Cross"),
+    ("hlm_30",   "hlm_30 | Bellman's Dome",   "Zero-Mech Exo-Crest + Cyan HUD + Rear Neural Reactor"),
+    ("hlm_31",   "hlm_31 | Drowned Dome",     "Dark-Mech Exo-Crest + Crimson HUD + Rear Reactor Ring"),
 ]
 
 

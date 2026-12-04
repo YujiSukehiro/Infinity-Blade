@@ -6,9 +6,9 @@ v47 Next-Gen Neural High-Poly Character Sculptor, Raycast Cage Baker & HY-Motion
 Rebuilds the 5 Prologue + River Bridge Vertical Slice Hero Characters:
   - `public/assets/models/equipment/siris_arm_01.glb` (Siris River Bridge Gunmetal-Silver Gothic Knight)
   - `public/assets/models/equipment/siris_arm_05.glb` (Ausar Prologue Riveted Silver-Iron & Bronze Adamant Plate)
-  - `public/assets/models/characters/titan_07.glb`    (Raidriar, The God King — Ivory-Gold Sovereign Plate, 7-Spire Solar Crown & Royal Crimson Mantle)
+  - `public/assets/models/characters/titan_07.glb`    (The Keeper of the False Light — Ivory-Gold Sovereign Plate, 7-Spire Solar Crown & Royal Crimson Mantle)
   - `public/assets/models/characters/titan_17.glb`    (The Dark Knight — Blackened-Obsidian Engraved Gothic Plate & Ribbed Demon Horns, 0 plastic cones!)
-  - `public/assets/models/characters/titan_09.glb`    (Horned Guardian — Weathered Cast-Iron Siege Brute, T-Visor War-Helm & Curved Ram Horns, 0 sci-fi pods!)
+  - `public/assets/models/characters/titan_09.glb`    (Figurehead-Bearer — Weathered Cast-Iron Siege Brute, T-Visor War-Helm & Curved Ram Horns, 0 sci-fi pods!)
 
 Preserves 100% of calibrated 59-joint `Make-It-Animatable` + `SOMA-X` skeletons, `inverseBindMatrices`,
 exact `WeaponMountR` / `ShieldMountL` / `OffhandMountL` / `HeadMount` / `ChestMount` sockets, and native
@@ -293,7 +293,7 @@ def _sculpt_curved_horn_pair(
                 pz = head_center[2] + 0.012 + 0.032 * math.sin(t * math.pi * 0.55)
                 rad = 0.025 * ((1.0 - 0.88 * t) ** 0.80) * (1.0 + 0.065 * math.sin(t * 38.0))
             else:
-                # Bold outward-swept medieval Ram/Minotaur siege horns for titan_09 Horned Guardian!
+                # Bold outward-swept medieval Ram/Minotaur siege horns for titan_09 Figurehead-Bearer!
                 ang_curl = t * 1.65
                 px = head_center[0] + sx * (rx_h * 0.88 + 0.105 * math.sin(ang_curl * 0.92))
                 py = hy_top - 0.055 + 0.075 * math.sin(ang_curl * 0.95) - 0.025 * (t ** 2)

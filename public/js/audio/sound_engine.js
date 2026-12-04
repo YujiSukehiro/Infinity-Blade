@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0–v1.4) — Canonical Sound Engine Module (`sound_engine.js`)
+ * Ebbsworn — Canonical Sound Engine Module (`sound_engine.js`)
  * Re-exports `WebAudioMixer` (and `SoundEngine` alias) plus all music, ambience, material-aware
  * shield block foley (`WOOD` | `BONE` | `STEEL` | `ENERGY`), `-20 dBFS` exploration rail
  * footsteps (`STONE` | `WOOD` | `DUNGEON`), and Cycle 39 combat vocals/grunts/taunts.

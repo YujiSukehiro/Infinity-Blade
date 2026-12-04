@@ -1,5 +1,5 @@
 /**
- * Infinity Blade v46 — 18-Scene Physical Storytelling & Camera Choreography Manifest
+ * Ebbsworn v46 — 18-Scene Physical Storytelling & Camera Choreography Manifest
  * (`tools/forge_cinema/cinema_choreography.js`)
  *
  * Drives the Apple Metal + Three.js 0.187.0 PBR Cinema Studio Renderer (`cinema_studio.html`)
@@ -578,7 +578,7 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 2. SCENE_01_EXECUTION — Defeated Dark Knight, Kneeling Ausar, Raidriar Impales w/ Infinity Blade
+  // 2. SCENE_01_EXECUTION — Defeated Dark Knight, Kneeling Ausar, Raidriar Impales w/ Dead Reckoning
   // =========================================================================
   SCENE_01_EXECUTION: {
     arena: "/assets/models/arenas/node_00_prologue_throne.glb",
@@ -649,7 +649,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1: Low-Angle Two-Shot — Raidriar towers over kneeling Ausar & raises The Infinity Blade high in two hands!
+        // Beat 1: Low-Angle Two-Shot — Raidriar towers over kneeling Ausar & raises Dead Reckoning high in two hands!
         camera: {
           eyeFrom: [1.48, 0.88, 0.62],
           eyeTo: [1.22, 1.02, 0.42],
@@ -690,7 +690,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 2: Raidriar drives The Infinity Blade down with cyan QIP rune burst -> Ausar collapses ("Sacra... nondum...")
+        // Beat 2: Raidriar drives Dead Reckoning down with cyan QIP rune burst -> Ausar collapses ("Sacra... nondum...")
         camera: {
           eyeFrom: [1.18, 1.04, 0.88],
           eyeTo: [0.92, 1.24, 1.28],
@@ -897,7 +897,7 @@ export const SCENE_CHOREOGRAPHY = {
     props: [],
     beats: [
       {
-        // Beat 0: Raidriar descends the Throne Dais steps holding The Infinity Blade aloft as lightning flashes
+        // Beat 0: Raidriar descends the Throne Dais steps holding Ebbsworn aloft as lightning flashes
         camera: {
           eyeFrom: [-1.12, 1.24, 3.25],
           eyeTo: [-0.82, 1.38, 2.35],
@@ -960,7 +960,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 2: Raidriar raises The Infinity Blade skyward ("It is not for one such as you to kill a god. Come!") -> Combat Guard
+        // Beat 2: Raidriar raises Dead Reckoning skyward ("It is not for one such as you to kill a god. Come!") -> Combat Guard
         camera: {
           eyeFrom: [1.28, 1.28, 2.05],
           eyeTo: [0.95, 1.36, 1.62],
@@ -1309,7 +1309,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1: Raidriar knights kneeling Siris with The Infinity Blade before the golden-lit Throne!
+        // Beat 1: Raidriar knights kneeling Siris with Ebbsworn before the golden-lit Throne!
         camera: {
           eyeFrom: [-1.18, 1.18, 0.95],
           eyeTo: [-0.55, 1.92, 2.85],
@@ -1498,7 +1498,7 @@ export const SCENE_CHOREOGRAPHY = {
     ],
     beats: [
       {
-        // Beat 0 (2.80s): Defeated Raidriar kneels wounded; Siris seizes The Infinity Blade & strikes him down!
+        // Beat 0 (2.80s): Defeated Raidriar kneels wounded; Siris seizes Ebbsworn & strikes him down!
         camera: {
           eyeFrom: [1.58, 1.06, 0.92],
           eyeTo: [1.25, 1.18, 0.58],
@@ -1602,7 +1602,7 @@ export const SCENE_CHOREOGRAPHY = {
   },
 
   // =========================================================================
-  // 12. SCENE_07A_OBELISK_ACTIVATE — Siris Plunges The Infinity Blade Into Obelisk, Igniting Beam & Floor Conduits!
+  // 12. SCENE_07A_OBELISK_ACTIVATE — Siris Plunges Ebbsworn Into Obelisk, Igniting Beam & Floor Conduits!
   // =========================================================================
   SCENE_07A_OBELISK_ACTIVATE: {
     arena: "/assets/models/arenas/node_14a_obelisk_rotunda.glb",
@@ -1619,7 +1619,7 @@ export const SCENE_CHOREOGRAPHY = {
     ],
     beats: [
       {
-        // Beat 0 (2.80s): Siris approaches Obelisk, raises The Infinity Blade tip-down overhead & plunges it into the keyway!
+        // Beat 0 (2.80s): Siris approaches Obelisk, raises Dead Reckoning tip-down overhead & plunges it into the keyway!
         camera: {
           eyeFrom: [1.45, 1.34, 0.55],
           eyeTo: [1.12, 1.48, 0.05],
@@ -1879,7 +1879,7 @@ export const SCENE_CHOREOGRAPHY = {
     props: [],
     beats: [
       {
-        // Beat 0 (2.55s): Ealoseum steps forward from golden obsidian seal inspecting The Infinity Blade ("He's found a way, hasn't he?")
+        // Beat 0 (2.55s): Ealoseum steps forward from golden obsidian seal inspecting Ebbsworn ("He's found a way, hasn't he?")
         camera: {
           eyeFrom: [-1.08, 1.32, 2.15],
           eyeTo: [-0.78, 1.38, 1.55],
@@ -2341,7 +2341,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 6 (3.61s): Siris points The Infinity Blade ("The God King is dead - killed by this very blade!")
+        // Beat 6 (3.61s): Siris points Dead Reckoning ("The God King is dead - killed by this very blade!")
         camera: {
           eyeFrom: [0.86, 1.38, -0.35],
           eyeTo: [0.66, 1.42, 0.05],
@@ -2454,7 +2454,7 @@ export const SCENE_CHOREOGRAPHY = {
     ],
     beats: [
       {
-        // Beat 0 (2.60s): Siris impales kneeling Archarin, awakening all glowing rings of The Infinity Blade!
+        // Beat 0 (2.60s): Siris impales kneeling Archarin, awakening all glowing rings of Dead Reckoning!
         camera: {
           eyeFrom: [1.58, 1.08, 0.88],
           eyeTo: [1.24, 1.22, 0.52],

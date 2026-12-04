@@ -76,37 +76,37 @@ test('146-Item Canonical IB1 Database counts, IDs, paths, and parametric 3D reci
   assert.equal(WEAPONS.length, 54, 'Must have all 54 IB1 weapons');
   assert.equal(SHIELDS.length, 29, 'Must have all 29 IB1 shields');
   assert.equal(HELMETS.length, 31, 'Must have all 31 IB1 helmets');
-  assert.equal(HOLIDAY_HELM_VARIANTS.length, 10, 'Must have all 10 seasonal Holiday Helm variants');
+  assert.equal(HOLIDAY_HELM_VARIANTS.length, 10, 'Must have all 10 seasonal Feast-Day Hood variants');
   assert.equal(ARMORS.length, 9, 'Must have all 9 IB1 armor sets');
   assert.equal(RINGS.length, 23, 'Must have all 23 IB1 magic rings');
   assert.equal(ALL_ITEMS.length, 146, 'Grand total must equal 146 equippable IB1 items');
 
   // Verify exact canonical IDs & paths
-  assert.equal(ITEMS_BY_ID.wpn_01.name, 'Steel Sword');
-  assert.equal(ITEMS_BY_ID.wpn_10.name, 'Claymourn');
-  assert.equal(ITEMS_BY_ID.wpn_40.name, 'Bobi');
-  assert.equal(ITEMS_BY_ID.wpn_43.name, 'The Infinity Blade');
-  assert.equal(ITEMS_BY_ID.wpn_44.name, 'Dragoor Blade');
-  assert.equal(ITEMS_BY_ID.wpn_54.name, 'Dark X-SC2');
-  assert.equal(ITEMS_BY_ID.shd_01.name, 'Wooden Shield');
-  assert.equal(ITEMS_BY_ID.shd_25.name, 'Dragoor Bone');
-  assert.equal(ITEMS_BY_ID.shd_28.name, 'Tempest');
-  assert.equal(ITEMS_BY_ID.shd_29.name, 'Dark Tempest');
-  assert.equal(ITEMS_BY_ID.hlm_01.name, 'Steel Helm');
-  assert.equal(ITEMS_BY_ID.hlm_09.name, 'Holiday Helm');
-  assert.equal(ITEMS_BY_ID.hlm_23.name, 'Helio Helm');
-  assert.equal(ITEMS_BY_ID.hlm_30.name, 'Fusion Helmet');
-  assert.equal(ITEMS_BY_ID.hlm_31.name, 'Dark Fusion');
-  assert.equal(ITEMS_BY_ID.arm_01.name, 'Leather Armor');
-  assert.equal(ITEMS_BY_ID.arm_08.name, 'Omega Armor XOS-7');
-  assert.equal(ITEMS_BY_ID.arm_09.name, 'Dark Omega XOS-7');
-  assert.equal(ITEMS_BY_ID.rng_01.name, 'Shattered Circle');
-  assert.equal(ITEMS_BY_ID.rng_17.name, 'Dragoor Scale');
-  assert.equal(ITEMS_BY_ID.rng_19.name, 'Fire Circle');
-  assert.equal(ITEMS_BY_ID.rng_22.name, 'Thorne');
-  assert.equal(ITEMS_BY_ID.rng_23.name, 'Dark Halo');
+  assert.equal(ITEMS_BY_ID.wpn_01.name, 'Ship\'s Cutlass');
+  assert.equal(ITEMS_BY_ID.wpn_10.name, 'Keelson');
+  assert.equal(ITEMS_BY_ID.wpn_40.name, 'Cook\'s Cleaver');
+  assert.equal(ITEMS_BY_ID.wpn_43.name, 'Dead Reckoning');
+  assert.equal(ITEMS_BY_ID.wpn_44.name, 'Leviathan Tooth');
+  assert.equal(ITEMS_BY_ID.wpn_54.name, 'Drowned Clapper');
+  assert.equal(ITEMS_BY_ID.shd_01.name, 'Hatch Cover');
+  assert.equal(ITEMS_BY_ID.shd_25.name, 'Leviathan Scale');
+  assert.equal(ITEMS_BY_ID.shd_28.name, 'Bellman\'s Porthole');
+  assert.equal(ITEMS_BY_ID.shd_29.name, 'Drowned Porthole');
+  assert.equal(ITEMS_BY_ID.hlm_01.name, 'Watch Cap');
+  assert.equal(ITEMS_BY_ID.hlm_09.name, 'Feast-Day Hood');
+  assert.equal(ITEMS_BY_ID.hlm_23.name, 'Lens Hood');
+  assert.equal(ITEMS_BY_ID.hlm_30.name, 'Bellman\'s Dome');
+  assert.equal(ITEMS_BY_ID.hlm_31.name, 'Drowned Dome');
+  assert.equal(ITEMS_BY_ID.arm_01.name, 'Oilskin Rig');
+  assert.equal(ITEMS_BY_ID.arm_08.name, 'Fathom Nine Dress');
+  assert.equal(ITEMS_BY_ID.arm_09.name, 'Drowned Fathom Dress');
+  assert.equal(ITEMS_BY_ID.rng_01.name, 'Frayed Knot');
+  assert.equal(ITEMS_BY_ID.rng_17.name, 'Leviathan Barb');
+  assert.equal(ITEMS_BY_ID.rng_19.name, 'Tallow Ring');
+  assert.equal(ITEMS_BY_ID.rng_22.name, 'Urchin Spine');
+  assert.equal(ITEMS_BY_ID.rng_23.name, 'Drowned Hitch');
 
-  // Verify The Infinity Blade canonical stats & screenshot-verified visual recipe
+  // Verify Dead Reckoning canonical stats & screenshot-verified visual recipe
   const ib = ITEMS_BY_ID.wpn_43;
   assert.equal(ib.price, 514900);
   assert.equal(ib.sellPriceUnmastered, 128725);
@@ -123,12 +123,12 @@ test('146-Item Canonical IB1 Database counts, IDs, paths, and parametric 3D reci
   assert.equal(ITEMS_BY_ID.wpn_01.visualRecipe.trailHex, '#FF5A1F');
   assert.equal(ITEMS_BY_ID.wpn_10.visualRecipe.spineNotches, 3);
 
-  // Only Bobi deals Light weapon damage in IB1
+  // Only Cook's Cleaver deals Light weapon damage in IB1
   const lightWeapons = WEAPONS.filter((w) => w.element?.type === 'light');
   assert.equal(lightWeapons.length, 1);
   assert.equal(lightWeapons[0].id, 'wpn_40');
 
-  // Helio Helm is eyeless/faceless 3-spire crown
+  // Lens Hood is eyeless/faceless 3-spire crown
   assert.equal(ITEMS_BY_ID.hlm_23.visualRecipe.faceless, true);
   assert.equal(ITEMS_BY_ID.hlm_23.visualRecipe.spireCount, 3);
 
@@ -164,10 +164,10 @@ test('146-Item Canonical IB1 Database counts, IDs, paths, and parametric 3D reci
   assert.deepEqual(parsedJson, JSON.parse(JSON.stringify(catalogObj)));
 });
 
-test('Holiday Helm (hlm_09) resolves all 10 calendar variants accurately', () => {
+test('Feast-Day Hood (hlm_09) resolves all 10 calendar variants accurately', () => {
   const jan = resolveHolidayHelm(new Date(2026, 0, 15));
   assert.equal(jan.id, 'hlm_09_a');
-  assert.equal(jan.name, 'Frosted');
+  assert.equal(jan.name, 'Rimed');
 
   const febVal = resolveHolidayHelm(new Date(2026, 1, 14));
   assert.equal(febVal.id, 'hlm_09_b');
@@ -184,7 +184,7 @@ test('Holiday Helm (hlm_09) resolves all 10 calendar variants accurately', () =>
   assert.equal(dec.activeHolidayVariantId, 'hlm_09_j');
   assert.equal(dec.stats.magic, 2);
 
-  assert.equal(getItemById('hlm_09_d').name, 'EggHead');
+  assert.equal(getItemById('hlm_09_d').name, 'Gull\'s Egg');
   assert.equal(getItemsByCategory('shields').length, 29);
 });
 
@@ -202,7 +202,7 @@ test('8 Castable Spells (Tiers 1-6), Oppositions, Cooldowns & Raidriar Lv 100+ I
       assert.ok(sp.tier >= 1 && sp.tier <= 6);
     }
   }
-  assert.equal(getRingAvailableSpells('rng_23').length, 0, 'Dark Halo is spell-less');
+  assert.equal(getRingAvailableSpells('rng_23').length, 0, 'Drowned Hitch is spell-less');
   assert.equal(getRingAvailableSpells('rng_22').length, 3, 'Thorne has Heal 5, Shock 6, Dark 6');
 
   // SpellMultiplier = 1.00 + 0.01 * max(0, TotalMagic - 10)
@@ -264,9 +264,9 @@ test('Starter Level 1 stats (+60 HP/pt), Strike Multipliers, Stab, & Shield Blee
 
   assert.equal(HP_PER_HEALTH_POINT, 60);
   assert.equal(totals.occupiedSlotCount, 4, '4 slots occupied at BL1 start before buying first Ring');
-  assert.equal(totals.maxHP, 600, '(2 innate + 2 Steel Helm + 6 Leather Armor) * 60 = 600 HP');
-  assert.equal(totals.rawPhysicalDamage, 14, '10 innate + 4 Steel Sword = 14 Attack');
-  assert.equal(totals.maxShieldHP, 19, '10 innate + 9 Wooden Shield = 19 Shield');
+  assert.equal(totals.maxHP, 600, '(2 innate + 2 Watch Cap + 6 Oilskin Rig) * 60 = 600 HP');
+  assert.equal(totals.rawPhysicalDamage, 14, '10 innate + 4 Ship\'s Cutlass = 14 Attack');
+  assert.equal(totals.maxShieldHP, 19, '10 innate + 9 Hatch Cover = 19 Shield');
   assert.equal(totals.totalStats.magic, 10, '10 innate Magic');
 
   // Scratch deals 0.20x phys + 1.0x elem; Stab deals 2.0x phys + 0.0x elem; Ultra deals 3.0x phys + 1.0x elem
@@ -317,7 +317,7 @@ test('Starter Level 1 stats (+60 HP/pt), Strike Multipliers, Stab, & Shield Blee
   });
   assert.equal(resistedOutcome.hpDamageTaken, 0);
 
-  // Case-insensitive TitleCase <-> lowercase shield resistance check (e.g. Ealoseum 'Drain' vs Dragoor Bone ['fire', 'shock', 'drain'])
+  // Case-insensitive TitleCase <-> lowercase shield resistance check (e.g. Ealoseum 'Drain' vs Leviathan Scale ['fire', 'shock', 'drain'])
   const titleCaseIncomingVsDragoorBone = computeShieldBlockOutcome({
     currentShieldHP: 65,
     incomingPhysDmg: 100,
@@ -346,13 +346,13 @@ test('1/N Mastery XP Split, Crimson Discarded XP, +1/+2 Skill Points, Full Heal,
   // Damage player first so we can verify Level-Up 100% Full HP Heal
   state.currentHP = 210;
 
-  // Equip Shattered Circle (rng_01, 490g, 320 XP) so N = 5 slots
+  // Equip Frayed Knot (rng_01, 490g, 320 XP) so N = 5 slots
   const buyRing = buyStoreItem(state, 'rng_01');
   assert.equal(buyRing.ok, true);
   assert.equal(computePlayerTotals(state).occupiedSlotCount, 5);
 
   // Award 1,000 Battle XP -> 200 XP per slot (5 slots)
-  // Steel Helm (hlm_01) needs only 180 XP! So hlm_01 absorbs 180 (masters! +1 SP) & overflows 20!
+  // Watch Cap (hlm_01) needs only 180 XP! So hlm_01 absorbs 180 (masters! +1 SP) & overflows 20!
   // Total absorbed = 200 (wpn_01) + 200 (shd_01) + 180 (hlm_01) + 200 (arm_01) + 200 (rng_01) = 980 XP!
   // Level 1 -> 2 requires 500 XP -> triggers Level 2 (+2 SP + 100% Full Heal to 600 HP)!
   const split1 = distributeBattleXPToLoadout(state, 1000);
@@ -361,7 +361,7 @@ test('1/N Mastery XP Split, Crimson Discarded XP, +1/+2 Skill Points, Full Heal,
   assert.equal(split1.characterXPGained, 980);
   assert.equal(state.level, 2);
   assert.equal(state.currentLevelXP, 480);
-  assert.equal(state.unspentSkillPoints, 3, '+1 SP from Steel Helm mastery + +2 SP from Level 2');
+  assert.equal(state.unspentSkillPoints, 3, '+1 SP from Watch Cap mastery + +2 SP from Level 2');
   assert.equal(state.currentHP, 600, 'Leveling up restores HP to 100% MaxHP');
 
   // Next battle with hlm_01 STILL equipped (already mastered): its 20% share is discarded in crimson red!
@@ -372,7 +372,7 @@ test('1/N Mastery XP Split, Crimson Discarded XP, +1/+2 Skill Points, Full Heal,
   assert.equal(helmSlot.discardedXP, 100);
   assert.equal(helmSlot.uiColorHex, DISCARDED_XP_COLOR_HEX);
 
-  // Instant Gold Mastery on Leather Armor (arm_01: 3,800 target XP, currently 300 XP -> 3,500 remaining XP)
+  // Instant Gold Mastery on Oilskin Rig (arm_01: 3,800 target XP, currently 300 XP -> 3,500 remaining XP)
   const masterRes = masterItemWithGold(state, 'arm_01');
   assert.equal(masterRes.ok, true);
   assert.equal(masterRes.xpGrantedToCharacter, 3500);
@@ -392,13 +392,13 @@ test('Store Buy/Sell Lock, Armor Full-Heal, Stat Respec (100,000 * 2^R), Potions
   // Equipped weapon cannot be sold while equipped
   assert.equal(sellInventoryItem(state, 'wpn_01').reason, 'cannot_sell_equipped_item');
 
-  // Buy Talon (wpn_02, auto-equips), then sell unmastered Steel Sword for 25% (80g)
+  // Buy Talon (wpn_02, auto-equips), then sell unmastered Ship's Cutlass for 25% (80g)
   assert.equal(buyStoreItem(state, 'wpn_02').ok, true);
   const sellSteel = sellInventoryItem(state, 'wpn_01');
   assert.equal(sellSteel.ok, true);
   assert.equal(sellSteel.goldEarned, 80);
 
-  // Damage Siris, then buy & equip Bronze Armor (arm_02) -> triggers 100% Full Heal!
+  // Damage Siris, then buy & equip Cork and Canvas Rig (arm_02) -> triggers 100% Full Heal!
   state.currentHP = 150;
   assert.equal(buyStoreItem(state, 'arm_02').ok, true);
   assert.equal(state.currentHP, computePlayerTotals(state).maxHP, 'Purchasing & equipping new Armor full-heals Siris');
@@ -419,7 +419,7 @@ test('Store Buy/Sell Lock, Armor Full-Heal, Stat Respec (100,000 * 2^R), Potions
   assert.equal(respec1.refundedSkillPoints, 10);
   assert.equal(respec1.nextRestatCost, 200_000);
 
-  // Unlock rules: The Infinity Blade locked until Raidriar defeated
+  // Unlock rules: Dead Reckoning locked until Raidriar defeated
   assert.equal(isItemUnlockedInStore('wpn_43', state.unlockFlags), false);
   state.unlockFlags.defeatedGodKing = true;
   assert.equal(isItemUnlockedInStore('wpn_43', state.unlockFlags), true);
@@ -806,7 +806,7 @@ test('Test 9: Master 156-Icon Contact Sheet Lock & 6x6x23 Elemental Offense / Sh
     }
   }
 
-  // 4. Complete 23 Magic Rings x 6 Defensive Elements Synergy Matrix (100% valid spell IDs, 1..3 distinct spells on all 22 spell rings + 0 on Dark Halo, 0 orphan spells)
+  // 4. Complete 23 Magic Rings x 6 Defensive Elements Synergy Matrix (100% valid spell IDs, 1..3 distinct spells on all 22 spell rings + 0 on Drowned Hitch, 0 orphan spells)
   assert.equal(RINGS.length, 23);
   const spellsCoveredByRings = new Set();
 
@@ -815,7 +815,7 @@ test('Test 9: Master 156-Icon Contact Sheet Lock & 6x6x23 Elemental Offense / Sh
     assert.equal(avail.length, ring.spells.length);
 
     if (ring.id === 'rng_23') {
-      // Dark Halo is IB1's canonical spell-less Dark Mech pure-stat ring
+      // Drowned Hitch is IB1's canonical spell-less Dark Mech pure-stat ring
       assert.equal(ring.spells.length, 0);
       continue;
     }
@@ -886,9 +886,9 @@ test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEM
     ngPlusCycle: 0,
     ownedItems: ['wpn_01', 'shd_01', 'hlm_01', 'arm_01'],
     itemMastery: {
-      wpn_01: { xp: 640, masteredTier: 1 }, // Steel Sword mastered at NG+0!
-      shd_01: { xp: 120, masteredTier: 0 }, // Wooden Shield partially progressed
-      hlm_01: { xp: 180, masteredTier: 1 }, // Steel Helm mastered at NG+0!
+      wpn_01: { xp: 640, masteredTier: 1 }, // Ship's Cutlass mastered at NG+0!
+      shd_01: { xp: 120, masteredTier: 0 }, // Hatch Cover partially progressed
+      hlm_01: { xp: 180, masteredTier: 1 }, // Watch Cap mastered at NG+0!
       arm_01: { xp: 0, masteredTier: 0 },
     },
     unlockFlags: {
@@ -898,10 +898,10 @@ test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEM
     },
   };
 
-  // Category 1: Weapons (`wpn_43` Infinity Blade, `wpn_44` Dragoor drop, `wpn_51..53` NG+, `wpn_54` BL-10 are locked at fresh BL1)
+  // Category 1: Weapons (`wpn_43` Dead Reckoning, `wpn_44` Dragoor drop, `wpn_51..53` NG+, `wpn_54` BL-10 are locked at fresh BL1)
   const wpnAll = filterStoreCatalogItems(WEAPONS, 'ALL', freshSlot);
   assert.equal(wpnAll.length, 48, 'Fresh BL1 Store unlocks 48 standard weapons (excluding IB, Dragoor, 3 NG+, 1 Dark Mech)');
-  assert.equal(wpnAll.some((w) => w.id === 'wpn_43'), false, 'Infinity Blade locked before defeating Raidriar');
+  assert.equal(wpnAll.some((w) => w.id === 'wpn_43'), false, 'Dead Reckoning locked before defeating Raidriar');
 
   const wpnOwned = filterStoreCatalogItems(WEAPONS, 'OWNED', freshSlot);
   assert.deepEqual(wpnOwned.map((w) => w.id), ['wpn_01']);
@@ -913,7 +913,7 @@ test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEM
   const wpnElemental = filterStoreCatalogItems(WEAPONS, 'ELEMENTAL', freshSlot);
   assert.ok(wpnElemental.length >= 30 && wpnElemental.length < wpnAll.length);
   assert.ok(wpnElemental.every((w) => Boolean(w.element?.type)), 'Every ELEMENTAL weapon carries a non-null element');
-  assert.equal(wpnElemental.some((w) => w.id === 'wpn_01'), false, 'Physical-only Steel Sword excluded from ELEMENTAL');
+  assert.equal(wpnElemental.some((w) => w.id === 'wpn_01'), false, 'Physical-only Ship\'s Cutlass excluded from ELEMENTAL');
 
   // Category 2: Shields
   const shdAll = filterStoreCatalogItems(SHIELDS, 'ALL', freshSlot);
@@ -921,9 +921,9 @@ test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEM
   const shdUnmastered = filterStoreCatalogItems(SHIELDS, 'UNMASTERED', freshSlot);
   const shdElemental = filterStoreCatalogItems(SHIELDS, 'ELEMENTAL', freshSlot);
   assert.deepEqual(shdOwned.map((s) => s.id), ['shd_01']);
-  assert.equal(shdUnmastered.length, shdAll.length, 'Wooden Shield is only partially progressed (120/400 XP), so still UNMASTERED');
+  assert.equal(shdUnmastered.length, shdAll.length, 'Hatch Cover is only partially progressed (120/400 XP), so still UNMASTERED');
   assert.ok(shdElemental.length >= 18 && shdElemental.every((s) => s.resistances.length > 0));
-  assert.equal(shdElemental.some((s) => s.id === 'shd_01'), false, 'Non-resistant Wooden Shield excluded from ELEMENTAL');
+  assert.equal(shdElemental.some((s) => s.id === 'shd_01'), false, 'Non-resistant Hatch Cover excluded from ELEMENTAL');
 
   // Category 3 & 4: Helmets & Armors (pure stat/enchantment gear -> 0 ELEMENTAL items, exercising empty-filter state!)
   const hlmAll = filterStoreCatalogItems(HELMETS, 'ALL', freshSlot);
@@ -933,7 +933,7 @@ test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEM
   assert.equal(filterStoreCatalogItems(ARMORS, 'ELEMENTAL', freshSlot).length, 0);
   assert.deepEqual(filterStoreCatalogItems(ARMORS, 'OWNED', freshSlot).map((a) => a.id), ['arm_01']);
 
-  // Category 5: Magic Rings (at NG+1 + Negative Bloodline -10 unlock where The Cog, Thorne & spell-less Dark Halo `rng_23` are unlocked)
+  // Category 5: Magic Rings (at NG+1 + Negative Bloodline -10 unlock where Escapement Ring, Thorne & spell-less Drowned Hitch `rng_23` are unlocked)
   const endgameSlot = {
     ngPlusCycle: 1,
     ownedItems: ['rng_02', 'rng_23'],
@@ -947,12 +947,12 @@ test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEM
     },
   };
   const rngAll = filterStoreCatalogItems(RINGS, 'ALL', endgameSlot);
-  assert.equal(rngAll.length, 22, '22 Store-purchasable rings unlocked (rng_17 Dragoor Scale is boss-drop-only unless owned)');
+  assert.equal(rngAll.length, 22, '22 Store-purchasable rings unlocked (rng_17 Leviathan Barb is boss-drop-only unless owned)');
   const rngElem = filterStoreCatalogItems(RINGS, 'ELEMENTAL', endgameSlot);
-  assert.equal(rngElem.length, 21, 'Excludes spell-less rng_23 Dark Halo from ELEMENTAL while keeping all 21 unlocked spell rings');
+  assert.equal(rngElem.length, 21, 'Excludes spell-less rng_23 Drowned Hitch from ELEMENTAL while keeping all 21 unlocked spell rings');
   assert.equal(rngElem.some((r) => r.id === 'rng_23'), false);
 
-  // Owned boss-drop item (`wpn_44` Dragoor Blade, `purchasableInStore: false`) still appears in ALL, OWNED, and ELEMENTAL once looted!
+  // Owned boss-drop item (`wpn_44` Leviathan Tooth, `purchasableInStore: false`) still appears in ALL, OWNED, and ELEMENTAL once looted!
   const withBossDrop = {
     ...endgameSlot,
     ownedItems: ['wpn_44'],

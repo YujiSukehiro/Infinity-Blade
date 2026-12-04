@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0–v1.4) — Official 14-Screen UI & WebAudioMixer Verification Suite
+ * Ebbsworn — Official 14-Screen UI & WebAudioMixer Verification Suite
  * Owner: @visuals-media
  */
 
@@ -347,7 +347,7 @@ test("2. UIManager mounts all 14 IB1 screens/views, Store badges, Arena 6-Titan 
     lootTargets: [{ id: "ob_1", kind: "obelisk", screenX: 0.5, screenY: 0.6 }],
   });
   ui.showScreen(UI_SCREENS.EXPLORATION);
-  assert.match(ui.explorationHUD.el.allHtmlText(), /INSERT THE INFINITY BLADE/);
+  assert.match(ui.explorationHUD.el.allHtmlText(), /INSERT DEAD RECKONING/);
   assert.match(ui.explorationHUD.el.allHtmlText(), /ib-top-sword-notch/);
   assert.match(ui.explorationHUD.el.allHtmlText(), /ib-inspect-btn/);
 
@@ -420,7 +420,7 @@ test("2. UIManager mounts all 14 IB1 screens/views, Store badges, Arena 6-Titan 
     goldEarned: 840,
     leveledUp: true,
     unspentStatPoints: 2,
-    slotResults: [{ itemName: "Steel Sword", wasAlreadyMastered: true, wastedXp: 300, pct: 100 }],
+    slotResults: [{ itemName: "Ship's Cutlass", wasAlreadyMastered: true, wastedXp: 300, pct: 100 }],
   });
   assert.match(ui.modals.el.allHtmlText(), /DISCARDED -300 XP/);
 
@@ -1003,7 +1003,7 @@ test("9. Cycle 15 Diegetic IB1 Diamond Exploration Route Medallions (BOSS/OBELIS
     skeletonKeys: 0,
     pathTargets: [
       { id: "NODE_11", label: "THRONE OF THE GOD KING", screenX: 0.02, screenY: 0.03 },
-      { id: "NODE_14A", label: "OBELISK ROTUNDA", lockHint: "Requires Infinity Blade", screenX: 0.50, screenY: 0.42 },
+      { id: "NODE_14A", label: "OBELISK ROTUNDA", lockHint: "Requires Dead Reckoning", screenX: 0.50, screenY: 0.42 },
       { id: "NODE_09", label: "ATRIUM & ELEVATOR", screenX: 0.98, screenY: 0.50 },
     ],
     lootTargets: [
@@ -1034,7 +1034,7 @@ test("9. Cycle 15 Diegetic IB1 Diamond Exploration Route Medallions (BOSS/OBELIS
   }
   assert.match(bossNode.allHtmlText(), /⚔️/);
   assert.match(obeliskNode.allHtmlText(), /⛩️/);
-  assert.match(obeliskNode.allHtmlText(), /Requires Infinity Blade/);
+  assert.match(obeliskNode.allHtmlText(), /Requires Dead Reckoning/);
   assert.match(elevatorNode.allHtmlText(), /🛗/);
 
   // Exact 0 px² overlap between clamped hotspots and fixed Exploration HUD chrome on 932x430 & 1440x900
@@ -1097,7 +1097,7 @@ test("10. Cycle 16 Ceremonial Victory Tally (+1,250 XP / +850 GOLD / ★ ITEM MA
     levelsGained: 1,
     unspentStatPoints: 2,
     slotResults: [
-      { itemName: "Infinity Blade", justMastered: true, xpGained: 250, pct: 100 },
+      { itemName: "Dead Reckoning", justMastered: true, xpGained: 250, pct: 100 },
       { itemName: "Aegis Shield", wasAlreadyMastered: false, justMastered: false, xpGained: 250, pct: 64 },
     ],
   });
@@ -1120,7 +1120,7 @@ test("10. Cycle 16 Ceremonial Victory Tally (+1,250 XP / +850 GOLD / ★ ITEM MA
   assert.match(blCardPos.allHtmlText(), /──❖──/);
   assert.match(blCardPos.allHtmlText(), /BLOODLINE II — YEARS LATER/);
 
-  ui.showScreen(UI_SCREENS.BLOODLINE_CARD, { yearsLater: 0, bloodline: -1, note: "Dark Halo Loaned" });
+  ui.showScreen(UI_SCREENS.BLOODLINE_CARD, { yearsLater: 0, bloodline: -1, note: "Drowned Hitch Loaned" });
   const blCardNeg = ui.modals.el.querySelector(".ib-bloodline-card-vignette");
   assert.equal(blCardNeg.classList.contains("is-negative-eclipse"), true);
   assert.equal(blCardNeg.getAttribute("data-bloodline-theme"), "negative-eclipse");
@@ -1820,9 +1820,9 @@ test("17. Cycle 23 AAA Accessibility & Player Comfort Suite (Okabe-Ito Colorblin
   assert.equal(root.getAttribute("data-subtitle-size"), "STANDARD");
 
   // 2) Verify all 4 Colorblind palettes remap Player HP, Enemy HP, Store `+ATK/-SHD` ▲/▼ deltas, Stab reticle & Elemental tints
-  const wpnHi = ALL_ITEMS.find((it) => it.id === "wpn_10") || { id: "wpn_hi", category: "weapon", name: "Claymourn", stats: { attack: 18 } };
+  const wpnHi = ALL_ITEMS.find((it) => it.id === "wpn_10") || { id: "wpn_hi", category: "weapon", name: "Keelson", stats: { attack: 18 } };
   const shdLo = { id: "shd_weak", category: "shield", name: "Cracked Buckler", price: 100, stats: { shield: 4 } };
-  const shdEq = ALL_ITEMS.find((it) => it.id === "shd_01") || { id: "shd_01", category: "shield", name: "Wooden Shield", stats: { shield: 9 } };
+  const shdEq = ALL_ITEMS.find((it) => it.id === "shd_01") || { id: "shd_01", category: "shield", name: "Hatch Cover", stats: { shield: 9 } };
   const testCatalog = [ALL_ITEMS[0], wpnHi, shdEq, shdLo];
 
   for (const mode of COLORBLIND_MODES) {
@@ -1998,7 +1998,7 @@ test("18. Cycle 24 Ceremonial Post-Duel Rank Seal (S+ FLAWLESS / S / A / B / C),
     autoMusic: false,
     totalXp: 1100,
     goldEarned: 950,
-    slotResults: [{ itemName: "Steel Sword", xpGained: 220, pct: 60 }],
+    slotResults: [{ itemName: "Ship's Cutlass", xpGained: 220, pct: 60 }],
   });
   assert.equal(ui.modals.el.querySelector("[data-victory-grade]"), null, "Omitting duelReport must leave Victory modal clean");
   assert.equal(ui.modals.el.querySelector("[data-victory-duel-craft]"), null);
@@ -2071,7 +2071,7 @@ test("18. Cycle 24 Ceremonial Post-Duel Rank Seal (S+ FLAWLESS / S / A / B / C),
       newLevel: 15,
       unspentStatPoints: 2,
       duelReport: fx,
-      slotResults: [{ itemName: "Infinity Blade", justMastered: fx.grade === "S+", xpGained: 330, pct: 100 }],
+      slotResults: [{ itemName: "Dead Reckoning", justMastered: fx.grade === "S+", xpGained: 330, pct: 100 }],
     });
 
     const sealEl = ui.modals.el.querySelector("[data-victory-grade]");
@@ -2118,7 +2118,7 @@ test("18. Cycle 24 Ceremonial Post-Duel Rank Seal (S+ FLAWLESS / S / A / B / C),
       newLevel: 18,
       unspentStatPoints: 2,
       duelReport: rankFixtures[0],
-      slotResults: [{ itemName: "Infinity Blade", justMastered: true, xpGained: 390, pct: 100 }],
+      slotResults: [{ itemName: "Dead Reckoning", justMastered: true, xpGained: 390, pct: 100 }],
     });
     const craftStrip = ui.modals.el.querySelector("[data-victory-duel-craft]");
     assert.equal(craftStrip.getAttribute("data-colorblind-mode"), cbMode);
@@ -2132,7 +2132,7 @@ test("18. Cycle 24 Ceremonial Post-Duel Rank Seal (S+ FLAWLESS / S / A / B / C),
     newLevel: 20,
     unspentStatPoints: 4,
     duelReport: rankFixtures[0],
-    slotResults: [{ itemName: "Infinity Blade", justMastered: true, xpGained: 490, pct: 100 }],
+    slotResults: [{ itemName: "Dead Reckoning", justMastered: true, xpGained: 490, pct: 100 }],
   };
   for (const vp of RESPONSIVE_5_VIEWPORTS) {
     const cell = auditScreenViewportCell(ui, "10_VICTORY", vp, {
@@ -2468,7 +2468,7 @@ test("21. Cycle 27 Semantic ARIA Landmarks, Zero Unlabeled Buttons Across All 14
           goldEarned: 1500,
           leveledUp: true,
           unspentStatPoints: 2,
-          slotResults: [{ itemName: "Infinity Blade", justMastered: true, xpGained: 300, pct: 100 }],
+          slotResults: [{ itemName: "Dead Reckoning", justMastered: true, xpGained: 300, pct: 100 }],
         }),
     },
     {

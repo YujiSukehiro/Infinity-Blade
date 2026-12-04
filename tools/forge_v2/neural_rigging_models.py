@@ -40,7 +40,7 @@ DEFAULT_HF_HUB_CACHE = Path(
 TUNED_WEIGHTS_SAFETENSORS = Path(__file__).resolve().parent / "tuned_bone_skin_weights.safetensors"
 
 # Exact 52-bone canonical humanoid ordering shared 1-to-1 between `Make-It-Animatable` (`K=52`)
-# and Infinity Blade's 59-bone `humanoid_ue5` skeleton (omitting `root` and the 6 `*_twist_*` leaf helpers):
+# and Ebbsworn's 59-bone `humanoid_ue5` skeleton (omitting `root` and the 6 `*_twist_*` leaf helpers):
 MIA52_BONE_NAMES: Tuple[str, ...] = (
     "pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head",
     "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l",

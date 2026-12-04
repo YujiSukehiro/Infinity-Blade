@@ -2,7 +2,7 @@
 """
 Cycle 31 — Real Apple WebKit + Metal WebGL2 iPhone Simulator E2E Auditor
 ========================================================================
-Runs the complete Infinity Blade WebGL2 build inside genuine Apple WebKit
+Runs the complete Ebbsworn WebGL2 build inside genuine Apple WebKit
 (Playwright WebKit 27.2 ARM64 + Apple Metal WebGL2 backend) across two
 canonical iPhone landscape hardware profiles:
 

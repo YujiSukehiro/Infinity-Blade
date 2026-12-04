@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade — Closed-Loop Model Weight-Tuning & Studio Audio Benchmark (`tools/forge_audio/weight_tuner.py`)
+Ebbsworn — Closed-Loop Model Weight-Tuning & Studio Audio Benchmark (`tools/forge_audio/weight_tuner.py`)
 
 Updated for Cycle 37:
   - Uses dramatic English spoken script (`--lang en`) + zero-ring-mod natural studio EQ
@@ -22,7 +22,7 @@ import numpy as np
 import safetensors.torch as st
 import torch
 
-WORKSPACE_ROOT = Path("/Users/connor/Coding/Personal/Games/Infinity Blade")
+WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 if str(WORKSPACE_ROOT) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_ROOT))
 

@@ -1,16 +1,16 @@
 /**
- * Infinity Blade (2010, v1.0–v1.4) — Cycle 10 3D Cutscene Stage Prop & Rule-of-Thirds OTS Director (`cutscene_director.js`)
+ * Ebbsworn — Cycle 10 3D Cutscene Stage Prop & Rule-of-Thirds OTS Director (`cutscene_director.js`)
  *
  * Manages:
  *   1. Rule-of-Thirds Over-The-Shoulder (OTS) Cinematography (`±0.56m..0.64m` lateral shoulder offset + `+0.14m..0.18m`
  *      elevation) guaranteeing 100% unobstructed sightlines (`>= 0.42m` ray clearance) to Raidriar, the Throne,
  *      and every 3D stage prop across all 18 canonical cutscenes (`SCENE_01_PROLOGUE_INTRO` .. `SCENE_08C_EARTH_MOON_HOLOGRAM`).
  *   2. Authentic 3D Cutscene Stage Props:
- *      - `SCENE_02` / `SCENE_04*` / `SCENE_05*`: Fallen / Pedestal *Infinity Blade* (`wpn_43.glb`) gleaming in the open
+ *      - `SCENE_02` / `SCENE_04*` / `SCENE_05*`: Fallen / Pedestal *Dead Reckoning* (`wpn_43.glb`) gleaming in the open
  *        sightline corridor between Siris and Raidriar.
- *      - `SCENE_06`: Throne Console *Infinity Blade* (`wpn_43.glb`) + Translucent Sapphire/Continent Holographic Globe
+ *      - `SCENE_06`: Throne Console *Dead Reckoning* (`wpn_43.glb`) + Translucent Sapphire/Continent Holographic Globe
  *        with Latitude/Longitude Meridians & **8 Crimson-Gold Deathless Citadel Beacon Pins** (`BEACONS`).
- *      - `SCENE_07A` (*Obelisk Unlock*): Plunged *Infinity Blade* (`wpn_43.glb`) in `prop_obelisk.glb` + glowing cyan/gold
+ *      - `SCENE_07A` (*Obelisk Unlock*): Plunged *Dead Reckoning* (`wpn_43.glb`) in `prop_obelisk.glb` + glowing cyan/gold
  *        activation beam column & radial floor veins in `NODE_14A`.
  *      - `SCENE_08C` (*Ending C — The True Awakening*): Iconic 2010 IB1 **Translucent Sapphire Ocean (`opacity: 0.24`) +
  *        Raised `#40F4FF` 3D Continents (Americas, Eurasia, Africa, Australia) + Glowing Meridian Wireframe Rings +
@@ -685,7 +685,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       pedestalStoneHeight: 0.22,
       emissiveColor: Object.freeze([0.26, 0.86, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.82, 0.34]),
-      description: 'Ancestral Infinity Blade gleaming beside open Gothic bridge balustrade facing Lantimor Belfry Spire',
+      description: 'Ancestral Dead Reckoning gleaming beside open Gothic bridge balustrade facing Lantimor Belfry Spire',
     }),
   ]),
 
@@ -701,7 +701,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       pedestalStoneHeight: 0.24,
       emissiveColor: Object.freeze([0.30, 0.90, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.84, 0.36]),
-      description: 'Pedestal Infinity Blade gleaming unobstructed between Siris and Raidriar in the Throne Sanctuary',
+      description: 'Pedestal Dead Reckoning gleaming unobstructed between Siris and Raidriar in the Throne Sanctuary',
     }),
   ]),
 
@@ -717,7 +717,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       pedestalStoneHeight: 0.24,
       emissiveColor: Object.freeze([0.30, 0.90, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.84, 0.36]),
-      description: 'Infinity Blade gleaming unobstructed between Siris and Reborn Raidriar',
+      description: 'Dead Reckoning gleaming unobstructed between Siris and Reborn Raidriar',
     }),
   ]),
 
@@ -733,7 +733,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       pedestalStoneHeight: 0.18,
       emissiveColor: Object.freeze([0.28, 0.86, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.78, 0.30]),
-      description: 'The Infinity Blade planted beside fallen Siris in the Throne Sanctuary',
+      description: 'Dead Reckoning planted beside fallen Siris in the Throne Sanctuary',
     }),
   ]),
 
@@ -764,7 +764,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       pedestalStoneHeight: 0.24,
       emissiveColor: Object.freeze([0.26, 0.84, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.80, 0.32]),
-      description: 'Pedestal Infinity Blade standing unobstructed before the Throne as Siris joins Raidriar',
+      description: 'Pedestal Dead Reckoning standing unobstructed before the Throne as Siris joins Raidriar',
     }),
   ]),
 
@@ -794,7 +794,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       pedestalStoneHeight: 0.30,
       emissiveColor: Object.freeze([0.28, 0.92, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.72, 0.24]),
-      description: 'Infinity Blade slotted into the Throne Sanctuary holographic console',
+      description: 'Dead Reckoning slotted into the Throne Sanctuary holographic console',
     }),
     Object.freeze({
       propId: 'prop_scene06_citadel_beacons_hologram',
@@ -838,7 +838,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       scale: 1.08,
       emissiveColor: Object.freeze([0.32, 0.96, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.86, 0.38]),
-      description: 'The Infinity Blade plunged hilt-up into the Obelisk keyway',
+      description: 'Dead Reckoning plunged hilt-up into the Obelisk keyway',
     }),
     Object.freeze({
       propId: 'prop_scene07a_obelisk_activation_beam',
@@ -851,7 +851,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       floorVeinCount: 3,
       emissiveColor: Object.freeze([0.20, 0.92, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.84, 0.34]),
-      description: 'Glowing cyan/gold Infinity Blade slot activation column & 3 Soul Cell floor veins in NODE_14A',
+      description: 'Glowing cyan/gold Dead Reckoning slot activation column & 3 Soul Cell floor veins in NODE_14A',
     }),
   ]),
 
@@ -867,7 +867,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       pedestalStoneHeight: 0.28,
       emissiveColor: Object.freeze([0.30, 0.95, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.86, 0.40]),
-      description: 'Fully awakened Infinity Blade anchored in the Rebirth Console',
+      description: 'Fully awakened Dead Reckoning anchored in the Rebirth Console',
     }),
     Object.freeze({
       propId: 'prop_scene08c_earth_shattered_moon_hologram',

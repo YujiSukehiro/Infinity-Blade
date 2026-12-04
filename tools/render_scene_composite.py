@@ -5,7 +5,7 @@ V2 AAA Multi-Actor 3D Gameplay & Store Portrait Scene Compositor (`tools/render_
 Renders 4 high-definition 1280x720 (2x2 SSAA = 2560x1440 internal) frames matching V2 `Three.js`
 + `CameraChoreographer` (`camera_rails.js`) + AI Equirectangular Skybox Panoramas (`2048x1024`):
   1. `build/previews/final_scene_01_throne_duel.png` (`NODE_11` Throne Room: Lower-Left Siris vs Raidriar)
-  2. `build/previews/final_scene_02_courtyard_brute.png` (`NODE_02` Courtyard Bridge: Siris vs Marrow Fiend w/ Storm Cliffs & Wet Flagstone Puddles)
+  2. `build/previews/final_scene_02_courtyard_brute.png` (`NODE_02` Courtyard Bridge: Siris vs Ballast-Bearer w/ Storm Cliffs & Wet Flagstone Puddles)
   3. `build/previews/final_scene_03_rebirth_zeromech.png` (`NODE_18` Rebirth Bay: Low-Angle 50deg FOV Siris vs Towering Zero Mech)
   4. `build/previews/final_scene_04_store_portrait.png` (Full-Bleed Right-58% 3D Inventory/Store Portrait of Siris against Storm Cliffs Skybox)
 """
@@ -698,7 +698,7 @@ def spawn_actor_with_gear(
         tr_eq = transform_drawcalls(eq_dcs, eq_world, rim_strength=0.52)
         if weapon_cyan_charge and bone_name == "WeaponMountR" and solid_white is not None:
             for wdc in tr_eq:
-                # Illuminate ONLY the Infinity Blade's blade/rune core submeshes (preserving dark hilt/grip contrast)
+                # Illuminate ONLY Dead Reckoning's blade/rune core submeshes (preserving dark hilt/grip contrast)
                 if np.any(wdc["mat"]["emissive_factor"] > 0.05) or wdc["mat"]["rough_factor"] < 0.34:
                     wdc["mat"] = {
                         **wdc["mat"],
@@ -1442,7 +1442,7 @@ def main() -> None:
         sky_tint=np.array([0.34, 0.44, 0.60], dtype=np.float32),
     )
 
-    # 4. Master Live Plate 04 (`gold_04`: Throne Cutscene Rule-of-Thirds OTS vs Raidriar Raising The Infinity Blade (`Raidriar_Blade_Skyward`) + Open Ocular Storm Vista!)
+    # 4. Master Live Plate 04 (`gold_04`: Throne Cutscene Rule-of-Thirds OTS vs Raidriar Raising Dead Reckoning (`Raidriar_Blade_Skyward`) + Open Ocular Storm Vista!)
     raidriar_scene_probe = load_scene_from_path_or_bytes(WORKSPACE / "public/assets/models/characters/titan_07.glb")
     has_skyward_clip = any(a.name == "Raidriar_Blade_Skyward" for a in (raidriar_scene_probe.gltf.animations or []))
     raidriar_clip = "Raidriar_Blade_Skyward" if has_skyward_clip else "Magic_Cast_Rune"

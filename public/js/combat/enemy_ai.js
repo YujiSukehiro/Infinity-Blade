@@ -820,7 +820,7 @@ export const ATTACK_CHAINS = Object.freeze({
       swing({
         hitIndex: 1,
         name: 'Gear-Wind Horizontal Smash',
-        telegraph: 'Torso rotates 90° with loud ratcheting click, whips Kraken/Kludd L->R',
+        telegraph: 'Torso rotates 90° with loud ratcheting click, whips Kraken/Maul of the Maud Ellory L->R',
         attackCategory: 'WEAPON_HEAVY',
         trajectory: 'L->R',
         windupMs: 740,
@@ -881,7 +881,7 @@ export const ATTACK_CHAINS = Object.freeze({
       swing({
         hitIndex: 1,
         name: 'Jet-Assisted Diagonal Cut',
-        telegraph: 'Boosts forward, slashing X-SC2 ceramic blade UR->DL',
+        telegraph: 'Boosts forward, slashing Bellman\'s Clapper ceramic blade UR->DL',
         attackCategory: 'WEAPON_HEAVY',
         trajectory: 'UR->DL',
         windupMs: 640,
@@ -928,7 +928,7 @@ export const ATTACK_CHAINS = Object.freeze({
       swing({
         hitIndex: 5,
         name: 'Reactor Overhead Execution',
-        telegraph: 'Red visor flare + twin-hand overhead X-SC2 guillotine chop',
+        telegraph: 'Red visor flare + twin-hand overhead Bellman\'s Clapper guillotine chop',
         attackCategory: 'WEAPON_HEAVY',
         trajectory: 'Up->Down',
         windupMs: 940,
@@ -953,7 +953,7 @@ export const ATTACK_CHAINS = Object.freeze({
       swing({
         hitIndex: 1,
         name: 'Fast Royal Forehand',
-        telegraph: 'Raidriar snaps The Infinity Blade high-left into diagonal cut',
+        telegraph: 'Raidriar snaps the Snuffer high-left into diagonal cut',
         attackCategory: 'WEAPON_LIGHT',
         trajectory: 'UL->DR',
         windupMs: 560,
@@ -986,7 +986,7 @@ export const ATTACK_CHAINS = Object.freeze({
       swing({
         hitIndex: 4,
         name: 'Delayed Overhead Infinity Slam',
-        telegraph: 'Elevates glowing blue-arc Infinity Blade overhead, cleaves downward',
+        telegraph: 'Elevates glowing blue-arc the Snuffer overhead, cleaves downward',
         attackCategory: 'WEAPON_HEAVY',
         trajectory: 'Up->Down',
         windupMs: 940,
@@ -1011,7 +1011,7 @@ export const ATTACK_CHAINS = Object.freeze({
       swing({
         hitIndex: 1,
         name: 'Low Rising Infinity Cut',
-        telegraph: 'Scoops Infinity Blade low-right to high-left',
+        telegraph: 'Scoops the Snuffer low-right to high-left',
         attackCategory: 'WEAPON_LIGHT',
         trajectory: 'DR->UL',
         windupMs: 550,
@@ -1033,7 +1033,7 @@ export const ATTACK_CHAINS = Object.freeze({
       swing({
         hitIndex: 3,
         name: 'Spin Follow Slash',
-        telegraph: 'Continues spin into fast horizontal Infinity Blade cut L->R',
+        telegraph: 'Continues spin into fast horizontal the Snuffer cut L->R',
         attackCategory: 'WEAPON_LIGHT',
         trajectory: 'L->R',
         windupMs: 500,
@@ -1055,7 +1055,7 @@ export const ATTACK_CHAINS = Object.freeze({
       swing({
         hitIndex: 5,
         name: 'Lunging Center Impale Thrust',
-        telegraph: 'Coils Infinity Blade at hip and lunges straight down center',
+        telegraph: 'Coils the Snuffer at hip and lunges straight down center',
         attackCategory: 'WEAPON_HEAVY',
         trajectory: 'Center',
         windupMs: 900,
@@ -1076,7 +1076,7 @@ export const ATTACK_CHAINS = Object.freeze({
     name: 'Phase 2 "Infinity Flurry"',
     isFuryStepback: true,
     stepbackMs: 350,
-    stepbackDescription: 'Raidriar flourishes The Infinity Blade in a glowing cyan arc as he steps back',
+    stepbackDescription: 'Raidriar flourishes the Snuffer in a glowing cyan arc as he steps back',
     strikes: Object.freeze([
       swing({
         hitIndex: 1,
@@ -1137,7 +1137,7 @@ export const ATTACK_CHAINS = Object.freeze({
       swing({
         hitIndex: 6,
         name: 'Leaping Two-Handed Infinity Cleave',
-        telegraph: 'Soars into air and cleaves The Infinity Blade straight down',
+        telegraph: 'Soars into air and cleaves the Snuffer straight down',
         attackCategory: 'WEAPON_HEAVY',
         trajectory: 'Up->Down',
         windupMs: 960,

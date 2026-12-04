@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "gameTitle": "Infinity Blade (2010, v1.0-v1.4)",
+  "gameTitle": "Ebbsworn",
   "boneIndices": {
     "0": "Root",
     "1": "Pelvis",
@@ -239,7 +239,7 @@
   "bloodlinePaletteTiers": [
     {
       "tier": 1,
-      "name": "Weathered",
+      "name": "Washed Up",
       "minBloodline": 1,
       "maxBloodline": 1,
       "primaryMetalHex": "#6E6A63",
@@ -260,7 +260,7 @@
     },
     {
       "tier": 2,
-      "name": "Tempered",
+      "name": "Salted",
       "minBloodline": 2,
       "maxBloodline": 3,
       "primaryMetalHex": "#8F969E",
@@ -282,7 +282,7 @@
     },
     {
       "tier": 3,
-      "name": "OrnateGilded",
+      "name": "Glassed",
       "minBloodline": 4,
       "maxBloodline": 6,
       "primaryMetalHex": "#3D434D",
@@ -306,7 +306,7 @@
     },
     {
       "tier": 4,
-      "name": "ObsidianApex",
+      "name": "Lit",
       "minBloodline": 7,
       "maxBloodline": 9999,
       "primaryMetalHex": "#1B1D24",
@@ -331,72 +331,72 @@
   ],
   "proceduralTitanNames": {
     "personalNames": [
-      "Terak",
-      "Vaelor",
-      "Kragos",
-      "Morvex",
-      "Draven",
-      "Zorath",
-      "Kaelen",
-      "Gormak",
-      "Thalos",
-      "Vorin",
-      "Sarkon",
-      "Malakor",
-      "Baelor",
-      "Rathos",
-      "Ulric",
-      "Drogath",
-      "Xandor",
-      "Valen",
-      "Korvus",
-      "Torak",
-      "Mordec",
-      "Galdor",
-      "Syrax",
-      "Vorgath",
-      "Terrovax",
-      "Malkor",
-      "Vengar",
-      "Xylos",
-      "Korbane",
-      "Vorak",
-      "Dregan",
-      "Sarvik"
+      "Hesk",
+      "Dunnock",
+      "Aske",
+      "Vorrel",
+      "Thamm",
+      "Skaila",
+      "Orrin",
+      "Brask",
+      "Lumme",
+      "Keddra",
+      "Varn",
+      "Tolme",
+      "Drell",
+      "Skerr",
+      "Harrow",
+      "Veth",
+      "Lorrim",
+      "Tasket",
+      "Drummel",
+      "Skove",
+      "Thessa",
+      "Garrin",
+      "Olm",
+      "Vasket",
+      "Reddick",
+      "Thol",
+      "Kessa",
+      "Durn",
+      "Skallo",
+      "Merrow",
+      "Halm",
+      "Vey"
     ],
     "prefixes": [
-      "Feral",
-      "Iron",
-      "Plated",
-      "Horned",
-      "Marrow",
-      "Dark",
-      "Brutal",
-      "Rusted",
-      "Gilded",
-      "Crimson",
-      "Obsidian",
-      "Frozen",
-      "Infernal",
-      "Venomous"
+      "Rust",
+      "Salt",
+      "Tar",
+      "Brine",
+      "Kelp",
+      "Tallow",
+      "Shingle",
+      "Bilge",
+      "Barnacle",
+      "Chain",
+      "Fog",
+      "Wrack",
+      "Pitch",
+      "Verdigris"
     ],
     "epithets": [
-      "the Undying",
-      "the Unbroken",
-      "the Soulless",
-      "the Butcher",
-      "the Sentinel",
-      "the Oathbreaker",
-      "the Risen",
-      "the Devourer",
-      "the Executioner",
-      "the Warden",
-      "the Blademaster",
-      "the Impaler",
-      "Guard of Lantimor",
-      "Hound of Raidriar",
-      "the Hollow",
-      "the Forsaken"
+      "of the Patient Wren",
+      "of the Maud Ellory",
+      "of the Brightwater",
+      "of the Constant Anne",
+      "of the Halcyon Debt",
+      "of the Iron Margaret",
+      "of the Cormorant",
+      "of the Small Mercy",
+      "off the Patient Wren",
+      "off the Maud Ellory",
+      "off the Brightwater",
+      "off the Constant Anne",
+      "off the Halcyon Debt",
+      "off the Iron Margaret",
+      "off the Cormorant",
+      "off the Small Mercy"
     ]
   },
   "elementOpposites": {
@@ -426,7 +426,7 @@
     {
       "id": "titan_01",
       "index": 1,
-      "name": "Hedge Knight",
+      "name": "Shingle-Picker",
       "patch": "v1.0",
       "rigClass": "RIG_A_KNIGHT",
       "scale": 1,
@@ -506,7 +506,7 @@
     {
       "id": "titan_02",
       "index": 2,
-      "name": "Assassin",
+      "name": "Gaffman",
       "patch": "v1.0",
       "rigClass": "RIG_A_KNIGHT",
       "scale": 1,
@@ -588,7 +588,7 @@
     {
       "id": "titan_03",
       "index": 3,
-      "name": "Cavalier",
+      "name": "Prize-Master",
       "patch": "v1.2",
       "rigClass": "RIG_A_KNIGHT",
       "scale": 1.02,
@@ -668,7 +668,7 @@
     {
       "id": "titan_04",
       "index": 4,
-      "name": "Iron Guard",
+      "name": "Chainwarden",
       "patch": "v1.2",
       "rigClass": "RIG_A_KNIGHT",
       "scale": 1.04,
@@ -751,7 +751,7 @@
     {
       "id": "titan_05",
       "index": 5,
-      "name": "Knight Templar",
+      "name": "Lantern-Jack",
       "patch": "v1.2",
       "rigClass": "RIG_A_KNIGHT",
       "scale": 1.02,
@@ -833,7 +833,7 @@
     {
       "id": "titan_06",
       "index": 6,
-      "name": "Rogue Knight",
+      "name": "Pressed Hand",
       "patch": "v1.2",
       "rigClass": "RIG_A_KNIGHT",
       "scale": 1,
@@ -914,7 +914,7 @@
     {
       "id": "titan_07",
       "index": 7,
-      "name": "Raidriar, The God King",
+      "name": "The Keeper of the False Light",
       "patch": "v1.0",
       "rigClass": "RIG_A_KNIGHT",
       "scale": 1.08,
@@ -996,7 +996,7 @@
     {
       "id": "titan_08",
       "index": 8,
-      "name": "Archarin",
+      "name": "Mistress Evenlode, the Cantor",
       "patch": "v1.2",
       "rigClass": "RIG_A_KNIGHT",
       "scale": 1,
@@ -1080,7 +1080,7 @@
     {
       "id": "titan_09",
       "index": 9,
-      "name": "Horned Guardian",
+      "name": "Figurehead-Bearer",
       "patch": "v1.0",
       "rigClass": "RIG_B_BRUTE",
       "scale": 1.3,
@@ -1153,7 +1153,7 @@
     {
       "id": "titan_10",
       "index": 10,
-      "name": "Storm Paladin",
+      "name": "Corposant Brute",
       "patch": "v1.0",
       "rigClass": "RIG_B_BRUTE",
       "scale": 1.32,
@@ -1232,7 +1232,7 @@
     {
       "id": "titan_11",
       "index": 11,
-      "name": "Inferno Paladin",
+      "name": "Flare Brute",
       "patch": "v1.0",
       "rigClass": "RIG_B_BRUTE",
       "scale": 1.32,
@@ -1313,7 +1313,7 @@
     {
       "id": "titan_12",
       "index": 12,
-      "name": "Frozen Paladin",
+      "name": "Rime Brute",
       "patch": "v1.0",
       "rigClass": "RIG_B_BRUTE",
       "scale": 1.32,
@@ -1396,7 +1396,7 @@
     {
       "id": "titan_13",
       "index": 13,
-      "name": "Venom Paladin",
+      "name": "Verdigris Brute",
       "patch": "v1.0",
       "rigClass": "RIG_B_BRUTE",
       "scale": 1.32,
@@ -1477,7 +1477,7 @@
     {
       "id": "titan_14",
       "index": 14,
-      "name": "Brute",
+      "name": "Stevedore",
       "patch": "v1.0",
       "rigClass": "RIG_B_BRUTE",
       "scale": 1.35,
@@ -1553,7 +1553,7 @@
     {
       "id": "titan_15",
       "index": 15,
-      "name": "Marrow Fiend",
+      "name": "Ballast-Bearer",
       "patch": "v1.1",
       "rigClass": "RIG_B_BRUTE",
       "scale": 1.34,
@@ -1631,7 +1631,7 @@
     {
       "id": "titan_16",
       "index": 16,
-      "name": "Rookbane",
+      "name": "Hatchwarden",
       "patch": "v1.4",
       "rigClass": "RIG_B_BRUTE",
       "scale": 1.36,
@@ -1709,7 +1709,7 @@
     {
       "id": "titan_17",
       "index": 17,
-      "name": "The Dark Knight",
+      "name": "Brannoch Tole, the Shingle Reeve",
       "patch": "v1.0",
       "rigClass": "RIG_B_BRUTE",
       "scale": 1.38,
@@ -1788,7 +1788,7 @@
     {
       "id": "titan_18",
       "index": 18,
-      "name": "Ealoseum",
+      "name": "The Briner",
       "patch": "v1.2",
       "rigClass": "RIG_B_BRUTE",
       "scale": 1.4,
@@ -1874,7 +1874,7 @@
     {
       "id": "titan_19",
       "index": 19,
-      "name": "Wood Jester",
+      "name": "Rigger",
       "patch": "v1.2",
       "rigClass": "RIG_C_DUAL",
       "scale": 1.22,
@@ -1953,7 +1953,7 @@
     {
       "id": "titan_20",
       "index": 20,
-      "name": "Plated Sorok",
+      "name": "Flenser",
       "patch": "v1.2",
       "rigClass": "RIG_C_DUAL",
       "scale": 1.26,
@@ -2031,7 +2031,7 @@
     {
       "id": "titan_21",
       "index": 21,
-      "name": "Kuero",
+      "name": "Isaude Pell, the Tallywife",
       "patch": "v1.2",
       "rigClass": "RIG_C_DUAL",
       "scale": 1.12,
@@ -2113,7 +2113,7 @@
     {
       "id": "titan_22",
       "index": 22,
-      "name": "Feral Troll",
+      "name": "Tide-Ox",
       "patch": "v1.0",
       "rigClass": "RIG_D_GIANT",
       "scale": 2.05,
@@ -2192,7 +2192,7 @@
     {
       "id": "titan_23",
       "index": 23,
-      "name": "Executioner",
+      "name": "Mastbreaker",
       "patch": "v1.0",
       "rigClass": "RIG_D_GIANT",
       "scale": 2,
@@ -2274,7 +2274,7 @@
     {
       "id": "titan_24",
       "index": 24,
-      "name": "Warden",
+      "name": "Dredger",
       "patch": "v1.2",
       "rigClass": "RIG_D_GIANT",
       "scale": 2.1,
@@ -2358,7 +2358,7 @@
     {
       "id": "titan_25",
       "index": 25,
-      "name": "Gortoel",
+      "name": "Hob Capstan, the Windlass",
       "patch": "v1.2",
       "rigClass": "RIG_D_GIANT",
       "scale": 2.2,
@@ -2439,7 +2439,7 @@
     {
       "id": "titan_26",
       "index": 26,
-      "name": "Iron Golem",
+      "name": "Lamp-Engine",
       "patch": "v1.0",
       "rigClass": "RIG_E_MECH",
       "scale": 1.9,
@@ -2519,7 +2519,7 @@
     {
       "id": "titan_27",
       "index": 27,
-      "name": "Plated Golem",
+      "name": "Buoy-Walker",
       "patch": "v1.0",
       "rigClass": "RIG_E_MECH",
       "scale": 1.95,
@@ -2597,7 +2597,7 @@
     {
       "id": "titan_28",
       "index": 28,
-      "name": "Zero Mech",
+      "name": "Fathom Nine, the Bellman",
       "patch": "v1.2",
       "rigClass": "RIG_E_MECH",
       "scale": 2.15,
@@ -4255,7 +4255,7 @@
         {
           "hitIndex": 1,
           "name": "Gear-Wind Horizontal Smash",
-          "telegraph": "Torso rotates 90° with loud ratcheting click, whips Kraken/Kludd L->R",
+          "telegraph": "Torso rotates 90° with loud ratcheting click, whips Kraken/Maul of the Maud Ellory L->R",
           "attackCategory": "WEAPON_HEAVY",
           "trajectory": "L->R",
           "swingOriginDir": "L",
@@ -4394,7 +4394,7 @@
         {
           "hitIndex": 1,
           "name": "Jet-Assisted Diagonal Cut",
-          "telegraph": "Boosts forward, slashing X-SC2 ceramic blade UR->DL",
+          "telegraph": "Boosts forward, slashing Bellman's Clapper ceramic blade UR->DL",
           "attackCategory": "WEAPON_HEAVY",
           "trajectory": "UR->DL",
           "swingOriginDir": "UR",
@@ -4520,7 +4520,7 @@
         {
           "hitIndex": 5,
           "name": "Reactor Overhead Execution",
-          "telegraph": "Red visor flare + twin-hand overhead X-SC2 guillotine chop",
+          "telegraph": "Red visor flare + twin-hand overhead Bellman's Clapper guillotine chop",
           "attackCategory": "WEAPON_HEAVY",
           "trajectory": "Up->Down",
           "swingOriginDir": "U",
@@ -4562,7 +4562,7 @@
         {
           "hitIndex": 1,
           "name": "Fast Royal Forehand",
-          "telegraph": "Raidriar snaps The Infinity Blade high-left into diagonal cut",
+          "telegraph": "Raidriar snaps the Snuffer high-left into diagonal cut",
           "attackCategory": "WEAPON_LIGHT",
           "trajectory": "UL->DR",
           "swingOriginDir": "UL",
@@ -4656,7 +4656,7 @@
         {
           "hitIndex": 4,
           "name": "Delayed Overhead Infinity Slam",
-          "telegraph": "Elevates glowing blue-arc Infinity Blade overhead, cleaves downward",
+          "telegraph": "Elevates glowing blue-arc the Snuffer overhead, cleaves downward",
           "attackCategory": "WEAPON_HEAVY",
           "trajectory": "Up->Down",
           "swingOriginDir": "U",
@@ -4698,7 +4698,7 @@
         {
           "hitIndex": 1,
           "name": "Low Rising Infinity Cut",
-          "telegraph": "Scoops Infinity Blade low-right to high-left",
+          "telegraph": "Scoops the Snuffer low-right to high-left",
           "attackCategory": "WEAPON_LIGHT",
           "trajectory": "DR->UL",
           "swingOriginDir": "DR",
@@ -4759,7 +4759,7 @@
         {
           "hitIndex": 3,
           "name": "Spin Follow Slash",
-          "telegraph": "Continues spin into fast horizontal Infinity Blade cut L->R",
+          "telegraph": "Continues spin into fast horizontal the Snuffer cut L->R",
           "attackCategory": "WEAPON_LIGHT",
           "trajectory": "L->R",
           "swingOriginDir": "L",
@@ -4823,7 +4823,7 @@
         {
           "hitIndex": 5,
           "name": "Lunging Center Impale Thrust",
-          "telegraph": "Coils Infinity Blade at hip and lunges straight down center",
+          "telegraph": "Coils the Snuffer at hip and lunges straight down center",
           "attackCategory": "WEAPON_HEAVY",
           "trajectory": "Center",
           "swingOriginDir": "CENTER",
@@ -4861,7 +4861,7 @@
       "name": "Phase 2 \"Infinity Flurry\"",
       "isFuryStepback": true,
       "stepbackMs": 350,
-      "stepbackDescription": "Raidriar flourishes The Infinity Blade in a glowing cyan arc as he steps back",
+      "stepbackDescription": "Raidriar flourishes the Snuffer in a glowing cyan arc as he steps back",
       "strikes": [
         {
           "hitIndex": 1,
@@ -4898,7 +4898,7 @@
         {
           "hitIndex": 2,
           "name": "Rapid Return Right-to-Left",
-          "telegraph": "270ms rapid return slash R->L",
+          "telegraph": "Rapid return slash R->L",
           "attackCategory": "WEAPON_LIGHT",
           "trajectory": "R->L",
           "swingOriginDir": "R",
@@ -4930,7 +4930,7 @@
         {
           "hitIndex": 3,
           "name": "Rapid Cross Down-Right",
-          "telegraph": "270ms diagonal slash UL->DR",
+          "telegraph": "Diagonal slash UL->DR",
           "attackCategory": "WEAPON_LIGHT",
           "trajectory": "UL->DR",
           "swingOriginDir": "UL",
@@ -4962,7 +4962,7 @@
         {
           "hitIndex": 4,
           "name": "Rapid Cross Down-Left",
-          "telegraph": "280ms diagonal slash UR->DL",
+          "telegraph": "Diagonal slash UR->DL",
           "attackCategory": "WEAPON_LIGHT",
           "trajectory": "UR->DL",
           "swingOriginDir": "UR",
@@ -5023,7 +5023,7 @@
         {
           "hitIndex": 6,
           "name": "Leaping Two-Handed Infinity Cleave",
-          "telegraph": "Soars into air and cleaves The Infinity Blade straight down",
+          "telegraph": "Soars into air and cleaves the Snuffer straight down",
           "attackCategory": "WEAPON_HEAVY",
           "trajectory": "Up->Down",
           "swingOriginDir": "U",
@@ -5113,7 +5113,7 @@
     {
       "tier": 1,
       "titanId": "titan_09",
-      "name": "Horned Guardian",
+      "name": "Figurehead-Bearer",
       "rigClass": "RIG_B_BRUTE",
       "unlockCostGold": 0,
       "statAttackBonus": 25,
@@ -5128,7 +5128,7 @@
     {
       "tier": 2,
       "titanId": "titan_22",
-      "name": "Feral Troll",
+      "name": "Tide-Ox",
       "rigClass": "RIG_D_GIANT",
       "unlockCostGold": 5000,
       "statAttackBonus": 35,
@@ -5143,7 +5143,7 @@
     {
       "tier": 3,
       "titanId": "titan_26",
-      "name": "Iron Golem",
+      "name": "Lamp-Engine",
       "rigClass": "RIG_E_MECH",
       "unlockCostGold": 15000,
       "statAttackBonus": 50,
@@ -5158,7 +5158,7 @@
     {
       "tier": 4,
       "titanId": "titan_02",
-      "name": "Assassin",
+      "name": "Gaffman",
       "rigClass": "RIG_A_KNIGHT",
       "unlockCostGold": 35000,
       "statAttackBonus": 40,
@@ -5173,7 +5173,7 @@
     {
       "tier": 5,
       "titanId": "titan_04",
-      "name": "Iron Guard",
+      "name": "Chainwarden",
       "rigClass": "RIG_A_KNIGHT",
       "unlockCostGold": 75000,
       "statAttackBonus": 50,
@@ -5188,7 +5188,7 @@
     {
       "tier": 6,
       "titanId": "titan_07",
-      "name": "The God King",
+      "name": "The Keeper",
       "rigClass": "RIG_A_KNIGHT",
       "unlockCostGold": 150000,
       "statAttackBonus": 60,

@@ -66,20 +66,20 @@ test('1. Complete 28-Titan IB1 Bestiary, 5 Rigs, 24-Bone Contract & JSON Catalog
     assert.ok(RIG_CLASSES[t.rigClass], `Valid rigClass on ${id}`);
   }
 
-  assert.equal(TITANS_BY_ID.titan_07.name, 'Raidriar, The God King');
+  assert.equal(TITANS_BY_ID.titan_07.name, 'The Keeper of the False Light');
   assert.equal(TITANS_BY_ID.titan_07.equipment.weaponId, 'wpn_43');
-  assert.equal(TITANS_BY_ID.titan_08.name, 'Archarin');
+  assert.equal(TITANS_BY_ID.titan_08.name, 'Mistress Evenlode, the Cantor');
   assert.equal(TITANS_BY_ID.titan_08.equipment.weaponId, 'wpn_10');
-  assert.equal(TITANS_BY_ID.titan_15.name, 'Marrow Fiend');
-  assert.equal(TITANS_BY_ID.titan_17.name, 'The Dark Knight');
-  assert.equal(TITANS_BY_ID.titan_18.name, 'Ealoseum');
+  assert.equal(TITANS_BY_ID.titan_15.name, 'Ballast-Bearer');
+  assert.equal(TITANS_BY_ID.titan_17.name, 'Brannoch Tole, the Shingle Reeve');
+  assert.equal(TITANS_BY_ID.titan_18.name, 'The Briner');
   assert.equal(TITANS_BY_ID.titan_18.combatProfile.guaranteedDropItemId, 'wpn_44');
-  assert.equal(TITANS_BY_ID.titan_19.name, 'Wood Jester');
-  assert.equal(TITANS_BY_ID.titan_21.name, 'Kuero');
+  assert.equal(TITANS_BY_ID.titan_19.name, 'Rigger');
+  assert.equal(TITANS_BY_ID.titan_21.name, 'Isaude Pell, the Tallywife');
   assert.equal(TITANS_BY_ID.titan_21.combatProfile.guaranteedDropItemId, 'rng_17');
-  assert.equal(TITANS_BY_ID.titan_25.name, 'Gortoel');
+  assert.equal(TITANS_BY_ID.titan_25.name, 'Hob Capstan, the Windlass');
   assert.equal(TITANS_BY_ID.titan_25.combatProfile.guaranteedDropItemId, 'shd_25');
-  assert.equal(TITANS_BY_ID.titan_28.name, 'Zero Mech');
+  assert.equal(TITANS_BY_ID.titan_28.name, 'Fathom Nine, the Bellman');
   assert.equal(TITANS_BY_ID.titan_28.equipment.weaponId, 'wpn_53');
 
   // Verify Rig counts: 8 + 10 + 3 + 4 + 3 = 28
@@ -108,13 +108,19 @@ test('1. Complete 28-Titan IB1 Bestiary, 5 Rigs, 24-Bone Contract & JSON Catalog
 
 test('2. Procedural Pangean Naming, Castle Node Spawn Pools, Scaling & 5-Modifier XP / 1-over-N Split', () => {
   // Story bosses keep exact names; regular Titans generate deterministic Pangean titles
-  assert.equal(generateTitanDisplayName('titan_07', { seed: 42 }), 'Raidriar, The God King');
-  assert.equal(generateTitanDisplayName('titan_18', { seed: 42 }), 'Ealoseum');
+  assert.equal(generateTitanDisplayName('titan_07', { seed: 42 }), 'The Keeper of the False Light');
+  assert.equal(generateTitanDisplayName('titan_18', { seed: 42 }), 'The Briner');
   const regName1 = generateTitanDisplayName('titan_01', { seed: 42, bloodline: 2, nodeId: 'NODE_02' });
   const regName2 = generateTitanDisplayName('titan_01', { seed: 42, bloodline: 2, nodeId: 'NODE_02' });
   assert.equal(regName1, regName2);
-  assert.notEqual(regName1, 'Hedge Knight');
-  assert.ok(PROCEDURAL_TITAN_NAMES.personalNames.some((n) => regName1.startsWith(n)));
+  assert.notEqual(regName1, 'Shingle-Picker');
+  assert.ok(PROCEDURAL_TITAN_NAMES.personalNames.some((n) => regName1.split(' ').includes(n)), 'generated name carries a Skerrant given name');
+  assert.match(regName1, /Shingle-Picker/, 'generated name keeps the role');
+  assert.ok(
+    PROCEDURAL_TITAN_NAMES.epithets.some((e) => regName1.endsWith(e)) ||
+      PROCEDURAL_TITAN_NAMES.prefixes.some((pfx) => regName1.startsWith(`${pfx} `)),
+    'generated name is either "<role> <name> of the <wreck>" or "<prefix> <role> <name>"'
+  );
 
   // Node spawn pools
   const bl1Bridge = getSpawnPoolForNode('NODE_01', { bloodline: 1, ngPlusCycle: 0 });
@@ -128,13 +134,13 @@ test('2. Procedural Pangean Naming, Castle Node Spawn Pools, Scaling & 5-Modifie
   assert.ok(computeRegularEnemyLevel({ bloodline: -1, encounterIndex: 1 }) >= 50);
   assert.equal(computeRegularEnemyLevel({ bloodline: 1, encounterIndex: 1, ngPlusCycle: 1 }), 51);
 
-  // Lv 1 Horned Guardian benchmark (~361 HP, 29 Slash, 58 Chop vs 600 HP starter player)
+  // Lv 1 Figurehead-Bearer benchmark (~361 HP, 29 Slash, 58 Chop vs 600 HP starter player)
   const lv1Hg = computeEnemyStats('titan_09', { level: 1, bloodline: 1 });
   assert.equal(lv1Hg.maxHp, 361);
   assert.equal(lv1Hg.slashDmg, 29);
   assert.equal(lv1Hg.chopDmg, 58);
 
-  // Arena 6-tier playable Titan progression (`Horned Guardian` +25 -> `The God King` +60)
+  // Arena 6-tier playable Titan progression (`Figurehead-Bearer` +25 -> `The God King` +60)
   assert.equal(ARENA_MULTIPLAYER_TITANS.length, 6);
   assert.equal(ARENA_MULTIPLAYER_TITANS[0].titanId, 'titan_09');
   assert.equal(ARENA_MULTIPLAYER_TITANS[0].statAttackBonus, 25);
@@ -244,7 +250,7 @@ test('4. Stepback Whiff, Hit-1 Flurry Abort, Scratch! & 1st/2nd RIG_D_GIANT Weap
   assert.equal(knightAi.hp, hpBefore - 40);
   assert.equal(knightAi.state, AI_STATES.WINDUP_TELEGRAPH, 'Scratch must NOT interrupt enemy windup');
 
-  // Test Feral Troll (`titan_22`) 1st & 2nd Weapon Disarm (`D1 -> D2 -> D3`), while Gortoel (`titan_25`) is undisarmable
+  // Test Tide-Ox (`titan_22`) 1st & 2nd Weapon Disarm (`D1 -> D2 -> D3`), while Gortoel (`titan_25`) is undisarmable
   const trollAi = new EnemyAIController('titan_22', { level: 15, seed: 5 });
   assert.equal(trollAi.currentWeaponId, 'wpn_31'); // Brunt
   trollAi.activeChain = ATTACK_CHAINS.D1;
@@ -344,7 +350,7 @@ test('6. Ealoseum Dual Fire+Drain Shield-Bleed & NODE_18 Zero Mech -> Archarin Z
   assert.equal(ealoseum.hp, 30000 + unresistedBlock.enemyHealed);
   assert.equal(ealoseum.ealoseumDetectedShieldTurtle, true);
 
-  // Block WITH Dragoor Bone (`Fire`, `Shock`, `Drain` resistances) -> 0 bleed, 0 heal!
+  // Block WITH Leviathan Scale (`Fire`, `Shock`, `Drain` resistances) -> 0 bleed, 0 heal!
   const dragoorBlock = ealoseum.resolvePlayerBlock({
     playerShieldHp: 50,
     shieldResistances: ['Fire', 'Shock', 'Drain'],
@@ -401,13 +407,13 @@ test('6. Ealoseum Dual Fire+Drain Shield-Bleed & NODE_18 Zero Mech -> Archarin Z
   assert.deepEqual(transition.archarinStats.attackElements, ['Dark']);
 });
 
-test('7. Low-HP <35% Rage Speed-Up, Marrow Fiend <40% Rage, Dodge/Block Breaks & Post-KO Finishing Bonus', () => {
-  // Marrow Fiend (`titan_15`) enters Rage at <=40% HP (earlier than standard 35%)
+test('7. Low-HP <35% Rage Speed-Up, Ballast-Bearer <40% Rage, Dodge/Block Breaks & Post-KO Finishing Bonus', () => {
+  // Ballast-Bearer (`titan_15`) enters Rage at <=40% HP (earlier than standard 35%)
   const marrow = new EnemyAIController('titan_15', { level: 20, bloodline: 3, seed: 4 });
   const baseSpeed = marrow.getEffectiveSpeedScalar();
   assert.equal(marrow.isEnraged, false);
 
-  // Drop Marrow Fiend to 39% HP -> triggers Rage (`1.15x` speed boost)
+  // Drop Ballast-Bearer to 39% HP -> triggers Rage (`1.15x` speed boost)
   marrow.activatePlayerSuper();
   const dropDmg = Math.ceil(marrow.maxHp * 0.61);
   marrow.applyPlayerAttack({ rawPhysDmg: dropDmg, isSuperSlash: true });
@@ -478,7 +484,7 @@ test('8. Case-Insensitive Lowercase <-> TitleCase Element Interop (`items_db` / 
 });
 
 test('9. Cycle 20 RIG_C_DUAL Twin-Hit Timing & RIG_D_GIANT 3-Stage (CLUB -> PILLAR -> UNARMED) AI Attack Tables', () => {
-  // 1. RIG_C_DUAL (`titan_19` Wood Jester, `titan_20` Plated Sorok, `titan_21` Kuero) Twin-Blade & C1/C2 Timing Audit
+  // 1. RIG_C_DUAL (`titan_19` Rigger, `titan_20` Flenser, `titan_21` Kuero) Twin-Blade & C1/C2 Timing Audit
   const dualTitans = getTitansByRig('RIG_C_DUAL');
   assert.deepEqual(dualTitans.map((t) => t.id), ['titan_19', 'titan_20', 'titan_21']);
   for (const dt of dualTitans) {
@@ -602,7 +608,7 @@ test('9. Cycle 20 RIG_C_DUAL Twin-Hit Timing & RIG_D_GIANT 3-Stage (CLUB -> PILL
 });
 
 test('10. Cycle 21 RIG_E_MECH (E1/E2 Chains, >=620ms Heavy Laser/Leap Floors, <50% HP Overdrive & Elemental Matrix)', () => {
-  // 1. RIG_E_MECH Bestiary & Rig Contract (`titan_26` Iron Golem, `titan_27` Plated Golem, `titan_28` Zero Mech)
+  // 1. RIG_E_MECH Bestiary & Rig Contract (`titan_26` Lamp-Engine, `titan_27` Buoy-Walker, `titan_28` Zero Mech)
   const mechTitans = getTitansByRig('RIG_E_MECH');
   assert.deepEqual(mechTitans.map((t) => t.id), ['titan_26', 'titan_27', 'titan_28']);
   assert.equal(RIG_CLASSES.RIG_E_MECH.disarmable, false);
@@ -682,7 +688,7 @@ test('10. Cycle 21 RIG_E_MECH (E1/E2 Chains, >=620ms Heavy Laser/Leap Floors, <5
     assert.equal(vAtk.elementalDamage, 400, `Zero Mech must take 2.0x ${vulnElem} weapon damage`);
   }
 
-  // Iron Golem (`titan_26`) & Plated Golem (`titan_27`): Immune to Poison & Drain; Shock innate resistance
+  // Lamp-Engine (`titan_26`) & Buoy-Walker (`titan_27`): Immune to Poison & Drain; Shock innate resistance
   for (const golemId of ['titan_26', 'titan_27']) {
     const golem = new EnemyAIController(golemId, { level: 30, seed: 21 });
     assert.equal(golem.applyPlayerMagic({ spellElement: 'Poison', spellDamage: 300 }).outcome, 'MAGIC_IMMUNE');

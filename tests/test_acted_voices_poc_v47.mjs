@@ -1,5 +1,5 @@
 /**
- * Infinity Blade v47 — Next-Gen Method-Acted Emotional Voice & Dual-Ref 16-RVQ Cloning Suite
+ * Ebbsworn v47 — Next-Gen Method-Acted Emotional Voice & Dual-Ref 16-RVQ Cloning Suite
  * (`tests/test_acted_voices_poc_v47.mjs`)
  * Exclusive Owner: @acted-voices-slice
  */

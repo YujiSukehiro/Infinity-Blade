@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0-v1.4) — HTML5 W3C Standard Gamepad Controller & Dual-Rumble Haptics
+ * Ebbsworn — HTML5 W3C Standard Gamepad Controller & Dual-Rumble Haptics
  * (`Xbox Wireless`, `PlayStation DualSense`, and `Apple MFi` on Mac & iPhone/iPad).
  *
  * Pure ES2024 module with zero external dependencies; supports both browser

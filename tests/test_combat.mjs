@@ -298,7 +298,7 @@ test('MagicRuneRecognizer matches all 8 IB1 spells, alternate glyphs & disambigu
   const ctrl = new MagicCastController({
     equippedRing: {
       id: 'rng_01',
-      name: 'Shattered Circle',
+      name: 'Frayed Knot',
       baseCooldownSec: 25,
       spells: [{ id: 'ice', tier: 1 }],
     },
@@ -357,11 +357,11 @@ test('Directional Dodge Matrix, Zero Stamina, Shield Bleed/Break/Repair & Parry 
       totalShieldStat: 3, // Low shield so 2 heavy blocks shatter it!
       shieldResistances: [], // No Fire resistance -> Fire bleeds 100%!
       totalMagicStat: 20,
-      ring: { id: 'rng_06', name: 'Shield Halo', baseCooldownSec: 30, spells: [{ id: 'shield', tier: 1 }] },
+      ring: { id: 'rng_06', name: 'Lee Hitch', baseCooldownSec: 30, spells: [{ id: 'shield', tier: 1 }] },
     },
     titanSpec: {
       id: 'titan_18',
-      name: 'Ealoseum',
+      name: 'The Briner',
       level: 10,
       maxHP: 1000,
       slashDamage: 100,
@@ -435,12 +435,12 @@ test('Scratch chip hit, Multi-Parry chain, Giant 1st & 2nd Weapon Disarm, Clash 
     playerSpec: {
       maxHP: 1200,
       totalAttackStat: 50,
-      weapon: { id: 'wpn_43', name: 'The Infinity Blade', element: null, elementBonus: 0 },
+      weapon: { id: 'wpn_43', name: 'Dead Reckoning', element: null, elementBonus: 0 },
       totalShieldStat: 30,
     },
     titanSpec: {
       id: 'titan_22',
-      name: 'Feral Troll',
+      name: 'Tide-Ox',
       rig: 'RIG_D_GIANT',
       level: 15,
       maxHP: 5000,
@@ -571,11 +571,11 @@ test('Raidriar 33% Throne Choice & Lv100+ Immunity, 1.75s Finishing Bonus, 1/N X
       totalAttackStat: 250,
       totalShieldStat: 40,
       equippedItems: [
-        { slot: 'weapon', id: 'wpn_10', name: 'Claymourn', masteryXP: 5000, masteryTargetXP: 5000 }, // MASTERED!
+        { slot: 'weapon', id: 'wpn_10', name: 'Keelson', masteryXP: 5000, masteryTargetXP: 5000 }, // MASTERED!
         { slot: 'shield', id: 'shd_08', name: 'Prime', masteryXP: 2000, masteryTargetXP: 2000 }, // MASTERED!
-        { slot: 'helmet', id: 'hlm_05', name: 'Titanium Horn', masteryXP: 100, masteryTargetXP: 5000 },
-        { slot: 'armor', id: 'arm_04', name: 'Plate Armor', masteryXP: 200, masteryTargetXP: 10000 },
-        { slot: 'ring', id: 'rng_13', name: 'Ring of Ice and Fire', masteryXP: 0, masteryTargetXP: 14200 },
+        { slot: 'helmet', id: 'hlm_05', name: 'Foghorn', masteryXP: 100, masteryTargetXP: 5000 },
+        { slot: 'armor', id: 'arm_04', name: 'Copper-Sheathed Rig', masteryXP: 200, masteryTargetXP: 10000 },
+        { slot: 'ring', id: 'rng_13', name: 'Fire-and-Rime Splice', masteryXP: 0, masteryTargetXP: 14200 },
       ],
     },
     titanSpec: {
@@ -628,14 +628,14 @@ test('Raidriar 33% Throne Choice & Lv100+ Immunity, 1.75s Finishing Bonus, 1/N X
   bossFsm.player.shieldHP = 11;
   bossFsm.initBattle(
     { maxHP: 1800, totalAttackStat: 250, totalShieldStat: 40 },
-    { id: 'titan_08', name: 'Archarin', isArcharin: true },
+    { id: 'titan_08', name: 'Mistress Evenlode, the Cantor', isArcharin: true },
     { preserveAllState: true, autoEngage: true, skipIntro: true }
   );
   assert.equal(bossFsm.player.hp, 420); // Zero post-fight heal!
   assert.equal(bossFsm.player.shieldHP, 11); // Zero shield refill!
   assert.equal(bossFsm.titan.maxHP, 12000); // max(12000, playerMaxHP)
 
-  bossFsm.applySurvivalArmorUpgrade(34, 2); // Equip Helio Armor (+34 HP) -> Full Heal!
+  bossFsm.applySurvivalArmorUpgrade(34, 2); // Equip Lampwright's Rig (+34 HP) -> Full Heal!
   assert.equal(bossFsm.player.hp, 60 * 36);
 
   // 4) Update 1.3 Human-Controlled Titan PvP Controller (`ArenaTitanController`)
@@ -674,7 +674,7 @@ test('Direct interoperability with enemy_ai.js ATTACK_CHAINS (Stepback + Hit 1 a
   const fsm = new CombatFSM({
     rng: () => 0.99,
     playerSpec: { maxHP: 600, totalAttackStat: 25, totalShieldStat: 19 },
-    titanSpec: { id: 'titan_08', name: 'Archarin', level: 150, maxHP: 12000, slashDamage: 950, parriesRequiredToBreak: 3 },
+    titanSpec: { id: 'titan_08', name: 'Mistress Evenlode, the Cantor', level: 150, maxHP: 12000, slashDamage: 950, parriesRequiredToBreak: 3 },
   });
   fsm.engageCombat(true);
   fsm.startTitanChain(ATTACK_CHAINS.A3);
@@ -890,7 +890,7 @@ test('Cycle 01 Human-Speed Floors across all 16 ATTACK_CHAINS × 28 Titans, <=5.
   const clashFsm = new CombatFSM({
     rng: () => 0.01,
     playerSpec: { maxHP: 2000, totalAttackStat: 100, totalShieldStat: 30 },
-    titanSpec: { id: 'titan_28', name: 'Zero Mech', level: 200, maxHP: 50000, slashDamage: 500 },
+    titanSpec: { id: 'titan_28', name: 'Fathom Nine, the Bellman', level: 200, maxHP: 50000, slashDamage: 500 },
   });
   clashFsm.engageCombat(true);
   clashFsm.startTitanChain([
@@ -964,10 +964,10 @@ test('Cycle 03 Weapon-Weight Feel (42ms/58ms/78ms Hitstop, Ribbon Span, SFX Pitc
   // 1) Weapon-weight profiles across light curved/katana (`42ms`), standard sword (`58ms`), and heavy axe/cleaver (`78ms`)
   const talonWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_02); // Curved hawkbill 0.88m
   const steelWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_01); // Arming sword 0.94m
-  const axeWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_03);   // Bronze Axe
-  const ibWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_43);    // The Infinity Blade
-  const balloonWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_30); // Balloon of War
-  const fingerWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_35);  // Touch of Death
+  const axeWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_03);   // Wrecking Adze
+  const ibWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_43);    // Dead Reckoning
+  const balloonWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_30); // Bladder Buoy
+  const fingerWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_35);  // Last Sounding
 
   assert.equal(talonWeight.weightClass, 'LIGHT');
   assert.equal(talonWeight.baseHitstopSec, 0.042);
@@ -1639,7 +1639,7 @@ test('Cycle 08 6-Titan Playable 1v1 PvP Roster (`MP_PLAYABLE_TITANS`) & Escalati
   const { MP_PLAYABLE_TITANS, MultiplayerArenaMatch } = await import('../public/js/game/bloodlines.js');
   const { createFreshSaveSlot } = await import('../public/js/game/save_system.js');
 
-  // 1) Verify `MP_PLAYABLE_TITANS` has all 6 iconic Titans with `titan_01` (*Hedge Knight*) first (`unlockGold: 0`)!
+  // 1) Verify `MP_PLAYABLE_TITANS` has all 6 iconic Titans with `titan_01` (*Shingle-Picker*) first (`unlockGold: 0`)!
   assert.deepEqual(
     MP_PLAYABLE_TITANS.map((t) => t.titanId),
     ['titan_01', 'titan_09', 'titan_11', 'titan_14', 'titan_17', 'titan_26']
@@ -1876,14 +1876,14 @@ test('Cycle 10 Bloodline Atmospheres (`setBloodlineAtmosphere`), Material-Aware 
   const { grantFreeItemDrop, equipItem } = await import('../public/js/game/progression_xp.js');
 
   // 1) `classifyShieldMaterial` across all 4 canonical IB1 shield material families (`WOOD` / `BONE` / `STEEL` / `ENERGY`)
-  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_01), 'WOOD');   // Wooden Shield
+  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_01), 'WOOD');   // Hatch Cover
   assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_05), 'BONE');   // Osseous
-  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_25), 'BONE');   // Dragoor Bone
+  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_25), 'BONE');   // Leviathan Scale
   assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_02), 'STEEL');  // Iron Guard
-  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_14), 'STEEL');  // The Wall
+  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_14), 'STEEL');  // Bulkhead
   assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_28), 'ENERGY'); // Tempest
-  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_29), 'ENERGY'); // Dark Tempest
-  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_24), 'ENERGY'); // Hexan
+  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_29), 'ENERGY'); // Drowned Porthole
+  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_24), 'ENERGY'); // Basalt Hex
 
   // Surface classifier (`WOOD` on NODE_02 Drawbridge, `DUNGEON` in ZONE_D*, `STONE` elsewhere)
   assert.equal(resolveExplorationSurfaceType('NODE_02'), 'WOOD');
@@ -2377,7 +2377,7 @@ test('Cycle 12 Perfect-Parry `1.35x` `RIPOSTE!` Counter-Slash (`Parry_Counter_Sl
 
   const fsm = game.combatFSM;
   fsm.player.attackStat = 100;
-  fsm.player.weapon = { id: 'wpn_01', name: 'Steel Sword', element: null, elementBonus: 0 };
+  fsm.player.weapon = { id: 'wpn_01', name: 'Ship\'s Cutlass', element: null, elementBonus: 0 };
   fsm.titan.maxHP = 5000;
   fsm.titan.hp = 5000;
   fsm.titan.parriesRequiredToBreak = 1;
@@ -2451,7 +2451,7 @@ test('Cycle 12 Perfect-Parry `1.35x` `RIPOSTE!` Counter-Slash (`Parry_Counter_Sl
   );
 
   // 3) Rig-Timed Death Shockwaves + Heavy Camera Thud (`RIG_D_GIANT`: `0.58s` knee-drop + `1.18s` final crash; `RIG_E_MECH`: `1.12s` reactor crash)
-  // 3a) `RIG_D_GIANT` (`titan_22` Feral Troll)
+  // 3a) `RIG_D_GIANT` (`titan_22` Tide-Ox)
   await game.spawnTitanActor('titan_22', [0, 0, -1.375], 0, [0, 0, 1.375]);
   game.currentEncounterSpec = {
     nodeId: 'NODE_01',
@@ -2505,7 +2505,7 @@ test('Cycle 12 Perfect-Parry `1.35x` `RIPOSTE!` Counter-Slash (`Parry_Counter_Sl
   assert.ok(game._deathShockwavesFired[1].punchStrength >= 1.0);
   assert.equal(cameraPunches.some((p) => p.kind === 'GIANT_FINAL_CRASH'), true);
 
-  // 3b) `RIG_E_MECH` (`titan_26` Iron Golem): single reactor shutdown crash at `1.12s`!
+  // 3b) `RIG_E_MECH` (`titan_26` Lamp-Engine): single reactor shutdown crash at `1.12s`!
   await game.spawnTitanActor('titan_26', [0, 0, -1.375], 0, [0, 0, 1.375]);
   game.currentEncounterSpec = {
     nodeId: 'NODE_01',
@@ -2648,7 +2648,7 @@ test('Cycle 13 6-Element On-Hit Feedback (`FIRE`/`ICE`/`SHOCK`/`POISON`/`LIGHT`/
   assert.equal(subAlerts.some((a) => a.text === 'RESISTED!'), true);
 
   // 2) Clean Final-Swing Dodge -> `DODGE_BREAK` -> `1.20x` Agile Flank Opener (`DODGE COUNTER! (1.20x)`)!
-  fsm.player.weapon = { id: 'wpn_01', name: 'Steel Sword', element: null, elementBonus: 0 };
+  fsm.player.weapon = { id: 'wpn_01', name: 'Ship\'s Cutlass', element: null, elementBonus: 0 };
   fsm.titan.immunities = [];
   subAlerts.length = 0;
 
@@ -3191,7 +3191,7 @@ test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Gr
     ['titan_09', 'Combo_Finish_Heavy'],   // RIG_B_BRUTE
     ['titan_21', 'Dual_Cross_Scissor'],   // RIG_C_DUAL
     ['titan_22', 'Giant_Overhead_Smash'], // RIG_D_GIANT
-    ['titan_26', 'ZeroMech_Hydraulic_Slam'], // RIG_E_MECH (Iron Golem)
+    ['titan_26', 'ZeroMech_Hydraulic_Slam'], // RIG_E_MECH (Lamp-Engine)
   ]) {
     const sw = {
       moveName: 'Climactic Unblockable Sky Cleave',
@@ -3224,7 +3224,7 @@ test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Gr
     const floorFsm = new CombatFSM({
       bloodlineIndex: bl,
       survivorWave: wave,
-      titanSpec: { id: 'titan_21', name: 'Kuero', rig: 'RIG_C_DUAL', level: 200, maxHP: 9000, speedScalar: 1.55 },
+      titanSpec: { id: 'titan_21', name: 'Isaude Pell, the Tallywife', rig: 'RIG_C_DUAL', level: 200, maxHP: 9000, speedScalar: 1.55 },
     });
     floorFsm.engageCombat(true);
     floorFsm.titan.hp = Math.floor(floorFsm.titan.maxHP * 0.25); // <35% rage speed-up active!
@@ -3464,7 +3464,7 @@ test('Cycle 16 HumanPlaytestBot Rich Tactical Telemetry (`getSummary()` Mastery 
   fsm.titan.parriesRequiredToBreak = 1;
   fsm.player.ring = {
     id: 'rng_05',
-    name: 'Ring of Elements',
+    name: 'Four-Winds Knot',
     baseCooldownSec: 15,
     spells: [{ id: 'fire', tier: 2 }],
   };
@@ -3708,7 +3708,7 @@ test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura
   const cFsm = game.combatFSM;
   cFsm.titan.maxHP = 100000;
   cFsm.titan.hp = 100000;
-  cFsm.player.weapon = { id: 'wpn_01', name: 'Steel Sword', element: null, elementBonus: 0 };
+  cFsm.player.weapon = { id: 'wpn_01', name: 'Ship\'s Cutlass', element: null, elementBonus: 0 };
 
   // Test 5-hit `ULTRA` chain (`L, R, U, D, L`): Hits `[1, 3, 4, 5]` must escalate sparks `24 -> 38 -> 54 -> 70`,
   // and `visualHitstopSec` + `punchStrength` must strictly escalate across all 5 hits `1 < 2 < 3 < 4 < 5`!
@@ -4689,7 +4689,7 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
       survivorWave: 25,
       playerSpec: { maxHP: 1000 },
       titanSpec: {
-        id: 'titan_19', // Wood Jester (`RIG_C_DUAL`)
+        id: 'titan_19', // Rigger (`RIG_C_DUAL`)
         rig: 'RIG_C_DUAL',
         level: 120,
         maxHP: 8000,
@@ -5116,14 +5116,14 @@ test('Cycle 22 Live Elemental Weapon-Trail Sync (setWeaponTrailElement on Weapon
   const { grantFreeItemDrop } = await import('../public/js/game/progression_xp.js');
 
   // 1) Unit-verify `resolveWeaponTrailElement` across all 6 canonical elements + Drain + Physical + Null
-  assert.equal(resolveWeaponTrailElement('wpn_04'), 'FIRE');   // Dawn Blade (Fire)
+  assert.equal(resolveWeaponTrailElement('wpn_04'), 'FIRE');   // First Light (Fire)
   assert.equal(resolveWeaponTrailElement('wpn_05'), 'ICE');    // Wormwood (Ice)
-  assert.equal(resolveWeaponTrailElement('wpn_07'), 'SHOCK');  // Sword of Storms (Shock)
+  assert.equal(resolveWeaponTrailElement('wpn_07'), 'SHOCK');  // Gale Warning (Shock)
   assert.equal(resolveWeaponTrailElement('wpn_08'), 'POISON'); // Slither (Poison)
-  assert.equal(resolveWeaponTrailElement('wpn_40'), 'LIGHT');  // Bobi (Light)
+  assert.equal(resolveWeaponTrailElement('wpn_40'), 'LIGHT');  // Cook's Cleaver (Light)
   assert.equal(resolveWeaponTrailElement('wpn_36'), 'DARK');   // Forge (Dark)
   assert.equal(resolveWeaponTrailElement('wpn_06'), 'DARK');   // Gemini (Drain -> Dark)
-  assert.equal(resolveWeaponTrailElement('wpn_01'), null);     // Steel Sword (Physical -> null)
+  assert.equal(resolveWeaponTrailElement('wpn_01'), null);     // Ship's Cutlass (Physical -> null)
   assert.equal(resolveWeaponTrailElement(null), null);
 
   // 2) Live `InfinityBladeGame` -> `renderer.setWeaponTrailElement(...)` sync on Equip, Store Preview, Duel Start & Clear
@@ -5173,9 +5173,9 @@ test('Cycle 22 Live Elemental Weapon-Trail Sync (setWeaponTrailElement on Weapon
   assert.equal(trailCalls.some((c) => c.raw === null && c.applied === 'DEFAULT'), true, 'Scene clear must reset weapon trail first');
   assert.equal(trailCalls[trailCalls.length - 1].applied, 'SHOCK');
 
-  // Prologue (`NODE_00`) uses `PROLOGUE_LOADOUT` (`wpn_10` Claymourn physical -> `DEFAULT`)!
+  // Prologue (`NODE_00`) uses `PROLOGUE_LOADOUT` (`wpn_10` Keelson physical -> `DEFAULT`)!
   await game.enterNode('NODE_00', { autoEngage: true, skipIntro: true });
-  assert.equal(renderer.getWeaponTrailElement(), 'DEFAULT', 'Prologue physical Claymourn must reset trail to DEFAULT');
+  assert.equal(renderer.getWeaponTrailElement(), 'DEFAULT', 'Prologue physical Keelson must reset trail to DEFAULT');
 
   // Re-equip elemental blade, then unequip (`null`) and `destroy()` -> resets cleanly to `DEFAULT`!
   equipItemOnGame(game, 'wpn_40');
@@ -5918,23 +5918,23 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
   }
 
   // Canonical exemplar checks from `#347` Section 2
-  assert.equal(resolveWeaponWeightClass('wpn_20'), 'LIGHT_AGILE');   // Lady Finger
+  assert.equal(resolveWeaponWeightClass('wpn_20'), 'LIGHT_AGILE');   // Fid and Needle
   assert.equal(resolveWeaponWeightClass('wpn_02'), 'LIGHT_AGILE');   // Talon
   assert.equal(resolveWeaponWeightClass('wpn_23'), 'LIGHT_AGILE');   // Ruin
-  assert.equal(resolveWeaponWeightClass('wpn_01'), 'BALANCED_SWORD'); // Steel Sword
-  assert.equal(resolveWeaponWeightClass('wpn_04'), 'BALANCED_SWORD'); // Dawn Blade
+  assert.equal(resolveWeaponWeightClass('wpn_01'), 'BALANCED_SWORD'); // Ship's Cutlass
+  assert.equal(resolveWeaponWeightClass('wpn_04'), 'BALANCED_SWORD'); // First Light
   assert.equal(resolveWeaponWeightClass('wpn_31'), 'HEAVY_CLEAVER'); // Brunt
   assert.equal(resolveWeaponWeightClass('wpn_28'), 'HEAVY_CLEAVER'); // Kraken
   assert.equal(resolveWeaponWeightClass('wpn_36'), 'HEAVY_CLEAVER'); // Forge
-  assert.equal(resolveWeaponWeightClass('wpn_43'), 'INFINITY_RELIC'); // The Infinity Blade
-  assert.equal(resolveWeaponWeightClass('wpn_44'), 'INFINITY_RELIC'); // Dragoor Blade
+  assert.equal(resolveWeaponWeightClass('wpn_43'), 'INFINITY_RELIC'); // Dead Reckoning
+  assert.equal(resolveWeaponWeightClass('wpn_44'), 'INFINITY_RELIC'); // Leviathan Tooth
   assert.equal(resolveWeaponWeightClass('wpn_52'), 'INFINITY_RELIC'); // Shard
 
   // 2) Strict monotonic `LIGHT_AGILE < BALANCED_SWORD < HEAVY_CLEAVER` hitstop, camera punch, & sparks + `INFINITY_RELIC` flare
-  const lightProf = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_20);    // Lady Finger
-  const balancedProf = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_01); // Steel Sword
+  const lightProf = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_20);    // Fid and Needle
+  const balancedProf = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_01); // Ship's Cutlass
   const heavyProf = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_31);    // Brunt
-  const relicProf = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_43);    // The Infinity Blade
+  const relicProf = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_43);    // Dead Reckoning
 
   assert.equal(lightProf.strikeHitstopSec, 0.030);
   assert.equal(balancedProf.strikeHitstopSec, 0.044);
@@ -6397,8 +6397,8 @@ test('Cycle 26 Update 1.3 Play-as-Titan 6-Titan 1v1 Arena PvP Deep Balance, T1 <
   assert.ok(cumulativeAiMagicCasts >= 4, 'AI Siris must cast Magic spells during neutral PvP openings');
   assert.ok(cumulativeGuardDeflects >= 6, 'All 6 Titans must verify 0-damage Guard Deflect');
 
-  // Verify 4 Titan round wins unlocked `ach_titan_master`!
-  assert.ok(game.slot.unlockedAchievements.ach_titan_master);
+  // Verify 4 Titan round wins unlocked `ach_wreckers_bane`!
+  assert.ok(game.slot.unlockedAchievements.ach_wreckers_bane);
   assert.ok(game.slot.multiplayerMatchesWon >= 1);
 
   game.destroy();

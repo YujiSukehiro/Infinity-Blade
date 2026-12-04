@@ -73,7 +73,7 @@ GRID_ROWS = [
         ("shd_12", "SHOCK",  "Sunstorm Aegis Core + rng_11 Zeus",     "rng_11"),
         ("shd_19", "POISON", "Beast-Fang Venom Core + rng_07 Venom",  "rng_07"),
         ("shd_24", "LIGHT",  "7-Cell Solar Matrix + rng_21 Cog",      "rng_21"),
-        ("shd_29", "DARK",   "Dark Tempest Conduits + rng_16 Soul",   "rng_16"),
+        ("shd_29", "DARK",   "Drowned Porthole Conduits + rng_16 Soul",   "rng_16"),
     ],
 ]
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade v49 — Phase A Slice A1: Audio Stems, Music & 3-Stem Scene Masters
+Ebbsworn v49 — Phase A Slice A1: Audio Stems, Music & 3-Stem Scene Masters
 (`tools/forge_audio/build_phase_a_audio_v49.py`)
 
 Deterministic and resumable. Each step writes its outputs, verifies them, and records a

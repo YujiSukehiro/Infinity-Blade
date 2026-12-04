@@ -432,7 +432,7 @@ def _merge_pose(base: Dict, overrides: Dict) -> Dict:
 def build_animation_specifications(skel: RigSkeletonSpec, titan_id: str | None = None) -> List[Dict]:
     """
     Generates the complete V2 motion-matched skeletal animation clip suite for `skel.rig_id`
-    (plus boss-specific signature clips for Raidriar, Wood Jester, Giants & Zero Mech).
+    (plus boss-specific signature clips for Raidriar, Rigger, Giants & Zero Mech).
     """
     style = (
         "dual" if skel.rig_id == "RIG_C_DUAL"

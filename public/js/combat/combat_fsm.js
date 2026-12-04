@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0-v1.4) - 60 Hz Deterministic 1v1 Duel State Machine,
+ * Ebbsworn - 60 Hz Deterministic 1v1 Duel State Machine,
  * Damage/Elemental/XP Engine, Survival Mode Rules & v1.3 Human-Controlled Titan PvP.
  *
  * Pure ES2024 module with zero external dependencies. Synchronized 1:1 with:
@@ -346,12 +346,12 @@ export const BREAK_SPECS = Object.freeze({
 });
 
 export const ARENA_TITAN_TIERS = Object.freeze([
-  Object.freeze({ tier: 1, id: 'titan_09', name: 'Horned Guardian', rig: 'RIG_B_BRUTE', attackBonus: 25, chopElement: null, chopElemBonus: 0, maxPips: 3, speedScalar: 1.00 }),
-  Object.freeze({ tier: 2, id: 'titan_22', name: 'Feral Troll', rig: 'RIG_D_GIANT', attackBonus: 35, chopElement: null, chopElemBonus: 0, unblockableFinisher: true, maxPips: 3, speedScalar: 0.95 }),
-  Object.freeze({ tier: 3, id: 'titan_26', name: 'Iron Golem', rig: 'RIG_E_MECH', attackBonus: 50, chopElement: null, chopElemBonus: 0, unblockableRam: true, maxPips: 4, speedScalar: 1.00 }),
+  Object.freeze({ tier: 1, id: 'titan_09', name: 'Figurehead-Bearer', rig: 'RIG_B_BRUTE', attackBonus: 25, chopElement: null, chopElemBonus: 0, maxPips: 3, speedScalar: 1.00 }),
+  Object.freeze({ tier: 2, id: 'titan_22', name: 'Tide-Ox', rig: 'RIG_D_GIANT', attackBonus: 35, chopElement: null, chopElemBonus: 0, unblockableFinisher: true, maxPips: 3, speedScalar: 0.95 }),
+  Object.freeze({ tier: 3, id: 'titan_26', name: 'Lamp-Engine', rig: 'RIG_E_MECH', attackBonus: 50, chopElement: null, chopElemBonus: 0, unblockableRam: true, maxPips: 4, speedScalar: 1.00 }),
   Object.freeze({ tier: 4, id: 'titan_02', name: 'Assassin', rig: 'RIG_A_KNIGHT', attackBonus: 40, chopElement: 'shock', chopElemBonus: 5, maxPips: 4, speedScalar: 1.20 }),
   Object.freeze({ tier: 5, id: 'titan_04', name: 'Iron Guard', rig: 'RIG_A_KNIGHT', attackBonus: 50, chopElement: 'shock', chopElemBonus: 10, maxPips: 5, speedScalar: 1.30 }),
-  Object.freeze({ tier: 6, id: 'titan_07', name: 'The God King', rig: 'RIG_A_KNIGHT', attackBonus: 60, chopElement: 'shock', chopElemBonus: 15, maxPips: 6, speedScalar: 1.40 }),
+  Object.freeze({ tier: 6, id: 'titan_07', name: 'The Keeper', rig: 'RIG_A_KNIGHT', attackBonus: 60, chopElement: 'shock', chopElemBonus: 15, maxPips: 6, speedScalar: 1.40 }),
 ]);
 
 /**
@@ -361,7 +361,7 @@ export function resolveWeaponTrailAndFoley(weapon = {}) {
   const id = String(weapon.id || '').toLowerCase();
   const name = String(weapon.name || '').toLowerCase();
 
-  if (id === 'wpn_43' || name === 'the infinity blade') {
+  if (id === 'wpn_43' || name === 'dead reckoning') {
     return { trailHex: '#00D8FF', trailMode: 'INFINITY_BLUE', sfxProfile: 'INFINITY_BLADE' };
   }
   if (id === 'wpn_20' || name === 'lady finger') {
@@ -394,13 +394,13 @@ export function resolveWeaponTrailAndFoley(weapon = {}) {
 
 /**
  * Cycle 03 + Cycle 25 4-Tier Weapon-Weight Feel Differentiation across all 54 IB1 Weapons:
- *   - `'LIGHT_AGILE'`    : nimble daggers/rapiers/sabers/katanas (`Lady Finger`, `Talon`, `Ruin`, `Shiver`, `Silver`)
+ *   - `'LIGHT_AGILE'`    : nimble daggers/rapiers/sabers/katanas (`Fid and Needle`, `Talon`, `Ruin`, `Shiver`, `Silver`)
  *                          -> `30ms` (`0.030s`) strike hitstop (`42ms` finisher base), `0.85x` camera punch, `0.85x` sparks
- *   - `'BALANCED_SWORD'` : canonical arming/broadswords/longswords (`Steel Sword`, `Dawn Blade`, `Oathborn`)
+ *   - `'BALANCED_SWORD'` : canonical arming/broadswords/longswords (`Ship's Cutlass`, `First Light`, `Articles Signed`)
  *                          -> `44ms` (`0.044s`) strike hitstop (`58ms` finisher base), `1.00x` camera punch, `1.00x` sparks
- *   - `'HEAVY_CLEAVER'`  : maces/axes/clubs/scythes/greatswords (`Brunt`, `Kraken`, `Forge`, `Bronze Axe`, `Claymourn`)
+ *   - `'HEAVY_CLEAVER'`  : maces/axes/clubs/scythes/greatswords (`Brunt`, `Kraken`, `Forge`, `Wrecking Adze`, `Keelson`)
  *                          -> `64ms` (`0.064s`) strike hitstop (`78ms` finisher base), `1.22x` camera punch, `1.18x + 6` sparks
- *   - `'INFINITY_RELIC'` : mythic Deathless relics (`wpn_43` *The Infinity Blade*, `wpn_44` *Dragoor Blade*, `wpn_52` *Shard*)
+ *   - `'INFINITY_RELIC'` : mythic Deathless relics (`wpn_43` *Dead Reckoning*, `wpn_44` *Leviathan Tooth*, `wpn_52` *Shard*)
  *                          -> `58ms` (`0.058s`) resonant strike & finisher hitstop, `1.18x` camera punch, `1.25x + 10` spark flare
  */
 export const WEAPON_WEIGHT_CLASSES = Object.freeze([
@@ -440,7 +440,7 @@ export function resolveWeaponWeightClass(weaponOrId) {
 
   if (
     INFINITY_RELIC_IDS.has(id) ||
-    name === 'the infinity blade' ||
+    name === 'dead reckoning' ||
     name === 'dragoor blade' ||
     name === 'shard' ||
     aud === 'infinity_blade'
@@ -506,7 +506,7 @@ export function resolveWeaponWeightProfile(weaponOrId = {}) {
 
   if (weightTier === 'INFINITY_RELIC') {
     const isInfinityBlade =
-      id === 'wpn_43' || name === 'the infinity blade' || aud === 'infinity_blade';
+      id === 'wpn_43' || name === 'dead reckoning' || aud === 'infinity_blade';
     return Object.freeze({
       weightClass: 'MEDIUM',
       weightTier: 'INFINITY_RELIC',
@@ -1015,7 +1015,7 @@ export function classifyShieldMaterial(shieldItem) {
   const emissiveIntensity = Number(rec.emissiveIntensity ?? 0);
   const blob = `${id} ${name} ${tags} ${motif} ${shape}`;
 
-  // 1. ENERGY (`shd_28` Tempest, `shd_29` Dark Tempest, `shd_24` Hexan, `shd_12` Sunstorm, `shd_09` Supreme)
+  // 1. ENERGY (`shd_28` Tempest, `shd_29` Drowned Porthole, `shd_24` Basalt Hex, `shd_12` Sunstorm, `shd_09` Supreme)
   if (
     id === 'shd_28' ||
     id === 'shd_29' ||
@@ -1028,7 +1028,7 @@ export function classifyShieldMaterial(shieldItem) {
     return 'ENERGY';
   }
 
-  // 2. BONE (`shd_05` Osseous, `shd_25` Dragoor Bone, `shd_22` Terrapin, `shd_19` Gnash)
+  // 2. BONE (`shd_05` Osseous, `shd_25` Leviathan Scale, `shd_22` Terrapin, `shd_19` Gnash)
   if (
     id === 'shd_05' ||
     id === 'shd_25' ||
@@ -1039,7 +1039,7 @@ export function classifyShieldMaterial(shieldItem) {
     return 'BONE';
   }
 
-  // 3. WOOD (`shd_01` Wooden Shield, `shd_15` Norsal)
+  // 3. WOOD (`shd_01` Hatch Cover, `shd_15` Rudder Blade)
   if (
     id === 'shd_01' ||
     id === 'shd_15' ||
@@ -1444,7 +1444,7 @@ export function computeTitanElementMultiplier(element, titan = {}) {
   if (titan.immuneToAllElements || (titan.isRaidriar && (titan.level ?? 50) >= 100)) {
     return 0.0;
   }
-  // Construct immunity: Iron Golem / Plated Golem / Zero Mech immune to Poison & Drain (and Zero Mech to Ice/Shock)
+  // Construct immunity: Lamp-Engine / Buoy-Walker / Zero Mech immune to Poison & Drain (and Zero Mech to Ice/Shock)
   const immunities = (titan.immunities || []).map((e) => String(e).toLowerCase());
   if (immunities.includes(elem) || immunities.includes('all')) {
     return 0.0;
@@ -1755,7 +1755,7 @@ export function computeDuelPerformanceReport(metrics = {}) {
 }
 
 /**
- * Update 1.3 `Infinity Blade: Arena` Human-Controlled Titan PvP Controller.
+ * Update 1.3 the Dry Dock Human-Controlled Titan PvP Controller.
  * Implements:
  *   - 8-directional swipe-to-attack + 1-slot next-swing buffer
  *   - Left vertical Attack Speed / Power Slider `[0.0 Fast/Light .. 1.0 Slow/Heavy Chop]`
@@ -2066,7 +2066,7 @@ export class CombatFSM {
           : Math.min(computedMaxHP, playerSpec.currentHP ?? computedMaxHP),
       attackStat: totalAttack,
       weaponPhysBonus: 0, // Already folded into totalAttack unless passed separately
-      weapon: playerSpec.weapon ?? { id: 'wpn_01', name: 'Steel Sword', element: null, elementBonus: 0 },
+      weapon: playerSpec.weapon ?? { id: 'wpn_01', name: 'Ship\'s Cutlass', element: null, elementBonus: 0 },
       maxShieldHP: totalShield,
       shieldHP:
         preserveShield && this.player
@@ -2098,7 +2098,7 @@ export class CombatFSM {
 
     this.titan = {
       id: titanSpec.id ?? 'titan_09',
-      name: titanSpec.name ?? 'Horned Guardian',
+      name: titanSpec.name ?? 'Figurehead-Bearer',
       level: titanSpec.level ?? 1,
       rig: titanSpec.rig ?? 'RIG_B_BRUTE',
       maxHP: titanMaxHP,

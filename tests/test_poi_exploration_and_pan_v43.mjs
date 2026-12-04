@@ -356,7 +356,7 @@ test('2. All 22 Castle Nodes expose curated Vantage POIs synced with castle_node
     }
   }
 
-  // Test interactive Vantage POI selection & guided walk in NODE_04 (Statue Courtyard)
+  // Test interactive Vantage POI selection & guided walk in NODE_04 (Figurehead Yard)
   const { canvas, uiRoot } = createMockDOM(932, 430);
   const game = new InfinityBladeGame({
     canvas,

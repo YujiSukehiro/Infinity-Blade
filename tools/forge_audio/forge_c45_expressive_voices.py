@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade — Cycle 45 (`v45`) Expressive Voice Tone, Dynamic Pitch Contour &
+Ebbsworn — Cycle 45 (`v45`) Expressive Voice Tone, Dynamic Pitch Contour &
 Neural TTS/LLM Weight Fine-Tuning Pipeline (`tools/forge_audio/forge_c45_expressive_voices.py`)
 
 Directly addresses user feedback ("give them more life through tone and/or pitch... edit LLM
@@ -56,7 +56,7 @@ import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-WORKSPACE_ROOT = Path("/Users/connor/Coding/Personal/Games/Infinity Blade")
+WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 HF_HUB_CACHE = Path("/Users/connor/.cache/huggingface/hub")
 UV_BIN = Path("/Users/connor/.local/bin/uv")
 UV_CACHE = "/Users/connor/.cache/uv"
@@ -462,7 +462,7 @@ DRAMATIC_TAUNT_10_SPECS: List[dict] = [
     },
     {
         "id": "vox_taunt_raidriar_04", "role": "RAIDRIAR_GOD_KING", "emotion": "WRATHFUL_THUNDER",
-        "script": "Face the Infinity Blade!", "f0_hz": 93.0, "speed": 0.89, "contour_gain": 1.64, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.60,
+        "script": "Face Ebbsworn!", "f0_hz": 93.0, "speed": 0.89, "contour_gain": 1.64, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.60,
     },
     {
         "id": "vox_taunt_knight_01", "role": "TITAN_KNIGHT_TAUNT", "emotion": "DEFIANT_CHALLENGE",

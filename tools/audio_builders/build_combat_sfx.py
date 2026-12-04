@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade (2010, v1.0-v1.4) — Neural Foley + Physical-Transient Combat/Magic/UI SFX Builder
+Ebbsworn — Neural Foley + Physical-Transient Combat/Magic/UI SFX Builder
 (`tools/audio_builders/build_combat_sfx.py`)
 
 Routes through Pillar 4 Dedicated Music & SFX Forge (`tools/forge_audio/music_sfx_forge.py`):
@@ -18,7 +18,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path("/Users/connor/Coding/Personal/Games/Infinity Blade")
+ROOT = Path(__file__).resolve().parents[2]
 MUSIC_SFX_FORGE = ROOT / "tools" / "forge_audio" / "music_sfx_forge.py"
 
 

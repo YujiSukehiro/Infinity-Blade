@@ -1570,7 +1570,7 @@ this._saveCareerStatsForSlot(this.activeSlotIndex,this.slot);
 await this.enterNode('NODE_00',{autoEngage:true,skipIntro:true});
 }else if(autostart==='combat'){if(!this.slot.prologueCompleted){completePrologueNormal(this.slot,this._getWorldEnchantmentTiers());
 }
-if(!this.slot.equipped?.ring){grantFreeItemDrop(this.slot,'rng_05');// Ring of Elements(Fire 1,Ice 1,Shock 1)
+if(!this.slot.equipped?.ring){grantFreeItemDrop(this.slot,'rng_05');// Four-Winds Knot(Fire 1,Ice 1,Shock 1)
 equipItem(this.slot,'rng_05');
 }
 this._persist();
@@ -3761,7 +3761,7 @@ this._notifyAchievements(endB.unlockedAchievements);
 this._persist();
 this.renderer.hologramMode='BEACONS';
 this.playCutscene(endB.cutscene,()=>{this.phase='MODAL';
-this.ui?.showScreen(UI_SCREENS.CREDITS,{endingId:'ENDING_B',subtitle:'THE GOD KING HAS FALLEN — THE INFINITY BLADE AWAITS IN THE STORE',});
+this.ui?.showScreen(UI_SCREENS.CREDITS,{endingId:'ENDING_B',subtitle:'THE GOD KING HAS FALLEN — DEAD RECKONING AWAITS IN THE STORE',});
 });
 return;
 }

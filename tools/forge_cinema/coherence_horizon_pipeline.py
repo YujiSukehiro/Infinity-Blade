@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade v47 — Empirical Veo 3.1 Hallucination-Onset Profiler &
+Ebbsworn v47 — Empirical Veo 3.1 Hallucination-Onset Profiler &
 Pre-Horizon Relative-Anchor Story Relay Pipeline (`tools/forge_cinema/coherence_horizon_pipeline.py`)
 
 Owner: @poc-verifier

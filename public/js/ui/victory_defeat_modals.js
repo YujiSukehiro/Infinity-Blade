@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0-v1.4) — Screens 06-08: Victory Summary, Defeat Modal,
+ * Ebbsworn — Screens 06-08: Victory Summary, Defeat Modal,
  * Generational Bloodline Card & Diegetic 3D Throne Room Choice
  * Canonical Spec: docs/research/05_visuals_ui_audio_and_references.md (Sec 3.6)
  *

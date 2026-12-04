@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Surgical HuggingFace Hub Cache Cleanup for Infinity Blade v47.
+Surgical HuggingFace Hub Cache Cleanup for Ebbsworn v47.
 Purges ONLY explicitly deprecated/unused LLMs and superseded v1 models + their
 unshared xet/hub blobs while strictly protecting all active 3D, image, motion,
 audio, and QA critic models.

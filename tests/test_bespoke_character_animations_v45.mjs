@@ -282,10 +282,10 @@ test('2. 8 Distinct Titan Martial Archetypes & Pairwise Non-Identical Per-Charac
     ['titan_10', 'titan_11'], // armored_paladin: Cerulean Phalanx vs Crimson Reaver
     ['titan_06', 'titan_21'], // bandit_scout: Skirmisher Rogue vs Kuero Blademaster
     ['titan_08', 'titan_17'], // hollow_warden: Archarin vs Dark Knight
-    ['titan_15', 'titan_25'], // thornfolk_warchief: Marrow Fiend Stalker vs Gortoel Behemoth
+    ['titan_15', 'titan_25'], // thornfolk_warchief: Ballast-Bearer Stalker vs Gortoel Behemoth
     ['titan_18', 'titan_23'], // the_foreman: Ealoseum Sovereign vs Executioner Monster
     ['titan_09', 'titan_28'], // sentinel_prime: Horned Brute vs Zero Mech
-    ['titan_26', 'titan_27'], // stone_sentinel: Iron Golem vs Plated Golem
+    ['titan_26', 'titan_27'], // stone_sentinel: Lamp-Engine vs Buoy-Walker
   ];
   for (const [idA, idB] of sameSlugPairs) {
     const a = metricsById[idA];

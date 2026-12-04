@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade v46 — Apple GPU Metal + Three.js 0.187.0 PBR Cinema Cutscene Studio
+Ebbsworn v46 — Apple GPU Metal + Three.js 0.187.0 PBR Cinema Cutscene Studio
 (`tools/forge_cinema/render_cinema_cutscenes.py`)
 
 Renders all 18 canonical story cutscenes (`SCENE_01_PROLOGUE_INTRO` .. `SCENE_08C_EARTH_MOON_HOLOGRAM`)
@@ -379,7 +379,7 @@ def build_showcase_sheets(
 
     draw.text(
         (16, 12),
-        "INFINITY BLADE v46 — APPLE GPU METAL + THREE.JS PBR STORY-CHOREOGRAPHED CINEMA CUTSCENES (18/18 FILMS • 30 FPS)",
+        "DEAD RECKONING v46 — APPLE GPU METAL + THREE.JS PBR STORY-CHOREOGRAPHED CINEMA CUTSCENES (18/18 FILMS • 30 FPS)",
         fill=(242, 210, 128),
         font=font_hdr,
     )
@@ -433,7 +433,7 @@ def build_showcase_sheets(
     bdraw = ImageDraw.Draw(bsheet)
     bdraw.text(
         (16, 14),
-        "INFINITY BLADE v46 — 3-BEAT VISUAL STORYTELLING PROGRESSION AUDIT (START -> MIDDLE -> CLIMAX)",
+        "DEAD RECKONING v46 — 3-BEAT VISUAL STORYTELLING PROGRESSION AUDIT (START -> MIDDLE -> CLIMAX)",
         fill=(242, 210, 128),
         font=font_hdr,
     )

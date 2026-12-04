@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0–v1.4) — Native Zero-Cost MOSS-Zeta Style Real-Time `1.0x`
+ * Ebbsworn — Native Zero-Cost MOSS-Zeta Style Real-Time `1.0x`
  * Dual-Loop Game-Testing Harness (`public/js/qa/moss_zeta_realtime_harness.js`)
  *
  * Implements OpenMOSS MOSS-Zeta's asynchronous real-time game-agent architecture in

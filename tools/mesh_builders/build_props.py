@@ -275,7 +275,7 @@ def build_upgraded_obelisk() -> ba.MultiMaterialSceneBuilder:
                 rune_parts.append(
                     ba.box_part([0.012, 0.064, 0.012], [sgn_x * 0.145, ry, z_surf], rot_z=sgn_x * (0.48 if ri % 2 == 0 else -0.48))
                 )
-    # 4 Stepped Golden Corner Acroteria Spires framing the open top Infinity Blade slot!
+    # 4 Stepped Golden Corner Acroteria Spires framing the open top Ebbsworn slot!
     corner_spires = []
     for sx in (-0.22, 0.22):
         for sz in (-0.14, 0.14):

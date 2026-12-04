@@ -1,4 +1,4 @@
-# Infinity Blade — 12-Hour Overnight Swarm Quality Benchmark Rubric & Escalation Charter
+# Ebbsworn — 12-Hour Overnight Swarm Quality Benchmark Rubric & Escalation Charter
 
 ## 0. Hard Guardrails (Enforced Every Cycle `01..24`)
 1. **$0 Cost Rule**: Strictly free/open-source local models, tools, and procedural/B-Rep/AI pipelines (`$0.00` spend).
@@ -12,7 +12,7 @@
    - Every iteration works on `feat/iter-XX-<slug>` branched from `main`.
    - **NEVER merge into `main` without ALL 3 gates passing**:
      1. Full automated test suite (`node --test tests/*.mjs` — `63+` tests, `0` failures),
-     2. Side-by-side visual comparison (`read_file`) against Gold Reference Benchmark Plates (`docs/reference_standards/`) and 2010 *Infinity Blade* captures,
+     2. Side-by-side visual comparison (`read_file`) against Gold Reference Benchmark Plates (`docs/reference_standards/`) and 2010 *Ebbsworn* captures,
      3. Full, non-partial Stage `1 -> 22` live WebGL2 `HumanPlaytestBot` playthrough (`http://127.0.0.1:8090/?bot=human&fresh=1`) at realistic human reaction speeds (`Err: 0`, `0` console/page errors, `0` HTTP `>=400`).
 4. **Crash-Free Rule**: Never invoke `/opt/homebrew/bin/blender` CLI (`SIGSEGV 139`). Use `FreeCAD 1.1.4` (`freecadcmd`), `Three.js 0.187.0`, Python `trimesh`/`scipy`/`numba`/`pygltflib`, local MLX / PyTorch MPS models (`TRELLIS.2-4B`, `DetailGen3D`, `Make-It-Animatable`, `HY-Motion-1.0`, `Kimodo-SOMA-SEED-v1.1`, `MoCapAnythingV2`, `FLUX.2-klein-4B`, `Kokoro-82M` / `Qwen3-TTS` / XTTS), and Antigravity's `image-generator` & `browser` subagents.
 
@@ -61,9 +61,9 @@
   2. Secret Negative Bloodline (`-1`) if defeated in Prologue -> `RESTART CASTLE`,
   3. `"20 YEARS LATER — BLOODLINE X"` generational transition & Siris's vow at Citadel Gate (`NODE_01`),
   4. All Upper Castle & Dungeon forks, 3D chests/gold/potions/keys,
-  5. Dungeon Infinity Blade Obelisk (`NODE_13`) -> 3 Deathless Soul Cells (`Kuero`, `Gortoel`, `Ealoseum` intros & duels),
-  6. Throne Room (`NODE_11`): Raidriar taunt -> Phase 1 duel -> `<= 33% HP` Disarm Cutscene -> Diegetic 3D Choice (**Ending A**: Tap Raidriar `"Join Me"` vs **Ending B**: Tap Fallen Sword -> Phase 2 duel -> Raidriar execution -> `BEACONS` planetary hologram -> Credits -> Store Infinity Blade unlock),
-  7. Rebirth Chamber (`NODE_18`): Infinity Blade pedestal unlock -> `Zero Mech` reveal & duel -> Zero-Heal `Archarin` reveal & duel -> Ancestor lineage twist -> **Ending C** `EARTH_MOON` shattered moon hologram -> New Game+ vs Continue Cycle,
+  5. Dungeon Ebbsworn Obelisk (`NODE_13`) -> 3 Deathless Soul Cells (`Kuero`, `Gortoel`, `Ealoseum` intros & duels),
+  6. Throne Room (`NODE_11`): Raidriar taunt -> Phase 1 duel -> `<= 33% HP` Disarm Cutscene -> Diegetic 3D Choice (**Ending A**: Tap Raidriar `"Join Me"` vs **Ending B**: Tap Fallen Sword -> Phase 2 duel -> Raidriar execution -> `BEACONS` planetary hologram -> Credits -> Store Dead Reckoning unlock),
+  7. Rebirth Chamber (`NODE_18`): Dead Reckoning pedestal unlock -> `Zero Mech` reveal & duel -> Zero-Heal `Archarin` reveal & duel -> Ancestor lineage twist -> **Ending C** `EARTH_MOON` shattered moon hologram -> New Game+ vs Continue Cycle,
   8. `v1.2` Survivor Arena waves & `v1.3` 1v1 Play-as-Titan Arena PvP.
 
 ---

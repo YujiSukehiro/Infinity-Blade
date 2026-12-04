@@ -1,5 +1,5 @@
 /**
- * Infinity Blade v46 — Apple Metal + Three.js PBR Story-Choreographed Cinema Cutscenes & Zero-Lag CutscenePlayer Suite
+ * Ebbsworn v46 — Apple Metal + Three.js PBR Story-Choreographed Cinema Cutscenes & Zero-Lag CutscenePlayer Suite
  * (`tests/test_cinema_cutscenes_v45.mjs`)
  * Exclusive Owner: @metal-cinema
  */

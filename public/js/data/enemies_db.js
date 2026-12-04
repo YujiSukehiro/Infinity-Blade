@@ -1,5 +1,5 @@
 /**
- * Infinity Blade I (2010, v1.0–v1.4) — Complete 28-Titan & Boss Database
+ * Ebbsworn — Complete 28-Titan & Boss Database
  * Exclusive Owner: @enemies-bosses
  * Pure ES2024 module (zero external dependencies; browser WebGL2 + Node test compatible).
  */
@@ -142,7 +142,7 @@ export const RIG_CLASSES = Object.freeze({
 export const BLOODLINE_PALETTE_TIERS = Object.freeze([
   {
     tier: 1,
-    name: 'Weathered',
+    name: 'Washed Up',
     minBloodline: 1,
     maxBloodline: 1,
     primaryMetalHex: '#6E6A63',
@@ -158,7 +158,7 @@ export const BLOODLINE_PALETTE_TIERS = Object.freeze([
   },
   {
     tier: 2,
-    name: 'Tempered',
+    name: 'Salted',
     minBloodline: 2,
     maxBloodline: 3,
     primaryMetalHex: '#8F969E',
@@ -174,7 +174,7 @@ export const BLOODLINE_PALETTE_TIERS = Object.freeze([
   },
   {
     tier: 3,
-    name: 'OrnateGilded',
+    name: 'Glassed',
     minBloodline: 4,
     maxBloodline: 6,
     primaryMetalHex: '#3D434D',
@@ -190,7 +190,7 @@ export const BLOODLINE_PALETTE_TIERS = Object.freeze([
   },
   {
     tier: 4,
-    name: 'ObsidianApex',
+    name: 'Lit',
     minBloodline: 7,
     maxBloodline: 9999,
     primaryMetalHex: '#1B1D24',
@@ -207,21 +207,24 @@ export const BLOODLINE_PALETTE_TIERS = Object.freeze([
 ]);
 
 export const PROCEDURAL_TITAN_NAMES = Object.freeze({
+  // Skerrant given names (the wreckers' cant: short, hard, wet; stress on the first syllable).
   personalNames: [
-    'Terak', 'Vaelor', 'Kragos', 'Morvex', 'Draven', 'Zorath', 'Kaelen', 'Gormak',
-    'Thalos', 'Vorin', 'Sarkon', 'Malakor', 'Baelor', 'Rathos', 'Ulric', 'Drogath',
-    'Xandor', 'Valen', 'Korvus', 'Torak', 'Mordec', 'Galdor', 'Syrax', 'Vorgath',
-    'Terrovax', 'Malkor', 'Vengar', 'Xylos', 'Korbane', 'Vorak', 'Dregan', 'Sarvik',
+    'Hesk', 'Dunnock', 'Aske', 'Vorrel', 'Thamm', 'Skaila', 'Orrin', 'Brask',
+    'Lumme', 'Keddra', 'Varn', 'Tolme', 'Drell', 'Skerr', 'Harrow', 'Veth',
+    'Lorrim', 'Tasket', 'Drummel', 'Skove', 'Thessa', 'Garrin', 'Olm', 'Vasket',
+    'Reddick', 'Thol', 'Kessa', 'Durn', 'Skallo', 'Merrow', 'Halm', 'Vey',
   ],
+  // Role prefixes: what the Stack has done to them.
   prefixes: [
-    'Feral', 'Iron', 'Plated', 'Horned', 'Marrow', 'Dark', 'Brutal',
-    'Rusted', 'Gilded', 'Crimson', 'Obsidian', 'Frozen', 'Infernal', 'Venomous',
+    'Rust', 'Salt', 'Tar', 'Brine', 'Kelp', 'Tallow', 'Shingle',
+    'Bilge', 'Barnacle', 'Chain', 'Fog', 'Wrack', 'Pitch', 'Verdigris',
   ],
+  // Every wrecker is tied to a ship they stripped (the eight canon wrecks, twice over).
   epithets: [
-    'the Undying', 'the Unbroken', 'the Soulless', 'the Butcher',
-    'the Sentinel', 'the Oathbreaker', 'the Risen', 'the Devourer',
-    'the Executioner', 'the Warden', 'the Blademaster', 'the Impaler',
-    'Guard of Lantimor', 'Hound of Raidriar', 'the Hollow', 'the Forsaken',
+    'of the Patient Wren', 'of the Maud Ellory', 'of the Brightwater', 'of the Constant Anne',
+    'of the Halcyon Debt', 'of the Iron Margaret', 'of the Cormorant', 'of the Small Mercy',
+    'off the Patient Wren', 'off the Maud Ellory', 'off the Brightwater', 'off the Constant Anne',
+    'off the Halcyon Debt', 'off the Iron Margaret', 'off the Cormorant', 'off the Small Mercy',
   ],
 });
 
@@ -360,7 +363,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_01',
     index: 1,
-    name: 'Hedge Knight',
+    name: 'Shingle-Picker',
     patch: 'v1.0',
     rigClass: 'RIG_A_KNIGHT',
     scale: 1.00,
@@ -408,7 +411,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_02',
     index: 2,
-    name: 'Assassin',
+    name: 'Gaffman',
     patch: 'v1.0',
     rigClass: 'RIG_A_KNIGHT',
     scale: 1.00,
@@ -456,7 +459,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_03',
     index: 3,
-    name: 'Cavalier',
+    name: 'Prize-Master',
     patch: 'v1.2',
     rigClass: 'RIG_A_KNIGHT',
     scale: 1.02,
@@ -504,7 +507,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_04',
     index: 4,
-    name: 'Iron Guard',
+    name: 'Chainwarden',
     patch: 'v1.2',
     rigClass: 'RIG_A_KNIGHT',
     scale: 1.04,
@@ -552,7 +555,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_05',
     index: 5,
-    name: 'Knight Templar',
+    name: 'Lantern-Jack',
     patch: 'v1.2',
     rigClass: 'RIG_A_KNIGHT',
     scale: 1.02,
@@ -600,7 +603,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_06',
     index: 6,
-    name: 'Rogue Knight',
+    name: 'Pressed Hand',
     patch: 'v1.2',
     rigClass: 'RIG_A_KNIGHT',
     scale: 1.00,
@@ -648,7 +651,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_07',
     index: 7,
-    name: 'Raidriar, The God King',
+    name: 'The Keeper of the False Light',
     patch: 'v1.0',
     rigClass: 'RIG_A_KNIGHT',
     scale: 1.08,
@@ -704,7 +707,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_08',
     index: 8,
-    name: 'Archarin',
+    name: 'Mistress Evenlode, the Cantor',
     patch: 'v1.2',
     rigClass: 'RIG_A_KNIGHT',
     scale: 1.00,
@@ -758,7 +761,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_09',
     index: 9,
-    name: 'Horned Guardian',
+    name: 'Figurehead-Bearer',
     patch: 'v1.0',
     rigClass: 'RIG_B_BRUTE',
     scale: 1.30,
@@ -806,7 +809,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_10',
     index: 10,
-    name: 'Storm Paladin',
+    name: 'Corposant Brute',
     patch: 'v1.0',
     rigClass: 'RIG_B_BRUTE',
     scale: 1.32,
@@ -854,7 +857,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_11',
     index: 11,
-    name: 'Inferno Paladin',
+    name: 'Flare Brute',
     patch: 'v1.0',
     rigClass: 'RIG_B_BRUTE',
     scale: 1.32,
@@ -902,7 +905,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_12',
     index: 12,
-    name: 'Frozen Paladin',
+    name: 'Rime Brute',
     patch: 'v1.0',
     rigClass: 'RIG_B_BRUTE',
     scale: 1.32,
@@ -950,7 +953,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_13',
     index: 13,
-    name: 'Venom Paladin',
+    name: 'Verdigris Brute',
     patch: 'v1.0',
     rigClass: 'RIG_B_BRUTE',
     scale: 1.32,
@@ -998,7 +1001,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_14',
     index: 14,
-    name: 'Brute',
+    name: 'Stevedore',
     patch: 'v1.0',
     rigClass: 'RIG_B_BRUTE',
     scale: 1.35,
@@ -1046,7 +1049,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_15',
     index: 15,
-    name: 'Marrow Fiend',
+    name: 'Ballast-Bearer',
     patch: 'v1.1',
     rigClass: 'RIG_B_BRUTE',
     scale: 1.34,
@@ -1094,7 +1097,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_16',
     index: 16,
-    name: 'Rookbane',
+    name: 'Hatchwarden',
     patch: 'v1.4',
     rigClass: 'RIG_B_BRUTE',
     scale: 1.36,
@@ -1142,7 +1145,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_17',
     index: 17,
-    name: 'The Dark Knight',
+    name: 'Brannoch Tole, the Shingle Reeve',
     patch: 'v1.0',
     rigClass: 'RIG_B_BRUTE',
     scale: 1.38,
@@ -1191,7 +1194,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_18',
     index: 18,
-    name: 'Ealoseum',
+    name: 'The Briner',
     patch: 'v1.2',
     rigClass: 'RIG_B_BRUTE',
     scale: 1.40,
@@ -1246,7 +1249,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_19',
     index: 19,
-    name: 'Wood Jester',
+    name: 'Rigger',
     patch: 'v1.2',
     rigClass: 'RIG_C_DUAL',
     scale: 1.22,
@@ -1294,7 +1297,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_20',
     index: 20,
-    name: 'Plated Sorok',
+    name: 'Flenser',
     patch: 'v1.2',
     rigClass: 'RIG_C_DUAL',
     scale: 1.26,
@@ -1342,7 +1345,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_21',
     index: 21,
-    name: 'Kuero',
+    name: 'Isaude Pell, the Tallywife',
     patch: 'v1.2',
     rigClass: 'RIG_C_DUAL',
     scale: 1.12,
@@ -1395,7 +1398,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_22',
     index: 22,
-    name: 'Feral Troll',
+    name: 'Tide-Ox',
     patch: 'v1.0',
     rigClass: 'RIG_D_GIANT',
     scale: 2.05,
@@ -1444,7 +1447,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_23',
     index: 23,
-    name: 'Executioner',
+    name: 'Mastbreaker',
     patch: 'v1.0',
     rigClass: 'RIG_D_GIANT',
     scale: 2.00,
@@ -1498,7 +1501,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_24',
     index: 24,
-    name: 'Warden',
+    name: 'Dredger',
     patch: 'v1.2',
     rigClass: 'RIG_D_GIANT',
     scale: 2.10,
@@ -1548,7 +1551,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_25',
     index: 25,
-    name: 'Gortoel',
+    name: 'Hob Capstan, the Windlass',
     patch: 'v1.2',
     rigClass: 'RIG_D_GIANT',
     scale: 2.20,
@@ -1603,7 +1606,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_26',
     index: 26,
-    name: 'Iron Golem',
+    name: 'Lamp-Engine',
     patch: 'v1.0',
     rigClass: 'RIG_E_MECH',
     scale: 1.90,
@@ -1656,7 +1659,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_27',
     index: 27,
-    name: 'Plated Golem',
+    name: 'Buoy-Walker',
     patch: 'v1.0',
     rigClass: 'RIG_E_MECH',
     scale: 1.95,
@@ -1708,7 +1711,7 @@ export const TITANS_DB = Object.freeze([
   {
     id: 'titan_28',
     index: 28,
-    name: 'Zero Mech',
+    name: 'Fathom Nine, the Bellman',
     patch: 'v1.2',
     rigClass: 'RIG_E_MECH',
     scale: 2.15,
@@ -1781,7 +1784,7 @@ export const ARENA_MULTIPLAYER_TITANS = Object.freeze([
   {
     tier: 1,
     titanId: 'titan_09',
-    name: 'Horned Guardian',
+    name: 'Figurehead-Bearer',
     rigClass: 'RIG_B_BRUTE',
     unlockCostGold: 0,
     statAttackBonus: 25,
@@ -1796,7 +1799,7 @@ export const ARENA_MULTIPLAYER_TITANS = Object.freeze([
   {
     tier: 2,
     titanId: 'titan_22',
-    name: 'Feral Troll',
+    name: 'Tide-Ox',
     rigClass: 'RIG_D_GIANT',
     unlockCostGold: 5000,
     statAttackBonus: 35,
@@ -1811,7 +1814,7 @@ export const ARENA_MULTIPLAYER_TITANS = Object.freeze([
   {
     tier: 3,
     titanId: 'titan_26',
-    name: 'Iron Golem',
+    name: 'Lamp-Engine',
     rigClass: 'RIG_E_MECH',
     unlockCostGold: 15000,
     statAttackBonus: 50,
@@ -1826,7 +1829,7 @@ export const ARENA_MULTIPLAYER_TITANS = Object.freeze([
   {
     tier: 4,
     titanId: 'titan_02',
-    name: 'Assassin',
+    name: 'Gaffman',
     rigClass: 'RIG_A_KNIGHT',
     unlockCostGold: 35000,
     statAttackBonus: 40,
@@ -1841,7 +1844,7 @@ export const ARENA_MULTIPLAYER_TITANS = Object.freeze([
   {
     tier: 5,
     titanId: 'titan_04',
-    name: 'Iron Guard',
+    name: 'Chainwarden',
     rigClass: 'RIG_A_KNIGHT',
     unlockCostGold: 75000,
     statAttackBonus: 50,
@@ -1856,7 +1859,7 @@ export const ARENA_MULTIPLAYER_TITANS = Object.freeze([
   {
     tier: 6,
     titanId: 'titan_07',
-    name: 'The God King',
+    name: 'The Keeper',
     rigClass: 'RIG_A_KNIGHT',
     unlockCostGold: 150000,
     statAttackBonus: 60,
@@ -1926,17 +1929,17 @@ export function generateTitanDisplayName(titanOrId, { seed = 1, bloodline = 1, n
   if (titan.isBoss) {
     return titan.name;
   }
-  // Bloodline 1 Bridge Fight #1 canonically introduces "Horned Guardian" or Pangean name
+  // Bloodline 1 Bridge Fight #1 canonically introduces "Figurehead-Bearer" or Pangean name
   const combinedSeed = hashStringSeed(`${titan.id}:${bloodline}:${nodeId}:${seed}`);
   const rng = createSeededRng(combinedSeed);
   const { personalNames, prefixes, epithets } = PROCEDURAL_TITAN_NAMES;
   const personal = personalNames[Math.floor(rng() * personalNames.length)];
   if (rng() < 0.65) {
     const epithet = epithets[Math.floor(rng() * epithets.length)];
-    return `${personal}, ${epithet}`;
+    return `${titan.name} ${personal} ${epithet}`;
   }
   const prefix = prefixes[Math.floor(rng() * prefixes.length)];
-  return `${personal} — ${prefix} ${titan.name}`;
+  return `${prefix} ${titan.name} ${personal}`;
 }
 
 /**
@@ -1945,10 +1948,10 @@ export function generateTitanDisplayName(titanOrId, { seed = 1, bloodline = 1, n
 export function getSpawnPoolForNode(nodeId, { bloodline = 1, ngPlusCycle = 0 } = {}) {
   if (nodeId === 'NODE_00') return [TITANS_BY_ID.titan_17];
   if (nodeId === 'NODE_01' && bloodline === 1 && ngPlusCycle === 0) {
-    return [TITANS_BY_ID.titan_09]; // Fixed Level 1 Horned Guardian on BL1 Bridge
+    return [TITANS_BY_ID.titan_09]; // Fixed Level 1 Figurehead-Bearer on BL1 Bridge
   }
   if (nodeId === 'NODE_10') return [TITANS_BY_ID.titan_17]; // Pre-Throne Dark Knight
-  if (nodeId === 'NODE_11') return [TITANS_BY_ID.titan_07]; // Raidriar, The God King
+  if (nodeId === 'NODE_11') return [TITANS_BY_ID.titan_07]; // The Keeper of the False Light
   if (nodeId === 'NODE_15') return [TITANS_BY_ID.titan_21]; // Kuero
   if (nodeId === 'NODE_16') return [TITANS_BY_ID.titan_25]; // Gortoel
   if (nodeId === 'NODE_17') return [TITANS_BY_ID.titan_18]; // Ealoseum
@@ -1958,7 +1961,7 @@ export function getSpawnPoolForNode(nodeId, { bloodline = 1, ngPlusCycle = 0 } =
   const matching = TITANS_DB.filter(
     (t) => !t.isBoss && t.spawnNodes.includes(nodeId)
   );
-  // Marrow Fiend & Rookbane & Dual-Wielders unlock cleanly from BL2+ (while still available in full roster)
+  // Ballast-Bearer & Hatchwarden & Dual-Wielders unlock cleanly from BL2+ (while still available in full roster)
   if (bloodline === 1 && ngPlusCycle === 0) {
     const bl1Pool = matching.filter((t) => t.patch === 'v1.0');
     if (bl1Pool.length > 0) return bl1Pool;
@@ -2052,7 +2055,7 @@ export function computeEnemyStats(titanOrId, {
     };
   }
 
-  // 2. Raidriar, The God King (`titan_07`) Milestone Scaling
+  // 2. The Keeper of the False Light (`titan_07`) Milestone Scaling
   if (titan.id === 'titan_07') {
     const killMilestone = Math.max(1, (godKingKills || 0) + 1 + (ngPlusCycle || 0));
     const gkLevel = level ?? (50 * killMilestone);

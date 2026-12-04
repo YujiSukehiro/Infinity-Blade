@@ -858,7 +858,7 @@ def build_mech_exo_armor_kit(
 ) -> Dict:
     """
     Sculpts & skins the full Deathless Cybernetic Exo-Armor Suite onto *Zero Mech* (`titan_28.glb`,
-    silver-white + `#00E5FF` cyan Aegis glow) and *Horned Guardian / Dark Mech* (`titan_09.glb`, forged obsidian +
+    silver-white + `#00E5FF` cyan Aegis glow) and *Figurehead-Bearer / Dark Mech* (`titan_09.glb`, forged obsidian +
     `#FF1744` crimson Aegis glow) per `#184` & Cycle 39 `#91`:
       1. Tucks raw exposed human nose, ears, and bare 5-toed feet cleanly inside the armor shells.
       2. **Angular Deathless Cybernetic Exo-Visor Helm** (`head` bone) w/ glowing cyan/crimson T-optics & sagittal reactor crest.
@@ -1245,7 +1245,7 @@ def build_mech_exo_armor_kit(
 
 # ==============================================================================
 # Cycle 06 & Cycle 07 (`#191` / `#199`): Full 28-Titan Roster Bespoke Helms,
-# Medieval Minotaur Horned Guardian, Knight Visors & Ancient Castle Constructs
+# Medieval Minotaur Figurehead-Bearer, Knight Visors & Ancient Castle Constructs
 # ==============================================================================
 
 BOSS_KIT_SWATCHES: Dict[str, Dict] = {
@@ -1255,7 +1255,7 @@ BOSS_KIT_SWATCHES: Dict[str, Dict] = {
     "titan_03": dict(plate=[0.62, 0.48, 0.22], plate_mr=[0.96, 0.24, 0.88], metal=[0.07, 0.08, 0.10], metal_mr=[0.92, 0.36, 0.82], glow=[0.58, 0.09, 0.11], glow_mr=[0.88, 0.80, 0.04], emi_hex=None),
     "titan_05": dict(plate=[0.38, 0.40, 0.44], plate_mr=[0.96, 0.30, 0.86], metal=[0.64, 0.50, 0.20], metal_mr=[0.94, 0.26, 0.88], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
     "titan_06": dict(plate=[0.15, 0.16, 0.20], plate_mr=[0.92, 0.38, 0.82], metal=[0.24, 0.17, 0.12], metal_mr=[0.86, 0.78, 0.08], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
-    # Cycle 07 `#199` Critical Lore Fix: `titan_09` = Level 1 Medieval Minotaur-Horned Guardian (`emi_hex=None` -> 0 sci-fi glow!)
+    # Cycle 07 `#199` Critical Lore Fix: `titan_09` = Level 1 Medieval Minotaur-Figurehead-Bearer (`emi_hex=None` -> 0 sci-fi glow!)
     "titan_09": dict(plate=[0.24, 0.23, 0.22], plate_mr=[0.94, 0.42, 0.84], metal=[0.48, 0.38, 0.22], metal_mr=[0.90, 0.44, 0.52], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
     # Cycle 09 & 10 `#217`/`#226`: Monster & Mini-Boss Signature Sculpts (`#14..16`, `#19..20`, `#22`, `#24`)
     "titan_14": dict(plate=[0.22, 0.23, 0.26], plate_mr=[0.94, 0.38, 0.86], metal=[0.54, 0.41, 0.21], metal_mr=[0.90, 0.36, 0.82], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
@@ -1619,7 +1619,7 @@ def build_boss_silhouette_kit(
             )
 
     if titan_id == "titan_01":
-        # Hedge Knight: Real sculpted `ashen_knight` medieval barbute helm accented with twin upward-swept iron temple horns!
+        # Shingle-Picker: Real sculpted `ashen_knight` medieval barbute helm accented with twin upward-swept iron temple horns!
         for sx in (-1.0, 1.0):
             p_hb = np.array([hx + sx * rx_h * 0.72, hy0 + 0.70 * hh, hz + 0.01 * hs], dtype=np.float64)
             add_curved_horn(
@@ -1711,7 +1711,7 @@ def build_boss_silhouette_kit(
         )
 
     elif titan_id == "titan_05":
-        # Knight Templar: Real sculpted `armored_paladin` Crusader helm + gilded crown diadem circlet!
+        # Lantern-Jack: Real sculpted `armored_paladin` Crusader helm + gilded crown diadem circlet!
         crn_rings = [
             np.array([[hx + ct * rx_h * 1.04, hy0 + yf_t * hh, hz + st * rz_h * 1.04] for ct, st in oct12], dtype=np.float64)
             for yf_t in (0.64, 0.74)
@@ -1719,11 +1719,11 @@ def build_boss_silhouette_kit(
         _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, crn_rings, uv_metal, j_hd, w_hd1, cap_bottom=False, cap_top=False)
 
     elif titan_id == "titan_06":
-        # Rogue Knight: Real sculpted `bandit_scout` masked hood + sleek blackened spaulders!
+        # Pressed Hand: Real sculpted `bandit_scout` masked hood + sleek blackened spaulders!
         add_shoulder_pauldrons(uv_plate, spike_uv=None)
 
     elif titan_id == "titan_09":
-        # Horned Guardian [MINI]: Real sculpted `goblin_warrior` fierce head + Massive 12-gon Curved Minotaur Bull Great-Horns!
+        # Figurehead-Bearer [MINI]: Real sculpted `goblin_warrior` fierce head + Massive 12-gon Curved Minotaur Bull Great-Horns!
         for sx in (-1.0, 1.0):
             p_socket = np.array([hx + sx * rx_h * 0.78, hy0 + 0.74 * hh, hz + 0.01 * hs], dtype=np.float64)
             _append_lofted_rings(
@@ -1789,7 +1789,7 @@ def build_boss_silhouette_kit(
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
 
     elif titan_id == "titan_15":
-        # Marrow Fiend [MINI]: Real stag-horned `thornfolk_warchief` + Wyvern-Skull Trophy Pauldrons & Ossified Rib Harness!
+        # Ballast-Bearer [MINI]: Real stag-horned `thornfolk_warchief` + Wyvern-Skull Trophy Pauldrons & Ossified Rib Harness!
         sp3_s = get_slot("spine_03", sp2_slot)
         for side, sx in (("l", 1.0), ("r", -1.0)):
             ua_nm = f"upperarm_{side}"
@@ -1848,7 +1848,7 @@ def build_boss_silhouette_kit(
                 )
 
     elif titan_id == "titan_16":
-        # Rookbane [MINI]: Real `skeletal_warrior` skull + Jagged 7-Spike Necrotic Iron Crown + Pauldrons + Tassets!
+        # Hatchwarden [MINI]: Real `skeletal_warrior` skull + Jagged 7-Spike Necrotic Iron Crown + Pauldrons + Tassets!
         crn_prof = [
             (0.58, 1.06, 1.04, 1.08),
             (0.76, 1.12, 1.10, 1.14),
@@ -1906,7 +1906,7 @@ def build_boss_silhouette_kit(
                 )
 
     elif titan_id == "titan_19":
-        # Wood Jester: Real `raider_queen` sculpted face + Twin 12-gon Swept Jester Crest Horns w/ Flush Brass Bells + Dagged Collar!
+        # Rigger: Real `raider_queen` sculpted face + Twin 12-gon Swept Jester Crest Horns w/ Flush Brass Bells + Dagged Collar!
         for sx in (-1.0, 1.0):
             p_jb = np.array([hx + sx * rx_h * 0.50, hy0 + 0.84 * hh, hz], dtype=np.float64)
             j_dirs = [[sx * 0.30, 0.93, -0.22], [sx * 0.40, 0.62, -0.67], [sx * 0.32, -0.22, -0.92], [sx * 0.14, -0.88, -0.45]]
@@ -1941,7 +1941,7 @@ def build_boss_silhouette_kit(
             )
 
     elif titan_id == "titan_20":
-        # Plated Sorok: Real `lizardman_warrior` head + Serrated Bronze-Scale Dorsal Crest + Spiked Forearm Plates!
+        # Flenser: Real `lizardman_warrior` head + Serrated Bronze-Scale Dorsal Crest + Spiked Forearm Plates!
         for idx_sc, (zf_s, h_s, tilt_s) in enumerate(((0.45, 0.16, 0.25), (0.05, 0.22, -0.10), (-0.38, 0.20, -0.45), (-0.75, 0.15, -0.72))):
             u_sc = np.array([0.0, 1.0, tilt_s], dtype=np.float64)
             u_sc /= np.linalg.norm(u_sc)
@@ -1998,7 +1998,7 @@ def build_boss_silhouette_kit(
                 )
 
     elif titan_id == "titan_22":
-        # Feral Troll [MINI]: Real `orc_warrior` head + 12-gon Boar Tusks + Broken Iron Wrist Manacles/Chains + Pauldrons!
+        # Tide-Ox [MINI]: Real `orc_warrior` head + 12-gon Boar Tusks + Broken Iron Wrist Manacles/Chains + Pauldrons!
         for sx in (-1.0, 1.0):
             p_bt = np.array([hx + sx * rx_h * 0.64, hy0 + 0.16 * hh, hz + rz_h * 0.76], dtype=np.float64)
             add_curved_horn(
@@ -2194,7 +2194,7 @@ def build_boss_silhouette_kit(
                 )
 
     elif titan_id in ("titan_26", "titan_27"):
-        # Iron Golem (`titan_26`) & Plated Golem (`titan_27`): Real `stone_sentinel` rune-golem head + Crown Battlements + Furnace Core!
+        # Lamp-Engine (`titan_26`) & Buoy-Walker (`titan_27`): Real `stone_sentinel` rune-golem head + Crown Battlements + Furnace Core!
         crn_26 = [
             np.array([[hx + ct * rx_h * 1.04, hy0 + yf_g * hh, hz + st * rz_h * 1.04] for ct, st in oct12], dtype=np.float64)
             for yf_g in (0.76, 0.88)
@@ -6819,7 +6819,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         (2.12, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # 13. `Super_Activation` (`1.55s` Power Gather Crouch -> Chest-Open Skyward Infinity Blade Roar!)
+    # 13. `Super_Activation` (`1.55s` Power Gather Crouch -> Chest-Open Skyward Dead Reckoning Roar!)
     dR_sa_gather, dp_sa_gather = make_combat_action_pose(
         dp_offset_185=[0.0, -0.20, -0.04],
         ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.24],
@@ -7923,7 +7923,7 @@ def synthesize_v5_diegetic_clips_for_slug(
 
     # ==========================================================================
     # Cycle 14 `#261` Item 1.2: `Raidriar_Blade_Skyward` (`1.80s` Loopable Challenge Hold — `gold_04` Bullseye!)
-    # Raidriar holds the cyan-glowing Infinity Blade (`wpn_43`) high aloft (`+48.0°` above horizontal,
+    # Raidriar holds the cyan-glowing Dead Reckoning (`wpn_43`) high aloft (`+48.0°` above horizontal,
     # `wpn_rel_sp3_185 = [-0.46, +0.30, +0.16]`) with the broad rune-etched flat turned directly toward `-Z`
     # (`|x_edge · [0,0,1]| = 0.105 < 0.35`, broad face gleaming straight toward the Throne approach camera!).
     # ==========================================================================
@@ -8743,7 +8743,7 @@ def build_single_forge_character_glb(
     #     Cybernetic Exo-Visor Helm, Twin Shoulder Capacitor/Vent Pods & Segmented Hydraulic Sabaton Boots!
     is_raidriar = (titan_id == "titan_07" and "head" in dst_bind["name_to_idx"])
     is_zeromech = (titan_id == "titan_28" and "spine_01" in dst_bind["name_to_idx"])
-    # v47 Cleanup: Disabled obsolete sci-fi `is_darkmech` (`build_mech_exo_armor_kit`) on medieval `titan_09` Horned Guardian!
+    # v47 Cleanup: Disabled obsolete sci-fi `is_darkmech` (`build_mech_exo_armor_kit`) on medieval `titan_09` Figurehead-Bearer!
     is_darkmech = False
     custom_boss_swatch: Optional[Tuple[int, int, Dict]] = None
     swatch_64_rc: Optional[Tuple[int, int]] = None
@@ -9457,7 +9457,7 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     )
 
     # Load `siris_arm_01` (Starter Loadout `hlm_01 + shd_01 + wpn_01` matching `final_step_419.png`!)
-    # AND `siris_arm_06` (Hero Loadout `hlm_08 + shd_17 + wpn_43` The Infinity Blade!)
+    # AND `siris_arm_06` (Hero Loadout `hlm_08 + shd_17 + wpn_43` Dead Reckoning!)
     siris_a01_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_01.glb")
     siris_pal_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_06.glb")
     siris_knt_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_04.glb")
@@ -9603,7 +9603,7 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     # 1. `siris_arm_08` Omega Groin-Tabard Close-Up (0 Dark Slit — 100% Solid Porcelain-Platinum Plate!)
     # 2. `siris_arm_08` Omega Full Equipped Portrait (`hlm_30` Fusion + `wpn_28` Kraken + `shd_28` Tempest)
     # 3. `titan_07` Raidriar `Raidriar_Helio_Tempest` @ t=0.82s (360° Helio Spin -> Airborne Sky-Apex!)
-    # 4. `titan_07` Raidriar `Raidriar_Helio_Tempest` @ t=1.06s (Planted Overhead Infinity Blade Slam!)
+    # 4. `titan_07` Raidriar `Raidriar_Helio_Tempest` @ t=1.06s (Planted Overhead Ebbsworn Slam!)
     # 5. `titan_28` Zero Mech `ZeroMech_Hydraulic_Slam` @ t=0.98s (Servo-Stomp -> Twin-Piston Hydraulic Crush!)
     # 6. `titan_08` Archarin `Archarin_Mirror_Fury` @ t=0.64s (Blazing 3-Beat Descendant Mirror Cross-Flurry!))
     raidriar_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_07.glb")
@@ -9678,7 +9678,7 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         ((12, 10), "1. siris_arm_08 Omega Tabard Close-Up (0 Dark Slit, Solid Porcelain)"),
         ((524, 10), "2. siris_arm_08 Omega + Fusion + Kraken + Tempest Portrait"),
         ((1036, 10), "3. Raidriar_Helio_Tempest @0.82s (360° Spin -> Airborne Apex)"),
-        ((12, 522), "4. Raidriar_Helio_Tempest @1.06s (Planted Infinity Blade Slam)"),
+        ((12, 522), "4. Raidriar_Helio_Tempest @1.06s (Planted Ebbsworn Slam)"),
         ((524, 522), "5. ZeroMech_Hydraulic_Slam @0.98s (Servo-Stomp & Piston Crush)"),
         ((1036, 522), "6. Archarin_Mirror_Fury @0.64s (3-Beat Descendant Cross-Flurry)"),
     ]:

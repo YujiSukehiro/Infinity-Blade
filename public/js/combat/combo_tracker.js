@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0-v1.4) - Deterministic Prefix-Free Combo Evaluator
+ * Ebbsworn - Deterministic Prefix-Free Combo Evaluator
  *
  * Implements all 30 canonical named combo patterns (`HUGE_01..08`, `MEGA_01..08`,
  * `ULTRA_01..14`) + general 4-distinct-direction Ultra cross-axis extensions:

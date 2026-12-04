@@ -1,12 +1,12 @@
 /**
- * Infinity Blade v48 — Layered Hollywood VFX Video Compositor Suite
+ * Ebbsworn v48 — Layered Hollywood VFX Video Compositor Suite
  * (`tests/test_vfx_layer_compositor_v48.mjs`)
  *
  * Exclusive Owner: @vfx-compositor
  *
  * Verifies:
  *   1. Cached `ZhengPeng7/BiRefNet` + `SAM 2` spatio-temporal tracker discovery & CLI interface.
- *   2. Cyan-safe chromakey despill (protects `#40e8ff` Infinity Blade runes on green studio stages),
+ *   2. Cyan-safe chromakey despill (protects `#40e8ff` Dead Reckoning runes on green studio stages),
  *      sRGB <-> Linear AgX roundtrip, O(N) Edge-Preserving Guided Filter, Contact Ground Shadow +
  *      `~0.18` Wet-Stone Specular Reflection, `3–6px` Optical Light-Wrap, and Unified Rain/Embers.
  *   3. End-to-end layered `.mp4` compositing (`Layer 0` locked scene + `Layer 1` isolated character
@@ -70,12 +70,12 @@ test("2. Optical VFX passes: cyan-safe despill, contact shadow + wet reflection,
     "    guided_filter_alpha, render_contact_shadow_and_wet_reflection,",
     "    apply_optical_light_wrap_and_bloom, UnifiedAtmosphereRenderer, AtmosphereSpec",
     ")",
-    "# 1. Studio green-screen with cyan Infinity Blade (#40e8ff) & gold armor",
+    "# 1. Studio green-screen with cyan Dead Reckoning (#40e8ff) & gold armor",
     "h, w = 180, 320",
     "frm = np.zeros((h, w, 3), dtype=np.uint8)",
     "frm[:, :] = [18, 145, 40]  # green studio backdrop",
     "frm[40:145, 130:190] = [195, 175, 120]  # gold armor body",
-    "frm[70:135, 95:125] = [45, 232, 255]    # glowing cyan Infinity Blade!",
+    "frm[70:135, 95:125] = [45, 232, 255]    # glowing cyan Dead Reckoning!",
     "mode, med = detect_backdrop_mode([frm])",
     "clean_01, key_a = chromakey_and_despill_frame(frm.astype(np.float32) / 255.0, mode, med)",
     "bg_alpha_mean = float(key_a[5:25, 5:40].mean())",
@@ -129,8 +129,8 @@ test("2. Optical VFX passes: cyan-safe despill, contact shadow + wet reflection,
   assert.equal(out.mode, "green", "Must auto-detect green studio chromakey backdrop");
   assert.equal(out.slateMode, "slate_dark", "Must auto-detect flat neutral slate studio backdrop (#282e36)");
   assert.ok(out.bgAlpha < 0.02, `Expected green backdrop alpha ~0, got ${out.bgAlpha}`);
-  assert.ok(out.cyanAlpha > 0.95, `Cyan Infinity Blade runes must NOT be keyed out by green screen (got ${out.cyanAlpha})`);
-  assert.ok(out.cyanB > 0.90 && out.cyanG > 0.85, "Cyan Infinity Blade color must survive despill untouched");
+  assert.ok(out.cyanAlpha > 0.95, `Cyan Dead Reckoning runes must NOT be keyed out by green screen (got ${out.cyanAlpha})`);
+  assert.ok(out.cyanB > 0.90 && out.cyanG > 0.85, "Cyan Dead Reckoning color must survive despill untouched");
   assert.ok(out.soleAfter < out.soleBefore * 0.65, "Contact ground shadow must darken stone immediately beneath boots");
   assert.ok(out.reflDelta > 0.015, "Wet-stone specular reflection must project mirrored character/blade luminance below feet");
   assert.ok(out.rimBoost > 0.01, "3-6px optical light-wrap must wrap warm brazier light onto silhouette rim");

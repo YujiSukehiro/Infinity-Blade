@@ -1,5 +1,5 @@
 /**
- * Infinity Blade v49 — Phase B Full-Game 18-Scene Clock-Slaved Cinema,
+ * Ebbsworn v49 — Phase B Full-Game 18-Scene Clock-Slaved Cinema,
  * `SCENE_05` Interactive Choice Lock, `SCENE_08C` Subtitle Parity &
  * `NODE_10`..`NODE_18` Boss Soundstage Continuity Suite
  * (`tests/test_phase_b_full_game_cinema_v49.mjs`)

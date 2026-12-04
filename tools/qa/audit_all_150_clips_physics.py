@@ -892,9 +892,9 @@ def render_iter09_monsters_and_recoil_sheet() -> None:
     ]
     labels = [
         "1. #14 Brute — Gladiator Jaw-Guard, Studded Half-Helm & Spiked Pauldron",
-        "2. #16 Rookbane [MINI] — Necrotic Iron Crown, Soul-Gem & Crimson Tassets",
-        "3. #19 Wood Jester — Painted Wood Harlequin Mask, Curled Horns & Brass Bells",
-        "4. #22 Feral Troll [MINI] — Shackled Wrist Manacles, Chains & Boar Tusks",
+        "2. #16 Hatchwarden [MINI] — Necrotic Iron Crown, Soul-Gem & Crimson Tassets",
+        "3. #19 Rigger — Painted Wood Harlequin Mask, Curled Horns & Brass Bells",
+        "4. #22 Tide-Ox [MINI] — Shackled Wrist Manacles, Chains & Boar Tusks",
         "5. #24 Warden [MINI] — Dungeon Jailer Iron Cage-Helm & Spiked Shoulder Rack",
         "6. Hit_React_Left @0.22s — Head/Clavicle/Torso Whip -Y Yaw (-34°) + Roll",
         "7. Hit_React_Right @0.22s — Head/Clavicle/Torso Whip +Y Yaw (+34°) + Roll",
@@ -1008,8 +1008,8 @@ def render_iter10_final4_and_super_sheet() -> None:
     ]
     labels = [
         "1. #02 Assassin — Shadow Mask, 3-Dagger Bandolier & Bladed Bracers",
-        "2. #15 Marrow Fiend [MINI] — Wyvern-Skull Pauldron & Rib-Plate Harness",
-        "3. #20 Plated Sorok — Bronze-Scale Dorsal Crest & Spiked Forearms",
+        "2. #15 Ballast-Bearer [MINI] — Wyvern-Skull Pauldron & Rib-Plate Harness",
+        "3. #20 Flenser — Bronze-Scale Dorsal Crest & Spiked Forearms",
         "4. #25 Gortoel [BOSS] — Shattered QIP Shackle Cuffs & Cyan Rune Seals",
         f"5. Super_Strike @0.90s — 360° Tornado Spin-Step ({max_hs_sep:.1f}° Hip-Torso Torque)",
         "6. Super_Strike @1.38s — Airborne Skybreaker -> Meteor Execution Cleave",
@@ -1728,7 +1728,7 @@ def render_iter14_store_pose_bronze_and_skyward_sheet() -> None:
         f"2. siris_arm_04 Store (-22 deg) - {blade_deg_04:.1f} deg Blade & #C89B54 Trim",
         f"3. siris_arm_04 Front (0 deg) - {min_hm_lat_m*100:.0f}cm HeadMount Clearance (0% Clip)",
         "4. siris_arm_01 Original Gunmetal - Brushed Roughness >= 0.26",
-        "5. Gold Ref 04 Target - Raidriar Skyward Infinity Blade Challenge",
+        "5. Gold Ref 04 Target - Raidriar Skyward Dead Reckoning Challenge",
         f"6. Raidriar_Blade_Skyward @0.0s - +{sky_deg:.1f} deg Aloft (|x.Z|={x_dot_z:.2f})",
         "7. Raidriar_Blade_Skyward @0.9s - Seamless 1.80s Loop Inhale",
         "8. siris_arm_03 Brushed Slate Plate - Roughness Floor >= 0.32",
@@ -2112,7 +2112,7 @@ def render_iter16_arm01_arm07_and_dodge_sheet() -> None:
         f"5. Dodge_Left vs X=0 Guard - 0.00s Ready | 0.50s +{min_abs_dx*100:.0f}cm Slip / {worst_duck_dy*100:.0f}cm Duck",
         "6. Dodge_Left @0.50s (-14 deg) - Tucked Shield & Coiled Counter Sword",
         "7. Dodge_Right @0.44s (+14 deg) - -43cm Right Step-Slip & Coiled Riposte",
-        f"8. Night Armor Dodge_Left @0.568s - MaxStretch {max_macro_stretch:.2f}x (<=2.8x)",
+        f"8. Dark-Lantern Rig Dodge_Left @0.568s - MaxStretch {max_macro_stretch:.2f}x (<=2.8x)",
     ]
     grid = np.concatenate([np.concatenate(top_row, axis=1), np.concatenate(bot_row, axis=1)], axis=0)
     pil = Image.fromarray(grid)
@@ -2651,12 +2651,12 @@ def render_iter20_dual_wield_and_giant_disarm_sheet() -> None:
          across `Dual_Cross_Scissor`, `Dual_Whirlwind`, and `Jester_Owl_Spin_Flip`:
          - BOTH `WeaponMountR` (`+Y`) and `OffhandMountL` (`+Y`) carve `>= 120.0 deg` synchronized arcs!
          - `0` self-torso clipping (`min_dual_torso_clr / h_scale >= 0.160m` across all 25 sample frames)!
-      2. Quantitatively verifies `RIG_D_GIANT` (`titan_22` Feral Troll, `titan_23` Executioner, `titan_24` Warden,
+      2. Quantitatively verifies `RIG_D_GIANT` (`titan_22` Tide-Ox, `titan_23` Executioner, `titan_24` Warden,
          `titan_25` Gortoel) 3-stage `CLUB -> PILLAR -> UNARMED` clip suite (`Giant_Overhead_Smash`,
          `Giant_Pillar_Sweep`, `Giant_Weapon_Drop_1`, `Giant_Foot_Stomp`, `Giant_Weapon_Drop_2`, `Giant_Bear_Grab`)!
       3. Renders `build/previews/iter20_dual_wield_and_giant_disarm_sheet.png` (`2048 x 1024`, `2 x 4` = 8 PBR cells @ `2x SSAA`):
-         - Row 1: `#02 Assassin`, `#19 Wood Jester`, `#20 Plated Sorok`, `#21 Kuero` w/ twin blades on `WeaponMountR` + `OffhandMountL`.
-         - Row 2: `#22 Feral Troll` (Stage 0 Club), `#23 Executioner & #25 Gortoel` (Stage 1 Pillar), `#24 Warden` (Stage 2 Unarmed Stomp),
+         - Row 1: `#02 Assassin`, `#19 Rigger`, `#20 Flenser`, `#21 Kuero` w/ twin blades on `WeaponMountR` + `OffhandMountL`.
+         - Row 2: `#22 Tide-Ox` (Stage 0 Club), `#23 Executioner & #25 Gortoel` (Stage 1 Pillar), `#24 Warden` (Stage 2 Unarmed Stomp),
            and `#23 Executioner` (Stage 2 Unarmed Bear-Grab).
     """
     from PIL import Image, ImageDraw
@@ -2691,8 +2691,8 @@ def render_iter20_dual_wield_and_giant_disarm_sheet() -> None:
     # ------------------------------------------------------------------
     dual_titans = [
         ("titan_02", "wpn_08", "wpn_08"),  # #02 Assassin (dual daggers/short-blades)
-        ("titan_19", "wpn_26", "wpn_26"),  # #19 Wood Jester (twin Kludd blades)
-        ("titan_20", "wpn_46", "wpn_46"),  # #20 Plated Sorok (twin Dragoor claws)
+        ("titan_19", "wpn_26", "wpn_26"),  # #19 Rigger (twin Maul of the Maud Ellory blades)
+        ("titan_20", "wpn_46", "wpn_46"),  # #20 Flenser (twin Dragoor claws)
         ("titan_21", "wpn_05", "wpn_45"),  # #21 Kuero (Marrow + Ruin twin Deathless blades)
     ]
     dual_sig_clips = [
@@ -2907,10 +2907,10 @@ def render_iter20_dual_wield_and_giant_disarm_sheet() -> None:
 
     labels = [
         "1. #02 Assassin (wpn_08x2) - Dual_Cross_Scissor | R/L >=136 deg | 0 Clip",
-        "2. #19 Wood Jester (wpn_26x2) - Jester_Owl_Spin_Flip | Leap->Twin Dive",
-        "3. #20 Plated Sorok (wpn_46x2) - Dual_Whirlwind | 360 deg Twin Vortex",
+        "2. #19 Rigger (wpn_26x2) - Jester_Owl_Spin_Flip | Leap->Twin Dive",
+        "3. #20 Flenser (wpn_46x2) - Dual_Whirlwind | 360 deg Twin Vortex",
         "4. #21 Kuero [BOSS] (wpn_05+wpn_45) - Dual_Cross_Scissor | X-Coil->Shear",
-        "5. #22 Feral Troll [STAGE 0 CLUB wpn_31] - Giant_Overhead_Smash @0.82s",
+        "5. #22 Tide-Ox [STAGE 0 CLUB wpn_31] - Giant_Overhead_Smash @0.82s",
         "6. #23 Exec & #25 Gortoel [STAGE 1 PILLAR] - Giant_Pillar_Sweep Coil|Hit",
         "7. #24 Warden [STAGE 2 UNARMED] - Giant_Foot_Stomp @0.44s (+Hoist)",
         "8. #23 Executioner [STAGE 2 UNARMED] - Giant_Bear_Grab @0.78s Crush",
@@ -3736,7 +3736,7 @@ def render_iter29_upright_spine_side_profile_sheet() -> None:
         ("titan_14",     "Idle_Combat",         0.00, None,     "wpn_18", "shd_10", None, False, "9. #14 Brute | Idle_Combat (90 deg Side)"),
         ("titan_21",     "Idle_Combat",         0.00, None,     "wpn_05", None, "wpn_45", False, "10. #21 Kuero | Idle_Combat (90 deg Side)"),
         ("titan_24",     "Idle_Combat",         0.00, None,     "wpn_giant_pillar", None, None, False, "11. #24 Warden | Idle_Combat (90 deg Side)"),
-        ("titan_26",     "Idle_Combat",         0.00, None,     "wpn_32", "shd_21", None, False, "12. #26 Iron Golem | Idle_Combat (90 deg Side)"),
+        ("titan_26",     "Idle_Combat",         0.00, None,     "wpn_32", "shd_21", None, False, "12. #26 Lamp-Engine | Idle_Combat (90 deg Side)"),
     ]
 
     rendered_cells: List[Image.Image] = []

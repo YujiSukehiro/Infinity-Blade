@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0–v1.4) — Character Stats, 1/N Item Mastery, XP, Store, Potions & NG+ Engine
+ * Ebbsworn — Character Stats, 1/N Item Mastery, XP, Store, Potions & NG+ Engine
  *
  * Implements 100% of canonical IB1 mathematical formulas from:
  *   - 02_items_equipment_and_magic.md (Section 6)
@@ -24,8 +24,8 @@ import {
 
 export const BASE_INNATE_STATS = Object.freeze({
   health: 2,   // 2 * 60 = 120 innate HP (+8 starter gear = 10 * 60 = 600 HP at BL1 Lv 1)
-  attack: 10,  // 10 innate + 4 Steel Sword = 14 Attack at BL1 Lv 1
-  shield: 10,  // 10 innate + 9 Wooden Shield = 19 Shield at BL1 Lv 1
+  attack: 10,  // 10 innate + 4 Ship's Cutlass = 14 Attack at BL1 Lv 1
+  shield: 10,  // 10 innate + 9 Hatch Cover = 19 Shield at BL1 Lv 1
   magic: 10,   // 10 innate + 0 (no starter ring) = 10 Magic at BL1 Lv 1
 });
 
@@ -715,7 +715,7 @@ export function sellInventoryItem(state, itemId, date = new Date()) {
 }
 
 /**
- * Grants a free item drop (e.g. Dragoor Scale / Bone / Blade or random Chest equipment).
+ * Grants a free item drop (e.g. Leviathan Barb / Bone / Blade or random Chest equipment).
  * If already owned, converts into 25% sell-price Gold payout.
  */
 export function grantFreeItemDrop(state, itemId) {

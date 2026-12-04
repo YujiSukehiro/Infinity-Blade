@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade v47 — Neural Photorealistic Dark-Fantasy PBR Material Forge
+Ebbsworn v47 — Neural Photorealistic Dark-Fantasy PBR Material Forge
 (`tools/forge_pbr/forge_neural_pbr_materials.py`)
 
 Forges all 17 tileable dark-fantasy environment & hero character PBR material sets

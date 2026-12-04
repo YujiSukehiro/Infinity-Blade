@@ -2,7 +2,7 @@
  * Cycle 02 Physiological Human-Latency (`humanLatencyMs: 250`) Story Branch & Telegraph Verification Suite
  * (`tests/test_human_story_branches.mjs`)
  *
- * Verifies 100% of remaining canonical Infinity Blade (2010, v1.0–v1.4) story branches & Cycle 02
+ * Verifies 100% of remaining canonical Ebbsworn story branches & Cycle 02
  * 3D telegraph windup glints / ground shockwaves under strict `250ms` human perceptual delay
  * (`HumanPlaytestBot` with `humanLatencyMs: 250` — ZERO cheat HP mutations in duels!):
  *   1. Cycle 02 3D Telegraph Windup Glints (`SILVER_PARRYABLE` vs `AMBER_UNPARRYABLE` vs `CRIMSON_UNBLOCKABLE`)
@@ -11,11 +11,11 @@
  *      -> `'20 YEARS EARLIER'` Generational Card -> genuine `250ms` human-latency `NODE_01` duel victory
  *   3. Branch B: Throne Room (`NODE_11`) Raidriar `<= 33% HP` under `250ms` human latency -> Diegetic `"JOIN THE GOD KING"`
  *      -> **Ending A** (`SCENE_05` + `Not In Kansas` achievement) -> Credits -> Next Descendant Bloodline Card -> `NODE_01`
- *   4. Branch C: Dungeon Obelisk (`NODE_14A` with `wpn_43` *The Infinity Blade*) -> `SCENE_07A_OBELISK_ACTIVATE`
+ *   4. Branch C: Dungeon Obelisk (`NODE_14A` with `wpn_43` *Dead Reckoning*) -> `SCENE_07A_OBELISK_ACTIVATE`
  *      -> All 3 Soul Cells fought genuinely under `250ms` human latency:
- *           - `NODE_15` `Kuero` (`SCENE_07B_KUERO_INTRO` -> *Dragoor Scale* `rng_17`)
- *           - `NODE_16` `Gortoel` (`SCENE_07C_GORTOEL_INTRO` -> *Dragoor Bone* `shd_25`)
- *           - `NODE_17` `Ealoseum` (`SCENE_07D_EALOSEUM` -> *Dragoor Blade* `wpn_44`)
+ *           - `NODE_15` `Kuero` (`SCENE_07B_KUERO_INTRO` -> *Leviathan Barb* `rng_17`)
+ *           - `NODE_16` `Gortoel` (`SCENE_07C_GORTOEL_INTRO` -> *Leviathan Scale* `shd_25`)
+ *           - `NODE_17` `Ealoseum` (`SCENE_07D_EALOSEUM` -> *Leviathan Tooth* `wpn_44`)
  *      -> `NODE_18` Rebirth Chamber:
  *           - Phase 1 `Zero Mech` (`SCENE_08A_ZEROMECH_INTRO`) fought genuinely under `250ms` human latency
  *           - 7-Beat Twist `SCENE_08B_ARCHARIN_REVEAL` -> Zero-Heal Mirror-Stat `Archarin` (`titan_08`) fought genuinely under `250ms` latency
@@ -641,7 +641,7 @@ test('Branch B (humanLatencyMs: 250): Raidriar Duel to <=33% HP -> Diegetic JOIN
   bot.clickElement(joinNode);
   await new Promise((r) => setTimeout(r, 15));
 
-  assert.ok(game.slot.unlockedAchievements.ach_not_in_kansas, 'Joining Raidriar must unlock Not In Kansas achievement');
+  assert.ok(game.slot.unlockedAchievements.ach_off_the_chart, 'Joining Raidriar must unlock Not In Kansas achievement');
   assert.equal(game.ui.activeScreen, UI_SCREENS.CUTSCENE);
   assert.ok(String(game.activeCutsceneCompiled?.id || '').includes('SCENE_05'));
 
@@ -677,7 +677,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Obelisk -> 3 Soul Cells (Kuero/Go
   });
   await game.boot({ searchParams: '?autostart=store' });
 
-  // Equip canonical Endgame Rebirth Kit (`wpn_43` *The Infinity Blade*, `arm_09` Helio, `shd_23`, `hlm_23`, `rng_13`)
+  // Equip canonical Endgame Rebirth Kit (`wpn_43` *Dead Reckoning*, `arm_09` Helio, `shd_23`, `hlm_23`, `rng_13`)
   // with legitimate Level 90 stats so all 5 endgame bosses are fought from 100% -> 0% HP under `250ms` human latency!
   for (const id of ['wpn_43', 'arm_09', 'shd_23', 'hlm_23', 'rng_13']) {
     grantFreeItemDrop(game.slot, id);
@@ -720,7 +720,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Obelisk -> 3 Soul Cells (Kuero/Go
   // 2) Clear all 3 Deathless King Soul Cells (`Kuero` -> `Gortoel` -> `Ealoseum`) via DOM navigation & 250ms combat!
   const soulCellRuns = [
     {
-      pathText: 'KUERO',
+      pathText: 'COUNTING VAULT',
       nodeId: 'NODE_15',
       titanId: 'titan_21',
       introSceneId: 'SCENE_07B_KUERO_INTRO',
@@ -728,7 +728,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Obelisk -> 3 Soul Cells (Kuero/Go
       cellKey: 'kuero',
     },
     {
-      pathText: 'GORTOEL',
+      pathText: 'WINDLASS PIT',
       nodeId: 'NODE_16',
       titanId: 'titan_25',
       introSceneId: 'SCENE_07C_GORTOEL_INTRO',
@@ -736,7 +736,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Obelisk -> 3 Soul Cells (Kuero/Go
       cellKey: 'gortoel',
     },
     {
-      pathText: 'EALOSEUM',
+      pathText: 'BRINE CISTERN',
       nodeId: 'NODE_17',
       titanId: 'titan_18',
       introSceneId: 'SCENE_07D_EALOSEUM',
@@ -796,8 +796,8 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Obelisk -> 3 Soul Cells (Kuero/Go
   }
 
   // 3) All 3 Soul Cells cleared -> `"ENTER THE REBIRTH CHAMBER"` (`NODE_18`) is now unlocked!
-  const rebirthPath = findWorldNodeByText(bot, 'REBIRTH CHAMBER');
-  assert.ok(rebirthPath, 'Clearing all 3 Soul Cells must unlock Enter The Rebirth Chamber link on NODE_14A');
+  const rebirthPath = findWorldNodeByText(bot, 'ENTER THE ROOT');
+  assert.ok(rebirthPath, 'Clearing all 3 Soul Cells must unlock Enter The Root link on NODE_14A');
   bot.clickElement(rebirthPath);
   game.advanceTime(2.0);
   await new Promise((r) => setTimeout(r, 20));
@@ -948,7 +948,7 @@ test('Cycle 09 CutsceneDirector 3D Stage Props (wpn_43 Pedestal/Fallen, SCENE_07
     'SCENE_05B_REFUSE_JOIN_PHASE_2',
   ]) {
     const props = getCutsceneStageProps(bladeScene);
-    assert.ok(props.length >= 1, `${bladeScene} must declare >= 1 gleaming Infinity Blade stage prop`);
+    assert.ok(props.length >= 1, `${bladeScene} must declare >= 1 gleaming Dead Reckoning stage prop`);
     assert.ok(
       props.some((p) => p.modelPath === 'assets/models/equipment/wpn_43.glb'),
       `${bladeScene} must reference authentic wpn_43.glb`
@@ -1959,7 +1959,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   gameR3.ui.emit('PROLOGUE_ENTER_NEGATIVE_BLOODLINE', {});
   await new Promise((r) => setTimeout(r, 15));
   assert.equal(gameR3.slot.bloodline, -1);
-  assert.equal(gameR3.slot.equipped.armor, 'arm_09'); // Loaned Dark Omega XOS-7
+  assert.equal(gameR3.slot.equipped.armor, 'arm_09'); // Loaned Drowned Fathom Dress
 
   // Descend Negative Bloodlines -1 -> -10 -> Dark Mech permanent unlock -> Return to BL 1 (`RESTART_BLOODLINE_ONE`)!
   while (gameR3.slot.bloodline > -10) {
@@ -1987,7 +1987,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
 
   gameR3.ui.emit('THRONE_CHOICE_JOIN', {});
   await playAndVerifyLiveCutscene(gameR3, dirR3, 'SCENE_05A_ENDING_A_COMPLIANCE');
-  assert.ok(gameR3.slot.unlockedAchievements.ach_not_in_kansas);
+  assert.ok(gameR3.slot.unlockedAchievements.ach_off_the_chart);
   assert.equal(gameR3.ui.activeScreen, UI_SCREENS.CREDITS);
   gameR3.ui.emit('CREDITS_COMPLETE', { endingId: 'ENDING_A' });
   assert.equal(gameR3.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
@@ -2040,7 +2040,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   routesCompletedWithoutDeadEnd.push('ROUTE_4_REFUSE_PHASE2_HELIO_ENRAGE');
 
   /* ========================================================================
-   * ROUTE 5: Infinity Blade Dungeon Unlock -> Obelisk (`07A`) -> Soul Cells (`07B/07C/07D`)
+   * ROUTE 5: Dead Reckoning Dungeon Unlock -> Obelisk (`07A`) -> Soul Cells (`07B/07C/07D`)
    *          -> Rebirth (`08A` Zero Mech, `08B` Zero-Heal Archarin) -> Ending C (`08C` Earth/Moon) -> NG+
    * ======================================================================== */
   grantFreeItemDrop(game.slot, 'wpn_43');
@@ -2070,7 +2070,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
     advanceToCastleNode(game.slot, 'NODE_14A');
     await game.enterNode('NODE_14A', { skipWalk: true });
   }
-  assert.ok(game.slot.unlockedAchievements.ach_king_slayer);
+  assert.ok(game.slot.unlockedAchievements.ach_officers_below);
 
   // Enter Rebirth Chamber (`NODE_18`): `SCENE_08A_ZEROMECH_INTRO` -> Zero-Heal `SCENE_08B_ARCHARIN_REVEAL` -> `SCENE_08C_EARTH_MOON_HOLOGRAM`
   advanceToCastleNode(game.slot, 'NODE_18');
@@ -2092,7 +2092,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   await game.continueAfterVictoryModal();
   await playAndVerifyLiveCutscene(game, director, 'SCENE_08C_EARTH_MOON_HOLOGRAM');
   assert.equal(game.renderer.hologramMode, 'EARTH_MOON');
-  assert.ok(game.slot.unlockedAchievements.ach_all_good_things);
+  assert.ok(game.slot.unlockedAchievements.ach_all_hands_answered);
   assert.equal(game.ui.activeScreen, UI_SCREENS.CREDITS);
 
   game.ui.emit('CREDITS_COMPLETE', { endingId: 'ENDING_C' });
@@ -2139,7 +2139,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
     );
   }
   assert.equal(game.slot.bestSurvivorWave, 15);
-  assert.ok(game.slot.unlockedAchievements.ach_survivor);
+  assert.ok(game.slot.unlockedAchievements.ach_dry_dock_standing);
 
   await game.startMultiplayerMode();
   assert.equal(MP_PLAYABLE_TITANS.length, 6);
@@ -2153,7 +2153,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
     game.combatFSM._applyTitanHitToPlayer(999_999, 0, null, 'PVP_TITAN_ROUND_WIN');
   }
   assert.equal(game.mpMatch.matchWinner, 'titan');
-  assert.ok(game.slot.unlockedAchievements.ach_titan_master);
+  assert.ok(game.slot.unlockedAchievements.ach_wreckers_bane);
 
   game.ui.emit('RETURN_TO_TITLE', {});
   await new Promise((r) => setTimeout(r, 15));
@@ -2629,85 +2629,85 @@ test('11. Cycle 27 Complete 33-VO Pangean Lexicon Consistency, Zero-Overlapping-
   // Verify 15/15 unique evaluation triggers unlock every single achievement cleanly
   const ISOLATED_TRIGGER_PROBES = [
     {
-      targetId: 'ach_training_day',
+      targetId: 'ach_first_ebb',
       slot: { bloodline: 1 },
       event: { type: 'PROLOGUE_COMPLETED' },
     },
     {
-      targetId: 'ach_circle_of_life',
+      targetId: 'ach_ebb_and_flood',
       slot: { bloodline: 2 },
       event: {},
     },
     {
-      targetId: 'ach_royal_bloodline',
-      slot: { bloodline: 5, unlockedAchievements: { ach_circle_of_life: { unlockedAt: 't0', points: 10 } } },
+      targetId: 'ach_five_ebbs',
+      slot: { bloodline: 5, unlockedAchievements: { ach_ebb_and_flood: { unlockedAt: 't0', points: 10 } } },
       event: {},
     },
     {
-      targetId: 'ach_howd_you_do_that',
+      targetId: 'ach_sounding_taken',
       slot: { bloodline: -1 },
       event: {},
     },
     {
-      targetId: 'ach_delved_too_deeply',
-      slot: { bloodline: -10, unlockedAchievements: { ach_howd_you_do_that: { unlockedAt: 't0', points: 15 } } },
+      targetId: 'ach_below_the_waterline',
+      slot: { bloodline: -10, unlockedAchievements: { ach_sounding_taken: { unlockedAt: 't0', points: 15 } } },
       event: {},
     },
     {
-      targetId: 'ach_not_in_kansas',
+      targetId: 'ach_off_the_chart',
       slot: { bloodline: 1 },
       event: { type: 'ENDING_A_JOIN_RAIDRIAR' },
     },
     {
-      targetId: 'ach_now_stay_down',
+      targetId: 'ach_lamp_out',
       slot: { bloodline: 1, godKingKillsTotal: 1 },
       event: {},
     },
     {
-      targetId: 'ach_usurper',
+      targetId: 'ach_lens_breaker',
       slot: {
         bloodline: 1,
         godKingKillsTotal: 5,
-        unlockedAchievements: { ach_now_stay_down: { unlockedAt: 't0', points: 50 } },
+        unlockedAchievements: { ach_lamp_out: { unlockedAt: 't0', points: 50 } },
       },
       event: {},
     },
     {
-      targetId: 'ach_waste_not_want_not',
+      targetId: 'ach_nothing_overboard',
       slot: {
         bloodline: 1,
         currentRun: fullUpperRun,
-        unlockedAchievements: { ach_now_stay_down: { unlockedAt: 't0', points: 50 } },
+        unlockedAchievements: { ach_lamp_out: { unlockedAt: 't0', points: 50 } },
       },
       event: { type: 'ENDING_B_GOD_KING_SLAIN' },
     },
     {
-      targetId: 'ach_prison_break',
+      targetId: 'ach_tide_door',
       slot: { bloodline: 1 },
       event: { type: 'OBELISK_ACTIVATED' },
     },
     {
-      targetId: 'ach_king_slayer',
+      targetId: 'ach_officers_below',
       slot: { bloodline: 1, soulCellsCleared: { kuero: true, gortoel: true, ealoseum: true } },
       event: {},
     },
     {
-      targetId: 'ach_all_good_things',
+      targetId: 'ach_all_hands_answered',
       slot: { bloodline: 1, ngPlusCycle: 0 },
       event: { type: 'ENDING_C_ARCHARIN_SLAIN' },
     },
     {
-      targetId: 'ach_new_mastery',
+      targetId: 'ach_hand_of_every_trade',
       slot: { bloodline: 1, ngPlusCycle: 1, ngPlusBloodlinesCompleted: 1 },
       event: { type: 'NG_PLUS_BLOODLINE_COMPLETED' },
     },
     {
-      targetId: 'ach_survivor',
+      targetId: 'ach_dry_dock_standing',
       slot: { bloodline: 1, bestSurvivorWave: 10 },
       event: {},
     },
     {
-      targetId: 'ach_titan_master',
+      targetId: 'ach_wreckers_bane',
       slot: { bloodline: 1, multiplayerMatchesWon: 1 },
       event: { type: 'ARENA_PVP_MATCH_WON' },
     },

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Infinity Blade (v1.0-v1.4) — One-Command Official iOS Simulator Launcher
+# Ebbsworn — One-Command Official iOS Simulator Launcher
 # =============================================================================
 # Boots an ARM64 iPhone inside Apple's official iOS Simulator (Simulator.app),
 # compiles the bundled native WKWebView app (`InfinityBlade.xcodeproj`) with
@@ -101,7 +101,7 @@ if [[ "$MODE" == "--safari" || "$MODE" == "--bot-zeta" ]]; then
   TARGET_URL="http://127.0.0.1:8090/"
   [[ "$MODE" == "--bot-zeta" ]] && TARGET_URL="http://127.0.0.1:8090/?bot=zeta&fresh=1"
   if ! lsof -iTCP:8090 -sTCP:LISTEN >/dev/null 2>&1; then
-    echo "-> Starting local Infinity Blade HTTP 206 server on :8090..."
+    echo "-> Starting local Ebbsworn HTTP 206 server on :8090..."
     nohup python3 "$ROOT_DIR/scripts/serve_https_lan.py" --host 0.0.0.0 --port 8090 >/tmp/ib_sim_server.log 2>&1 &
     sleep 1
   fi
@@ -128,4 +128,4 @@ echo "-> Installing $APP_PATH onto $DEVICE_NAME..."
 xcrun simctl install "$UDID" "$APP_PATH"
 echo "-> Launching $BUNDLE_ID in Landscape..."
 xcrun simctl launch "$UDID" "$BUNDLE_ID"
-echo "-> Infinity Blade is running natively inside iOS Simulator ($DEVICE_NAME)!"
+echo "-> Ebbsworn is running natively inside iOS Simulator ($DEVICE_NAME)!"

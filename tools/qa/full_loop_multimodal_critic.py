@@ -3,7 +3,7 @@
 Cycle 43 (`v44`) Unified Full-Loop Multimodal Critic (`tools/qa/full_loop_multimodal_critic.py`)
 
 Closes the Generate -> Multimodal VLM/ViT/Audio Critique -> Weight-Update loop simultaneously across
-all three Infinity Blade asset & runtime domains (`$0.00` offline, `< 8s` CI-safe execution):
+all three Ebbsworn asset & runtime domains (`$0.00` offline, `< 8s` CI-safe execution):
 
   1. **Domain (a) — 3D Bone & Silhouette Articulation Critic**:
      - Audits all `37` rigged character/armor `.glb`s (`siris_arm_01..09` + `titan_01..28`) for twist-joint

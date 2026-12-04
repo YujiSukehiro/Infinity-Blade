@@ -124,7 +124,7 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
         )
         p1 = np.asarray(Image.open(tmp_p1).convert("RGB"), dtype=np.uint8)
 
-        # Panel 4: NODE_01 River Bridge Live Scene (Siris vs Medieval Horned Guardian before Multi-Spire Citadel)
+        # Panel 4: NODE_01 River Bridge Live Scene (Siris vs Medieval Figurehead-Bearer before Multi-Spire Citadel)
         rsc.render_gameplay_composite(
             out_path=tmp_p4,
             caption="",
@@ -161,14 +161,14 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
     finally:
         rsc._apply_damascus_two_tone_calibration = orig_calib
 
-    # Panel 2: Macro Upper-Torso Close-Up of Raidriar (`titan_07`) + `wpn_43` Infinity Blade + `shd_12` Sunstorm
+    # Panel 2: Macro Upper-Torso Close-Up of Raidriar (`titan_07`) + `wpn_43` Dead Reckoning + `shd_12` Sunstorm
     p2 = _render_char_closeup(
         "characters/titan_07.glb", "Idle_Combat", 0.0,
         "wpn_43.glb", "shd_12.glb", None,
         PW, PH, [-0.68, 0.55, -0.58], [0.68, 2.52, 0.62], yaw=-16.0, pitch=5.0, zoom=1.14,
     )
 
-    # Panel 3: Dual Macro Close-Up of The Dark Knight (`titan_17`) & Horned Guardian (`titan_09`)
+    # Panel 3: Dual Macro Close-Up of The Dark Knight (`titan_17`) & Figurehead-Bearer (`titan_09`)
     p3_left = _render_char_closeup(
         "characters/titan_17.glb", "Idle_Combat", 0.0,
         "wpn_22.glb", "shd_18.glb", None,
@@ -219,11 +219,11 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
 
     labels = [
         ((12, 10), "1. NODE_00 Prologue Throne Room (Cleaved Obsidian, Gothic Tracery & Braziers - <45k tris)"),
-        ((652, 10), "2. Raidriar (titan_07) + wpn_43 Infinity Blade (2K Normal/Cavity/ORM + Crimson Mantle)"),
-        ((1292, 10), "3. Dark Knight (titan_17) & Horned Guardian (titan_09 Barbute, Gorget & Ram-Horns)"),
+        ((652, 10), "2. Raidriar (titan_07) + wpn_43 Dead Reckoning (2K Normal/Cavity/ORM + Crimson Mantle)"),
+        ((1292, 10), "3. Dark Knight (titan_17) & Figurehead-Bearer (titan_09 Barbute, Gorget & Ram-Horns)"),
         ((12, 550), "4. NODE_01 River Bridge (Iron Portcullis Vault & Multi-Spire Citadel Keep - <45k tris)"),
-        ((652, 550), "5. Ausar (siris_arm_05 + Oroku) & Siris (siris_arm_01 + Steel Helm & Oak Targe)"),
-        ((1292, 550), "6. Macro Neural Relief Gear (266k->16k Infinity Blade, Sunstorm, Patriot, Oroku)"),
+        ((652, 550), "5. Ausar (siris_arm_05 + Crab Shell) & Siris (siris_arm_01 + Watch Cap & Oak Targe)"),
+        ((1292, 550), "6. Macro Neural Relief Gear (266k->16k Ebbsworn, Sunstorm, Patriot, Crab Shell)"),
     ]
     for (lx, ly), text in labels:
         draw.rectangle([lx - 4, ly - 2, lx + 616, ly + 16], fill=(8, 12, 18))

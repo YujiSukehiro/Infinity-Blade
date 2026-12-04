@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade — Dedicated Studio Neural Voice Forge (`tools/forge_audio/voice_forge.py`)
+Ebbsworn — Dedicated Studio Neural Voice Forge (`tools/forge_audio/voice_forge.py`)
 
 Cycle 37 Studio Upgrade — 100% Dramatic English Campaign VO & Zero Robotic Ring-Mod:
   - Default spoken language is `--lang en` across all 33/33 `voice_lines.json` cues
@@ -31,7 +31,7 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-WORKSPACE_ROOT = Path("/Users/connor/Coding/Personal/Games/Infinity Blade")
+WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 UV_BIN = Path("/Users/connor/.local/bin/uv")
 UV_CACHE = "/Users/connor/.cache/uv"
 
@@ -1785,7 +1785,7 @@ def synthesize_all_pangean_voices(
 
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
-    ap = argparse.ArgumentParser(description="Infinity Blade Studio Neural Voice Forge (Default: English)")
+    ap = argparse.ArgumentParser(description="Ebbsworn Studio Neural Voice Forge (Default: English)")
     ap.add_argument("--engine", choices=["chatterbox", "qwen3_tts", "csm", "kokoro"], default="kokoro")
     ap.add_argument("--lang", choices=["en", "pangean"], default="en", help="Spoken dialogue language (default: en)")
     ap.add_argument("--only", type=str, default=None, help="Comma-separated VO line IDs")

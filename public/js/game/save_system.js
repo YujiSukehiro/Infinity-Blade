@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0–v1.4) — Hardened 5-Slot Save System, Schema Migration,
+ * Ebbsworn — Hardened 5-Slot Save System, Schema Migration,
  * Portable JSON Export/Import & Self-Healing Corruption Sanitizer (`save_system.js`)
  *
  * Supports browser `localStorage` out of the box with a deterministic in-memory Storage
@@ -24,10 +24,10 @@ export const SAVE_EXPORT_FORMAT = 'EBBSWORN_SAVE_V3';
 
 /**
  * Canonical 4-piece Bloodline 1 Starter Loadout (02_items_equipment_and_magic.md Sec 0 & 6.4):
- * - Weapon: wpn_01 (Steel Sword, +4 Atk)
- * - Shield: shd_01 (Wooden Shield, +9 Shd)
- * - Helmet: hlm_01 (Steel Helm, +2 Health -> +120 HP, LifeDrop+)
- * - Armor:  arm_01 (Leather Armor, +6 Health -> +360 HP)
+ * - Weapon: wpn_01 (Ship's Cutlass, +4 Atk)
+ * - Shield: shd_01 (Hatch Cover, +9 Shd)
+ * - Helmet: hlm_01 (Watch Cap, +2 Health -> +120 HP, LifeDrop+)
+ * - Armor:  arm_01 (Oilskin Rig, +6 Health -> +360 HP)
  * - Ring:   null   (No ring equipped until first Ring purchased/looted)
  */
 export const STARTER_LOADOUT = Object.freeze({
@@ -49,22 +49,22 @@ export const STARTER_OWNED_ITEMS = Object.freeze([
  * Prologue Ancestor Preset (NODE_00 "20 Years Earlier")
  */
 export const PROLOGUE_LOADOUT = Object.freeze({
-  weapon: 'wpn_10', // Claymourn
+  weapon: 'wpn_10', // Keelson
   shield: 'shd_08', // Prime
-  helmet: 'hlm_06', // Blue Steel
-  armor: 'arm_04',  // Plate Armor
-  ring: 'rng_02',   // Ring of Flames
+  helmet: 'hlm_06', // Slate Bonnet
+  armor: 'arm_04',  // Copper-Sheathed Rig
+  ring: 'rng_02',   // Flare Hitch
 });
 
 /**
  * Secret Negative Bloodlines (-1 to -10) Loaned Dark Mech Set
  */
 export const DARK_MECH_LOADOUT = Object.freeze({
-  weapon: 'wpn_54', // Dark X-SC2
-  shield: 'shd_29', // Dark Tempest
-  helmet: 'hlm_31', // Dark Fusion
-  armor: 'arm_09',  // Dark Omega XOS-7
-  ring: 'rng_23',   // Dark Halo
+  weapon: 'wpn_54', // Drowned Clapper
+  shield: 'shd_29', // Drowned Porthole
+  helmet: 'hlm_31', // Drowned Dome
+  armor: 'arm_09',  // Drowned Fathom Dress
+  ring: 'rng_23',   // Drowned Hitch
 });
 
 export const DARK_MECH_ITEM_IDS = Object.freeze(Object.values(DARK_MECH_LOADOUT));
@@ -165,10 +165,10 @@ export const CURRENT_IDENTITY_TOKENS = Object.freeze([
   'selectedTitanTier', 'unlockedTitanIds', 'titansSlain', 'titanGold', 'titanId', 'NegativeBloodline',
   'ENDING_A', 'ENDING_B', 'ENDING_C', 'ENDING_A_JOIN_RAIDRIAR', 'ENDING_B_GOD_KING_SLAIN',
   'ENDING_C_ARCHARIN_SLAIN', 'OBELISK_ACTIVATED', 'NG_PLUS_BLOODLINE_COMPLETED', 'CHOICE_JOIN_RAIDRIAR',
-  'ARENA_COLISEUM', 'ach_training_day', 'ach_circle_of_life', 'ach_royal_bloodline', 'ach_howd_you_do_that',
-  'ach_delved_too_deeply', 'ach_not_in_kansas', 'ach_now_stay_down', 'ach_usurper', 'ach_waste_not_want_not',
-  'ach_prison_break', 'ach_king_slayer', 'ach_all_good_things', 'ach_new_mastery', 'ach_survivor',
-  'ach_titan_master', 'SCENE_01_PROLOGUE_INTRO', 'SCENE_01_EXECUTION', 'SCENE_02_BLOODLINE_VOW',
+  'ARENA_COLISEUM', 'ach_first_ebb', 'ach_ebb_and_flood', 'ach_five_ebbs', 'ach_sounding_taken',
+  'ach_below_the_waterline', 'ach_off_the_chart', 'ach_lamp_out', 'ach_lens_breaker', 'ach_nothing_overboard',
+  'ach_tide_door', 'ach_officers_below', 'ach_all_hands_answered', 'ach_hand_of_every_trade', 'ach_dry_dock_standing',
+  'ach_wreckers_bane', 'SCENE_01_PROLOGUE_INTRO', 'SCENE_01_EXECUTION', 'SCENE_02_BLOODLINE_VOW',
   'SCENE_03_PLAYER_DEATH_MIDCASTLE', 'SCENE_04A_THRONE_CONFRONTATION_FIRST',
   'SCENE_04B_THRONE_CONFRONTATION_REBORN', 'SCENE_04C_THRONE_PLAYER_DEFEAT',
   'SCENE_05_JOIN_ME_DISARM_PROMPT', 'SCENE_05A_ENDING_A_COMPLIANCE', 'SCENE_05B_REFUSE_JOIN_PHASE_2',

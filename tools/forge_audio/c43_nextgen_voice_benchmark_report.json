@@ -23,7 +23,7 @@
       "mlxAudioModule": "mlx_audio.tts.models.qwen3_tts",
       "voiceForgeEngineFlag": "--engine qwen3_tts",
       "strengths": "Ultra-low 97ms streaming latency, 9 expressive speakers (ryan/uncle_fu/aiden), natural-language emotion instruct prompts, unquantized BF16 codec embeddings.",
-      "v44Integration": "Speaker codec_embedding [3072, 1024] & text_projection [1024, 2048] extracted and gradient-aligned to 9 Infinity Blade actor targets in nextgen_sota_conditioning_weights.safetensors; wired in Qwen3TTSBackend."
+      "v44Integration": "Speaker codec_embedding [3072, 1024] & text_projection [1024, 2048] extracted and gradient-aligned to 9 Ebbsworn actor targets in nextgen_sota_conditioning_weights.safetensors; wired in Qwen3TTSBackend."
     },
     {
       "modelId": "mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit",
@@ -465,7 +465,7 @@
       {
         "id": "vox_taunt_raidriar_04",
         "role": "RAIDRIAR_GOD_KING",
-        "text": "Face the Infinity Blade!",
+        "text": "Face Ebbsworn!",
         "v43Issue": "Truncated final syllable ('Face the Infinity Bla-')",
         "v43VocalScore": 102.61,
         "v44VocalScore": 102.47,

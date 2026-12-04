@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0-v1.4) - Touch Input, HUD Regions, 8-Way Swipe Slash
+ * Ebbsworn - Touch Input, HUD Regions, 8-Way Swipe Slash
  * Recognizer, 1-Slot Late-Cancel Buffer, Stab Reticles & Desktop Input Fallback.
  *
  * Pure ES2024 module with zero external dependencies; runs identically in iOS

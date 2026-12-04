@@ -1,5 +1,5 @@
 """
-Infinity Blade v47 — Track 2 Neural 3D High-Poly Sculpting & Cage Baking Forge (`tools/forge_v3_meshes`)
+Ebbsworn v47 — Track 2 Neural 3D High-Poly Sculpting & Cage Baking Forge (`tools/forge_v3_meshes`)
 
 Modules:
   - `generate_concept_and_turnaround_plates.py`: `FLUX.2-klein-base-4B` / `FLUX.2-klein-4B` + `BiRefNet`

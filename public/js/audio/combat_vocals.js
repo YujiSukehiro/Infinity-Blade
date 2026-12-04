@@ -52,7 +52,7 @@ export const COMBAT_VOCALS_CATALOG = Object.freeze({
   vox_taunt_raidriar_01: _mkVox("vox_taunt_raidriar_01", "taunt", "RAIDRIAR", 0.96, 0.015, 0.98, 0.10, "Kneel before the God King!"),
   vox_taunt_raidriar_02: _mkVox("vox_taunt_raidriar_02", "taunt", "RAIDRIAR", 0.96, 0.015, 0.98, 0.10, "Your bloodline ends here!"),
   vox_taunt_raidriar_03: _mkVox("vox_taunt_raidriar_03", "taunt", "RAIDRIAR", 0.95, 0.015, 0.98, 0.10, "Predictable, mortal!"),
-  vox_taunt_raidriar_04: _mkVox("vox_taunt_raidriar_04", "taunt", "RAIDRIAR", 0.98, 0.015, 0.99, 0.10, "Face the Infinity Blade!"),
+  vox_taunt_raidriar_04: _mkVox("vox_taunt_raidriar_04", "taunt", "RAIDRIAR", 0.98, 0.015, 0.99, 0.10, "Face Dead Reckoning!"),
   vox_taunt_knight_01: _mkVox("vox_taunt_knight_01", "taunt", "DEATHLESS_KNIGHT", 0.94, 0.020, 0.96, 0.12, "Show me your steel!"),
   vox_taunt_knight_02: _mkVox("vox_taunt_knight_02", "taunt", "DEATHLESS_KNIGHT", 0.94, 0.020, 0.96, 0.12, "Is that all you carry, mortal?"),
   vox_taunt_knight_03: _mkVox("vox_taunt_knight_03", "taunt", "DEATHLESS_KNIGHT", 0.95, 0.020, 0.96, 0.12, "You cannot break the Deathless!"),

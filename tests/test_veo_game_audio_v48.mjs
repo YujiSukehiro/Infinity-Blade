@@ -1,5 +1,5 @@
 /**
- * Infinity Blade v48 — Google Flow Veo 3.1 Cinema Soundstage Audio Slicer & Story Film Mastering Suite
+ * Ebbsworn v48 — Google Flow Veo 3.1 Cinema Soundstage Audio Slicer & Story Film Mastering Suite
  * (`tests/test_veo_game_audio_v48.mjs`)
  * Exclusive Owner: @veo-audio-master
  */

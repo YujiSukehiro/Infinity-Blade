@@ -3,12 +3,12 @@
 Cycle 19 Master `7 x 6` All-41-Helmets Equipped-on-Siris Bust/Shoulders Visual Contact Sheet
 & Zero-Artifact / Zero-Neck-Gap / Zero-Pauldron-Clip Auditor (`tools/qa/render_all_41_helms_equipped.py`)
 
-Mounts EVERY SINGLE ONE of all 41 helmets in *Infinity Blade* (`hlm_01..31` + `10` seasonal
+Mounts EVERY SINGLE ONE of all 41 helmets in *Ebbsworn* (`hlm_01..31` + `10` seasonal
 `hlm_09_a..j` variants = `41 / 41` helmets) onto Siris's headless two-tone 3D armors
 (`siris_arm_01..09.glb`, strictly read-only) in `7 cols x 6 rows = 42` high-detail `384 x 384`
 (`2688 x 2304` @ `2x SSAA`) bust/gorget/pauldron close-up cells:
-  - Cells 01..31: All 31 canonical base IB1 helmets (`hlm_01` *Steel Helm* .. `hlm_31` *Dark Fusion*)
-  - Cells 32..41: All 10 seasonal Holiday variants (`hlm_09_a` *Frosted* .. `hlm_09_j` *Clauz*)
+  - Cells 01..31: All 31 canonical base IB1 helmets (`hlm_01` *Watch Cap* .. `hlm_31` *Drowned Dome*)
+  - Cells 32..41: All 10 seasonal Holiday variants (`hlm_09_a` *Frosted* .. `hlm_09_j` *Yule Lantern*)
   - Cell 42:      `2 x 2` 180-deg Rear Nape & Gorget Seal Verification Quad (`hlm_22`, `hlm_23`, `hlm_26`, `hlm_30`)
 
 Quantitative Gates across all `41` helmets & all `9 x 41 = 369` armor x helmet pairings:

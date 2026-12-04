@@ -1,6 +1,6 @@
 /**
  * End-to-End Integration Test Suite for `public/js/main.js` (`InfinityBladeGame`)
- * Exercises all 30 integrated modules across the complete Infinity Blade (2010, v1.0-v1.4) loop:
+ * Exercises all 30 integrated modules across the complete Ebbsworn loop:
  *   1. Title Screen + QA Query Params (`?autostart=prologue|combat|throne|rebirth|store|survivor|pvp`)
  *   2. Prologue (`NODE_00`) -> Secret Negative Bloodlines (`-1..-10` `Dark Mech` unlock) AND Normal Prologue -> `"Padre, vego vonzé"`
  *   3. Castle Exploration (`NODE_01..18`): Catmull-Rom Spline Walk, Pan, 3D Raycast Pickup/Chest/Obelisk Taps & Forks
@@ -339,9 +339,9 @@ test('Title boot, Pangean Cutscene compiler ("Padre, vego vonzé"), Prologue & S
   syncSaveSlotState(game.slot);
   assert.equal(negRes.enteredNegativeBloodline, true);
   assert.equal(game.slot.bloodline, -1);
-  assert.equal(game.slot.equipped.weapon, 'wpn_54'); // Dark X-SC2
-  assert.equal(game.slot.equipped.armor, 'arm_09'); // Dark Omega XOS-7
-  assert.ok(game.slot.unlockedAchievements.ach_howd_you_do_that);
+  assert.equal(game.slot.equipped.weapon, 'wpn_54'); // Drowned Clapper
+  assert.equal(game.slot.equipped.armor, 'arm_09'); // Drowned Fathom Dress
+  assert.ok(game.slot.unlockedAchievements.ach_sounding_taken);
 
   // 3) Normal Prologue path: landing 2 counter-hits on Dark Knight completes Prologue -> Bloodline 1!
   const game2 = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
@@ -353,7 +353,7 @@ test('Title boot, Pangean Cutscene compiler ("Padre, vego vonzé"), Prologue & S
   assert.equal(game2.slot.prologueCompleted, true);
   assert.equal(game2.slot.bloodline, 1);
   assert.equal(game2.slot.maxHP, 600);
-  assert.ok(game2.slot.unlockedAchievements.ach_training_day);
+  assert.ok(game2.slot.unlockedAchievements.ach_first_ebb);
 });
 
 test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant 1st/2nd .glb Disarm', async () => {
@@ -362,7 +362,7 @@ test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant
   assert.equal(game.slot.currentNodeId, 'NODE_01');
   assert.equal(game.phase, 'COMBAT');
 
-  // Defeat Horned Guardian in NODE_01 & verify Sword Ribbon Trail sampling during active slash
+  // Defeat Figurehead-Bearer in NODE_01 & verify Sword Ribbon Trail sampling during active slash
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 5);
   game.combatFSM.titan.hp = 10;
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
@@ -459,7 +459,7 @@ test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant
   assert.equal(potRes.ok, true);
   assert.equal(game.slot.currentHP, game.slot.maxHP);
 
-  // Test Giant (`titan_22` Feral Troll) 1st & 2nd Weapon Disarm `.glb` attachment swap + `infinity` sword trail!
+  // Test Giant (`titan_22` Tide-Ox) 1st & 2nd Weapon Disarm `.glb` attachment swap + `infinity` sword trail!
   game.currentEncounterSpec = {
     nodeId: 'NODE_04',
     titanId: 'titan_22',
@@ -705,7 +705,7 @@ test('Full UIManager DOM mounting (`index.html` IDs), Magic Rune Y-inversion, St
   assert.equal(game.ui.activeScreen, UI_SCREENS.THRONE_CHOICE);
 
   game.ui.emit('THRONE_CHOICE_JOIN', {});
-  assert.ok(game.slot.unlockedAchievements.ach_not_in_kansas);
+  assert.ok(game.slot.unlockedAchievements.ach_off_the_chart);
   assert.equal(game.ui.activeScreen, UI_SCREENS.CUTSCENE);
   game.ui.emit('CUTSCENE_COMPLETE', {});
   assert.equal(game.ui.activeScreen, UI_SCREENS.CREDITS);
@@ -880,7 +880,7 @@ test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips
   assert.equal(
     game.sceneActors.titan.attachments.has('offhand'),
     true,
-    'RIG_C_DUAL Titans (Kuero / Wood Jester / Assassin) must mount a second blade on OffhandMountL!'
+    'RIG_C_DUAL Titans (Kuero / Rigger / Assassin) must mount a second blade on OffhandMountL!'
   );
 
   // 8) Giant (`NODE_18` Zero Mech `RIG_E_MECH`) uses ~2.75m standoff separation!

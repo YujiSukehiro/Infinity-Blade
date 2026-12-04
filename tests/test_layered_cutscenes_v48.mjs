@@ -1,5 +1,5 @@
 /**
- * Infinity Blade v48 — Maximum-Separation Uniform Multi-Layer Cutscenes Suite
+ * Ebbsworn v48 — Maximum-Separation Uniform Multi-Layer Cutscenes Suite
  * (`tests/test_layered_cutscenes_v48.mjs`)
  *
  * Exclusive Owner: @layered-cinema
@@ -161,7 +161,7 @@ test("1. Master layered cutscene builder & vfx_layer_compositor expose armor loc
     "raw_chroma_gap = float(np.abs(warm_stone.mean(axis=(0,1)) / warm_stone.mean() - cool_throne.mean(axis=(0,1)) / cool_throne.mean()).mean())",
     "harm_chroma_gap = float(np.abs(h_stairs.mean(axis=(0,1)) / h_stairs.mean() - h_throne.mean(axis=(0,1)) / h_throne.mean()).mean())",
     "",
-    "# Raidriar armor lock preserves cyan Infinity Blade & crimson cape while unifying bronze vs platinum steel",
+    "# Raidriar armor lock preserves cyan Dead Reckoning & crimson cape while unifying bronze vs platinum steel",
     "fg_a = np.ones((h, w), dtype=np.float32)",
     "warm_armor = np.full((h, w, 3), [0.22, 0.14, 0.06], dtype=np.float32)",
     "warm_armor[10:25, 10:30] = [0.04, 0.75, 0.95]  # cyan blade",
@@ -188,7 +188,7 @@ test("1. Master layered cutscene builder & vfx_layer_compositor expose armor loc
   assert.deepEqual(res.profiles, ["ausar", "dark_knight", "raidriar", "siris"]);
   assert.ok(res.harmChromaGap < res.rawChromaGap * 0.42, "Sanctuary plate harmonization must unify stone chromaticity across rooms");
   assert.ok(res.armorGapAfter < res.armorGapBefore * 0.42, "Per-character armor lock must unify steel across shots");
-  assert.ok(res.cyanKept > 0.85, "Armor chromaticity lock must protect cyan Infinity Blade runes");
+  assert.ok(res.cyanKept > 0.85, "Armor chromaticity lock must protect cyan Dead Reckoning runes");
   assert.equal(res.confLen, 11);
   assert.equal(res.ratio, 1.1);
   assert.deepEqual(res.gradedShape, [96, 160, 3]);

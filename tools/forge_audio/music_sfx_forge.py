@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade — Dedicated Studio Neural Music & SFX Forge (`tools/forge_audio/music_sfx_forge.py`)
+Ebbsworn — Dedicated Studio Neural Music & SFX Forge (`tools/forge_audio/music_sfx_forge.py`)
 
 Cycle 37 Studio Upgrade — 100% Pure Neural Acoustic Music & Foley (ZERO `scipy` Sawtooth/Sine Buzzers!):
   1. Full-Duration Stereo Orchestral OST (`track_01..11.m4a`):
@@ -36,7 +36,7 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-WORKSPACE_ROOT = Path("/Users/connor/Coding/Personal/Games/Infinity Blade")
+WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 UV_BIN = Path("/Users/connor/.local/bin/uv")
 UV_CACHE = "/Users/connor/.cache/uv"
 
@@ -923,7 +923,7 @@ def synthesize_all_sfx_cues(
 
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
-    ap = argparse.ArgumentParser(description="Infinity Blade Pure-Neural Studio Music & SFX Forge")
+    ap = argparse.ArgumentParser(description="Ebbsworn Pure-Neural Studio Music & SFX Forge")
     ap.add_argument("--mode", choices=["all", "music", "sfx"], default="all")
     ap.add_argument("--music-model", type=str, default="facebook/musicgen-stereo-medium")
     ap.add_argument("--music-engine", choices=["musicgen", "acestep"], default="musicgen")

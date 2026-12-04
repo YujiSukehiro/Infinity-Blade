@@ -13,7 +13,7 @@ import hashlib
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_DIR = ROOT / "public"
 ASSETS_DIR = PUBLIC_DIR / "assets"
 MANIFEST_PATH = ASSETS_DIR / "asset_manifest.json"

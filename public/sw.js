@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0–v1.4) — Offline-Capable iOS Safari Progressive Web App Service Worker (`sw.js`)
+ * Ebbsworn — Offline-Capable iOS Safari Progressive Web App Service Worker (`sw.js`)
  *
  * Features:
  *  1. Pre-caches 100% of core HTML, CSS, Manifests, Vendored Three.js, Data JSONs, and all ES2024 Game/UI/Audio

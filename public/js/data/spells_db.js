@@ -1,5 +1,5 @@
 /**
- * Infinity Blade (2010, v1.0–v1.4) — Complete 8-Spell Magic Database, Glyphs & Elemental Scaling
+ * Ebbsworn — Complete 8-Spell Magic Database, Glyphs & Elemental Scaling
  *
  * Canonical Spell IDs (8):
  *   'fire', 'ice', 'shock', 'poison', 'light', 'dark', 'heal', 'shield' (Tiers 1..6)
@@ -25,7 +25,7 @@ export const ELEMENT_OPPOSITIONS = Object.freeze({
 export const SPELLS_BY_ID = Object.freeze({
   fire: Object.freeze({
     id: 'fire',
-    name: 'Fire',
+    name: 'Flare',
     category: 'offensive_burst',
     element: 'fire',
     opposingElement: 'ice',
@@ -54,7 +54,7 @@ export const SPELLS_BY_ID = Object.freeze({
 
   ice: Object.freeze({
     id: 'ice',
-    name: 'Ice',
+    name: 'Rime',
     category: 'offensive_burst',
     element: 'ice',
     opposingElement: 'fire',
@@ -84,7 +84,7 @@ export const SPELLS_BY_ID = Object.freeze({
 
   shock: Object.freeze({
     id: 'shock',
-    name: 'Shock',
+    name: 'Corposant',
     category: 'offensive_dot',
     element: 'shock',
     opposingElement: 'poison',
@@ -114,7 +114,7 @@ export const SPELLS_BY_ID = Object.freeze({
 
   poison: Object.freeze({
     id: 'poison',
-    name: 'Poison',
+    name: 'Verdigris',
     category: 'offensive_dot',
     element: 'poison',
     opposingElement: 'shock',
@@ -145,7 +145,7 @@ export const SPELLS_BY_ID = Object.freeze({
 
   light: Object.freeze({
     id: 'light',
-    name: 'Light',
+    name: 'Beacon',
     category: 'offensive_dot',
     element: 'light',
     opposingElement: 'dark',
@@ -175,7 +175,7 @@ export const SPELLS_BY_ID = Object.freeze({
 
   dark: Object.freeze({
     id: 'dark',
-    name: 'Dark',
+    name: 'Fathom',
     category: 'offensive_burst',
     element: 'dark',
     opposingElement: 'light',
@@ -203,7 +203,7 @@ export const SPELLS_BY_ID = Object.freeze({
 
   heal: Object.freeze({
     id: 'heal',
-    name: 'Heal',
+    name: 'Slack',
     category: 'defensive_heal',
     element: null,
     opposingElement: null,
@@ -233,7 +233,7 @@ export const SPELLS_BY_ID = Object.freeze({
 
   shield: Object.freeze({
     id: 'shield',
-    name: 'Shield',
+    name: 'Lee',
     category: 'defensive_shield',
     element: null,
     opposingElement: null,
@@ -476,7 +476,7 @@ export function evaluateSpellCast(spellId, tier, totalMagicStat, titanProfile = 
 }
 
 /**
- * Returns full spell descriptors enabled by a given Magic Ring ID (empty array if unequipped or Dark Halo).
+ * Returns full spell descriptors enabled by a given Magic Ring ID (empty array if unequipped or Drowned Hitch).
  */
 export function getRingAvailableSpells(ringId) {
   if (!ringId) return [];

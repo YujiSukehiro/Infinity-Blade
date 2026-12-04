@@ -11,7 +11,7 @@ All runtime paths resolve relative to `public/` (served as web root `/`):
 
 | Domain | Canonical Path Pattern | Notes |
 | :--- | :--- | :--- |
-| **Weapons (`54`)** | `assets/models/equipment/wpn_01.glb` .. `wpn_54.glb` | Origin `(0,0,0)` at grip center; blade extends along **`+Y`**, cutting edge faces **`+Z` / `-Z`**, crossguard along **`±X`**. `wpn_43` = *The Infinity Blade*, `wpn_10` = *Claymourn*, `wpn_44` = *Dragoor Blade*. |
+| **Weapons (`54`)** | `assets/models/equipment/wpn_01.glb` .. `wpn_54.glb` | Origin `(0,0,0)` at grip center; blade extends along **`+Y`**, cutting edge faces **`+Z` / `-Z`**, crossguard along **`±X`**. `wpn_43` = *Dead Reckoning*, `wpn_10` = *Keelson*, `wpn_44` = *Leviathan Tooth*. |
 | **Shields (`29`)** | `assets/models/equipment/shd_01.glb` .. `shd_29.glb` | Origin `(0,0,0)` at forearm strap mount (`ShieldMount.L`); outward shield boss faces **`+Z`** (or outward normal of left forearm). |
 | **Helmets (`31 + 10`)** | `assets/models/equipment/hlm_01.glb` .. `hlm_31.glb` + `hlm_09_a.glb` .. `hlm_09_j.glb` | Origin `(0,0,0)` at `Head` bone pivot (base of cranium); face visor looks along **`+Z`**. |
 | **Player Armors (`9`)** | `assets/models/equipment/siris_arm_01.glb` .. `siris_arm_09.glb` | 24-bone rigged knight body + armor plates (`JOINTS_0`, `WEIGHTS_0`) + embedded combat `animations[]` (matches `items_db.js` & `items_catalog.json` `modelPath`). |
@@ -133,7 +133,7 @@ const { worldTimeScale, hitstopActive } = renderer.renderFrame(rawDt);
 ### 4.3 `SlashTrailAndParticleSystem` (`renderer.vfx`, `public/js/engine/vfx_trails.js`)
 - `const [base, tip] = siris.getWeaponBladeSegmentWorld(1.25);`
 - `renderer.vfx.pushBladeSample("player_sword", base, tip, renderer.elapsedTime, paletteKey);`
-  - Supported `paletteKey` values: `"physical"` (`#FF5A1F` default IB1 red-orange), `"infinity"` (`#00D8FF` *The Infinity Blade*), `"fire"`, `"ice"`, `"shock"`, `"poison"`, `"light"`, `"dark"`, `"drain"`, `"rainbow"` (*Lady Finger* / *Balloon of War*).
+  - Supported `paletteKey` values: `"physical"` (`#FF5A1F` default IB1 red-orange), `"infinity"` (`#00D8FF` *Ebbsworn*), `"fire"`, `"ice"`, `"shock"`, `"poison"`, `"light"`, `"dark"`, `"drain"`, `"rainbow"` (*Fid and Needle* / *Bladder Buoy*).
 - `renderer.vfx.spawnParrySparks(contactWorldPos, normalVec, 36);` + `renderer.triggerContactFlash(contactWorldPos);`
 - `renderer.vfx.spawnBloodAndArmorHit(hitWorldPos, slashDirVec, multiplierTier);`
 - `renderer.vfx.spawnShieldShatter(shieldWorldPos);`

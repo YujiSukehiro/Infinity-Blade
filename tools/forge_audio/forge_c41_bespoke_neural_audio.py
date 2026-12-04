@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Infinity Blade — Cycle 41 (`v42`) 100% Pure Neural Bespoke Audio Forge (`batch_size=1` Edition)
+Ebbsworn — Cycle 41 (`v42`) 100% Pure Neural Bespoke Audio Forge (`batch_size=1` Edition)
 (`tools/forge_audio/forge_c41_bespoke_neural_audio.py`)
 
 Ear-Verified Architecture (`#118` Ground-Truth Listening Audit):
@@ -42,7 +42,7 @@ import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-WORKSPACE_ROOT = Path("/Users/connor/Coding/Personal/Games/Infinity Blade")
+WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 HF_HUB_CACHE = Path("/Users/connor/.cache/huggingface/hub")
 UV_BIN = Path("/Users/connor/.local/bin/uv")
 UV_CACHE = "/Users/connor/.cache/uv"
