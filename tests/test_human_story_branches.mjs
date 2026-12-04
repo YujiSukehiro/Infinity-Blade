@@ -514,7 +514,7 @@ test('Branch A (humanLatencyMs: 250): Prologue Death -> RESTART CLIMB -> Secret 
     storageBackend: makeMemoryStorage(),
     rng: () => 0.42,
   });
-  await game.boot({ searchParams: '?fresh=1' });
+  await game.boot({ searchParams: '?fresh=1&springtide=1' });
   const bot = new HumanPlaytestBot(game, { mountHUD: false, humanLatencyMs: 250 });
   bot._tookIntentionalChipForPotion = true; // Do not intentionally eat hits during Spring Tide check
 
@@ -1951,7 +1951,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
     storageBackend: makeMemoryStorage(),
     rng: () => 0.42,
   });
-  await gameR3.boot({ searchParams: '?autostart=prologue' });
+  await gameR3.boot({ searchParams: '?autostart=prologue&springtide=1' });
   const dirR3 = CutsceneDirector.attachToGame(gameR3);
 
   // Enter Spring Tide -1 via 0-counter-hit Prologue death -> RESTART CLIMB (`PROLOGUE_ENTER_SPRING_TIDE`)

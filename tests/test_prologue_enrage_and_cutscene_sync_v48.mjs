@@ -431,7 +431,7 @@ test('2. God-tier player dodging first 2 enraged swings still gets overwhelmed &
     storageBackend: makeMemoryStorage(),
     rng: () => 0.4,
   });
-  await preGame.boot({ searchParams: '?autostart=prologue' });
+  await preGame.boot({ searchParams: '?autostart=prologue&springtide=1' });
   assert.equal(preGame._prologueEnrageTriggered, false);
   preGame.combatFSM._applyFoeHitToPlayer(9999, 0, null, 'PRE_ENRAGE_TEST');
   assert.equal(preGame.combatFSM.state, DUEL_STATES.PLAYER_DEFEAT);

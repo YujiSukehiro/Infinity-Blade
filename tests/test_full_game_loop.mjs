@@ -316,7 +316,7 @@ test('Title boot, Skerrant Cutscene compiler ("Two hundred and twelve. Start aga
   assert.ok(game.sceneActors.hero.attachments.has('helmet'));
 
   // 2) Secret Spring Tide `-1` trigger: die in NODE_00 Prologue with 0 counter-hits!
-  await game.boot({ searchParams: '?autostart=prologue' });
+  await game.boot({ searchParams: '?autostart=prologue&springtide=1' });
   assert.equal(game.slot.currentNodeId, 'NODE_00');
   assert.equal(game.phase, 'COMBAT');
   assert.equal(game.sceneActors.hero.visible, true);

@@ -1559,6 +1559,9 @@ async boot({searchParams=null}={}){const params=searchParams instanceof URLSearc
 :(globalThis.location?.search||'')
 );
 this._bootSearchParams=params;
+// Secret Spring Tide route: the prologue is unloseable unless the player arms the
+// old 'die to the Reeve' secret with ?springtide=1 (or settings.secretSpringTideRoute).
+this._springTideRouteArmed=params.get('springtide')==='1'||this.settings?.secretSpringTideRoute===true;
 this._syncOrientationAndResize({immediate:true});
 const autostart=(params.get('autostart')||'').toLowerCase();
 const skipSplash=params.get('skip_splash')==='1'||Boolean(autostart);
@@ -2698,7 +2701,7 @@ this.sceneActors.foe.setTransform(foeSpawnPos,foeRot,1.0);
 this.renderer.camera.setCombatAnchors(playerCombatPos,foeSpawnPos,{rigClass,foeScale:isFoeRole?(dbFoe?.scale||1.35):(dbFoe?.scale??1.0),isFoePvp:isFoeRole,});
 const prevFSM=this.combatFSM;
 this._lastDuelPerformanceReport=null;
-this.combatFSM=new CombatFSM({rng:this.rng,strictOpposingParryOnly:this.settings.allowColinearParry===true?false:true,mode:this.survivorSession?'SURVIVAL':(this.mpMatch?'ARENA_PVP':'CAMPAIGN'),ebbIndex:this.slot.ebb||1,survivorWave:this.survivorSession?.wave??0,initialSuperMeter:isPrologue?0:(this.slot.superMeter??0),inputController:this.combatInput,onEvent:(evt)=>this._onCombatEvent(evt,dbFoe),playerSpec:{maxHP:isPrologue?600:totals.maxHP,currentHP:preserveAllState&&prevFSM
+this.combatFSM=new CombatFSM({rng:this.rng,prologueSafety:Boolean(isPrologue&&!this.mpMatch&&!this.survivorSession&&!this._springTideRouteArmed),strictOpposingParryOnly:this.settings.allowColinearParry===true?false:true,mode:this.survivorSession?'SURVIVAL':(this.mpMatch?'ARENA_PVP':'CAMPAIGN'),ebbIndex:this.slot.ebb||1,survivorWave:this.survivorSession?.wave??0,initialSuperMeter:isPrologue?0:(this.slot.superMeter??0),inputController:this.combatInput,onEvent:(evt)=>this._onCombatEvent(evt,dbFoe),playerSpec:{maxHP:isPrologue?600:totals.maxHP,currentHP:preserveAllState&&prevFSM
 ?prevFSM.player.hp
 :(isPrologue?600:(this.survivorSession?this.survivorSession.persistentHP:this.slot.currentHP)),totalAttackStat:totals.rawPhysicalDamage,weapon:{id:wpnSpec.id,name:wpnSpec.name,element:wpnSpec.element?.type||null,elementBonus:wpnSpec.element?.amount||0,audioProfile:wpnSpec.audioProfile,visualRecipe:wpnSpec.visualRecipe,},totalShieldStat:totals.maxShieldHP,shieldResistances:totals.shieldResistances,hasBluntShieldMod:totals.resolvedGear.shield?.id==='shd_02',totalMagicStat:totals.totalStats.magic,ring:ringControllerSpec,xpGearMultiplier:totals.enchantments.xpGlobalMultiplier,goldPlusBonus:totals.enchantments.goldBonus,equippedItems:EQUIP_SLOTS
 .filter((sl)=>Boolean(equippedMap[sl]))
@@ -3561,6 +3564,11 @@ break;
 case 'PROLOGUE_REEVE_ENRAGE':{this._applyBossEnrageAura(1.0,'RAGE_CRIMSON');
 break;
 }
+case 'PROLOGUE_SAFETY_TRIGGER':{this._lastPrologueSafetyReason=evt.reason||null;
+if(!this._prologueEnrageTriggered){this._triggerPrologueReeveEnrage(dbFoe);
+}
+break;
+}
 case 'PROLOGUE_DISARM_CLIMAX':{const disarmContact=this._syncFoeStrikeApexAndContact(dbFoe,0.35);
 playBestClip(hero,['Cutscene_Disarmed_Stumble_Kneel','Shield_Break_Stagger','Hit_React_Heavy','Hit_React'],{loop:false,restart:true});
 this._lastShieldDamageRatio=0.0;
@@ -3582,7 +3590,8 @@ this._prologueDisarmPendingSec=0.80;
 this._prologueDisarmJCutFired=false;
 break;
 }
-case 'BATTLE_DEFEAT':{if(this.slot?.currentNodeId==='NODE_00'&&this._prologueEnrageTriggered){this._handlePrologueCounterComplete();
+case 'BATTLE_DEFEAT':{if(this.slot?.currentNodeId==='NODE_00'&&!this.mpMatch&&!this.survivorSession&&(this._prologueEnrageTriggered||!this._springTideRouteArmed)){// the prologue is unloseable: the story continues to the boarding/execution cutscene
+this._handlePrologueCounterComplete();
 break;
 }
 this._applyBossEnrageAura(0.0,null);

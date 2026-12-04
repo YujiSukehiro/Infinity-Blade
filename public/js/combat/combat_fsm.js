@@ -880,6 +880,18 @@ export const BOSS_ENRAGE_AURA_PALETTES = Object.freeze({
   RAGE_CRIMSON: 'RAGE_CRIMSON',
 });
 
+/**
+ * Prologue (NODE_00) is unloseable by design: the Shingle Reeve's scripted
+ * enrage -> disarm climax starts on whichever comes first: the player landing
+ * the counter hits, hero HP falling to `lowHPFraction`, or `timeLimitSec` of
+ * fighting. A blow that would kill the hero before then is clamped to 1 HP and
+ * starts the climax instead of BATTLE_DEFEAT.
+ */
+export const PROLOGUE_SAFETY_SPEC = Object.freeze({
+  lowHPFraction: 0.35,
+  timeLimitSec: 45.0,
+});
+
 export const PROLOGUE_ENRAGE_OVERDRIVE_CHAIN = Object.freeze([
   Object.freeze({
     moveName: 'Enraged Crimson Forehand Cleave',
@@ -2005,7 +2017,32 @@ export class CombatFSM {
       });
 
     this.superMeter = options.initialSuperMeter ?? 0; // Persists across battles in a Ebb!
+    this.prologueSafety = Boolean(options.prologueSafety);
     this.initBattle(options.playerSpec, options.foeSpec, { autoEngage: false });
+  }
+
+  /** Prologue only: start the scripted enrage (or the disarm if already enraged). */
+  _prologueRescue(reason) {
+    if (!this.prologueSafety || this.prologueDisarmTriggered) return false;
+    if (this.prologueEnrageActive) return this._triggerPrologueDisarmClimax(reason);
+    this.player.hp = Math.max(1, this.player.hp);
+    this.prologueRescueReason = reason;
+    this._emit('PROLOGUE_SAFETY_TRIGGER', { reason, playerHP: this.player.hp });
+    // The host (main.js) normally answers PROLOGUE_SAFETY_TRIGGER by calling
+    // enterPrologueEnrageOverdrive() with its own VFX; enter it here if it did not.
+    if (!this.prologueEnrageActive) this.enterPrologueEnrageOverdrive();
+    return true;
+  }
+
+  /** BATTLE_DEFEAT, except in the prologue where a lethal blow starts the climax. */
+  _emitDefeatOrRescue() {
+    if (this.prologueSafety && !this.prologueDisarmTriggered) {
+      this.player.hp = 1;
+      this._prologueRescue('LETHAL_BLOW');
+      return;
+    }
+    this._emit('BATTLE_DEFEAT', { counterHitsLanded: this.metrics.counterHitsLanded });
+    this._enterState(DUEL_STATES.PLAYER_DEFEAT, 0);
   }
 
   _emit(type, detail = {}) {
@@ -2133,6 +2170,8 @@ export class CombatFSM {
     this.prologueEnrageElapsedSec = 0;
     this.prologueEnrageSwingsResolved = 0;
     this.prologueDisarmTriggered = false;
+    this.prologueFightElapsedSec = 0;
+    this.prologueRescueReason = null;
     this.forcePlayablePrologueEnrage = Boolean(opts.forcePlayablePrologueEnrage);
 
     this.magicController.configureRing(this.player.ring, this.player.magicStat);
@@ -3153,10 +3192,7 @@ export class CombatFSM {
     }
 
     if (this.player.hp <= 0) {
-      this._emit('BATTLE_DEFEAT', {
-        counterHitsLanded: this.metrics.counterHitsLanded,
-      });
-      this._enterState(DUEL_STATES.PLAYER_DEFEAT, 0);
+      this._emitDefeatOrRescue();
       return;
     }
 
@@ -3285,8 +3321,7 @@ export class CombatFSM {
             this.foe.hp = Math.min(this.foe.maxHP, this.foe.hp + elemBleed);
           }
           if (this.player.hp <= 0) {
-            this._emit('BATTLE_DEFEAT', { counterHitsLanded: this.metrics.counterHitsLanded });
-            this._enterState(DUEL_STATES.PLAYER_DEFEAT, 0);
+            this._emitDefeatOrRescue();
             return;
           }
         }
@@ -3313,8 +3348,7 @@ export class CombatFSM {
           playerHP: this.player.hp,
         });
         if (this.player.hp <= 0) {
-          this._emit('BATTLE_DEFEAT', { counterHitsLanded: this.metrics.counterHitsLanded });
-          this._enterState(DUEL_STATES.PLAYER_DEFEAT, 0);
+          this._emitDefeatOrRescue();
           return;
         }
       }
@@ -4484,6 +4518,15 @@ export class CombatFSM {
         this.hitstopTimerSec = Math.max(0, this.hitstopTimerSec - dtRealSec);
       }
       return this.getSnapshot();
+    }
+
+    if (this.prologueSafety && !this.prologueEnrageActive && !this.prologueDisarmTriggered) {
+      this.prologueFightElapsedSec += rawInputDt;
+      if (this.player.hp <= PROLOGUE_SAFETY_SPEC.lowHPFraction * this.player.maxHP) {
+        this._prologueRescue('LOW_HP');
+      } else if (this.prologueFightElapsedSec >= PROLOGUE_SAFETY_SPEC.timeLimitSec) {
+        this._prologueRescue('TIME_LIMIT');
+      }
     }
 
     if (this.prologueEnrageActive && !this.prologueDisarmTriggered) {
