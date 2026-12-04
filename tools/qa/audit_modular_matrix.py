@@ -152,8 +152,8 @@ def main() -> None:
 
         for pose_name in ("Idle_Store_Portrait", "Idle_Combat"):
             wmats = asc.evaluate_world_nodes(pose_name, 0.0)
-            siris_dcs, _, _ = asc.collect_posed_drawcalls(pose_name, 0.0)
-            siris_verts = np.vstack([dc["v_world"] for dc in siris_dcs])
+            hero_dcs, _, _ = asc.collect_posed_drawcalls(pose_name, 0.0)
+            hero_verts = np.vstack([dc["v_world"] for dc in hero_dcs])
 
             m_head = wmats[head_idx]
             head_origin = m_head[:3, 3]
@@ -161,11 +161,11 @@ def main() -> None:
             # Renn outer pauldron crests: vertices near left/right shoulders (`|x - head.x| > 0.145m`)
             # above `head_origin.y + 0.025m` that could collide with wide helmet brims/horns during yaw!
             pauldron_mask = (
-                (np.abs(siris_verts[:, 0] - head_origin[0]) > 0.145)
-                & (siris_verts[:, 1] > head_origin[1] + 0.025)
-                & (siris_verts[:, 1] < head_origin[1] + 0.220)
+                (np.abs(hero_verts[:, 0] - head_origin[0]) > 0.145)
+                & (hero_verts[:, 1] > head_origin[1] + 0.025)
+                & (hero_verts[:, 1] < head_origin[1] + 0.220)
             )
-            pauldron_pts = siris_verts[pauldron_mask]
+            pauldron_pts = hero_verts[pauldron_mask]
 
             # 1) Check all 41 helmets on this Renn armor (`9 × 41 = 369` pairings!)
             for hid in all_helm_ids:

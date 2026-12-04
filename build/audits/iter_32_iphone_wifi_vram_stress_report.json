@@ -67,7 +67,7 @@
     }
   },
   "gate2d_humanPostureAndUnobstructedFraming": {
-    "sirisArms": {
+    "heroArms": {
       "leftDownDot": 0.9487,
       "rightDownDot": 0.945
     },
@@ -76,7 +76,7 @@
       "rightDownDot": 0.9657
     },
     "scabbardHiddenInCombat": true,
-    "sirisSpan": {
+    "heroSpan": {
       "centerNx": -0.0523,
       "pelvisNy": 1.382,
       "pelvisVisible": false,
@@ -424,7 +424,7 @@
       "recoveryMs": 1444,
       "phase": "EXPLORATION",
       "hasArena": true,
-      "hasSiris": true,
+      "hasHero": true,
       "contextRestoredCount": 1,
       "totalMB": 112.286,
       "cpuImageBitmapBytes": 0,
@@ -443,7 +443,7 @@
       "recoveryMs": 1249,
       "phase": "COMBAT",
       "hasArena": true,
-      "hasSiris": true,
+      "hasHero": true,
       "hasTitan": true,
       "hudShieldVisible": true,
       "hpPreserved": true,
@@ -473,7 +473,7 @@
       "nodeId": "NODE_01",
       "swControlled": true,
       "hasArena": true,
-      "hasSiris": true,
+      "hasHero": true,
       "emptySceneFrames": 0,
       "pinnedBlobCount": 0,
       "hasGL": true,

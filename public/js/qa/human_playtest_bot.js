@@ -236,7 +236,7 @@ export class HumanPlaytestBot {
     this._sawSheatheBackFinish = false;
     this._titanPvpSwipes = 0;
     this._roomsCleared = 0;
-    this._prevSirisAnim = null;
+    this._prevHeroAnim = null;
     this._lastKnownPhase = null;
     this._intentionalInterruptGraceSec = 0;
 
@@ -1106,9 +1106,9 @@ export class HumanPlaytestBot {
       if (instFps < this.minFps) this.minFps = instFps;
     }
 
-    const siris = this.game.sceneActors?.siris;
+    const hero = this.game.sceneActors?.hero;
     const titan = this.game.sceneActors?.titan;
-    this._checkMatrixFinite(siris, 'siris');
+    this._checkMatrixFinite(hero, 'hero');
     this._checkMatrixFinite(titan, 'titan');
 
     if (this.game.slot?.currentNodeId) {
@@ -1248,31 +1248,31 @@ export class HumanPlaytestBot {
     }
 
     // Track verified animations & check against premature one-shot cutoffs on the SAME actor instance
-    if (siris !== this._prevSirisRef) {
-      this._prevSirisRef = siris;
-      this._prevSirisAnim = null;
+    if (hero !== this._prevHeroRef) {
+      this._prevHeroRef = hero;
+      this._prevHeroAnim = null;
     }
-    const sirisAnim = this._getActorClipState(siris);
-    if (sirisAnim?.clipName) {
-      this.animationsVerified.add(sirisAnim.clipName);
+    const heroAnim = this._getActorClipState(hero);
+    if (heroAnim?.clipName) {
+      this.animationsVerified.add(heroAnim.clipName);
 
       if (
-        this._prevSirisAnim &&
-        !this._prevSirisAnim.loop &&
-        this._prevSirisAnim.clipName !== sirisAnim.clipName &&
-        sirisAnim.clipName.startsWith('Idle_') &&
-        this._prevSirisAnim.progress < 0.45 &&
+        this._prevHeroAnim &&
+        !this._prevHeroAnim.loop &&
+        this._prevHeroAnim.clipName !== heroAnim.clipName &&
+        heroAnim.clipName.startsWith('Idle_') &&
+        this._prevHeroAnim.progress < 0.45 &&
         this._lastKnownPhase === this.game.phase &&
         this.game.phase !== 'ARENA_PVP' &&
         !fsmStateChanged &&
         this._intentionalInterruptGraceSec <= 0
       ) {
-        const msg = `${this._prevSirisAnim.clipName} cut off at ${(this._prevSirisAnim.progress * 100).toFixed(0)}% -> ${sirisAnim.clipName}`;
+        const msg = `${this._prevHeroAnim.clipName} cut off at ${(this._prevHeroAnim.progress * 100).toFixed(0)}% -> ${heroAnim.clipName}`;
         if (!this.prematureCutoffs.includes(msg)) {
           this.prematureCutoffs.push(msg);
         }
       }
-      this._prevSirisAnim = sirisAnim;
+      this._prevHeroAnim = heroAnim;
     }
     this._lastKnownPhase = this.game.phase;
     this._prevFsmState = curFsmState;
@@ -1292,20 +1292,20 @@ export class HumanPlaytestBot {
     }
 
     // Audit diegetic socket transitions (`Draw_Unsheathe` & `Sheathe_Stow`) and steady-state sockets
-    if (siris && siris.visible) {
-      const sockNames = siris.getAttachedSocketNames?.() || null;
+    if (hero && hero.visible) {
+      const sockNames = hero.getAttachedSocketNames?.() || null;
       const wpnSock = sockNames?.weapon || null;
 
-      if (sirisAnim?.clipName === 'Draw_Unsheathe') {
-        if (siris._gearStowedOnBack) {
+      if (heroAnim?.clipName === 'Draw_Unsheathe') {
+        if (hero._gearStowedOnBack) {
           this._sawUnsheatheStowedStart = true;
         } else if (this._sawUnsheatheStowedStart) {
           this._sawUnsheatheHandFinish = true;
           this.socketTransitionsVerified.add('ChestMount->WeaponMountR');
         }
       }
-      if (sirisAnim?.clipName === 'Sheathe_Stow') {
-        if (!siris._gearStowedOnBack) {
+      if (heroAnim?.clipName === 'Sheathe_Stow') {
+        if (!hero._gearStowedOnBack) {
           this._sawSheatheHandStart = true;
         } else if (this._sawSheatheHandStart) {
           this._sawSheatheBackFinish = true;
@@ -1320,7 +1320,7 @@ export class HumanPlaytestBot {
         this.game.combatFSM &&
         this.game.combatFSM.state !== DUEL_STATES.VICTORY_SUMMARY
       ) {
-        if (siris._gearStowedOnBack) {
+        if (hero._gearStowedOnBack) {
           const v = 'Combat active with gear still stowed on back after transfer window';
           if (!this.socketViolations.includes(v)) this.socketViolations.push(v);
         }
@@ -1330,7 +1330,7 @@ export class HumanPlaytestBot {
         }
       }
 
-      if (this.game.phase === 'EXPLORATION' && !siris._gearStowedOnBack) {
+      if (this.game.phase === 'EXPLORATION' && !hero._gearStowedOnBack) {
         const v = 'Exploration phase has Renn gear unstowed';
         if (!this.socketViolations.includes(v)) this.socketViolations.push(v);
       }
@@ -3144,7 +3144,7 @@ export class HumanPlaytestBot {
           phase === 'ARENA_PVP' &&
           !this.game._transitionLock &&
           this.game.sceneActors?.titan &&
-          this.game.sceneActors?.siris &&
+          this.game.sceneActors?.hero &&
           this.game.arenaTitanCtrl &&
           this.game.combatFSM
         ) {

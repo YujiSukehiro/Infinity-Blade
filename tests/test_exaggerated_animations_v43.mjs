@@ -81,26 +81,26 @@ function dist3(a, b) {
 }
 
 test('1. Elden Ring Delayed Coil, Deep Knee Drop & Full-Body Torsion Across Renn & Lamp Court Wreckers', () => {
-  const siris = loadGLBInstance('assets/models/equipment/siris_arm_01.glb');
-  const pelIdx = findNodeByExactName(siris, 'pelvis');
-  const sp3Idx = findNodeByExactName(siris, 'spine_03');
-  const wpnIdx = findNodeByExactName(siris, 'WeaponMountR');
+  const hero = loadGLBInstance('assets/models/equipment/siris_arm_01.glb');
+  const pelIdx = findNodeByExactName(hero, 'pelvis');
+  const sp3Idx = findNodeByExactName(hero, 'spine_03');
+  const wpnIdx = findNodeByExactName(hero, 'WeaponMountR');
 
-  sampleClipAt(siris, 'Idle_Combat', 0.0);
-  const idlePel = getBoneWorldPos(siris, pelIdx);
-  const idleTip = getBladeTipLocalChar(siris, wpnIdx);
+  sampleClipAt(hero, 'Idle_Combat', 0.0);
+  const idlePel = getBoneWorldPos(hero, pelIdx);
+  const idleTip = getBladeTipLocalChar(hero, wpnIdx);
 
   // Verify all 8 directional Slash_* clips have wide outside-silhouette chambering,
   // deep knee power-drop, >= 55° thoracic torsion span, and taut chamber hold!
   const chamberDrifts = [];
   for (const clip of DIR_ANIM_CLIPS) {
-    sampleClipAt(siris, clip, 0.170);
-    const tipCoil0 = getBladeTipLocalChar(siris, wpnIdx);
-    const pelCoil0 = getBoneWorldPos(siris, pelIdx);
+    sampleClipAt(hero, clip, 0.170);
+    const tipCoil0 = getBladeTipLocalChar(hero, wpnIdx);
+    const pelCoil0 = getBoneWorldPos(hero, pelIdx);
 
-    sampleClipAt(siris, clip, 0.255);
-    const tipCoil1 = getBladeTipLocalChar(siris, wpnIdx);
-    const pelCoil1 = getBoneWorldPos(siris, pelIdx);
+    sampleClipAt(hero, clip, 0.255);
+    const tipCoil1 = getBladeTipLocalChar(hero, wpnIdx);
+    const pelCoil1 = getBoneWorldPos(hero, pelIdx);
     chamberDrifts.push(dist3(tipCoil0, tipCoil1));
 
     const windupExcursion = dist3(tipCoil0, idleTip);
@@ -114,9 +114,9 @@ test('1. Elden Ring Delayed Coil, Deep Knee Drop & Full-Body Torsion Across Renn
     let maxYaw = -999;
     for (let i = 0; i <= 20; i++) {
       const t = (1.02 * i) / 20;
-      sampleClipAt(siris, clip, t);
-      minPelY = Math.min(minPelY, getBoneWorldPos(siris, pelIdx)[1]);
-      const yDeg = getThoracicYawDeg(siris, sp3Idx);
+      sampleClipAt(hero, clip, t);
+      minPelY = Math.min(minPelY, getBoneWorldPos(hero, pelIdx)[1]);
+      const yDeg = getThoracicYawDeg(hero, sp3Idx);
       minYaw = Math.min(minYaw, yDeg);
       maxYaw = Math.max(maxYaw, yDeg);
     }
@@ -176,9 +176,9 @@ test('1. Elden Ring Delayed Coil, Deep Knee Drop & Full-Body Torsion Across Renn
 });
 
 test('2. Lost Ark Explosive S-Curve Whip, Bold Cross-Body Overshoot & Heroic Pose-Hold Follow-Through', () => {
-  const siris = loadGLBInstance('assets/models/equipment/siris_arm_06.glb');
-  const wpnIdx = findNodeByExactName(siris, 'WeaponMountR');
-  const pelIdx = findNodeByExactName(siris, 'pelvis');
+  const hero = loadGLBInstance('assets/models/equipment/siris_arm_06.glb');
+  const wpnIdx = findNodeByExactName(hero, 'WeaponMountR');
+  const pelIdx = findNodeByExactName(hero, 'pelvis');
 
   for (const clip of DIR_ANIM_CLIPS) {
     // Whip window: 0.295s -> 0.545s
@@ -188,8 +188,8 @@ test('2. Lost Ark Explosive S-Curve Whip, Bold Cross-Body Overshoot & Heroic Pos
     let prevTip = null;
     const dtWhip = (0.545 - 0.295) / whipSteps;
     for (let i = 0; i <= whipSteps; i++) {
-      sampleClipAt(siris, clip, 0.295 + i * dtWhip);
-      const tip = getBladeTipLocalChar(siris, wpnIdx);
+      sampleClipAt(hero, clip, 0.295 + i * dtWhip);
+      const tip = getBladeTipLocalChar(hero, wpnIdx);
       if (prevTip) {
         const seg = dist3(tip, prevTip);
         totalWhipArcM += seg;
@@ -202,11 +202,11 @@ test('2. Lost Ark Explosive S-Curve Whip, Bold Cross-Body Overshoot & Heroic Pos
     let sumHoldMps = 0;
     const holdSteps = 5;
     const dtHold = (0.680 - 0.555) / holdSteps;
-    sampleClipAt(siris, clip, 0.555);
-    let prevHold = getBladeTipLocalChar(siris, wpnIdx);
+    sampleClipAt(hero, clip, 0.555);
+    let prevHold = getBladeTipLocalChar(hero, wpnIdx);
     for (let i = 1; i <= holdSteps; i++) {
-      sampleClipAt(siris, clip, 0.555 + i * dtHold);
-      const cur = getBladeTipLocalChar(siris, wpnIdx);
+      sampleClipAt(hero, clip, 0.555 + i * dtHold);
+      const cur = getBladeTipLocalChar(hero, wpnIdx);
       sumHoldMps += dist3(cur, prevHold) / dtHold;
       prevHold = cur;
     }
@@ -227,31 +227,31 @@ test('2. Lost Ark Explosive S-Curve Whip, Bold Cross-Body Overshoot & Heroic Pos
     );
 
     // Zero seam snap back to guard
-    sampleClipAt(siris, clip, 0.0);
-    const tipStart = getBladeTipLocalChar(siris, wpnIdx);
-    sampleClipAt(siris, clip, 1.02);
-    const tipEnd = getBladeTipLocalChar(siris, wpnIdx);
+    sampleClipAt(hero, clip, 0.0);
+    const tipStart = getBladeTipLocalChar(hero, wpnIdx);
+    sampleClipAt(hero, clip, 1.02);
+    const tipEnd = getBladeTipLocalChar(hero, wpnIdx);
     assert.ok(dist3(tipStart, tipEnd) < 1e-3, `${clip} end pose must settle cleanly to guard`);
   }
 
   // Verify Combo_Finish_Huge / Mega / Ultra, Parry_Counter_Slash, Super_Strike, Stab_Thrust
-  sampleClipAt(siris, 'Idle_Combat', 0.0);
-  const guardPelY = getBoneWorldPos(siris, pelIdx)[1];
+  sampleClipAt(hero, 'Idle_Combat', 0.0);
+  const guardPelY = getBoneWorldPos(hero, pelIdx)[1];
 
-  sampleClipAt(siris, 'Combo_Finish_Ultra', 0.62);
-  const ultraLeapY = getBoneWorldPos(siris, pelIdx)[1] - guardPelY;
-  sampleClipAt(siris, 'Combo_Finish_Ultra', 1.28);
-  const ultraSlamY = getBoneWorldPos(siris, pelIdx)[1] - guardPelY;
+  sampleClipAt(hero, 'Combo_Finish_Ultra', 0.62);
+  const ultraLeapY = getBoneWorldPos(hero, pelIdx)[1] - guardPelY;
+  sampleClipAt(hero, 'Combo_Finish_Ultra', 1.28);
+  const ultraSlamY = getBoneWorldPos(hero, pelIdx)[1] - guardPelY;
   assert.ok(ultraLeapY >= 0.30, `Combo_Finish_Ultra airborne leap (+${ultraLeapY.toFixed(3)}m) must be >= +0.30m`);
   assert.ok(ultraSlamY <= -0.24, `Combo_Finish_Ultra crater slam (${ultraSlamY.toFixed(3)}m) must be <= -0.24m`);
 
   // Parry_Counter_Slash reverse-whip arc + pose hold
   let riposteArc = 0;
-  sampleClipAt(siris, 'Parry_Counter_Slash', 0.18);
-  let prevR = getBladeTipLocalChar(siris, wpnIdx);
+  sampleClipAt(hero, 'Parry_Counter_Slash', 0.18);
+  let prevR = getBladeTipLocalChar(hero, wpnIdx);
   for (let i = 1; i <= 16; i++) {
-    sampleClipAt(siris, 'Parry_Counter_Slash', 0.18 + (0.50 * i) / 16);
-    const curR = getBladeTipLocalChar(siris, wpnIdx);
+    sampleClipAt(hero, 'Parry_Counter_Slash', 0.18 + (0.50 * i) / 16);
+    const curR = getBladeTipLocalChar(hero, wpnIdx);
     riposteArc += dist3(curR, prevR);
     prevR = curR;
   }
@@ -259,32 +259,32 @@ test('2. Lost Ark Explosive S-Curve Whip, Bold Cross-Body Overshoot & Heroic Pos
 });
 
 test('3. Visceral Defensive Parries, Low-Slung Athletic Dodges, Whiplash Hit-Reacts & Theatrical Deaths/Intros', () => {
-  const siris = loadGLBInstance('assets/models/equipment/siris_arm_04.glb');
-  const pelIdx = findNodeByExactName(siris, 'pelvis');
-  const sp3Idx = findNodeByExactName(siris, 'spine_03');
-  const wpnIdx = findNodeByExactName(siris, 'WeaponMountR');
+  const hero = loadGLBInstance('assets/models/equipment/siris_arm_04.glb');
+  const pelIdx = findNodeByExactName(hero, 'pelvis');
+  const sp3Idx = findNodeByExactName(hero, 'spine_03');
+  const wpnIdx = findNodeByExactName(hero, 'WeaponMountR');
 
-  sampleClipAt(siris, 'Idle_Combat', 0.0);
-  const pel0 = getBoneWorldPos(siris, pelIdx);
-  const sp30 = getBoneWorldPos(siris, sp3Idx);
+  sampleClipAt(hero, 'Idle_Combat', 0.0);
+  const pel0 = getBoneWorldPos(hero, pelIdx);
+  const sp30 = getBoneWorldPos(hero, sp3Idx);
 
   // 8-Octant Parry_R..Parry_DR visceral deflection sweep
   for (const pClip of ['Parry_R', 'Parry_UR', 'Parry_U', 'Parry_UL', 'Parry_L', 'Parry_DL', 'Parry_D', 'Parry_DR']) {
-    sampleClipAt(siris, pClip, 0.12);
-    const pCh = getBladeTipLocalChar(siris, wpnIdx);
-    sampleClipAt(siris, pClip, 0.415);
-    const pDf = getBladeTipLocalChar(siris, wpnIdx);
+    sampleClipAt(hero, pClip, 0.12);
+    const pCh = getBladeTipLocalChar(hero, wpnIdx);
+    sampleClipAt(hero, pClip, 0.415);
+    const pDf = getBladeTipLocalChar(hero, wpnIdx);
     const sweep = dist3(pDf, pCh);
     assert.ok(sweep >= 1.85, `${pClip} blade deflection sweep (${sweep.toFixed(2)}m) must be >= 1.85m`);
   }
 
   // Low-slung Dodge_Left & Dodge_Right lateral burst + crouch
-  sampleClipAt(siris, 'Dodge_Left', 0.44);
-  const pelDL = getBoneWorldPos(siris, pelIdx);
-  const sp3DL = getBoneWorldPos(siris, sp3Idx);
-  sampleClipAt(siris, 'Dodge_Right', 0.44);
-  const pelDR = getBoneWorldPos(siris, pelIdx);
-  const sp3DR = getBoneWorldPos(siris, sp3Idx);
+  sampleClipAt(hero, 'Dodge_Left', 0.44);
+  const pelDL = getBoneWorldPos(hero, pelIdx);
+  const sp3DL = getBoneWorldPos(hero, sp3Idx);
+  sampleClipAt(hero, 'Dodge_Right', 0.44);
+  const pelDR = getBoneWorldPos(hero, pelIdx);
+  const sp3DR = getBoneWorldPos(hero, sp3Idx);
 
   assert.ok(pelDL[0] - pel0[0] >= 0.45, `Dodge_Left pelvis burst (+${(pelDL[0] - pel0[0]).toFixed(3)}m) >= 0.45m`);
   assert.ok(pelDR[0] - pel0[0] <= -0.45, `Dodge_Right pelvis burst (${(pelDR[0] - pel0[0]).toFixed(3)}m) <= -0.45m`);
@@ -294,14 +294,14 @@ test('3. Visceral Defensive Parries, Low-Slung Athletic Dodges, Whiplash Hit-Rea
   assert.ok(pelDR[1] - pel0[1] <= -0.24, `Dodge_Right athletic crouch (${(pelDR[1] - pel0[1]).toFixed(3)}m) <= -0.24m`);
 
   // Directional Hit_React_Left / Right whiplash & Hit_React_Heavy knee buckle
-  sampleClipAt(siris, 'Hit_React_Left', 0.20);
-  const yawHL = getThoracicYawDeg(siris, sp3Idx);
-  sampleClipAt(siris, 'Hit_React_Right', 0.20);
-  const yawHR = getThoracicYawDeg(siris, sp3Idx);
+  sampleClipAt(hero, 'Hit_React_Left', 0.20);
+  const yawHL = getThoracicYawDeg(hero, sp3Idx);
+  sampleClipAt(hero, 'Hit_React_Right', 0.20);
+  const yawHR = getThoracicYawDeg(hero, sp3Idx);
   assert.ok(yawHL < -22 && yawHR > 22, `Hit_React_Left (${yawHL.toFixed(1)}°) & Right (${yawHR.toFixed(1)}°) must whip strongly in opposite directions`);
 
-  sampleClipAt(siris, 'Hit_React_Heavy', 0.22);
-  const pelHH = getBoneWorldPos(siris, pelIdx);
+  sampleClipAt(hero, 'Hit_React_Heavy', 0.22);
+  const pelHH = getBoneWorldPos(hero, pelIdx);
   assert.ok(pelHH[1] - pel0[1] <= -0.18, `Hit_React_Heavy knee buckle (${(pelHH[1] - pel0[1]).toFixed(3)}m) <= -0.18m`);
 
   // Boss Intro & Death_Collapse presence

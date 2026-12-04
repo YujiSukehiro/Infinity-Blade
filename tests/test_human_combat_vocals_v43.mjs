@@ -11,7 +11,7 @@ import {
   COMBAT_VOCAL_COOLDOWNS,
   COMBAT_VOCAL_EVENTS,
   CombatVocalDirector,
-  SIRIS_CUE_POOLS,
+  HERO_CUE_POOLS,
   TITAN_VOCAL_ARCHETYPES,
   getCombatVocalPreloadCueIds,
   resolveAnimationVocalEvent,
@@ -79,7 +79,7 @@ test("2. CombatVocalDirector round-robin variety, dodge breath separation, ripos
   // Renn 3-way attack round-robin never repeats back-to-back
   const atkPicks = [];
   for (let i = 0; i < 6; i++) {
-    const res = dir.selectCue(COMBAT_VOCAL_EVENTS.SIRIS_ATTACK, { nowSec: i * 1.5 });
+    const res = dir.selectCue(COMBAT_VOCAL_EVENTS.HERO_ATTACK, { nowSec: i * 1.5 });
     assert.equal(res.skipped, false);
     if (atkPicks.length > 0) {
       assert.notEqual(res.cueId, atkPicks[atkPicks.length - 1], "Back-to-back Renn attack grunts must not repeat");
@@ -89,27 +89,27 @@ test("2. CombatVocalDirector round-robin variety, dodge breath separation, ripos
   assert.equal(new Set(atkPicks).size, 3, "Renn light attack pool must cycle across all 3 takes");
 
   // Sharp dodge breath has an independent cooldown from sword swing grunts
-  const swingAt10 = dir.selectCue(COMBAT_VOCAL_EVENTS.SIRIS_ATTACK, { nowSec: 10.0 });
-  const dodgeAt10_1 = dir.selectCue(COMBAT_VOCAL_EVENTS.SIRIS_DODGE, { nowSec: 10.15 });
-  const dodgeSpam = dir.selectCue(COMBAT_VOCAL_EVENTS.SIRIS_DODGE, { nowSec: 10.35 });
-  const dodgeAt11 = dir.selectCue(COMBAT_VOCAL_EVENTS.SIRIS_DODGE, { nowSec: 11.0 });
+  const swingAt10 = dir.selectCue(COMBAT_VOCAL_EVENTS.HERO_ATTACK, { nowSec: 10.0 });
+  const dodgeAt10_1 = dir.selectCue(COMBAT_VOCAL_EVENTS.HERO_DODGE, { nowSec: 10.15 });
+  const dodgeSpam = dir.selectCue(COMBAT_VOCAL_EVENTS.HERO_DODGE, { nowSec: 10.35 });
+  const dodgeAt11 = dir.selectCue(COMBAT_VOCAL_EVENTS.HERO_DODGE, { nowSec: 11.0 });
   assert.equal(swingAt10.skipped, false);
   assert.equal(dodgeAt10_1.skipped, false, "Dodge breath must not be blocked by recent attack grunt");
-  assert.ok(SIRIS_CUE_POOLS.dodge.includes(dodgeAt10_1.cueId));
-  assert.equal(dodgeSpam.skipped, true, "Rapid dodge spam within sirisDodgeSec must be throttled");
+  assert.ok(HERO_CUE_POOLS.dodge.includes(dodgeAt10_1.cueId));
+  assert.equal(dodgeSpam.skipped, true, "Rapid dodge spam within heroDodgeSec must be throttled");
   assert.equal(dodgeAt11.skipped, false);
   assert.notEqual(dodgeAt11.cueId, dodgeAt10_1.cueId, "Dodge breath must alternate round-robin takes");
 
   // Urgent Riposte / Finisher / Stagger cuts through standard 0.92s swing cooldown after >= 0.30s
-  const lightBeforeRiposte = dir.selectCue(COMBAT_VOCAL_EVENTS.SIRIS_ATTACK, { nowSec: 20.0 });
-  const riposteShout = dir.selectCue(COMBAT_VOCAL_EVENTS.SIRIS_RIPOSTE, { nowSec: 20.42 });
-  const finisherCry = dir.selectCue(COMBAT_VOCAL_EVENTS.SIRIS_FINISHER, { nowSec: 21.0 });
-  const staggerGasp = dir.selectCue(COMBAT_VOCAL_EVENTS.SIRIS_STAGGER, { nowSec: 21.5 });
+  const lightBeforeRiposte = dir.selectCue(COMBAT_VOCAL_EVENTS.HERO_ATTACK, { nowSec: 20.0 });
+  const riposteShout = dir.selectCue(COMBAT_VOCAL_EVENTS.HERO_RIPOSTE, { nowSec: 20.42 });
+  const finisherCry = dir.selectCue(COMBAT_VOCAL_EVENTS.HERO_FINISHER, { nowSec: 21.0 });
+  const staggerGasp = dir.selectCue(COMBAT_VOCAL_EVENTS.HERO_STAGGER, { nowSec: 21.5 });
   assert.equal(lightBeforeRiposte.skipped, false);
   assert.equal(riposteShout.skipped, false);
   assert.equal(riposteShout.cueId, "vox_siris_riposte_01");
   assert.equal(finisherCry.skipped, false);
-  assert.ok(SIRIS_CUE_POOLS.finisher.includes(finisherCry.cueId));
+  assert.ok(HERO_CUE_POOLS.finisher.includes(finisherCry.cueId));
   assert.equal(staggerGasp.skipped, false);
   assert.equal(staggerGasp.cueId, "vox_siris_stagger_01");
 
@@ -133,36 +133,36 @@ test("2. CombatVocalDirector round-robin variety, dodge breath separation, ripos
 });
 
 test("3. Animation clip mapping & WebAudioMixer live combat dodge/riposte/finisher/stagger vocal promotion", async () => {
-  assert.equal(resolveAnimationVocalEvent("Dodge_Left", { isPlayer: true }), COMBAT_VOCAL_EVENTS.SIRIS_DODGE);
-  assert.equal(resolveAnimationVocalEvent("Combo_Finish_Ultra", { isPlayer: true }), COMBAT_VOCAL_EVENTS.SIRIS_FINISHER);
-  assert.equal(resolveAnimationVocalEvent("Slash_UL2DR", { isPlayer: true }), COMBAT_VOCAL_EVENTS.SIRIS_ATTACK);
+  assert.equal(resolveAnimationVocalEvent("Dodge_Left", { isPlayer: true }), COMBAT_VOCAL_EVENTS.HERO_DODGE);
+  assert.equal(resolveAnimationVocalEvent("Combo_Finish_Ultra", { isPlayer: true }), COMBAT_VOCAL_EVENTS.HERO_FINISHER);
+  assert.equal(resolveAnimationVocalEvent("Slash_UL2DR", { isPlayer: true }), COMBAT_VOCAL_EVENTS.HERO_ATTACK);
   assert.equal(resolveAnimationVocalEvent("Slash_R2L", { isPlayer: false }), COMBAT_VOCAL_EVENTS.TITAN_ATTACK);
   assert.equal(resolveAnimationVocalEvent("Keeper_Helio_Tempest", { isPlayer: false }), COMBAT_VOCAL_EVENTS.TITAN_HEAVY_ATTACK);
   assert.equal(resolveAnimationVocalEvent("Dizzy_Stun_Open", { isPlayer: false }), COMBAT_VOCAL_EVENTS.TITAN_STAGGER);
-  assert.equal(resolveAnimationVocalEvent("Hit_React_Heavy", { isPlayer: true }), COMBAT_VOCAL_EVENTS.SIRIS_STAGGER);
+  assert.equal(resolveAnimationVocalEvent("Hit_React_Heavy", { isPlayer: true }), COMBAT_VOCAL_EVENTS.HERO_STAGGER);
 
   const mixer = new WebAudioMixer();
   mixer.setCombatMixState(true);
 
   // 1) Dodge SFX in combat automatically triggers sharp dodge breath vocal
   await mixer.playSFX("dodge_evade");
-  assert.equal(mixer.lastCombatVocal?.eventType, COMBAT_VOCAL_EVENTS.SIRIS_DODGE);
-  assert.ok(SIRIS_CUE_POOLS.dodge.includes(mixer.lastCombatVocal?.cueId));
+  assert.equal(mixer.lastCombatVocal?.eventType, COMBAT_VOCAL_EVENTS.HERO_DODGE);
+  assert.ok(HERO_CUE_POOLS.dodge.includes(mixer.lastCombatVocal?.cueId));
   assert.ok(mixer.lastCombatVocal.rate >= 0.92 && mixer.lastCombatVocal.rate <= 1.08);
 
-  // 2) Perfect parry ring followed by SIRIS_HEAVY_ATTACK promotes to SIRIS_RIPOSTE
+  // 2) Perfect parry ring followed by HERO_HEAVY_ATTACK promotes to HERO_RIPOSTE
   mixer.resetCombatVocals();
   await mixer.playSFX("parry_perfect_ring");
-  const ripRes = await mixer.playCombatVocal(COMBAT_VOCAL_EVENTS.SIRIS_HEAVY_ATTACK);
-  assert.equal(ripRes.eventType, COMBAT_VOCAL_EVENTS.SIRIS_RIPOSTE);
+  const ripRes = await mixer.playCombatVocal(COMBAT_VOCAL_EVENTS.HERO_HEAVY_ATTACK);
+  assert.equal(ripRes.eventType, COMBAT_VOCAL_EVENTS.HERO_RIPOSTE);
   assert.equal(ripRes.cueId, "vox_siris_riposte_01");
 
-  // 3) Finisher hit banner followed by SIRIS_HEAVY_ATTACK promotes to SIRIS_FINISHER
+  // 3) Finisher hit banner followed by HERO_HEAVY_ATTACK promotes to HERO_FINISHER
   mixer.resetCombatVocals();
   await mixer.playSFX("hit_ultra");
-  const finRes = await mixer.playCombatVocal(COMBAT_VOCAL_EVENTS.SIRIS_HEAVY_ATTACK);
-  assert.equal(finRes.eventType, COMBAT_VOCAL_EVENTS.SIRIS_FINISHER);
-  assert.ok(SIRIS_CUE_POOLS.finisher.includes(finRes.cueId));
+  const finRes = await mixer.playCombatVocal(COMBAT_VOCAL_EVENTS.HERO_HEAVY_ATTACK);
+  assert.equal(finRes.eventType, COMBAT_VOCAL_EVENTS.HERO_FINISHER);
+  assert.ok(HERO_CUE_POOLS.finisher.includes(finRes.cueId));
 
   // 4) Direct playAnimationVocal helper works for both Renn and Wreckers
   mixer.resetCombatVocals();

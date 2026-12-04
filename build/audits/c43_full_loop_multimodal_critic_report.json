@@ -382,10 +382,10 @@
       "deepPosedCharactersAudited": 15,
       "allTwistWeightsZero": true,
       "all5SocketsCalibrated": true,
-      "sirisMaxMacroEdgeStretchRatio": 1.7359,
-      "sirisMaxP99EdgeStretchRatio": 1.7395,
-      "sirisMinBladeTorsoDistMeters": 0.4332,
-      "sirisMinShieldShoulderDistMeters": 0.2996,
+      "heroMaxMacroEdgeStretchRatio": 1.7359,
+      "heroMaxP99EdgeStretchRatio": 1.7395,
+      "heroMinBladeTorsoDistMeters": 0.4332,
+      "heroMinShieldShoulderDistMeters": 0.2996,
       "meanClavicleRestElevationDeg": -13.52,
       "perJointCrossSectionPinchSummary": {
         "upperarm_l": {
@@ -671,21 +671,21 @@
         "meanSpecularToShadowRatioDb": 9.65,
         "lowestSaliencyLiveCells": [
           {
-            "cellId": "siris_12_signature_actions::Signature_Action_09",
+            "cellId": "hero_12_signature_actions::Signature_Action_09",
             "vitPatchSaliencyScore100": 73.13,
             "vitForegroundFocusRatio": 2.6372,
             "highlightShadowSeparationL": 58.54,
             "qualityScore100": 96.63
           },
           {
-            "cellId": "siris_12_signature_actions::Signature_Action_01",
+            "cellId": "hero_12_signature_actions::Signature_Action_01",
             "vitPatchSaliencyScore100": 73.49,
             "vitForegroundFocusRatio": 2.8196,
             "highlightShadowSeparationL": 60.9,
             "qualityScore100": 95.49
           },
           {
-            "cellId": "siris_12_signature_actions::Signature_Action_02",
+            "cellId": "hero_12_signature_actions::Signature_Action_02",
             "vitPatchSaliencyScore100": 73.97,
             "vitForegroundFocusRatio": 2.6327,
             "highlightShadowSeparationL": 52.47,
@@ -699,14 +699,14 @@
             "qualityScore100": 96.46
           },
           {
-            "cellId": "siris_12_signature_actions::Signature_Action_03",
+            "cellId": "hero_12_signature_actions::Signature_Action_03",
             "vitPatchSaliencyScore100": 75.25,
             "vitForegroundFocusRatio": 2.4769,
             "highlightShadowSeparationL": 50.32,
             "qualityScore100": 95.07
           },
           {
-            "cellId": "siris_12_signature_actions::Signature_Action_04",
+            "cellId": "hero_12_signature_actions::Signature_Action_04",
             "vitPatchSaliencyScore100": 75.25,
             "vitForegroundFocusRatio": 2.6357,
             "highlightShadowSeparationL": 55.27,
@@ -767,8 +767,8 @@
           "meanHighlightShadowSeparationL": 60.76,
           "maxSurfaceHighlightClipPct": 0.0
         },
-        "siris_9armors_turntable": {
-          "file": "iter17_siris_9armors_turntable.png",
+        "hero_9armors_turntable": {
+          "file": "iter17_hero_9armors_turntable.png",
           "resolution": [
             1536,
             4608
@@ -819,8 +819,8 @@
           "meanHighlightShadowSeparationL": 70.6,
           "maxSurfaceHighlightClipPct": 0.0
         },
-        "siris_12_signature_actions": {
-          "file": "iter24_siris_12_signature_actions_sheet.png",
+        "hero_12_signature_actions": {
+          "file": "iter24_hero_12_signature_actions_sheet.png",
           "resolution": [
             2048,
             1536
@@ -1767,7 +1767,7 @@
         {
           "id": "vox_siris_atk_01",
           "group": "vox",
-          "archetype": "SIRIS",
+          "archetype": "HERO",
           "vocalKind": "grunt",
           "durationSec": 0.38,
           "rmsDbfs": -12.69,
@@ -1796,7 +1796,7 @@
         {
           "id": "vox_siris_atk_02",
           "group": "vox",
-          "archetype": "SIRIS",
+          "archetype": "HERO",
           "vocalKind": "grunt",
           "durationSec": 0.42,
           "rmsDbfs": -16.63,
@@ -1825,7 +1825,7 @@
         {
           "id": "vox_siris_atk_03",
           "group": "vox",
-          "archetype": "SIRIS",
+          "archetype": "HERO",
           "vocalKind": "grunt",
           "durationSec": 0.4,
           "rmsDbfs": -19.05,
@@ -1854,7 +1854,7 @@
         {
           "id": "vox_siris_dodge_01",
           "group": "vox",
-          "archetype": "SIRIS",
+          "archetype": "HERO",
           "vocalKind": "breath",
           "durationSec": 0.32,
           "rmsDbfs": -16.33,
@@ -1883,7 +1883,7 @@
         {
           "id": "vox_siris_dodge_02",
           "group": "vox",
-          "archetype": "SIRIS",
+          "archetype": "HERO",
           "vocalKind": "breath",
           "durationSec": 0.34,
           "rmsDbfs": -19.1,
@@ -1912,7 +1912,7 @@
         {
           "id": "vox_siris_heavy_01",
           "group": "vox",
-          "archetype": "SIRIS",
+          "archetype": "HERO",
           "vocalKind": "grunt",
           "durationSec": 0.62,
           "rmsDbfs": -9.8,
@@ -1941,7 +1941,7 @@
         {
           "id": "vox_siris_hit_01",
           "group": "vox",
-          "archetype": "SIRIS",
+          "archetype": "HERO",
           "vocalKind": "grunt",
           "durationSec": 0.44,
           "rmsDbfs": -15.75,
@@ -1970,7 +1970,7 @@
         {
           "id": "vox_siris_hit_02",
           "group": "vox",
-          "archetype": "SIRIS",
+          "archetype": "HERO",
           "vocalKind": "grunt",
           "durationSec": 0.54,
           "rmsDbfs": -13.67,
@@ -1999,7 +1999,7 @@
         {
           "id": "vox_siris_riposte_01",
           "group": "vox",
-          "archetype": "SIRIS",
+          "archetype": "HERO",
           "vocalKind": "grunt",
           "durationSec": 0.52,
           "rmsDbfs": -19.17,
@@ -2028,7 +2028,7 @@
         {
           "id": "vox_siris_stagger_01",
           "group": "vox",
-          "archetype": "SIRIS",
+          "archetype": "HERO",
           "vocalKind": "grunt",
           "durationSec": 0.66,
           "rmsDbfs": -16.31,

@@ -47,7 +47,7 @@ AFCONVERT_BIN = "/usr/bin/afconvert"
 # Canonical Cycle 37 role -> human voice actor `.wav` mapping
 ROLE_REFERENCE_SPECS: Dict[str, dict] = {
     "HERO_PILOT": {
-        "folder": "siris",
+        "folder": "hero",
         "refs": [("blaidd", 1.0)],
         "offset_sec": 0.0,
         "target_f0_hz": 116.0,

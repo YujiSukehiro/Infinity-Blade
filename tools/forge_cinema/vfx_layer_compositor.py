@@ -485,7 +485,7 @@ CANONICAL_ARMOR_PROFILES: dict[str, dict[str, Any]] = {
         "target_p90_luma": 0.420,
         "preserve_crimson_cape": True,
     },
-    "ausar": {
+    "wren": {
         "metal_chroma": (0.86, 0.93, 1.08),  # Weathered dark-iron crusader plate
         "target_p55_luma": 0.092,
         "target_p90_luma": 0.330,
@@ -497,7 +497,7 @@ CANONICAL_ARMOR_PROFILES: dict[str, dict[str, Any]] = {
         "target_p90_luma": 0.245,
         "preserve_crimson_cape": False,
     },
-    "siris": {
+    "hero": {
         "metal_chroma": (0.89, 0.95, 1.07),  # Ancestral weathered steel plate
         "target_p55_luma": 0.105,
         "target_p90_luma": 0.355,

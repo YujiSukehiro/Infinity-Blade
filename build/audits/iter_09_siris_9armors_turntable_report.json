@@ -12,8 +12,8 @@
   "minTwoToneLumContrast": 0.1891,
   "minEffPbrSpan": 0.4627,
   "failures": [],
-  "previewPath": "build/previews/iter17_siris_9armors_turntable.png",
-  "legacyPreviewPath": "build/previews/iter09_siris_9armors_turntable.png",
+  "previewPath": "build/previews/iter17_hero_9armors_turntable.png",
+  "legacyPreviewPath": "build/previews/iter09_hero_9armors_turntable.png",
   "elapsedSec": 23.14,
   "panoplies": [
     {

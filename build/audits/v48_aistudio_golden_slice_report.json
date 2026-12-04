@@ -29,8 +29,8 @@
       ]
     },
     {
-      "masterFile": "ausar_prologue_2lines_master.wav",
-      "speaker": "AUSAR",
+      "masterFile": "wren_prologue_2lines_master.wav",
+      "speaker": "WREN",
       "sourceSampleRateHz": 24000,
       "durationSec": 9.56,
       "segmentCount": 2,
@@ -68,8 +68,8 @@
       ]
     },
     {
-      "masterFile": "siris_campaign_all_master.wav",
-      "speaker": "SIRIS",
+      "masterFile": "hero_campaign_all_master.wav",
+      "speaker": "HERO",
       "sourceSampleRateHz": 24000,
       "durationSec": 31.92,
       "segmentCount": 9,
@@ -214,8 +214,8 @@
       ]
     },
     {
-      "masterFile": "siris_combat_vox_master.wav",
-      "speaker": "SIRIS",
+      "masterFile": "hero_combat_vox_master.wav",
+      "speaker": "HERO",
       "sourceSampleRateHz": 24000,
       "durationSec": 17.77,
       "segmentCount": 10,
@@ -299,7 +299,7 @@
       "activeRmsDbfs": -16.84,
       "overallRmsDbfs": -18.18,
       "sizeBytes": 815896,
-      "sourceMaster": "ausar_prologue_2lines_master.wav",
+      "sourceMaster": "wren_prologue_2lines_master.wav",
       "transcript": "Pilot. The chart shows nothing on that bearing."
     },
     {
@@ -309,7 +309,7 @@
       "activeRmsDbfs": -22.21,
       "overallRmsDbfs": -24.9,
       "sizeBytes": 755036,
-      "sourceMaster": "ausar_prologue_2lines_master.wav",
+      "sourceMaster": "wren_prologue_2lines_master.wav",
       "transcript": "(gasp, heavy breath) Pilot... keep the roll!"
     },
     {
@@ -349,7 +349,7 @@
       "activeRmsDbfs": -16.32,
       "overallRmsDbfs": -19.64,
       "sizeBytes": 701236,
-      "sourceMaster": "siris_campaign_all_master.wav",
+      "sourceMaster": "hero_campaign_all_master.wav",
       "transcript": "Two hundred and twelve. Start again."
     }
   ],
@@ -362,7 +362,7 @@
       "activeRmsDbfs": -15.27,
       "overallRmsDbfs": -15.96,
       "lineId": "vo_01_mate_chart_shows_nothing",
-      "sourceMaster": "ausar_prologue_2lines_master.wav",
+      "sourceMaster": "wren_prologue_2lines_master.wav",
       "transcript": "Pilot. The chart shows nothing on that bearing."
     },
     {
@@ -373,7 +373,7 @@
       "activeRmsDbfs": -15.01,
       "overallRmsDbfs": -18.21,
       "lineId": "vo_03_renn_two_hundred_twelve",
-      "sourceMaster": "siris_campaign_all_master.wav",
+      "sourceMaster": "hero_campaign_all_master.wav",
       "transcript": "Two hundred and twelve. Start again."
     },
     {
@@ -384,7 +384,7 @@
       "activeRmsDbfs": -14.92,
       "overallRmsDbfs": -16.14,
       "lineId": "vo_09_renn_steering_at_you",
-      "sourceMaster": "siris_campaign_all_master.wav",
+      "sourceMaster": "hero_campaign_all_master.wav",
       "transcript": "Today your reign ends, Keeper!"
     },
     {
@@ -395,7 +395,7 @@
       "activeRmsDbfs": -14.92,
       "overallRmsDbfs": -16.99,
       "lineId": "vo_11_renn_marl_is_dead",
-      "sourceMaster": "siris_campaign_all_master.wav",
+      "sourceMaster": "hero_campaign_all_master.wav",
       "transcript": "(gasp) Marl is dead. I put her down myself."
     },
     {
@@ -406,7 +406,7 @@
       "activeRmsDbfs": -15.01,
       "overallRmsDbfs": -17.07,
       "lineId": "vo_16_renn_its_warm",
-      "sourceMaster": "siris_campaign_all_master.wav",
+      "sourceMaster": "hero_campaign_all_master.wav",
       "transcript": "It's warm. Of course it's warm."
     },
     {
@@ -417,7 +417,7 @@
       "activeRmsDbfs": -15.01,
       "overallRmsDbfs": -17.22,
       "lineId": "vo_22_renn_what_is_kept",
-      "sourceMaster": "siris_campaign_all_master.wav",
+      "sourceMaster": "hero_campaign_all_master.wav",
       "transcript": "What are you keeping down here?"
     },
     {
@@ -428,7 +428,7 @@
       "activeRmsDbfs": -15.02,
       "overallRmsDbfs": -18.58,
       "lineId": "vo_26_renn_what_is_it",
-      "sourceMaster": "siris_campaign_all_master.wav",
+      "sourceMaster": "hero_campaign_all_master.wav",
       "transcript": "(gasp) That stalk. What is it?"
     },
     {
@@ -439,7 +439,7 @@
       "activeRmsDbfs": -15.0,
       "overallRmsDbfs": -18.19,
       "lineId": "vo_28_renn_name_it",
-      "sourceMaster": "siris_campaign_all_master.wav",
+      "sourceMaster": "hero_campaign_all_master.wav",
       "transcript": "WHO ARE YOU?!"
     },
     {
@@ -450,7 +450,7 @@
       "activeRmsDbfs": -15.01,
       "overallRmsDbfs": -16.54,
       "lineId": "vo_30_renn_answer_for_them",
-      "sourceMaster": "siris_campaign_all_master.wav",
+      "sourceMaster": "hero_campaign_all_master.wav",
       "transcript": "the Keeper is dead \u2014 killed by this very blade!"
     },
     {
@@ -461,7 +461,7 @@
       "activeRmsDbfs": -15.17,
       "overallRmsDbfs": -17.15,
       "lineId": "vo_33_renn_then_ill_walk",
-      "sourceMaster": "siris_campaign_all_master.wav",
+      "sourceMaster": "hero_campaign_all_master.wav",
       "transcript": "Tell him... I'll be waiting."
     },
     {
@@ -650,7 +650,7 @@
       "activeRmsDbfs": -15.96,
       "overallRmsDbfs": -16.11,
       "cueId": "vox_siris_atk_01",
-      "sourceMaster": "siris_combat_vox_master.wav",
+      "sourceMaster": "hero_combat_vox_master.wav",
       "transcript": "Nnh-hah!"
     },
     {
@@ -661,7 +661,7 @@
       "activeRmsDbfs": -15.0,
       "overallRmsDbfs": -19.77,
       "cueId": "vox_siris_atk_02",
-      "sourceMaster": "siris_combat_vox_master.wav",
+      "sourceMaster": "hero_combat_vox_master.wav",
       "transcript": "Hyuh!"
     },
     {
@@ -672,7 +672,7 @@
       "activeRmsDbfs": -17.19,
       "overallRmsDbfs": -18.29,
       "cueId": "vox_siris_atk_03",
-      "sourceMaster": "siris_combat_vox_master.wav",
+      "sourceMaster": "hero_combat_vox_master.wav",
       "transcript": "Hah!"
     },
     {
@@ -683,7 +683,7 @@
       "activeRmsDbfs": -15.02,
       "overallRmsDbfs": -16.16,
       "cueId": "vox_siris_heavy_01",
-      "sourceMaster": "siris_combat_vox_master.wav",
+      "sourceMaster": "hero_combat_vox_master.wav",
       "transcript": "Raaagh!"
     },
     {
@@ -694,7 +694,7 @@
       "activeRmsDbfs": -15.02,
       "overallRmsDbfs": -17.71,
       "cueId": "vox_siris_riposte_01",
-      "sourceMaster": "siris_combat_vox_master.wav",
+      "sourceMaster": "hero_combat_vox_master.wav",
       "transcript": "Take this!"
     },
     {
@@ -705,7 +705,7 @@
       "activeRmsDbfs": -15.0,
       "overallRmsDbfs": -17.34,
       "cueId": "vox_siris_dodge_01",
-      "sourceMaster": "siris_combat_vox_master.wav",
+      "sourceMaster": "hero_combat_vox_master.wav",
       "transcript": "Huh!"
     },
     {
@@ -716,7 +716,7 @@
       "activeRmsDbfs": -15.01,
       "overallRmsDbfs": -19.78,
       "cueId": "vox_siris_dodge_02",
-      "sourceMaster": "siris_combat_vox_master.wav",
+      "sourceMaster": "hero_combat_vox_master.wav",
       "transcript": "Nuh!"
     },
     {
@@ -727,7 +727,7 @@
       "activeRmsDbfs": -15.01,
       "overallRmsDbfs": -19.78,
       "cueId": "vox_siris_hit_01",
-      "sourceMaster": "siris_combat_vox_master.wav",
+      "sourceMaster": "hero_combat_vox_master.wav",
       "transcript": "Guh!"
     },
     {
@@ -738,7 +738,7 @@
       "activeRmsDbfs": -15.3,
       "overallRmsDbfs": -18.31,
       "cueId": "vox_siris_hit_02",
-      "sourceMaster": "siris_combat_vox_master.wav",
+      "sourceMaster": "hero_combat_vox_master.wav",
       "transcript": "Gah!"
     },
     {
@@ -749,7 +749,7 @@
       "activeRmsDbfs": -19.31,
       "overallRmsDbfs": -20.77,
       "cueId": "vox_siris_stagger_01",
-      "sourceMaster": "siris_combat_vox_master.wav",
+      "sourceMaster": "hero_combat_vox_master.wav",
       "transcript": "Ugh... nngh!"
     }
   ],

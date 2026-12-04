@@ -607,7 +607,7 @@ test('10. All 18 Cutscenes Camera Choreography, forge_shared_clips.glb Binary Ve
   }
 
   const playableKinds = new Set(['dialogue', 'action', 'gesture', 'camera_crane', 'camera_orbit']);
-  const sirisSpeakerProfiles = new Set(['HERO_PILOT', 'WREN_MATE']);
+  const heroSpeakerProfiles = new Set(['HERO_PILOT', 'WREN_MATE']);
 
   for (const scene of Object.values(CUTSCENES)) {
     assert.ok(
@@ -623,7 +623,7 @@ test('10. All 18 Cutscenes Camera Choreography, forge_shared_clips.glb Binary Ve
     assert.ok(playableBeats.length >= 1, `${scene.id} must have >= 1 playable beat`);
 
     const nodeEnc = scene.nodeId ? CASTLE_NODES[scene.nodeId]?.encounter : null;
-    const defaultSirisPos = nodeEnc?.playerCombatPos || [0, 0, 0.85];
+    const defaultHeroPos = nodeEnc?.playerCombatPos || [0, 0, 0.85];
     const defaultTitanPos = nodeEnc?.titanSpawnPos || [0, 0, -1.20];
 
     for (const beat of playableBeats) {
@@ -631,8 +631,8 @@ test('10. All 18 Cutscenes Camera Choreography, forge_shared_clips.glb Binary Ve
       assert.equal(beat.eyeTo?.length, 3, `${scene.id} beat (${beat.kind}) missing 3D eyeTo`);
       assert.equal(beat.lookAt?.length, 3, `${scene.id} beat (${beat.kind}) missing 3D lookAt`);
       assert.ok(beat.fov >= 28 && beat.fov <= 55, `${scene.id} beat fov out of cinematic range: ${beat.fov}`);
-      if (beat.sirisAnim !== null && beat.sirisAnim !== undefined) {
-        assert.ok(actualSharedClips.has(beat.sirisAnim), `${scene.id} sirisAnim '${beat.sirisAnim}' missing in forge_shared_clips.glb`);
+      if (beat.heroAnim !== null && beat.heroAnim !== undefined) {
+        assert.ok(actualSharedClips.has(beat.heroAnim), `${scene.id} heroAnim '${beat.heroAnim}' missing in forge_shared_clips.glb`);
       }
       if (beat.titanAnim !== null && beat.titanAnim !== undefined) {
         assert.ok(actualSharedClips.has(beat.titanAnim), `${scene.id} titanAnim '${beat.titanAnim}' missing in forge_shared_clips.glb`);
@@ -641,13 +641,13 @@ test('10. All 18 Cutscenes Camera Choreography, forge_shared_clips.glb Binary Ve
       // Strict front / 3/4-profile speaker framing audit (zero back-of-head dialogue shots!)
       if (beat.kind === 'dialogue' && beat.voiceLineId) {
         const vl = VOICE_LINES[beat.voiceLineId];
-        const isSirisSpeaker = sirisSpeakerProfiles.has(vl.speakerProfileId);
-        const sPos = beat.sirisPos || defaultSirisPos;
+        const isHeroSpeaker = heroSpeakerProfiles.has(vl.speakerProfileId);
+        const sPos = beat.heroPos || defaultHeroPos;
         const tPos = beat.titanPos || defaultTitanPos;
-        const speakerPos = isSirisSpeaker ? sPos : tPos;
+        const speakerPos = isHeroSpeaker ? sPos : tPos;
         // Renn faces -Z toward Wrecker; Wrecker faces +Z toward Renn
-        const fwdX = isSirisSpeaker ? (tPos[0] - sPos[0]) : (sPos[0] - tPos[0]);
-        const fwdZ = isSirisSpeaker ? (tPos[2] - sPos[2]) : (sPos[2] - tPos[2]);
+        const fwdX = isHeroSpeaker ? (tPos[0] - sPos[0]) : (sPos[0] - tPos[0]);
+        const fwdZ = isHeroSpeaker ? (tPos[2] - sPos[2]) : (sPos[2] - tPos[2]);
         const fwdLen = Math.hypot(fwdX, fwdZ) || 1.0;
         const fx = fwdX / fwdLen, fz = fwdZ / fwdLen;
 

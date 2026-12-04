@@ -298,11 +298,11 @@ test('1. Zero Auto-Walk Invariant: Renn stands poised in Idle_Exploration on nod
       `${nodeId} entry must NEVER auto-walk along spline`
     );
     assert.equal(game.isGuidedWalking, false, `${nodeId} entry must have isGuidedWalking === false`);
-    assert.equal(game.sceneActors.siris?.activeAnim?.name, 'Idle_Exploration');
+    assert.equal(game.sceneActors.hero?.activeAnim?.name, 'Idle_Exploration');
 
-    const startPos = [...game.sceneActors.siris.position];
+    const startPos = [...game.sceneActors.hero.position];
     game.advanceTime(4.0);
-    const afterPos = [...game.sceneActors.siris.position];
+    const afterPos = [...game.sceneActors.hero.position];
     const driftM = Math.hypot(afterPos[0] - startPos[0], afterPos[2] - startPos[2]);
     assert.ok(driftM < 1e-4, `${nodeId} Renn must remain stationary when idle (drift=${driftM})`);
   }
@@ -346,7 +346,7 @@ test('2. All 22 Stack Nodes expose curated Vantage POIs synced with castle_nodes
     const vps = getNodeVantagePoints(nodeId);
     assert.ok(vps.length >= 1, `${nodeId} must define at least 1 curated vantage waypoint`);
     for (const vp of vps) {
-      assert.equal(vp.sirisPos.length, 3);
+      assert.equal(vp.heroPos.length, 3);
       assert.equal(vp.cameraEye.length, 3);
       assert.equal(vp.cameraLookAt.length, 3);
       const fwd = Vec3.sub(Vec3.create(), vp.cameraLookAt, vp.cameraEye);
@@ -375,7 +375,7 @@ test('2. All 22 Stack Nodes expose curated Vantage POIs synced with castle_nodes
   game.renderer.camera.update(0.0);
   const preClickEye = [...game.renderer.camera.eye];
   const preClickTarget = [...game.renderer.camera.target];
-  const startSiris = [...game.sceneActors.siris.position];
+  const startHero = [...game.sceneActors.hero.position];
   const stepsBefore = game._exploreFootstepIndex;
 
   const targetVpId = vantageNodes[0].getAttribute('data-vantage-id');
@@ -386,7 +386,7 @@ test('2. All 22 Stack Nodes expose curated Vantage POIs synced with castle_nodes
     game._activeGuidedWalk.durationSec >= 0.92 && game._activeGuidedWalk.durationSec <= 1.85,
     `Guided walk duration should be 0.92s..1.85s, got ${game._activeGuidedWalk.durationSec}`
   );
-  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Walk_Exploration');
+  assert.equal(game.sceneActors.hero.activeAnim?.name, 'Walk_Exploration');
 
   // Verify 0.0m camera discontinuity on frame 0 of guided walk
   game.renderer.camera.update(0.0);
@@ -403,12 +403,12 @@ test('2. All 22 Stack Nodes expose curated Vantage POIs synced with castle_nodes
   game.advanceTime(1.2);
   assert.equal(game.isGuidedWalking, false);
   assert.equal(game.getActiveVantageId(), targetVpId);
-  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Idle_Exploration');
+  assert.equal(game.sceneActors.hero.activeAnim?.name, 'Idle_Exploration');
   assert.ok(game._exploreFootstepIndex > stepsBefore, 'Guided walk must play surface-matched footsteps');
   assert.ok(
     Math.hypot(
-      game.sceneActors.siris.position[0] - startSiris[0],
-      game.sceneActors.siris.position[2] - startSiris[2]
+      game.sceneActors.hero.position[0] - startHero[0],
+      game.sceneActors.hero.position[2] - startHero[2]
     ) > 1.5,
     'Renn must physically walk to the new room vantage point'
   );
@@ -671,7 +671,7 @@ test('5. Cycle 39 Combat OTS framing constants (rightBase=0.66, eyeYBase=1.38, b
   assert.ok(Math.abs(cam.eye[2] - 1.26) < 1e-4, `Expected backBase=-0.26 -> z=1.26, got ${cam.eye[2]}`);
 
   const walkPlan = buildGuidedPoiWalkPlan({
-    startSirisPos: [-0.46, 0, 0.75],
+    startHeroPos: [-0.46, 0, 0.75],
     startEye: [0, 1.72, 2.4],
     startLookAt: [0, 1.85, -3.2],
     poiCategory: POI_CATEGORIES.VANTAGE,
@@ -679,6 +679,6 @@ test('5. Cycle 39 Combat OTS framing constants (rightBase=0.66, eyeYBase=1.38, b
     targetEye: [-2.5, 1.72, -0.32],
     targetLookAt: [1.2, 1.55, -5.2],
   });
-  assert.equal(walkPlan.sirisPoints.length, 4);
+  assert.equal(walkPlan.heroPoints.length, 4);
   assert.ok(walkPlan.durationSec >= 0.92 && walkPlan.durationSec <= 1.85);
 });

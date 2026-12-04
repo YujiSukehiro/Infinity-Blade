@@ -7134,7 +7134,7 @@
             -3.2
           ],
           "fov": 42,
-          "sirisPos": [
+          "heroPos": [
             -0.45,
             0,
             1.8
@@ -7144,7 +7144,7 @@
             0.95,
             -4.85
           ],
-          "sirisAnim": "Walk_Exploration",
+          "heroAnim": "Walk_Exploration",
           "titanAnim": "skill_sovereign_wrath"
         },
         {
@@ -7167,7 +7167,7 @@
             1.8
           ],
           "fov": 36,
-          "sirisPos": [
+          "heroPos": [
             -0.25,
             0,
             1.8
@@ -7177,7 +7177,7 @@
             0.95,
             -4.85
           ],
-          "sirisAnim": "Draw_Unsheathe",
+          "heroAnim": "Draw_Unsheathe",
           "titanAnim": "idle_marshal_stand"
         },
         {
@@ -7201,7 +7201,7 @@
             -2.2
           ],
           "fov": 35,
-          "sirisPos": [
+          "heroPos": [
             0,
             0,
             1.8
@@ -7211,7 +7211,7 @@
             0,
             -2.2
           ],
-          "sirisAnim": "Idle_Combat",
+          "heroAnim": "Idle_Combat",
           "titanAnim": "Intro_Taunt"
         }
       ]
@@ -7246,7 +7246,7 @@
             -0.2
           ],
           "fov": 40,
-          "sirisAnim": "Shield_Break_Stagger",
+          "heroAnim": "Shield_Break_Stagger",
           "titanAnim": "Attack_Shield_Bash"
         },
         {
@@ -7270,7 +7270,7 @@
             -0.35
           ],
           "fov": 36,
-          "sirisAnim": "Dizzy_Stun_Open",
+          "heroAnim": "Dizzy_Stun_Open",
           "titanAnim": "Stab_Thrust"
         },
         {
@@ -7293,7 +7293,7 @@
             -1.2
           ],
           "fov": 34,
-          "sirisAnim": "Death_Collapse",
+          "heroAnim": "Death_Collapse",
           "titanAnim": "talk_explain"
         },
         {
@@ -7341,12 +7341,12 @@
             1.8
           ],
           "fov": 42,
-          "sirisPos": [
+          "heroPos": [
             0,
             0,
             1.8
           ],
-          "sirisAnim": "Idle_Exploration",
+          "heroAnim": "Idle_Exploration",
           "titanAnim": null
         },
         {
@@ -7369,12 +7369,12 @@
             1.8
           ],
           "fov": 36,
-          "sirisPos": [
+          "heroPos": [
             0,
             0,
             1.8
           ],
-          "sirisAnim": "Equip_Helm_Check",
+          "heroAnim": "Equip_Helm_Check",
           "titanAnim": null
         },
         {
@@ -7397,12 +7397,12 @@
             1.8
           ],
           "fov": 40,
-          "sirisPos": [
+          "heroPos": [
             0,
             0,
             1.8
           ],
-          "sirisAnim": "skill_sovereign_wrath",
+          "heroAnim": "skill_sovereign_wrath",
           "titanAnim": null
         }
       ]
@@ -7437,7 +7437,7 @@
             0.65
           ],
           "fov": 38,
-          "sirisAnim": "Death_Collapse",
+          "heroAnim": "Death_Collapse",
           "titanAnim": "Combo_Finish_Heavy"
         },
         {
@@ -7476,7 +7476,7 @@
             -4.6
           ],
           "fov": 42,
-          "sirisPos": [
+          "heroPos": [
             -0.45,
             0,
             1.8
@@ -7486,7 +7486,7 @@
             0.95,
             -4.85
           ],
-          "sirisAnim": "idle_marshal_stand",
+          "heroAnim": "idle_marshal_stand",
           "titanAnim": "skill_sovereign_wrath"
         },
         {
@@ -7509,7 +7509,7 @@
             1.8
           ],
           "fov": 36,
-          "sirisPos": [
+          "heroPos": [
             -0.15,
             0,
             1.8
@@ -7519,7 +7519,7 @@
             0.45,
             -3.2
           ],
-          "sirisAnim": "Draw_Unsheathe",
+          "heroAnim": "Draw_Unsheathe",
           "titanAnim": "idle_marshal_stand"
         },
         {
@@ -7542,7 +7542,7 @@
             -1.2
           ],
           "fov": 35,
-          "sirisPos": [
+          "heroPos": [
             0,
             0,
             0.85
@@ -7552,7 +7552,7 @@
             0,
             -1.2
           ],
-          "sirisAnim": "Idle_Combat",
+          "heroAnim": "Idle_Combat",
           "titanAnim": "Equip_Weapon_Flourish"
         }
       ]
@@ -7587,7 +7587,7 @@
             0.85
           ],
           "fov": 35,
-          "sirisAnim": "Stepback_Retreat",
+          "heroAnim": "Stepback_Retreat",
           "titanAnim": "idle_marshal_stand"
         },
         {
@@ -7610,7 +7610,7 @@
             -1.2
           ],
           "fov": 36,
-          "sirisAnim": "Idle_Combat",
+          "heroAnim": "Idle_Combat",
           "titanAnim": "skill_sovereign_wrath"
         }
       ]
@@ -7645,7 +7645,7 @@
             0.15
           ],
           "fov": 38,
-          "sirisAnim": "Shield_Break_Stagger",
+          "heroAnim": "Shield_Break_Stagger",
           "titanAnim": "Stab_Thrust"
         },
         {
@@ -7668,7 +7668,7 @@
             -1.2
           ],
           "fov": 35,
-          "sirisAnim": "Death_Collapse",
+          "heroAnim": "Death_Collapse",
           "titanAnim": "talk_explain"
         },
         {
@@ -7707,7 +7707,7 @@
             -0.15
           ],
           "fov": 40,
-          "sirisAnim": "Shield_Break_Stagger",
+          "heroAnim": "Shield_Break_Stagger",
           "titanAnim": "Attack_Shield_Bash"
         },
         {
@@ -7730,7 +7730,7 @@
             -1.2
           ],
           "fov": 40,
-          "sirisAnim": "Dizzy_Stun_Open",
+          "heroAnim": "Dizzy_Stun_Open",
           "titanAnim": "talk_explain"
         },
         {
@@ -7791,7 +7791,7 @@
             0.85
           ],
           "fov": 39,
-          "sirisAnim": "Sheathe_Stow",
+          "heroAnim": "Sheathe_Stow",
           "titanAnim": "idle_marshal_stand"
         },
         {
@@ -7814,7 +7814,7 @@
             -1.2
           ],
           "fov": 43,
-          "sirisAnim": "talk_nod_listen",
+          "heroAnim": "talk_nod_listen",
           "titanAnim": "talk_explain"
         },
         {
@@ -7853,7 +7853,7 @@
             0.85
           ],
           "fov": 40,
-          "sirisAnim": "Dodge_Left",
+          "heroAnim": "Dodge_Left",
           "titanAnim": "idle_marshal_stand"
         },
         {
@@ -7876,7 +7876,7 @@
             0.85
           ],
           "fov": 36,
-          "sirisAnim": "Equip_Weapon_Flourish",
+          "heroAnim": "Equip_Weapon_Flourish",
           "titanAnim": "Idle_Combat"
         },
         {
@@ -7899,7 +7899,7 @@
             -1.2
           ],
           "fov": 34,
-          "sirisAnim": "Idle_Combat",
+          "heroAnim": "Idle_Combat",
           "titanAnim": "Keeper_Lens_Flurry"
         }
       ]
@@ -7937,7 +7937,7 @@
             -0.85
           ],
           "fov": 38,
-          "sirisAnim": "Stab_Thrust",
+          "heroAnim": "Stab_Thrust",
           "titanAnim": "Hit_React"
         },
         {
@@ -7960,7 +7960,7 @@
             -1.2
           ],
           "fov": 35,
-          "sirisAnim": "idle_marshal_stand",
+          "heroAnim": "idle_marshal_stand",
           "titanAnim": "Death_Collapse"
         },
         {
@@ -7983,7 +7983,7 @@
             -2
           ],
           "fov": 46,
-          "sirisAnim": "skill_sovereign_wrath",
+          "heroAnim": "skill_sovereign_wrath",
           "titanAnim": "Death_Collapse"
         },
         {
@@ -8024,7 +8024,7 @@
             -1.5
           ],
           "fov": 40,
-          "sirisAnim": "Stab_Thrust",
+          "heroAnim": "Stab_Thrust",
           "titanAnim": null
         },
         {
@@ -8047,7 +8047,7 @@
             -3.5
           ],
           "fov": 46,
-          "sirisAnim": "Magic_Cast_Rune",
+          "heroAnim": "Magic_Cast_Rune",
           "titanAnim": null
         }
       ]
@@ -8082,7 +8082,7 @@
             -1.2
           ],
           "fov": 40,
-          "sirisAnim": "Draw_Unsheathe",
+          "heroAnim": "Draw_Unsheathe",
           "titanAnim": "idle_marshal_stand"
         },
         {
@@ -8105,7 +8105,7 @@
             -1.2
           ],
           "fov": 35,
-          "sirisAnim": "Idle_Combat",
+          "heroAnim": "Idle_Combat",
           "titanAnim": "Intro_Taunt"
         }
       ]
@@ -8140,7 +8140,7 @@
             -1.65
           ],
           "fov": 45,
-          "sirisAnim": "Block_Idle",
+          "heroAnim": "Block_Idle",
           "titanAnim": "Giant_Foot_Stomp"
         },
         {
@@ -8163,7 +8163,7 @@
             -1.65
           ],
           "fov": 44,
-          "sirisAnim": "Equip_Shield_Brace",
+          "heroAnim": "Equip_Shield_Brace",
           "titanAnim": "Giant_Bear_Grab"
         }
       ]
@@ -8198,7 +8198,7 @@
             -1.37
           ],
           "fov": 39,
-          "sirisAnim": "idle_marshal_stand",
+          "heroAnim": "idle_marshal_stand",
           "titanAnim": "talk_explain"
         },
         {
@@ -8221,7 +8221,7 @@
             0.98
           ],
           "fov": 36,
-          "sirisAnim": "talk_emphatic",
+          "heroAnim": "talk_emphatic",
           "titanAnim": "idle_marshal_stand"
         },
         {
@@ -8244,7 +8244,7 @@
             -1.37
           ],
           "fov": 35,
-          "sirisAnim": "Draw_Unsheathe",
+          "heroAnim": "Draw_Unsheathe",
           "titanAnim": "skill_sovereign_wrath"
         }
       ]
@@ -8279,7 +8279,7 @@
             -1.65
           ],
           "fov": 44,
-          "sirisAnim": "Draw_Unsheathe",
+          "heroAnim": "Draw_Unsheathe",
           "titanAnim": "Mech_Turret_Spin"
         },
         {
@@ -8302,7 +8302,7 @@
             -1.65
           ],
           "fov": 40,
-          "sirisAnim": "Idle_Combat",
+          "heroAnim": "Idle_Combat",
           "titanAnim": "Intro_Taunt"
         }
       ]
@@ -8337,7 +8337,7 @@
             -1.65
           ],
           "fov": 41,
-          "sirisAnim": "idle_marshal_stand",
+          "heroAnim": "idle_marshal_stand",
           "titanAnim": "idle_relaxed"
         },
         {
@@ -8360,7 +8360,7 @@
             -1.65
           ],
           "fov": 35,
-          "sirisAnim": "idle_marshal_stand",
+          "heroAnim": "idle_marshal_stand",
           "titanAnim": "talk_explain"
         },
         {
@@ -8383,7 +8383,7 @@
             1.1
           ],
           "fov": 35,
-          "sirisAnim": "Stepback_Retreat",
+          "heroAnim": "Stepback_Retreat",
           "titanAnim": "idle_marshal_stand"
         },
         {
@@ -8406,7 +8406,7 @@
             -1.65
           ],
           "fov": 44,
-          "sirisAnim": "talk_nod_listen",
+          "heroAnim": "talk_nod_listen",
           "titanAnim": "talk_explain"
         },
         {
@@ -8429,7 +8429,7 @@
             1.1
           ],
           "fov": 33,
-          "sirisAnim": "talk_emphatic",
+          "heroAnim": "talk_emphatic",
           "titanAnim": "idle_marshal_stand"
         },
         {
@@ -8452,7 +8452,7 @@
             -1.65
           ],
           "fov": 36,
-          "sirisAnim": "Idle_Combat",
+          "heroAnim": "Idle_Combat",
           "titanAnim": "Dual_Cross_Scissor"
         },
         {
@@ -8475,7 +8475,7 @@
             1.1
           ],
           "fov": 35,
-          "sirisAnim": "Equip_Weapon_Flourish",
+          "heroAnim": "Equip_Weapon_Flourish",
           "titanAnim": "Idle_Combat"
         },
         {
@@ -8498,7 +8498,7 @@
             -1.65
           ],
           "fov": 34,
-          "sirisAnim": "Idle_Combat",
+          "heroAnim": "Idle_Combat",
           "titanAnim": "Intro_Taunt"
         }
       ]
@@ -8536,7 +8536,7 @@
             -1.15
           ],
           "fov": 38,
-          "sirisAnim": "Stab_Thrust",
+          "heroAnim": "Stab_Thrust",
           "titanAnim": "Hit_React"
         },
         {
@@ -8559,7 +8559,7 @@
             -1.3
           ],
           "fov": 35,
-          "sirisAnim": "idle_marshal_stand",
+          "heroAnim": "idle_marshal_stand",
           "titanAnim": "Death_Collapse"
         },
         {
@@ -8582,7 +8582,7 @@
             0.78
           ],
           "fov": 35,
-          "sirisAnim": "Sheathe_Stow",
+          "heroAnim": "Sheathe_Stow",
           "titanAnim": "Death_Collapse"
         },
         {
@@ -8609,7 +8609,7 @@
             -2.5
           ],
           "fov": 46,
-          "sirisAnim": "idle_marshal_stand",
+          "heroAnim": "idle_marshal_stand",
           "titanAnim": "Death_Collapse"
         }
       ]

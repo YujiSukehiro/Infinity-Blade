@@ -73,16 +73,16 @@ test('1. GLTFInstance.getBoneSkinningDiagnostics() verifies all 37 rigged charac
   }
 
   // Negative fault-injection check on Renn Armor 01
-  const sirisBuf = fs.readFileSync(path.join(PUBLIC_DIR, ARMORS[0].modelPath));
-  const sirisParsed = parseGLB(sirisBuf.buffer.slice(sirisBuf.byteOffset, sirisBuf.byteOffset + sirisBuf.byteLength));
-  const faultInst = new GLTFInstance(sirisParsed);
+  const heroBuf = fs.readFileSync(path.join(PUBLIC_DIR, ARMORS[0].modelPath));
+  const heroParsed = parseGLB(heroBuf.buffer.slice(heroBuf.byteOffset, heroBuf.byteOffset + heroBuf.byteLength));
+  const faultInst = new GLTFInstance(heroParsed);
 
   faultInst.jointMatrices[7] = Number.NaN;
   assert.equal(faultInst.getBoneSkinningDiagnostics().finiteJointMatrices, false, 'Must flag NaN in jointMatrices');
   faultInst.updateMatrices();
   assert.equal(faultInst.getBoneSkinningDiagnostics().finiteJointMatrices, true);
 
-  const twistNodeIdx = sirisParsed.nodes.findIndex((n) => /twist/i.test(n.name));
+  const twistNodeIdx = heroParsed.nodes.findIndex((n) => /twist/i.test(n.name));
   assert.ok(twistNodeIdx >= 0);
   faultInst.localRotations[twistNodeIdx][3] = 4.25;
   assert.equal(faultInst.getBoneSkinningDiagnostics().twistRestIntegrity, false, 'Must flag non-unit twist quaternion');
@@ -158,9 +158,9 @@ test('3. c43_full_loop_multimodal_critic_report.json unifies 3D Bone/Silhouette,
   assert.equal(bone.deepPosedCharactersAudited, 15);
   assert.equal(bone.allTwistWeightsZero, true);
   assert.equal(bone.all5SocketsCalibrated, true);
-  assert.ok(bone.sirisMaxMacroEdgeStretchRatio <= 2.80);
-  assert.ok(bone.sirisMinBladeTorsoDistMeters > 0.16);
-  assert.ok(bone.sirisMinShieldShoulderDistMeters >= 0.20);
+  assert.ok(bone.heroMaxMacroEdgeStretchRatio <= 2.80);
+  assert.ok(bone.heroMinBladeTorsoDistMeters > 0.16);
+  assert.ok(bone.heroMinShieldShoulderDistMeters >= 0.20);
   assert.equal(bone.silhouetteAndDinoV3PoseAudit.poseCellsEvaluated, 66);
   assert.ok(bone.silhouetteAndDinoV3PoseAudit.meanConvexHullNegativeSpaceRatio >= 0.25);
   assert.ok(bone.forgeV2PerJointGradientFeedback.length >= 4);

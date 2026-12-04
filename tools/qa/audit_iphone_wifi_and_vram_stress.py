@@ -17,7 +17,7 @@ Closes every blind spot in real Apple WebKit + Metal (`iPhone 15 Pro Max`, `932x
             losses, `0` black frames (`nonBlackPixelRatio >= 0.70`), and peak `totalMB <= 135.0`.
   - Gate 4: Forced hardware `WEBGL_lose_context.loseContext()` -> `restoreContext()` mid-Story (`EXPLORATION`
             `NODE_11`) AND mid-`COMBAT` (`NODE_11` the Keeper duel), recovering in `< 1.5s` with `0` black frames
-            (`nonBlackPixelRatio >= 0.65`, `meanLum > 0.03`) and intact `siris` + `titan` + `arena` + HUD!
+            (`nonBlackPixelRatio >= 0.65`, `meanLum > 0.03`) and intact `hero` + `titan` + `arena` + HUD!
   - Gate 5: Hanging `30s` TLS Blackhole Cellular Socket Server on the exact same `<https_port>` after killing
             `serve_https_lan.py` — full cold `page.reload()` -> Title -> Solo Campaign Story transition + `206`
             `.m4a` VO/Music decode completing in `< 3.0s` (`0` hung requests, `0` black frames)!
@@ -823,7 +823,7 @@ def main() -> int:
                   const H = window.innerHeight || 430;
                   g.combatFSM._enterNeutralStandoff(3.0);
                   r.camera.setState('NEUTRAL_STANDOFF', { snap: true });
-                  g.sceneActors.siris?.playAnimation?.('Idle_Combat', { loop: true, crossFade: 0 });
+                  g.sceneActors.hero?.playAnimation?.('Idle_Combat', { loop: true, crossFade: 0 });
                   g.sceneActors.titan?.playAnimation?.('Idle_Combat', { loop: true, crossFade: 0 });
                   g.stepFrame(1 / 60);
                   r.renderFrame(1 / 60);
@@ -892,29 +892,29 @@ def main() -> int:
                     };
                   };
 
-                  const sirisArms = measureArmDownDots(g.sceneActors.siris);
+                  const heroArms = measureArmDownDots(g.sceneActors.hero);
                   const titanArms = measureArmDownDots(g.sceneActors.titan);
-                  const sirisSpan = projectActorSpan(g.sceneActors.siris, 1.15);
+                  const heroSpan = projectActorSpan(g.sceneActors.hero, 1.15);
                   const titanSpan = projectActorSpan(g.sceneActors.titan, 1.18);
-                  const scabbardVisible = Boolean(g.sceneActors.siris?._backScabbardGroup?.visible);
+                  const scabbardVisible = Boolean(g.sceneActors.hero?._backScabbardGroup?.visible);
                   const whiteout = window.__ibMeasureCanvasWhiteout();
                   return {
-                    sirisArms,
+                    heroArms,
                     titanArms,
                     scabbardHiddenInCombat: !scabbardVisible,
-                    sirisSpan,
+                    heroSpan,
                     titanSpan,
-                    silhouetteClearanceNx: Number((titanSpan.minNx - sirisSpan.maxNx).toFixed(4)),
-                    centerSeparationNx: Number((titanSpan.centerNx - sirisSpan.maxNx).toFixed(4)),
+                    silhouetteClearanceNx: Number((titanSpan.minNx - heroSpan.maxNx).toFixed(4)),
+                    centerSeparationNx: Number((titanSpan.centerNx - heroSpan.maxNx).toFixed(4)),
                     clippedWhitePixelRatio: whiteout.clippedWhitePixelRatio,
                   };
                 }"""
             )
             page.screenshot(path=str(shot_1e_framing))
             report["gate2d_humanPostureAndUnobstructedFraming"] = posture_and_framing
-            s_arms = posture_and_framing.get("sirisArms") or {}
+            s_arms = posture_and_framing.get("heroArms") or {}
             t_arms = posture_and_framing.get("titanArms") or {}
-            s_span = posture_and_framing.get("sirisSpan") or {}
+            s_span = posture_and_framing.get("heroSpan") or {}
             t_span = posture_and_framing.get("titanSpan") or {}
             if (
                 s_arms.get("leftDownDot", -1) < 0.78
@@ -1016,11 +1016,11 @@ def main() -> int:
                   const wpnSwingRes = await g.audio?.playWeaponSwing?.('wpn_43');
                   const titanSwingRes = await g.audio?.playTitanSwing?.('titan_22', { isHeavy: true });
 
-                  const siris = g.sceneActors?.siris;
+                  const hero = g.sceneActors?.hero;
                   const titan = g.sceneActors?.titan;
-                  siris?.playAnimation?.('Parry_Counter_Slash', { loop: false, crossFade: 0 });
+                  hero?.playAnimation?.('Parry_Counter_Slash', { loop: false, crossFade: 0 });
                   titan?.playAnimation?.('Parry_Staggered_Open', { loop: false, crossFade: 0 });
-                  g._seekActorClipTime?.(siris, 0.44);
+                  g._seekActorClipTime?.(hero, 0.44);
                   g._seekActorClipTime?.(titan, 0.24);
                   const clashPt = [0.04, 1.32, -0.46];
                   const tNow = r.elapsedTime || 1.0;
@@ -1069,7 +1069,7 @@ def main() -> int:
                   const g = window.__IB_GAME__;
                   g.renderer?.vfx?.clearTrail?.('player_sword');
                   g.combatFSM?._enterNeutralStandoff?.(2.0);
-                  g.sceneActors?.siris?.playAnimation?.('Idle_Combat', { loop: true, crossFade: 0 });
+                  g.sceneActors?.hero?.playAnimation?.('Idle_Combat', { loop: true, crossFade: 0 });
                   g.sceneActors?.titan?.playAnimation?.('Idle_Combat', { loop: true, crossFade: 0 });
                   g.stepFrame(1 / 60);
                   g.renderer?.renderFrame?.(1 / 60);
@@ -1259,7 +1259,7 @@ def main() -> int:
                     recoveryMs,
                     phase: g.phase,
                     hasArena: Boolean(g.sceneActors.arena),
-                    hasSiris: Boolean(g.sceneActors.siris),
+                    hasHero: Boolean(g.sceneActors.hero),
                     contextRestoredCount: snap.contextRestoredCount,
                     totalMB: bk.totalMB,
                     cpuImageBitmapBytes: bk.cpuImageBitmapBytes,
@@ -1312,7 +1312,7 @@ def main() -> int:
                     recoveryMs,
                     phase: g.phase,
                     hasArena: Boolean(g.sceneActors.arena),
-                    hasSiris: Boolean(g.sceneActors.siris),
+                    hasHero: Boolean(g.sceneActors.hero),
                     hasTitan: Boolean(g.sceneActors.titan),
                     hudShieldVisible,
                     hpPreserved: g.combatFSM?.player?.hp === prePlayerHP && g.combatFSM?.titan?.hp === preTitanHP,
@@ -1349,7 +1349,7 @@ def main() -> int:
                     or res.get("composerReadW") != res.get("drawingBufferW")
                     or not res.get("composerReadDepth")
                     or not res.get("hasArena")
-                    or not res.get("hasSiris")
+                    or not res.get("hasHero")
                     or res.get("totalMB", 999) > 135.0
                 ):
                     failures.append(f"Gate 4 {label} WEBGL_lose_context recovery failed: {res}")
@@ -1395,7 +1395,7 @@ def main() -> int:
                     nodeId: g.slot?.currentNodeId || null,
                     swControlled: Boolean(navigator.serviceWorker?.controller),
                     hasArena: Boolean(g.sceneActors.arena),
-                    hasSiris: Boolean(g.sceneActors.siris),
+                    hasHero: Boolean(g.sceneActors.hero),
                     emptySceneFrames: g.getMobileDiagnosticsSnapshot().emptySceneFrames,
                     pinnedBlobCount: g.getMobileDiagnosticsSnapshot().onDevicePack.pinnedBlobCount,
                     ...fb,
@@ -1458,7 +1458,7 @@ def main() -> int:
             if (
                 not blackhole_story.get("swControlled")
                 or not blackhole_story.get("hasArena")
-                or not blackhole_story.get("hasSiris")
+                or not blackhole_story.get("hasHero")
                 or blackhole_story.get("emptySceneFrames", 1) > 0
                 or blackhole_story.get("nonBlackPixelRatio", 0) < 0.65
                 or blackhole_story.get("pinnedBlobCount", -1) != 0

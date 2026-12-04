@@ -1246,7 +1246,7 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
   //    - `Combo_Finish_Huge` / `Combo_Finish_Mega` / `Combo_Finish_Ultra`,
   //    - `Stab_Thrust` weak-point pierce,
   //    - `Super_Strike` slow-mo cleave,
-  //    AND verify `MAGIC_CAST_SUCCESS` wires `vfx.spawnSpellCastEffect(spellId, sirisCastOrigin, titanChestPos)`
+  //    AND verify `MAGIC_CAST_SUCCESS` wires `vfx.spawnSpellCastEffect(spellId, heroCastOrigin, titanChestPos)`
   //    across offensive & self-ward/heal spells (plus clean fallback to `spawnElementalBurst`)!
   const game = new InfinityBladeGame({ rng: () => 0.5 });
   await game.boot({ searchParams: '?autostart=combat' });
@@ -1265,10 +1265,10 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
 
     const expectedClip = DIR_ANIM_CLIPS[dir];
     const expectedApex = resolveStrikeApexSpec(expectedClip).apexFrac;
-    const siris = game.sceneActors.siris;
-    assert.equal(siris.activeAnim?.name?.replace('_Diag_', '_'), expectedClip.replace('_Diag_', '_'));
+    const hero = game.sceneActors.hero;
+    assert.equal(hero.activeAnim?.name?.replace('_Diag_', '_'), expectedClip.replace('_Diag_', '_'));
     assert.ok(
-      Math.abs(siris.animTime - siris.activeAnim.duration * expectedApex) < 1e-4,
+      Math.abs(hero.animTime - hero.activeAnim.duration * expectedApex) < 1e-4,
       `${expectedClip} must pose Renn directly at blade-extension apex (${expectedApex}) on impact`
     );
     assert.ok(game.renderer.camera.hitstopRemaining > 0, `${expectedClip} must arm camera visual hitstop at apex`);
@@ -1294,11 +1294,11 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
     fsm.hitstopTimerSec = 0;
     fsm.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
   }
-  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Combo_Finish_Ultra');
+  assert.equal(game.sceneActors.hero.activeAnim?.name, 'Combo_Finish_Ultra');
   assert.ok(
     Math.abs(
-      game.sceneActors.siris.animTime -
-        game.sceneActors.siris.activeAnim.duration * STRIKE_CLIP_APEX_SPECS.Combo_Finish_Ultra.apexFrac
+      game.sceneActors.hero.animTime -
+        game.sceneActors.hero.activeAnim.duration * STRIKE_CLIP_APEX_SPECS.Combo_Finish_Ultra.apexFrac
     ) < 1e-4,
     'Combo_Finish_Ultra must freeze at 0.792 maximum cleave apex during hitstop'
   );
@@ -1307,11 +1307,11 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
   fsm.stabManager.spawnSequence([{ socket: 'chest' }], 1.0);
   fsm._enterState(DUEL_STATES.STAB_OPPORTUNITY, 1.50);
   fsm.handleIntent({ type: 'STAB_KEY_TAP' });
-  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Stab_Thrust');
+  assert.equal(game.sceneActors.hero.activeAnim?.name, 'Stab_Thrust');
   assert.ok(
     Math.abs(
-      game.sceneActors.siris.animTime -
-        game.sceneActors.siris.activeAnim.duration * STRIKE_CLIP_APEX_SPECS.Stab_Thrust.apexFrac
+      game.sceneActors.hero.animTime -
+        game.sceneActors.hero.activeAnim.duration * STRIKE_CLIP_APEX_SPECS.Stab_Thrust.apexFrac
     ) < 1e-4,
     'Stab_Thrust must pose Renn at 0.450 maximum fencing pierce extension on Stab!'
   );
@@ -1322,16 +1322,16 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
   fsm.superPhase = 'SLOW_MO_SLASHES';
   fsm.stateTimerSec = 1.80;
   fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
-  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Super_Strike');
+  assert.equal(game.sceneActors.hero.activeAnim?.name, 'Super_Strike');
   assert.ok(
     Math.abs(
-      game.sceneActors.siris.animTime -
-        game.sceneActors.siris.activeAnim.duration * STRIKE_CLIP_APEX_SPECS.Super_Strike.apexFrac
+      game.sceneActors.hero.animTime -
+        game.sceneActors.hero.activeAnim.duration * STRIKE_CLIP_APEX_SPECS.Super_Strike.apexFrac
     ) < 1e-4,
     'Super_Strike must pose Renn at 0.167 primary cleave apex during Super flurry'
   );
 
-  // 4) Test `MAGIC_CAST_SUCCESS` -> `vfx.spawnSpellCastEffect(spellId, sirisCastOrigin, titanChestPos)` + fallback!
+  // 4) Test `MAGIC_CAST_SUCCESS` -> `vfx.spawnSpellCastEffect(spellId, heroCastOrigin, titanChestPos)` + fallback!
   const spellVfxCalls = [];
   game.renderer.vfx.spawnSpellCastEffect = (spellId, casterPos, targetPos) => {
     spellVfxCalls.push({ spellId, casterPos: [...casterPos], targetPos: [...targetPos] });
@@ -1351,7 +1351,7 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
   );
   assert.ok(
     spellVfxCalls[0].casterPos[2] > spellVfxCalls[0].targetPos[2],
-    'sirisCastOrigin (+Z) and titanChestPos (-Z) must pass 3D world-space caster -> Wrecker chest coordinates'
+    'heroCastOrigin (+Z) and titanChestPos (-Z) must pass 3D world-space caster -> Wrecker chest coordinates'
   );
 
   // Fallback check when `spawnSpellCastEffect` is absent: falls back cleanly to `spawnElementalBurst`!
@@ -1416,8 +1416,8 @@ test('Cycle 06 Physical Shield Block-Skid Knockback (-0.14m/-0.28m + 0.68m Boot-
   assert.equal(game._lastShieldBlockSkid.knockbackSkidM, -0.14);
   assert.equal(game.playerLungeSpring.target, -0.14, 'Light block must set playerLungeSpring target to -0.14m');
   assert.ok(
-    game.sceneActors.siris.position[2] > baseAnchorZ + 0.05,
-    `Light block skid must push Renn backward (+Z away from Wrecker), got ${game.sceneActors.siris.position[2]} vs ${baseAnchorZ}`
+    game.sceneActors.hero.position[2] > baseAnchorZ + 0.05,
+    `Light block skid must push Renn backward (+Z away from Wrecker), got ${game.sceneActors.hero.position[2]} vs ${baseAnchorZ}`
   );
   assert.equal(
     shockwaves.some((s) => Math.abs((s.opts.radius ?? 0) - 0.68) < 1e-6),
@@ -1778,22 +1778,22 @@ test('Cycle 09 Directional Hit-React Routing (`Hit_React_Left`/`Right`/`Heavy`),
   fsm._enterNeutralStandoff(0.1);
   fsm.startTitanChain([{ moveName: 'Right-to-Left Cut', attackCategory: 'WEAPON_LIGHT', trajectory: 'R -> L', windupDurationSec: 0.48 }]);
   game.advanceTime(0.65);
-  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Hit_React_Left');
+  assert.equal(game.sceneActors.hero.activeAnim?.name, 'Hit_React_Left');
 
   fsm._enterNeutralStandoff(0.1);
   fsm.startTitanChain([{ moveName: 'Left-to-Right Cut', attackCategory: 'WEAPON_LIGHT', trajectory: 'L -> R', windupDurationSec: 0.48 }]);
   game.advanceTime(0.65);
-  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Hit_React_Right');
+  assert.equal(game.sceneActors.hero.activeAnim?.name, 'Hit_React_Right');
 
   fsm._enterNeutralStandoff(0.1);
   fsm.startTitanChain([{ moveName: 'Overhead Crush', attackCategory: 'WEAPON_HEAVY', isChop: true, trajectory: 'Up -> Down', windupDurationSec: 0.82 }]);
   game.advanceTime(1.00);
-  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Hit_React_Heavy');
+  assert.equal(game.sceneActors.hero.activeAnim?.name, 'Hit_React_Heavy');
 
-  // 2) Live Progressive Shield Battle-Damage Hook (`renderer.setShieldDamageRatio('siris', ratio)`)
+  // 2) Live Progressive Shield Battle-Damage Hook (`renderer.setShieldDamageRatio('hero', ratio)`)
   const shieldRatios = [];
   game.renderer.setShieldDamageRatio = (actorId, ratio) => {
-    if (actorId === 'siris') shieldRatios.push(ratio);
+    if (actorId === 'hero') shieldRatios.push(ratio);
   };
   fsm.player.maxShieldHP = 10;
   fsm.player.shieldHP = 4; // 0.40 (< 0.50 stress fracture threshold!)
@@ -1830,23 +1830,23 @@ test('Cycle 09 Directional Hit-React Routing (`Hit_React_Left`/`Right`/`Heavy`),
   fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.U, vector: DIR_VECTORS[DIR.U] });
   assert.equal(fsm.state, DUEL_STATES.SWORD_CLASH_QTE);
   assert.equal(fsm.getSnapshot().clashBalance, 0.50);
-  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Clash_Strain_Loop');
+  assert.equal(game.sceneActors.hero.activeAnim?.name, 'Clash_Strain_Loop');
   assert.equal(game.sceneActors.titan.activeAnim?.name, 'Clash_Strain_Loop');
 
   // Step a few frames at neutral 0.50, then tap at human 4.0 taps/sec (`250ms` interval <= 5.2 taps/sec) to drive Renn forward!
   game.advanceTime(0.10);
-  const zAtNeutral = game.sceneActors.siris.position[2];
+  const zAtNeutral = game.sceneActors.hero.position[2];
   assert.ok(grindCalls.length >= 4, 'SWORD_CLASH_QTE must continuously emit spawnClashGrindSparks at blade crosspoint');
 
-  // Drive balance up toward 0.85+ (`playerForward` is `-Z`, so advancing Renn toward Wrecker decreases `siris.position[2]`!)
+  // Drive balance up toward 0.85+ (`playerForward` is `-Z`, so advancing Renn toward Wrecker decreases `hero.position[2]`!)
   fsm.handleIntent({ type: 'CLASH_TAP' });
   fsm.handleIntent({ type: 'CLASH_TAP' });
   fsm.handleIntent({ type: 'CLASH_TAP' });
   assert.ok(fsm.clashBalance > 0.80);
   game.advanceTime(0.18);
   assert.ok(
-    game.sceneActors.siris.position[2] < zAtNeutral - 0.06,
-    `Winning Clash Tug-of-War must physically drive Renn forward toward Titan (-Z): ${game.sceneActors.siris.position[2]} vs ${zAtNeutral}`
+    game.sceneActors.hero.position[2] < zAtNeutral - 0.06,
+    `Winning Clash Tug-of-War must physically drive Renn forward toward Titan (-Z): ${game.sceneActors.hero.position[2]} vs ${zAtNeutral}`
   );
   assert.ok(
     Math.abs(game._lastClashTugTelemetry?.clashTugShiftM ?? 0) <= 0.1801,
@@ -2289,7 +2289,7 @@ test('Cycle 11b 300-Step Deterministic Chaos/Monkey Input Fuzz Across Mid-Frame 
           snap.worldTimeScale <= 1.05,
         `Step ${stepIdx}: invalid timers stateTimer=${snap.stateTimerSec} worldTimeScale=${snap.worldTimeScale}`
       );
-      for (const coord of game.sceneActors.siris?.position || []) {
+      for (const coord of game.sceneActors.hero?.position || []) {
         assert.ok(Number.isFinite(coord), `Step ${stepIdx}: NaN in Renn 3D position`);
       }
       for (const coord of game.sceneActors.titan?.position || []) {
@@ -2413,7 +2413,7 @@ test('Cycle 12 Perfect-Parry `1.35x` `RIPOSTE!` Counter-Slash (`Parry_Counter_Sl
     `Riposte counter-slash must deal 1.35x damage (135 vs ${dealtRiposte})`
   );
   assert.equal(
-    game.sceneActors.siris.activeAnim?.name,
+    game.sceneActors.hero.activeAnim?.name,
     'Parry_Counter_Slash',
     'Riposte counter-slash must route Renn to Parry_Counter_Slash'
   );
@@ -2440,12 +2440,12 @@ test('Cycle 12 Perfect-Parry `1.35x` `RIPOSTE!` Counter-Slash (`Parry_Counter_Sl
   assert.equal(hpBeforeHit2 - fsm.titan.hp, 100, '2nd hit after Riposte must deal normal 1.0x damage');
 
   // Verify graceful fallback to directional slash clip when `Parry_Counter_Slash` is absent from GLB!
-  game.sceneActors.siris.animMap?.delete('Parry_Counter_Slash');
+  game.sceneActors.hero.animMap?.delete('Parry_Counter_Slash');
   fsm._enterBreakWindow('PARRY_BREAK', 2.35, 5, { armPerfectParryRiposte: true, parryDir: DIR.U });
   fsm.slashBuffer.reset();
   fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
   assert.equal(
-    game.sceneActors.siris.activeAnim?.name,
+    game.sceneActors.hero.activeAnim?.name,
     'Slash_L2R',
     'Missing Parry_Counter_Slash clip must fall back gracefully to directional slash clip'
   );
@@ -2926,7 +2926,7 @@ test('Cycle 14 All-8-Spells Noisy Human-Jitter (±22°, Uneven Speed, 0.44s Lift
     },
   };
   game.renderer.setShieldDamageRatio = (actorId, ratio) => {
-    if (actorId === 'siris') shieldRatios.push(ratio);
+    if (actorId === 'hero') shieldRatios.push(ratio);
   };
 
   const fsm = game.combatFSM;
@@ -4246,7 +4246,7 @@ test('Cycle 19 8-Octant Swipe Classification & Human-Angle (±22°) Opposing Par
       fsm.hitstopTimerSec = 0;
       fsm.handleIntent(intents[0]);
       assert.equal(
-        game.sceneActors.siris.activeAnim?.name,
+        game.sceneActors.hero.activeAnim?.name,
         oct.resolvedGlbClip,
         `Renn must play ${oct.resolvedGlbClip} for ${oct.slashCode} (${deltaDeg}° offset)`
       );

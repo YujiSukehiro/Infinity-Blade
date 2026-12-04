@@ -511,7 +511,7 @@ export const VALID_CUTSCENE_SHARED_CLIPS = Object.freeze([
 /**
  * Complete Real-Time In-Armor Cutscene Manifest (18 Directed Scenes across Nodes 00..18)
  * Every playable beat specifies shot/reverse-shot 3D camera rails (`eyeFrom`, `eyeTo`, `lookAt`, `fov`)
- * and verified `forge_shared_clips.glb` animations (`sirisAnim`, `titanAnim`).
+ * and verified `forge_shared_clips.glb` animations (`heroAnim`, `titanAnim`).
  * Note: usesPlayerEquippedGear = true on all post-prologue scenes so cutscenes
  * always render Renn's exact active Sword, Shield, Helmet, and Armor in real time!
  */
@@ -535,9 +535,9 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-1.15, 1.20, 3.35],
         lookAt: [0.0, 1.85, -3.20],
         fov: 42,
-        sirisPos: [-0.45, 0.0, 1.80],
+        heroPos: [-0.45, 0.0, 1.80],
         titanPos: [0.0, 0.95, -4.85],
-        sirisAnim: 'Walk_Exploration',
+        heroAnim: 'Walk_Exploration',
         titanAnim: 'skill_sovereign_wrath'
       },
       {
@@ -548,9 +548,9 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.68, 1.50, 0.15],
         lookAt: [-0.25, 1.48, 1.80],
         fov: 36,
-        sirisPos: [-0.25, 0.0, 1.80],
+        heroPos: [-0.25, 0.0, 1.80],
         titanPos: [0.0, 0.95, -4.85],
-        sirisAnim: 'Draw_Unsheathe',
+        heroAnim: 'Draw_Unsheathe',
         titanAnim: 'idle_marshal_stand'
       },
       {
@@ -562,9 +562,9 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.42, 1.30, -0.55],
         lookAt: [0.0, 1.56, -2.20],
         fov: 35,
-        sirisPos: [0.0, 0.0, 1.80],
+        heroPos: [0.0, 0.0, 1.80],
         titanPos: [0.0, 0.0, -2.20],
-        sirisAnim: 'Idle_Combat',
+        heroAnim: 'Idle_Combat',
         titanAnim: 'Intro_Taunt'
       }
     ]
@@ -588,7 +588,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-1.05, 1.18, 1.05],
         lookAt: [0.0, 1.25, -0.20],
         fov: 40,
-        sirisAnim: 'Shield_Break_Stagger',
+        heroAnim: 'Shield_Break_Stagger',
         titanAnim: 'Attack_Shield_Bash'
       },
       {
@@ -600,7 +600,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.82, 1.28, 0.35],
         lookAt: [0.0, 1.28, -0.35],
         fov: 36,
-        sirisAnim: 'Dizzy_Stun_Open',
+        heroAnim: 'Dizzy_Stun_Open',
         titanAnim: 'Stab_Thrust'
       },
       {
@@ -611,7 +611,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.48, 1.42, 0.35],
         lookAt: [0.0, 1.46, -1.20],
         fov: 34,
-        sirisAnim: 'Death_Collapse',
+        heroAnim: 'Death_Collapse',
         titanAnim: 'talk_explain'
       },
       { kind: 'fade_black', durationSec: 1.0 }
@@ -637,8 +637,8 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-1.15, 1.48, 0.15],
         lookAt: [0.0, 1.48, 1.80],
         fov: 42,
-        sirisPos: [0.0, 0.0, 1.80],
-        sirisAnim: 'Idle_Exploration',
+        heroPos: [0.0, 0.0, 1.80],
+        heroAnim: 'Idle_Exploration',
         titanAnim: null
       },
       {
@@ -649,8 +649,8 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.62, 1.48, 0.22],
         lookAt: [0.0, 1.50, 1.80],
         fov: 36,
-        sirisPos: [0.0, 0.0, 1.80],
-        sirisAnim: 'Equip_Helm_Check',
+        heroPos: [0.0, 0.0, 1.80],
+        heroAnim: 'Equip_Helm_Check',
         titanAnim: null
       },
       {
@@ -661,8 +661,8 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.62, 1.24, 0.15],
         lookAt: [0.0, 1.54, 1.80],
         fov: 40,
-        sirisPos: [0.0, 0.0, 1.80],
-        sirisAnim: 'skill_sovereign_wrath',
+        heroPos: [0.0, 0.0, 1.80],
+        heroAnim: 'skill_sovereign_wrath',
         titanAnim: null
       }
     ]
@@ -686,7 +686,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [1.65, 1.18, 0.15],
         lookAt: [0.0, 0.96, 0.65],
         fov: 38,
-        sirisAnim: 'Death_Collapse',
+        heroAnim: 'Death_Collapse',
         titanAnim: 'Combo_Finish_Heavy'
       },
       { kind: 'fade_black', durationSec: 0.9 }
@@ -712,9 +712,9 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.88, 1.24, 2.75],
         lookAt: [0.0, 1.82, -4.60],
         fov: 42,
-        sirisPos: [-0.45, 0.0, 1.80],
+        heroPos: [-0.45, 0.0, 1.80],
         titanPos: [0.0, 0.95, -4.85],
-        sirisAnim: 'idle_marshal_stand',
+        heroAnim: 'idle_marshal_stand',
         titanAnim: 'skill_sovereign_wrath'
       },
       {
@@ -725,9 +725,9 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.62, 1.48, 0.05],
         lookAt: [-0.15, 1.48, 1.80],
         fov: 36,
-        sirisPos: [-0.15, 0.0, 1.80],
+        heroPos: [-0.15, 0.0, 1.80],
         titanPos: [0.0, 0.45, -3.20],
-        sirisAnim: 'Draw_Unsheathe',
+        heroAnim: 'Draw_Unsheathe',
         titanAnim: 'idle_marshal_stand'
       },
       {
@@ -738,9 +738,9 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.42, 1.28, 0.25],
         lookAt: [0.0, 1.52, -1.20],
         fov: 35,
-        sirisPos: [0.0, 0.0, 0.85],
+        heroPos: [0.0, 0.0, 0.85],
         titanPos: [0.0, 0.0, -1.20],
-        sirisAnim: 'Idle_Combat',
+        heroAnim: 'Idle_Combat',
         titanAnim: 'Equip_Weapon_Flourish'
       }
     ]
@@ -764,7 +764,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.56, 1.48, -0.55],
         lookAt: [0.0, 1.48, 0.85],
         fov: 35,
-        sirisAnim: 'Stepback_Retreat',
+        heroAnim: 'Stepback_Retreat',
         titanAnim: 'idle_marshal_stand'
       },
       {
@@ -775,7 +775,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.44, 1.26, 0.20],
         lookAt: [0.0, 1.54, -1.20],
         fov: 36,
-        sirisAnim: 'Idle_Combat',
+        heroAnim: 'Idle_Combat',
         titanAnim: 'skill_sovereign_wrath'
       }
     ]
@@ -799,7 +799,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [1.10, 1.18, 0.55],
         lookAt: [0.0, 1.18, 0.15],
         fov: 38,
-        sirisAnim: 'Shield_Break_Stagger',
+        heroAnim: 'Shield_Break_Stagger',
         titanAnim: 'Stab_Thrust'
       },
       {
@@ -810,7 +810,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.42, 1.18, 0.35],
         lookAt: [0.0, 1.48, -1.20],
         fov: 35,
-        sirisAnim: 'Death_Collapse',
+        heroAnim: 'Death_Collapse',
         titanAnim: 'talk_explain'
       },
       { kind: 'fade_black', durationSec: 1.0 }
@@ -835,7 +835,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [1.08, 1.26, 1.05],
         lookAt: [0.0, 1.22, -0.15],
         fov: 40,
-        sirisAnim: 'Shield_Break_Stagger',
+        heroAnim: 'Shield_Break_Stagger',
         titanAnim: 'Attack_Shield_Bash'
       },
       {
@@ -846,7 +846,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.62, 1.34, 1.15],
         lookAt: [0.0, 1.42, -1.20],
         fov: 40,
-        sirisAnim: 'Dizzy_Stun_Open',
+        heroAnim: 'Dizzy_Stun_Open',
         titanAnim: 'talk_explain'
       },
       {
@@ -878,7 +878,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.66, 1.28, -0.25],
         lookAt: [0.0, 1.32, 0.85],
         fov: 39,
-        sirisAnim: 'Sheathe_Stow',
+        heroAnim: 'Sheathe_Stow',
         titanAnim: 'idle_marshal_stand'
       },
       {
@@ -889,7 +889,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.35, 2.05, 3.45],
         lookAt: [0.0, 1.48, -1.20],
         fov: 43,
-        sirisAnim: 'talk_nod_listen',
+        heroAnim: 'talk_nod_listen',
         titanAnim: 'talk_explain'
       },
       { kind: 'roll_credits', endingCode: 'ENDING_TEND' }
@@ -914,7 +914,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.65, 1.26, -0.25],
         lookAt: [0.0, 1.18, 0.85],
         fov: 40,
-        sirisAnim: 'Dodge_Left',
+        heroAnim: 'Dodge_Left',
         titanAnim: 'idle_marshal_stand'
       },
       {
@@ -925,7 +925,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.54, 1.44, -0.48],
         lookAt: [0.0, 1.46, 0.85],
         fov: 36,
-        sirisAnim: 'Equip_Weapon_Flourish',
+        heroAnim: 'Equip_Weapon_Flourish',
         titanAnim: 'Idle_Combat'
       },
       {
@@ -936,7 +936,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.38, 1.28, 0.18],
         lookAt: [0.0, 1.54, -1.20],
         fov: 34,
-        sirisAnim: 'Idle_Combat',
+        heroAnim: 'Idle_Combat',
         titanAnim: 'Keeper_Lens_Flurry'
       }
     ]
@@ -963,7 +963,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.85, 1.34, 0.05],
         lookAt: [0.0, 1.26, -0.85],
         fov: 38,
-        sirisAnim: 'Stab_Thrust',
+        heroAnim: 'Stab_Thrust',
         titanAnim: 'Hit_React'
       },
       {
@@ -974,7 +974,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.44, 1.12, 0.18],
         lookAt: [0.0, 1.18, -1.20],
         fov: 35,
-        sirisAnim: 'idle_marshal_stand',
+        heroAnim: 'idle_marshal_stand',
         titanAnim: 'Death_Collapse'
       },
       {
@@ -985,7 +985,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.0, 3.05, 4.65],
         lookAt: [0.0, 1.85, -2.00],
         fov: 46,
-        sirisAnim: 'skill_sovereign_wrath',
+        heroAnim: 'skill_sovereign_wrath',
         titanAnim: 'Death_Collapse'
       },
       { kind: 'roll_credits', endingCode: 'ENDING_BREAK' }
@@ -1012,7 +1012,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.85, 1.36, 0.15],
         lookAt: [0.0, 1.25, -1.50],
         fov: 40,
-        sirisAnim: 'Stab_Thrust',
+        heroAnim: 'Stab_Thrust',
         titanAnim: null
       },
       {
@@ -1023,7 +1023,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.0, 2.55, 4.65],
         lookAt: [0.0, 1.45, -3.50],
         fov: 46,
-        sirisAnim: 'Magic_Cast_Rune',
+        heroAnim: 'Magic_Cast_Rune',
         titanAnim: null
       }
     ]
@@ -1047,7 +1047,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.68, 1.40, 1.05],
         lookAt: [0.0, 1.48, -1.20],
         fov: 40,
-        sirisAnim: 'Draw_Unsheathe',
+        heroAnim: 'Draw_Unsheathe',
         titanAnim: 'idle_marshal_stand'
       },
       {
@@ -1058,7 +1058,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.42, 1.46, 0.22],
         lookAt: [0.0, 1.52, -1.20],
         fov: 35,
-        sirisAnim: 'Idle_Combat',
+        heroAnim: 'Idle_Combat',
         titanAnim: 'Intro_Taunt'
       }
     ]
@@ -1082,7 +1082,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.75, 0.96, 1.35],
         lookAt: [0.0, 2.05, -1.65],
         fov: 45,
-        sirisAnim: 'Block_Idle',
+        heroAnim: 'Block_Idle',
         titanAnim: 'Giant_Foot_Stomp'
       },
       {
@@ -1093,7 +1093,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.52, 1.04, 0.42],
         lookAt: [0.0, 2.15, -1.65],
         fov: 44,
-        sirisAnim: 'Equip_Shield_Brace',
+        heroAnim: 'Equip_Shield_Brace',
         titanAnim: 'Giant_Bear_Grab'
       }
     ]
@@ -1117,7 +1117,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.66, 1.34, 0.85],
         lookAt: [0.0, 1.56, -1.37],
         fov: 39,
-        sirisAnim: 'idle_marshal_stand',
+        heroAnim: 'idle_marshal_stand',
         titanAnim: 'talk_explain'
       },
       {
@@ -1128,7 +1128,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.56, 1.46, -0.42],
         lookAt: [0.0, 1.48, 0.98],
         fov: 36,
-        sirisAnim: 'talk_emphatic',
+        heroAnim: 'talk_emphatic',
         titanAnim: 'idle_marshal_stand'
       },
       {
@@ -1139,7 +1139,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.40, 1.30, 0.15],
         lookAt: [0.0, 1.58, -1.37],
         fov: 35,
-        sirisAnim: 'Draw_Unsheathe',
+        heroAnim: 'Draw_Unsheathe',
         titanAnim: 'skill_sovereign_wrath'
       }
     ]
@@ -1163,7 +1163,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.82, 1.26, 1.35],
         lookAt: [0.0, 2.10, -1.65],
         fov: 44,
-        sirisAnim: 'Draw_Unsheathe',
+        heroAnim: 'Draw_Unsheathe',
         titanAnim: 'Mech_Turret_Spin'
       },
       {
@@ -1174,7 +1174,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.48, 1.32, 0.35],
         lookAt: [0.0, 2.15, -1.65],
         fov: 40,
-        sirisAnim: 'Idle_Combat',
+        heroAnim: 'Idle_Combat',
         titanAnim: 'Intro_Taunt'
       }
     ]
@@ -1198,7 +1198,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.82, 1.34, 1.05],
         lookAt: [0.0, 1.50, -1.65],
         fov: 41,
-        sirisAnim: 'idle_marshal_stand',
+        heroAnim: 'idle_marshal_stand',
         titanAnim: 'idle_relaxed'
       },
       {
@@ -1209,7 +1209,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.44, 1.44, -0.05],
         lookAt: [0.0, 1.50, -1.65],
         fov: 35,
-        sirisAnim: 'idle_marshal_stand',
+        heroAnim: 'idle_marshal_stand',
         titanAnim: 'talk_explain'
       },
       {
@@ -1220,7 +1220,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.56, 1.48, -0.32],
         lookAt: [0.0, 1.48, 1.10],
         fov: 35,
-        sirisAnim: 'Stepback_Retreat',
+        heroAnim: 'Stepback_Retreat',
         titanAnim: 'idle_marshal_stand'
       },
       {
@@ -1232,7 +1232,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [1.65, 1.72, 1.35],
         lookAt: [0.0, 1.52, -1.65],
         fov: 44,
-        sirisAnim: 'talk_nod_listen',
+        heroAnim: 'talk_nod_listen',
         titanAnim: 'talk_explain'
       },
       {
@@ -1243,7 +1243,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.36, 1.48, -0.08],
         lookAt: [0.0, 1.50, 1.10],
         fov: 33,
-        sirisAnim: 'talk_emphatic',
+        heroAnim: 'talk_emphatic',
         titanAnim: 'idle_marshal_stand'
       },
       {
@@ -1254,7 +1254,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.42, 1.34, 0.05],
         lookAt: [0.0, 1.50, -1.65],
         fov: 36,
-        sirisAnim: 'Idle_Combat',
+        heroAnim: 'Idle_Combat',
         titanAnim: 'Dual_Cross_Scissor'
       },
       {
@@ -1265,7 +1265,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.50, 1.46, -0.32],
         lookAt: [0.0, 1.48, 1.10],
         fov: 35,
-        sirisAnim: 'Equip_Weapon_Flourish',
+        heroAnim: 'Equip_Weapon_Flourish',
         titanAnim: 'Idle_Combat'
       },
       {
@@ -1276,7 +1276,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.38, 1.32, -0.12],
         lookAt: [0.0, 1.52, -1.65],
         fov: 34,
-        sirisAnim: 'Idle_Combat',
+        heroAnim: 'Idle_Combat',
         titanAnim: 'Intro_Taunt'
       }
     ]
@@ -1303,7 +1303,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.82, 1.34, -0.15],
         lookAt: [0.0, 1.25, -1.15],
         fov: 38,
-        sirisAnim: 'Stab_Thrust',
+        heroAnim: 'Stab_Thrust',
         titanAnim: 'Hit_React'
       },
       {
@@ -1314,7 +1314,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [-0.40, 1.06, -0.05],
         lookAt: [0.0, 1.08, -1.30],
         fov: 35,
-        sirisAnim: 'idle_marshal_stand',
+        heroAnim: 'idle_marshal_stand',
         titanAnim: 'Death_Collapse'
       },
       {
@@ -1325,7 +1325,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.46, 1.46, -0.48],
         lookAt: [0.0, 1.48, 0.78],
         fov: 35,
-        sirisAnim: 'Sheathe_Stow',
+        heroAnim: 'Sheathe_Stow',
         titanAnim: 'Death_Collapse'
       },
       { kind: 'roll_credits', endingCode: 'ENDING_ROOT' },
@@ -1337,7 +1337,7 @@ export const CUTSCENES = Object.freeze({
         eyeTo: [0.0, 2.95, 4.85],
         lookAt: [0.0, 1.95, -2.50],
         fov: 46,
-        sirisAnim: 'idle_marshal_stand',
+        heroAnim: 'idle_marshal_stand',
         titanAnim: 'Death_Collapse'
       }
     ]

@@ -495,7 +495,7 @@ test("3. Cycle 09 Dual-Blade SWORD_CLASH_QTE Tug-of-War Meter & Critical Shield 
   assert.ok(clashEl, "Expected .ib-clash-widget when clash is active");
   assert.match(clashEl.allHtmlText(), /ib-clash-pulse-ring/);
   assert.match(clashEl.allHtmlText(), /CLASH 50%/);
-  assert.equal(clashEl.querySelector(".ib-clash-siris-fill").style.width, "50.0%");
+  assert.equal(clashEl.querySelector(".ib-clash-hero-fill").style.width, "50.0%");
   assert.equal(clashEl.querySelector(".ib-clash-titan-fill").style.width, "50.0%");
   assert.equal(clashEl.querySelector(".ib-clash-fulcrum").style.left, "50.0%");
 
@@ -503,7 +503,7 @@ test("3. Cycle 09 Dual-Blade SWORD_CLASH_QTE Tug-of-War Meter & Critical Shield 
   ui.combatHUD.update({ clashMeter: 0.78, clashBalance: 0.78 });
   clashEl = ui.combatHUD.nodes.contextualLayer.querySelector(".ib-clash-widget");
   assert.match(clashEl.allHtmlText(), /CLASH 78%/);
-  assert.equal(clashEl.querySelector(".ib-clash-siris-fill").style.width, "78.0%");
+  assert.equal(clashEl.querySelector(".ib-clash-hero-fill").style.width, "78.0%");
   assert.equal(clashEl.querySelector(".ib-clash-titan-fill").style.width, "22.0%");
   assert.equal(clashEl.querySelector(".ib-clash-fulcrum").style.left, "78.0%");
 

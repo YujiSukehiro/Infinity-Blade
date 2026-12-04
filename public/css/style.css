@@ -168,11 +168,11 @@ to{transform:rotate(360deg)}
 .ib-clash-tap-label{font-family:var(--ib-font-display);font-weight:900;font-size:1.05rem;letter-spacing:0.08em;color:#ffffff;text-shadow:0 2px 5px #000,0 0 10px rgba(88,216,255,0.85);line-height:1}
 .ib-clash-tug-plate{width:100%;padding:5px 9px 6px;border-radius:7px;background:linear-gradient(180deg,rgba(10,16,28,0.94) 0%,rgba(5,8,16,0.97) 100%);border:1.5px solid rgba(238,196,98,0.82);box-shadow:0 6px 18px rgba(0,0,0,0.88),inset 0 1px 0 rgba(255,244,200,0.25);display:flex;flex-direction:column;gap:3px}
 .ib-clash-tug-header{display:flex;justify-content:space-between;align-items:center;font-family:var(--ib-font-display);font-weight:900;font-size:0.58rem;letter-spacing:0.11em;line-height:1}
-.ib-clash-side-siris{color:#8ce8ff;text-shadow:0 1px 3px #000}
+.ib-clash-side-hero{color:#8ce8ff;text-shadow:0 1px 3px #000}
 .ib-clash-side-pct{color:var(--ib-gold-bright);font-size:0.62rem}
 .ib-clash-side-titan{color:#ff7c7c;text-shadow:0 1px 3px #000}
 .ib-clash-tug-track{position:relative;width:100%;height:11px;border-radius:999px;background:#090d16;border:1px solid rgba(196,170,112,0.68);overflow:visible;display:flex}
-.ib-clash-siris-fill{height:100%;border-radius:999px 0 0 999px;background:linear-gradient(90deg,#1264d8 0%,#4cd4ff 68%,#ffe898 100%);box-shadow:0 0 10px rgba(76,212,255,0.7);transition:width 0.05s linear}
+.ib-clash-hero-fill{height:100%;border-radius:999px 0 0 999px;background:linear-gradient(90deg,#1264d8 0%,#4cd4ff 68%,#ffe898 100%);box-shadow:0 0 10px rgba(76,212,255,0.7);transition:width 0.05s linear}
 .ib-clash-titan-fill{height:100%;margin-left:auto;border-radius:0 999px 999px 0;background:linear-gradient(270deg,#6e0b12 0%,#df2626 68%,#ff9852 100%);box-shadow:0 0 10px rgba(235,52,52,0.7);transition:width 0.05s linear}
 .ib-clash-fulcrum{position:absolute;top:50%;transform:translate(-50%,-50%) rotate(45deg);width:11px;height:11px;background:#fff9dc;border:1.5px solid #d49b2a;box-shadow:0 0 10px #ffffff,0 0 16px rgba(255,208,92,0.95);z-index:2}
 .ib-damage-float{position:absolute;transform:translate(-50%,-50%);font-family:var(--ib-font-display);font-weight:900;font-size:1.5rem;text-shadow:0 2px 6px #000;animation:ibDamageRise 0.65s ease-out forwards}

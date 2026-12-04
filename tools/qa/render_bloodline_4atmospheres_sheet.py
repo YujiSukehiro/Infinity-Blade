@@ -373,7 +373,7 @@ def rasterize_bloodline_drawcall(
                 fb_hdr[y, x, 2] = hb * (1.0 - fog_f) + fog_col[2] * fog_f
 
 
-def apply_cycle22_siris_arm04_two_tone_dcs(dcs: list[dict]) -> None:
+def apply_cycle22_hero_arm04_two_tone_dcs(dcs: list[dict]) -> None:
     rng = np.random.default_rng(202304)
     seen: set[int] = set()
     for dc in dcs:
@@ -481,7 +481,7 @@ PANEL_SPECS = [
         "cam_eye": [0.58, 1.32, 3.05],
         "cam_look": [-0.28, 2.18, -8.5],
         "fov": 55.0,
-        "siris": {
+        "hero": {
             "body": "assets/models/equipment/siris_arm_04.glb",
             "weapon": "assets/models/equipment/wpn_09.glb",
             "shield": "assets/models/equipment/shd_04.glb",
@@ -526,7 +526,7 @@ PANEL_SPECS = [
         "cam_eye": [-0.62, 1.38, 3.35],
         "cam_look": [1.35, 2.35, -7.8],
         "fov": 55.0,
-        "siris": {
+        "hero": {
             "body": "assets/models/equipment/siris_arm_05.glb",
             "weapon": "assets/models/equipment/wpn_10.glb",
             "shield": "assets/models/equipment/shd_14.glb",
@@ -570,7 +570,7 @@ PANEL_SPECS = [
         "cam_eye": [0.58, 1.32, 3.05],
         "cam_look": [-0.28, 2.18, -8.5],
         "fov": 55.0,
-        "siris": {
+        "hero": {
             "body": "assets/models/equipment/siris_arm_06.glb",
             "weapon": "assets/models/equipment/wpn_43.glb",
             "shield": "assets/models/equipment/shd_25.glb",
@@ -614,7 +614,7 @@ PANEL_SPECS = [
         "cam_eye": [0.58, 1.26, 3.12],
         "cam_look": [-0.20, 2.42, -8.5],
         "fov": 56.0,
-        "siris": {
+        "hero": {
             "body": "assets/models/equipment/siris_arm_09.glb",
             "weapon": "assets/models/equipment/wpn_54.glb",
             "shield": "assets/models/equipment/shd_29.glb",
@@ -653,12 +653,12 @@ def render_atmosphere_cell(
         arena_cache[arena_rel] = transform_drawcalls(raw, np.eye(4, dtype=np.float32), rim_strength=0.10)
     arena_dcs = arena_cache[arena_rel]
 
-    s_cfg = spec["siris"]
+    s_cfg = spec["hero"]
     t_cfg = spec["titan"]
     s_pos = s_cfg["pos"]
     t_pos = t_cfg["pos"]
 
-    siris_dcs, _ = spawn_actor_with_gear(
+    hero_dcs, _ = spawn_actor_with_gear(
         body_rel=s_cfg["body"],
         pos=s_pos,
         face_target=t_pos,
@@ -670,7 +670,7 @@ def render_atmosphere_cell(
         helm_rel=s_cfg["helm"],
     )
     if s_cfg.get("twoTone04"):
-        apply_cycle22_siris_arm04_two_tone_dcs(siris_dcs)
+        apply_cycle22_hero_arm04_two_tone_dcs(hero_dcs)
 
     titan_dcs, _ = spawn_actor_with_gear(
         body_rel=t_cfg["body"],
@@ -708,7 +708,7 @@ def render_atmosphere_cell(
     foot_b = np.array(t_pos, dtype=np.float32)
     solid_zero = make_solid_tex((0.0, 0.0, 0.0, 1.0))
 
-    for group_dcs, nclip, is_arena in [(arena_dcs, 0.55, True), (siris_dcs, 0.12, False), (titan_dcs, 0.12, False)]:
+    for group_dcs, nclip, is_arena in [(arena_dcs, 0.55, True), (hero_dcs, 0.12, False), (titan_dcs, 0.12, False)]:
         for dc in group_dcs:
             v_cam = np.ascontiguousarray((dc["v_world"] - cam_pos) @ view_rot.T, dtype=np.float32)
             m = dc["mat"]

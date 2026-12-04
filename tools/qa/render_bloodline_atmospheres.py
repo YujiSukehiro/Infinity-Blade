@@ -55,7 +55,7 @@ ATMO_PANEL_SPECS = [
         "fog_density": 0.0072,
         "ambient_readability": 0.342,
         "eclipse_ring": False,
-        "siris": {
+        "hero": {
             "body": "assets/models/equipment/siris_arm_03.glb",
             "weapon": "assets/models/equipment/wpn_09.glb",
             "shield": "assets/models/equipment/shd_04.glb",
@@ -84,7 +84,7 @@ ATMO_PANEL_SPECS = [
         "fog_density": 0.0078,
         "ambient_readability": 0.324,
         "eclipse_ring": False,
-        "siris": {
+        "hero": {
             "body": "assets/models/equipment/siris_arm_04.glb",
             "weapon": "assets/models/equipment/wpn_10.glb",
             "shield": "assets/models/equipment/shd_14.glb",
@@ -113,7 +113,7 @@ ATMO_PANEL_SPECS = [
         "fog_density": 0.0068,
         "ambient_readability": 0.334,
         "eclipse_ring": False,
-        "siris": {
+        "hero": {
             "body": "assets/models/equipment/siris_arm_06.glb",
             "weapon": "assets/models/equipment/wpn_43.glb",
             "shield": "assets/models/equipment/shd_25.glb",
@@ -142,7 +142,7 @@ ATMO_PANEL_SPECS = [
         "fog_density": 0.0072,
         "ambient_readability": 0.365,
         "eclipse_ring": True,
-        "siris": {
+        "hero": {
             "body": "assets/models/equipment/siris_arm_09.glb",
             "weapon": "assets/models/equipment/wpn_54.glb",
             "shield": "assets/models/equipment/shd_29.glb",
@@ -189,16 +189,16 @@ def render_bloodline_panel(spec: dict, pano_cache: dict[str, np.ndarray], out_w:
     arena_dcs = transform_drawcalls(arena_raw, np.eye(4, dtype=np.float32), rim_strength=0.10)
 
     p_pos, t_pos = load_node_combat_anchors(spec["node_id"], [0.0, 0.0, 0.95], [0.0, 0.0, -1.20])
-    siris_dcs, _ = spawn_actor_with_gear(
-        body_rel=spec["siris"]["body"],
+    hero_dcs, _ = spawn_actor_with_gear(
+        body_rel=spec["hero"]["body"],
         pos=p_pos,
         face_target=t_pos,
         scale=1.0,
         anim_name="Idle_Combat",
         anim_time=0.15,
-        weapon_rel=spec["siris"]["weapon"],
-        shield_rel=spec["siris"]["shield"],
-        helm_rel=spec["siris"]["helm"],
+        weapon_rel=spec["hero"]["weapon"],
+        shield_rel=spec["hero"]["shield"],
+        helm_rel=spec["hero"]["helm"],
     )
     titan_dcs, _ = spawn_actor_with_gear(
         body_rel=spec["titan"]["body"],
@@ -249,7 +249,7 @@ def render_bloodline_panel(spec: dict, pano_cache: dict[str, np.ndarray], out_w:
     foot_b = np.array(t_pos, dtype=np.float32)
     solid_zero = make_solid_tex((0.0, 0.0, 0.0, 1.0))
 
-    for group_dcs, nclip in [(arena_dcs, 0.85), (siris_dcs, 0.12), (titan_dcs, 0.12)]:
+    for group_dcs, nclip in [(arena_dcs, 0.85), (hero_dcs, 0.12), (titan_dcs, 0.12)]:
         for dc in group_dcs:
             v_cam = np.ascontiguousarray((dc["v_world"] - cam_pos) @ view_rot.T, dtype=np.float32)
             m = dc["mat"]

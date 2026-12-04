@@ -653,7 +653,7 @@ def main() -> None:
         render_iter22_28titans_active_apex_reach_sheet()
         return
     if "--only-iter24-sheet" in sys.argv:
-        render_iter24_siris_12_signature_actions_sheet()
+        render_iter24_hero_12_signature_actions_sheet()
         return
     if "--only-iter29-sheet" in sys.argv:
         render_iter29_upright_spine_side_profile_sheet()
@@ -777,7 +777,7 @@ def main() -> None:
     if "--render-iter22-sheet" in sys.argv:
         render_iter22_28titans_active_apex_reach_sheet()
     if "--render-iter24-sheet" in sys.argv:
-        render_iter24_siris_12_signature_actions_sheet()
+        render_iter24_hero_12_signature_actions_sheet()
     if "--render-iter29-sheet" in sys.argv:
         render_iter29_upright_spine_side_profile_sheet()
 
@@ -849,7 +849,7 @@ def render_iter09_monsters_and_recoil_sheet() -> None:
         fmax = np.array([rxz, y1, float(bzs.max()) + 0.26 * h_sp], dtype=np.float32)
         return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=7.0, zoom=zoom, ssaa=2)
 
-    def render_siris_cell(anim: str, t_sec: float, yaw: float = 12.0) -> np.ndarray:
+    def render_hero_cell(anim: str, t_sec: float, yaw: float = 12.0) -> np.ndarray:
         sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_06.glb")
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
@@ -884,10 +884,10 @@ def render_iter09_monsters_and_recoil_sheet() -> None:
         render_titan_cell("titan_24", "Idle_Combat", 0.25, yaw=16.0, zoom=1.16),
     ]
     bot_row = [
-        render_siris_cell("Hit_React_Left", 0.22, yaw=6.0),
-        render_siris_cell("Hit_React_Right", 0.22, yaw=-6.0),
+        render_hero_cell("Hit_React_Left", 0.22, yaw=6.0),
+        render_hero_cell("Hit_React_Right", 0.22, yaw=-6.0),
         render_titan_cell("titan_09", "Hit_React_Heavy", 0.24, yaw=22.0, zoom=1.14),
-        render_siris_cell("Clash_Strain_Loop", 0.28, yaw=24.0),
+        render_hero_cell("Clash_Strain_Loop", 0.28, yaw=24.0),
         render_titan_cell("titan_22", "Hit_React_Left", 0.22, yaw=10.0, zoom=1.12),
     ]
     labels = [
@@ -966,7 +966,7 @@ def render_iter10_final4_and_super_sheet() -> None:
         fmax = np.array([rxz, y1, float(bzs.max()) + 0.26 * h_sp], dtype=np.float32)
         return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=7.0, zoom=zoom, ssaa=2)
 
-    def render_siris_cell(anim: str, t_sec: float, yaw: float = 20.0) -> np.ndarray:
+    def render_hero_cell(anim: str, t_sec: float, yaw: float = 20.0) -> np.ndarray:
         sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_06.glb")
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
@@ -1001,10 +1001,10 @@ def render_iter10_final4_and_super_sheet() -> None:
         render_titan_cell("titan_25", yaw=16.0, zoom=1.15),
     ]
     bot_row = [
-        render_siris_cell("Super_Strike", 0.90, yaw=24.0),
-        render_siris_cell("Super_Strike", 1.38, yaw=28.0),
-        render_siris_cell("Magic_Cast_Rune", 0.52, yaw=18.0),
-        render_siris_cell("Magic_Cast_Rune", 0.86, yaw=22.0),
+        render_hero_cell("Super_Strike", 0.90, yaw=24.0),
+        render_hero_cell("Super_Strike", 1.38, yaw=28.0),
+        render_hero_cell("Magic_Cast_Rune", 0.52, yaw=18.0),
+        render_hero_cell("Magic_Cast_Rune", 0.86, yaw=22.0),
     ]
     labels = [
         "1. #02 Assassin — Shadow Mask, 3-Dagger Bandolier & Bladed Bracers",
@@ -1080,7 +1080,7 @@ def render_iter11_boss_intros_and_stab_sheet() -> None:
         fmax = np.array([rxz, y1, float(bzs.max()) + 0.28 * h_sp], dtype=np.float32)
         return rgp.render_single_view(all_dcs, fmin, fmax, w, 512, yaw_deg=yaw, pitch_deg=7.0, zoom=zoom, ssaa=2)
 
-    def render_siris_cell(anim: str, t_sec: float, yaw: float = 52.0) -> np.ndarray:
+    def render_hero_cell(anim: str, t_sec: float, yaw: float = 52.0) -> np.ndarray:
         sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_06.glb")
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
@@ -1119,10 +1119,10 @@ def render_iter11_boss_intros_and_stab_sheet() -> None:
         cell_4,
     ]
     bot_row = [
-        render_siris_cell("Stab_Thrust", 0.24, yaw=56.0),
-        render_siris_cell("Stab_Thrust", 0.52, yaw=64.0),
-        render_siris_cell("Stab_Thrust", 0.76, yaw=36.0),
-        render_siris_cell("Stab_Thrust", 1.02, yaw=56.0),
+        render_hero_cell("Stab_Thrust", 0.24, yaw=56.0),
+        render_hero_cell("Stab_Thrust", 0.52, yaw=64.0),
+        render_hero_cell("Stab_Thrust", 0.76, yaw=36.0),
+        render_hero_cell("Stab_Thrust", 1.02, yaw=56.0),
     ]
     labels = [
         "1. Intro_Taunt_Keeper — Regal Blade Salute & +16° Sun-Crown Chin Lift",
@@ -1249,7 +1249,7 @@ def render_iter12_parry_riposte_and_5rig_deaths_sheet() -> None:
             sp3_y_112 = float(wmm[n2i_t["spine_03"]][1, 3])
             assert sp3_y_112 < 0.35 * float(wm0[n2i_t["spine_03"]][1, 3]), f"Mech 1.12s reactor crash too high: {sp3_y_112:.3f}m"
 
-    def render_siris_cell(anim: str, t_sec: float, yaw: float = 18.0) -> np.ndarray:
+    def render_hero_cell(anim: str, t_sec: float, yaw: float = 18.0) -> np.ndarray:
         sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_06.glb")
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
@@ -1305,9 +1305,9 @@ def render_iter12_parry_riposte_and_5rig_deaths_sheet() -> None:
     ], axis=1)
 
     top_row = [
-        render_siris_cell("Parry_Counter_Slash", 0.18, yaw=14.0),
-        render_siris_cell("Parry_Counter_Slash", 0.34, yaw=20.0),
-        render_siris_cell("Parry_Counter_Slash", 0.60, yaw=28.0),
+        render_hero_cell("Parry_Counter_Slash", 0.18, yaw=14.0),
+        render_hero_cell("Parry_Counter_Slash", 0.34, yaw=20.0),
+        render_hero_cell("Parry_Counter_Slash", 0.60, yaw=28.0),
         cell_knight,
     ]
     bot_row = [cell_brute, cell_dual, cell_giant, cell_mech]
@@ -1499,7 +1499,7 @@ def render_iter13_equip_draw_sheathe_sheet() -> None:
     out_rep.write_text(json.dumps(iter13_report, indent=2), encoding="utf-8")
 
     # Render `5 x 2` (`2560 x 1024`) Upper-Body & Hilt/Visor Close-Up Contact Sheet
-    def render_closeup_siris(
+    def render_closeup_hero(
         arm_id: str,
         hlm_id: str,
         wpn_id: str,
@@ -1535,18 +1535,18 @@ def render_iter13_equip_draw_sheathe_sheet() -> None:
         return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=pitch, zoom=zoom, ssaa=2)
 
     top_row = [
-        render_closeup_siris("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Draw_Unsheathe", 0.34, yaw=148.0, pitch=8.0, stowed=True, zoom=1.20),
-        render_closeup_siris("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Sheathe_Stow", 0.20, yaw=18.0, pitch=6.0, stowed=False, high_blade=True, zoom=1.14),
-        render_closeup_siris("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Equip_Weapon_Flourish", 0.36, yaw=14.0, pitch=6.0, zoom=1.20),
-        render_closeup_siris("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Equip_Shield_Brace", 0.36, yaw=-18.0, pitch=6.0, zoom=1.22),
-        render_closeup_siris("siris_arm_08", "hlm_30", "wpn_28", "shd_28", "Equip_Helm_Check", 0.34, yaw=14.0, pitch=5.0, zoom=1.24),
+        render_closeup_hero("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Draw_Unsheathe", 0.34, yaw=148.0, pitch=8.0, stowed=True, zoom=1.20),
+        render_closeup_hero("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Sheathe_Stow", 0.20, yaw=18.0, pitch=6.0, stowed=False, high_blade=True, zoom=1.14),
+        render_closeup_hero("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Equip_Weapon_Flourish", 0.36, yaw=14.0, pitch=6.0, zoom=1.20),
+        render_closeup_hero("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Equip_Shield_Brace", 0.36, yaw=-18.0, pitch=6.0, zoom=1.22),
+        render_closeup_hero("siris_arm_08", "hlm_30", "wpn_28", "shd_28", "Equip_Helm_Check", 0.34, yaw=14.0, pitch=5.0, zoom=1.24),
     ]
     bot_row = [
-        render_closeup_siris("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Draw_Unsheathe", 0.58, yaw=20.0, pitch=6.0, stowed=False, high_blade=True, zoom=1.14),
-        render_closeup_siris("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Sheathe_Stow", 0.55, yaw=-148.0, pitch=8.0, stowed=True, zoom=1.20),
-        render_closeup_siris("siris_arm_08", "hlm_30", "wpn_28", "shd_28", "Equip_Weapon_Flourish", 0.68, yaw=-14.0, pitch=6.0, zoom=1.18),
-        render_closeup_siris("siris_arm_08", "hlm_30", "wpn_28", "shd_28", "Equip_Shield_Brace", 0.62, yaw=-10.0, pitch=6.0, zoom=1.22),
-        render_closeup_siris("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Equip_Helm_Check", 0.60, yaw=-12.0, pitch=5.0, zoom=1.24),
+        render_closeup_hero("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Draw_Unsheathe", 0.58, yaw=20.0, pitch=6.0, stowed=False, high_blade=True, zoom=1.14),
+        render_closeup_hero("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Sheathe_Stow", 0.55, yaw=-148.0, pitch=8.0, stowed=True, zoom=1.20),
+        render_closeup_hero("siris_arm_08", "hlm_30", "wpn_28", "shd_28", "Equip_Weapon_Flourish", 0.68, yaw=-14.0, pitch=6.0, zoom=1.18),
+        render_closeup_hero("siris_arm_08", "hlm_30", "wpn_28", "shd_28", "Equip_Shield_Brace", 0.62, yaw=-10.0, pitch=6.0, zoom=1.22),
+        render_closeup_hero("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Equip_Helm_Check", 0.60, yaw=-12.0, pitch=5.0, zoom=1.24),
     ]
     labels = [
         f"1. Draw_Unsheathe @0.34s - Back Scabbard Grasp ({max_draw_transfer_m*100:.1f}cm < 10cm)",
@@ -1676,7 +1676,7 @@ def render_iter14_store_pose_bronze_and_skyward_sheet() -> None:
     assert 42.0 <= sky_deg <= 56.0, f"Keeper_Blade_Skyward blade elevation {sky_deg:.1f} deg outside [42, 56] deg!"
     assert x_dot_z < 0.35, f"Keeper_Blade_Skyward |x_edge · [0,0,1]| = {x_dot_z:.3f} >= 0.35!"
 
-    def render_siris(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, yaw: float, closeup: bool = False) -> np.ndarray:
+    def render_hero(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, yaw: float, closeup: bool = False) -> np.ndarray:
         sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{arm_id}.glb")
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         body_dcs, _, _ = sc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
@@ -1713,15 +1713,15 @@ def render_iter14_store_pose_bronze_and_skyward_sheet() -> None:
 
     top_row = [
         load_gold_crop("gold_03_modular_armor_socket_craft.jpg"),
-        render_siris("siris_arm_04", "hlm_26", "wpn_43", "shd_04", yaw=-22.0, closeup=True),
-        render_siris("siris_arm_04", "hlm_26", "wpn_43", "shd_04", yaw=0.0, closeup=False),
-        render_siris("siris_arm_01", "hlm_01", "wpn_01", "shd_01", yaw=-18.0, closeup=True),
+        render_hero("siris_arm_04", "hlm_26", "wpn_43", "shd_04", yaw=-22.0, closeup=True),
+        render_hero("siris_arm_04", "hlm_26", "wpn_43", "shd_04", yaw=0.0, closeup=False),
+        render_hero("siris_arm_01", "hlm_01", "wpn_01", "shd_01", yaw=-18.0, closeup=True),
     ]
     bot_row = [
         load_gold_crop("gold_04_cutscene_throne_and_ui.jpg"),
         render_raidriar(0.0, yaw=0.0, zoom=1.14),
         render_raidriar(0.90, yaw=18.0, zoom=1.14),
-        render_siris("siris_arm_03", "hlm_08", "wpn_16", "shd_17", yaw=-18.0, closeup=True),
+        render_hero("siris_arm_03", "hlm_08", "wpn_16", "shd_17", yaw=-18.0, closeup=True),
     ]
     labels = [
         "1. Gold Ref 03 Target - 42 deg Blade & Bronze-Gilded Gunmetal",
@@ -1847,7 +1847,7 @@ def render_iter15_twotone_armors_and_titan_bigmoves_sheet() -> None:
         f"Foe_Unblockable_Sky_Cleave weak: hop_dy={hop_dy:.3f}m, slam_dy={slam_dy:.3f}m, torque={max_sky_torque:.1f}deg"
     )
 
-    def render_siris_closeup(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, yaw: float) -> np.ndarray:
+    def render_hero_closeup(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, yaw: float) -> np.ndarray:
         sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{arm_id}.glb")
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         body_dcs, _, _ = sc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
@@ -1894,10 +1894,10 @@ def render_iter15_twotone_armors_and_titan_bigmoves_sheet() -> None:
     ], axis=1)
 
     top_row = [
-        render_siris_closeup("siris_arm_03", "hlm_03", "wpn_07", "shd_08", yaw=-20.0),
-        render_siris_closeup("siris_arm_03", "hlm_03", "wpn_07", "shd_08", yaw=16.0),
-        render_siris_closeup("siris_arm_05", "hlm_14", "wpn_16", "shd_15", yaw=-20.0),
-        render_siris_closeup("siris_arm_05", "hlm_14", "wpn_16", "shd_15", yaw=16.0),
+        render_hero_closeup("siris_arm_03", "hlm_03", "wpn_07", "shd_08", yaw=-20.0),
+        render_hero_closeup("siris_arm_03", "hlm_03", "wpn_07", "shd_08", yaw=16.0),
+        render_hero_closeup("siris_arm_05", "hlm_14", "wpn_16", "shd_15", yaw=-20.0),
+        render_hero_closeup("siris_arm_05", "hlm_14", "wpn_16", "shd_15", yaw=16.0),
     ]
     bot_row = [
         cell_kick_09,
@@ -2060,7 +2060,7 @@ def render_iter16_arm01_arm07_and_dodge_sheet() -> None:
                 min_blade_torso_m = min(min_blade_torso_m, min(pt_seg_dist(pb, sa, sb) for sa, sb in segs))
             assert min_blade_torso_m > 0.160, f"{aid}::{clip_nm} blade-torso clearance {min_blade_torso_m:.3f}m <= 0.160m!"
 
-    def render_siris_closeup(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, yaw: float) -> np.ndarray:
+    def render_hero_closeup(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, yaw: float) -> np.ndarray:
         sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{arm_id}.glb")
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         body_dcs, _, _ = sc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
@@ -2073,7 +2073,7 @@ def render_iter16_arm01_arm07_and_dodge_sheet() -> None:
         fmax = np.array([0.60, 1.96, 0.50], dtype=np.float32)
         return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=5.0, zoom=1.18, ssaa=2)
 
-    def render_siris_dodge(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, anim: str, t_sec: float, yaw: float, w: int = 512) -> np.ndarray:
+    def render_hero_dodge(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, anim: str, t_sec: float, yaw: float, w: int = 512) -> np.ndarray:
         sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{arm_id}.glb")
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
@@ -2088,21 +2088,21 @@ def render_iter16_arm01_arm07_and_dodge_sheet() -> None:
         return rgp.render_single_view(all_dcs, fmin, fmax, w, 512, yaw_deg=yaw, pitch_deg=8.0, zoom=1.12, ssaa=2)
 
     cell_compare = np.concatenate([
-        render_siris_dodge("siris_arm_01", "hlm_01", "wpn_01", "shd_01", "Dodge_Left", 0.0, yaw=0.0, w=256),
-        render_siris_dodge("siris_arm_01", "hlm_01", "wpn_01", "shd_01", "Dodge_Left", 0.50, yaw=0.0, w=256),
+        render_hero_dodge("siris_arm_01", "hlm_01", "wpn_01", "shd_01", "Dodge_Left", 0.0, yaw=0.0, w=256),
+        render_hero_dodge("siris_arm_01", "hlm_01", "wpn_01", "shd_01", "Dodge_Left", 0.50, yaw=0.0, w=256),
     ], axis=1)
 
     top_row = [
-        render_siris_closeup("siris_arm_01", "hlm_01", "wpn_01", "shd_01", yaw=-20.0),
-        render_siris_closeup("siris_arm_01", "hlm_01", "wpn_01", "shd_01", yaw=16.0),
-        render_siris_closeup("siris_arm_07", "hlm_11", "wpn_44", "shd_05", yaw=-20.0),
-        render_siris_closeup("siris_arm_07", "hlm_11", "wpn_44", "shd_05", yaw=16.0),
+        render_hero_closeup("siris_arm_01", "hlm_01", "wpn_01", "shd_01", yaw=-20.0),
+        render_hero_closeup("siris_arm_01", "hlm_01", "wpn_01", "shd_01", yaw=16.0),
+        render_hero_closeup("siris_arm_07", "hlm_11", "wpn_44", "shd_05", yaw=-20.0),
+        render_hero_closeup("siris_arm_07", "hlm_11", "wpn_44", "shd_05", yaw=16.0),
     ]
     bot_row = [
         cell_compare,
-        render_siris_dodge("siris_arm_01", "hlm_01", "wpn_01", "shd_01", "Dodge_Left", 0.50, yaw=-14.0, w=512),
-        render_siris_dodge("siris_arm_04", "hlm_26", "wpn_43", "shd_14", "Dodge_Right", 0.44, yaw=14.0, w=512),
-        render_siris_dodge("siris_arm_07", "hlm_11", "wpn_44", "shd_05", "Dodge_Left", 0.568, yaw=-16.0, w=512),
+        render_hero_dodge("siris_arm_01", "hlm_01", "wpn_01", "shd_01", "Dodge_Left", 0.50, yaw=-14.0, w=512),
+        render_hero_dodge("siris_arm_04", "hlm_26", "wpn_43", "shd_14", "Dodge_Right", 0.44, yaw=14.0, w=512),
+        render_hero_dodge("siris_arm_07", "hlm_11", "wpn_44", "shd_05", "Dodge_Left", 0.568, yaw=-16.0, w=512),
     ]
     labels = [
         "1. siris_arm_01 Original (-20 deg) - #B89258 Antique-Brass Rim & Buckles",
@@ -2216,7 +2216,7 @@ def render_iter17_arm08_arm09_omega_trim_sheet() -> None:
     dark_slit_px = int(np.sum(tab_lum < 95.0))
     assert dark_slit_px == 0, f"siris_arm_08 groin tabard has {dark_slit_px} dark slit pixels (min_lum={tab_lum.min():.1f})!"
 
-    def render_siris_panel(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, anim: str, t_sec: float, yaw: float, mode: str = "closeup", w: int = 512) -> np.ndarray:
+    def render_hero_panel(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, anim: str, t_sec: float, yaw: float, mode: str = "closeup", w: int = 512) -> np.ndarray:
         sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{arm_id}.glb")
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
@@ -2240,20 +2240,20 @@ def render_iter17_arm08_arm09_omega_trim_sheet() -> None:
         return rgp.render_single_view(all_dcs, fmin, fmax, w, 512, yaw_deg=yaw, pitch_deg=pitch, zoom=zoom, ssaa=2)
 
     cell_duel = np.concatenate([
-        render_siris_panel("siris_arm_08", "hlm_30", "wpn_53", "shd_24", "Parry_Counter_Slash", 0.45, yaw=20.0, mode="action", w=256),
-        render_siris_panel("siris_arm_09", "hlm_31", "wpn_54", "shd_29", "Combo_Finish_Huge", 0.58, yaw=24.0, mode="action", w=256),
+        render_hero_panel("siris_arm_08", "hlm_30", "wpn_53", "shd_24", "Parry_Counter_Slash", 0.45, yaw=20.0, mode="action", w=256),
+        render_hero_panel("siris_arm_09", "hlm_31", "wpn_54", "shd_29", "Combo_Finish_Huge", 0.58, yaw=24.0, mode="action", w=256),
     ], axis=1)
 
     top_row = [
-        render_siris_panel("siris_arm_08", "hlm_30", "wpn_53", "shd_24", "Idle_Store_Portrait", 0.0, yaw=-20.0, mode="closeup"),
-        render_siris_panel("siris_arm_08", "hlm_30", "wpn_53", "shd_24", "Idle_Store_Portrait", 0.0, yaw=16.0, mode="closeup"),
+        render_hero_panel("siris_arm_08", "hlm_30", "wpn_53", "shd_24", "Idle_Store_Portrait", 0.0, yaw=-20.0, mode="closeup"),
+        render_hero_panel("siris_arm_08", "hlm_30", "wpn_53", "shd_24", "Idle_Store_Portrait", 0.0, yaw=16.0, mode="closeup"),
         tab_macro,
-        render_siris_panel("siris_arm_08", "hlm_30", "wpn_53", "shd_24", "Idle_Store_Portrait", 0.0, yaw=-14.0, mode="full"),
+        render_hero_panel("siris_arm_08", "hlm_30", "wpn_53", "shd_24", "Idle_Store_Portrait", 0.0, yaw=-14.0, mode="full"),
     ]
     bot_row = [
-        render_siris_panel("siris_arm_09", "hlm_31", "wpn_54", "shd_29", "Idle_Store_Portrait", 0.0, yaw=-20.0, mode="closeup"),
-        render_siris_panel("siris_arm_09", "hlm_31", "wpn_54", "shd_29", "Idle_Store_Portrait", 0.0, yaw=16.0, mode="closeup"),
-        render_siris_panel("siris_arm_09", "hlm_31", "wpn_54", "shd_29", "Idle_Store_Portrait", 0.0, yaw=-14.0, mode="full"),
+        render_hero_panel("siris_arm_09", "hlm_31", "wpn_54", "shd_29", "Idle_Store_Portrait", 0.0, yaw=-20.0, mode="closeup"),
+        render_hero_panel("siris_arm_09", "hlm_31", "wpn_54", "shd_29", "Idle_Store_Portrait", 0.0, yaw=16.0, mode="closeup"),
+        render_hero_panel("siris_arm_09", "hlm_31", "wpn_54", "shd_29", "Idle_Store_Portrait", 0.0, yaw=-14.0, mode="full"),
         cell_duel,
     ]
     labels = [
@@ -3305,7 +3305,7 @@ def render_iter22_28titans_active_apex_reach_sheet() -> None:
     )
 
 
-def render_iter24_siris_12_signature_actions_sheet() -> None:
+def render_iter24_hero_12_signature_actions_sheet() -> None:
     """
     Cycle 24 (`#340` Section 4):
       1. Quantitatively audits all 12 non-basic Renn signature player animations across ALL `9 / 9`
@@ -3316,7 +3316,7 @@ def render_iter24_siris_12_signature_actions_sheet() -> None:
          - `Magic_Cast_Rune`, `Stab_Thrust` (`>= 0.58m` split lunge), `Parry_Counter_Slash` (`>= 200 deg` riposte arc),
            `Combo_Finish_Ultra` (skybreaker + cushioned settle), and `Super_Strike` (`360 deg` spin-cleave apex).
       2. Writes `build/audits/iter_24_siris_12_signature_actions_report.json` and renders
-         `build/previews/iter24_siris_12_signature_actions_sheet.png` (`4 x 3 = 12` cells, `2048 x 1536` @ `2x SSAA`).
+         `build/previews/iter24_hero_12_signature_actions_sheet.png` (`4 x 3 = 12` cells, `2048 x 1536` @ `2x SSAA`).
     """
     from PIL import Image, ImageDraw
     from scipy.spatial.transform import Rotation as Rot
@@ -3465,7 +3465,7 @@ def render_iter24_siris_12_signature_actions_sheet() -> None:
         ("Super_Strike",          "siris_arm_08", "hlm_30", "wpn_53", "shd_28", 0.38, 0.82, -20.0, "combat",    "12. Super_Strike | 360 deg Spin-Cleave Apex"),
     ]
 
-    def render_siris_sig_cell(
+    def render_hero_sig_cell(
         cname: str,
         arm_id: str,
         hlm_id: str,
@@ -3513,7 +3513,7 @@ def render_iter24_siris_12_signature_actions_sheet() -> None:
         comp[ghost] = 0.62 * im_m[ghost] + 0.38 * (im_e[ghost] * np.array([0.80, 1.08, 1.26], dtype=np.float32))
         return np.clip(comp, 0.0, 255.0).astype(np.uint8)
 
-    cells = [render_siris_sig_cell(*sp[:9]) for sp in cell_specs]
+    cells = [render_hero_sig_cell(*sp[:9]) for sp in cell_specs]
     grid = np.concatenate([
         np.concatenate(cells[0:4], axis=1),
         np.concatenate(cells[4:8], axis=1),
@@ -3533,7 +3533,7 @@ def render_iter24_siris_12_signature_actions_sheet() -> None:
         draw.rectangle([x0 - 4, y0 - 2, x0 + 496, y0 + 18], fill=(8, 13, 20))
         draw.text((x0, y0), sp[9], fill=(255, 214, 102) if r != 1 else (188, 234, 255))
 
-    out_png = WORKSPACE / "build" / "previews" / "iter24_siris_12_signature_actions_sheet.png"
+    out_png = WORKSPACE / "build" / "previews" / "iter24_hero_12_signature_actions_sheet.png"
     out_png.parent.mkdir(parents=True, exist_ok=True)
     pil.save(out_png, format="PNG")
 
@@ -3556,7 +3556,7 @@ def render_iter24_siris_12_signature_actions_sheet() -> None:
     out_rep.write_text(json.dumps(rep_24, indent=2), encoding="utf-8")
 
     print(
-        f"[render_iter24_siris_12_signature_actions_sheet] Saved {out_png} "
+        f"[render_iter24_hero_12_signature_actions_sheet] Saved {out_png} "
         f"(12 clips x 9 armors = 108 pairs, max_draw_err={max_draw_err_cm:.2f}cm, max_stow_err={max_stow_err_cm:.2f}cm, "
         f"stab_split={min_stab_split_m:.2f}m, riposte_sweep={min_riposte_sweep_deg:.1f}deg, "
         f"ultra_lift=+{min_ultra_apex_dy_m:.2f}m, super_spin={min_super_spin_deg:.1f}deg, min_foot_y={min_sig_foot_y_m:.4f}m) "

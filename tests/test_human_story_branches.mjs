@@ -916,7 +916,7 @@ test('Cycle 09 CutsceneDirector 3D Stage Props (wpn_43 Pedestal/Fallen, SCENE_07
       `Storyboard arena GLB missing for ${spec.sceneId}: ${spec.arenaModelPath}`
     );
     assert.ok(
-      fs.existsSync(path.join(ROOT_DIR, 'public', spec.sirisGear.armorModel)),
+      fs.existsSync(path.join(ROOT_DIR, 'public', spec.heroGear.armorModel)),
       `Storyboard Renn armor GLB missing for ${spec.sceneId}`
     );
     if (spec.titanActor) {
@@ -997,30 +997,30 @@ test('Cycle 09 CutsceneDirector 3D Stage Props (wpn_43 Pedestal/Fallen, SCENE_07
   ]) {
     const ots = CUTSCENE_OTS_CINEMATOGRAPHY[otsId];
     assert.ok(ots, `Missing OTS cinematography spec for ${otsId}`);
-    const sirisProj = evaluateSightlineAndProjection({
+    const heroProj = evaluateSightlineAndProjection({
       eye: ots.eye,
       lookAt: ots.lookAt,
       fovDeg: ots.fov,
-      worldPoint: [ots.sirisPos[0], ots.sirisPos[1] + 1.25, ots.sirisPos[2]],
+      worldPoint: [ots.heroPos[0], ots.heroPos[1] + 1.25, ots.heroPos[2]],
     });
     const titanProj = evaluateSightlineAndProjection({
       eye: ots.eye,
       lookAt: ots.lookAt,
       fovDeg: ots.fov,
       worldPoint: [ots.titanPos[0], ots.titanPos[1] + 1.35, ots.titanPos[2]],
-      sirisPos: ots.sirisPos,
+      heroPos: ots.heroPos,
     });
     assert.ok(
-      sirisProj.screenX <= 0.34 || sirisProj.screenX >= 0.66,
-      `${otsId} must anchor Renn in left/right rule-of-thirds band (got screenX=${sirisProj.screenX.toFixed(3)})`
+      heroProj.screenX <= 0.34 || heroProj.screenX >= 0.66,
+      `${otsId} must anchor Renn in left/right rule-of-thirds band (got screenX=${heroProj.screenX.toFixed(3)})`
     );
     assert.ok(
-      Math.abs(sirisProj.screenX - titanProj.screenX) >= 0.25,
+      Math.abs(heroProj.screenX - titanProj.screenX) >= 0.25,
       `${otsId} must separate Renn and the Keeper horizontally by >= 25% viewport width`
     );
     assert.ok(
-      titanProj.rayClearanceFromSirisM >= 0.42,
-      `${otsId} eye->the Keeper sightline must clear Renn's torso by >= 0.42m (got ${titanProj.rayClearanceFromSirisM.toFixed(3)}m)`
+      titanProj.rayClearanceFromHeroM >= 0.42,
+      `${otsId} eye->the Keeper sightline must clear Renn's torso by >= 0.42m (got ${titanProj.rayClearanceFromHeroM.toFixed(3)}m)`
     );
 
     const bladeProp = getCutsceneStageProps(otsId).find((p) => p.modelPath?.endsWith('wpn_43.glb'));
@@ -1030,11 +1030,11 @@ test('Cycle 09 CutsceneDirector 3D Stage Props (wpn_43 Pedestal/Fallen, SCENE_07
         lookAt: ots.lookAt,
         fovDeg: ots.fov,
         worldPoint: bladeProp.position,
-        sirisPos: ots.sirisPos,
+        heroPos: ots.heroPos,
       });
       assert.ok(
-        propProj.rayClearanceFromSirisM >= 0.40,
-        `${otsId} eye->wpn_43 sightline must clear Renn's torso by >= 0.40m (got ${propProj.rayClearanceFromSirisM.toFixed(3)}m)`
+        propProj.rayClearanceFromHeroM >= 0.40,
+        `${otsId} eye->wpn_43 sightline must clear Renn's torso by >= 0.40m (got ${propProj.rayClearanceFromHeroM.toFixed(3)}m)`
       );
     }
   }
@@ -1197,10 +1197,10 @@ test('Cycle 13 Full 18-Cutscene / 57-Beat Continuous 60 Hz Stepping: Smoothstep 
   };
 
   // Attach mock actors so `_triggerActorClip` is also verified on every beat transition
-  const sirisPlayedClips = [];
+  const heroPlayedClips = [];
   const titanPlayedClips = [];
   const mockActors = {
-    siris: { playAnimation(clip) { sirisPlayedClips.push(clip); return true; } },
+    hero: { playAnimation(clip) { heroPlayedClips.push(clip); return true; } },
     titan: { playAnimation(clip) { titanPlayedClips.push(clip); return true; } },
   };
 
@@ -1312,7 +1312,7 @@ test('Cycle 13 Full 18-Cutscene / 57-Beat Continuous 60 Hz Stepping: Smoothstep 
   assert.equal(visitedBeatKeys.size, TOTAL_CANONICAL_CUTSCENE_BEATS, 'Must step & verify all 57/57 canonical cutscene beats');
   assert.equal(actingEvents.length, 57, `Expected 57 beat-acting transition events, got ${actingEvents.length}`);
   assert.ok(totalFramesStepped > 9_000, `Expected >9,000 60 Hz frames across all 18 cutscenes, got ${totalFramesStepped}`);
-  assert.ok(sirisPlayedClips.length >= 57 && titanPlayedClips.length >= 57);
+  assert.ok(heroPlayedClips.length >= 57 && titanPlayedClips.length >= 57);
   assert.ok(disposedThreeGeoms >= 20 && disposedThreeMats >= 20);
 
   // Spot-check signature Cycle 13 dramatic speaker acting moments
@@ -1322,7 +1322,7 @@ test('Cycle 13 Full 18-Cutscene / 57-Beat Continuous 60 Hz Stepping: Smoothstep 
   assert.equal(lensChoiceEvt?.listenerIdleClip, 'Dizzy_Stun_Open');
 
   const defyEvt = actingEvents.find((e) => e.voiceLineId === 'vo_16_renn_its_warm');
-  assert.equal(defyEvt?.speakerActor, 'siris');
+  assert.equal(defyEvt?.speakerActor, 'hero');
   assert.equal(defyEvt?.speakerGestureClip, 'Equip_Weapon_Flourish');
 
   const kueroEvt = actingEvents.find((e) => e.sceneId === 'SCENE_07B_TALLYWIFE' && e.beatIndex === 1);
@@ -1402,7 +1402,7 @@ test('Cycle 14 Keeper_Blade_Skyward Challenge Staging, Climactic Storm Lightning
         return supportedSet.has(clip);
       },
     };
-    const fallbackDirector = new CutsceneDirector({ actors: { siris: null, titan: titanActor } });
+    const fallbackDirector = new CutsceneDirector({ actors: { hero: null, titan: titanActor } });
     await fallbackDirector.mountScene('SCENE_04A_LANTERN_FIRST');
     assert.equal(titanActor.lastDirectedClip, 'Keeper_Blade_Skyward');
     assert.equal(titanActor.lastResolvedClip, expectedResolved);
@@ -1519,22 +1519,22 @@ test('Cycle 16 Master 6x3 All-18-Cutscenes Storyboard Audit: Keeper_Blade_Skywar
   // 1) Verify SCENE_02_FIRST_EBB OTS faces -Z down NODE_01's open Gothic bridge balustrade toward the Belfry Spire
   const ots02 = CUTSCENE_OTS_CINEMATOGRAPHY.SCENE_02_FIRST_EBB;
   assert.ok(ots02.lookAt[2] < -4.0, 'SCENE_02 OTS camera must look toward -Z Stack Cathedral Belfry Spire vista');
-  const siris02Proj = evaluateSightlineAndProjection({
+  const hero02Proj = evaluateSightlineAndProjection({
     eye: ots02.eye,
     lookAt: ots02.lookAt,
     fovDeg: ots02.fov,
-    worldPoint: [ots02.sirisPos[0], ots02.sirisPos[1] + 1.25, ots02.sirisPos[2]],
+    worldPoint: [ots02.heroPos[0], ots02.heroPos[1] + 1.25, ots02.heroPos[2]],
   });
-  assert.ok(siris02Proj.screenX <= 0.34, `SCENE_02 Renn must anchor in left rule-of-thirds band (got ${siris02Proj.screenX})`);
+  assert.ok(hero02Proj.screenX <= 0.34, `SCENE_02 Renn must anchor in left rule-of-thirds band (got ${hero02Proj.screenX})`);
   const blade02 = getCutsceneStageProps('SCENE_02_FIRST_EBB')[0];
   const blade02Proj = evaluateSightlineAndProjection({
     eye: ots02.eye,
     lookAt: ots02.lookAt,
     fovDeg: ots02.fov,
     worldPoint: blade02.position,
-    sirisPos: ots02.sirisPos,
+    heroPos: ots02.heroPos,
   });
-  assert.ok(blade02Proj.rayClearanceFromSirisM >= 0.42, 'SCENE_02 pedestal blade sightline must clear Renn by >= 0.42m');
+  assert.ok(blade02Proj.rayClearanceFromHeroM >= 0.42, 'SCENE_02 pedestal blade sightline must clear Renn by >= 0.42m');
 
   // 2) Verify Cycle 16 Master 6x3 Storyboard Sheet & Audit Report telemetry across all 18 scenes
   const reportPath = path.join(ROOT_DIR, 'build/audits/iter_09_cutscenes_storyboard_report.json');

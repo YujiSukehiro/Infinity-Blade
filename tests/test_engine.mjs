@@ -348,11 +348,11 @@ test("vfx_trails.js: 120Hz Catmull-Rom sword trails (#FF5A1F default vs #00D8FF 
   assert.equal(resolveTrailPaletteKey("Drain"), "drain");
 
   const vfx = new SlashTrailAndParticleSystem(null);
-  vfx.pushBladeSample("siris", [0, 1.0, 0], [0, 2.2, 0], 0.00, "infinity");
-  vfx.pushBladeSample("siris", [0.4, 1.0, 0], [0.9, 2.0, 0], 0.04, "infinity");
-  vfx.pushBladeSample("siris", [0.8, 0.9, 0], [1.7, 1.4, 0], 0.08, "infinity");
+  vfx.pushBladeSample("hero", [0, 1.0, 0], [0, 2.2, 0], 0.00, "infinity");
+  vfx.pushBladeSample("hero", [0.4, 1.0, 0], [0.9, 2.0, 0], 0.04, "infinity");
+  vfx.pushBladeSample("hero", [0.8, 0.9, 0], [1.7, 1.4, 0], 0.08, "infinity");
 
-  const subdiv = vfx.buildSubdividedRibbonPoints(vfx.trails.get("siris").samples, 18);
+  const subdiv = vfx.buildSubdividedRibbonPoints(vfx.trails.get("hero").samples, 18);
   assert.equal(subdiv.length, 19);
   assert.equal(subdiv[0].age, 1.0);
   assert.equal(subdiv[18].age, 0.0);
@@ -363,7 +363,7 @@ test("vfx_trails.js: 120Hz Catmull-Rom sword trails (#FF5A1F default vs #00D8FF 
 
   // Advance past 0.145s trail lifetime & particle decay
   vfx.update(0.25, 0.30);
-  assert.equal(vfx.trails.has("siris"), false, "Expired slash ribbon samples must auto-prune");
+  assert.equal(vfx.trails.has("hero"), false, "Expired slash ribbon samples must auto-prune");
 });
 
 test("camera_rails.js: Cycle 39 932x430 tight over-the-right-shoulder standoff (53.5°/56° FOV), StorePortrait, TitanPvP, Parry hitstop & Magic 0.12x slow-mo", () => {
@@ -373,13 +373,13 @@ test("camera_rails.js: Cycle 39 932x430 tight over-the-right-shoulder standoff (
   assert.ok(Math.abs(cam.fovSpring.value - 53.5) < 1e-3);
 
   // Renn torso sits at far left edge (nx <= 0.14), pelvis/legs below frustum (ny > 1.0), Wrecker commands center stage [0.48..0.55]!
-  const sirisScreen = cam.projectToViewport([0, 1.15, 1.16], 932, 430);
-  const sirisPelvis = cam.projectToViewport([0, 0.96, 1.16], 932, 430);
+  const heroScreen = cam.projectToViewport([0, 1.15, 1.16], 932, 430);
+  const heroPelvis = cam.projectToViewport([0, 0.96, 1.16], 932, 430);
   const titanScreen = cam.projectToViewport([0, 1.18, -1.16], 932, 430);
-  const sirisNx = sirisScreen.x / 932;
+  const heroNx = heroScreen.x / 932;
   const titanNx = titanScreen.x / 932;
-  assert.ok(sirisNx <= 0.14, `Expected Renn over-the-shoulder edge <= 0.14, got ${sirisNx}`);
-  assert.ok(sirisPelvis.y / 430 > 1.0 && sirisPelvis.visible === false, "Renn hips/pelvis must stay below/outside the frustum");
+  assert.ok(heroNx <= 0.14, `Expected Renn over-the-shoulder edge <= 0.14, got ${heroNx}`);
+  assert.ok(heroPelvis.y / 430 > 1.0 && heroPelvis.visible === false, "Renn hips/pelvis must stay below/outside the frustum");
   assert.ok(titanNx >= 0.48 && titanNx <= 0.56, `Expected Wrecker commanding center stage [0.48..0.56], got ${titanNx}`);
 
   // Giant rig auto-widens NeutralStandoff FOV to 56° and drops to low-angle upward tilt (eye.y=0.94 -> target.y=1.88)
@@ -533,36 +533,36 @@ test("V4 Three.js Socket Mount Resolution (dot-stripped & dot-free), One-Shot Au
   assert.equal(intersectRayAABB, gltfIntersectRayAABB);
   assert.equal(closestPointSegmentAABB, gltfClosestPointSegmentAABB);
 
-  const sirisPath = path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_01.glb");
+  const heroPath = path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_01.glb");
   const wpnPath = path.join(WORKSPACE, "public/assets/models/equipment/wpn_01.glb");
   const shdPath = path.join(WORKSPACE, "public/assets/models/equipment/shd_01.glb");
   const sharedPath = path.join(WORKSPACE, "public/assets/models/characters/forge_shared_clips.glb");
 
-  const sirisBuf = fs.readFileSync(sirisPath);
+  const heroBuf = fs.readFileSync(heroPath);
   const wpnBuf = fs.readFileSync(wpnPath);
   const shdBuf = fs.readFileSync(shdPath);
 
-  const sirisParsed = parseGLB(sirisBuf);
+  const heroParsed = parseGLB(heroBuf);
   const wpnParsed = parseGLB(wpnBuf);
   const shdParsed = parseGLB(shdBuf);
 
-  const sirisInst = new GLTFInstance(sirisParsed);
+  const heroInst = new GLTFInstance(heroParsed);
   if (fs.existsSync(sharedPath)) {
-    sirisInst.bindSharedAnimations(parseGLB(fs.readFileSync(sharedPath)));
+    heroInst.bindSharedAnimations(parseGLB(fs.readFileSync(sharedPath)));
   }
   const wpnInst = new GLTFInstance(wpnParsed);
   const shdInst = new GLTFInstance(shdParsed);
   const offInst = new GLTFInstance(wpnParsed);
 
-  sirisInst.setTransform([0, 0, 1.15]);
-  sirisInst.attachEquipment("weapon", wpnInst);
-  sirisInst.attachEquipment("shield", shdInst);
-  sirisInst.attachEquipment("offhand", offInst);
-  sirisInst.updateMatrices();
+  heroInst.setTransform([0, 0, 1.15]);
+  heroInst.attachEquipment("weapon", wpnInst);
+  heroInst.attachEquipment("shield", shdInst);
+  heroInst.attachEquipment("offhand", offInst);
+  heroInst.updateMatrices();
 
   // Load real siris_arm_01.glb through Three.js GLTFLoader + SkeletonUtils.clone (which strips '.' from node names!)
-  const sirisThreeAsset = await buildThreeAssetFromGLBBuffer(sirisBuf, "", "assets/models/equipment/siris_arm_01.glb");
-  const clonedRoot = SkeletonUtils.clone(sirisThreeAsset.scene);
+  const heroThreeAsset = await buildThreeAssetFromGLBBuffer(heroBuf, "", "assets/models/equipment/siris_arm_01.glb");
+  const clonedRoot = SkeletonUtils.clone(heroThreeAsset.scene);
   const boneByName = new Map();
   clonedRoot.traverse((o) => {
     if (o.name) {
@@ -574,9 +574,9 @@ test("V4 Three.js Socket Mount Resolution (dot-stripped & dot-free), One-Shot Au
     }
   });
 
-  const wpnTargetName = sirisParsed.nodes[sirisInst.attachments.get("weapon")?.nodeIdx]?.name;
-  const shdTargetName = sirisParsed.nodes[sirisInst.attachments.get("shield")?.nodeIdx]?.name;
-  const offTargetName = sirisParsed.nodes[sirisInst.attachments.get("offhand")?.nodeIdx]?.name;
+  const wpnTargetName = heroParsed.nodes[heroInst.attachments.get("weapon")?.nodeIdx]?.name;
+  const shdTargetName = heroParsed.nodes[heroInst.attachments.get("shield")?.nodeIdx]?.name;
+  const offTargetName = heroParsed.nodes[heroInst.attachments.get("offhand")?.nodeIdx]?.name;
 
   const threeWpnMount = resolveThreeMountObject(boneByName, "weapon", wpnTargetName);
   const threeShdMount = resolveThreeMountObject(boneByName, "shield", shdTargetName);
@@ -595,33 +595,33 @@ test("V4 Three.js Socket Mount Resolution (dot-stripped & dot-free), One-Shot Au
   );
 
   // Verify One-Shot Completion + Auto-Crossfade to desiredIdleClip (and Death_Collapse exclusion)
-  sirisInst.desiredIdleClip = "Block_Idle";
-  const resolvedBlockIdle = sirisInst._resolveAnimationClip("Block_Idle");
+  heroInst.desiredIdleClip = "Block_Idle";
+  const resolvedBlockIdle = heroInst._resolveAnimationClip("Block_Idle");
   assert.ok(resolvedBlockIdle, "Character must resolve Block_Idle or fallback idle clip");
 
-  assert.equal(sirisInst.playAnimation("Slash_L2R", { loop: false, speed: 1.0, crossFade: 0 }), true);
-  sirisInst.update(0.08);
-  assert.equal(sirisInst.isPlayingOneShot(), true, "isPlayingOneShot() must be true during active non-looping slash");
+  assert.equal(heroInst.playAnimation("Slash_L2R", { loop: false, speed: 1.0, crossFade: 0 }), true);
+  heroInst.update(0.08);
+  assert.equal(heroInst.isPlayingOneShot(), true, "isPlayingOneShot() must be true during active non-looping slash");
 
   // Advance to end of clip, then tick once to trigger smooth auto-return to desiredIdleClip
-  sirisInst.update(2.5);
-  sirisInst.update(0.016);
-  assert.equal(sirisInst.activeAnim.name, resolvedBlockIdle.name, "Completed one-shot must auto-return to desiredIdleClip");
-  assert.equal(sirisInst.animLoop, true);
+  heroInst.update(2.5);
+  heroInst.update(0.016);
+  assert.equal(heroInst.activeAnim.name, resolvedBlockIdle.name, "Completed one-shot must auto-return to desiredIdleClip");
+  assert.equal(heroInst.animLoop, true);
 
-  const resolvedDeath = sirisInst._resolveAnimationClip("Death_Collapse");
-  if (resolvedDeath && sirisInst.playAnimation("Death_Collapse", { loop: false, speed: 1.0, crossFade: 0 })) {
-    sirisInst.update(0.10);
-    assert.equal(sirisInst.isPlayingOneShot(), false, "Death_Collapse must not flag isPlayingOneShot() guard");
-    sirisInst.update(5.0);
-    sirisInst.update(0.016);
-    assert.equal(sirisInst.activeAnim.name, resolvedDeath.name, "Death_Collapse must hold final collapsed pose");
+  const resolvedDeath = heroInst._resolveAnimationClip("Death_Collapse");
+  if (resolvedDeath && heroInst.playAnimation("Death_Collapse", { loop: false, speed: 1.0, crossFade: 0 })) {
+    heroInst.update(0.10);
+    assert.equal(heroInst.isPlayingOneShot(), false, "Death_Collapse must not flag isPlayingOneShot() guard");
+    heroInst.update(5.0);
+    heroInst.update(0.016);
+    assert.equal(heroInst.activeAnim.name, resolvedDeath.name, "Death_Collapse must hold final collapsed pose");
   }
 
   // Verify live 3D Hurtbox AABB, static mesh AABB, intersectRayAABB & closestPointSegmentAABB
-  sirisInst.playAnimation("Idle_Combat", { loop: true, crossFade: 0 });
-  sirisInst.update(0.05);
-  const hurtbox = sirisInst.computeWorldHurtboxBounds();
+  heroInst.playAnimation("Idle_Combat", { loop: true, crossFade: 0 });
+  heroInst.update(0.05);
+  const hurtbox = heroInst.computeWorldHurtboxBounds();
   assert.ok(hurtbox.max[1] - hurtbox.min[1] > 1.35, `Expected full humanoid hurtbox height > 1.35m, got ${hurtbox.max[1] - hurtbox.min[1]}`);
   assert.ok(Math.abs(hurtbox.center[2] - 1.15) < 0.45, `Expected hurtbox Z near 1.15, got ${hurtbox.center[2]}`);
   assert.ok(hurtbox.radius > 0.70);
@@ -654,31 +654,31 @@ test("V4 Three.js Socket Mount Resolution (dot-stripped & dot-free), One-Shot Au
 });
 
 test("V5 Zero-Pop Smooth Socket Handoff (smoothTransferSec) & Live Animation/Socket Introspection API", async () => {
-  const sirisPath = path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_01.glb");
+  const heroPath = path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_01.glb");
   const wpnPath = path.join(WORKSPACE, "public/assets/models/equipment/wpn_43.glb");
   const shdPath = path.join(WORKSPACE, "public/assets/models/equipment/shd_25.glb");
   const hlmPath = path.join(WORKSPACE, "public/assets/models/equipment/hlm_18.glb");
 
-  const sirisBuf = fs.readFileSync(sirisPath);
+  const heroBuf = fs.readFileSync(heroPath);
   const wpnBuf = fs.readFileSync(wpnPath);
   const shdBuf = fs.readFileSync(shdPath);
   const hlmBuf = fs.readFileSync(hlmPath);
 
-  const [sirisThree, wpnThree, shdThree, hlmThree] = await Promise.all([
-    buildThreeAssetFromGLBBuffer(sirisBuf, "", "assets/models/equipment/siris_arm_01.glb"),
+  const [heroThree, wpnThree, shdThree, hlmThree] = await Promise.all([
+    buildThreeAssetFromGLBBuffer(heroBuf, "", "assets/models/equipment/siris_arm_01.glb"),
     buildThreeAssetFromGLBBuffer(wpnBuf, "", "assets/models/equipment/wpn_43.glb"),
     buildThreeAssetFromGLBBuffer(shdBuf, "", "assets/models/equipment/shd_25.glb"),
     buildThreeAssetFromGLBBuffer(hlmBuf, "", "assets/models/equipment/hlm_18.glb"),
   ]);
 
-  const sirisAsset = { parsed: parseGLB(sirisBuf), threeTemplate: sirisThree };
+  const heroAsset = { parsed: parseGLB(heroBuf), threeTemplate: heroThree };
   const wpnAsset = { parsed: parseGLB(wpnBuf), threeTemplate: wpnThree };
   const shdAsset = { parsed: parseGLB(shdBuf), threeTemplate: shdThree };
   const hlmAsset = { parsed: parseGLB(hlmBuf), threeTemplate: hlmThree };
 
   // Test with a lightweight Three.js-wired harness via InfinityBladeRenderer-compatible hooks
-  const siris = new GLTFInstance(sirisAsset);
-  siris._assetRef = sirisAsset;
+  const hero = new GLTFInstance(heroAsset);
+  hero._assetRef = heroAsset;
   const wpn = new GLTFInstance(wpnAsset);
   wpn._assetRef = wpnAsset;
   const shd = new GLTFInstance(shdAsset);
@@ -692,7 +692,7 @@ test("V5 Zero-Pop Smooth Socket Handoff (smoothTransferSec) & Live Animation/Soc
   const fakeRenderer = {
     useThreePipeline: true,
     assetCache: new Map([
-      ["siris", sirisAsset],
+      ["hero", heroAsset],
       ["wpn", wpnAsset],
       ["shd", shdAsset],
       ["hlm", hlmAsset],
@@ -700,11 +700,11 @@ test("V5 Zero-Pop Smooth Socket Handoff (smoothTransferSec) & Live Animation/Soc
     _ensureThreeObjectForInstance: proto._ensureThreeObjectForInstance,
     _syncThreeAttachmentForInstance: proto._syncThreeAttachmentForInstance,
   };
-  const rootObj = fakeRenderer._ensureThreeObjectForInstance(siris);
+  const rootObj = fakeRenderer._ensureThreeObjectForInstance(hero);
   assert.ok(rootObj.isObject3D);
 
-  siris.setTransform([0, 0, 1.15]);
-  const chestNodeIdx = siris.resolveBoneNode("ChestMount", BONE_INDEX.CHEST);
+  hero.setTransform([0, 0, 1.15]);
+  const chestNodeIdx = hero.resolveBoneNode("ChestMount", BONE_INDEX.CHEST);
 
   // 1. Stow sword & shield on ChestMount (simulating Exploration back-stow with local offsets)
   Vec3.set(wpn.localTranslations[0], -0.14, 0.28, -0.18);
@@ -717,19 +717,19 @@ test("V5 Zero-Pop Smooth Socket Handoff (smoothTransferSec) & Live Animation/Soc
   shd.parsed.nodes[0]._animDirty = true;
   shd.updateMatrices();
 
-  siris.attachEquipment("weapon", wpn, chestNodeIdx);
-  siris.attachEquipment("shield", shd, chestNodeIdx);
-  siris.attachEquipment("helmet", hlm);
+  hero.attachEquipment("weapon", wpn, chestNodeIdx);
+  hero.attachEquipment("shield", shd, chestNodeIdx);
+  hero.attachEquipment("helmet", hlm);
 
   // Verify getAttachedSocketNames() reads actual Three.js parent node names!
-  const stowedSockets = siris.getAttachedSocketNames();
+  const stowedSockets = hero.getAttachedSocketNames();
   assert.equal(stowedSockets.weapon, "ChestMount");
   assert.equal(stowedSockets.shield, "ChestMount");
   assert.equal(stowedSockets.offhand, null);
   assert.ok(stowedSockets.helmet?.includes("Head"));
 
   // Verify V5 clip fallback resolution & getActiveAnimationState() with live THREE.AnimationMixer!
-  siris.desiredIdleClip = "Idle_Store_Portrait";
+  hero.desiredIdleClip = "Idle_Store_Portrait";
   for (const v5Clip of [
     "Draw_Unsheathe",
     "Sheathe_Stow",
@@ -740,17 +740,17 @@ test("V5 Zero-Pop Smooth Socket Handoff (smoothTransferSec) & Live Animation/Soc
     "Equip_Ring_Check",
     "Use_Potion_Drink",
   ]) {
-    assert.ok(siris._resolveAnimationClip(v5Clip), `Must resolve V5 clip or fallback for ${v5Clip}`);
+    assert.ok(hero._resolveAnimationClip(v5Clip), `Must resolve V5 clip or fallback for ${v5Clip}`);
   }
-  assert.equal(siris.playAnimation("Draw_Unsheathe", { loop: false, speed: 1.0, crossFade: 0 }), true);
-  siris.update(0.10);
-  siris._threeMixer.update(0.10);
+  assert.equal(hero.playAnimation("Draw_Unsheathe", { loop: false, speed: 1.0, crossFade: 0 }), true);
+  hero.update(0.10);
+  hero._threeMixer.update(0.10);
   rootObj.updateMatrixWorld(true);
-  for (const att of siris.attachments.values()) {
-    fakeRenderer._syncThreeAttachmentForInstance(siris, rootObj, att);
+  for (const att of hero.attachments.values()) {
+    fakeRenderer._syncThreeAttachmentForInstance(hero, rootObj, att);
   }
 
-  const animTelemetry = siris.getActiveAnimationState();
+  const animTelemetry = hero.getActiveAnimationState();
   assert.equal(typeof animTelemetry.clipName, "string");
   assert.ok(animTelemetry.duration > 0);
   assert.ok(Math.abs(animTelemetry.time - 0.10) < 1e-4);
@@ -766,9 +766,9 @@ test("V5 Zero-Pop Smooth Socket Handoff (smoothTransferSec) & Live Animation/Soc
   const preTransferQuat = new THREE.Quaternion();
   wpn._threeRoot.getWorldPosition(preTransferPos);
   wpn._threeRoot.getWorldQuaternion(preTransferQuat);
-  const [, preTip] = siris.getWeaponBladeSegmentWorld(1.25);
+  const [, preTip] = hero.getWeaponBladeSegmentWorld(1.25);
 
-  // Reset child local offsets (exactly as `_setKnightGearStowedOnBack(siris, false)` does) & trigger smoothTransferSec = 0.12!
+  // Reset child local offsets (exactly as `_setKnightGearStowedOnBack(hero, false)` does) & trigger smoothTransferSec = 0.12!
   Vec3.copy(wpn.localTranslations[0], wpn.parsed.nodes[0].translation);
   Quat.copy(wpn.localRotations[0], wpn.parsed.nodes[0].rotation);
   wpn.updateMatrices();
@@ -776,11 +776,11 @@ test("V5 Zero-Pop Smooth Socket Handoff (smoothTransferSec) & Live Animation/Soc
   Quat.copy(shd.localRotations[0], shd.parsed.nodes[0].rotation);
   shd.updateMatrices();
 
-  siris.attachEquipment("weapon", wpn, null, { smoothTransferSec: 0.12 });
-  siris.attachEquipment("shield", shd, null, { smoothTransferSec: 0.12 });
+  hero.attachEquipment("weapon", wpn, null, { smoothTransferSec: 0.12 });
+  hero.attachEquipment("shield", shd, null, { smoothTransferSec: 0.12 });
 
   // Socket parent names MUST immediately reflect WeaponMountR & ShieldMountL
-  const drawnSockets = siris.getAttachedSocketNames();
+  const drawnSockets = hero.getAttachedSocketNames();
   assert.equal(drawnSockets.weapon, "WeaponMountR");
   assert.equal(drawnSockets.shield, "ShieldMountL");
 
@@ -789,7 +789,7 @@ test("V5 Zero-Pop Smooth Socket Handoff (smoothTransferSec) & Live Animation/Soc
   const t0Quat = new THREE.Quaternion();
   wpn._threeRoot.getWorldPosition(t0Pos);
   wpn._threeRoot.getWorldQuaternion(t0Quat);
-  const [, t0Tip] = siris.getWeaponBladeSegmentWorld(1.25);
+  const [, t0Tip] = hero.getWeaponBladeSegmentWorld(1.25);
 
   const jumpAtT0 = preTransferPos.distanceTo(t0Pos);
   const tipJumpAtT0 = Vec3.distance(preTip, t0Tip);
@@ -801,11 +801,11 @@ test("V5 Zero-Pop Smooth Socket Handoff (smoothTransferSec) & Live Animation/Soc
   let prevStepPos = t0Pos.clone();
   for (let step = 0; step < 10; step++) {
     const dt = 1 / 60;
-    siris.update(dt);
-    siris._threeMixer.update(dt);
+    hero.update(dt);
+    hero._threeMixer.update(dt);
     rootObj.updateMatrixWorld(true);
-    for (const att of siris.attachments.values()) {
-      fakeRenderer._syncThreeAttachmentForInstance(siris, rootObj, att);
+    for (const att of hero.attachments.values()) {
+      fakeRenderer._syncThreeAttachmentForInstance(hero, rootObj, att);
     }
     const curPos = new THREE.Vector3();
     wpn._threeRoot.getWorldPosition(curPos);
@@ -815,9 +815,9 @@ test("V5 Zero-Pop Smooth Socket Handoff (smoothTransferSec) & Live Animation/Soc
   }
 
   // After 0.167s (> 0.12s), transfer must have cleanly completed & locked 1:1 onto WeaponMountR!
-  assert.equal(siris.attachments.get("weapon").transfer, null);
+  assert.equal(hero.attachments.get("weapon").transfer, null);
   const mountWorldPos = new THREE.Vector3();
-  siris._threeBoneByName.get("WeaponMountR").getWorldPosition(mountWorldPos);
+  hero._threeBoneByName.get("WeaponMountR").getWorldPosition(mountWorldPos);
   assert.ok(prevStepPos.distanceTo(mountWorldPos) < 1e-4, "Completed transfer must converge 1:1 onto WeaponMountR");
 });
 
@@ -904,40 +904,40 @@ test("V5.1 VFX Polish: Zero-border spark/lance DataTextures, 360deg camera-align
 });
 
 test("V5.2 THREE.AnimationMixer crossFadeTo LoopOnce regression: faded-out clip never yanks active clip to idle", async () => {
-  const sirisPath = path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_01.glb");
-  const sirisBuf = fs.readFileSync(sirisPath);
-  const sirisThree = await buildThreeAssetFromGLBBuffer(sirisBuf, "", "assets/models/equipment/siris_arm_01.glb");
-  const sirisAsset = { parsed: parseGLB(sirisBuf), threeTemplate: sirisThree };
+  const heroPath = path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_01.glb");
+  const heroBuf = fs.readFileSync(heroPath);
+  const heroThree = await buildThreeAssetFromGLBBuffer(heroBuf, "", "assets/models/equipment/siris_arm_01.glb");
+  const heroAsset = { parsed: parseGLB(heroBuf), threeTemplate: heroThree };
 
   const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
-  const siris = new GLTFInstance(sirisAsset);
-  siris._assetRef = sirisAsset;
+  const hero = new GLTFInstance(heroAsset);
+  hero._assetRef = heroAsset;
   InfinityBladeRenderer.prototype._ensureThreeObjectForInstance.call(
-    { useThreePipeline: true, assetCache: new Map([["siris", sirisAsset]]), _syncThreeAttachmentForInstance() {} },
-    siris
+    { useThreePipeline: true, assetCache: new Map([["hero", heroAsset]]), _syncThreeAttachmentForInstance() {} },
+    hero
   );
 
-  siris.desiredIdleClip = "Idle_Store_Portrait";
+  hero.desiredIdleClip = "Idle_Store_Portrait";
 
   // Start Equip_Weapon_Flourish (1.05s LoopOnce) and advance to t = 0.75s (0.30s remaining)
-  assert.equal(siris.playAnimation("Equip_Weapon_Flourish", { loop: false, speed: 1.0, crossFade: 0.12 }), true);
+  assert.equal(hero.playAnimation("Equip_Weapon_Flourish", { loop: false, speed: 1.0, crossFade: 0.12 }), true);
   for (let i = 0; i < 45; i++) {
-    siris.update(1 / 60);
-    siris._threeMixer.update(1 / 60);
+    hero.update(1 / 60);
+    hero._threeMixer.update(1 / 60);
   }
-  assert.equal(siris.activeAnim.name, "Equip_Weapon_Flourish");
+  assert.equal(hero.activeAnim.name, "Equip_Weapon_Flourish");
 
   // Crossfade to Equip_Shield_Brace (0.95s LoopOnce) while Equip_Weapon_Flourish has ~0.30s left!
-  assert.equal(siris.playAnimation("Equip_Shield_Brace", { loop: false, speed: 1.0, crossFade: 0.12 }), true);
+  assert.equal(hero.playAnimation("Equip_Shield_Brace", { loop: false, speed: 1.0, crossFade: 0.12 }), true);
 
   // Advance 0.40s (24 frames @ 60Hz) — past when faded-out Equip_Weapon_Flourish hits its 1.05s end!
   for (let i = 0; i < 24; i++) {
-    siris.update(1 / 60);
-    siris._threeMixer.update(1 / 60);
+    hero.update(1 / 60);
+    hero._threeMixer.update(1 / 60);
   }
 
   // Active animation MUST still be Equip_Shield_Brace (~42% progress), NOT yanked to Idle_Store_Portrait!
-  const midState = siris.getActiveAnimationState();
+  const midState = hero.getActiveAnimationState();
   assert.equal(
     midState.clipName,
     "Equip_Shield_Brace",
@@ -948,10 +948,10 @@ test("V5.2 THREE.AnimationMixer crossFadeTo LoopOnce regression: faded-out clip 
 
   // Let Equip_Shield_Brace finish its full 0.95s arc -> NOW it must smoothly auto-return to Idle_Store_Portrait!
   for (let i = 0; i < 40; i++) {
-    siris.update(1 / 60);
-    siris._threeMixer.update(1 / 60);
+    hero.update(1 / 60);
+    hero._threeMixer.update(1 / 60);
   }
-  assert.equal(siris.getActiveAnimationState().clipName, "Idle_Store_Portrait");
+  assert.equal(hero.getActiveAnimationState().clipName, "Idle_Store_Portrait");
 });
 
 test("Cycle 01 Phase 1B: 4096x2048 sky panoramas, wet-floor clearcoat, triggerImpactPunch & HUGE/MEGA/ULTRA camera tiers", () => {
@@ -1289,7 +1289,7 @@ test("Cycle 04: Storm-cloud double-flicker lightning (9-15s, +0.35 boost), spawn
 test("Cycle 05: 8-Element 3D spawnSpellCastEffect choreography & 20-flute broken column limestone drums (<45k tris)", async () => {
   const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
   const vfx = new SlashTrailAndParticleSystem(null);
-  const sirisPos = [0, 0, 1.15];
+  const heroPos = [0, 0, 1.15];
   const titanPos = [0, 1.25, -1.10];
 
   // 1. Verify all 8 canonical Ebbsworn spells produce distinct 3D constructs, particles & shockwaves
@@ -1298,7 +1298,7 @@ test("Cycle 05: 8-Element 3D spawnSpellCastEffect choreography & 20-flute broken
     vfx.particles.length = 0;
     vfx.shockwaves.length = 0;
     vfx.spellConstructs.length = 0;
-    vfx.spawnSpellCastEffect(sp, sirisPos, titanPos);
+    vfx.spawnSpellCastEffect(sp, heroPos, titanPos);
 
     assert.ok(vfx.particles.length >= 20, `Expected >= 20 particles for spell "${sp}", got ${vfx.particles.length}`);
     assert.ok(vfx.shockwaves.length >= 1, `Expected >= 1 shockwave/halo ring for spell "${sp}"`);
@@ -1500,21 +1500,21 @@ test("Cycle 09: Progressive 3D shield battle-damage (setShieldDamageRatio), 14+ 
   assert.ok(clashLances[0].b > 2.0, "Winning clashBalance (0.78) must shift grind sparks toward cyan-gold");
 
   // 3. Verify `renderer.setShieldDamageRatio(actorId, hpRatio)` across 1.0 -> 0.40 -> 0.15 -> 0.0 -> 1.0 repair!
-  const sirisBuf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_01.glb"));
+  const heroBuf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_01.glb"));
   const shdSteelBuf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/shd_01.glb"));
   const shdEnergyBuf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/shd_28.glb"));
 
-  const sirisThree = await buildThreeAssetFromGLBBuffer(sirisBuf, "", "assets/models/equipment/siris_arm_01.glb");
+  const heroThree = await buildThreeAssetFromGLBBuffer(heroBuf, "", "assets/models/equipment/siris_arm_01.glb");
   const shdSteelThree = await buildThreeAssetFromGLBBuffer(shdSteelBuf, "", "assets/models/equipment/shd_01.glb");
   const shdEnergyThree = await buildThreeAssetFromGLBBuffer(shdEnergyBuf, "", "assets/models/equipment/shd_28.glb");
 
-  const sirisAsset = { parsed: parseGLB(sirisBuf), threeTemplate: sirisThree, url: "assets/models/equipment/siris_arm_01.glb" };
+  const heroAsset = { parsed: parseGLB(heroBuf), threeTemplate: heroThree, url: "assets/models/equipment/siris_arm_01.glb" };
   const shdSteelAsset = { parsed: parseGLB(shdSteelBuf), threeTemplate: shdSteelThree, url: "assets/models/equipment/shd_01.glb" };
   const shdEnergyAsset = { parsed: parseGLB(shdEnergyBuf), threeTemplate: shdEnergyThree, url: "assets/models/equipment/shd_28.glb" };
 
-  const siris = new GLTFInstance(sirisAsset);
-  siris._assetRef = sirisAsset;
-  siris.setTransform([0, 0, 1.15]);
+  const hero = new GLTFInstance(heroAsset);
+  hero._assetRef = heroAsset;
+  hero.setTransform([0, 0, 1.15]);
 
   const shdSteel = new GLTFInstance(shdSteelAsset);
   shdSteel._assetRef = shdSteelAsset;
@@ -1522,8 +1522,8 @@ test("Cycle 09: Progressive 3D shield battle-damage (setShieldDamageRatio), 14+ 
   const proto = InfinityBladeRenderer.prototype;
   const harness = {
     useThreePipeline: true,
-    instances: new Set([siris]),
-    assetCache: new Map([["siris", sirisAsset], ["shdSteel", shdSteelAsset], ["shdEnergy", shdEnergyAsset]]),
+    instances: new Set([hero]),
+    assetCache: new Map([["hero", heroAsset], ["shdSteel", shdSteelAsset], ["shdEnergy", shdEnergyAsset]]),
     vfx,
     elapsedTime: 0.35,
     flashPos: [0, 0, 0],
@@ -1539,9 +1539,9 @@ test("Cycle 09: Progressive 3D shield battle-damage (setShieldDamageRatio), 14+ 
     triggerContactFlash: proto.triggerContactFlash,
   };
 
-  harness._ensureThreeObjectForInstance(siris);
-  siris.attachEquipment("shield", shdSteel);
-  siris.updateMatrices();
+  harness._ensureThreeObjectForInstance(hero);
+  hero.attachEquipment("shield", shdSteel);
+  hero.updateMatrices();
 
   const getFirstShieldMat = (shdInst) => {
     let found = null;
@@ -1558,7 +1558,7 @@ test("Cycle 09: Progressive 3D shield battle-damage (setShieldDamageRatio), 14+ 
   const origRough = origTemplateMat.roughness;
 
   // Stage A: `< 0.50` -> hairline stress-fracture emissiveMap + battle-scuff roughness shift (without mutating cached template!)
-  harness.setShieldDamageRatio("siris", 0.38);
+  harness.setShieldDamageRatio("hero", 0.38);
   const dmgMat = getFirstShieldMat(shdSteel);
   assert.notEqual(dmgMat, origTemplateMat, "Shield mesh must clone material so cached template stays untouched");
   assert.equal(origTemplateMat.roughness, origRough, "Cached template material roughness must stay untouched");
@@ -1567,14 +1567,14 @@ test("Cycle 09: Progressive 3D shield battle-damage (setShieldDamageRatio), 14+ 
   assert.ok(dmgMat.emissive.r > 0.8 && dmgMat.emissive.g > 0.35, "Damaged forged shield must glow warm amber along hairline cracks");
 
   // Stage B: `< 0.25` -> critical amber/crimson fracture warning pulse
-  harness.setShieldDamageRatio("siris", 0.14);
+  harness.setShieldDamageRatio("hero", 0.14);
   assert.ok(dmgMat.emissive.r > 1.2 && dmgMat.emissive.r > dmgMat.emissive.g * 4.0, "Critical shield (<0.25) must pulse crimson-amber");
   assert.equal(shdSteel.shieldDamageState.critical, true);
 
   // Stage C: transition `> 0.0 -> 0.0` -> fires `vfx.spawnShieldShatterBurst(worldPos, false)` with >= 14 spinning 3D shards & bounce!
   vfx.particles.length = 0;
   vfx.shockwaves.length = 0;
-  harness.setShieldDamageRatio("siris", 0.0);
+  harness.setShieldDamageRatio("hero", 0.0);
   const steelShards = vfx.particles.filter((p) => p.isShieldShard && p.shardEnergy === false);
   assert.ok(steelShards.length >= 14, `Expected >= 14 spinning 3D splinter shards on shield shatter, got ${steelShards.length}`);
   assert.ok(steelShards[0].gravity < -8.0 && steelShards[0].bounce > 0.3, "3D shield shards must fall under gravity and bounce on floor");
@@ -1582,22 +1582,22 @@ test("Cycle 09: Progressive 3D shield battle-damage (setShieldDamageRatio), 14+ 
 
   // Calling 0.0 again while already shattered must NOT double-fire shatter burst
   const countAfterFirstBreak = vfx.particles.length;
-  harness.setShieldDamageRatio("siris", 0.0);
+  harness.setShieldDamageRatio("hero", 0.0);
   assert.equal(vfx.particles.length, countAfterFirstBreak, "Repeated 0.0 calls must not re-fire shatter burst until repaired");
 
   // Stage D: Repair next fight (`hpRatio = 1.0`) -> cleanly restores pristine roughness, emissive & emissiveMap!
-  harness.setShieldDamageRatio("siris", 1.0);
+  harness.setShieldDamageRatio("hero", 1.0);
   assert.ok(Math.abs(dmgMat.roughness - origRough) < 1e-6, "Repaired shield must restore exact base roughness");
   assert.equal(dmgMat.emissiveMap, origTemplateMat.emissiveMap || null, "Repaired shield must clear temporary fracture emissiveMap");
 
   // Stage E: Verify Energy / Aegis shield (`shd_28.glb`) shatters with `isEnergy = true` cyan plasma shards!
   const shdEnergy = new GLTFInstance(shdEnergyAsset);
   shdEnergy._assetRef = shdEnergyAsset;
-  siris.attachEquipment("shield", shdEnergy);
-  siris.updateMatrices();
+  hero.attachEquipment("shield", shdEnergy);
+  hero.updateMatrices();
   vfx.particles.length = 0;
-  harness.setShieldDamageRatio("siris", 0.30);
-  harness.setShieldDamageRatio("siris", 0.0);
+  harness.setShieldDamageRatio("hero", 0.30);
+  harness.setShieldDamageRatio("hero", 0.0);
   const energyShards = vfx.particles.filter((p) => p.isShieldShard && p.shardEnergy === true);
   assert.ok(energyShards.length >= 14, `Expected >= 14 spinning Aegis energy shards for shd_28, got ${energyShards.length}`);
   assert.ok(energyShards[0].b > energyShards[0].r * 2.5, "Energy shield shards must glow bright Aegis cyan");
@@ -1783,11 +1783,11 @@ test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor G
     const propInstB = renderer.spawnInstance(propAssetB);
     propInstB.setTransform([1.5, 0, 0.5]);
 
-    const siris = renderer.spawnInstance(armorAsset);
-    siris.setTransform([0, 0, 1.4]);
-    siris.attachEquipment("weapon", new GLTFInstance(wpnAsset));
-    siris.attachEquipment("shield", new GLTFInstance(shdAssetA));
-    siris.attachEquipment("helmet", new GLTFInstance(hlmAsset));
+    const hero = renderer.spawnInstance(armorAsset);
+    hero.setTransform([0, 0, 1.4]);
+    hero.attachEquipment("weapon", new GLTFInstance(wpnAsset));
+    hero.attachEquipment("shield", new GLTFInstance(shdAssetA));
+    hero.attachEquipment("helmet", new GLTFInstance(hlmAsset));
 
     const titan = renderer.spawnInstance(titanAsset);
     titan.setTransform([0, 0, -1.8]);
@@ -1797,7 +1797,7 @@ test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor G
     }
 
     // Trigger shield fracture (<0.50) to force per-instance material cloning (`ibShieldMatCloned`)
-    renderer.setShieldDamageRatio("siris", 0.22);
+    renderer.setShieldDamageRatio("hero", 0.22);
     renderer.vfx.pushBladeSample(`slash_${roomIdx}`, [0, 1.0, 1.0], [0.4, 1.8, 0.8], roomIdx * 0.1, "physical");
     renderer.vfx.pushBladeSample(`slash_${roomIdx}`, [0.2, 1.1, 1.0], [0.7, 1.6, 0.7], roomIdx * 0.1 + 0.016, "physical");
     renderer.renderFrame(0.016);
@@ -1813,7 +1813,7 @@ test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor G
 
     // Hot-swap Renn shield in-room & loot a world prop -> must immediately dispose replaced shield's cloned material!
     const disposedBeforeSwap = midTel.disposedCount;
-    siris.attachEquipment("shield", new GLTFInstance(shdAssetB));
+    hero.attachEquipment("shield", new GLTFInstance(shdAssetB));
     renderer.removeInstance(propInstA);
     renderer.renderFrame(0.016);
 
@@ -1822,7 +1822,7 @@ test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor G
     assert.ok(afterSwapTel.disposedCount > disposedBeforeSwap, "Hot-swapping damaged shield must increment disposedCount");
 
     // Re-damage new shield before leaving room to verify clearScene() also disposes cloned materials + skeletons!
-    renderer.setShieldDamageRatio("siris", 0.18);
+    renderer.setShieldDamageRatio("hero", 0.18);
     assert.ok(renderer.getResourceTelemetry().clonedMaterials >= 1);
 
     if (roomIdx === 9) {
@@ -2148,14 +2148,14 @@ test("Cycle 17: 3D Boss Enrage Auras across all 4 palettes (RAGE_CRIMSON, HELIO_
     const buf = fs.readFileSync(path.join(WORKSPACE, "public", relPath));
     return renderer.loadGLBFromArrayBuffer(relPath, buf);
   };
-  const [sirisAsset, titanAsset] = await Promise.all([
+  const [heroAsset, titanAsset] = await Promise.all([
     loadAsset("assets/models/equipment/siris_arm_01.glb"),
     loadAsset("assets/models/characters/titan_28.glb"),
   ]);
 
-  const siris = renderer.spawnInstance(sirisAsset);
-  siris.actorId = "siris";
-  siris.setTransform([0, 0, 1.15]);
+  const hero = renderer.spawnInstance(heroAsset);
+  hero.actorId = "hero";
+  hero.setTransform([0, 0, 1.15]);
 
   const titan = renderer.spawnInstance(titanAsset);
   titan.actorId = "titan";
@@ -2462,12 +2462,12 @@ test("Cycle 21: Damascus steel (#5E646E) vs antiqued bronze (#B88D4C) Plate 03 (
     const arenaInst = renderer.spawnInstance(swapIdx % 2 === 0 ? arenaA : arenaC);
     arenaInst.setTransform([0, 0, 0]);
 
-    const siris = renderer.spawnInstance(swapIdx % 2 === 0 ? arm04 : arm01);
-    siris.setTransform([0, 0, 1.15]);
-    siris.attachEquipment("weapon", new GLTFInstance(wpn43));
-    siris.attachEquipment("shield", new GLTFInstance(shd04));
-    siris.attachEquipment("helmet", new GLTFInstance(hlm26));
-    siris.playAnimation("Idle_Combat", { loop: true, crossFade: 0 });
+    const hero = renderer.spawnInstance(swapIdx % 2 === 0 ? arm04 : arm01);
+    hero.setTransform([0, 0, 1.15]);
+    hero.attachEquipment("weapon", new GLTFInstance(wpn43));
+    hero.attachEquipment("shield", new GLTFInstance(shd04));
+    hero.attachEquipment("helmet", new GLTFInstance(hlm26));
+    hero.playAnimation("Idle_Combat", { loop: true, crossFade: 0 });
 
     const titan = renderer.spawnInstance(titan07);
     titan.setTransform([0, 0, -1.15]);
@@ -2764,20 +2764,20 @@ test("Cycle 24: Diegetic 3D Back Scabbard Throat/Baldric Bracket on ChestMount a
     ),
   ]);
 
-  const siris = renderer.spawnInstance(arm04);
-  siris.actorId = "player";
-  siris.setTransform([0, 0, 1.4]);
+  const hero = renderer.spawnInstance(arm04);
+  hero.actorId = "player";
+  hero.setTransform([0, 0, 1.4]);
   const wpnInst = new GLTFInstance(wpn43);
   const origRootT = new Float32Array(wpnInst.localTranslations[0]);
   const origRootR = new Float32Array(wpnInst.localRotations[0]);
-  siris.attachEquipment("weapon", wpnInst);
-  siris.attachEquipment("shield", new GLTFInstance(shd04));
-  siris.attachEquipment("helmet", new GLTFInstance(hlm26));
+  hero.attachEquipment("weapon", wpnInst);
+  hero.attachEquipment("shield", new GLTFInstance(shd04));
+  hero.attachEquipment("helmet", new GLTFInstance(hlm26));
 
   const chestNodeIdx =
-    siris.nodeNameMap?.get("ChestMount") ??
-    siris.nodeNameMap?.get("Chest") ??
-    siris.resolveBoneNode("ChestMount", 3);
+    hero.nodeNameMap?.get("ChestMount") ??
+    hero.nodeNameMap?.get("Chest") ??
+    hero.resolveBoneNode("ChestMount", 3);
 
   const setWeaponStowedOnBack = (stowed, smoothTransferSec = 0) => {
     if (stowed) {
@@ -2789,12 +2789,12 @@ test("Cycle 24: Diegetic 3D Back Scabbard Throat/Baldric Bracket on ChestMount a
     }
     wpnInst.parsed.nodes[0]._animDirty = true;
     wpnInst.updateMatrices();
-    siris.attachEquipment("weapon", wpnInst, stowed ? chestNodeIdx : null, { smoothTransferSec });
+    hero.attachEquipment("weapon", wpnInst, stowed ? chestNodeIdx : null, { smoothTransferSec });
   };
 
   // Phase 1: EXPLORATION — Sword stowed on ChestMount inside the 3D Back Scabbard Throat/Baldric Bracket
   setWeaponStowedOnBack(true, 0);
-  siris.playAnimation("Walk_Exploration", { loop: true, restart: true });
+  hero.playAnimation("Walk_Exploration", { loop: true, restart: true });
   renderer.renderFrame(1 / 60);
 
   const telExplore = renderer.getBackScabbardTelemetry("player");
@@ -2820,7 +2820,7 @@ test("Cycle 24: Diegetic 3D Back Scabbard Throat/Baldric Bracket on ChestMount a
   );
 
   // Phase 2: Draw_Unsheathe smooth socket handoff -> Phase 3: COMBAT (drawn in WeaponMountR, empty scabbard remains on back!)
-  siris.playAnimation("Draw_Unsheathe", { loop: false, restart: true });
+  hero.playAnimation("Draw_Unsheathe", { loop: false, restart: true });
   setWeaponStowedOnBack(false, 0.12);
   renderer.renderFrame(0.04);
   const telDrawMid = renderer.getBackScabbardTelemetry("player");
@@ -2830,7 +2830,7 @@ test("Cycle 24: Diegetic 3D Back Scabbard Throat/Baldric Bracket on ChestMount a
   assert.equal(telDrawMid.duplicateWeaponMeshes, 0, "Must have 0 duplicate weapon meshes during Draw_Unsheathe");
 
   renderer.renderFrame(0.12);
-  siris.playAnimation("Idle_Combat", { loop: true, restart: true });
+  hero.playAnimation("Idle_Combat", { loop: true, restart: true });
   renderer.renderFrame(1 / 60);
   const telCombat = renderer.getBackScabbardTelemetry("player");
   assert.equal(telCombat.mounted, true);
@@ -2842,7 +2842,7 @@ test("Cycle 24: Diegetic 3D Back Scabbard Throat/Baldric Bracket on ChestMount a
   assert.equal(telCombat.duplicateWeaponMeshes, 0, "Must have 0 duplicate weapon meshes in COMBAT");
 
   // Phase 4: Sheathe_Stow smooth return to ChestMount -> back inside bronze scabbard throat!
-  siris.playAnimation("Sheathe_Stow", { loop: false, restart: true });
+  hero.playAnimation("Sheathe_Stow", { loop: false, restart: true });
   setWeaponStowedOnBack(true, 0.12);
   renderer.renderFrame(0.16);
   const telSheathed = renderer.getBackScabbardTelemetry("player");
@@ -3108,11 +3108,11 @@ test("Cycle 28: Expanded 11-Sheet / 285-Cell Blind Perceptual Quality Critic Aud
     all_18_cutscenes: 18,
     all_22_arenas: 24,
     all_28_titans: 28,
-    siris_9armors_turntable: 27,
+    hero_9armors_turntable: 27,
     all_41_helms_equipped: 42,
     all_54_wpns_29_shields_equipped: 84,
     all_23_rings_and_8_spells: 32,
-    siris_12_signature_actions: 12,
+    hero_12_signature_actions: 12,
     bloodline_4_atmospheres: 4,
     master_6_pillar_showcase: 6,
   };
@@ -3215,14 +3215,14 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
   assert.equal(partialGuarded.userData.ibSpineRestTracksAdded, 6, "Expected all 6 omitted spine/neck/head rest tracks restored");
 
   // 2. Verify live `renderer.getActorSpinePostureTelemetry` upright spine lock across Renn + titan_07 + titan_09 + repaired Wreckers!
-  const sirisChecks = [
+  const heroChecks = [
     "assets/models/equipment/siris_arm_01.glb",
     "assets/models/equipment/siris_arm_04.glb",
     "assets/models/equipment/siris_arm_09.glb",
   ];
   const clipsToVerify = ["Idle_Exploration", "Walk_Exploration", "Idle_Store_Portrait", "Idle_Combat"];
 
-  for (const relUrl of sirisChecks) {
+  for (const relUrl of heroChecks) {
     const buf = fs.readFileSync(path.join(WORKSPACE, "public", relUrl)).buffer;
     const asset = await renderer.loadGLBFromArrayBuffer(relUrl, buf);
     const inst = renderer.spawnInstance(asset);

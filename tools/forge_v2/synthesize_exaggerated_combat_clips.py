@@ -327,16 +327,16 @@ def synthesize_exaggerated_v5_clips_for_slug(
     ref_g = pygltflib.GLTF2().load(str(ref_path))
     ref_blob = ref_g.binary_blob()
     V_raw = bc.read_acc(ref_g, ref_blob, ref_g.meshes[0].primitives[0].attributes.POSITION).astype(np.float32)
-    sf_siris = 1.85 / max(0.2, float(V_raw[:, 1].max() - V_raw[:, 1].min()))
+    sf_hero = 1.85 / max(0.2, float(V_raw[:, 1].max() - V_raw[:, 1].min()))
     ref_bind = bc.extract_skeleton_bind_info(ref_g, ref_blob, scale_factor=1.0)
     bc.normalize_spine_bind_pose(ref_bind)
     bc.apply_slug_neural_bone_pivots(slug, ref_bind, scale_factor=1.0)
     n2i = ref_bind["name_to_idx"]
     wbm = ref_bind["world_bind_m"]
     all_bnames = list(n2i.keys())
-    inv_sf = 1.0 / sf_siris
+    inv_sf = 1.0 / sf_hero
     sh_w_185 = (
-        abs(float(wbm[n2i["upperarm_l"], 0, 3] - wbm[n2i["upperarm_r"], 0, 3])) * sf_siris
+        abs(float(wbm[n2i["upperarm_l"], 0, 3] - wbm[n2i["upperarm_r"], 0, 3])) * sf_hero
         if ("upperarm_l" in n2i and "upperarm_r" in n2i)
         else 0.40
     )
@@ -363,7 +363,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
     z_wpn_b = np.cross(x_wpn_b, y_wpn_b)
     z_wpn_b /= max(1e-8, float(np.linalg.norm(z_wpn_b)))
     palm_in_b = -z_wpn_b if float(np.dot(-z_wpn_b, p_pel_b - p_wr_r)) >= 0.0 else z_wpn_b
-    orig_wpn_b = 0.35 * p_wr_r + 0.65 * (0.5 * (p_idx_r + p_pnk_r)) + palm_in_b * 0.025 + y_wpn_b * (0.092 / sf_siris)
+    orig_wpn_b = 0.35 * p_wr_r + 0.65 * (0.5 * (p_idx_r + p_pnk_r)) + palm_in_b * 0.025 + y_wpn_b * (0.092 / sf_hero)
     wm_wpn_b = np.eye(4, dtype=np.float64)
     wm_wpn_b[:3, 0], wm_wpn_b[:3, 1], wm_wpn_b[:3, 2], wm_wpn_b[:3, 3] = x_wpn_b, y_wpn_b, z_wpn_b, orig_wpn_b
     wpn_loc_ref = np.linalg.inv(wbm[n2i["hand_r"]]) @ wm_wpn_b
@@ -381,7 +381,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
     z_off_b = np.cross(x_off_b, y_off_b)
     z_off_b /= np.linalg.norm(z_off_b)
     palm_in_l_b = z_off_b if float(np.dot(z_off_b, p_pel_b - p_wr_l_b)) >= 0.0 else -z_off_b
-    orig_off_b = 0.35 * p_wr_l_b + 0.65 * (0.5 * (p_idx_l_b + p_pnk_l_b)) + palm_in_l_b * 0.025 + y_off_b * (0.092 / sf_siris)
+    orig_off_b = 0.35 * p_wr_l_b + 0.65 * (0.5 * (p_idx_l_b + p_pnk_l_b)) + palm_in_l_b * 0.025 + y_off_b * (0.092 / sf_hero)
     wm_off_b = np.eye(4, dtype=np.float64)
     wm_off_b[:3, 0], wm_off_b[:3, 1], wm_off_b[:3, 2], wm_off_b[:3, 3] = x_off_b, y_off_b, z_off_b, orig_off_b
     off_loc_ref = np.linalg.inv(wbm[n2i["hand_l"]]) @ wm_off_b
@@ -3190,13 +3190,13 @@ def build_all_exaggerated_character_glbs(only_ids: str = "") -> Dict:
         retarget_rot_cache: Dict[Tuple[str, str, str, str], Dict[int, np.ndarray]] = {}
         dilated_tex_cache: Dict[str, Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = {}
 
-        siris_res = []
+        hero_res = []
         for arm in items_catalog.get("armors", []):
             aid = arm["id"]
             if only_set and aid not in only_set:
                 continue
             out_path = WORKSPACE / "public" / arm["modelPath"]
-            cfg = bc.SIRIS_FORGE_MAPPING[aid]
+            cfg = bc.HERO_FORGE_MAPPING[aid]
             info = bc.build_single_forge_character_glb(
                 out_path=out_path,
                 slug=cfg["slug"],
@@ -3213,7 +3213,7 @@ def build_all_exaggerated_character_glbs(only_ids: str = "") -> Dict:
                 dilated_tex_cache=dilated_tex_cache,
             )
             info["id"] = aid
-            siris_res.append(info)
+            hero_res.append(info)
 
         titan_res = []
         for titan in enemies_catalog.get("titans", []):
@@ -3247,7 +3247,7 @@ def build_all_exaggerated_character_glbs(only_ids: str = "") -> Dict:
         return {
             "elapsedSec": round(time.perf_counter() - t0, 2),
             "sharedInfo": shared_info,
-            "sirisBuilt": len(siris_res),
+            "heroBuilt": len(hero_res),
             "titansBuilt": len(titan_res),
         }
     finally:

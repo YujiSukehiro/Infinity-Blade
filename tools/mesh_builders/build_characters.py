@@ -8,7 +8,7 @@ V3.1 Live Browser QA Polish (`#88` Item 2 — Zero Blender CLI, 100% Pure Python
   - `siris_arm_01` (*Original Armor*) built on medieval `ashen_knight` (forged gunmetal-iron + aged bronze,
     zero modern leather jacket!) and `siris_arm_02` (*Bone Armor*) built on `skeletal_warrior` (calcified bone).
   - Position-welded area-weighted smooth vertex normals (`0.1mm` weld tolerance -> zero faceted triangles
-    on Siris/Titan backplates!) + Lengyel/MikkTSpace `TANGENT` (`VEC4`) attributes on every primitive.
+    on Hero/Titan backplates!) + Lengyel/MikkTSpace `TANGENT` (`VEC4`) attributes on every primitive.
   - Rasterized UV-island mask (`2px` interior erosion + white-gutter rejection) + `scipy.ndimage.distance_transform_edt`
     nearest-neighbor gutter dilation across `baseColor`, `ORM`, and `normal` maps -> zero white UV seam fringes!
   - Strict in-place `pelvis` X/Z lock (`x = x0, z = z0`), proud upright `Idle_Store_Portrait` clip embedded in
@@ -2429,10 +2429,10 @@ def apply_slug_neural_bone_pivots(
             b1 = extract_skeleton_bind_info(rg, rb, scale_factor=sf1)
             b1["world_bind_m"][:, 1, 3] += y_sh1
             Jf1, Wf1 = fold_twist_bone_weights(J1, W1, sk1, b1["name_to_idx"])
-            is_siris_slug = slug in ("ashen_knight", "skeletal_warrior", "armored_paladin")
+            is_hero_slug = slug in ("ashen_knight", "skeletal_warrior", "armored_paladin")
             V1 = somax.apply_heroic_anatomical_proportions(
                 V1, Jf1, Wf1, sk1, b1["name_to_idx"], b1["world_bind_m"],
-                is_siris_armor=is_siris_slug, slug=slug,
+                is_hero_armor=is_hero_slug, slug=slug,
             )
             if slug == "salt_encrusted_ghoul" and "pelvis" in b1["name_to_idx"]:
                 # Skip pre-rotated hunch slug in 1x cache; `salt_encrusted_ghoul` upright pass centers spine cleanly
@@ -2441,7 +2441,7 @@ def apply_slug_neural_bone_pivots(
                 normalize_spine_bind_pose(b1)
                 before_wbm = b1["world_bind_m"].copy()
                 somax.apply_tuned_neural_bone_pivots(
-                    V1, Jf1, Wf1, sk1, b1, nodes=None, slug=slug, is_siris_armor=is_siris_slug
+                    V1, Jf1, Wf1, sk1, b1, nodes=None, slug=slug, is_hero_armor=is_hero_slug
                 )
                 deltas_1x: Dict[str, np.ndarray] = {}
                 for bnm, ni in b1["name_to_idx"].items():
@@ -3872,7 +3872,7 @@ def fold_twist_bone_weights(
     return J_out.astype(np.uint8), W_out.astype(np.float32)
 
 
-def strip_siris_head_and_weld_neck_plug(
+def strip_hero_head_and_weld_neck_plug(
     V: np.ndarray,
     UV: np.ndarray,
     J: np.ndarray,
@@ -4139,7 +4139,7 @@ def inject_calibrated_sockets(
     rig_class: str,
     mesh_ymax: float,
     ref_sns_carry: Dict,
-    is_siris_armor: bool = False,
+    is_hero_armor: bool = False,
     vambrace_dorsal_r: Optional[float] = None,
     orig_head_p: Optional[np.ndarray] = None,
     orig_neck_p: Optional[np.ndarray] = None,
@@ -4270,8 +4270,8 @@ def inject_calibrated_sockets(
         x_shd /= max(1e-8, float(np.linalg.norm(x_shd)))
 
         # Flush vambrace enarme strap contact (`#114` Bug 3) + >= 0.205m shoulder clearance across all 37 GLBs!
-        along_dist = max(0.90 * fa_len, 0.294) if is_siris_armor else max(0.94 * fa_len, 0.322)
-        dorsal_off = (vambrace_dorsal_r + 0.002) if is_siris_armor and vambrace_dorsal_r is not None else max((vambrace_dorsal_r or 0.076 * scale_factor) + 0.004, 0.088)
+        along_dist = max(0.90 * fa_len, 0.294) if is_hero_armor else max(0.94 * fa_len, 0.322)
+        dorsal_off = (vambrace_dorsal_r + 0.002) if is_hero_armor and vambrace_dorsal_r is not None else max((vambrace_dorsal_r or 0.076 * scale_factor) + 0.004, 0.088)
         p_shd = p_el + forearm_axis * along_dist + z_shd * dorsal_off
 
         wm_shd = np.eye(4, dtype=np.float64)
@@ -4281,14 +4281,14 @@ def inject_calibrated_sockets(
     # 4. `HeadMount` (child of `head`, dot-free!) — flush gorget collar seating on Renn headless armors (`#114` Bug 1)!
     if "head" in n2i:
         hd_i = n2i["head"]
-        p_hd = orig_head_p.copy() if (is_siris_armor and orig_head_p is not None) else wbm[hd_i, :3, 3].copy()
+        p_hd = orig_head_p.copy() if (is_hero_armor and orig_head_p is not None) else wbm[hd_i, :3, 3].copy()
         p_nk = (
             orig_neck_p.copy()
-            if (is_siris_armor and orig_neck_p is not None)
+            if (is_hero_armor and orig_neck_p is not None)
             else (wbm[n2i["neck_01"], :3, 3].copy() if "neck_01" in n2i else (p_hd - np.array([0.0, 0.10 * scale_factor, 0.0])))
         )
         wm_hd = np.eye(4, dtype=np.float64)
-        if is_siris_armor:
+        if is_hero_armor:
             # Seats `hlm_*.glb` base rim (`y = +0.002`) 5–8mm down inside the `1.545m` gorget collar!
             wm_hd[:3, 3] = [float(0.5 * (p_nk[0] + p_hd[0])), float(p_nk[1] + 0.004 * scale_factor), float(0.5 * (p_nk[2] + p_hd[2]) + 0.014 * scale_factor)]
         else:
@@ -5072,14 +5072,14 @@ def synthesize_v5_diegetic_clips_for_slug(
     ref_g = pygltflib.GLTF2().load(str(ref_path))
     ref_blob = ref_g.binary_blob()
     V_raw = read_acc(ref_g, ref_blob, ref_g.meshes[0].primitives[0].attributes.POSITION).astype(np.float32)
-    sf_siris = 1.85 / max(0.2, float(V_raw[:, 1].max() - V_raw[:, 1].min()))
+    sf_hero = 1.85 / max(0.2, float(V_raw[:, 1].max() - V_raw[:, 1].min()))
     ref_bind = extract_skeleton_bind_info(ref_g, ref_blob, scale_factor=1.0)
     normalize_spine_bind_pose(ref_bind)
     apply_slug_neural_bone_pivots(slug, ref_bind, scale_factor=1.0)
     n2i = ref_bind["name_to_idx"]
     wbm = ref_bind["world_bind_m"]
     all_bnames = list(n2i.keys())
-    inv_sf_b = 1.0 / sf_siris
+    inv_sf_b = 1.0 / sf_hero
 
     # Exact `WeaponMountR` local matrix in 1.0-scale `slug` coordinates (matching `inject_calibrated_sockets`!)
     p_wr_r = wbm[n2i["hand_r"], :3, 3]
@@ -5096,7 +5096,7 @@ def synthesize_v5_diegetic_clips_for_slug(
     z_wpn_b = np.cross(x_wpn_b, y_wpn_b)
     z_wpn_b /= max(1e-8, float(np.linalg.norm(z_wpn_b)))
     palm_in_b = -z_wpn_b if float(np.dot(-z_wpn_b, p_pel_b - p_wr_r)) >= 0.0 else z_wpn_b
-    orig_wpn_b = 0.35 * p_wr_r + 0.65 * (0.5 * (p_idx_r + p_pnk_r)) + palm_in_b * 0.025 + y_wpn_b * (0.092 / sf_siris)
+    orig_wpn_b = 0.35 * p_wr_r + 0.65 * (0.5 * (p_idx_r + p_pnk_r)) + palm_in_b * 0.025 + y_wpn_b * (0.092 / sf_hero)
     wm_wpn_b = np.eye(4, dtype=np.float64)
     wm_wpn_b[:3, 0], wm_wpn_b[:3, 1], wm_wpn_b[:3, 2], wm_wpn_b[:3, 3] = x_wpn_b, y_wpn_b, z_wpn_b, orig_wpn_b
     wpn_loc_ref = np.linalg.inv(wbm[n2i["hand_r"]]) @ wm_wpn_b
@@ -5115,7 +5115,7 @@ def synthesize_v5_diegetic_clips_for_slug(
     z_off_b = np.cross(x_off_b, y_off_b)
     z_off_b /= np.linalg.norm(z_off_b)
     palm_in_l_b = z_off_b if float(np.dot(z_off_b, p_pel_b - p_wr_l_b)) >= 0.0 else -z_off_b
-    orig_off_b = 0.35 * p_wr_l_b + 0.65 * (0.5 * (p_idx_l_b + p_pnk_l_b)) + palm_in_l_b * 0.025 + y_off_b * (0.092 / sf_siris)
+    orig_off_b = 0.35 * p_wr_l_b + 0.65 * (0.5 * (p_idx_l_b + p_pnk_l_b)) + palm_in_l_b * 0.025 + y_off_b * (0.092 / sf_hero)
     wm_off_b = np.eye(4, dtype=np.float64)
     wm_off_b[:3, 0], wm_off_b[:3, 1], wm_off_b[:3, 2], wm_off_b[:3, 3] = x_off_b, y_off_b, z_off_b, orig_off_b
     off_loc_ref = np.linalg.inv(wbm[n2i["hand_l"]]) @ wm_off_b
@@ -5406,7 +5406,7 @@ def synthesize_v5_diegetic_clips_for_slug(
     # Base anchor poses (`Idle_Exploration` = natural contrapposto human stance, `Idle_Combat` = bladed HEMA sword-and-shield guard!)
     dR_exp0, dp_exp0 = pose_from_clip("idle_relaxed", 0.0)
     dR_cmb_raw, _ = pose_from_clip("sns_carry", 0.0)
-    inv_sf = 1.0 / sf_siris
+    inv_sf = 1.0 / sf_hero
 
     fk_exp0_raw = eval_fk_positions(dR_exp0, dp_exp0)
     p_ank_l_exp = fk_exp0_raw[n2i["foot_l"]].copy()
@@ -8162,12 +8162,12 @@ def synthesize_v5_diegetic_clips(shared_cache: Dict[str, Dict]) -> None:
     shared_cache.update(pal_clips)
     if "v5_block_idle" in pal_clips:
         shared_cache["guard_loop"] = pal_clips["v5_block_idle"]
-    for siris_slug in ("armored_paladin", "ashen_knight"):
-        sc_map = pal_clips if siris_slug == "armored_paladin" else synthesize_v5_diegetic_clips_for_slug(
-            siris_slug, shared_cache, include_dual_clips=True, include_mech_clips=True
+    for hero_slug in ("armored_paladin", "ashen_knight"):
+        sc_map = pal_clips if hero_slug == "armored_paladin" else synthesize_v5_diegetic_clips_for_slug(
+            hero_slug, shared_cache, include_dual_clips=True, include_mech_clips=True
         )
         for k, v in sc_map.items():
-            shared_cache[f"v5_slug::{siris_slug}::{k}"] = v
+            shared_cache[f"v5_slug::{hero_slug}::{k}"] = v
     titan_slugs = sorted({cfg["slug"] for cfg in TITAN_FORGE_MAPPING.values()} - {"armored_paladin", "ashen_knight"})
     for t_slug in titan_slugs:
         full_map = synthesize_v5_diegetic_clips_for_slug(
@@ -8373,7 +8373,7 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
 # V3.1 Character Archetype & Material Grading Tables (`#88` Item 2A)
 # ==============================================================================
 
-SIRIS_FORGE_MAPPING: Dict[str, Dict] = {
+HERO_FORGE_MAPPING: Dict[str, Dict] = {
     "arm_01": dict(
         slug="ashen_knight", tint="#B89258", strength=0.38, desat=0.12, ceramic=False,
         two_tone_spec=dict(
@@ -8551,10 +8551,10 @@ def build_single_forge_character_glb(
     if not hasattr(build_single_forge_character_glb, "_somax_adapter"):
         build_single_forge_character_glb._somax_adapter = SOMAXAutoRigAdapter()
 
-    is_siris_armor = (titan_id is None)
+    is_hero_armor = (titan_id is None)
     V = build_single_forge_character_glb._somax_adapter.apply_heroic_anatomical_proportions(
         V, J, W, sk_joints, dst_bind["name_to_idx"], dst_bind["world_bind_m"],
-        is_siris_armor=is_siris_armor, slug=slug,
+        is_hero_armor=is_hero_armor, slug=slug,
     )
 
     n2i_b = dst_bind["name_to_idx"]
@@ -8598,9 +8598,9 @@ def build_single_forge_character_glb(
             dst_bind["world_bind_m"][ni, 1, 3] += y_fix_w
 
     # Preserve exact `siris_arm_01..09` `HeadMount` world collar coordinates (`0.000mm` shift across 369 helm pairings!)
-    siris_orig_head_p = dst_bind["world_bind_m"][n2i_b["head"], :3, 3].copy() if (is_siris_armor and "head" in n2i_b) else None
-    siris_orig_neck_p = dst_bind["world_bind_m"][n2i_b["neck_01"], :3, 3].copy() if (is_siris_armor and "neck_01" in n2i_b) else None
-    siris_orig_sp3_p = dst_bind["world_bind_m"][n2i_b["spine_03"], :3, 3].copy() if (is_siris_armor and "spine_03" in n2i_b) else None
+    hero_orig_head_p = dst_bind["world_bind_m"][n2i_b["head"], :3, 3].copy() if (is_hero_armor and "head" in n2i_b) else None
+    hero_orig_neck_p = dst_bind["world_bind_m"][n2i_b["neck_01"], :3, 3].copy() if (is_hero_armor and "neck_01" in n2i_b) else None
+    hero_orig_sp3_p = dst_bind["world_bind_m"][n2i_b["spine_03"], :3, 3].copy() if (is_hero_armor and "spine_03" in n2i_b) else None
 
     # Normalize bind skeleton to strict vertical Y-monotonicity, collinear sagittal spine & neural medial pivots!
     normalize_spine_bind_pose(dst_bind, nodes)
@@ -8611,7 +8611,7 @@ def build_single_forge_character_glb(
     N_pre_skin, _ = compute_welded_smooth_normals_and_tangents(V, UV, F)
     J, W = build_single_forge_character_glb._somax_adapter.predict_tuned_armored_skin_weights(
         V, F, J, W, sk_joints, dst_bind["name_to_idx"], dst_bind["world_bind_m"],
-        UV=UV, mr_map_u8=mr_dil, N_smooth=N_pre_skin, slug=slug, is_siris_armor=is_siris_armor,
+        UV=UV, mr_map_u8=mr_dil, N_smooth=N_pre_skin, slug=slug, is_hero_armor=is_hero_armor,
     )
 
     # Measure outer dorsal forearm vambrace radius directly from `lowerarm_l` mesh vertices around the centered pivot!
@@ -8628,9 +8628,9 @@ def build_single_forge_character_glb(
             vambrace_r = float(np.clip(np.percentile(rad_v, 88), 0.050 * sf, 0.088 * sf))
 
     full_body_ymax = float(V[:, 1].max())
-    if is_siris_armor:
+    if is_hero_armor:
         # Per `#114` Bug 1: Strip baked `TRELLIS.2` head/helmet above gorget collar & weld dark-maille neck plug!
-        V, UV, J, W, F = strip_siris_head_and_weld_neck_plug(V, UV, J, W, F, sk_joints, dst_bind, sf)
+        V, UV, J, W, F = strip_hero_head_and_weld_neck_plug(V, UV, J, W, F, sk_joints, dst_bind, sf)
         # Subdivide any oversized internal cavity baffle edges (`> 0.295m` rest length) so no triangle exceeds `0.320m`!
         tris_s = F.reshape((-1, 3)).tolist()
         v_list = V.tolist()
@@ -8750,7 +8750,7 @@ def build_single_forge_character_glb(
     boss_swatch_block_rc: Optional[Tuple[int, int]] = None
 
     uv_occ_kits = uv_inside.copy()
-    if is_siris_armor or is_paladin_slug:
+    if is_hero_armor or is_paladin_slug:
         uv_occ_kits[964:1024, 20:88] = True  # Protect chainmail swatch on `armored_paladin` / Renn!
 
     extra_kits: List[Dict] = []
@@ -8805,7 +8805,7 @@ def build_single_forge_character_glb(
             F = np.concatenate([F, kit["F"] + np.uint32(v_off)], axis=0)
 
     # Cycle 39 Anti-Bobblehead Post-Kit Cap (`helm_width / shoulder_width <= 0.425 <= 0.44` across all 37 GLBs!):
-    if not is_siris_armor:
+    if not is_hero_armor:
         V_capped = build_single_forge_character_glb._somax_adapter.enforce_post_kit_helm_to_shoulder_cap(
             V, J, W, sk_joints, dst_bind["name_to_idx"], max_ratio=0.425
         )
@@ -8826,10 +8826,10 @@ def build_single_forge_character_glb(
         rig_class,
         full_body_ymax,
         shared_cache["sns_carry"],
-        is_siris_armor=is_siris_armor,
+        is_hero_armor=is_hero_armor,
         vambrace_dorsal_r=vambrace_r,
-        orig_head_p=siris_orig_head_p,
-        orig_neck_p=siris_orig_neck_p,
+        orig_head_p=hero_orig_head_p,
+        orig_neck_p=hero_orig_neck_p,
     )
 
     mesh_trim_uv: Optional[np.ndarray] = None
@@ -8942,7 +8942,7 @@ def build_single_forge_character_glb(
         stamp_darkmech_swatches=is_darkmech,
         stamp_raidriar_swatches=is_raidriar,
         custom_boss_swatch=custom_boss_swatch,
-        stamp_dark_maille_swatch=(is_siris_armor or is_paladin_slug),
+        stamp_dark_maille_swatch=(is_hero_armor or is_paladin_slug),
         swatch_64_rc=swatch_64_rc,
         boss_swatch_block_rc=boss_swatch_block_rc,
     )
@@ -9031,7 +9031,7 @@ def build_single_forge_character_glb(
         synthesize_bespoke_character_clips,
     )
 
-    char_id = titan_id if titan_id is not None else out_path.stem.replace("siris_", "")
+    char_id = titan_id if titan_id is not None else out_path.stem.replace("hero_", "")
     dst_bind["_servo_chassis_lock"] = (char_id == "titan_28")
 
     slug_prefix = f"v5_slug::{slug}::"
@@ -9290,7 +9290,7 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         "Combo_Finish_Ultra",
         "Super_Strike",
     )
-    v5_siris_checks = (
+    v5_hero_checks = (
         ("Draw_Unsheathe", 0.34),
         ("Draw_Unsheathe", 0.55),
         ("Draw_Unsheathe", 0.85),
@@ -9359,8 +9359,8 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
                 tw_sum = float(np.sum(w_arr * (j_arr == slot_i)))
                 assert tw_sum < 1e-6, f"{gp.name} still has weight {tw_sum} on twist bone {nm}!"
 
-        is_siris = gp.name.startswith("siris_arm_")
-        if is_siris:
+        is_hero = gp.name.startswith("siris_arm_")
+        if is_hero:
             pos0 = rgp.read_accessor(sc.gltf, sc.blob, prim0.attributes.POSITION).astype(np.float32)
             assert float(pos0[:, 1].max()) < 1.62, f"{gp.name} still has unstripped baked head mesh (ymax={pos0[:,1].max():.3f}m)!"
 
@@ -9378,8 +9378,8 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
             dur = anim_durs.get(ac, 1.0)
             for fr in (0.0, 0.35, 0.65, 0.90):
                 checks.append((ac, fr * dur))
-        if is_siris:
-            checks.extend(v5_siris_checks)
+        if is_hero:
+            checks.extend(v5_hero_checks)
 
         for anim_name, t_sec in checks:
             wm = sc.evaluate_world_nodes(anim_name, t_sec)
@@ -9391,7 +9391,7 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
                 bp = m_wpn[:3, 3] + m_wpn[:3, 1] * by
                 d_arm = min(float(np.linalg.norm(bp - p_lar)), float(np.linalg.norm(bp - p_uar)))
                 min_blade_dist = min(min_blade_dist, d_arm)
-                if is_siris:
+                if is_hero:
                     assert d_arm > 0.145, f"{gp.name} {anim_name}@{t_sec:.2f}s (by={by}): sword too close to arm ({d_arm:.3f}m <= 0.145m)"
 
             d_shd = float(np.linalg.norm(m_shd[:3, 3] - wm[ua_l][:3, 3]))
@@ -9405,7 +9405,7 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
                 min_shd_dot = min(min_shd_dot, dot_o)
                 assert dot_o > 0.52, f"{gp.name} {anim_name}@{t_sec:.2f}s: ShieldMountL z_shd not outward ({dot_o:.3f} <= 0.52)"
 
-            if is_siris and ((anim_name == "Draw_Unsheathe" and abs(t_sec - 0.34) < 1e-3) or (anim_name == "Sheathe_Stow" and abs(t_sec - 0.55) < 1e-3)):
+            if is_hero and ((anim_name == "Draw_Unsheathe" and abs(t_sec - 0.34) < 1e-3) or (anim_name == "Sheathe_Stow" and abs(t_sec - 0.55) < 1e-3)):
                 m_stow = wm[ch_i] @ stow_wpn_loc
                 err = float(np.linalg.norm(m_wpn[:3, 3] - m_stow[:3, 3]))
                 max_transfer_err = max(max_transfer_err, err)
@@ -9458,9 +9458,9 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
 
     # Load `siris_arm_01` (Starter Loadout `hlm_01 + shd_01 + wpn_01` matching `final_step_419.png`!)
     # AND `siris_arm_06` (Hero Loadout `hlm_08 + shd_17 + wpn_43` Dead Reckoning!)
-    siris_a01_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_01.glb")
-    siris_pal_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_06.glb")
-    siris_knt_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_04.glb")
+    hero_a01_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_01.glb")
+    hero_pal_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_06.glb")
+    hero_knt_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_04.glb")
     troll_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_22.glb")
     hlm_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "hlm_08.glb")
     shd_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "shd_17.glb")
@@ -9496,7 +9496,7 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
             assert float(p_fl[1]) < 0.19 and float(p_fr[1]) < 0.19, (
                 f"siris_arm_{idx_a:02d} {fin_anim}@{fin_t}s curled mid-air foot: foot_l={p_fl}, foot_r={p_fr}"
             )
-    print("[build_characters Iter02] ALL 9 SIRIS ARMORS PASSED STORE SHIELD +Z (>0.78) & SPLIT-STANCE FOOTWORK (+0.42m / -0.36m) GATES!")
+    print("[build_characters Iter02] ALL 9 HERO ARMORS PASSED STORE SHIELD +Z (>0.78) & SPLIT-STANCE FOOTWORK (+0.42m / -0.36m) GATES!")
 
     # Cycle 03 `#167` Strict Assertions:
     # 1) `titan_22.glb` (`RIG_D_GIANT`) `Giant_Overhead_Smash` exhibits >=18cm knee coil anticipation AND an exact
@@ -9527,8 +9527,8 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         f"dual_span_R={span_wr:.3f}m, dual_span_L={span_ol:.3f}m"
     )
 
-    siris_a02_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_02.glb")
-    siris_a08_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_08.glb")
+    hero_a02_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_02.glb")
+    hero_a08_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_08.glb")
     hlm02_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "hlm_02.glb").collect_posed_drawcalls(None, 0.0)
     shd02_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "shd_02.glb").collect_posed_drawcalls(None, 0.0)
     wpn04_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "wpn_04.glb").collect_posed_drawcalls(None, 0.0)
@@ -9642,7 +9642,7 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         fmax_t = np.array([rad_xz, h_max, rad_xz * 0.90], dtype=np.float32)
         return rgp.render_single_view(all_t, fmin_t, fmax_t, 512, 512, yaw_deg=yaw, pitch_deg=pitch, zoom=zoom, ssaa=2)
 
-    a08_dcs, _, _ = siris_a08_sc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
+    a08_dcs, _, _ = hero_a08_sc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
     i4_p1 = rgp.render_single_view(
         a08_dcs,
         np.array([-0.26, 0.56, -0.20], dtype=np.float32),
@@ -9657,7 +9657,7 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     print(f"[build_characters Iter04] PASSED OMEGA TABARD SLIT GATE (0 dark px, min_center_lum={tab_center_lum.min():.1f}) & BOSS SIGNATURE GATES!")
 
     i4_p2 = render_equipped_panel(
-        siris_a08_sc, "Idle_Store_Portrait", 0.0, yaw=12.0, pitch=6.0, zoom=1.12,
+        hero_a08_sc, "Idle_Store_Portrait", 0.0, yaw=12.0, pitch=6.0, zoom=1.12,
         portrait_closeup=False, custom_gear=(hlm30_dcs, shd28_dcs, wpn28_dcs)
     )
     i4_p3 = render_titan_wpn_shd_panel(raidriar_sc, "Keeper_Helio_Tempest", 0.82, yaw=24.0, pitch=10.0, zoom=1.06, w_dcs=wpn_dcs, s_dcs=shd_dcs, h_max=2.55)
@@ -9696,11 +9696,11 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     # 5. `titan_21` Dual-Blade `Dual_Cross_Scissor` @ t=0.34s (Twin Overhead X-Cross: WeaponMountR + OffhandMountL!)
     # 6. `titan_21` Dual-Blade `Dual_Cross_Scissor` @ t=0.62s (Opposing Twin X-Scissor Shear & Crouch Lunge!))
     i3_p1 = render_equipped_panel(
-        siris_a02_sc, "Idle_Store_Portrait", 0.0, yaw=18.0, pitch=6.0, zoom=1.12,
+        hero_a02_sc, "Idle_Store_Portrait", 0.0, yaw=18.0, pitch=6.0, zoom=1.12,
         portrait_closeup=False, custom_gear=(hlm02_dcs, shd02_dcs, wpn04_dcs)
     )
     i3_p2 = render_equipped_panel(
-        siris_a08_sc, "Idle_Store_Portrait", 0.0, yaw=14.0, pitch=6.0, zoom=1.12,
+        hero_a08_sc, "Idle_Store_Portrait", 0.0, yaw=14.0, pitch=6.0, zoom=1.12,
         portrait_closeup=False, custom_gear=(hlm16_dcs, shd_dcs, wpn_dcs)
     )
     i3_p3 = render_equipped_panel(
@@ -9749,11 +9749,11 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     # 4. `Combo_Finish_Huge` OTS `gold_01` View (0.78m Split Stance & Wide Cleave)
     # 5. `Combo_Finish_Ultra` Crater Landing Side View (+0.44m / -0.36m Planted Split Stance!)
     # 6. `Death_Collapse` Stage 2 Knee-Drop (`t=1.00s` on `titan_22` Troll -> Weighty Multi-Stage Collapse!))
-    i2_p1 = render_equipped_panel(siris_a01_sc, "Idle_Store_Portrait", 0.0, yaw=22.0, pitch=5.0, zoom=1.18, portrait_closeup=True, starter_gear=True)
-    i2_p2 = render_equipped_panel(siris_pal_sc, "Idle_Store_Portrait", 0.0, yaw=22.0, pitch=5.0, zoom=1.18, portrait_closeup=True)
-    i2_p3 = render_equipped_panel(siris_pal_sc, "Combo_Finish_Huge", 0.58, yaw=76.0, pitch=10.0, zoom=1.12, wide_action=True)
-    i2_p4 = render_equipped_panel(siris_a01_sc, "Combo_Finish_Huge", 0.58, yaw=158.0, pitch=12.0, zoom=1.12, wide_action=True)
-    i2_p5 = render_equipped_panel(siris_pal_sc, "Combo_Finish_Ultra", 0.86, yaw=76.0, pitch=10.0, zoom=1.12, wide_action=True)
+    i2_p1 = render_equipped_panel(hero_a01_sc, "Idle_Store_Portrait", 0.0, yaw=22.0, pitch=5.0, zoom=1.18, portrait_closeup=True, starter_gear=True)
+    i2_p2 = render_equipped_panel(hero_pal_sc, "Idle_Store_Portrait", 0.0, yaw=22.0, pitch=5.0, zoom=1.18, portrait_closeup=True)
+    i2_p3 = render_equipped_panel(hero_pal_sc, "Combo_Finish_Huge", 0.58, yaw=76.0, pitch=10.0, zoom=1.12, wide_action=True)
+    i2_p4 = render_equipped_panel(hero_a01_sc, "Combo_Finish_Huge", 0.58, yaw=158.0, pitch=12.0, zoom=1.12, wide_action=True)
+    i2_p5 = render_equipped_panel(hero_pal_sc, "Combo_Finish_Ultra", 0.86, yaw=76.0, pitch=10.0, zoom=1.12, wide_action=True)
     i2_p6 = render_equipped_panel(troll_sc, "Death_Collapse", 1.02, yaw=28.0, pitch=12.0, zoom=0.90, with_gear=False)
     grid_i2 = np.concatenate([
         np.concatenate([i2_p1, i2_p2, i2_p3], axis=1),
@@ -9780,15 +9780,15 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
 
     # Also keep `iter01_store_portrait.png` & `iter01_combat_finisher_sheet.png` updated
     gold03_panel = fit_ref_plate(WORKSPACE / "docs" / "reference_standards" / "gold_03_modular_armor_socket_craft.jpg")
-    sp_pal = render_equipped_panel(siris_pal_sc, "Idle_Store_Portrait", 0.0, yaw=22.0, pitch=6.0, zoom=1.18, portrait_closeup=True)
-    sp_full = render_equipped_panel(siris_pal_sc, "Idle_Store_Portrait", 1.20, yaw=22.0, pitch=8.0, zoom=1.08, portrait_closeup=False)
+    sp_pal = render_equipped_panel(hero_pal_sc, "Idle_Store_Portrait", 0.0, yaw=22.0, pitch=6.0, zoom=1.18, portrait_closeup=True)
+    sp_full = render_equipped_panel(hero_pal_sc, "Idle_Store_Portrait", 1.20, yaw=22.0, pitch=8.0, zoom=1.08, portrait_closeup=False)
     pil_sp = Image.fromarray(np.concatenate([np.concatenate([gold03_panel, i2_p1], axis=1), np.concatenate([sp_pal, sp_full], axis=1)], axis=0))
     sp_out = WORKSPACE / "build" / "previews" / "iter01_store_portrait.png"
     pil_sp.save(sp_out, format="PNG")
 
     gold01_panel = fit_ref_plate(WORKSPACE / "docs" / "reference_standards" / "gold_01_combat_finisher_flourish.jpg")
-    cf_mega_spin = render_equipped_panel(siris_pal_sc, "Combo_Finish_Mega", 0.52, yaw=28.0, pitch=12.0, zoom=1.10, wide_action=True)
-    cf_ultra_air = render_equipped_panel(siris_pal_sc, "Combo_Finish_Ultra", 0.60, yaw=32.0, pitch=10.0, zoom=1.08, wide_action=True)
+    cf_mega_spin = render_equipped_panel(hero_pal_sc, "Combo_Finish_Mega", 0.52, yaw=28.0, pitch=12.0, zoom=1.10, wide_action=True)
+    cf_ultra_air = render_equipped_panel(hero_pal_sc, "Combo_Finish_Ultra", 0.60, yaw=32.0, pitch=10.0, zoom=1.08, wide_action=True)
     pil_cf = Image.fromarray(np.concatenate([
         np.concatenate([gold01_panel, i2_p4, i2_p3], axis=1),
         np.concatenate([cf_mega_spin, cf_ultra_air, i2_p5], axis=1),

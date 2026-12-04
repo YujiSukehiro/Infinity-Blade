@@ -570,7 +570,7 @@ def curate_clean_voice_references() -> List[str]:
     voices_root = WORKSPACE_ROOT / "assets_src/voices"
     cached = discover_cached_reference_paths()
     role_map = [
-        ("siris", "blaidd", 0.0, 5.8),
+        ("hero", "blaidd", 0.0, 5.8),
         ("raidriar", "death", 0.0, 7.0),
         ("titan", "blaidd", 0.0, 5.8),
         ("father", "morgan_freeman", 0.0, 8.0),

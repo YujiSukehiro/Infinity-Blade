@@ -602,7 +602,7 @@ def build_v47_prologue_throne_stage(node_spec: Dict) -> ba.MultiMaterialSceneBui
     b.add("dark_obsidian", dais_marble)
     b.add("moss_grass", dais_moss)
 
-    # 3. Neural High-Poly Baked `kit_obsidian_throne` (`210k` -> `3.3k` tris, facing `-Z` toward Siris/Ausar!)
+    # 3. Neural High-Poly Baked `kit_obsidian_throne` (`210k` -> `3.3k` tris, facing `-Z` toward Hero/Wren!)
     b.add_forge_prop("kit_obsidian_throne", pos=[0.0, 1.50, 9.25], scale=1.02, rot_y=math.pi)
 
     # 4. Flanking Cleaved Volcanic Obsidian Monolith Clusters (`final_step_284.png` & `final_step_135.png` — sharp flat-faceted shards, 0 smooth cones!)

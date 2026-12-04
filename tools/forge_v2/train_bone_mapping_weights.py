@@ -13,7 +13,7 @@ Loads cached PyTorch foundation rigging & pose-corrective checkpoints from Huggi
 
 Runs genuine `torch.optim.AdamW` + CosineAnnealingLR gradient descent on Apple Metal (`mps` when
 available, multi-core `cpu` fallback) across all 22 character mesh topologies spanning all `37`
-Ebbsworn Siris (`siris_arm_01..09`) & Titan (`titan_01..28`) 3D characters under Cycle 42's
+Ebbsworn Hero (`siris_arm_01..09`) & Titan (`titan_01..28`) 3D characters under Cycle 42's
 extreme *Elden Ring* (`150°` coil) & *Lost Ark* (`3.3m` whip, `+0.43m -> -0.34m` skybreaker,
 `±0.54m` low dodge, heavy block) poses:
   - **Stage 1 (Bone-Mapping Pivot LoRA + Medial Projection Head — 120 AdamW epochs)**:
@@ -297,7 +297,7 @@ def extract_dataset_and_neural_latents(
     slug_to_actor_glbs: Dict[str, List[Tuple[str, Path, bool, float]]] = {}
     for arm in items_cat["armors"]:
         aid = arm["id"]
-        slug = bc.SIRIS_FORGE_MAPPING[aid]["slug"]
+        slug = bc.HERO_FORGE_MAPPING[aid]["slug"]
         slug_to_actor_glbs.setdefault(slug, []).append(
             (f"siris_{aid}", WORKSPACE / "public" / arm["modelPath"], True, 1.85)
         )
@@ -338,7 +338,7 @@ def extract_dataset_and_neural_latents(
         W0 = bc.read_acc(raw_g, raw_blob, prim.attributes.WEIGHTS_0).astype(np.float32)
         F0 = bc.read_acc(raw_g, raw_blob, prim.indices).astype(np.uint32)
 
-        actor_id, actor_glb_path, is_siris_rep, target_h = slug_to_actor_glbs[slug][0]
+        actor_id, actor_glb_path, is_hero_rep, target_h = slug_to_actor_glbs[slug][0]
         sf = target_h / max(0.2, float(V0[:, 1].max() - V0[:, 1].min()))
         V = V0 * sf
         y_shift = -float(V[:, 1].min())
@@ -350,7 +350,7 @@ def extract_dataset_and_neural_latents(
         J_fold, W_fold = bc.fold_twist_bone_weights(J0, W0, sk_joints, bind["name_to_idx"])
         V = somax_prop.apply_heroic_anatomical_proportions(
             V, J_fold, W_fold, sk_joints, bind["name_to_idx"], bind["world_bind_m"],
-            is_siris_armor=is_siris_rep, slug=slug,
+            is_hero_armor=is_hero_rep, slug=slug,
         )
         bc.normalize_spine_bind_pose(bind)
         N_sm, _ = bc.compute_welded_smooth_normals_and_tangents(V, UV0, F0)

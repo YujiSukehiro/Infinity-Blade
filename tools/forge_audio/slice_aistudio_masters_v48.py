@@ -107,8 +107,8 @@ MASTER_SPECS: List[Dict[str, Any]] = [
         ],
     },
     {
-        "masterFile": "ausar_prologue_2lines_master.wav",
-        "speaker": "AUSAR",
+        "masterFile": "wren_prologue_2lines_master.wav",
+        "speaker": "WREN",
         "segments": [
             {
                 "id": "intro_1a",
@@ -164,8 +164,8 @@ MASTER_SPECS: List[Dict[str, Any]] = [
         ],
     },
     {
-        "masterFile": "siris_campaign_all_master.wav",
-        "speaker": "SIRIS",
+        "masterFile": "hero_campaign_all_master.wav",
+        "speaker": "HERO",
         "segments": [
             {
                 "id": "vo_03_renn_two_hundred_twelve",
@@ -407,8 +407,8 @@ MASTER_SPECS: List[Dict[str, Any]] = [
         ],
     },
     {
-        "masterFile": "siris_combat_vox_master.wav",
-        "speaker": "SIRIS",
+        "masterFile": "hero_combat_vox_master.wav",
+        "speaker": "HERO",
         "segments": [
             {
                 "id": "vox_siris_atk_01",

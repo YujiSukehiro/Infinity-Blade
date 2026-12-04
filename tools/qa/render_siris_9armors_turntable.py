@@ -12,7 +12,7 @@ and Magic Ring (`ring_01_r` finger attachment + high-res corner studio inset) ac
            Backplate Spine Articulation, and Concave `-Z` Shield Interior Straps & Battens)
 
 Outputs:
-  - `build/previews/iter09_siris_9armors_turntable.png` (`1536 x 4608`, 9 rows x 3 cols of `512 x 512` @ `2x SSAA`)
+  - `build/previews/iter09_hero_9armors_turntable.png` (`1536 x 4608`, 9 rows x 3 cols of `512 x 512` @ `2x SSAA`)
   - `build/audits/iter_09_siris_9armors_turntable_report.json`
 """
 from __future__ import annotations
@@ -34,9 +34,9 @@ sys.path.insert(0, str(WORKSPACE / "tools"))
 import render_glb_preview as rprev
 
 EQUIP_DIR = WORKSPACE / "public" / "assets" / "models" / "equipment"
-PREVIEW_OUT = WORKSPACE / "build" / "previews" / "iter09_siris_9armors_turntable.png"
-PREVIEW_ITER15_OUT = WORKSPACE / "build" / "previews" / "iter15_siris_9armors_turntable.png"
-PREVIEW_ITER17_OUT = WORKSPACE / "build" / "previews" / "iter17_siris_9armors_turntable.png"
+PREVIEW_OUT = WORKSPACE / "build" / "previews" / "iter09_hero_9armors_turntable.png"
+PREVIEW_ITER15_OUT = WORKSPACE / "build" / "previews" / "iter15_hero_9armors_turntable.png"
+PREVIEW_ITER17_OUT = WORKSPACE / "build" / "previews" / "iter17_hero_9armors_turntable.png"
 REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_09_siris_9armors_turntable_report.json"
 
 # Canonical 9-Panoply Ebbsworn Progression Sets (Armor, Set Title, Helm, Weapon, Shield, Ring)
@@ -324,10 +324,10 @@ def main() -> None:
     REPORT_OUT.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     print(
-        f"[render_siris_9armors_turntable] Rendered {len(panoply_reports) * 3}/27 cells (9 canonical sets x Front/Hero/Rear) "
+        f"[render_hero_9armors_turntable] Rendered {len(panoply_reports) * 3}/27 cells (9 canonical sets x Front/Hero/Rear) "
         f"in {report['elapsedSec']}s | Failures={len(failures)}"
     )
-    print(f"[render_siris_9armors_turntable] 9x3 Turntable Sheet -> {PREVIEW_OUT}")
+    print(f"[render_hero_9armors_turntable] 9x3 Turntable Sheet -> {PREVIEW_OUT}")
     if failures:
         for fmsg in failures:
             print("  FAIL:", fmsg)

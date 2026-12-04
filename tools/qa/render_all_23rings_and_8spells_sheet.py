@@ -315,7 +315,7 @@ def build_3d_spell_construct_dcs(spec: dict, cast_hand_pos: np.ndarray) -> tuple
     pri_parts.append(glyph_halo)
 
     # Target locus positioned tightly beside Renn for dramatic 1-frame 3D duel composition
-    siris_center = np.array([0.0, 0.0, 0.0], dtype=np.float32)
+    hero_center = np.array([0.0, 0.0, 0.0], dtype=np.float32)
     target_locus = np.array([-0.68, 0.96, 0.48], dtype=np.float32)
 
     if sid == "fire":
@@ -460,14 +460,14 @@ def build_3d_spell_construct_dcs(spec: dict, cast_hand_pos: np.ndarray) -> tuple
                 u = k / 31.0
                 ang = u * math.pi * 3.4 + (math.pi if strand == 1 else 0.0)
                 rad = 0.50 - 0.06 * u
-                h_pts.append(siris_center + np.array([math.cos(ang) * rad, 0.10 + u * 1.52, math.sin(ang) * rad], dtype=np.float32))
+                h_pts.append(hero_center + np.array([math.cos(ang) * rad, 0.10 + u * 1.52, math.sin(ang) * rad], dtype=np.float32))
             (pri_parts if strand == 0 else sec_parts).append(make_polyline_tube(h_pts, radius=0.018, sections=8))
             for m_i in range(8):
                 um = (m_i + 0.5) / 8.0
                 ang_m = um * math.pi * 3.4 + (math.pi if strand == 1 else 0.0) + 0.22
                 gem_m = trimesh.creation.icosphere(subdivisions=0, radius=0.034)
                 gem_m.apply_scale([0.8, 1.35, 0.8])
-                gem_m.apply_translation(siris_center + np.array([math.cos(ang_m) * 0.54, 0.16 + um * 1.44, math.sin(ang_m) * 0.54], dtype=np.float32))
+                gem_m.apply_translation(hero_center + np.array([math.cos(ang_m) * 0.54, 0.16 + um * 1.44, math.sin(ang_m) * 0.54], dtype=np.float32))
                 (sec_parts if strand == 0 else pri_parts).append(gem_m)
         base_halo = trimesh.creation.torus(major_radius=0.56, minor_radius=0.015, major_sections=36, minor_sections=8)
         base_halo.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [1, 0, 0]))

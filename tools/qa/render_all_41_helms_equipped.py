@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Cycle 19 Master `7 x 6` All-41-Helmets Equipped-on-Siris Bust/Shoulders Visual Contact Sheet
+Cycle 19 Master `7 x 6` All-41-Helmets Equipped-on-Hero Bust/Shoulders Visual Contact Sheet
 & Zero-Artifact / Zero-Neck-Gap / Zero-Pauldron-Clip Auditor (`tools/qa/render_all_41_helms_equipped.py`)
 
 Mounts EVERY SINGLE ONE of all 41 helmets in *Ebbsworn* (`hlm_01..31` + `10` seasonal
@@ -194,12 +194,12 @@ def main() -> None:
 
         # Gate 3: Zero pauldron collision across ALL 9 Renn armors (`369` pairings)
         vh = np.concatenate([hverts, np.ones((len(hverts), 1), dtype=np.float32)], axis=-1)
-        for aid, (_, m_head, _, siris_verts) in armor_cache.items():
+        for aid, (_, m_head, _, hero_verts) in armor_cache.items():
             h_orig = m_head[:3, 3]
-            pauldron_pts = siris_verts[
-                (np.abs(siris_verts[:, 0] - h_orig[0]) > 0.145)
-                & (siris_verts[:, 1] > h_orig[1] + 0.025)
-                & (siris_verts[:, 1] < h_orig[1] + 0.220)
+            pauldron_pts = hero_verts[
+                (np.abs(hero_verts[:, 0] - h_orig[0]) > 0.145)
+                & (hero_verts[:, 1] > h_orig[1] + 0.025)
+                & (hero_verts[:, 1] < h_orig[1] + 0.220)
             ]
             hw = (vh @ m_head.T)[:, :3]
             low_lat = hw[(np.abs(hw[:, 0] - h_orig[0]) > 0.135) & (hw[:, 1] < h_orig[1] + 0.045)]

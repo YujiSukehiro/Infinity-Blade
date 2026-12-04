@@ -80,7 +80,7 @@ Every Wave 2B `.glb` builder MUST visually inspect its generated models using `t
 .venv/bin/python tools/render_glb_preview.py \
   public/assets/models/equipment/siris_arm_06.glb \
   --anim Slash_L2R --times 0.0,0.15,0.30,0.45 \
-  -o build/previews/siris_slash_strip.png
+  -o build/previews/hero_slash_strip.png
 
 # 3. Render 256x256 transparent RGBA shop icon (.webp):
 .venv/bin/python tools/render_glb_preview.py \
@@ -101,20 +101,20 @@ const renderer = new InfinityBladeRenderer(canvas, { maxDpr: 2.0 });
 renderer.setZoneByNode("NODE_11"); // Automatically applies ZONE_C palette, bloom & cubemap
 
 // Load & spawn rigged character + modular equipment
-const sirisAsset = await renderer.loadGLBAsset("assets/models/equipment/siris_arm_01.glb");
+const heroAsset = await renderer.loadGLBAsset("assets/models/equipment/siris_arm_01.glb");
 const swordAsset = await renderer.loadGLBAsset("assets/models/equipment/wpn_43.glb");
 const shieldAsset = await renderer.loadGLBAsset("assets/models/equipment/shd_01.glb");
 const helmAsset = await renderer.loadGLBAsset("assets/models/equipment/hlm_01.glb");
 
-const siris = renderer.spawnInstance(sirisAsset);
+const hero = renderer.spawnInstance(heroAsset);
 const sword = new GLTFInstance(swordAsset);
 const shield = new GLTFInstance(shieldAsset);
 const helm = new GLTFInstance(helmAsset);
 
-siris.attachEquipment("weapon", sword);
-siris.attachEquipment("shield", shield);
-siris.attachEquipment("helmet", helm);
-siris.playAnimation("Idle_Combat", { loop: true, speed: 1.0 });
+hero.attachEquipment("weapon", sword);
+hero.attachEquipment("shield", shield);
+hero.attachEquipment("helmet", helm);
+hero.playAnimation("Idle_Combat", { loop: true, speed: 1.0 });
 
 // Hologram modes for Ending: Break ('FLOOR_GLOW') & Ending: The Root ('COAST_LIGHT')
 renderer.hologramMode = null; // or "FLOOR_GLOW" | "COAST_LIGHT"
@@ -131,7 +131,7 @@ const { worldTimeScale, hitstopActive } = renderer.renderFrame(rawDt);
 - `renderer.camera.pickRay(screenX, screenY, cssWidth, cssHeight)` + `intersectRaySphere(origin, dir, center, radius)` (for 3D Chests, Gold Bags, Potions & Tide Door).
 
 ### 4.3 `SlashTrailAndParticleSystem` (`renderer.vfx`, `public/js/engine/vfx_trails.js`)
-- `const [base, tip] = siris.getWeaponBladeSegmentWorld(1.25);`
+- `const [base, tip] = hero.getWeaponBladeSegmentWorld(1.25);`
 - `renderer.vfx.pushBladeSample("player_sword", base, tip, renderer.elapsedTime, paletteKey);`
   - Supported `paletteKey` values: `"physical"` (`#FF5A1F` default Ebbsworn red-orange), `"infinity"` (`#00D8FF` *Ebbsworn*), `"fire"`, `"ice"`, `"shock"`, `"poison"`, `"light"`, `"dark"`, `"drain"`, `"rainbow"` (*Fid and Needle* / *Bladder Buoy*).
 - `renderer.vfx.spawnParrySparks(contactWorldPos, normalVec, 36);` + `renderer.triggerContactFlash(contactWorldPos);`

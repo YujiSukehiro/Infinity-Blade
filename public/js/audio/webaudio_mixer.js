@@ -6,7 +6,7 @@ COMBAT_VOCAL_COOLDOWNS,
 COMBAT_VOCAL_EVENTS,
 CombatVocalDirector,
 HEAVY_FOLEY_CUES,
-SIRIS_CUE_POOLS,
+HERO_CUE_POOLS,
 TITAN_VOCAL_ARCHETYPES,
 getCombatVocalPreloadCueIds,
 resolveAnimationVocalEvent,
@@ -30,7 +30,7 @@ CombatVocalDirector,
 EXPRESSIVE_VOICE_PIPELINE_V45,
 HEAVY_FOLEY_CUES,
 NEXTGEN_VOICE_PIPELINE_V44,
-SIRIS_CUE_POOLS,
+HERO_CUE_POOLS,
 TITAN_VOCAL_ARCHETYPES,
 getCombatVocalPreloadCueIds,
 resolveAnimationVocalEvent,
@@ -864,7 +864,7 @@ this._lastFinisherCueAtSec = nowWallSec;
 } else if (resolvedCue === "shield_shatter") {
 this._lastShieldShatterAtSec = nowWallSec;
 } else if (resolvedCue === "dodge_evade" && this.inCombatMix && !opts.suppressAutoVocal) {
-this.playCombatVocal(COMBAT_VOCAL_EVENTS.SIRIS_DODGE);
+this.playCombatVocal(COMBAT_VOCAL_EVENTS.HERO_DODGE);
 }
 if (!this.ctx) {
 return { cueId: resolvedCue, bus, pan, rate, rrStep, synthesized: true };
@@ -1067,11 +1067,11 @@ async playCombatVocal(eventType, opts = {}) {
 let resolvedEvent = String(eventType || "").trim().toUpperCase();
 const nowRefSec = Number.isFinite(opts.nowSec) ? Number(opts.nowSec) : performance.now() * 0.001;
 if (!Number.isFinite(opts.nowSec)) {
-if (resolvedEvent === COMBAT_VOCAL_EVENTS.SIRIS_HEAVY_ATTACK) {
-if (nowRefSec - this._lastPerfectParryAtSec <= 0.45) resolvedEvent = COMBAT_VOCAL_EVENTS.SIRIS_RIPOSTE;
-else if (nowRefSec - this._lastFinisherCueAtSec <= 0.30) resolvedEvent = COMBAT_VOCAL_EVENTS.SIRIS_FINISHER;
-} else if (resolvedEvent === COMBAT_VOCAL_EVENTS.SIRIS_HIT && nowRefSec - this._lastShieldShatterAtSec <= 0.35) {
-resolvedEvent = COMBAT_VOCAL_EVENTS.SIRIS_STAGGER;
+if (resolvedEvent === COMBAT_VOCAL_EVENTS.HERO_HEAVY_ATTACK) {
+if (nowRefSec - this._lastPerfectParryAtSec <= 0.45) resolvedEvent = COMBAT_VOCAL_EVENTS.HERO_RIPOSTE;
+else if (nowRefSec - this._lastFinisherCueAtSec <= 0.30) resolvedEvent = COMBAT_VOCAL_EVENTS.HERO_FINISHER;
+} else if (resolvedEvent === COMBAT_VOCAL_EVENTS.HERO_HIT && nowRefSec - this._lastShieldShatterAtSec <= 0.35) {
+resolvedEvent = COMBAT_VOCAL_EVENTS.HERO_STAGGER;
 }
 }
 const decision = this.combatVocalDirector.selectCue(resolvedEvent, {

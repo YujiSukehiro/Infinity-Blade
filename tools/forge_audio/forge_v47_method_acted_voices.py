@@ -119,19 +119,19 @@ V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
         "id": "vo_01_mate_chart_shows_nothing",
         "scene": "SCENE_01_FALSE_LIGHT",
         "role": "WREN_MATE",
-        "character": "Ausar (The First Sacrifice, 20 Years Earlier)",
+        "character": "Wren (The First Sacrifice, 20 Years Earlier)",
         "script": "Pilot. The chart shows nothing on that bearing.",
         "mode": "ensemble",
         "ref_actor": "blaidd",
         "min_pcm_sec": 2.20,
         "max_pcm_sec": 4.80,
         "max_pause_sec": 0.35,
-        "eq_profile": "ausar_heroic_baritone",
+        "eq_profile": "wren_heroic_baritone",
         "director_note": "Fierce, lung-projected veteran warrior battle-cry echoing across a stone hall — chest voice, sharp attack on 'Keeper!', surging rising-pitch defiance on 'ends today!'",
         "takes": [
             {
                 "kind": "manifold",
-                "preset": "ausar_veteran_roar",
+                "preset": "wren_veteran_roar",
                 "text": "Pilot. The chart shows nothing on that bearing.",
                 "instruct": "Roar with fierce, commanding knightly fury and projected chest resonance! Sharp dramatic attack on 'Keeper!', intense emotional conviction and rising final defiance on 'ends today!'",
                 "temp": 0.85,
@@ -174,12 +174,12 @@ V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
         "min_pcm_sec": 2.10,
         "max_pcm_sec": 5.05,
         "max_pause_sec": 0.22,
-        "eq_profile": "siris_heroic_vow",
+        "eq_profile": "hero_heroic_vow",
         "director_note": "Quiet wind-swept grief and trembling breath gasp on 'Father...' building into ironclad, surging heroic conviction on 'I will avenge you!'",
         "takes": [
             {
                 "kind": "manifold",
-                "preset": "siris_vow",
+                "preset": "hero_vow",
                 "text": "Father... I will avenge you!",
                 "instruct": "Start in a quiet, wind-swept, trembling baritone voice heavy with grief on 'Father...', then swell powerfully into fierce, surging, ironclad heroic conviction on 'I will avenge you!'",
                 "temp": 0.85,
@@ -495,7 +495,7 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
 
 ACTOR_REF_CORPUS: Dict[str, dict] = {
     "blaidd": {
-        "rel_path": "assets_src/voices/siris/actor_ref_blaidd.wav",
+        "rel_path": "assets_src/voices/hero/actor_ref_blaidd.wav",
         "max_sec": 5.80,
         "transcript": "There's a festival being held at the castle on the southern edge of the Caelid Wilds, east of Limgrave.",
     },
@@ -1000,11 +1000,11 @@ def optimize_v47_speaker_presets(engine, steps: int = 36) -> Tuple[Dict[str, "to
 
     preset_specs = [
         # (name, init_weights [ryan, u_fu, eric, dylan, aiden], masc_gain, bass_gain, grit_gain, actor_key, radius)
-        ("ausar_shout", [0.76, 0.08, 0.08, 0.08, 0.00], 0.55, 0.15, 0.45, "blaidd", 9.52),
-        ("ausar_veteran_roar", [0.64, 0.16, 0.10, 0.10, 0.00], 0.72, 0.30, 0.42, "morgan_freeman", 9.60),
+        ("wren_shout", [0.76, 0.08, 0.08, 0.08, 0.00], 0.55, 0.15, 0.45, "blaidd", 9.52),
+        ("wren_veteran_roar", [0.64, 0.16, 0.10, 0.10, 0.00], 0.72, 0.30, 0.42, "morgan_freeman", 9.60),
         ("raidriar_whisper", [0.22, 0.62, 0.10, 0.06, 0.00], 1.45, 1.05, 0.20, "death", 9.78),
         ("raidriar_roar", [0.52, 0.32, 0.10, 0.06, 0.00], 1.05, 0.68, 0.48, "death", 9.68),
-        ("siris_vow", [0.72, 0.14, 0.04, 0.04, 0.06], 0.68, 0.22, 0.35, "blaidd", 9.60),
+        ("hero_vow", [0.72, 0.14, 0.04, 0.04, 0.06], 0.68, 0.22, 0.35, "blaidd", 9.60),
         ("dark_knight_roar", [0.60, 0.24, 0.10, 0.06, 0.00], 0.92, 0.52, 0.50, "blaidd", 9.66),
         ("brute_roar", [0.46, 0.38, 0.12, 0.04, 0.00], 1.28, 0.85, 0.52, "death", 9.74),
     ]
@@ -1101,10 +1101,10 @@ def _peaking_biquad(fc: float, q: float, gain_db: float, sr: int = OUT_SR):
 
 
 EQ_CHAINS: Dict[str, List[Tuple[float, float, float]]] = {
-    "ausar_heroic_baritone": [(105.0, 0.85, 2.2), (240.0, 1.10, -0.8), (2850.0, 0.85, 1.5), (6800.0, 1.10, -0.8)],
+    "wren_heroic_baritone": [(105.0, 0.85, 2.2), (240.0, 1.10, -0.8), (2850.0, 0.85, 1.5), (6800.0, 1.10, -0.8)],
     "raidriar_sub_whisper": [(74.0, 0.80, 3.2), (165.0, 1.00, 1.4), (2750.0, 0.90, 1.2), (6500.0, 1.10, -1.2)],
     "raidriar_roar": [(86.0, 0.82, 2.8), (210.0, 1.10, -0.9), (2750.0, 0.88, 1.6), (6800.0, 1.10, -0.9)],
-    "siris_heroic_vow": [(112.0, 0.85, 1.9), (245.0, 1.10, -0.7), (2950.0, 0.88, 1.5), (6900.0, 1.10, -0.8)],
+    "hero_heroic_vow": [(112.0, 0.85, 1.9), (245.0, 1.10, -0.7), (2950.0, 0.88, 1.5), (6900.0, 1.10, -0.8)],
     "dark_knight_bark": [(96.0, 0.84, 2.4), (225.0, 1.10, -0.8), (2900.0, 0.86, 1.7), (6800.0, 1.10, -0.9)],
     "colossus_brute_roar": [(78.0, 0.80, 3.1), (195.0, 1.05, -0.8), (2650.0, 0.90, 1.5), (6600.0, 1.10, -1.0)],
 }
@@ -1190,7 +1190,7 @@ def trim_and_condition_24k_to_44k(
 
     sos_hp = signal.butter(2, 46.0 / (OUT_SR * 0.5), btype="high", output="sos")
     w44 = signal.sosfiltfilt(sos_hp, w44)
-    for fc, q_val, gdb in EQ_CHAINS.get(eq_profile, EQ_CHAINS["siris_heroic_vow"]):
+    for fc, q_val, gdb in EQ_CHAINS.get(eq_profile, EQ_CHAINS["hero_heroic_vow"]):
         b_eq, a_eq = _peaking_biquad(fc, q_val, gdb, sr=OUT_SR)
         w44 = signal.filtfilt(b_eq, a_eq, w44)
 

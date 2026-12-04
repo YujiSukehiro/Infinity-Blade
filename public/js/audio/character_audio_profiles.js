@@ -2,7 +2,7 @@ import { ITEMS_BY_ID } from "../data/items_db.js";
 import { TITANS_DB } from "../data/enemies_db.js";
 import {
   ARCHETYPE_CUE_POOLS,
-  SIRIS_CUE_POOLS,
+  HERO_CUE_POOLS,
   TITAN_VOCAL_ARCHETYPES,
   resolveTitanVocalArchetype,
 } from "./combat_vocals.js";
@@ -284,12 +284,12 @@ export const EXPRESSIVE_VOICE_PIPELINE_V45 = Object.freeze({
 });
 
 export function resolveCharacterVocalProfile(actorSpec = null) {
-  if (!actorSpec || actorSpec === "SIRIS" || actorSpec?.isPlayer) {
+  if (!actorSpec || actorSpec === "HERO" || actorSpec?.isPlayer) {
     return {
-      archetype: "SIRIS",
+      archetype: "HERO",
       pitchBase: 1.0,
       maxPitchVar: 0.030,
-      pools: SIRIS_CUE_POOLS,
+      pools: HERO_CUE_POOLS,
     };
   }
   const vocalArchetype = resolveTitanVocalArchetype(

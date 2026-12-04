@@ -31,7 +31,7 @@ test("1. Next-Gen v44 pipeline metadata, 9 curated actor voice directories, and 
   assert.equal(Object.keys(IB1_SFX_MANIFEST).length, 112);
 
   const requiredRoleDirs = [
-    "siris",
+    "hero",
     "father",
     "raidriar",
     "worker",

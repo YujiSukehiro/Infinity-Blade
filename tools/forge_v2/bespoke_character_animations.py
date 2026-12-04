@@ -126,7 +126,7 @@ def _spec(
 
 
 BESPOKE_CHARACTER_SPECS: Dict[str, Dict] = {
-    # --- SIRIS SCION ARMORS (Light / Medium / Heavy-Exo Tiers) ---
+    # --- HERO SCION ARMORS (Light / Medium / Heavy-Exo Tiers) ---
     "arm_01": _spec("HEROIC_SCION_LIGHT",  -0.058,  3.8, -28.0, -6.5, 1.00, 0.19,  1.2,  0.0, [-0.23, -0.18, 0.28], [ 0.28, 0.86, 0.42], [ 0.46, -0.47, 0.75], [0.27, -0.15, 0.29], breath_dur=2.45, walk_dur=1.12, walk_stride=0.25, walk_bounce=0.024),
     "arm_02": _spec("HEROIC_SCION_LIGHT",  -0.062,  4.1, -29.0, -7.0, 1.02, 0.20,  1.0,  0.5, [-0.24, -0.18, 0.28], [ 0.26, 0.86, 0.44], [ 0.46, -0.47, 0.75], [0.27, -0.15, 0.29], breath_dur=2.50, walk_dur=1.14, walk_stride=0.25, walk_bounce=0.023),
     "arm_03": _spec("HEROIC_SCION_MEDIUM", -0.058,  3.9, -27.5, -6.2, 1.01, 0.19,  1.2,  0.0, [-0.23, -0.18, 0.28], [ 0.28, 0.86, 0.42], [ 0.46, -0.47, 0.75], [0.27, -0.15, 0.29], breath_dur=2.60, walk_dur=1.18, walk_stride=0.24, walk_bounce=0.021),
@@ -189,10 +189,10 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
     for `char_id` (`arm_01..09` or `titan_01..28`). Every clip in gameplay, store, exploration,
     and cinema cutscenes resolves natively inside the character's own `.glb` (`0` shared fallbacks).
     """
-    is_siris = char_id.startswith("arm_")
+    is_hero = char_id.startswith("arm_")
     spec = BESPOKE_CHARACTER_SPECS[char_id]
 
-    if is_siris:
+    if is_hero:
         idle_cmb = "v5_idle_combat"
         idle_exp = "v5_bespoke_idle_exploration"
         idle_sto = "v5_idle_store_portrait"
@@ -268,7 +268,7 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
         "Equip_Weapon_Flourish": "v5_equip_weapon_flourish",
     }
 
-    if is_siris:
+    if is_hero:
         # Renn-only player scabbard, store gear inspection, potion, super activation, 8-way octant parries & story acting!
         m.update({
             "Super_Activation": "v5_super_activation",
@@ -301,14 +301,14 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
         })
 
     # Native Dual-Wield suite embedded on ALL Renn armors (`combat_fsm.js:168` dual weapons!) AND Dual/Stalker/Archarin Wreckers
-    if is_siris or rig_class == "RIG_C_DUAL" or char_id in ("titan_02", "titan_08", "titan_15"):
+    if is_hero or rig_class == "RIG_C_DUAL" or char_id in ("titan_02", "titan_08", "titan_15"):
         m["Dual_Cross_Scissor"] = "v5_dual_cross_scissor"
         m["Dual_Whirlwind"] = "v5_dual_whirlwind" if spec["allow_spin_360"] else "v5_bespoke_grounded_whirlwind"
         m["Dual_Flurry_L2R"] = "v5_dual_flurry_l2r"
         m["Dual_Flurry_R2L"] = "v5_dual_flurry_r2l"
         m["Jester_Owl_Spin_Flip"] = "v5_dual_owl_spin_flip"
 
-    if not is_siris:
+    if not is_hero:
         m["Foe_Shield_Bash_Kick"] = "v5_titan_shield_bash_kick"
         m["Foe_Unblockable_Sky_Cleave"] = "v5_titan_unblockable_sky_cleave"
 
@@ -402,7 +402,7 @@ def synthesize_bespoke_character_clips(
     for `char_id` (`arm_01..09` or `titan_01..28`).
     """
     spec = BESPOKE_CHARACTER_SPECS[char_id]
-    is_siris = char_id.startswith("arm_")
+    is_hero = char_id.startswith("arm_")
     servo_lock = bool(spec["servo_lock"])
 
     n2i = dst_bind["name_to_idx"]
@@ -883,10 +883,10 @@ def synthesize_bespoke_character_clips(
     )
 
     # For Renn, reference `v5_idle_combat[0]` so Renn combat transitions stay 100% seamless
-    if is_siris:
-        siris_ic = out_clips["v5_idle_combat"]
-        dR_anchor0 = {bn: siris_ic["delta_world_r"].get(bn, np.repeat(np.eye(3)[None, :, :], 1, axis=0))[0].copy() for bn in all_bnames}
-        dp_anchor0 = siris_ic["pelvis_delta_world"][0].copy()
+    if is_hero:
+        hero_ic = out_clips["v5_idle_combat"]
+        dR_anchor0 = {bn: hero_ic["delta_world_r"].get(bn, np.repeat(np.eye(3)[None, :, :], 1, axis=0))[0].copy() for bn in all_bnames}
+        dp_anchor0 = hero_ic["pelvis_delta_world"][0].copy()
     else:
         dR_anchor0 = dR_cmb0
         dp_anchor0 = dp_cmb0
@@ -927,39 +927,39 @@ def synthesize_bespoke_character_clips(
     ])
 
     # `v5_bespoke_idle_exploration` & `v5_bespoke_idle_store` & `v5_bespoke_idle_relaxed` & `v5_bespoke_idle_marshal_stand`
-    exp_pitch = 0.0 if is_siris else sp0 * 0.65
-    exp_drop = -0.018 if is_siris else hd0 * 0.62
+    exp_pitch = 0.0 if is_hero else sp0 * 0.65
+    exp_drop = -0.018 if is_hero else hd0 * 0.62
     dR_exp0, dp_exp0 = make_character_pose(
         dp_185=[0.0, exp_drop, 0.0],
-        pel_yaw=-6.0 if is_siris else py0 * 0.45,
-        chest_yaw=-2.0 if is_siris else cy0 * 0.40,
+        pel_yaw=-6.0 if is_hero else py0 * 0.45,
+        chest_yaw=-2.0 if is_hero else cy0 * 0.40,
         pitch=exp_pitch,
         head_yaw=1.5,
         head_pitch=hp0 * 0.6,
         head_roll=hr0 * 0.6,
         ank_l_185=[0.0, 0.0, 0.04],
         ank_r_185=[0.0, 0.0, -0.04],
-        wpn_185=[-0.24, -0.38, 0.12] if is_siris else [spec["wpn_rel"][0] * 0.95, -0.30, 0.18],
+        wpn_185=[-0.24, -0.38, 0.12] if is_hero else [spec["wpn_rel"][0] * 0.95, -0.30, 0.18],
         y_blade=[0.16, 0.52, 0.84],
         x_edge=[0.42, -0.78, 0.46],
-        shd_185=[0.25, -0.34, 0.16] if is_siris else [spec["shd_rel"][0], -0.24, 0.22],
+        shd_185=[0.25, -0.34, 0.16] if is_hero else [spec["shd_rel"][0], -0.24, 0.22],
         z_shd=[0.48, 0.06, 0.875],
         enforce_idle_down_dot=0.850,
     )
     dR_exp1, dp_exp1 = make_character_pose(
         dp_185=[0.004, exp_drop + 0.009, 0.004],
-        pel_yaw=(-4.5 if is_siris else py0 * 0.45 + 1.8),
-        chest_yaw=(-0.5 if is_siris else cy0 * 0.40 + 2.5),
+        pel_yaw=(-4.5 if is_hero else py0 * 0.45 + 1.8),
+        chest_yaw=(-0.5 if is_hero else cy0 * 0.40 + 2.5),
         pitch=exp_pitch - 0.6,
         head_yaw=4.0,
         head_pitch=hp0 * 0.6 + 1.2,
         head_roll=hr0 * 0.4,
         ank_l_185=[0.0, 0.0, 0.04],
         ank_r_185=[0.0, 0.0, -0.04],
-        wpn_185=[-0.24, -0.37, 0.13] if is_siris else [spec["wpn_rel"][0] * 0.95, -0.29, 0.19],
+        wpn_185=[-0.24, -0.37, 0.13] if is_hero else [spec["wpn_rel"][0] * 0.95, -0.29, 0.19],
         y_blade=[0.16, 0.54, 0.83],
         x_edge=[0.42, -0.78, 0.46],
-        shd_185=[0.25, -0.33, 0.17] if is_siris else [spec["shd_rel"][0], -0.23, 0.23],
+        shd_185=[0.25, -0.33, 0.17] if is_hero else [spec["shd_rel"][0], -0.23, 0.23],
         z_shd=[0.48, 0.06, 0.875],
         enforce_idle_down_dot=0.850,
     )
@@ -970,7 +970,7 @@ def synthesize_bespoke_character_clips(
     ])
     out_clips["v5_bespoke_idle_relaxed"] = out_clips["v5_bespoke_idle_exploration"]
 
-    # Bespoke Store / Inspection Stance for Wreckers (`siris` keeps `v5_idle_store_portrait`)
+    # Bespoke Store / Inspection Stance for Wreckers (`hero` keeps `v5_idle_store_portrait`)
     dR_sto0, dp_sto0 = make_character_pose(
         dp_185=[0.0, hd0 * 0.75, 0.0],
         pel_yaw=py0 * 0.65,
@@ -1051,8 +1051,8 @@ def synthesize_bespoke_character_clips(
     wstr = spec["walk_stride"]
     wbnc = spec["walk_bounce"]
     wswy = spec["walk_sway"]
-    w_pitch = 1.5 if is_siris else sp0 * 0.76
-    w_drop = -0.032 if is_siris else hd0 * 0.78
+    w_pitch = 1.5 if is_hero else sp0 * 0.76
+    w_drop = -0.032 if is_hero else hd0 * 0.78
     step_lift = 0.018 if spec["archetype"] == "SILENT_BLADEMASTER" else (0.095 if spec["archetype"] in ("HULKING_BRUTE_JAILER", "PRIMAL_MONSTER", "MONOLITHIC_CONSTRUCT", "CYBERNETIC_MECHA") else 0.065)
 
     # 4-phase seamless locomotion cycle: L-contact -> R-passing -> R-contact -> L-passing -> L-contact
@@ -1198,7 +1198,7 @@ def synthesize_bespoke_character_clips(
         wpn_185=[-0.28, -0.14, 0.20], y_blade=[-0.26, 0.88, 0.40], x_edge=[0.42, -0.36, 0.83],
         shd_185=[0.14, 0.00, 0.35], z_shd=[0.24, 0.10, 0.966],
     )
-    b0_ref = out_clips["v5_block_idle"] if is_siris else out_clips["v5_bespoke_block_idle"]
+    b0_ref = out_clips["v5_block_idle"] if is_hero else out_clips["v5_bespoke_block_idle"]
     dR_b0_ref = {bn: b0_ref["delta_world_r"][bn][0].copy() for bn in all_bnames}
     dp_b0_ref = b0_ref["pelvis_delta_world"][0].copy()
     out_clips["v5_bespoke_block_impact"] = bake_native_clip(0.88, [
@@ -1361,7 +1361,7 @@ def synthesize_bespoke_character_clips(
     # 6. Grounded No-Spin Heavy Finishers for Heavy/Brute/Monster/Construct/Mech Wreckers
     #    (`whole_body_yaw_deg == 0.0`, `Pel_dY >= 0.24m`, `spine_torque >= 32°`)
     # --------------------------------------------------------------------------
-    if not is_siris:
+    if not is_hero:
         # Grounded `Combo_Finish_Mega` (`1.46s` — replaces 360° tornado spin on grounded archetypes!)
         dR_gm_coil, dp_gm_coil = make_character_pose(
             dp_185=[-0.04, hd0 - 0.14, -0.10],
@@ -2173,7 +2173,7 @@ def synthesize_bespoke_character_clips(
     #    - Preserves 100% of mid-swing `[0.22s..0.70s]` 2D octant parry vectors & boss drops!
     #    - Applies `servo_lock` (`spine_01 == spine_02`) on `titan_28` Bellman across ALL clips!
     # --------------------------------------------------------------------------
-    if not is_siris:
+    if not is_hero:
         skip_reanchor = {
             "v5_bespoke_idle_combat",
             "v5_bespoke_block_idle",

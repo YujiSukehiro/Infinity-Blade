@@ -3,7 +3,7 @@
   "version": "v44",
   "totalTrainingAndStagingSec": 467.78,
   "curatedActorReferences": {
-    "HERO_PILOT": "assets_src/voices/siris/actor_ref_blaidd.wav",
+    "HERO_PILOT": "assets_src/voices/hero/actor_ref_blaidd.wav",
     "WREN_MATE": "assets_src/voices/father/actor_ref_morgan_freeman.wav",
     "KEEPER_VOICE": "assets_src/voices/raidriar/actor_ref_death.wav",
     "CANTOR_VOICE": "assets_src/voices/worker/actor_ref_gandalf.wav",

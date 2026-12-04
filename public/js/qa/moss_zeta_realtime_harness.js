@@ -513,7 +513,7 @@ export class MossZetaRealtimeHarness {
     this.lastVisualLuminance = luminance;
     this.lastFlashIntensity = flashIntensity;
 
-    const sirisClip = g?.sceneActors?.siris?.activeAnim?.name || null;
+    const heroClip = g?.sceneActors?.hero?.activeAnim?.name || null;
     const titanClip = g?.sceneActors?.titan?.activeAnim?.name || null;
 
     const combatState = fsm?.state || null;
@@ -537,7 +537,7 @@ export class MossZetaRealtimeHarness {
       activeScreen: screen,
       combatPaused: Boolean(g?.combatPaused),
       nodeId: g?.slot?.currentNodeId || null,
-      sirisClip,
+      heroClip,
       titanClip,
       isWalkingRail: Boolean(renderer?.camera?.isWalkingRail || g?.isGuidedWalking),
       worldPropsCount: Array.isArray(g?.sceneActors?.worldProps)

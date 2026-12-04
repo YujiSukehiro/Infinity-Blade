@@ -82,8 +82,8 @@
         "minQualityScore100": 92.36,
         "maxSurfaceHighlightClipPct": 0.0018
       },
-      "siris_9armors_turntable": {
-        "file": "iter17_siris_9armors_turntable.png",
+      "hero_9armors_turntable": {
+        "file": "iter17_hero_9armors_turntable.png",
         "resolution": [
           1536,
           4608
@@ -126,8 +126,8 @@
         "minQualityScore100": 86.39,
         "maxSurfaceHighlightClipPct": 0.0
       },
-      "siris_12_signature_actions": {
-        "file": "iter24_siris_12_signature_actions_sheet.png",
+      "hero_12_signature_actions": {
+        "file": "iter24_hero_12_signature_actions_sheet.png",
         "resolution": [
           2048,
           1536
@@ -3360,8 +3360,8 @@
           }
         ]
       },
-      "siris_12_signature_actions": {
-        "file": "iter24_siris_12_signature_actions_sheet.png",
+      "hero_12_signature_actions": {
+        "file": "iter24_hero_12_signature_actions_sheet.png",
         "resolution": [
           2048,
           1536
@@ -3372,7 +3372,7 @@
         "maxSurfaceHighlightClipPct": 0.0,
         "cells": [
           {
-            "cellId": "siris_12_signature_actions::Signature_Action_01",
+            "cellId": "hero_12_signature_actions::Signature_Action_01",
             "roiShape": [
               492,
               415
@@ -3392,7 +3392,7 @@
             "qualityScore100": 95.49
           },
           {
-            "cellId": "siris_12_signature_actions::Signature_Action_02",
+            "cellId": "hero_12_signature_actions::Signature_Action_02",
             "roiShape": [
               492,
               415
@@ -3412,7 +3412,7 @@
             "qualityScore100": 92.03
           },
           {
-            "cellId": "siris_12_signature_actions::Signature_Action_03",
+            "cellId": "hero_12_signature_actions::Signature_Action_03",
             "roiShape": [
               492,
               415
@@ -3432,7 +3432,7 @@
             "qualityScore100": 95.07
           },
           {
-            "cellId": "siris_12_signature_actions::Signature_Action_04",
+            "cellId": "hero_12_signature_actions::Signature_Action_04",
             "roiShape": [
               492,
               415
@@ -3452,7 +3452,7 @@
             "qualityScore100": 93.16
           },
           {
-            "cellId": "siris_12_signature_actions::Signature_Action_05",
+            "cellId": "hero_12_signature_actions::Signature_Action_05",
             "roiShape": [
               492,
               415
@@ -3472,7 +3472,7 @@
             "qualityScore100": 94.08
           },
           {
-            "cellId": "siris_12_signature_actions::Signature_Action_06",
+            "cellId": "hero_12_signature_actions::Signature_Action_06",
             "roiShape": [
               492,
               415
@@ -3492,7 +3492,7 @@
             "qualityScore100": 94.76
           },
           {
-            "cellId": "siris_12_signature_actions::Signature_Action_07",
+            "cellId": "hero_12_signature_actions::Signature_Action_07",
             "roiShape": [
               492,
               415
@@ -3512,7 +3512,7 @@
             "qualityScore100": 95.2
           },
           {
-            "cellId": "siris_12_signature_actions::Signature_Action_08",
+            "cellId": "hero_12_signature_actions::Signature_Action_08",
             "roiShape": [
               492,
               415
@@ -3532,7 +3532,7 @@
             "qualityScore100": 97.05
           },
           {
-            "cellId": "siris_12_signature_actions::Signature_Action_09",
+            "cellId": "hero_12_signature_actions::Signature_Action_09",
             "roiShape": [
               492,
               415
@@ -3552,7 +3552,7 @@
             "qualityScore100": 96.63
           },
           {
-            "cellId": "siris_12_signature_actions::Signature_Action_10",
+            "cellId": "hero_12_signature_actions::Signature_Action_10",
             "roiShape": [
               492,
               415
@@ -3572,7 +3572,7 @@
             "qualityScore100": 96.66
           },
           {
-            "cellId": "siris_12_signature_actions::Signature_Action_11",
+            "cellId": "hero_12_signature_actions::Signature_Action_11",
             "roiShape": [
               492,
               415
@@ -3592,7 +3592,7 @@
             "qualityScore100": 95.87
           },
           {
-            "cellId": "siris_12_signature_actions::Signature_Action_12",
+            "cellId": "hero_12_signature_actions::Signature_Action_12",
             "roiShape": [
               492,
               415
@@ -5704,8 +5704,8 @@
         }
       ]
     },
-    "siris_9armors_turntable": {
-      "file": "iter17_siris_9armors_turntable.png",
+    "hero_9armors_turntable": {
+      "file": "iter17_hero_9armors_turntable.png",
       "resolution": [
         1536,
         4608
@@ -5716,7 +5716,7 @@
       "maxSurfaceHighlightClipPct": 0.013,
       "cells": [
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_01_Front",
+          "cellId": "hero_9armors_turntable::Hero_Set_01_Front",
           "roiShape": [
             492,
             406
@@ -5736,7 +5736,7 @@
           "qualityScore100": 95.5
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_01_Hero3Q",
+          "cellId": "hero_9armors_turntable::Hero_Set_01_Hero3Q",
           "roiShape": [
             492,
             406
@@ -5756,7 +5756,7 @@
           "qualityScore100": 97.83
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_01_Rear180",
+          "cellId": "hero_9armors_turntable::Hero_Set_01_Rear180",
           "roiShape": [
             492,
             406
@@ -5776,7 +5776,7 @@
           "qualityScore100": 95.09
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_02_Front",
+          "cellId": "hero_9armors_turntable::Hero_Set_02_Front",
           "roiShape": [
             492,
             406
@@ -5796,7 +5796,7 @@
           "qualityScore100": 99.92
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_02_Hero3Q",
+          "cellId": "hero_9armors_turntable::Hero_Set_02_Hero3Q",
           "roiShape": [
             492,
             406
@@ -5816,7 +5816,7 @@
           "qualityScore100": 100.0
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_02_Rear180",
+          "cellId": "hero_9armors_turntable::Hero_Set_02_Rear180",
           "roiShape": [
             492,
             406
@@ -5836,7 +5836,7 @@
           "qualityScore100": 98.82
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_03_Front",
+          "cellId": "hero_9armors_turntable::Hero_Set_03_Front",
           "roiShape": [
             492,
             406
@@ -5856,7 +5856,7 @@
           "qualityScore100": 95.96
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_03_Hero3Q",
+          "cellId": "hero_9armors_turntable::Hero_Set_03_Hero3Q",
           "roiShape": [
             492,
             406
@@ -5876,7 +5876,7 @@
           "qualityScore100": 96.69
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_03_Rear180",
+          "cellId": "hero_9armors_turntable::Hero_Set_03_Rear180",
           "roiShape": [
             492,
             406
@@ -5896,7 +5896,7 @@
           "qualityScore100": 96.18
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_04_Front",
+          "cellId": "hero_9armors_turntable::Hero_Set_04_Front",
           "roiShape": [
             492,
             406
@@ -5916,7 +5916,7 @@
           "qualityScore100": 98.61
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_04_Hero3Q",
+          "cellId": "hero_9armors_turntable::Hero_Set_04_Hero3Q",
           "roiShape": [
             492,
             406
@@ -5936,7 +5936,7 @@
           "qualityScore100": 99.06
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_04_Rear180",
+          "cellId": "hero_9armors_turntable::Hero_Set_04_Rear180",
           "roiShape": [
             492,
             406
@@ -5956,7 +5956,7 @@
           "qualityScore100": 99.14
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_05_Front",
+          "cellId": "hero_9armors_turntable::Hero_Set_05_Front",
           "roiShape": [
             492,
             406
@@ -5976,7 +5976,7 @@
           "qualityScore100": 97.85
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_05_Hero3Q",
+          "cellId": "hero_9armors_turntable::Hero_Set_05_Hero3Q",
           "roiShape": [
             492,
             406
@@ -5996,7 +5996,7 @@
           "qualityScore100": 100.0
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_05_Rear180",
+          "cellId": "hero_9armors_turntable::Hero_Set_05_Rear180",
           "roiShape": [
             492,
             406
@@ -6016,7 +6016,7 @@
           "qualityScore100": 95.39
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_06_Front",
+          "cellId": "hero_9armors_turntable::Hero_Set_06_Front",
           "roiShape": [
             492,
             406
@@ -6036,7 +6036,7 @@
           "qualityScore100": 97.61
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_06_Hero3Q",
+          "cellId": "hero_9armors_turntable::Hero_Set_06_Hero3Q",
           "roiShape": [
             492,
             406
@@ -6056,7 +6056,7 @@
           "qualityScore100": 100.0
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_06_Rear180",
+          "cellId": "hero_9armors_turntable::Hero_Set_06_Rear180",
           "roiShape": [
             492,
             406
@@ -6076,7 +6076,7 @@
           "qualityScore100": 97.48
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_07_Front",
+          "cellId": "hero_9armors_turntable::Hero_Set_07_Front",
           "roiShape": [
             492,
             406
@@ -6096,7 +6096,7 @@
           "qualityScore100": 100.0
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_07_Hero3Q",
+          "cellId": "hero_9armors_turntable::Hero_Set_07_Hero3Q",
           "roiShape": [
             492,
             406
@@ -6116,7 +6116,7 @@
           "qualityScore100": 100.0
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_07_Rear180",
+          "cellId": "hero_9armors_turntable::Hero_Set_07_Rear180",
           "roiShape": [
             492,
             406
@@ -6136,7 +6136,7 @@
           "qualityScore100": 98.81
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_08_Front",
+          "cellId": "hero_9armors_turntable::Hero_Set_08_Front",
           "roiShape": [
             492,
             406
@@ -6156,7 +6156,7 @@
           "qualityScore100": 100.0
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_08_Hero3Q",
+          "cellId": "hero_9armors_turntable::Hero_Set_08_Hero3Q",
           "roiShape": [
             492,
             406
@@ -6176,7 +6176,7 @@
           "qualityScore100": 100.0
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_08_Rear180",
+          "cellId": "hero_9armors_turntable::Hero_Set_08_Rear180",
           "roiShape": [
             492,
             406
@@ -6196,7 +6196,7 @@
           "qualityScore100": 98.88
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_09_Front",
+          "cellId": "hero_9armors_turntable::Hero_Set_09_Front",
           "roiShape": [
             492,
             406
@@ -6216,7 +6216,7 @@
           "qualityScore100": 100.0
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_09_Hero3Q",
+          "cellId": "hero_9armors_turntable::Hero_Set_09_Hero3Q",
           "roiShape": [
             492,
             406
@@ -6236,7 +6236,7 @@
           "qualityScore100": 100.0
         },
         {
-          "cellId": "siris_9armors_turntable::Siris_Set_09_Rear180",
+          "cellId": "hero_9armors_turntable::Hero_Set_09_Rear180",
           "roiShape": [
             492,
             406

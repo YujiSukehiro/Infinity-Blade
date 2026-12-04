@@ -12,7 +12,7 @@ all three Ebbsworn asset & runtime domains (`$0.00` offline, `< 8s` CI-safe exec
        extreme combat clips (`Combo_Finish_Huge`, `Combo_Finish_Ultra`, `Dodge_Left`, `Dodge_Right`,
        `Block_Impact`, `Slash_L2R`, `Slash_U2D`) for shoulder/elbow/knee cross-section pinch retention,
        rigid-plate ARAP stretch (`<= 1.85x`), and 3D blade-to-torso / shield-to-shoulder clearance.
-     - Evaluates `66` rendered combat pose cells (`iter08_9armors_extreme_poses.png` + `iter24_siris_12_signature_actions_sheet.png`)
+     - Evaluates `66` rendered combat pose cells (`iter08_9armors_extreme_poses.png` + `iter24_hero_12_signature_actions_sheet.png`)
        for *Elden Ring* / *Lost Ark* convex-hull negative-space readability and `DINOv3-ViT-L/16` (4 register tokens)
        patch-attention joint anomaly detection, outputting per-joint gradient/hyperparameter updates for `forge_v2`.
 
@@ -424,11 +424,11 @@ def _evaluate_pose_sheet_silhouettes(
     """
     Evaluates *Elden Ring* / *Lost Ark* silhouette negative-space readability & DINOv3 patch-attention
     joint anomaly across all 54 extreme-pose cells (`iter08_9armors_extreme_poses.png`) and all 12
-    signature action cells (`iter24_siris_12_signature_actions_sheet.png`).
+    signature action cells (`iter24_hero_12_signature_actions_sheet.png`).
     """
     pose_sheets = [
         ("extreme_poses_9x6", PREVIEWS_DIR / "iter08_9armors_extreme_poses.png", 6, 9, 36, 0),
-        ("signature_actions_4x3", PREVIEWS_DIR / "iter24_siris_12_signature_actions_sheet.png", 4, 3, 0, 0),
+        ("signature_actions_4x3", PREVIEWS_DIR / "iter24_hero_12_signature_actions_sheet.png", 4, 3, 0, 0),
     ]
     cell_records: list[dict[str, Any]] = []
     for key, p, cols, rows, top_crop, bot_crop in pose_sheets:
@@ -565,15 +565,15 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
     clavicle_elev_deg: list[float] = []
     max_macro_stretch = 0.0
     max_p99_stretch = 0.0
-    min_siris_blade_torso_m = 999.0
-    min_siris_shield_shoulder_m = 999.0
+    min_hero_blade_torso_m = 999.0
+    min_hero_shield_shoulder_m = 999.0
     character_pose_audits: list[dict[str, Any]] = []
 
     for ri in rig_infos:
         if ri["model"] not in featured_models:
             continue
         sc: FastGLBSkinScene = ri["scene"]
-        is_siris = ri["model"].startswith("siris_arm_")
+        is_hero = ri["model"].startswith("siris_arm_")
         rest_w = sc.evaluate_world_matrices(None, 0.0)
         rest_v_list = sc.skin_primitives(rest_w)
         rest_all_v = np.vstack(rest_v_list)
@@ -640,7 +640,7 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
                 macro_m = valid & (pl > 0.160)
                 m_str = float(ratios[macro_m].max()) if np.any(macro_m) else p99
                 model_worst_stretch = max(model_worst_stretch, m_str)
-                if is_siris:
+                if is_hero:
                     max_macro_stretch = max(max_macro_stretch, m_str)
                     max_p99_stretch = max(max_p99_stretch, p99)
                     if m_str > 2.80 or float(pl.max()) > 0.340:
@@ -655,12 +655,12 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
                 model_worst_pinch = min(model_worst_pinch, retention)
 
             # 3D Weapon-to-Torso & Shield-to-Shoulder clearance on Renn armors
-            if is_siris:
+            if is_hero:
                 wpn_m = posed_w[sc.node_by_name["WeaponMountR"]]
                 shd_m = posed_w[sc.node_by_name["ShieldMountL"]]
                 ua_l = posed_w[sc.node_by_name["upperarm_l"]][:3, 3]
                 shd_dist = float(np.linalg.norm(shd_m[:3, 3] - ua_l))
-                min_siris_shield_shoulder_m = min(min_siris_shield_shoulder_m, shd_dist)
+                min_hero_shield_shoulder_m = min(min_hero_shield_shoulder_m, shd_dist)
 
                 p_pel = posed_w[sc.node_by_name["pelvis"]][:3, 3]
                 p_sp1 = posed_w[sc.node_by_name["spine_01"]][:3, 3]
@@ -671,7 +671,7 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
                     pb = (wpn_m @ np.array([0.0, by, 0.0, 1.0], dtype=np.float32))[:3]
                     d_bt = min(_point_to_segment_dist(pb, sa, sb) for sa, sb in t_segs)
                     model_min_bt = min(model_min_bt, d_bt)
-                    min_siris_blade_torso_m = min(min_siris_blade_torso_m, d_bt)
+                    min_hero_blade_torso_m = min(min_hero_blade_torso_m, d_bt)
                 if model_min_bt <= 0.160:
                     errors.append(f"{ri['model']}@{resolved_clip}: minBladeTorso={model_min_bt:.3f}m <= 0.160m")
 
@@ -681,7 +681,7 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
             "maxTwistSkinWeight": ri["maxTwistSkinWeight"],
             "worstMacroStretchRatio": round(model_worst_stretch, 4),
             "minJointPinchRetentionRatio": round(model_worst_pinch, 4),
-            "minBladeTorsoClearanceMeters": round(model_min_bt, 4) if is_siris else None,
+            "minBladeTorsoClearanceMeters": round(model_min_bt, 4) if is_hero else None,
         })
 
     # Drop scene references to free RAM immediately
@@ -725,11 +725,11 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
         {
             "jointGroup": "lowerarm_l / lowerarm_r (Cubital Hinge & Vambrace Clearance)",
             "observedP10Retention": per_joint_pinch_summary.get("lowerarm_r", {}).get("p10RetentionRatio", 0.78),
-            "observedMinShieldShoulderM": round(min_siris_shield_shoulder_m, 4),
+            "observedMinShieldShoulderM": round(min_hero_shield_shoulder_m, 4),
             "hyperparameterGradient": {
                 "mia_bw_elbow_temperature": +0.05,
                 "twist_bone_weight_clamp": 0.0,
-                "shield_mount_dorsal_offset_m": +0.008 if min_siris_shield_shoulder_m < 0.24 else 0.0,
+                "shield_mount_dorsal_offset_m": +0.008 if min_hero_shield_shoulder_m < 0.24 else 0.0,
             },
             "rationale": (
                 "Keep twist-joint skin weights strictly zero (`<= 1e-5`) while softening inner elbow crease "
@@ -753,10 +753,10 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
         {
             "jointGroup": f"Priority Bottleneck Joint (`{worst_joint[0]}`)",
             "observedP10Retention": worst_joint[1]["p10RetentionRatio"],
-            "observedMinBladeTorsoM": round(min_siris_blade_torso_m, 4),
+            "observedMinBladeTorsoM": round(min_hero_blade_torso_m, 4),
             "hyperparameterGradient": {
                 "medial_axis_pivot_recenter_lr": 0.015,
-                "weapon_mount_roll_clearance_deg": +1.5 if min_siris_blade_torso_m < 0.22 else 0.0,
+                "weapon_mount_roll_clearance_deg": +1.5 if min_hero_blade_torso_m < 0.22 else 0.0,
             },
             "rationale": "Recenter joint pivot toward medial cross-section centroid to minimize inner-crease pinch.",
         },
@@ -774,10 +774,10 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
         "deepPosedCharactersAudited": len(character_pose_audits),
         "allTwistWeightsZero": all(r["maxTwistSkinWeight"] <= 1e-5 for r in rig_infos),
         "all5SocketsCalibrated": all(len(r["missingSockets"]) == 0 for r in rig_infos),
-        "sirisMaxMacroEdgeStretchRatio": round(max_macro_stretch, 4),
-        "sirisMaxP99EdgeStretchRatio": round(max_p99_stretch, 4),
-        "sirisMinBladeTorsoDistMeters": round(min_siris_blade_torso_m, 4),
-        "sirisMinShieldShoulderDistMeters": round(min_siris_shield_shoulder_m, 4),
+        "heroMaxMacroEdgeStretchRatio": round(max_macro_stretch, 4),
+        "heroMaxP99EdgeStretchRatio": round(max_p99_stretch, 4),
+        "heroMinBladeTorsoDistMeters": round(min_hero_blade_torso_m, 4),
+        "heroMinShieldShoulderDistMeters": round(min_hero_shield_shoulder_m, 4),
         "meanClavicleRestElevationDeg": mean_clav_deg,
         "perJointCrossSectionPinchSummary": per_joint_pinch_summary,
         "silhouetteAndDinoV3PoseAudit": sil_summary,
@@ -1479,7 +1479,7 @@ def main() -> int:
         f"[full_loop_multimodal_critic v44] COMPLETE in {report['elapsedSec']:.2f}s | "
         f"overallLoopScore={report['overallMultimodalLoopScore100']}/100 | errors={report['errorCount']}\n"
         f"  (a) Bone+Silhouette: score={b_dom['domainScore100']}/100 | chars={b_dom['riggedCharactersAudited']}/37 | "
-        f"maxStretch={b_dom['sirisMaxMacroEdgeStretchRatio']:.3f}x | minBladeTorso={b_dom['sirisMinBladeTorsoDistMeters']:.3f}m | "
+        f"maxStretch={b_dom['heroMaxMacroEdgeStretchRatio']:.3f}x | minBladeTorso={b_dom['heroMinBladeTorsoDistMeters']:.3f}m | "
         f"negSpace={b_dom['silhouetteAndDinoV3PoseAudit']['meanConvexHullNegativeSpaceRatio']:.3f}\n"
         f"  (b) Visual PBR+ViT : score={v_dom['domainScore100']}/100 | sheets={v_dom['sheetsAudited']}/11 ({v_dom['totalCellsAudited']} cells) | "
         f"vitSaliency={v_dom['vitAttentionAndSeparationSummary']['meanVitPatchSaliencyScore100']}/100 | "

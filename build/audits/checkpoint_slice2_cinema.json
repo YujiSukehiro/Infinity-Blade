@@ -16,7 +16,7 @@
             "footContactJitterPx": 0.0
           }
         },
-        "vow_2_siris_kneels_on_bridge": {
+        "vow_2_hero_kneels_on_bridge": {
           "status": "rendered",
           "renderSec": 20.1,
           "matteMetrics": {
@@ -32,7 +32,7 @@
             "footContactJitterPx": 0.3641
           }
         },
-        "vow_3_siris_bloodline_vow_vfx": {
+        "vow_3_hero_bloodline_vow_vfx": {
           "status": "rendered",
           "renderSec": 35.7,
           "matteMetrics": {
@@ -136,7 +136,7 @@
             "footContactJitterPx": 0.8196
           }
         },
-        "exec_2d_ausar_execution_vfx": {
+        "exec_2d_wren_execution_vfx": {
           "status": "rendered",
           "renderSec": 128.5,
           "matteMetrics": {
@@ -235,7 +235,7 @@
             "footContactJitterPx": 0.0335
           }
         },
-        "lore_0b_s2_ausar_portal": {
+        "lore_0b_s2_wren_portal": {
           "status": "rendered",
           "renderSec": 58.9,
           "matteMetrics": {
@@ -249,7 +249,7 @@
             "harmonizeStrength": 0.88
           }
         },
-        "lore_0b_s3_ausar_nave_stride": {
+        "lore_0b_s3_wren_nave_stride": {
           "status": "rendered",
           "renderSec": 77.1,
           "matteMetrics": {

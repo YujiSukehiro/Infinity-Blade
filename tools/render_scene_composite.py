@@ -719,7 +719,7 @@ def render_gameplay_composite(
     zone_key: str,
     player_pos: list[float],
     titan_pos: list[float],
-    siris_spec: dict,
+    hero_spec: dict,
     titan_spec: dict | None = None,
     is_giant: bool = False,
     is_store_portrait: bool = False,
@@ -734,17 +734,17 @@ def render_gameplay_composite(
         arena_raw, _, _ = arena_scene.collect_posed_drawcalls(None, 0.0)
         arena_dcs = transform_drawcalls(arena_raw, np.eye(4, dtype=np.float32), rim_strength=0.08)
 
-    siris_dcs, siris_y = spawn_actor_with_gear(
-        body_rel=siris_spec["body"],
+    hero_dcs, hero_y = spawn_actor_with_gear(
+        body_rel=hero_spec["body"],
         pos=player_pos,
         face_target=None if is_store_portrait else titan_pos,
         yaw_override_rad=math.radians(-22.0) if is_store_portrait else None,
         scale=1.0,
-        anim_name=siris_spec.get("anim", "Idle_Combat"),
-        anim_time=siris_spec.get("time", 0.0),
-        weapon_rel=siris_spec.get("weapon"),
-        shield_rel=siris_spec.get("shield"),
-        helm_rel=siris_spec.get("helm"),
+        anim_name=hero_spec.get("anim", "Idle_Combat"),
+        anim_time=hero_spec.get("time", 0.0),
+        weapon_rel=hero_spec.get("weapon"),
+        shield_rel=hero_spec.get("shield"),
+        helm_rel=hero_spec.get("helm"),
     )
 
     titan_dcs, titan_y = ([], (0.0, 0.0))
@@ -822,7 +822,7 @@ def render_gameplay_composite(
     foot_a = np.array([p_root[0], p_root[1], p_root[2]], dtype=np.float32)
     foot_b = np.array([t_root[0], t_root[1], t_root[2]], dtype=np.float32) if titan_spec else np.array([0.0, -999.0, 0.0], dtype=np.float32)
 
-    for group_dcs, nclip in [(arena_dcs, 0.95), (siris_dcs, 0.12), (titan_dcs, 0.12)]:
+    for group_dcs, nclip in [(arena_dcs, 0.95), (hero_dcs, 0.12), (titan_dcs, 0.12)]:
         for dc in group_dcs:
             v_cam = np.ascontiguousarray((dc["v_world"] - cam_pos) @ view_rot.T, dtype=np.float32)
             m = dc["mat"]
@@ -880,7 +880,7 @@ def render_gameplay_composite(
 
     pil = Image.fromarray(np.clip(srgb * 255.0, 0, 255).astype(np.uint8))
     draw = ImageDraw.Draw(pil)
-    info = f"{caption} | FOV={fov_deg:.0f}deg | SirisY=[{siris_y[0]:.2f},{siris_y[1]:.2f}m]"
+    info = f"{caption} | FOV={fov_deg:.0f}deg | HeroY=[{hero_y[0]:.2f},{hero_y[1]:.2f}m]"
     if titan_spec:
         info += f" | TitanY=[{titan_y[0]:.2f},{titan_y[1]:.2f}m]"
     draw.rectangle([12, out_h - 28, min(out_w - 12, 24 + len(info) * 6), out_h - 8], fill=(8, 13, 20))
@@ -889,8 +889,8 @@ def render_gameplay_composite(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     pil.save(out_path, format="PNG")
     dt = time.perf_counter() - t0
-    print(f"[render_scene_composite] {out_path.name} rendered in {dt:.2f}s | SirisY={siris_y} | TitanY={titan_y}")
-    return {"siris_y": siris_y, "titan_y": titan_y}
+    print(f"[render_scene_composite] {out_path.name} rendered in {dt:.2f}s | HeroY={hero_y} | TitanY={titan_y}")
+    return {"hero_y": hero_y, "titan_y": titan_y}
 
 
 def load_node_combat_anchors(
@@ -1070,7 +1070,7 @@ def render_master_live_plate(
     cam_pos: np.ndarray,
     look_target: np.ndarray,
     fov_deg: float,
-    siris_spec: dict | None = None,
+    hero_spec: dict | None = None,
     titan_spec: dict | None = None,
     out_w: int = 1920,
     out_h: int = 1080,
@@ -1088,23 +1088,23 @@ def render_master_live_plate(
         arena_raw, _, _ = arena_scene.collect_posed_drawcalls(None, 0.0)
         arena_dcs = transform_drawcalls(arena_raw, np.eye(4, dtype=np.float32), rim_strength=0.10)
 
-    siris_dcs = []
+    hero_dcs = []
     foot_a = np.array([0.0, -999.0, 0.0], dtype=np.float32)
-    if siris_spec:
-        siris_dcs, _ = spawn_actor_with_gear(
-            body_rel=siris_spec["body"],
-            pos=siris_spec["pos"],
-            face_target=siris_spec.get("face_target"),
-            yaw_override_rad=siris_spec.get("yaw"),
-            scale=siris_spec.get("scale", 1.0),
-            anim_name=siris_spec.get("anim", "Idle_Combat"),
-            anim_time=siris_spec.get("time", 0.0),
-            weapon_rel=siris_spec.get("weapon"),
-            shield_rel=siris_spec.get("shield"),
-            helm_rel=siris_spec.get("helm"),
+    if hero_spec:
+        hero_dcs, _ = spawn_actor_with_gear(
+            body_rel=hero_spec["body"],
+            pos=hero_spec["pos"],
+            face_target=hero_spec.get("face_target"),
+            yaw_override_rad=hero_spec.get("yaw"),
+            scale=hero_spec.get("scale", 1.0),
+            anim_name=hero_spec.get("anim", "Idle_Combat"),
+            anim_time=hero_spec.get("time", 0.0),
+            weapon_rel=hero_spec.get("weapon"),
+            shield_rel=hero_spec.get("shield"),
+            helm_rel=hero_spec.get("helm"),
         )
         if arena_rel:
-            foot_a = np.array(siris_spec["pos"], dtype=np.float32)
+            foot_a = np.array(hero_spec["pos"], dtype=np.float32)
 
     titan_dcs = []
     foot_b = np.array([0.0, -999.0, 0.0], dtype=np.float32)
@@ -1159,7 +1159,7 @@ def render_master_live_plate(
     view_rot = np.stack([cam_right, cam_up, -cam_fwd], axis=0).astype(np.float32)
 
     fb_hdr = np.zeros((H, W, 3), dtype=np.float32)
-    is_studio_portrait = arena_rel is None and siris_spec is not None
+    is_studio_portrait = arena_rel is None and hero_spec is not None
     if is_studio_portrait:
         # Cycle 19 Candidate #1: Edge-to-Edge `16:9` (`u = 0..1`) Multi-Octave Churning Cumulus Storm-Cloud Sky (`gold_03`)!
         # Domain-warped 7-octave FBM + directional top-left backlit silver cumulus rims & dark slate-indigo storm troughs
@@ -1242,7 +1242,7 @@ def render_master_live_plate(
     zbuf = np.full((H, W), np.inf, dtype=np.float32)
     solid_zero = make_solid_tex((0.0, 0.0, 0.0, 1.0))
 
-    for group_dcs, nclip in [(arena_dcs, 0.65), (siris_dcs, 0.12), (titan_dcs, 0.12)]:
+    for group_dcs, nclip in [(arena_dcs, 0.65), (hero_dcs, 0.12), (titan_dcs, 0.12)]:
         for dc in group_dcs:
             v_cam = np.ascontiguousarray((dc["v_world"] - cam_pos) @ view_rot.T, dtype=np.float32)
             m = dc["mat"]
@@ -1368,7 +1368,7 @@ def main() -> None:
         cam_pos=np.array([0.48, 0.94, 2.74], dtype=np.float32),
         look_target=np.array([-0.08, 1.44, -1.15], dtype=np.float32),
         fov_deg=53.0,
-        siris_spec={
+        hero_spec={
             "body": "assets/models/equipment/siris_arm_01.glb",
             "helm": "assets/models/equipment/hlm_01.glb",
             "weapon": "assets/models/equipment/wpn_09.glb",
@@ -1428,7 +1428,7 @@ def main() -> None:
         cam_pos=np.array([0.17, 9.47, 1.92], dtype=np.float32),
         look_target=np.array([0.13, 9.55, 0.0], dtype=np.float32),
         fov_deg=38.5,
-        siris_spec={
+        hero_spec={
             "body": "assets/models/equipment/siris_arm_04.glb",
             "helm": "assets/models/equipment/hlm_26.glb",
             "weapon": "assets/models/equipment/wpn_43.glb",
@@ -1466,7 +1466,7 @@ def main() -> None:
         cam_pos=np.array([-0.14, 1.24, 3.92], dtype=np.float32),
         look_target=np.array([-0.08, 1.88, -2.35], dtype=np.float32),
         fov_deg=50.0,
-        siris_spec={
+        hero_spec={
             "body": "assets/models/equipment/siris_arm_01.glb",
             "helm": "assets/models/equipment/hlm_01.glb",
             "weapon": "assets/models/equipment/wpn_01.glb",

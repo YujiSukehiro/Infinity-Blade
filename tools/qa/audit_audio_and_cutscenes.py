@@ -438,7 +438,7 @@ def run_audit() -> tuple[dict, list[str]]:
     # 4. Verify all 18 Cutscenes & every single beat (`53` beats + compiled timeline beats)
     valid_music_ids = {f"track_{i:02d}" for i in range(1, 12)}
     playable_kinds = {"dialogue", "action", "gesture", "camera_crane", "camera_orbit"}
-    siris_profiles = {"HERO_PILOT", "WREN_MATE"}
+    hero_profiles = {"HERO_PILOT", "WREN_MATE"}
 
     total_beats = 0
     playable_beats = 0
@@ -461,7 +461,7 @@ def run_audit() -> tuple[dict, list[str]]:
 
         node_id = sc.get("nodeId")
         node_enc = castle_nodes.get(node_id, {}).get("encounter") if node_id else None
-        def_siris_pos = (node_enc or {}).get("playerCombatPos", [0.0, 0.0, 0.85])
+        def_hero_pos = (node_enc or {}).get("playerCombatPos", [0.0, 0.0, 0.85])
         def_titan_pos = (node_enc or {}).get("titanSpawnPos", [0.0, 0.0, -1.20])
 
         beats = sc.get("beats", [])
@@ -479,7 +479,7 @@ def run_audit() -> tuple[dict, list[str]]:
                 if not (28.0 <= fov <= 55.0):
                     all_errors.append(f"{sid}[{b_idx}] ({kind}): fov={fov} outside [28, 55]")
 
-                for anim_key in ("sirisAnim", "titanAnim"):
+                for anim_key in ("heroAnim", "titanAnim"):
                     clip = beat.get(anim_key)
                     if clip is not None and clip not in shared_clips:
                         all_errors.append(f"{sid}[{b_idx}]: {anim_key}='{clip}' missing in forge_shared_clips.glb")
@@ -492,12 +492,12 @@ def run_audit() -> tuple[dict, list[str]]:
                     else:
                         vl = voice_lines[vid]
                         scene_dur += max(2.0, float(vl.get("durationSec", 2.0)))
-                        is_siris = vl.get("speakerProfileId") in siris_profiles
-                        s_pos = beat.get("sirisPos") or def_siris_pos
+                        is_hero = vl.get("speakerProfileId") in hero_profiles
+                        s_pos = beat.get("heroPos") or def_hero_pos
                         t_pos = beat.get("titanPos") or def_titan_pos
-                        spk_pos = s_pos if is_siris else t_pos
-                        fx = (t_pos[0] - s_pos[0]) if is_siris else (s_pos[0] - t_pos[0])
-                        fz = (t_pos[2] - s_pos[2]) if is_siris else (s_pos[2] - t_pos[2])
+                        spk_pos = s_pos if is_hero else t_pos
+                        fx = (t_pos[0] - s_pos[0]) if is_hero else (s_pos[0] - t_pos[0])
+                        fz = (t_pos[2] - s_pos[2]) if is_hero else (s_pos[2] - t_pos[2])
                         flen = math.hypot(fx, fz) or 1.0
                         fx, fz = fx / flen, fz / flen
                         for eye_key in ("eyeFrom", "eyeTo"):

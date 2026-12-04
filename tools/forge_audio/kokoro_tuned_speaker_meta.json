@@ -3,10 +3,10 @@
   "optimizer": "PyTorch AdamW End-to-End Waveform STFT + ProsodyPredictor + Rank-8 LoRA",
   "roleProvenance": {
     "HERO_PILOT": {
-      "dropInFolder": "assets_src/voices/siris/",
+      "dropInFolder": "assets_src/voices/hero/",
       "referenceSources": [
         {
-          "label": "user:siris/actor_ref_blaidd.wav",
+          "label": "user:hero/actor_ref_blaidd.wav",
           "offsetSec": 0.0,
           "weight": 1.0,
           "f0MedianHz": 114.496,

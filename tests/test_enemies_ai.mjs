@@ -956,7 +956,7 @@ test('13. Cycle 24 Renn 12-Signature-Actions Across All 9 Armors (`siris_arm_01.
   assert.ok(rep24.minSuperSpinSweepDeg >= 360.0, `Super spin sweep ${rep24.minSuperSpinSweepDeg} deg < 360 deg`);
   assert.ok(rep24.minFootYMeters >= -0.025, `Subterranean foot ${rep24.minFootYMeters}m < -0.025m`);
 
-  const sheet24Path = path.join(WORKSPACE_ROOT, 'build/previews/iter24_siris_12_signature_actions_sheet.png');
+  const sheet24Path = path.join(WORKSPACE_ROOT, 'build/previews/iter24_hero_12_signature_actions_sheet.png');
   assert.ok(fs.existsSync(sheet24Path), `Missing Cycle 24 sheet: ${sheet24Path}`);
   assert.ok(fs.statSync(sheet24Path).size > 200000, 'Cycle 24 4x3 sheet PNG must be non-trivial');
 });
@@ -993,8 +993,8 @@ test('14. Cycle 25 Remastered 9x3=27 Two-Tone Renn Armor Panoply Turntable (`0 /
   });
 
   for (const relPng of [
-    'build/previews/iter17_siris_9armors_turntable.png',
-    'build/previews/iter09_siris_9armors_turntable.png',
+    'build/previews/iter17_hero_9armors_turntable.png',
+    'build/previews/iter09_hero_9armors_turntable.png',
   ]) {
     const absPng = path.join(WORKSPACE_ROOT, relPng);
     assert.ok(fs.existsSync(absPng), `Missing turntable PNG: ${absPng}`);
@@ -1865,17 +1865,17 @@ test('19. Cycle 36 Screen-Space 8-Octant Wrecker-Swing-to-Parry 3D Camera Projec
   assert.ok(verifiedChainStrikes >= 30, `Expected >= 30 directional parryable chain strikes, verified ${verifiedChainStrikes}`);
 
   // 3) Verify all 8 Renn directional Parry clips (`Parry_R`..`Parry_DR`) sweep along the player's exact 2D swipe octant!
-  const sirisInst = loadActor('assets/models/equipment/siris_arm_01.glb', playerPos, titanPos);
+  const heroInst = loadActor('assets/models/equipment/siris_arm_01.glb', playerPos, titanPos);
   const octantCodes = ['R', 'UR', 'U', 'UL', 'L', 'DL', 'D', 'DR'];
   for (let dir = 0; dir < 8; dir += 1) {
     const cands = resolveParryClipCandidates({ dir });
     assert.equal(cands[0], DIR_PARRY_CLIPS[dir]);
     const parryVec2D = DIR_VECTORS[octantCodes[dir]];
-    const projSiris = sampleProjectedBladeScreenVec(sirisInst, cands[0], 0.110, 0.415);
-    const dotSiris = projSiris[0] * parryVec2D[0] + projSiris[1] * parryVec2D[1];
+    const projHero = sampleProjectedBladeScreenVec(heroInst, cands[0], 0.110, 0.415);
+    const dotHero = projHero[0] * parryVec2D[0] + projHero[1] * parryVec2D[1];
     assert.ok(
-      dotSiris >= 0.80,
-      `Renn ${cands[0]} (dir=${octantCodes[dir]}) projected 2D sweep [${projSiris[0].toFixed(3)}, ${projSiris[1].toFixed(3)}] misaligned (dot=${dotSiris.toFixed(3)})`
+      dotHero >= 0.80,
+      `Renn ${cands[0]} (dir=${octantCodes[dir]}) projected 2D sweep [${projHero[0].toFixed(3)}, ${projHero[1].toFixed(3)}] misaligned (dot=${dotHero.toFixed(3)})`
     );
   }
 
@@ -1989,7 +1989,7 @@ test('21. Cycle 39 Tight Over-The-Right-Shoulder Combat Framing (Renn Edge <=0.1
     return inst;
   };
 
-  const siris = loadCombatActor('assets/models/equipment/siris_arm_01.glb', playerPos, titanPos);
+  const hero = loadCombatActor('assets/models/equipment/siris_arm_01.glb', playerPos, titanPos);
   const titan = loadCombatActor('assets/models/characters/titan_01.glb', titanPos, playerPos);
 
   const sTorso = cam.projectToViewport([playerPos[0], 1.15, playerPos[2]], 932, 430);
@@ -2022,7 +2022,7 @@ test('21. Cycle 39 Tight Over-The-Right-Shoulder Combat Framing (Renn Edge <=0.1
     return { minX, maxX };
   };
 
-  const sSpan = projectBodySpanX(siris);
+  const sSpan = projectBodySpanX(hero);
   const tSpan = projectBodySpanX(titan);
   assert.ok(
     sSpan.maxX < tSpan.minX - 0.08,

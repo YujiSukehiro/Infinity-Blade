@@ -160,10 +160,10 @@ def evaluate_motion_octant_alignment_and_whip() -> Dict:
     """
     Evaluates all 8 `Slash_*` and all 8 `Parry_*` clips in `siris_arm_01.glb` / `forge_shared_clips.glb`,
     computing Before (Cycle 36) vs After (Cycle 37) 2D screen-space sword excursion in both meters and
-    `932x430` `COMBAT_LOCK` viewport pixels (`fov=46°`, Titan/Siris combat distance `~2.45m` -> `~198.4 px/m`).
+    `932x430` `COMBAT_LOCK` viewport pixels (`fov=46°`, Titan/Hero combat distance `~2.45m` -> `~198.4 px/m`).
     """
-    siris_path = WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_01.glb"
-    sc = rgp.load_scene_from_path_or_bytes(siris_path)
+    hero_path = WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_01.glb"
+    sc = rgp.load_scene_from_path_or_bytes(hero_path)
     n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
     wpn_idx = n2i["WeaponMountR"]
 
@@ -216,9 +216,9 @@ def evaluate_motion_octant_alignment_and_whip() -> Dict:
         base_windup_2d_m = float(CYCLE_36_BASELINE_EXCURSIONS["slashWindupHand2DMeters"][clip_name])
         excursion_gain_ratio = hand_2d_m / max(1e-6, base_hand_2d_m)
 
-        v_siris_scr = np.array([-d_char[0], d_char[1]], dtype=np.float64)
-        v_norm = float(np.linalg.norm(v_siris_scr))
-        v_unit = v_siris_scr / max(1e-8, v_norm)
+        v_hero_scr = np.array([-d_char[0], d_char[1]], dtype=np.float64)
+        v_norm = float(np.linalg.norm(v_hero_scr))
+        v_unit = v_hero_scr / max(1e-8, v_norm)
         target_unit = np.array([math.cos(math.radians(theta_deg)), math.sin(math.radians(theta_deg))])
         cos_sim = float(np.dot(v_unit, target_unit))
 
@@ -241,7 +241,7 @@ def evaluate_motion_octant_alignment_and_whip() -> Dict:
             "afterWindupHand2DMeters": round(windup_hand_2d_m, 3),
             "afterBladeTipExcursion2DMeters": round(tip_2d_m, 3),
             "afterBladeTipExcursion2DPixels": round(tip_2d_m * COMBAT_PX_PER_METER, 1),
-            "sirisScreenVec2D": [round(float(v_unit[0]), 4), round(float(v_unit[1]), 4)],
+            "heroScreenVec2D": [round(float(v_unit[0]), 4), round(float(v_unit[1]), 4)],
             "screenCosineAlignment": round(cos_sim, 4),
             "peakTipWhipSpeedMps": round(peak_whip_speed, 3),
             "untunedLinearSpeedMps": round(mean_untuned_speed, 3),
@@ -258,8 +258,8 @@ def evaluate_motion_octant_alignment_and_whip() -> Dict:
         tip_2d_m = float(math.hypot(d_char[0], d_char[1]))
         base_parry_2d_m = float(CYCLE_36_BASELINE_EXCURSIONS["parryHandExcursion2DMeters"][ib_name])
 
-        v_siris_scr = np.array([-d_char[0], d_char[1]], dtype=np.float64)
-        v_unit = v_siris_scr / max(1e-8, float(np.linalg.norm(v_siris_scr)))
+        v_hero_scr = np.array([-d_char[0], d_char[1]], dtype=np.float64)
+        v_unit = v_hero_scr / max(1e-8, float(np.linalg.norm(v_hero_scr)))
         target_unit = np.array([math.cos(math.radians(theta_deg)), math.sin(math.radians(theta_deg))])
         cos_sim = float(np.dot(v_unit, target_unit))
         parry_results.append({
@@ -270,7 +270,7 @@ def evaluate_motion_octant_alignment_and_whip() -> Dict:
             "handExcursionGainRatio": round(hand_2d_m / max(1e-6, base_parry_2d_m), 3),
             "afterBladeTipExcursion2DMeters": round(tip_2d_m, 3),
             "afterBladeTipExcursion2DPixels": round(tip_2d_m * COMBAT_PX_PER_METER, 1),
-            "sirisScreenVec2D": [round(float(v_unit[0]), 4), round(float(v_unit[1]), 4)],
+            "heroScreenVec2D": [round(float(v_unit[0]), 4), round(float(v_unit[1]), 4)],
             "screenCosineAlignment": round(cos_sim, 4),
             "sweepArcMeters": round(float(np.linalg.norm(d_char)), 3),
         })
@@ -532,15 +532,15 @@ def evaluate_human_posture_and_adapters() -> Dict:
             }
 
     # Measure Martial-Arts Hip-Lead + Thoracic Spine Torsion & Knee Power-Drop on Renn (`siris_arm_01.glb`)
-    siris_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public/assets/models/equipment/siris_arm_01.glb")
-    sn2i = {nd.name: i for i, nd in enumerate(siris_sc.gltf.nodes or []) if nd.name}
+    hero_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public/assets/models/equipment/siris_arm_01.glb")
+    sn2i = {nd.name: i for i, nd in enumerate(hero_sc.gltf.nodes or []) if nd.name}
     sp3_i, pel_i = sn2i["spine_03"], sn2i["pelvis"]
 
     def measure_clip_torsion_and_drop(cname: str, dur: float) -> Dict[str, float]:
         yaws = []
         pel_ys = []
         for t in np.linspace(0.0, dur, 24):
-            wm = siris_sc.evaluate_world_nodes(cname, float(t))
+            wm = hero_sc.evaluate_world_nodes(cname, float(t))
             fwd_sp3 = wm[sp3_i][:3, 2]
             yaws.append(math.degrees(math.atan2(float(fwd_sp3[0]), float(fwd_sp3[2]))))
             pel_ys.append(float(wm[pel_i][1, 3]))

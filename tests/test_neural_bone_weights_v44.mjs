@@ -221,18 +221,18 @@ test('3. All 37 Character/Armor GLBs: Zero Cross-Limb Leakage, Zero Twist Weight
 test('4. Scabbard Draw/Stow Socket Handoff Precision (<= 1.20cm) Preserved Under v44 Neural Bone Pivots', () => {
   const STOWED_LOCAL = [-0.14, 0.28, -0.232];
   for (const armId of ['arm_01', 'arm_02', 'arm_04', 'arm_06', 'arm_08', 'arm_09']) {
-    const siris = loadGLBInstance(`assets/models/equipment/siris_${armId}.glb`);
-    const wpnIdx = findNodeByExactName(siris, 'WeaponMountR');
-    const chIdx = findNodeByExactName(siris, 'ChestMount');
+    const hero = loadGLBInstance(`assets/models/equipment/siris_${armId}.glb`);
+    const wpnIdx = findNodeByExactName(hero, 'WeaponMountR');
+    const chIdx = findNodeByExactName(hero, 'ChestMount');
 
     const evalScabbardGapCm = (clip, tStart, tEnd) => {
       let minDistM = Infinity;
       const steps = 90;
       for (let i = 0; i <= steps; i++) {
         const t = tStart + ((tEnd - tStart) * i) / steps;
-        sampleClipAt(siris, clip, t);
-        const mw = siris.nodeWorldMatrices[wpnIdx];
-        const mc = siris.nodeWorldMatrices[chIdx];
+        sampleClipAt(hero, clip, t);
+        const mw = hero.nodeWorldMatrices[wpnIdx];
+        const mc = hero.nodeWorldMatrices[chIdx];
         const sx = mc[0] * STOWED_LOCAL[0] + mc[4] * STOWED_LOCAL[1] + mc[8] * STOWED_LOCAL[2] + mc[12];
         const sy = mc[1] * STOWED_LOCAL[0] + mc[5] * STOWED_LOCAL[1] + mc[9] * STOWED_LOCAL[2] + mc[13];
         const sz = mc[2] * STOWED_LOCAL[0] + mc[6] * STOWED_LOCAL[1] + mc[10] * STOWED_LOCAL[2] + mc[14];

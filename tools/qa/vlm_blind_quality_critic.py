@@ -9,7 +9,7 @@ Audits all 11 canonical rendered master verification & showcase sheets (`285` in
   2. `build/previews/iter16_all_18_cutscenes_sheet.png`        (`6 x 3` = 18 cells)
   3. `build/previews/iter12_all_22_arenas_grid.png`            (`6 x 4` = 24 cells)
   4. `build/previews/iter06_all_28_titans_roster.png`          (`7 x 4` = 28 cells)
-  5. `build/previews/iter17_siris_9armors_turntable.png`       (`3 x 9` = 27 cells)
+  5. `build/previews/iter17_hero_9armors_turntable.png`       (`3 x 9` = 27 cells)
   6–11. All 41 Helms, 54 Weapons + 29 Shields, 23 Rings + 8 Spells, 12 Signature Actions,
         4 Ebb Atmospheres, and Master 6-Pillar Showcase (`180` extended cells).
 
@@ -640,9 +640,9 @@ CORE_SHEET_SPECS = [
         "labels": [f"Titan_{i + 1:02d}" for i in range(28)],
     },
     {
-        "key": "siris_9armors_turntable",
-        "file": "iter17_siris_9armors_turntable.png",
-        "fallbackFile": "iter15_siris_9armors_turntable.png",
+        "key": "hero_9armors_turntable",
+        "file": "iter17_hero_9armors_turntable.png",
+        "fallbackFile": "iter15_hero_9armors_turntable.png",
         "cols": 3,
         "rows": 9,
         "pad": 0,
@@ -650,7 +650,7 @@ CORE_SHEET_SPECS = [
         "footer_h": 40,
         "vfx_cells": {21, 22, 23},
         "labels": [
-            f"Siris_Set_{(i // 3) + 1:02d}_{('Front', 'Hero3Q', 'Rear180')[i % 3]}"
+            f"Hero_Set_{(i // 3) + 1:02d}_{('Front', 'Hero3Q', 'Rear180')[i % 3]}"
             for i in range(27)
         ],
     },
@@ -691,8 +691,8 @@ EXTENDED_SHEET_SPECS = [
         "labels": [f"Ring_Or_Spell_{i + 1:02d}" for i in range(32)],
     },
     {
-        "key": "siris_12_signature_actions",
-        "file": "iter24_siris_12_signature_actions_sheet.png",
+        "key": "hero_12_signature_actions",
+        "file": "iter24_hero_12_signature_actions_sheet.png",
         "cols": 4,
         "rows": 3,
         "pad": 0,
@@ -862,8 +862,8 @@ def run_visual_pbr_critic(
             "priority": 3,
             "target": "Endgame Sci-Fi Two-Tone Chamfer Contrast (`siris_arm_08` Omega & `siris_arm_09` Drowned Bellman)",
             "evidence": (
-                f"Turntable meanQualityScore100={sheets_report['siris_9armors_turntable']['meanQualityScore100']:.1f} "
-                f"(maxSurfaceHighlightClipPct={sheets_report['siris_9armors_turntable']['maxSurfaceHighlightClipPct']:.4f}% < 1.2%)"
+                f"Turntable meanQualityScore100={sheets_report['hero_9armors_turntable']['meanQualityScore100']:.1f} "
+                f"(maxSurfaceHighlightClipPct={sheets_report['hero_9armors_turntable']['maxSurfaceHighlightClipPct']:.4f}% < 1.2%)"
             ),
             "recommendation": (
                 "Add brushed titanium-silver (#9ABED4) and gunmetal-crimson (#A82842) bevel borders on Sets 08 & 09 "

@@ -311,7 +311,7 @@ const i2 = Math.min(pts.length - 1, i1 + 1);
 const i3 = Math.min(pts.length - 1, i1 + 2);
 return Vec3.catmullRom(out, pts[i0], pts[i1], pts[i2], pts[i3], t);
 }
-getExplorationSirisTransform(outPos = Vec3.create()) {
+getExplorationHeroTransform(outPos = Vec3.create()) {
 const dx = this.target[0] - this.eye[0];
 const dz = this.target[2] - this.eye[2];
 const hl = Math.hypot(dx, dz) || 1.0;

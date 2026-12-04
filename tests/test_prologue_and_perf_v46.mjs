@@ -344,10 +344,10 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
   if (game._bloodlineVowStagePromise) {
     await game._bloodlineVowStagePromise;
   }
-  const stagedSiris = game.sceneActors.siris;
+  const stagedHero = game.sceneActors.hero;
   const stagedTitan = game.sceneActors.titan;
   const stagedArena = game.sceneActors.arena;
-  assert.ok(stagedSiris && stagedTitan && stagedArena, 'NODE_01 actors must be pre-staged during BLOODLINE_CARD');
+  assert.ok(stagedHero && stagedTitan && stagedArena, 'NODE_01 actors must be pre-staged during BLOODLINE_CARD');
 
   game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 25));
@@ -357,7 +357,7 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
   await new Promise((r) => setTimeout(r, 25));
   assert.equal(game.phase, 'EXPLORATION');
   assert.equal(game.slot.currentNodeId, 'NODE_01');
-  assert.equal(game.sceneActors.siris, stagedSiris);
+  assert.equal(game.sceneActors.hero, stagedHero);
   assert.equal(game.sceneActors.titan, stagedTitan);
   assert.equal(game.sceneActors.arena, stagedArena);
 

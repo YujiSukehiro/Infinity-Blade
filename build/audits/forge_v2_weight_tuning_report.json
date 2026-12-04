@@ -91,7 +91,7 @@
         "afterWindupHand2DMeters": 1.044,
         "afterBladeTipExcursion2DMeters": 3.218,
         "afterBladeTipExcursion2DPixels": 639.2,
-        "sirisScreenVec2D": [
+        "heroScreenVec2D": [
           0.999,
           -0.0442
         ],
@@ -113,7 +113,7 @@
         "afterWindupHand2DMeters": 0.897,
         "afterBladeTipExcursion2DMeters": 3.168,
         "afterBladeTipExcursion2DPixels": 629.3,
-        "sirisScreenVec2D": [
+        "heroScreenVec2D": [
           0.7244,
           0.6893
         ],
@@ -135,7 +135,7 @@
         "afterWindupHand2DMeters": 0.611,
         "afterBladeTipExcursion2DMeters": 2.968,
         "afterBladeTipExcursion2DPixels": 589.6,
-        "sirisScreenVec2D": [
+        "heroScreenVec2D": [
           0.0351,
           0.9994
         ],
@@ -157,7 +157,7 @@
         "afterWindupHand2DMeters": 0.55,
         "afterBladeTipExcursion2DMeters": 3.235,
         "afterBladeTipExcursion2DPixels": 642.6,
-        "sirisScreenVec2D": [
+        "heroScreenVec2D": [
           -0.7187,
           0.6953
         ],
@@ -179,7 +179,7 @@
         "afterWindupHand2DMeters": 0.689,
         "afterBladeTipExcursion2DMeters": 3.226,
         "afterBladeTipExcursion2DPixels": 640.7,
-        "sirisScreenVec2D": [
+        "heroScreenVec2D": [
           -0.9991,
           -0.0431
         ],
@@ -201,7 +201,7 @@
         "afterWindupHand2DMeters": 0.832,
         "afterBladeTipExcursion2DMeters": 3.201,
         "afterBladeTipExcursion2DPixels": 635.9,
-        "sirisScreenVec2D": [
+        "heroScreenVec2D": [
           -0.715,
           -0.6991
         ],
@@ -223,7 +223,7 @@
         "afterWindupHand2DMeters": 0.894,
         "afterBladeTipExcursion2DMeters": 3.036,
         "afterBladeTipExcursion2DPixels": 603.0,
-        "sirisScreenVec2D": [
+        "heroScreenVec2D": [
           -0.024,
           -0.9997
         ],
@@ -245,7 +245,7 @@
         "afterWindupHand2DMeters": 1.132,
         "afterBladeTipExcursion2DMeters": 3.238,
         "afterBladeTipExcursion2DPixels": 643.2,
-        "sirisScreenVec2D": [
+        "heroScreenVec2D": [
           0.7202,
           -0.6937
         ],
@@ -264,7 +264,7 @@
         "handExcursionGainRatio": 2.448,
         "afterBladeTipExcursion2DMeters": 2.768,
         "afterBladeTipExcursion2DPixels": 549.8,
-        "sirisScreenVec2D": [
+        "heroScreenVec2D": [
           0.997,
           -0.0769
         ],
@@ -279,7 +279,7 @@
         "handExcursionGainRatio": 2.596,
         "afterBladeTipExcursion2DMeters": 2.689,
         "afterBladeTipExcursion2DPixels": 534.2,
-        "sirisScreenVec2D": [
+        "heroScreenVec2D": [
           0.7911,
           0.6117
         ],
@@ -294,7 +294,7 @@
         "handExcursionGainRatio": 3.211,
         "afterBladeTipExcursion2DMeters": 2.419,
         "afterBladeTipExcursion2DPixels": 480.5,
-        "sirisScreenVec2D": [
+        "heroScreenVec2D": [
           -0.1034,
           0.9946
         ],
@@ -309,7 +309,7 @@
         "handExcursionGainRatio": 3.445,
         "afterBladeTipExcursion2DMeters": 2.764,
         "afterBladeTipExcursion2DPixels": 549.1,
-        "sirisScreenVec2D": [
+        "heroScreenVec2D": [
           -0.7629,
           0.6465
         ],
@@ -324,7 +324,7 @@
         "handExcursionGainRatio": 3.046,
         "afterBladeTipExcursion2DMeters": 2.863,
         "afterBladeTipExcursion2DPixels": 568.8,
-        "sirisScreenVec2D": [
+        "heroScreenVec2D": [
           -0.9991,
           -0.0429
         ],
@@ -339,7 +339,7 @@
         "handExcursionGainRatio": 2.962,
         "afterBladeTipExcursion2DMeters": 2.86,
         "afterBladeTipExcursion2DPixels": 568.1,
-        "sirisScreenVec2D": [
+        "heroScreenVec2D": [
           -0.6984,
           -0.7157
         ],
@@ -354,7 +354,7 @@
         "handExcursionGainRatio": 3.396,
         "afterBladeTipExcursion2DMeters": 2.805,
         "afterBladeTipExcursion2DPixels": 557.1,
-        "sirisScreenVec2D": [
+        "heroScreenVec2D": [
           -0.0006,
           -1.0
         ],
@@ -369,7 +369,7 @@
         "handExcursionGainRatio": 2.463,
         "afterBladeTipExcursion2DMeters": 2.797,
         "afterBladeTipExcursion2DPixels": 555.7,
-        "sirisScreenVec2D": [
+        "heroScreenVec2D": [
           0.6994,
           -0.7147
         ],

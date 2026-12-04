@@ -1260,7 +1260,7 @@ this.state.clashBalance !== null && this.state.clashBalance !== undefined
 ? Number(this.state.clashMeter)
 : 0.5);
 const balance = Number.isFinite(rawBalance) ? Math.max(0, Math.min(1, rawBalance)) : 0.5;
-const sirisPct = (balance * 100).toFixed(1);
+const heroPct = (balance * 100).toFixed(1);
 const titanPct = ((1 - balance) * 100).toFixed(1);
 const clash = doc.createElement("div");
 clash.className = "ib-clash-widget";
@@ -1276,14 +1276,14 @@ clash.innerHTML = `
         </div>
         <div class="ib-clash-tug-plate">
           <div class="ib-clash-tug-header">
-            <span class="ib-clash-side-siris">SIRIS</span>
+            <span class="ib-clash-side-hero">RENN</span>
             <span class="ib-clash-side-pct">CLASH ${Math.round(balance * 100)}%</span>
             <span class="ib-clash-side-titan">TITAN</span>
           </div>
           <div class="ib-clash-tug-track">
-            <div class="ib-clash-siris-fill" style="width:${sirisPct}%;"></div>
+            <div class="ib-clash-hero-fill" style="width:${heroPct}%;"></div>
             <div class="ib-clash-titan-fill" style="width:${titanPct}%;"></div>
-            <div class="ib-clash-fulcrum" style="left:${sirisPct}%;"></div>
+            <div class="ib-clash-fulcrum" style="left:${heroPct}%;"></div>
           </div>
         </div>
       `;

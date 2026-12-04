@@ -175,13 +175,13 @@ def main() -> None:
 
     # 2. Load verified live 3D render sheets
     img_live01 = Image.open(PREVIEWS_DIR / "iter13_live_01_combat_finisher.png").convert("RGB")
-    img_sig12 = Image.open(PREVIEWS_DIR / "iter24_siris_12_signature_actions_sheet.png").convert("RGB")
+    img_sig12 = Image.open(PREVIEWS_DIR / "iter24_hero_12_signature_actions_sheet.png").convert("RGB")
     img_8way = Image.open(PREVIEWS_DIR / "iter19_8way_directional_slashes_sheet.png").convert("RGB")
     img_disarm = Image.open(PREVIEWS_DIR / "iter20_dual_wield_and_giant_disarm_sheet.png").convert("RGB")
     img_live02 = Image.open(PREVIEWS_DIR / "iter13_live_02_citadel_architecture.png").convert("RGB")
     img_4atmo = Image.open(PREVIEWS_DIR / "iter26_bloodline_4atmospheres_sheet.png").convert("RGB")
     img_live03 = Image.open(PREVIEWS_DIR / "iter13_live_03_store_portrait.png").convert("RGB")
-    img_mod9 = Image.open(PREVIEWS_DIR / "iter17_siris_9armors_turntable.png").convert("RGB")
+    img_mod9 = Image.open(PREVIEWS_DIR / "iter17_hero_9armors_turntable.png").convert("RGB")
     img_rings23 = Image.open(PREVIEWS_DIR / "iter21_all_23rings_and_8spells_sheet.png").convert("RGB")
     img_icons156 = Image.open(PREVIEWS_DIR / "iter05_all_shop_icons_catalog.png").convert("RGB")
     img_live04 = Image.open(PREVIEWS_DIR / "iter13_live_04_throne_cutscene_ui.png").convert("RGB")
@@ -201,7 +201,7 @@ def main() -> None:
         cell_h - 282,
         418,
         264,
-        "12 SIRIS SIGNATURE ACTIONS (0.01cm DRAW / +0.41m LIFT)",
+        "12 HERO SIGNATURE ACTIONS (0.01cm DRAW / +0.41m LIFT)",
     )
     c1 = decorate_pillar_cell(
         c1,

@@ -410,7 +410,7 @@
             "maxInternalGapSec": 0.384,
             "takeIdx": 0,
             "kind": "manifold",
-            "preset": "ausar_veteran_roar"
+            "preset": "wren_veteran_roar"
           },
           "candidates": [
             {
@@ -424,7 +424,7 @@
               "maxInternalGapSec": 0.384,
               "takeIdx": 0,
               "kind": "manifold",
-              "preset": "ausar_veteran_roar"
+              "preset": "wren_veteran_roar"
             }
           ],
           "directorNote": "Fierce, lung-projected veteran warrior battle-cry echoing across a stone hall \u2014 chest voice, sharp attack on 'Keeper!', surging rising-pitch defiance on 'ends today!'"
@@ -514,7 +514,7 @@
             "maxInternalGapSec": 0.252,
             "takeIdx": 0,
             "kind": "manifold",
-            "preset": "siris_vow"
+            "preset": "hero_vow"
           },
           "candidates": [
             {
@@ -528,7 +528,7 @@
               "maxInternalGapSec": 0.252,
               "takeIdx": 0,
               "kind": "manifold",
-              "preset": "siris_vow"
+              "preset": "hero_vow"
             }
           ],
           "directorNote": "Quiet wind-swept grief and trembling breath gasp on 'Father...' building into ironclad, surging heroic conviction on 'I will avenge you!'"

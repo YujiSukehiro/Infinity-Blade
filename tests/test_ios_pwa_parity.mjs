@@ -157,13 +157,13 @@ test('3. sw.js CORE_SHELL_ASSETS & Full public/ Tree Coverage (156 Icons, 22 Are
   const shopIcons = walkFiles(path.join(PUBLIC_DIR, 'assets/ui/icons'), (n) => n.endsWith('.webp'));
   const arenas = walkFiles(path.join(PUBLIC_DIR, 'assets/models/arenas'), (n) => n.endsWith('.glb'));
   const titans = walkFiles(path.join(PUBLIC_DIR, 'assets/models/characters'), (n) => /^titan_\d+\.glb$/.test(n));
-  const sirisArmors = walkFiles(path.join(PUBLIC_DIR, 'assets/models/equipment'), (n) => /^siris_arm_\d+\.glb$/.test(n));
+  const heroArmors = walkFiles(path.join(PUBLIC_DIR, 'assets/models/equipment'), (n) => /^siris_arm_\d+\.glb$/.test(n));
   const audioTracks = walkFiles(path.join(PUBLIC_DIR, 'assets/audio'), (n) => n.endsWith('.m4a'));
 
   assert.equal(shopIcons.length, 156, 'Expected all 156 .webp shop icons');
   assert.equal(arenas.length, 22, 'Expected all 22 Stack & Coliseum arena .glb stages');
   assert.equal(titans.length, 28, 'Expected all 28 bespoke Wrecker .glb models');
-  assert.equal(sirisArmors.length, 9, 'Expected all 9 Renn armor .glb rigs');
+  assert.equal(heroArmors.length, 9, 'Expected all 9 Renn armor .glb rigs');
   assert.ok(audioTracks.length >= 113, `Expected >= 113 .m4a VO/SFX/Music/Vocal audio tracks, got ${audioTracks.length}`);
 });
 
@@ -1744,11 +1744,11 @@ test('11. Cycle 34 End-to-End Integration: PBRTexturePool Deduplication, <=135 M
 
     const throneTpl = await loadRealGlb('assets/models/arenas/node_11_throne_room.glb');
     const bridgeTpl = await loadRealGlb('assets/models/arenas/node_01_river_bridge.glb');
-    const sirisTpl = await loadRealGlb('assets/models/equipment/siris_arm_01.glb');
+    const heroTpl = await loadRealGlb('assets/models/equipment/siris_arm_01.glb');
     const raidriarTpl = await loadRealGlb('assets/models/characters/titan_07.glb');
     assert.ok(throneTpl.pooledTextureKeys.size > 0, 'Arena GLB must track pooledTextureKeys');
     assert.ok(bridgeTpl.pooledTextureKeys.size > 0, 'Second Arena GLB must track pooledTextureKeys');
-    assert.ok(sirisTpl.pooledTextureKeys.size > 0, 'Renn armor GLB must track pooledTextureKeys');
+    assert.ok(heroTpl.pooledTextureKeys.size > 0, 'Renn armor GLB must track pooledTextureKeys');
     assert.ok(raidriarTpl.pooledTextureKeys.size > 0, 'the Keeper GLB must track pooledTextureKeys');
     assert.ok(observedResizeWidths.includes(512), 'Mobile Nyquist sizing must decode shared tiled PBR maps at 512x512');
     assert.ok(observedResizeWidths.includes(256), 'Mobile Nyquist sizing must decode scalar ORM maps at 256x256');
@@ -1817,12 +1817,12 @@ test('11. Cycle 34 End-to-End Integration: PBRTexturePool Deduplication, <=135 M
   const game = new InfinityBladeGame({ headless: true });
   await game.enterNode('NODE_11', { autoEngage: false, skipWalk: true });
   assert.equal(game.phase, 'EXPLORATION');
-  assert.ok(game.sceneActors.arena && game.sceneActors.siris);
+  assert.ok(game.sceneActors.arena && game.sceneActors.hero);
 
   // Recover in EXPLORATION (`NODE_11`)
   await game._handleWebGLContextRestored();
   assert.equal(game.phase, 'EXPLORATION');
-  assert.ok(game.sceneActors.arena && game.sceneActors.siris, 'EXPLORATION context restore must rebuild arena & Renn');
+  assert.ok(game.sceneActors.arena && game.sceneActors.hero, 'EXPLORATION context restore must rebuild arena & Renn');
 
   // Enter COMBAT (`NODE_11` the Keeper duel), damage Wrecker slightly, and verify exact HP & actor preservation across context restore!
   await game.engageCurrentEncounter({ skipIntro: true });
@@ -1834,7 +1834,7 @@ test('11. Cycle 34 End-to-End Integration: PBRTexturePool Deduplication, <=135 M
 
   await game._handleWebGLContextRestored();
   assert.equal(game.phase, 'COMBAT');
-  assert.ok(game.sceneActors.arena && game.sceneActors.siris && game.sceneActors.titan, 'COMBAT context restore must rebuild arena, Renn & Wrecker');
+  assert.ok(game.sceneActors.arena && game.sceneActors.hero && game.sceneActors.titan, 'COMBAT context restore must rebuild arena, Renn & Wrecker');
   assert.equal(game.combatFSM.titan.hp, expectedTitanHp, 'COMBAT context restore must preserve exact Wrecker HP');
   assert.equal(game.combatFSM.player.hp, expectedPlayerHp, 'COMBAT context restore must preserve exact Player HP');
   const diag = game.getMobileDiagnosticsSnapshot();

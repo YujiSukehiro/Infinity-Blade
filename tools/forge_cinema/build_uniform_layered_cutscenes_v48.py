@@ -19,7 +19,7 @@ set with 100% uniform architecture, armor palette, lighting, weather, and color 
         + `ref_river_bridge.png`)
   - Layer 1: `ZhengPeng7/BiRefNet` + `SAM 2` Spatio-Temporal Tracked Isolated Foreground Actors
       + Guided Filter + `DISOpticalFlow` Temporal Alpha Stabilization
-      + Per-Character Armor Chromaticity Lock (`raidriar`, `ausar`, `dark_knight`, `siris`)
+      + Per-Character Armor Chromaticity Lock (`raidriar`, `wren`, `dark_knight`, `hero`)
   - Layer 2: Physical Grounding
       * Smooth-tracked perspective contact ground shadow
       * Vertically flipped blurred wet-stone specular floor reflection
@@ -528,7 +528,7 @@ def render_hybrid_decomposed_sanctuary_shot(
         cobalt-obsidian + #ff8428 brazier reference (with slight inward background border fill so
         optical light-wrap never samples foreground armor!).
       - Layer 1: `BiRefNet + SAM 2` isolated foreground actor(s) with Per-Character Armor
-        Chromaticity Lock (`dark_knight` + `ausar` split when dual fighters interact!).
+        Chromaticity Lock (`dark_knight` + `wren` split when dual fighters interact!).
       - Layer 2: Contact ground shadow reinforcement + wet-stone reflection + `4.5px` optical light-wrap!
     """
     t_sub = time.time()
@@ -1114,25 +1114,25 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     # Beat 1 (`lore_0b` = 103f + 132f = 235f):
     #   0b_s1: Renn crossing massive stone portal (`637cf4b3`, 94f -> 103f = 1.0957x)
     s_0b_1 = render_hybrid_decomposed_sanctuary_shot(
-        label="lore_0b_s1_ausar_portal",
+        label="lore_0b_s1_wren_portal",
         clip_path=VEO_DIR / "Knight_steps_inside_castle_637cf4b3.mp4",
         start_sec=0.0,
         end_sec=None,
         target_frames=103,
         plate_id="plate_sanctuary_portal",
-        primary_armor_profile="ausar",
+        primary_armor_profile="wren",
         zone="sanctuary",
         camera_push=0.022,
     )
     #   0b_s2: Renn striding forward up the wet Sanctuary nave (`1b757388` 0.0..5.50s, 132f -> 132f = 1.000x)
     s_0b_2 = render_hybrid_decomposed_sanctuary_shot(
-        label="lore_0b_s2_ausar_nave_stride",
+        label="lore_0b_s2_wren_nave_stride",
         clip_path=VEO_DIR / "Knight_confronts_king_on_throne_1b757388.mp4",
         start_sec=0.0,
         end_sec=5.50,
         target_frames=132,
         plate_id="plate_sanctuary_nave",
-        primary_armor_profile="ausar",
+        primary_armor_profile="wren",
         zone="sanctuary",
         camera_push=0.020,
     )
@@ -1140,25 +1140,25 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     # Beat 2 (`intro_1a` = 36f + 84f = 120f = 5.0000s):
     #   1a_s1: Renn planting boots & drawing greatsword (`078f4f91` 0.0..1.50s, 36f = 1.000x)
     s_1a_1 = render_hybrid_decomposed_sanctuary_shot(
-        label="intro_1a_s1_ausar_draw_blade",
+        label="intro_1a_s1_wren_draw_blade",
         clip_path=VEO_DIR / "Knight_raising_greatsword_078f4f91.mp4",
         start_sec=0.0,
         end_sec=1.50,
         target_frames=36,
         plate_id="plate_sanctuary_nave",
-        primary_armor_profile="ausar",
+        primary_armor_profile="wren",
         zone="sanctuary",
         camera_push=0.015,
     )
     #   1a_s2: Renn thrusting greatsword high shouting challenge (`a5bddfd7` 0.25..3.79s, 85f -> 84f = 0.9882x)
     s_1a_2 = render_hybrid_decomposed_sanctuary_shot(
-        label="intro_1a_s2_ausar_shout_challenge",
+        label="intro_1a_s2_wren_shout_challenge",
         clip_path=VEO_DIR / "Knight_shouting_at_king_a5bddfd7.mp4",
         start_sec=0.25,
         end_sec=3.79,
         target_frames=84,
         plate_id="plate_sanctuary_nave",
-        primary_armor_profile="ausar",
+        primary_armor_profile="wren",
         zone="sanctuary",
         camera_push=0.024,
     )
@@ -1315,7 +1315,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
         target_frames=72,
         plate_id="plate_sanctuary_floor",
         primary_armor_profile="dark_knight",
-        secondary_right_armor_profile="ausar",
+        secondary_right_armor_profile="wren",
         zone="sanctuary",
         camera_push=0.020,
     )
@@ -1362,11 +1362,11 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     )
     exec_2d_spec = CharacterLayerSpec(
         path=VEO_DIR / "Wounded_knight_in_armor_kneeling_96741077.mp4",
-        name="exec_2d_ausar_kneeling_vfx",
+        name="exec_2d_wren_kneeling_vfx",
         backdrop_mode="lit_scene",
         roi_box_norm=(0.22, 0.05, 0.78, 0.99),
         anchor_point_norm=(0.48, 0.56),
-        armor_profile="ausar",
+        armor_profile="wren",
         emissive_gain=1.42,
     )
     exec_2d_alphas, exec_2d_decontam, exec_2d_metrics = extract_and_stabilize_character_mattes(
@@ -1378,14 +1378,14 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     floor_plate_still_lin = vault.get_inpainted_sanctuary_wet_floor_plate(exec_2d_frames_u8, exec_2d_alphas)
     floor_bg_seq = vault._sample_and_camera_move([floor_plate_still_lin], 114, zoom_push=0.025, base_zoom=1.0)
     s_2d = render_isolated_actor_on_shared_plate(
-        label="exec_2d_ausar_execution_vfx",
+        label="exec_2d_wren_execution_vfx",
         fg_clip_path=VEO_DIR / "Wounded_knight_in_armor_kneeling_96741077.mp4",
         fg_start_sec=0.15,
         fg_end_sec=4.90,
         target_frames=114,
         bg_lin_seq=floor_bg_seq,
         plate_id="plate_sanctuary_floor",
-        armor_profile="ausar",
+        armor_profile="wren",
         backdrop_mode="lit_scene",
         roi_box_norm=(0.22, 0.05, 0.78, 0.99),
         anchor_point_norm=(0.48, 0.56),
@@ -1456,8 +1456,8 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     manifest["standaloneVfxClips"]["exec_2c_raidriar_descends_stairs_vfx"] = _save_standalone_vfx_clip(
         "exec_2c_raidriar_descends_stairs_vfx", s_2c, "throne_stairs", SLICED_VO_DIR / "exec_2c.wav"
     )
-    manifest["standaloneVfxClips"]["exec_2d_ausar_execution_vfx"] = _save_standalone_vfx_clip(
-        "exec_2d_ausar_execution_vfx", s_2d, "cathedral_floor", SLICED_VO_DIR / "exec_2d.wav"
+    manifest["standaloneVfxClips"]["exec_2d_wren_execution_vfx"] = _save_standalone_vfx_clip(
+        "exec_2d_wren_execution_vfx", s_2d, "cathedral_floor", SLICED_VO_DIR / "exec_2d.wav"
     )
     manifest["scenes"]["SCENE_01B_BOARDING"] = {
         "beatDurationsSec": exec_beat_durs,
@@ -1504,14 +1504,14 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     # Beat 1 (`vow_2` = 54f = 2.2500s, `37520119` 0.15..2.40s = 1.000x):
     #   Isolated kneeling Renn composited onto foreground wet flagstones of `plate_lantimor_bridge`!
     s_vow_2 = render_isolated_actor_on_shared_plate(
-        label="vow_2_siris_kneels_on_bridge",
+        label="vow_2_hero_kneels_on_bridge",
         fg_clip_path=VEO_DIR / "Knight_vowing_revenge_before_for__37520119.mp4",
         fg_start_sec=0.15,
         fg_end_sec=2.40,
         target_frames=54,
         bg_lin_seq=vault.get_lantimor_bridge_storm_seq(54, zoom_push=0.025, base_zoom=1.06, pan_x=0.0, offset_y=0.02),
         plate_id="plate_lantimor_bridge",
-        armor_profile="siris",
+        armor_profile="hero",
         backdrop_mode="lit_scene",
         scale=0.96,
         offset_xy=(-0.10, 0.02),
@@ -1525,14 +1525,14 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     # Beat 2 (`vow_3` = 108f = 4.5000s, `37520119` 2.90..7.40s = 1.000x):
     #   Isolated rising Renn in identical closed-visor helm before the Garrow Stack on `plate_lantimor_bridge`!
     s_vow_3 = render_isolated_actor_on_shared_plate(
-        label="vow_3_siris_bloodline_vow_vfx",
+        label="vow_3_hero_bloodline_vow_vfx",
         fg_clip_path=VEO_DIR / "Knight_vowing_revenge_before_for__37520119.mp4",
         fg_start_sec=2.90,
         fg_end_sec=7.40,
         target_frames=108,
         bg_lin_seq=vault.get_lantimor_bridge_storm_seq(108, zoom_push=0.032, base_zoom=1.14, pan_x=0.02, offset_y=-0.04),
         plate_id="plate_lantimor_bridge",
-        armor_profile="siris",
+        armor_profile="hero",
         backdrop_mode="lit_scene",
         scale=1.02,
         offset_xy=(0.02, 0.01),
@@ -1589,8 +1589,8 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
         crf=18,
         maxrate_kbps=1120,
     )
-    manifest["standaloneVfxClips"]["vow_3_siris_bloodline_vow_vfx"] = _save_standalone_vfx_clip(
-        "vow_3_siris_bloodline_vow_vfx", s_vow_3, "river_bridge", SLICED_VO_DIR / "vow_3.wav"
+    manifest["standaloneVfxClips"]["vow_3_hero_bloodline_vow_vfx"] = _save_standalone_vfx_clip(
+        "vow_3_hero_bloodline_vow_vfx", s_vow_3, "river_bridge", SLICED_VO_DIR / "vow_3.wav"
     )
     manifest["scenes"]["SCENE_02_FIRST_EBB"] = {
         "beatDurationsSec": vow_beat_durs,
@@ -1662,11 +1662,11 @@ V49_SCENES: dict[str, dict[str, Any]] = {
         "lightning_peaks_sec": [0.550, 6.530],
         "shots": [
             dict(label="vow_1_lantimor_citadel_bridge", kind="plate", plate="lantimor_bridge", n=54, zoom=(1.000, 1.036), pan_x=-0.02),
-            dict(label="vow_2_siris_kneels_on_bridge", kind="iso", clip="37520119", src=(0, 50), n=54, plate="lantimor_bridge",
-                 profile="siris", backdrop="lit_scene", scale=0.98, offset=(-0.02, 0.02), roi=(0.40, 0.04, 0.95, 1.00),
+            dict(label="vow_2_hero_kneels_on_bridge", kind="iso", clip="37520119", src=(0, 50), n=54, plate="lantimor_bridge",
+                 profile="hero", backdrop="lit_scene", scale=0.98, offset=(-0.02, 0.02), roi=(0.40, 0.04, 0.95, 1.00),
                  anchor=(0.68, 0.58), emissive=0.0, refl=0.19, shadow=0.68, zoom=(1.060, 1.092)),
-            dict(label="vow_3_siris_bloodline_vow_vfx", kind="iso", clip="37520119", src=(51, 150), n=108, plate="lantimor_bridge",
-                 profile="siris", backdrop="lit_scene", scale=1.04, offset=(0.00, 0.01), roi=(0.28, 0.00, 0.99, 1.00),
+            dict(label="vow_3_hero_bloodline_vow_vfx", kind="iso", clip="37520119", src=(51, 150), n=108, plate="lantimor_bridge",
+                 profile="hero", backdrop="lit_scene", scale=1.04, offset=(0.00, 0.01), roi=(0.28, 0.00, 0.99, 1.00),
                  anchor=(0.66, 0.50), emissive=0.0, refl=0.12, shadow=0.55, zoom=(1.130, 1.175)),
         ],
     },
@@ -1677,15 +1677,15 @@ V49_SCENES: dict[str, dict[str, Any]] = {
         "lightning_peaks_sec": [3.190, 11.200],
         "shots": [
             dict(label="exec_2a_disarm_sword_drop", kind="hybrid", clip="827986b3", src=(0, 72), n=72, flip_x=True,
-                 plate_id="plate_sanctuary_floor", profile="ausar", profile_right="dark_knight", zone="sanctuary", strength=0.88, zoom=(1.040, 1.068)),
+                 plate_id="plate_sanctuary_floor", profile="wren", profile_right="dark_knight", zone="sanctuary", strength=0.88, zoom=(1.040, 1.068)),
             dict(label="exec_2b_raidriar_rises_from_throne_vfx", kind="iso", clip="c4db769d", src=(12, 93), n=93, plate="throne_dais",
                  profile="raidriar", backdrop="lit_scene", roi=(0.20, 0.02, 0.80, 0.99), anchor=(0.50, 0.50),
                  emissive=1.30, zoom=(1.080, 1.115)),
             dict(label="exec_2c_raidriar_descends_stairs_vfx", kind="iso", clip="48c21a02", src=(81, 170), n=90, plate="wet_stairs",
                  profile="raidriar", backdrop="lit_scene", roi=(0.08, 0.00, 0.96, 0.99), anchor=(0.56, 0.45),
                  emissive=1.30, refl=0.20, rim_decontam=True, zoom=(1.110, 1.148)),
-            dict(label="exec_2d_ausar_execution_vfx", kind="iso", clip="96741077", src=(90, 189), n=114, plate="sanctuary_floor",
-                 profile="ausar", backdrop="lit_scene", roi=(0.12, 0.04, 0.86, 0.99), anchor=(0.45, 0.58),
+            dict(label="exec_2d_wren_execution_vfx", kind="iso", clip="96741077", src=(90, 189), n=114, plate="sanctuary_floor",
+                 profile="wren", backdrop="lit_scene", roi=(0.12, 0.04, 0.86, 0.99), anchor=(0.45, 0.58),
                  emissive=1.45, refl=0.22, surge=0.0, zoom=(1.150, 1.188)),
         ],
     },
@@ -1701,13 +1701,13 @@ V49_SCENES: dict[str, dict[str, Any]] = {
             dict(label="lore_0b_s1_god_king_dais", kind="iso", clip="c7d3f891", src=(0, 16), n=84, pingpong=True, plate="throne_dais",
                  profile="raidriar", backdrop="lit_scene", roi=(0.06, 0.00, 0.92, 1.00), anchor=(0.40, 0.45),
                  emissive=1.25, zoom=(1.060, 1.088)),
-            dict(label="lore_0b_s2_ausar_portal", kind="hybrid", clip="637cf4b3", src=(11, 88), n=78,
-                 plate_id="plate_sanctuary_portal", profile="ausar", zone="sanctuary", strength=0.88, zoom=(1.040, 1.068)),
-            dict(label="lore_0b_s3_ausar_nave_stride", kind="hybrid", clip="1b757388", src=(0, 66), n=73,
-                 plate_id="plate_sanctuary_nave", profile="ausar", profile_right="dark_knight", zone="sanctuary", strength=0.88,
+            dict(label="lore_0b_s2_wren_portal", kind="hybrid", clip="637cf4b3", src=(11, 88), n=78,
+                 plate_id="plate_sanctuary_portal", profile="wren", zone="sanctuary", strength=0.88, zoom=(1.040, 1.068)),
+            dict(label="lore_0b_s3_wren_nave_stride", kind="hybrid", clip="1b757388", src=(0, 66), n=73,
+                 plate_id="plate_sanctuary_nave", profile="wren", profile_right="dark_knight", zone="sanctuary", strength=0.88,
                  hybrid_res=512, hybrid_stride=4, zoom=(1.070, 1.096)),
             dict(label="intro_1a_ots_draw_point", kind="hybrid", clip="1a1e9325", src=(0, 108), n=120,
-                 plate_id="plate_sanctuary_nave", profile="ausar", profile_right="dark_knight", zone="sanctuary", strength=0.88, zoom=(1.120, 1.158)),
+                 plate_id="plate_sanctuary_nave", profile="wren", profile_right="dark_knight", zone="sanctuary", strength=0.88, zoom=(1.120, 1.158)),
             dict(label="intro_1c_s1_raidriar_throne_wide", kind="iso", clip="4d9bac15", src=(0, 17), n=50, pingpong=True, plate="throne_dais",
                  profile="raidriar", backdrop="slate_dark", emissive=1.25, zoom=(1.080, 1.102)),
             dict(label="intro_1c_s2_raidriar_command_closeup", kind="iso", clip="4d9bac15", src=(17, 93), n=77, plate="throne_dais",

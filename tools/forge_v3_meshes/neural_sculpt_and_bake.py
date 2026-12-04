@@ -101,7 +101,7 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
             zone_key="ZONE_C",
             player_pos=[0.0, 0.0, 1.85],
             titan_pos=[0.0, 0.0, -2.15],
-            siris_spec={
+            hero_spec={
                 "body": "assets/models/equipment/siris_arm_05.glb",
                 "helm": "assets/models/equipment/hlm_22.glb",
                 "weapon": "assets/models/equipment/wpn_22.glb",
@@ -132,7 +132,7 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
             zone_key="ZONE_A",
             player_pos=[0.0, 0.0, 2.85],
             titan_pos=[0.0, 0.0, -1.85],
-            siris_spec={
+            hero_spec={
                 "body": "assets/models/equipment/siris_arm_01.glb",
                 "helm": "assets/models/equipment/hlm_01.glb",
                 "weapon": "assets/models/equipment/wpn_01.glb",
@@ -222,7 +222,7 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
         ((652, 10), "2. Raidriar (titan_07) + wpn_43 Dead Reckoning (2K Normal/Cavity/ORM + Crimson Mantle)"),
         ((1292, 10), "3. Dark Knight (titan_17) & Figurehead-Bearer (titan_09 Barbute, Gorget & Ram-Horns)"),
         ((12, 550), "4. NODE_01 River Bridge (Iron Portcullis Vault & Multi-Spire Stack Keep - <45k tris)"),
-        ((652, 550), "5. Ausar (siris_arm_05 + Crab Shell) & Siris (siris_arm_01 + Watch Cap & Oak Targe)"),
+        ((652, 550), "5. Wren (siris_arm_05 + Crab Shell) & Hero (siris_arm_01 + Watch Cap & Oak Targe)"),
         ((1292, 550), "6. Macro Neural Relief Gear (266k->16k Ebbsworn, Sunstorm, Patriot, Crab Shell)"),
     ]
     for (lx, ly), text in labels:

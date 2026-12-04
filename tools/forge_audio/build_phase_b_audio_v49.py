@@ -200,7 +200,7 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
         "foley": [
             ("throne_sovereign_shift", 0.350, "sovereign_step", 0.72, "onset"),
             ("thunder_flash_1", 1.670, "thunder_crack", 0.82, "peak"),
-            ("siris_defiant_draw_jcut", 10.190, "sword_draw_shing", 0.88, "onset"),
+            ("hero_defiant_draw_jcut", 10.190, "sword_draw_shing", 0.88, "onset"),
             ("raidriar_dais_step_jcut", 14.070, "boots_step_pair", 0.82, "onset"),
             ("thunder_flash_2", 15.937, "thunder_crack", 0.85, "peak"),
             ("infinity_blade_qip_ignite", 16.117, "qip_surge_charge", 0.78, "peak"),
@@ -239,7 +239,7 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("thrust_windup", 0.350, "slash_whoosh", 0.78, "onset"),
             ("qip_impale_stab", 1.265, "impale_stab", 0.92, "peak"),
             ("qip_impale_shockwave", 1.288, "qip_burst_discharge", 0.85, "peak"),
-            ("siris_kneel_collapse", 1.820, "body_collapse_thud", 0.80, "peak"),
+            ("hero_kneel_collapse", 1.820, "body_collapse_thud", 0.80, "peak"),
             ("raidriar_step_over_jcut", 2.090, "sovereign_step", 0.74, "onset"),
             ("cycle_thunder_tail", 10.250, "thunder_rumble", 0.60, "onset"),
         ],
@@ -390,7 +390,7 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
         "flashThunderPairs": [],
         "foley": [
             ("ealoseum_cell_step", 0.240, "sovereign_step", 0.74, "onset"),
-            ("siris_guard_step_jcut", 3.350, "boots_step_pair", 0.78, "onset"),
+            ("hero_guard_step_jcut", 3.350, "boots_step_pair", 0.78, "onset"),
             ("ealoseum_advance_jcut", 6.960, "sovereign_step", 0.78, "onset"),
             ("ealoseum_dual_draw", 12.539, "sword_draw_shing", 0.90, "peak"),
             ("ealoseum_qip_flare", 12.545, "qip_surge_charge", 0.82, "peak"),
@@ -435,13 +435,13 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("mech_wreck_thud", 0.880, "body_collapse_thud", 0.85, "peak"),
             ("cryo_pod_unseal", 1.450, "stone_doors_heavy", 0.88, "onset"),
             ("archarin_emerge_jcut", 2.590, "sovereign_step", 0.76, "onset"),
-            ("siris_recoil_jcut", 7.920, "armor_brace_kneel", 0.74, "onset"),
+            ("hero_recoil_jcut", 7.920, "armor_brace_kneel", 0.74, "onset"),
             ("archarin_pace_jcut", 11.120, "boots_step_pair", 0.76, "onset"),
-            ("siris_grip_hilt_jcut", 17.510, "sword_raise_shift", 0.76, "onset"),
+            ("hero_grip_hilt_jcut", 17.510, "sword_raise_shift", 0.76, "onset"),
             ("archarin_turn_jcut", 19.460, "sovereign_step", 0.74, "onset"),
             ("archarin_scissor_clash", 21.249, "blade_clash_twin", 0.88, "peak"),
             ("archarin_scissor_shing", 21.255, "sword_draw_shing", 0.86, "onset"),
-            ("siris_step_forward_jcut", 28.230, "boots_step_pair", 0.76, "onset"),
+            ("hero_step_forward_jcut", 28.230, "boots_step_pair", 0.76, "onset"),
             ("archarin_guard_jcut", 33.120, "sword_raise_shift", 0.78, "onset"),
             ("final_duel_lunge_jcut", 37.350, "slash_whoosh", 0.78, "onset"),
         ],
@@ -462,8 +462,8 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("awakening_impale_stab", 1.404, "impale_stab", 0.90, "peak"),
             ("awakening_qip_shockwave", 1.430, "qip_burst_discharge", 0.86, "peak"),
             ("archarin_fall_jcut", 2.390, "body_collapse_thud", 0.76, "onset"),
-            ("siris_stand_jcut", 6.780, "boots_step_pair", 0.76, "onset"),
-            ("siris_prepare_blade", 9.350, "sword_raise_shift", 0.74, "onset"),
+            ("hero_stand_jcut", 6.780, "boots_step_pair", 0.76, "onset"),
+            ("hero_prepare_blade", 9.350, "sword_raise_shift", 0.74, "onset"),
             ("console_walk_jcut", 9.610, "sovereign_step", 0.76, "onset"),
             ("rebirth_console_blade_lock", 9.850, "hilt_lock", 0.90, "peak"),
             ("earth_moon_holo_ignite", 10.195, "qip_surge_charge", 0.90, "peak"),
@@ -765,9 +765,9 @@ def step_vo(cp: Dict[str, Any], force: bool) -> Dict[str, Any]:
         lev_06 = smooth_peak_ceiling(cosine_fades(lev_06, 0.015, 0.035), 0.78)
         res_06 = encode_dual_verified_m4a(lev_06, vo_06, scratch, bitrate="192k", peak_max=M4A_DUAL_DECODER_PEAK_MAX)
 
-        # 1b. the Briner timbre alignment (`vo_21` 1st-gen from `Warlord_confronts_Ausar_22f166cc.mp4` [0.05..2.91s]
+        # 1b. the Briner timbre alignment (`vo_21` 1st-gen from `Warlord_confronts_Wren_22f166cc.mp4` [0.05..2.91s]
         # warmed via pure-linear Butterworth tilt to match `vo_23`'s royal Lamp Court baritone warmth ~1850 Hz).
-        src_22f = decode_media_to_stereo_44k(VEO_DIR / "Warlord_confronts_Ausar_22f166cc.mp4", scratch_dir=scratch)
+        src_22f = decode_media_to_stereo_44k(VEO_DIR / "Warlord_confronts_Wren_22f166cc.mp4", scratch_dir=scratch)
         raw_21 = extract_valley_snapped_window(src_22f, 0.05, 2.91, sr=SR, snap_ms=12.0, fade_in_ms=12.0, fade_out_ms=25.0, hp_hz=45.0)
         tilted_21 = apply_linear_warmth_tilt(raw_21, low_boost_db=3.8, low_cutoff_hz=390.0, hi_cut_db=-7.5, hi_cutoff_hz=1400.0)
         sized_21 = fit_exact_samples(tilted_21, int(round(2.8577 * SR)))

@@ -307,23 +307,23 @@ test('Title boot, Skerrant Cutscene compiler ("Two hundred and twelve. Start aga
   const game = new InfinityBladeGame({ storageBackend: storage, rng: () => 0.5 });
   await game.boot({ searchParams: '' });
   assert.equal(game.phase, 'TITLE');
-  assert.ok(game.sceneActors.siris);
-  assert.equal(game.sceneActors.siris.visible, true);
+  assert.ok(game.sceneActors.hero);
+  assert.equal(game.sceneActors.hero.visible, true);
   // Facing +Z on Title Screen -> identity quaternion `w ≈ 1, y ≈ 0`
-  assert.ok(Math.abs(game.sceneActors.siris.rotation[3]) > 0.99);
-  assert.ok(game.sceneActors.siris.attachments.has('weapon'));
-  assert.ok(game.sceneActors.siris.attachments.has('shield'));
-  assert.ok(game.sceneActors.siris.attachments.has('helmet'));
+  assert.ok(Math.abs(game.sceneActors.hero.rotation[3]) > 0.99);
+  assert.ok(game.sceneActors.hero.attachments.has('weapon'));
+  assert.ok(game.sceneActors.hero.attachments.has('shield'));
+  assert.ok(game.sceneActors.hero.attachments.has('helmet'));
 
   // 2) Secret Spring Tide `-1` trigger: die in NODE_00 Prologue with 0 counter-hits!
   await game.boot({ searchParams: '?autostart=prologue' });
   assert.equal(game.slot.currentNodeId, 'NODE_00');
   assert.equal(game.phase, 'COMBAT');
-  assert.equal(game.sceneActors.siris.visible, true);
+  assert.equal(game.sceneActors.hero.visible, true);
   // In Combat (`player` at `+Z`, `titan` at `-Z`):
   // - Renn rotates `Math.PI` around Y (`|y| ≈ 1, |w| ≈ 0`) to face `-Z` toward Wrecker!
   // - Wrecker keeps `0` yaw (`|w| ≈ 1, |y| ≈ 0`) to face `+Z` toward Renn nose-to-nose!
-  assert.ok(Math.abs(game.sceneActors.siris.rotation[1]) > 0.99, 'Renn must face -Z toward Wrecker in Combat');
+  assert.ok(Math.abs(game.sceneActors.hero.rotation[1]) > 0.99, 'Renn must face -Z toward Wrecker in Combat');
   assert.ok(Math.abs(game.sceneActors.titan.rotation[3]) > 0.99, 'Wrecker must face +Z toward Renn in Combat');
 
   // Let Shingle Reeve kill Renn without landing any counter-hits
@@ -372,26 +372,26 @@ test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant
   await game.continueAfterVictoryModal();
   assert.equal(game.phase, 'EXPLORATION');
   assert.equal(
-    game.sceneActors.siris.visible,
+    game.sceneActors.hero.visible,
     true,
     '1:1 V2 3rd-Person Exploration must keep Renn visible with Shield & Sword stowed on Chest back mounts!'
   );
-  assert.equal(game.sceneActors.siris._gearStowedOnBack, true);
+  assert.equal(game.sceneActors.hero._gearStowedOnBack, true);
   assert.equal(
-    game.sceneActors.siris.attachments.get('weapon').boneNodeIndex,
-    game.sceneActors.siris.resolveBoneNode('Chest', 3)
+    game.sceneActors.hero.attachments.get('weapon').boneNodeIndex,
+    game.sceneActors.hero.resolveBoneNode('Chest', 3)
   );
   assert.equal(
-    game.sceneActors.siris.attachments.get('shield').boneNodeIndex,
-    game.sceneActors.siris.resolveBoneNode('Chest', 3)
+    game.sceneActors.hero.attachments.get('shield').boneNodeIndex,
+    game.sceneActors.hero.resolveBoneNode('Chest', 3)
   );
 
   // Advance to NODE_02 (has free wooden chest_01 + RNG pickups + FORK_A + curated Vantage POIs!)
   const { advanceToCastleNode } = await import('../public/js/game/bloodlines.js');
   advanceToCastleNode(game.slot, 'NODE_02');
   await game.enterNode('NODE_02');
-  assert.equal(game.sceneActors.siris.visible, true);
-  assert.equal(game.sceneActors.siris._gearStowedOnBack, true);
+  assert.equal(game.sceneActors.hero.visible, true);
+  assert.equal(game.sceneActors.hero._gearStowedOnBack, true);
   assert.equal(game.renderer.camera.isWalkingRail, false, 'Zero auto-walk on room entry');
   assert.equal(game.isGuidedWalking, false);
 
@@ -431,13 +431,13 @@ test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant
   // Test Full-Bleed Right-58% 3D Store Portrait (`step_315_shot_2`), Store Buy & 360° Rotation!
   await game.boot({ searchParams: '?autostart=store' });
   assert.equal(game.phase, 'STORE');
-  assert.equal(game.sceneActors.siris.visible, true);
-  assert.equal(game.sceneActors.siris._gearStowedOnBack, false);
+  assert.equal(game.sceneActors.hero.visible, true);
+  assert.equal(game.sceneActors.hero._gearStowedOnBack, false);
   const storeProj = game.renderer.camera.projectToViewport(
     [
-      game.sceneActors.siris.position[0],
-      game.sceneActors.siris.position[1] + 1.35,
-      game.sceneActors.siris.position[2],
+      game.sceneActors.hero.position[0],
+      game.sceneActors.hero.position[1] + 1.35,
+      game.sceneActors.hero.position[2],
     ],
     960,
     540
@@ -750,14 +750,14 @@ test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips
   await game.boot({ searchParams: '' });
   await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
 
-  const siris = game.sceneActors.siris;
+  const hero = game.sceneActors.hero;
   const titan = game.sceneActors.titan;
-  assert.ok(siris && titan);
+  assert.ok(hero && titan);
 
   // 1) True sword-fighting standoff separation (~2.32m for RIG_A_KNIGHT unobstructed full-body Wrecker framing!)
   const knightSep = Math.hypot(
-    siris.position[0] - titan.position[0],
-    siris.position[2] - titan.position[2]
+    hero.position[0] - titan.position[0],
+    hero.position[2] - titan.position[2]
   );
   assert.ok(
     Math.abs(knightSep - 2.32) < 0.08,
@@ -766,29 +766,29 @@ test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips
 
   // 2) Shield Block Hold (`Block_Idle` loop + `desiredIdleClip`) & Release (`Idle_Combat`)
   game.combatFSM.handleIntent({ type: 'BLOCK_START' });
-  assert.equal(siris.desiredIdleClip, 'Block_Idle');
-  assert.equal(siris.activeAnim?.name, 'Block_Idle');
-  assert.equal(siris.animLoop, true);
+  assert.equal(hero.desiredIdleClip, 'Block_Idle');
+  assert.equal(hero.activeAnim?.name, 'Block_Idle');
+  assert.equal(hero.animLoop, true);
   game.combatFSM.handleIntent({ type: 'BLOCK_END' });
-  assert.equal(siris.desiredIdleClip, 'Idle_Combat');
+  assert.equal(hero.desiredIdleClip, 'Idle_Combat');
 
   // 3) Lateral Dodge (`Dodge_Left` clip + lateral shift toward -playerRight up to 0.46m + smooth return!)
   game.combatFSM.stateTimerSec = 10.0; // Hold AI standoff while testing dodge & guard-deflect
-  const baseX = siris.position[0];
+  const baseX = hero.position[0];
   game.combatFSM.handleIntent({ type: 'DODGE_START', side: 'LEFT' });
-  assert.equal(siris.activeAnim?.name, 'Dodge_Left');
-  assert.equal(siris.animLoop, false);
+  assert.equal(hero.activeAnim?.name, 'Dodge_Left');
+  assert.equal(hero.animLoop, false);
   game.advanceTime(0.18);
   assert.ok(
-    Math.abs(siris.position[0] - baseX) > 0.18,
-    `Active Dodge_Left must laterally shift Renn in 3D space (got dx=${(siris.position[0] - baseX).toFixed(3)}m)`
+    Math.abs(hero.position[0] - baseX) > 0.18,
+    `Active Dodge_Left must laterally shift Renn in 3D space (got dx=${(hero.position[0] - baseX).toFixed(3)}m)`
   );
   game.combatFSM.handleIntent({ type: 'DODGE_END', side: 'LEFT' });
   game.advanceTime(0.65); // Complete dodge + settle spring back to anchor
-  assert.ok(Math.abs(siris.position[0] - baseX) < 0.05);
+  assert.ok(Math.abs(hero.position[0] - baseX) < 0.05);
 
   // 4) Guard-deflected swipe plays directional `Slash_*` on Renn + `Block_Impact_Light` on Wrecker + 120Hz trail + +0.32m lunge!
-  const baseZ = siris.position[2];
+  const baseZ = hero.position[2];
   let lastCallout = null;
   game.ui = {
     combatHUD: {
@@ -801,14 +801,14 @@ test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips
   };
   game.combatFSM.slashBuffer.reset();
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
-  assert.equal(siris.activeAnim?.name, 'Slash_R2L');
+  assert.equal(hero.activeAnim?.name, 'Slash_R2L');
   assert.equal(titan.activeAnim?.name, 'Block_Impact_Light');
   assert.deepEqual(lastCallout, { text: 'Deflected!', tone: 'silver' });
   game.ui = null;
   game.advanceTime(0.08);
   assert.ok(
-    siris.position[2] < baseZ - 0.08,
-    `Active strike lunge must step Renn forward toward Titan (-Z) (got dz=${(siris.position[2] - baseZ).toFixed(3)}m)`
+    hero.position[2] < baseZ - 0.08,
+    `Active strike lunge must step Renn forward toward Titan (-Z) (got dz=${(hero.position[2] - baseZ).toFixed(3)}m)`
   );
   assert.ok(
     game.renderer.vfx.trails.has('player_sword'),
@@ -853,11 +853,11 @@ test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips
   );
 
   // Verify `STATE_CHANGED -> NEUTRAL_STANDOFF` does NOT cut off an active Renn one-shot clip!
-  siris.playAnimation('Slash_U2D', { loop: false, speed: 1.0, restart: true });
-  siris.animTime = 0.10;
-  assert.equal(siris.isPlayingOneShot(), true);
+  hero.playAnimation('Slash_U2D', { loop: false, speed: 1.0, restart: true });
+  hero.animTime = 0.10;
+  assert.equal(hero.isPlayingOneShot(), true);
   game.combatFSM._enterState(DUEL_STATES.NEUTRAL_STANDOFF);
-  assert.equal(siris.activeAnim?.name, 'Slash_U2D', 'NEUTRAL_STANDOFF must let active one-shot finish its arc!');
+  assert.equal(hero.activeAnim?.name, 'Slash_U2D', 'NEUTRAL_STANDOFF must let active one-shot finish its arc!');
 
   // 6) 3D Hurtbox Contact Point Clamping (`_compute3DContactPoint`) & Camera-Facing Stab Reticle (`>= 48px`)
   const contact = game._compute3DContactPoint('player_to_titan');
@@ -886,8 +886,8 @@ test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips
   // 8) Giant (`NODE_18` Bellman `RIG_E_MECH`) uses ~2.75m standoff separation!
   await game.enterNode('NODE_18', { autoEngage: true, skipIntro: true });
   const mechSep = Math.hypot(
-    game.sceneActors.siris.position[0] - game.sceneActors.titan.position[0],
-    game.sceneActors.siris.position[2] - game.sceneActors.titan.position[2]
+    game.sceneActors.hero.position[0] - game.sceneActors.titan.position[0],
+    game.sceneActors.hero.position[2] - game.sceneActors.titan.position[2]
   );
   assert.ok(
     Math.abs(mechSep - 2.75) < 0.08,
@@ -906,18 +906,18 @@ test('V5 Diegetic Unsheathe/Sheathe Socket Transfers, Flicker-Free Store Gear An
   });
   await game.boot({ searchParams: '' });
   await game.enterNode('NODE_01', { autoEngage: false, skipWalk: true });
-  assert.equal(game.sceneActors.siris._gearStowedOnBack, true);
+  assert.equal(game.sceneActors.hero._gearStowedOnBack, true);
 
   // Engage WITHOUT `skipIntro` -> `Draw_Unsheathe` starts with gear stowed on `ChestMount` at `t=0`,
   // then transfers smoothly at `t=0.34s` onto `WeaponMountR` & `ShieldMountL`!
   await game.engageCurrentEncounter({ skipIntro: false });
-  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Draw_Unsheathe');
-  assert.equal(game.sceneActors.siris._gearStowedOnBack, true, 'Gear must remain stowed on ChestMount during initial 0.34s reach');
+  assert.equal(game.sceneActors.hero.activeAnim?.name, 'Draw_Unsheathe');
+  assert.equal(game.sceneActors.hero._gearStowedOnBack, true, 'Gear must remain stowed on ChestMount during initial 0.34s reach');
   game.advanceTime(0.40);
-  assert.equal(game.sceneActors.siris._gearStowedOnBack, false, 'Gear must smoothly transfer to WeaponMountR/ShieldMountL at t=0.34s');
+  assert.equal(game.sceneActors.hero._gearStowedOnBack, false, 'Gear must smoothly transfer to WeaponMountR/ShieldMountL at t=0.34s');
   assert.equal(game.renderer.vfx.trails.has('player_sword'), true, 'Draw_Unsheathe flourish must emit 120Hz sword trail');
   game.advanceTime(0.70);
-  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Idle_Combat', 'Draw_Unsheathe must auto-return to Idle_Combat');
+  assert.equal(game.sceneActors.hero.activeAnim?.name, 'Idle_Combat', 'Draw_Unsheathe must auto-return to Idle_Combat');
 
   // Slay Wrecker -> `BATTLE_VICTORY` triggers `Death_Collapse` on Wrecker + `Sheathe_Stow` (`0.55s` transfer -> `0.95s` Victory Modal)!
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
@@ -925,11 +925,11 @@ test('V5 Diegetic Unsheathe/Sheathe Socket Transfers, Flicker-Free Store Gear An
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   game.advanceTime(1.80); // Complete 1.75s Finishing Bonus -> enters `VICTORY_SHEATHE`!
   assert.equal(game.phase, 'VICTORY_SHEATHE');
-  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Sheathe_Stow');
+  assert.equal(game.sceneActors.hero.activeAnim?.name, 'Sheathe_Stow');
   assert.equal(game.sceneActors.titan.activeAnim?.name, 'Death_Collapse');
-  assert.equal(game.sceneActors.siris._gearStowedOnBack, false, 'Sword starts Sheathe_Stow in hand');
+  assert.equal(game.sceneActors.hero._gearStowedOnBack, false, 'Sword starts Sheathe_Stow in hand');
   game.advanceTime(0.60); // Cross 0.55s sheathe apex -> gear transfers onto `ChestMount`!
-  assert.equal(game.sceneActors.siris._gearStowedOnBack, true);
+  assert.equal(game.sceneActors.hero._gearStowedOnBack, true);
   game.advanceTime(0.45); // Cross 0.95s -> `UI_SCREENS.VICTORY` modal opens!
   assert.equal(game.ui.activeScreen, UI_SCREENS.VICTORY);
   game.destroy();
@@ -949,37 +949,37 @@ test('V5 Diegetic Unsheathe/Sheathe Socket Transfers, Flicker-Free Store Gear An
   storeGame._syncCharacterStoreUI();
   storeGame.ui.emit('ROTATE_KNIGHT_TURNTABLE', { deltaRad: 0.5 });
   const rotatedYaw = storeGame.storePortraitYawDeg;
-  const origSirisRef = storeGame.sceneActors.siris;
+  const origHeroRef = storeGame.sceneActors.hero;
 
   storeGame.ui.emit('PREVIEW_STORE_ITEM', { itemId: 'wpn_02', category: 'weapon' });
   await new Promise((r) => setTimeout(r, 5));
-  assert.equal(storeGame.sceneActors.siris, origSirisRef, 'Weapon swap in Store must update in-place without respawning Renn!');
+  assert.equal(storeGame.sceneActors.hero, origHeroRef, 'Weapon swap in Store must update in-place without respawning Renn!');
   assert.equal(storeGame.storePortraitYawDeg, rotatedYaw);
-  assert.equal(storeGame.sceneActors.siris.activeAnim?.name, 'Equip_Weapon_Flourish');
+  assert.equal(storeGame.sceneActors.hero.activeAnim?.name, 'Equip_Weapon_Flourish');
 
   storeGame.ui.emit('PREVIEW_STORE_ITEM', { itemId: 'shd_02', category: 'shield' });
   await new Promise((r) => setTimeout(r, 5));
-  assert.equal(storeGame.sceneActors.siris, origSirisRef);
-  assert.equal(storeGame.sceneActors.siris.activeAnim?.name, 'Equip_Shield_Brace');
+  assert.equal(storeGame.sceneActors.hero, origHeroRef);
+  assert.equal(storeGame.sceneActors.hero.activeAnim?.name, 'Equip_Shield_Brace');
 
   storeGame.ui.emit('PREVIEW_STORE_ITEM', { itemId: 'hlm_02', category: 'helmet' });
   await new Promise((r) => setTimeout(r, 5));
-  assert.equal(storeGame.sceneActors.siris, origSirisRef);
-  assert.equal(storeGame.sceneActors.siris.activeAnim?.name, 'Equip_Helm_Check');
+  assert.equal(storeGame.sceneActors.hero, origHeroRef);
+  assert.equal(storeGame.sceneActors.hero.activeAnim?.name, 'Equip_Helm_Check');
 
   storeGame.ui.emit('PREVIEW_STORE_ITEM', { itemId: 'rng_02', category: 'ring' });
   await new Promise((r) => setTimeout(r, 5));
-  assert.equal(storeGame.sceneActors.siris, origSirisRef);
-  assert.equal(storeGame.sceneActors.siris.activeAnim?.name, 'Equip_Ring_Check');
+  assert.equal(storeGame.sceneActors.hero, origHeroRef);
+  assert.equal(storeGame.sceneActors.hero.activeAnim?.name, 'Equip_Ring_Check');
 
   storeGame.ui.emit('USE_POTION_OUT_OF_COMBAT', {});
   await new Promise((r) => setTimeout(r, 5));
-  assert.equal(storeGame.sceneActors.siris, origSirisRef);
-  assert.equal(storeGame.sceneActors.siris.activeAnim?.name, 'Use_Potion_Drink');
+  assert.equal(storeGame.sceneActors.hero, origHeroRef);
+  assert.equal(storeGame.sceneActors.hero.activeAnim?.name, 'Use_Potion_Drink');
 
   storeGame.ui.emit('PREVIEW_STORE_ITEM', { itemId: 'arm_02', category: 'armor' });
   await new Promise((r) => setTimeout(r, 5));
-  assert.equal(storeGame.sceneActors.siris.activeAnim?.name, 'Equip_Armor_Flex');
+  assert.equal(storeGame.sceneActors.hero.activeAnim?.name, 'Equip_Armor_Flex');
   assert.equal(storeGame.storePortraitYawDeg, rotatedYaw, 'Armor swap must preserve Store turntable yaw!');
   storeGame.destroy();
 
@@ -1639,8 +1639,8 @@ test('8. Cycle 45 1v1 Shingle Reeve Prologue (titan_17 Champion Staging), Englis
   assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_01_FALSE_LIGHT');
 
   const darkKnightIntro = game.sceneActors.titan;
-  const ancestorSiris = game.sceneActors.siris;
-  assert.ok(darkKnightIntro && ancestorSiris, 'Shingle Reeve and Ancestor Renn must be staged in SCENE_01_FALSE_LIGHT');
+  const ancestorHero = game.sceneActors.hero;
+  assert.ok(darkKnightIntro && ancestorHero, 'Shingle Reeve and Ancestor Renn must be staged in SCENE_01_FALSE_LIGHT');
   assert.equal(game._prewarmedPrologueTitan, null, 'Dual-boss _prewarmedPrologueTitan floor staging must be null');
   assert.equal(game._prologueThroneObserver, null, 'Dual-boss _prologueThroneObserver floor staging must be null');
   assert.equal(darkKnightIntro.visible, true, 'Shingle Reeve champion must be visible from frame 1');
@@ -1695,21 +1695,21 @@ test('8. Cycle 45 1v1 Shingle Reeve Prologue (titan_17 Champion Staging), Englis
   if (game._bloodlineVowStagePromise) {
     await game._bloodlineVowStagePromise;
   }
-  const stagedSirisBeforeVow = game.sceneActors.siris;
+  const stagedHeroBeforeVow = game.sceneActors.hero;
   const stagedTitanBeforeVow = game.sceneActors.titan;
   const stagedArenaBeforeVow = game.sceneActors.arena;
-  assert.ok(stagedSirisBeforeVow && stagedTitanBeforeVow && stagedArenaBeforeVow, 'NODE_01 actors must be pre-staged before SCENE_02_FIRST_EBB');
+  assert.ok(stagedHeroBeforeVow && stagedTitanBeforeVow && stagedArenaBeforeVow, 'NODE_01 actors must be pre-staged before SCENE_02_FIRST_EBB');
 
   game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 25));
   assert.equal(game.phase, 'CUTSCENE');
-  assert.equal(game.sceneActors.siris, stagedSirisBeforeVow);
+  assert.equal(game.sceneActors.hero, stagedHeroBeforeVow);
 
   game.ui.emit('CUTSCENE_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 25));
   assert.equal(game.phase, 'EXPLORATION');
   assert.equal(game.slot.currentNodeId, 'NODE_01');
-  assert.equal(game.sceneActors.siris, stagedSirisBeforeVow, 'Renn model must NOT swap or respawn after SCENE_02_FIRST_EBB');
+  assert.equal(game.sceneActors.hero, stagedHeroBeforeVow, 'Renn model must NOT swap or respawn after SCENE_02_FIRST_EBB');
   assert.equal(game.sceneActors.titan, stagedTitanBeforeVow, 'NODE_01 Wrecker must NOT pop or respawn after SCENE_02_FIRST_EBB');
   assert.equal(game.sceneActors.arena, stagedArenaBeforeVow, 'NODE_01 Arena must NOT rebuild after SCENE_02_FIRST_EBB');
 

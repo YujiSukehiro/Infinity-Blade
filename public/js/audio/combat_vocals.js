@@ -5,13 +5,13 @@ export const COMBAT_VOCAL_EVENTS = Object.freeze({
   TITAN_HEAVY_ATTACK: "TITAN_HEAVY_ATTACK",
   TITAN_HIT: "TITAN_HIT",
   TITAN_STAGGER: "TITAN_STAGGER",
-  SIRIS_ATTACK: "SIRIS_ATTACK",
-  SIRIS_HEAVY_ATTACK: "SIRIS_HEAVY_ATTACK",
-  SIRIS_FINISHER: "SIRIS_FINISHER",
-  SIRIS_RIPOSTE: "SIRIS_RIPOSTE",
-  SIRIS_DODGE: "SIRIS_DODGE",
-  SIRIS_HIT: "SIRIS_HIT",
-  SIRIS_STAGGER: "SIRIS_STAGGER",
+  HERO_ATTACK: "HERO_ATTACK",
+  HERO_HEAVY_ATTACK: "HERO_HEAVY_ATTACK",
+  HERO_FINISHER: "HERO_FINISHER",
+  HERO_RIPOSTE: "HERO_RIPOSTE",
+  HERO_DODGE: "HERO_DODGE",
+  HERO_HIT: "HERO_HIT",
+  HERO_STAGGER: "HERO_STAGGER",
 });
 
 export const TITAN_VOCAL_ARCHETYPES = Object.freeze({
@@ -29,8 +29,8 @@ export const TITAN_VOCAL_ARCHETYPES = Object.freeze({
 
 export const COMBAT_VOCAL_COOLDOWNS = Object.freeze({
   titanGruntSec: 1.05,
-  sirisGruntSec: 0.92,
-  sirisDodgeSec: 0.68,
+  heroGruntSec: 0.92,
+  heroDodgeSec: 0.68,
   titanTauntSec: 7.50,
   hitAfterAttackGraceSec: 0.28,
 });
@@ -85,16 +85,16 @@ export const COMBAT_VOCALS_CATALOG = Object.freeze({
   vox_titan_stagger_01: _mkVox("vox_titan_stagger_01", "titan_stagger", "DEATHLESS_KNIGHT", 0.94, 0.030, 0.94, 0.12),
   vox_knight_stagger_01: _mkVox("vox_knight_stagger_01", "titan_stagger", "DEATHLESS_KNIGHT", 0.93, 0.030, 0.94, 0.12),
 
-  vox_siris_atk_01: _mkVox("vox_siris_atk_01", "siris_attack", "SIRIS", 0.83, 0.030, 0.87, -0.18),
-  vox_siris_atk_02: _mkVox("vox_siris_atk_02", "siris_attack", "SIRIS", 0.85, 0.030, 0.88, -0.18),
-  vox_siris_atk_03: _mkVox("vox_siris_atk_03", "siris_attack", "SIRIS", 0.84, 0.030, 0.88, -0.18),
-  vox_siris_heavy_01: _mkVox("vox_siris_heavy_01", "siris_heavy", "SIRIS", 0.90, 0.025, 0.93, -0.16),
-  vox_siris_riposte_01: _mkVox("vox_siris_riposte_01", "siris_riposte", "SIRIS", 0.91, 0.025, 0.94, -0.16),
-  vox_siris_dodge_01: _mkVox("vox_siris_dodge_01", "siris_dodge", "SIRIS", 0.76, 0.030, 0.84, -0.20),
-  vox_siris_dodge_02: _mkVox("vox_siris_dodge_02", "siris_dodge", "SIRIS", 0.76, 0.030, 0.84, -0.20),
-  vox_siris_hit_01: _mkVox("vox_siris_hit_01", "siris_hit", "SIRIS", 0.88, 0.030, 0.91, -0.18),
-  vox_siris_hit_02: _mkVox("vox_siris_hit_02", "siris_hit", "SIRIS", 0.90, 0.030, 0.92, -0.18),
-  vox_siris_stagger_01: _mkVox("vox_siris_stagger_01", "siris_stagger", "SIRIS", 0.93, 0.025, 0.94, -0.16),
+  vox_siris_atk_01: _mkVox("vox_siris_atk_01", "hero_attack", "HERO", 0.83, 0.030, 0.87, -0.18),
+  vox_siris_atk_02: _mkVox("vox_siris_atk_02", "hero_attack", "HERO", 0.85, 0.030, 0.88, -0.18),
+  vox_siris_atk_03: _mkVox("vox_siris_atk_03", "hero_attack", "HERO", 0.84, 0.030, 0.88, -0.18),
+  vox_siris_heavy_01: _mkVox("vox_siris_heavy_01", "hero_heavy", "HERO", 0.90, 0.025, 0.93, -0.16),
+  vox_siris_riposte_01: _mkVox("vox_siris_riposte_01", "hero_riposte", "HERO", 0.91, 0.025, 0.94, -0.16),
+  vox_siris_dodge_01: _mkVox("vox_siris_dodge_01", "hero_dodge", "HERO", 0.76, 0.030, 0.84, -0.20),
+  vox_siris_dodge_02: _mkVox("vox_siris_dodge_02", "hero_dodge", "HERO", 0.76, 0.030, 0.84, -0.20),
+  vox_siris_hit_01: _mkVox("vox_siris_hit_01", "hero_hit", "HERO", 0.88, 0.030, 0.91, -0.18),
+  vox_siris_hit_02: _mkVox("vox_siris_hit_02", "hero_hit", "HERO", 0.90, 0.030, 0.92, -0.18),
+  vox_siris_stagger_01: _mkVox("vox_siris_stagger_01", "hero_stagger", "HERO", 0.93, 0.025, 0.94, -0.16),
 });
 
 export const HEAVY_FOLEY_CUES = Object.freeze({
@@ -177,7 +177,7 @@ export const ARCHETYPE_CUE_POOLS = Object.freeze({
   }),
 });
 
-export const SIRIS_CUE_POOLS = Object.freeze({
+export const HERO_CUE_POOLS = Object.freeze({
   attack: ["vox_siris_atk_01", "vox_siris_atk_02", "vox_siris_atk_03"],
   heavyAttack: ["vox_siris_heavy_01", "vox_siris_riposte_01", "vox_siris_atk_02"],
   finisher: ["vox_siris_heavy_01", "vox_siris_riposte_01"],
@@ -190,19 +190,19 @@ export const SIRIS_CUE_POOLS = Object.freeze({
 export function resolveAnimationVocalEvent(clipName, { isPlayer = true } = {}) {
   const raw = String(clipName || "").trim();
   if (!raw) return null;
-  if (/^Dodge_/i.test(raw)) return isPlayer ? COMBAT_VOCAL_EVENTS.SIRIS_DODGE : null;
+  if (/^Dodge_/i.test(raw)) return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_DODGE : null;
   if (/^Combo_Finish_|Finisher|Stab/i.test(raw)) {
-    return isPlayer ? COMBAT_VOCAL_EVENTS.SIRIS_FINISHER : COMBAT_VOCAL_EVENTS.TITAN_HEAVY_ATTACK;
+    return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_FINISHER : COMBAT_VOCAL_EVENTS.TITAN_HEAVY_ATTACK;
   }
-  if (/Riposte/i.test(raw)) return isPlayer ? COMBAT_VOCAL_EVENTS.SIRIS_RIPOSTE : COMBAT_VOCAL_EVENTS.TITAN_STAGGER;
+  if (/Riposte/i.test(raw)) return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_RIPOSTE : COMBAT_VOCAL_EVENTS.TITAN_STAGGER;
   if (/Dizzy_Stun|Parry_Staggered|Hit_React_Heavy|Guard_Crush/i.test(raw)) {
-    return isPlayer ? COMBAT_VOCAL_EVENTS.SIRIS_STAGGER : COMBAT_VOCAL_EVENTS.TITAN_STAGGER;
+    return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_STAGGER : COMBAT_VOCAL_EVENTS.TITAN_STAGGER;
   }
-  if (/^Hit_React/i.test(raw)) return isPlayer ? COMBAT_VOCAL_EVENTS.SIRIS_HIT : COMBAT_VOCAL_EVENTS.TITAN_HIT;
+  if (/^Hit_React/i.test(raw)) return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_HIT : COMBAT_VOCAL_EVENTS.TITAN_HIT;
   if (/Helio_Tempest|Hydraulic_Slam|Mirror_Fury|Sky_Cleave|Shield_Bash|Heavy/i.test(raw)) {
-    return isPlayer ? COMBAT_VOCAL_EVENTS.SIRIS_HEAVY_ATTACK : COMBAT_VOCAL_EVENTS.TITAN_HEAVY_ATTACK;
+    return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_HEAVY_ATTACK : COMBAT_VOCAL_EVENTS.TITAN_HEAVY_ATTACK;
   }
-  if (/^Slash_/i.test(raw)) return isPlayer ? COMBAT_VOCAL_EVENTS.SIRIS_ATTACK : COMBAT_VOCAL_EVENTS.TITAN_ATTACK;
+  if (/^Slash_/i.test(raw)) return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_ATTACK : COMBAT_VOCAL_EVENTS.TITAN_ATTACK;
   if (/^Intro_Taunt/i.test(raw)) return isPlayer ? null : COMBAT_VOCAL_EVENTS.TITAN_TAUNT;
   return null;
 }
@@ -217,38 +217,38 @@ export function getCombatVocalPreloadCueIds(titanSpec = {}) {
       ...pool.heavyAttack,
       ...pool.hit,
       ...pool.stagger,
-      ...SIRIS_CUE_POOLS.attack,
-      ...SIRIS_CUE_POOLS.heavyAttack,
-      ...SIRIS_CUE_POOLS.dodge,
-      ...SIRIS_CUE_POOLS.hit,
-      ...SIRIS_CUE_POOLS.stagger,
+      ...HERO_CUE_POOLS.attack,
+      ...HERO_CUE_POOLS.heavyAttack,
+      ...HERO_CUE_POOLS.dodge,
+      ...HERO_CUE_POOLS.hit,
+      ...HERO_CUE_POOLS.stagger,
     ]),
   ];
 }
 
-const SIRIS_EVENTS_SET = new Set([
-  COMBAT_VOCAL_EVENTS.SIRIS_ATTACK,
-  COMBAT_VOCAL_EVENTS.SIRIS_HEAVY_ATTACK,
-  COMBAT_VOCAL_EVENTS.SIRIS_FINISHER,
-  COMBAT_VOCAL_EVENTS.SIRIS_RIPOSTE,
-  COMBAT_VOCAL_EVENTS.SIRIS_DODGE,
-  COMBAT_VOCAL_EVENTS.SIRIS_HIT,
-  COMBAT_VOCAL_EVENTS.SIRIS_STAGGER,
+const HERO_EVENTS_SET = new Set([
+  COMBAT_VOCAL_EVENTS.HERO_ATTACK,
+  COMBAT_VOCAL_EVENTS.HERO_HEAVY_ATTACK,
+  COMBAT_VOCAL_EVENTS.HERO_FINISHER,
+  COMBAT_VOCAL_EVENTS.HERO_RIPOSTE,
+  COMBAT_VOCAL_EVENTS.HERO_DODGE,
+  COMBAT_VOCAL_EVENTS.HERO_HIT,
+  COMBAT_VOCAL_EVENTS.HERO_STAGGER,
 ]);
 
 export class CombatVocalDirector {
   constructor(cooldowns = {}) {
     this.titanGruntCooldownSec = Number(cooldowns.titanGruntSec ?? COMBAT_VOCAL_COOLDOWNS.titanGruntSec);
-    this.sirisGruntCooldownSec = Number(cooldowns.sirisGruntSec ?? COMBAT_VOCAL_COOLDOWNS.sirisGruntSec);
-    this.sirisDodgeCooldownSec = Number(cooldowns.sirisDodgeSec ?? COMBAT_VOCAL_COOLDOWNS.sirisDodgeSec);
+    this.heroGruntCooldownSec = Number(cooldowns.heroGruntSec ?? COMBAT_VOCAL_COOLDOWNS.heroGruntSec);
+    this.heroDodgeCooldownSec = Number(cooldowns.heroDodgeSec ?? COMBAT_VOCAL_COOLDOWNS.heroDodgeSec);
     this.titanTauntCooldownSec = Number(cooldowns.titanTauntSec ?? COMBAT_VOCAL_COOLDOWNS.titanTauntSec);
     this.reset();
   }
 
   reset() {
     this.lastTitanGruntTime = -999;
-    this.lastSirisGruntTime = -999;
-    this.lastSirisDodgeTime = -999;
+    this.lastHeroGruntTime = -999;
+    this.lastHeroDodgeTime = -999;
     this.lastTitanTauntTime = -999;
     this.activeTauntUntilTime = -999;
     this._cursors = new Map();
@@ -278,20 +278,20 @@ export class CombatVocalDirector {
     const bypassCooldown = Boolean(opts.bypassCooldown);
     const voiceLineActive = Boolean(opts.voiceLineActive);
 
-    if (SIRIS_EVENTS_SET.has(normEvent)) {
-      if (normEvent === COMBAT_VOCAL_EVENTS.SIRIS_DODGE) {
-        if (!bypassCooldown && nowSec - this.lastSirisDodgeTime < this.sirisDodgeCooldownSec) {
-          return { skipped: true, reason: "siris_dodge_cooldown", eventType: normEvent };
+    if (HERO_EVENTS_SET.has(normEvent)) {
+      if (normEvent === COMBAT_VOCAL_EVENTS.HERO_DODGE) {
+        if (!bypassCooldown && nowSec - this.lastHeroDodgeTime < this.heroDodgeCooldownSec) {
+          return { skipped: true, reason: "hero_dodge_cooldown", eventType: normEvent };
         }
-        const cueId = this._pickNextFromPool("SIRIS:dodge", SIRIS_CUE_POOLS.dodge);
+        const cueId = this._pickNextFromPool("HERO:dodge", HERO_CUE_POOLS.dodge);
         const spec = COMBAT_VOCALS_CATALOG[cueId];
-        this.lastSirisDodgeTime = nowSec;
+        this.lastHeroDodgeTime = nowSec;
         return {
           skipped: false,
           cueId,
           spec,
           eventType: normEvent,
-          archetype: "SIRIS",
+          archetype: "HERO",
           isTaunt: false,
           pan: Number.isFinite(opts.pan) ? Number(opts.pan) : spec.defaultPan,
           pitchScale: Number(opts.pitchScale ?? 1.0),
@@ -300,34 +300,34 @@ export class CombatVocalDirector {
       }
 
       const isUrgent =
-        normEvent === COMBAT_VOCAL_EVENTS.SIRIS_RIPOSTE ||
-        normEvent === COMBAT_VOCAL_EVENTS.SIRIS_FINISHER ||
-        normEvent === COMBAT_VOCAL_EVENTS.SIRIS_STAGGER;
-      const isHit = normEvent === COMBAT_VOCAL_EVENTS.SIRIS_HIT || normEvent === COMBAT_VOCAL_EVENTS.SIRIS_STAGGER;
-      const minGap = isUrgent ? 0.30 : isHit ? this.sirisGruntCooldownSec * 0.60 : this.sirisGruntCooldownSec;
-      if (!bypassCooldown && nowSec - this.lastSirisGruntTime < minGap) {
-        return { skipped: true, reason: "siris_grunt_cooldown", eventType: normEvent };
+        normEvent === COMBAT_VOCAL_EVENTS.HERO_RIPOSTE ||
+        normEvent === COMBAT_VOCAL_EVENTS.HERO_FINISHER ||
+        normEvent === COMBAT_VOCAL_EVENTS.HERO_STAGGER;
+      const isHit = normEvent === COMBAT_VOCAL_EVENTS.HERO_HIT || normEvent === COMBAT_VOCAL_EVENTS.HERO_STAGGER;
+      const minGap = isUrgent ? 0.30 : isHit ? this.heroGruntCooldownSec * 0.60 : this.heroGruntCooldownSec;
+      if (!bypassCooldown && nowSec - this.lastHeroGruntTime < minGap) {
+        return { skipped: true, reason: "hero_grunt_cooldown", eventType: normEvent };
       }
 
       let poolName = "attack";
-      if (normEvent === COMBAT_VOCAL_EVENTS.SIRIS_STAGGER) poolName = "stagger";
-      else if (normEvent === COMBAT_VOCAL_EVENTS.SIRIS_HIT) poolName = "hit";
-      else if (normEvent === COMBAT_VOCAL_EVENTS.SIRIS_RIPOSTE) poolName = "riposte";
-      else if (normEvent === COMBAT_VOCAL_EVENTS.SIRIS_FINISHER) poolName = "finisher";
-      else if (normEvent === COMBAT_VOCAL_EVENTS.SIRIS_HEAVY_ATTACK) poolName = "heavyAttack";
+      if (normEvent === COMBAT_VOCAL_EVENTS.HERO_STAGGER) poolName = "stagger";
+      else if (normEvent === COMBAT_VOCAL_EVENTS.HERO_HIT) poolName = "hit";
+      else if (normEvent === COMBAT_VOCAL_EVENTS.HERO_RIPOSTE) poolName = "riposte";
+      else if (normEvent === COMBAT_VOCAL_EVENTS.HERO_FINISHER) poolName = "finisher";
+      else if (normEvent === COMBAT_VOCAL_EVENTS.HERO_HEAVY_ATTACK) poolName = "heavyAttack";
 
-      const cueId = this._pickNextFromPool(`SIRIS:${poolName}`, SIRIS_CUE_POOLS[poolName]);
+      const cueId = this._pickNextFromPool(`HERO:${poolName}`, HERO_CUE_POOLS[poolName]);
       const spec = COMBAT_VOCALS_CATALOG[cueId];
-      this.lastSirisGruntTime = nowSec;
+      this.lastHeroGruntTime = nowSec;
       return {
         skipped: false,
         cueId,
         spec,
         eventType: normEvent,
-        archetype: "SIRIS",
+        archetype: "HERO",
         isTaunt: false,
         pan: Number.isFinite(opts.pan) ? Number(opts.pan) : spec.defaultPan,
-        pitchScale: Number(opts.pitchScale ?? (normEvent === COMBAT_VOCAL_EVENTS.SIRIS_HEAVY_ATTACK ? 0.98 : 1.0)),
+        pitchScale: Number(opts.pitchScale ?? (normEvent === COMBAT_VOCAL_EVENTS.HERO_HEAVY_ATTACK ? 0.98 : 1.0)),
         volume: Number(opts.volume ?? spec.baseGain),
       };
     }

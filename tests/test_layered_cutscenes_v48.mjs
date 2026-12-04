@@ -6,7 +6,7 @@
  *
  * Verifies:
  *   1. Master layered cutscene builder & `vfx_layer_compositor.py` expose Per-Character Armor
- *      Chromaticity Lock (`raidriar`, `ausar`, `dark_knight`, `siris`), Sanctuary background
+ *      Chromaticity Lock (`raidriar`, `wren`, `dark_knight`, `hero`), Sanctuary background
  *      stone harmonization (while preserving `#ff8428` brazier flames), `24fps` optical-flow
  *      conform (`[0.78x..1.15x]`), and Master AgX 3D Cinema Grade.
  *   2. All 3 rendered multi-layer cutscenes (`SCENE_01_FALSE_LIGHT.mp4`, `SCENE_01B_BOARDING.mp4`,
@@ -185,7 +185,7 @@ test("1. Master layered cutscene builder & vfx_layer_compositor expose armor loc
   ].join("\n");
 
   const res = JSON.parse(execFileSync(PYTHON_BIN, ["-c", pyCheck], { cwd: ROOT_DIR, encoding: "utf8" }).trim());
-  assert.deepEqual(res.profiles, ["ausar", "dark_knight", "raidriar", "siris"]);
+  assert.deepEqual(res.profiles, ["wren", "dark_knight", "raidriar", "hero"]);
   assert.ok(res.harmChromaGap < res.rawChromaGap * 0.42, "Sanctuary plate harmonization must unify stone chromaticity across rooms");
   assert.ok(res.armorGapAfter < res.armorGapBefore * 0.42, "Per-character armor lock must unify steel across shots");
   assert.ok(res.cyanKept > 0.85, "Armor chromaticity lock must protect cyan Dead Reckoning runes");
@@ -264,13 +264,13 @@ test("2. All 3 multi-layer cutscenes obey shared plate lock, [0.78x..1.15x] conf
   assert.equal(introPlates.intro_1d_dark_knight_stairs_vfx, "plate_wet_stairs");
   assert.equal(execPlates.exec_2c_raidriar_descends_stairs_vfx, "plate_wet_stairs");
   assert.equal(execPlates.exec_2a_disarm_sword_drop, "plate_sanctuary_floor");
-  assert.equal(execPlates.exec_2d_ausar_execution_vfx, "plate_sanctuary_floor");
+  assert.equal(execPlates.exec_2d_wren_execution_vfx, "plate_sanctuary_floor");
   assert.equal(
     introPlates.lore_0a_s1_lantimor_fortress_bridge ?? introPlates.lore_0a_s2_lantimor_fortress_bridge,
     "plate_lantimor_bridge"
   );
-  assert.equal(vowPlates.vow_2_siris_kneels_on_bridge, "plate_lantimor_bridge");
-  assert.equal(vowPlates.vow_3_siris_bloodline_vow_vfx, "plate_lantimor_bridge");
+  assert.equal(vowPlates.vow_2_hero_kneels_on_bridge, "plate_lantimor_bridge");
+  assert.equal(vowPlates.vow_3_hero_bloodline_vow_vfx, "plate_lantimor_bridge");
 
   // Verify every beat (including J-cut lead-ins & L-cut clause_b across Beat 3 -> Beat 4)
   // has >= +0.35s tail margin over its lossless Google AI Studio voice stem(s)!

@@ -415,14 +415,14 @@ test('1. All 22 Arena .glb Meshes (<45k Tris) Have 0 Wall-Clipping Entry Splines
       const wa = lk.worldAnchor;
       const plan = buildGuidedPoiWalkPlan({
         nodeId,
-        startSirisPos: entrySpec.sirisPos,
+        startHeroPos: entrySpec.heroPos,
         startEye: entrySpec.cameraEye,
         startLookAt: entrySpec.cameraLookAt,
         poiCategory: POI_CATEGORIES.ROUTE,
         targetPos: wa,
       });
       // Probe from route arrival standoff toward portal anchor
-      const approachFrom = [plan.endSirisPos[0], 1.25, plan.endSirisPos[2]];
+      const approachFrom = [plan.endHeroPos[0], 1.25, plan.endHeroPos[2]];
       const approachTo = [wa[0], 1.25, wa[2]];
       const pVec = Vec3.sub(Vec3.create(), approachTo, approachFrom);
       const pDist = Vec3.length(pVec);
@@ -434,9 +434,9 @@ test('1. All 22 Arena .glb Meshes (<45k Tris) Have 0 Wall-Clipping Entry Splines
     }
 
     // (c) Pairwise guided walk plans across Entry <-> Vantages <-> Loot/Chests <-> Routes <-> Duel must have 0 wall clips!
-    const waypoints = [{ tag: 'entry', cat: POI_CATEGORIES.VANTAGE, pos: entrySpec.sirisPos, eye: entrySpec.cameraEye, look: entrySpec.cameraLookAt }];
+    const waypoints = [{ tag: 'entry', cat: POI_CATEGORIES.VANTAGE, pos: entrySpec.heroPos, eye: entrySpec.cameraEye, look: entrySpec.cameraLookAt }];
     for (const vp of getNodeVantagePoints(nodeId)) {
-      waypoints.push({ tag: vp.id, cat: POI_CATEGORIES.VANTAGE, pos: vp.sirisPos, eye: vp.cameraEye, look: vp.cameraLookAt });
+      waypoints.push({ tag: vp.id, cat: POI_CATEGORIES.VANTAGE, pos: vp.heroPos, eye: vp.cameraEye, look: vp.cameraLookAt });
     }
     if (node.chest) {
       waypoints.push({ tag: node.chest.id, cat: POI_CATEGORIES.LOOT, pos: node.chest.position });
@@ -459,7 +459,7 @@ test('1. All 22 Arena .glb Meshes (<45k Tris) Have 0 Wall-Clipping Entry Splines
         if (src.cat !== POI_CATEGORIES.VANTAGE) continue;
         const plan = buildGuidedPoiWalkPlan({
           nodeId,
-          startSirisPos: src.pos,
+          startHeroPos: src.pos,
           startEye: src.eye,
           startLookAt: src.look,
           poiCategory: dst.cat,
@@ -467,9 +467,9 @@ test('1. All 22 Arena .glb Meshes (<45k Tris) Have 0 Wall-Clipping Entry Splines
           targetEye: dst.eye || null,
           targetLookAt: dst.look || null,
         });
-        let prevPt = evaluateCatmullRom3D(plan.sirisPoints, 0);
+        let prevPt = evaluateCatmullRom3D(plan.heroPoints, 0);
         for (let k = 1; k <= 16; k += 1) {
-          const curPt = evaluateCatmullRom3D(plan.sirisPoints, k / 16);
+          const curPt = evaluateCatmullRom3D(plan.heroPoints, k / 16);
           if (segmentClipsWall(wallTris, prevPt, curPt)) {
             wallClipFailures.push(`${nodeId}:${src.tag}->${dst.tag}@step${k}`);
             break;

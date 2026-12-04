@@ -497,8 +497,8 @@ function pointToSegmentDist3D(p, a, b) {
 
 test('5. V4 37-GLB THREE.GLTFLoader + SkeletonUtils.clone Zero-Fallback Socket Audit & 7-Pose Blade/Shield 3D Clearance', async () => {
   const charEntries = [
-    ...ARMORS.map((a) => ({ id: a.id, rel: a.modelPath, isSiris: true })),
-    ...TITANS_DB.map((t) => ({ id: t.id, rel: t.modelPath, isSiris: false })),
+    ...ARMORS.map((a) => ({ id: a.id, rel: a.modelPath, isHero: true })),
+    ...TITANS_DB.map((t) => ({ id: t.id, rel: t.modelPath, isHero: false })),
   ];
   assert.equal(charEntries.length, 37);
 
@@ -550,7 +550,7 @@ test('5. V4 37-GLB THREE.GLTFLoader + SkeletonUtils.clone Zero-Fallback Socket A
     }
 
     // 2) On all 9 Renn armors, evaluate all 7 poses via THREE.AnimationMixer and assert 3D blade-vs-arm & shield-vs-shoulder clearance
-    if (entry.isSiris) {
+    if (entry.isHero) {
       const wpnMount = boneByName.get('WeaponMountR');
       const shdMount = boneByName.get('ShieldMountL');
       const upperArmR = boneByName.get('upperarm_r');

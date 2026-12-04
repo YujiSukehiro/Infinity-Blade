@@ -17,7 +17,7 @@ isEncounterAlive!==null
 ?Boolean(isEncounterAlive)
 :Boolean(node.encounter&&!clearedSet.has(nodeId));
 const pois=[];
-for(const vp of getNodeVantageWaypoints(nodeId,{activeVantageId})){pois.push({id:vp.id,category:POI_CATEGORIES.VANTAGE,subKind:vp.isEntryReturn?'entry_vantage':'room_vantage',label:vp.label,worldAnchor:[...vp.worldAnchor],sirisPos:[...vp.sirisPos],cameraEye:[...vp.cameraEye],cameraLookAt:[...vp.cameraLookAt],isUnlocked:true,});
+for(const vp of getNodeVantageWaypoints(nodeId,{activeVantageId})){pois.push({id:vp.id,category:POI_CATEGORIES.VANTAGE,subKind:vp.isEntryReturn?'entry_vantage':'room_vantage',label:vp.label,worldAnchor:[...vp.worldAnchor],heroPos:[...vp.heroPos],cameraEye:[...vp.cameraEye],cameraLookAt:[...vp.cameraLookAt],isUnlocked:true,});
 }
 for(const pickup of getNodeInteractivePickups(nodeId,saveSlot)){if(pickup.kind==='chest'&&pickup.chestCategory==='ornate'&&encounterAlive){continue;
 }

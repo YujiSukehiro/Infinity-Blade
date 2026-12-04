@@ -189,7 +189,7 @@ class SOMAXAutoRigAdapter:
         sk_joints: List[int],
         name_to_idx: Dict[str, int],
         wbm: np.ndarray,
-        is_siris_armor: bool = False,
+        is_hero_armor: bool = False,
         slug: str = "",
     ) -> np.ndarray:
         """Cycle 39 SOMA-X Heroic Anatomical Silhouette Proportion Normalizer."""
@@ -220,7 +220,7 @@ class SOMAXAutoRigAdapter:
 
         sh_w_mask = weight_sum(("clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r", "spine_03")) > 0.22
         cur_sh_w = float(V_out[sh_w_mask, 0].max() - V_out[sh_w_mask, 0].min()) if np.any(sh_w_mask) else 0.48 * full_h
-        target_sh_frac = 0.505 if is_siris_armor else 0.488
+        target_sh_frac = 0.505 if is_hero_armor else 0.488
         if cur_sh_w < target_sh_frac * full_h:
             sh_gain = float(np.clip((target_sh_frac * full_h) / max(1e-4, cur_sh_w), 1.0, 1.20))
             w_sp2 = weight_sum(("spine_02",))
@@ -238,7 +238,7 @@ class SOMAXAutoRigAdapter:
                     t_ax = np.clip(((V_out - p_ua[None, :]) @ v_ax) / l2, 0.0, 1.0)
                     w_ua_cap += dense[:, s_ua] * np.clip(1.0 - t_ax / 0.65, 0.0, 1.0)
             w_neck_guard = 1.0 - np.clip(weight_sum(("neck_01", "head")) * 1.8, 0.0, 1.0)
-            if is_siris_armor:
+            if is_hero_armor:
                 w_neck_guard *= np.clip((1.495 - V_out[:, 1]) / 0.045, 0.0, 1.0)
             v_taper_w = np.clip(0.42 * w_sp2 + 0.86 * w_sp3 + 1.00 * w_cl + 0.96 * w_ua_cap, 0.0, 1.0) * w_neck_guard
             cx_sp = float(wbm[name_to_idx["spine_03"], 0, 3]) if "spine_03" in name_to_idx else 0.0
@@ -307,7 +307,7 @@ class SOMAXAutoRigAdapter:
         inflate_limb_pair("upperarm", "lowerarm", min_width_frac=0.125, max_gain=1.22, profile_kind="bicep")
         inflate_limb_pair("lowerarm", "hand", min_width_frac=0.098, max_gain=1.20, profile_kind="forearm")
 
-        if not is_siris_armor and "head" in name_to_idx:
+        if not is_hero_armor and "head" in name_to_idx:
             s_hd = slot_of("head")
             s_nk = slot_of("neck_01")
             if s_hd >= 0:
@@ -390,7 +390,7 @@ class SOMAXAutoRigAdapter:
         dst_bind: Dict,
         nodes: Optional[List] = None,
         slug: str = "",
-        is_siris_armor: bool = False,
+        is_hero_armor: bool = False,
         idle_ua_dR_lr: Optional[Tuple[np.ndarray, np.ndarray]] = None,
     ) -> Dict[str, float]:
         """
@@ -626,7 +626,7 @@ class SOMAXAutoRigAdapter:
         mr_map_u8: Optional[np.ndarray] = None,
         N_smooth: Optional[np.ndarray] = None,
         slug: str = "",
-        is_siris_armor: bool = False,
+        is_hero_armor: bool = False,
     ) -> Tuple[np.ndarray, np.ndarray]:
         """
         Cycle 43 (`v44`) Stage-2 Neural Skin-Weight & SOMA-X Anti-Pinch Predictor:
@@ -712,7 +712,7 @@ class SOMAXAutoRigAdapter:
         crease_v = _compute_normal_crease_np(N_smooth, F)
 
         # 1) Biomechanical Co-Blend Compatibility Gating (`MIA52_COBLEND_ALLOW` on Wreckers; 2-hop + latissimus on Renn skirts)
-        if is_siris_armor:
+        if is_hero_armor:
             hop_allow = (MIA52_HOP_MATRIX <= 2).astype(np.float32)
             sp2_m = MIA52_NAME_TO_IDX["spine_02"]
             for side_m in ("l", "r"):
@@ -879,9 +879,9 @@ class SOMAXAutoRigAdapter:
             w_mod[:, i_pel] += tr_th
 
         # 4) ORM Rigid-Plate Consolidation (`w^(1 + pow)` on metallic armor plates outside joint gussets)
-        plate_boost = 0.35 + 1.35 * tp[6] if is_siris_armor else 0.72 + 1.95 * tp[6]
+        plate_boost = 0.35 + 1.35 * tp[6] if is_hero_armor else 0.72 + 1.95 * tp[6]
         plate_exp = 1.0 + float(plate_boost) * g_plate
-        if is_siris_armor:
+        if is_hero_armor:
             # Extra SOMA-X hip-skirt / battle-tabard pelvis cushion (`y_rel ∈ [0.34, 0.55]`) so split lunges stay <= 1.72x!
             skirt_cush = (
                 0.24
@@ -948,22 +948,22 @@ class SOMAXAutoRigAdapter:
                 np.clip(leak_mass[:, None] * 4.0, 0.0, 1.0),
             ])
             alpha_v = np.clip(base_alpha * active_zone * (0.58 + 0.95 * g_gusset - 0.16 * g_plate), 0.0, 0.62).astype(np.float32)
-            w_cur = w_sharp if is_siris_armor else _cancel_contralateral_lipschitz(w_sharp)
+            w_cur = w_sharp if is_hero_armor else _cancel_contralateral_lipschitz(w_sharp)
             for _ in range(7):
                 nbr_sum = np.zeros_like(w_cur)
                 np.add.at(nbr_sum, e0, w_cur[e1])
                 w_cur = np.where(has_nbr, (1.0 - alpha_v) * w_cur + alpha_v * (nbr_sum * inv_deg), w_cur)
                 if np.any(above_sp2_mask):
                     w_cur[np.ix_(above_sp2_mask, leg_mia_indices)] = 0.0
-                if not is_siris_armor:
+                if not is_hero_armor:
                     w_cur = _cancel_contralateral_lipschitz(w_cur)
             # Targeted triangle-edge cliff damper:
             # - On Wreckers: lock rigid metallic plates (`g_plate > 0.28`) so `aPlate < 0.068` (`>15%` better than v43)!
             # - On Renn armors: smooth all battle-skirt/armpit edges (`el1 > 0.092`) so `maxMacroStretch <= 1.72x <= 1.75x`!
-            gusset_v = np.ones(n_verts, dtype=bool) if is_siris_armor else (g_plate[:, 0] <= 0.28)
+            gusset_v = np.ones(n_verts, dtype=bool) if is_hero_armor else (g_plate[:, 0] <= 0.28)
             gusset_edge = gusset_v[e0] & gusset_v[e1]
-            l1_thresh = 0.092 if is_siris_armor else 0.155
-            for _ in range(20 if is_siris_armor else 12):
+            l1_thresh = 0.092 if is_hero_armor else 0.155
+            for _ in range(20 if is_hero_armor else 12):
                 el1 = np.sum(np.abs(w_cur[e0] - w_cur[e1]), axis=1)
                 hot_e = gusset_edge & (el1 > l1_thresh)
                 if not np.any(hot_e):
@@ -977,10 +977,10 @@ class SOMAXAutoRigAdapter:
                 w_cur = np.where(hdeg > 0.0, 0.44 * w_cur + 0.56 * (hsum * hinv), w_cur)
                 if np.any(above_sp2_mask):
                     w_cur[np.ix_(above_sp2_mask, leg_mia_indices)] = 0.0
-                if not is_siris_armor:
+                if not is_hero_armor:
                     w_cur = _cancel_contralateral_lipschitz(w_cur)
         else:
-            w_cur = w_sharp if is_siris_armor else _cancel_contralateral_lipschitz(w_sharp)
+            w_cur = w_sharp if is_hero_armor else _cancel_contralateral_lipschitz(w_sharp)
 
         if np.any(above_sp2_mask):
             w_cur[np.ix_(above_sp2_mask, leg_mia_indices)] = 0.0

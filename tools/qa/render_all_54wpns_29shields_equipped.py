@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Cycle 20 Exhaustive `54 / 54` Weapons & `29 / 29` Shields Equipped-on-Siris Master Auditor
+Cycle 20 Exhaustive `54 / 54` Weapons & `29 / 29` Shields Equipped-on-Hero Master Auditor
 & `12 x 7 = 84-Cell` 3D PBR Showcase Sheet (`tools/qa/render_all_54wpns_29shields_equipped.py`)
 
-1. Mounts ALL `54` player weapons (`wpn_01..54`) onto Siris (`siris_arm_01..09.glb`, read-only)
+1. Mounts ALL `54` player weapons (`wpn_01..54`) onto Hero (`siris_arm_01..09.glb`, read-only)
    via `WeaponMountR` in `Idle_Combat` (`t = 0.25s`) across all `9 x 54 = 486` pairings, asserting:
    - Hilt-origin grip alignment `<= 4.5 cm` (`0.045m`) from `WeaponMountR` (both local grip centroid
      offset and posed sword-hand finger phalanx curl distance),

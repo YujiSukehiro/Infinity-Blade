@@ -1272,9 +1272,9 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
       'Mac NODE_01 Combat engage'
     );
     assert.equal(game.phase, 'COMBAT');
-    assert.equal(game.sceneActors.siris.activeAnim?.name, 'Draw_Unsheathe');
+    assert.equal(game.sceneActors.hero.activeAnim?.name, 'Draw_Unsheathe');
     step60Hz(game, 62); // Complete 0.95s Draw_Unsheathe
-    assert.equal(game.sceneActors.siris._gearStowedOnBack, false);
+    assert.equal(game.sceneActors.hero._gearStowedOnBack, false);
 
     assertZeroLayoutOverlap(
       [
@@ -1318,7 +1318,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     pressKeyDown('ShiftLeft', { key: 'Shift', shiftKey: true });
     step60Hz(game, 12);
     assert.equal(game.combatFSM.block.held, true, 'ShiftLeft must hold Shield Block');
-    assert.equal(game.sceneActors.siris.desiredIdleClip, 'Block_Idle');
+    assert.equal(game.sceneActors.hero.desiredIdleClip, 'Block_Idle');
     pressKeyUp('ShiftLeft', { key: 'Shift', shiftKey: false });
     step60Hz(game, 6);
     assert.equal(game.combatFSM.block.held, false);
@@ -1339,7 +1339,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     mac.canvas.dispatchEvent(rmbDown);
     step60Hz(game, 12);
     assert.equal(game.combatFSM.block.held, true, 'Right-Mouse (button: 2) must hold Shield Block');
-    assert.equal(game.sceneActors.siris.activeAnim?.name, 'Block_Idle');
+    assert.equal(game.sceneActors.hero.activeAnim?.name, 'Block_Idle');
 
     const rmbUp = new mac.EmulatorPointerEvent('pointerup', {
       pointerId: 2,
@@ -1357,14 +1357,14 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     game.combatFSM.state = DUEL_STATES.NEUTRAL_STANDOFF;
     pressKeyDown('KeyA', { key: 'a' });
     step60Hz(game, 10);
-    assert.equal(game.sceneActors.siris.activeAnim?.name, 'Dodge_Left');
+    assert.equal(game.sceneActors.hero.activeAnim?.name, 'Dodge_Left');
     pressKeyUp('KeyA', { key: 'a' });
     step60Hz(game, 32);
 
     game.combatFSM.state = DUEL_STATES.NEUTRAL_STANDOFF;
     pressKeyDown('KeyD', { key: 'd' });
     step60Hz(game, 10);
-    assert.equal(game.sceneActors.siris.activeAnim?.name, 'Dodge_Right');
+    assert.equal(game.sceneActors.hero.activeAnim?.name, 'Dodge_Right');
     pressKeyUp('KeyD', { key: 'd' });
     step60Hz(game, 32);
 
@@ -1378,7 +1378,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     assert.equal(game.combatFSM.state, DUEL_STATES.MAGIC_RUNE_CANVAS, 'KeyE must open Magic Rune Canvas');
     tapKey('Digit1', { key: '1' });
     step60Hz(game, 12);
-    assert.equal(game.sceneActors.siris.activeAnim?.name, 'Magic_Cast_Rune');
+    assert.equal(game.sceneActors.hero.activeAnim?.name, 'Magic_Cast_Rune');
     assert.ok(game._lastSpellCastVfx?.spellId, 'Expected _lastSpellCastVfx payload on MAGIC_CAST_SUCCESS');
     assert.ok(
       game.renderer.vfx.particles.length > 0 || game.renderer.vfx.spellConstructs.length > 0,
@@ -1393,7 +1393,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     assert.equal(game.combatInput.stabActive, true);
     tapKey('Space', { key: ' ' });
     step60Hz(game, 10);
-    assert.equal(game.sceneActors.siris.activeAnim?.name, 'Stab_Thrust', 'Space during Stab Opportunity must execute Stab_Thrust');
+    assert.equal(game.sceneActors.hero.activeAnim?.name, 'Stab_Thrust', 'Space during Stab Opportunity must execute Stab_Thrust');
     step60Hz(game, 35);
 
     game.combatFSM._enterState(DUEL_STATES.SWORD_CLASH_QTE, 3.0);
@@ -1454,11 +1454,11 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     }
 
     if (game.phase === 'VICTORY_SHEATHE') {
-      assert.equal(game.sceneActors.siris.activeAnim?.name, 'Sheathe_Stow');
+      assert.equal(game.sceneActors.hero.activeAnim?.name, 'Sheathe_Stow');
       step60Hz(game, 65);
     }
     assert.equal(game.ui.activeScreen, UI_SCREENS.VICTORY);
-    assert.equal(game.sceneActors.siris._gearStowedOnBack, true);
+    assert.equal(game.sceneActors.hero._gearStowedOnBack, true);
 
     // Cycle 16 Mac 1440x900 Tactical Mastery Telemetry & Physiological Windup Floor Audit
     const macSummary = macPassiveBot.getSummary();

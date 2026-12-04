@@ -29,7 +29,7 @@
       "meanFinalLoss": 0.1468,
       "roles": {
         "HERO_PILOT": {
-          "referenceWav": "assets_src/voices/siris/actor_ref_blaidd.wav",
+          "referenceWav": "assets_src/voices/hero/actor_ref_blaidd.wav",
           "gradientSteps": 18,
           "initialLoss": 0.61484,
           "finalLoss": 0.07818,

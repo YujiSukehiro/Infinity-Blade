@@ -139,7 +139,7 @@ EMOTION_MODES: List[str] = [
 
 ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
     "HERO_PILOT": {
-        "ref_wav": "assets_src/voices/siris/actor_ref_blaidd.wav",
+        "ref_wav": "assets_src/voices/hero/actor_ref_blaidd.wav",
         "acoustic_voices": [("bm_lewis", 0.44), ("bm_george", 0.34), ("bm_daniel", 0.22)],
         "prosody_voices": [("bm_fable", 0.46), ("bm_lewis", 0.34), ("am_fenrir", 0.20)],
         "espeak_lang": "en-gb",

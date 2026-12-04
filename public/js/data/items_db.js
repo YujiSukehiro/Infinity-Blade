@@ -5,7 +5,7 @@
  *   - Weapons (54):  wpn_01 .. wpn_54  (wpn_10 = Keelson, wpn_43 = Dead Reckoning, wpn_44 = Leviathan Tooth)
  *   - Shields (29):  shd_01 .. shd_29  (shd_25 = Leviathan Scale, shd_28 = Tempest, shd_29 = Drowned Porthole)
  *   - Helmets (31):  hlm_01 .. hlm_31  (+ 10 dynamic calendar skins hlm_09_a .. hlm_09_j on Feast-Day Hood)
- *   - Armors  (9):   arm_01 .. arm_09  (models at assets/models/equipment/siris_<id>.glb)
+ *   - Armors  (9):   arm_01 .. arm_09  (models at assets/models/equipment/hero_<id>.glb)
  *   - Rings   (23):  rng_01 .. rng_23  (rng_17 = Leviathan Barb, rng_22 = Thorne, rng_23 = Drowned Hitch)
  *
  * Strict Ebbsworn Rules:

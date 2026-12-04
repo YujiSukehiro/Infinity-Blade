@@ -377,48 +377,48 @@ export const LIGHTING_PRESETS = {
   },
 };
 
-const AUSAR_GEAR = {
-  id: "ausar",
+const WREN_GEAR = {
+  id: "wren",
   body: "/assets/models/equipment/siris_arm_05.glb",
   helm: "/assets/models/equipment/hlm_22.glb",
   wpn: "/assets/models/equipment/wpn_22.glb",
   shd: "/assets/models/equipment/shd_18.glb",
 };
 
-const SIRIS_STARTER = {
-  id: "siris",
+const HERO_STARTER = {
+  id: "hero",
   body: "/assets/models/equipment/siris_arm_01.glb",
   helm: "/assets/models/equipment/hlm_01.glb",
   wpn: "/assets/models/equipment/wpn_01.glb",
   shd: "/assets/models/equipment/shd_01.glb",
 };
 
-const SIRIS_MIDCASTLE = {
-  id: "siris",
+const HERO_MIDCASTLE = {
+  id: "hero",
   body: "/assets/models/equipment/siris_arm_03.glb",
   helm: "/assets/models/equipment/hlm_06.glb",
   wpn: "/assets/models/equipment/wpn_06.glb",
   shd: "/assets/models/equipment/shd_04.glb",
 };
 
-const SIRIS_THRONE = {
-  id: "siris",
+const HERO_THRONE = {
+  id: "hero",
   body: "/assets/models/equipment/siris_arm_04.glb",
   helm: "/assets/models/equipment/hlm_18.glb",
   wpn: "/assets/models/equipment/wpn_10.glb",
   shd: "/assets/models/equipment/shd_09.glb",
 };
 
-const SIRIS_REBORN = {
-  id: "siris",
+const HERO_REBORN = {
+  id: "hero",
   body: "/assets/models/equipment/siris_arm_05.glb",
   helm: "/assets/models/equipment/hlm_22.glb",
   wpn: "/assets/models/equipment/wpn_43.glb",
   shd: "/assets/models/equipment/shd_18.glb",
 };
 
-const SIRIS_AEGIS = {
-  id: "siris",
+const HERO_AEGIS = {
+  id: "hero",
   body: "/assets/models/equipment/siris_arm_06.glb",
   helm: "/assets/models/equipment/hlm_23.glb",
   wpn: "/assets/models/equipment/wpn_43.glb",
@@ -448,7 +448,7 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_00_prologue_throne.glb",
     lighting: "THRONE_STORM",
     tailHoldSec: 1.65,
-    actors: [AUSAR_GEAR, RAIDRIAR_ACTOR, DARK_KNIGHT_ACTOR],
+    actors: [WREN_GEAR, RAIDRIAR_ACTOR, DARK_KNIGHT_ACTOR],
     props: [],
     beats: [
       {
@@ -463,7 +463,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
         vfxEvents: [{ atU: 0.18, kind: "LIGHTNING_FLASH", strength: 0.95 }],
         actors: {
-          ausar: {
+          wren: {
             posFrom: [0.0, 0.03, 3.25],
             posTo: [-0.20, 0.03, 1.35],
             snapFloor: true,
@@ -502,7 +502,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 36,
         },
         actors: {
-          ausar: {
+          wren: {
             posFrom: [-0.18, 0.03, 1.45],
             posTo: [-0.15, 0.03, 1.28],
             snapFloor: true,
@@ -546,7 +546,7 @@ export const SCENE_CHOREOGRAPHY = {
           { atU: 0.78, kind: "SHOCKWAVE", pos: [0.0, 0.05, -1.35], color: 0x8ab8ff, radius: 1.5 },
         ],
         actors: {
-          ausar: {
+          wren: {
             posFrom: [-0.15, 0.03, 1.28],
             posTo: [-0.42, 0.03, 1.25],
             snapFloor: true,
@@ -585,13 +585,13 @@ export const SCENE_CHOREOGRAPHY = {
     lighting: "THRONE_STORM",
     tailHoldSec: 1.65,
     actors: [
-      { ...AUSAR_GEAR, wpn: null },
+      { ...WREN_GEAR, wpn: null },
       RAIDRIAR_ACTOR,
       { ...DARK_KNIGHT_ACTOR, wpn: null },
     ],
     props: [
       {
-        id: "fallen_ausar_sword",
+        id: "fallen_wren_sword",
         kind: "STATIC_GLB",
         url: "/assets/models/equipment/wpn_22.glb",
         pos: [0.56, 0.055, 0.58],
@@ -628,7 +628,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.95, 0.99],
           },
-          ausar: {
+          wren: {
             posFrom: [-0.06, 0.03, 0.42],
             posTo: [-0.06, 0.03, 0.42],
             snapFloor: true,
@@ -669,7 +669,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.98, 0.99],
           },
-          ausar: {
+          wren: {
             posFrom: [-0.06, 0.03, 0.42],
             posTo: [-0.06, 0.03, 0.42],
             snapFloor: true,
@@ -716,7 +716,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.98, 0.99],
           },
-          ausar: {
+          wren: {
             posFrom: [-0.06, 0.03, 0.42],
             posTo: [-0.06, 0.03, 0.48],
             snapFloor: true,
@@ -747,7 +747,7 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_01_river_bridge.glb",
     lighting: "RIVER_BRIDGE_SUN",
     tailHoldSec: 1.65,
-    actors: [SIRIS_STARTER],
+    actors: [HERO_STARTER],
     props: [],
     beats: [
       {
@@ -761,7 +761,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 42,
         },
         actors: {
-          siris: {
+          hero: {
             posFrom: [0.0, 0.368, 2.95],
             posTo: [0.0, 0.368, 2.95],
             snapFloor: true,
@@ -783,7 +783,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 40,
         },
         actors: {
-          siris: {
+          hero: {
             posFrom: [0.0, 0.368, 2.95],
             posTo: [0.0, 0.368, 2.95],
             snapFloor: true,
@@ -806,7 +806,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
         vfxEvents: [{ atU: 0.16, kind: "LIGHTNING_FLASH", strength: 0.85 }],
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.22, 0.368, 2.95],
             posTo: [-0.18, 0.08, 0.95],
             snapFloor: true,
@@ -829,7 +829,7 @@ export const SCENE_CHOREOGRAPHY = {
     lighting: "COURTYARD_STORM",
     tailHoldSec: 1.65,
     actors: [
-      { ...SIRIS_MIDCASTLE, wpn: null },
+      { ...HERO_MIDCASTLE, wpn: null },
       {
         id: "titan",
         body: "/assets/models/characters/titan_15.glb",
@@ -863,7 +863,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
         vfxEvents: [{ atU: 0.34, kind: "SPARK_BURST", pos: [0.42, 0.08, 0.98], color: 0xffd27d, count: 22 }],
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.36, 0.0, 0.78],
             posTo: [-0.36, 0.0, 0.85],
             snapFloor: true,
@@ -893,7 +893,7 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_STORM",
     tailHoldSec: 1.65,
-    actors: [SIRIS_THRONE, RAIDRIAR_ACTOR],
+    actors: [HERO_THRONE, RAIDRIAR_ACTOR],
     props: [],
     beats: [
       {
@@ -908,7 +908,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
         vfxEvents: [{ atU: 0.14, kind: "LIGHTNING_FLASH", strength: 0.95 }],
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.46, 0.03, 1.68],
             posTo: [-0.42, 0.03, 1.45],
             snapFloor: true,
@@ -939,7 +939,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 36,
         },
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.42, 0.03, 1.45],
             posTo: [-0.26, 0.03, 1.12],
             snapFloor: true,
@@ -974,7 +974,7 @@ export const SCENE_CHOREOGRAPHY = {
           { atU: 0.28, kind: "QIP_BURST", pos: [0.12, 1.85, -1.35], color: 0x38f2ff, count: 32 },
         ],
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.26, 0.03, 1.12],
             posTo: [-0.32, 0.03, 1.05],
             snapFloor: true,
@@ -1004,7 +1004,7 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_GOLDEN",
     tailHoldSec: 1.65,
-    actors: [SIRIS_REBORN, RAIDRIAR_ACTOR],
+    actors: [HERO_REBORN, RAIDRIAR_ACTOR],
     props: [],
     beats: [
       {
@@ -1018,7 +1018,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 36,
         },
         actors: {
-          siris: {
+          hero: {
             posFrom: [0.32, 0.03, 2.05],
             posTo: [0.24, 0.03, 1.18],
             snapFloor: true,
@@ -1050,7 +1050,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
         vfxEvents: [{ atU: 0.25, kind: "LIGHTNING_FLASH", strength: 0.85 }],
         actors: {
-          siris: {
+          hero: {
             posFrom: [0.24, 0.03, 1.18],
             posTo: [0.32, 0.03, 1.12],
             snapFloor: true,
@@ -1080,10 +1080,10 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_STORM",
     tailHoldSec: 1.65,
-    actors: [{ ...SIRIS_THRONE, wpn: null }, RAIDRIAR_ACTOR],
+    actors: [{ ...HERO_THRONE, wpn: null }, RAIDRIAR_ACTOR],
     props: [
       {
-        id: "fallen_siris_throne_sword",
+        id: "fallen_hero_throne_sword",
         kind: "STATIC_GLB",
         url: "/assets/models/equipment/wpn_10.glb",
         pos: [0.54, 0.055, 0.62],
@@ -1109,7 +1109,7 @@ export const SCENE_CHOREOGRAPHY = {
           { atU: 0.56, kind: "SHOCKWAVE", pos: [-0.08, 0.05, 0.25], color: 0x38f2ff, radius: 1.8 },
         ],
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.10, 0.03, 0.42],
             posTo: [-0.10, 0.03, 0.45],
             snapFloor: true,
@@ -1140,7 +1140,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 37,
         },
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.10, 0.03, 0.45],
             posTo: [-0.10, 0.03, 0.48],
             snapFloor: true,
@@ -1170,7 +1170,7 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_GOLDEN",
     tailHoldSec: 1.85,
-    actors: [{ ...SIRIS_THRONE, wpn: null }, RAIDRIAR_ACTOR],
+    actors: [{ ...HERO_THRONE, wpn: null }, RAIDRIAR_ACTOR],
     props: [
       {
         id: "disarmed_choice_sword",
@@ -1202,7 +1202,7 @@ export const SCENE_CHOREOGRAPHY = {
           { atU: 0.58, kind: "SPARK_BURST", pos: [0.46, 0.09, -0.18], color: 0xffd56b, count: 24 },
         ],
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.20, 0.03, 0.32],
             posTo: [-0.56, 0.03, 1.06],
             snapFloor: true,
@@ -1233,7 +1233,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 44,
         },
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.56, 0.03, 1.06],
             posTo: [-0.56, 0.03, 1.06],
             snapFloor: true,
@@ -1265,10 +1265,10 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_GOLDEN",
     tailHoldSec: 1.65,
-    actors: [{ ...SIRIS_THRONE, wpn: null }, RAIDRIAR_ACTOR],
+    actors: [{ ...HERO_THRONE, wpn: null }, RAIDRIAR_ACTOR],
     props: [
       {
-        id: "abandoned_siris_sword",
+        id: "abandoned_hero_sword",
         kind: "STATIC_GLB",
         url: "/assets/models/equipment/wpn_22.glb",
         pos: [0.68, 0.06, 0.85],
@@ -1288,7 +1288,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 39,
         },
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.32, 0.03, 0.85],
             posTo: [-0.04, 0.03, -0.25],
             snapFloor: true,
@@ -1319,7 +1319,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 45,
         },
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.04, 0.03, -0.25],
             posTo: [-0.04, 0.03, -0.25],
             snapFloor: true,
@@ -1351,7 +1351,7 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_STORM",
     tailHoldSec: 1.65,
-    actors: [{ ...SIRIS_THRONE, wpn: "/assets/models/equipment/wpn_22.glb" }, RAIDRIAR_ACTOR],
+    actors: [{ ...HERO_THRONE, wpn: "/assets/models/equipment/wpn_22.glb" }, RAIDRIAR_ACTOR],
     props: [
       {
         id: "reclaim_floor_sword",
@@ -1376,7 +1376,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
         vfxEvents: [{ atU: 0.30, kind: "SPARK_BURST", pos: [0.28, 0.14, 0.22], color: 0xffe48c, count: 34 }],
         actors: {
-          siris: {
+          hero: {
             posFrom: [0.14, 0.03, 0.74],
             posTo: [0.18, 0.03, 0.52],
             snapFloor: true,
@@ -1409,7 +1409,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 36,
         },
         actors: {
-          siris: {
+          hero: {
             posFrom: [0.22, 0.03, 0.48],
             posTo: [0.16, 0.03, 0.68],
             snapFloor: true,
@@ -1447,7 +1447,7 @@ export const SCENE_CHOREOGRAPHY = {
           { atU: 0.24, kind: "SHOCKWAVE", pos: [0.08, 0.05, -1.38], color: 0xffb838, radius: 2.2 },
         ],
         actors: {
-          siris: {
+          hero: {
             posFrom: [0.22, 0.03, 0.92],
             posTo: [0.26, 0.03, 1.05],
             snapFloor: true,
@@ -1478,7 +1478,7 @@ export const SCENE_CHOREOGRAPHY = {
     lighting: "THRONE_GOLDEN",
     tailHoldSec: 1.65,
     actors: [
-      { ...SIRIS_THRONE, wpn: "/assets/models/equipment/wpn_43.glb", infinityGlow: true },
+      { ...HERO_THRONE, wpn: "/assets/models/equipment/wpn_43.glb", infinityGlow: true },
       { ...RAIDRIAR_ACTOR, wpn: null, infinityGlow: false },
     ],
     props: [
@@ -1514,7 +1514,7 @@ export const SCENE_CHOREOGRAPHY = {
           { atU: 0.56, kind: "SHOCKWAVE", pos: [0.42, 0.05, -0.22], color: 0xffaa38, radius: 2.0 },
         ],
         actors: {
-          siris: {
+          hero: {
             posFrom: [0.22, 0.03, 0.52],
             posTo: [0.26, 0.03, 0.42],
             snapFloor: true,
@@ -1545,7 +1545,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 38,
         },
         actors: {
-          siris: {
+          hero: {
             posFrom: [0.20, 0.03, 0.35],
             posTo: [-0.52, 0.03, -0.82],
             snapFloor: true,
@@ -1577,7 +1577,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
         vfxEvents: [{ atU: 0.08, kind: "QIP_BURST", pos: [0.0, 1.45, -1.65], color: 0x40f4ff, count: 44 }],
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.68, 0.03, -0.85],
             posTo: [-0.74, 0.03, -0.68],
             snapFloor: true,
@@ -1608,7 +1608,7 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_14a_obelisk_rotunda.glb",
     lighting: "OBELISK_CYAN",
     tailHoldSec: 1.65,
-    actors: [{ ...SIRIS_AEGIS, infinityGlow: true }],
+    actors: [{ ...HERO_AEGIS, infinityGlow: true }],
     props: [
       {
         id: "dungeon_obelisk_rig",
@@ -1635,7 +1635,7 @@ export const SCENE_CHOREOGRAPHY = {
           { atU: 0.57, kind: "SHOCKWAVE", pos: [0.0, 0.24, -1.50], color: 0x38f2ff, radius: 2.6 },
         ],
         actors: {
-          siris: {
+          hero: {
             posFrom: [0.0, 0.22, -0.58],
             posTo: [0.0, 0.22, -0.88],
             snapFloor: true,
@@ -1658,7 +1658,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 49,
         },
         actors: {
-          siris: {
+          hero: {
             posFrom: [0.48, 0.22, -0.75],
             posTo: [0.68, 0.22, -0.25],
             snapFloor: true,
@@ -1681,7 +1681,7 @@ export const SCENE_CHOREOGRAPHY = {
     lighting: "SOUL_CELL_QIP",
     tailHoldSec: 1.65,
     actors: [
-      { ...SIRIS_AEGIS, infinityGlow: true },
+      { ...HERO_AEGIS, infinityGlow: true },
       {
         id: "kuero",
         body: "/assets/models/characters/titan_21.glb",
@@ -1706,7 +1706,7 @@ export const SCENE_CHOREOGRAPHY = {
           { atU: 0.36, kind: "SHOCKWAVE", pos: [0.08, 0.05, -1.65], color: 0x2ef2d0, radius: 2.0 },
         ],
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.52, 0.03, 1.15],
             posTo: [-0.48, 0.03, 1.05],
             snapFloor: true,
@@ -1737,7 +1737,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 36,
         },
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.58, 0.03, 1.32],
             posTo: [-0.62, 0.03, 1.38],
             snapFloor: true,
@@ -1768,7 +1768,7 @@ export const SCENE_CHOREOGRAPHY = {
     lighting: "SOUL_CELL_QIP",
     tailHoldSec: 1.65,
     actors: [
-      { ...SIRIS_AEGIS, infinityGlow: true },
+      { ...HERO_AEGIS, infinityGlow: true },
       {
         id: "gortoel",
         body: "/assets/models/characters/titan_25.glb",
@@ -1800,7 +1800,7 @@ export const SCENE_CHOREOGRAPHY = {
           { atU: 0.48, kind: "QIP_BURST", pos: [0.85, 2.35, -1.85], color: 0x38f2ff, count: 44 },
         ],
         actors: {
-          siris: {
+          hero: {
             posFrom: [0.68, 0.03, 1.55],
             posTo: [0.64, 0.03, 1.48],
             snapFloor: true,
@@ -1836,7 +1836,7 @@ export const SCENE_CHOREOGRAPHY = {
           { atU: 0.42, kind: "SPARK_BURST", pos: [0.0, 0.15, -1.55], color: 0xffa84c, count: 48 },
         ],
         actors: {
-          siris: {
+          hero: {
             posFrom: [0.64, 0.03, 1.48],
             posTo: [0.62, 0.03, 1.42],
             snapFloor: true,
@@ -1868,7 +1868,7 @@ export const SCENE_CHOREOGRAPHY = {
     lighting: "SOUL_EALOSEUM_GOLD",
     tailHoldSec: 1.65,
     actors: [
-      { ...SIRIS_AEGIS, infinityGlow: true },
+      { ...HERO_AEGIS, infinityGlow: true },
       {
         id: "ealoseum",
         body: "/assets/models/characters/titan_18.glb",
@@ -1889,7 +1889,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 40,
         },
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.46, 0.03, 1.15],
             posTo: [-0.44, 0.03, 1.12],
             snapFloor: true,
@@ -1920,7 +1920,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 36,
         },
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.44, 0.03, 1.12],
             posTo: [-0.50, 0.03, 1.26],
             snapFloor: true,
@@ -1952,7 +1952,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
         vfxEvents: [{ atU: 0.62, kind: "QIP_BURST", pos: [0.12, 1.85, -1.38], color: 0xffc852, count: 40 }],
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.50, 0.03, 1.26],
             posTo: [-0.46, 0.03, 1.12],
             snapFloor: true,
@@ -1984,7 +1984,7 @@ export const SCENE_CHOREOGRAPHY = {
     lighting: "REBIRTH_MECH_ALERT",
     tailHoldSec: 1.65,
     actors: [
-      { ...SIRIS_AEGIS, infinityGlow: true },
+      { ...HERO_AEGIS, infinityGlow: true },
       {
         id: "zeromech",
         body: "/assets/models/characters/titan_28.glb",
@@ -2006,7 +2006,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
         vfxEvents: [{ atU: 0.25, kind: "QIP_BURST", pos: [0.0, 2.05, -2.05], color: 0xff4236, count: 42 }],
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.66, 0.06, 1.45],
             posTo: [-0.62, 0.06, 1.38],
             snapFloor: true,
@@ -2043,7 +2043,7 @@ export const SCENE_CHOREOGRAPHY = {
           { atU: 0.52, kind: "SPARK_BURST", pos: [0.0, 0.20, -1.55], color: 0xff6e48, count: 52 },
         ],
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.62, 0.06, 1.38],
             posTo: [-0.58, 0.06, 1.32],
             snapFloor: true,
@@ -2074,7 +2074,7 @@ export const SCENE_CHOREOGRAPHY = {
     lighting: "REBIRTH_CRYO",
     tailHoldSec: 1.65,
     actors: [
-      { ...SIRIS_AEGIS, infinityGlow: true },
+      { ...HERO_AEGIS, infinityGlow: true },
       {
         id: "archarin",
         body: "/assets/models/characters/titan_08.glb",
@@ -2115,7 +2115,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.97, 0.99],
           },
-          siris: {
+          hero: {
             posFrom: [-0.38, 0.06, 1.25],
             posTo: [-0.35, 0.06, 1.18],
             snapFloor: true,
@@ -2155,7 +2155,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.98, 0.99],
           },
-          siris: {
+          hero: {
             posFrom: [-0.35, 0.06, 1.18],
             posTo: [-0.32, 0.06, 1.15],
             snapFloor: true,
@@ -2196,7 +2196,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.98, 0.99],
           },
-          siris: {
+          hero: {
             posFrom: [-0.32, 0.06, 1.15],
             posTo: [-0.38, 0.06, 1.28],
             snapFloor: true,
@@ -2237,7 +2237,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.98, 0.99],
           },
-          siris: {
+          hero: {
             posFrom: [-0.45, 0.06, 1.25],
             posTo: [-0.45, 0.06, 1.25],
             snapFloor: true,
@@ -2277,7 +2277,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.98, 0.99],
           },
-          siris: {
+          hero: {
             posFrom: [-0.45, 0.06, 1.25],
             posTo: [-0.36, 0.06, 1.12],
             snapFloor: true,
@@ -2319,7 +2319,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.98, 0.99],
           },
-          siris: {
+          hero: {
             posFrom: [-0.36, 0.06, 1.12],
             posTo: [-0.36, 0.06, 1.12],
             snapFloor: true,
@@ -2360,7 +2360,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.98, 0.99],
           },
-          siris: {
+          hero: {
             posFrom: [-0.36, 0.06, 1.12],
             posTo: [-0.28, 0.06, 0.98],
             snapFloor: true,
@@ -2400,7 +2400,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.98, 0.99],
           },
-          siris: {
+          hero: {
             posFrom: [-0.38, 0.06, 1.02],
             posTo: [-0.38, 0.06, 1.02],
             snapFloor: true,
@@ -2431,7 +2431,7 @@ export const SCENE_CHOREOGRAPHY = {
     lighting: "REBIRTH_AWAKENING",
     tailHoldSec: 1.65,
     actors: [
-      { ...SIRIS_AEGIS, infinityGlow: true },
+      { ...HERO_AEGIS, infinityGlow: true },
       {
         id: "archarin",
         body: "/assets/models/characters/titan_08.glb",
@@ -2470,7 +2470,7 @@ export const SCENE_CHOREOGRAPHY = {
           { atU: 0.55, kind: "SHOCKWAVE", pos: [0.42, 0.08, -0.22], color: 0x40f4ff, radius: 2.2 },
         ],
         actors: {
-          siris: {
+          hero: {
             posFrom: [0.22, 0.06, 0.52],
             posTo: [0.26, 0.06, 0.42],
             snapFloor: true,
@@ -2501,7 +2501,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 38,
         },
         actors: {
-          siris: {
+          hero: {
             posFrom: [0.20, 0.06, 0.35],
             posTo: [-0.28, 0.06, 0.15],
             snapFloor: true,
@@ -2532,7 +2532,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 36,
         },
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.28, 0.06, 0.15],
             posTo: [-0.62, 0.06, -0.15],
             snapFloor: true,
@@ -2565,7 +2565,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
         vfxEvents: [{ atU: 0.05, kind: "QIP_BURST", pos: [0.0, 1.42, -1.45], color: 0x40f4ff, count: 48 }],
         actors: {
-          siris: {
+          hero: {
             posFrom: [-0.78, 0.06, 0.05],
             posTo: [-0.82, 0.06, 0.12],
             snapFloor: true,

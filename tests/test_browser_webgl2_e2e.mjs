@@ -718,8 +718,8 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     // 3. 3rd-Person Over-the-Shoulder Stack Exploration (`NODE_02`), Zero Auto-Walk, Guided POI Walk & 3D Chest Pick
     await game.enterNode("NODE_02", { autoEngage: false });
     assert.equal(game.phase, "EXPLORATION");
-    assert.equal(game.sceneActors.siris.visible, true, "3rd-person Exploration keeps Renn visible in foreground");
-    assert.equal(game.sceneActors.siris._gearStowedOnBack, true, "Sword & Shield must stow on Renn's Chest back mounts");
+    assert.equal(game.sceneActors.hero.visible, true, "3rd-person Exploration keeps Renn visible in foreground");
+    assert.equal(game.sceneActors.hero._gearStowedOnBack, true, "Sword & Shield must stow on Renn's Chest back mounts");
     assert.equal(game.renderer.camera.isWalkingRail, false, "Renn must never auto-walk on room entry");
     game.panExplorationCamera(-30, -6);
     game.advanceTime(0.6);

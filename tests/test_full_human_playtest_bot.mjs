@@ -692,7 +692,7 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
     await bossGame.spawnTitanActor('titan_22', [0, 0, -2.2], 0);
     await bossGame.engageCurrentEncounter({ skipIntro: false });
     for (let f = 0; f < 65; f += 1) bossGame.stepFrame(DT_60HZ);
-    assert.equal(bossGame.sceneActors.siris._gearStowedOnBack, false);
+    assert.equal(bossGame.sceneActors.hero._gearStowedOnBack, false);
     // 1st Parry Break -> swaps club to 2H trunk (`disarmStage === 1`)
     bossGame.combatFSM._enterBreakWindow('PARRY_BREAK', 2.95, 6);
     await new Promise((r) => setTimeout(r, 10));
@@ -725,7 +725,7 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
       bossGame.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
       for (let f = 0; f < 175; f += 1) bossGame.stepFrame(DT_60HZ); // 1.75s Finishing Bonus + 0.95s Sheathe_Stow!
       assert.equal(bossGame.slot.soulCellsCleared[cellKey], true, `Expected Throat vault ${cellKey} cleared`);
-      assert.equal(bossGame.sceneActors.siris._gearStowedOnBack, true, `Expected Sheathe_Stow completed after ${cellKey}`);
+      assert.equal(bossGame.sceneActors.hero._gearStowedOnBack, true, `Expected Sheathe_Stow completed after ${cellKey}`);
       await bossGame.continueAfterVictoryModal();
     }
     assert.equal(bossGame.slot.itemProgress.wpn_44.owned, true, 'the Tallywife must drop Dragoor (wpn_44)');
@@ -887,8 +887,8 @@ test('2. All 146 Items (+10 Holiday Helms = 156 Gear .glb Models) Animated at 60
   }
 
   // C) Helper to apply exact `_setKnightGearStowedOnBack` transforms & step 60 Hz `Draw_Unsheathe` + `Sheathe_Stow`
-  function setGearStowed(sirisInst, wpnInst, shdInst, stowed, smoothTransferSec = 0) {
-    const chestIdx = sirisInst.nodeNameMap.get('ChestMount');
+  function setGearStowed(heroInst, wpnInst, shdInst, stowed, smoothTransferSec = 0) {
+    const chestIdx = heroInst.nodeNameMap.get('ChestMount');
     assert.ok(chestIdx != null, 'Missing ChestMount node index');
 
     if (wpnInst) {
@@ -906,7 +906,7 @@ test('2. All 146 Items (+10 Holiday Helms = 156 Gear .glb Models) Animated at 60
         }
       }
       wpnInst.updateMatrices();
-      sirisInst.attachEquipment('weapon', wpnInst, stowed ? chestIdx : null, { smoothTransferSec });
+      heroInst.attachEquipment('weapon', wpnInst, stowed ? chestIdx : null, { smoothTransferSec });
     }
 
     if (shdInst) {
@@ -927,9 +927,9 @@ test('2. All 146 Items (+10 Holiday Helms = 156 Gear .glb Models) Animated at 60
         }
       }
       shdInst.updateMatrices();
-      sirisInst.attachEquipment('shield', shdInst, stowed ? chestIdx : null, { smoothTransferSec });
+      heroInst.attachEquipment('shield', shdInst, stowed ? chestIdx : null, { smoothTransferSec });
     }
-    sirisInst.updateMatrices();
+    heroInst.updateMatrices();
   }
 
   // D) Test ALL 54 Weapons & ALL 29 Shields (`max(54, 29) = 54` pairings covering 100% of weapons, shields & 9 armors!)
@@ -999,18 +999,18 @@ test('2. All 146 Items (+10 Holiday Helms = 156 Gear .glb Models) Animated at 60
 
     // 2. 60 Hz `Draw_Unsheathe` (`ChestMount -> WeaponMountR/ShieldMountL` @ t=0.34s) &
     //    `Sheathe_Stow` (`WeaponMountR/ShieldMountL -> ChestMount` @ t=0.55s) `< 12cm` continuity audit!
-    const sirisInst = new GLTFInstance({ parsed: rig.parsed, gpuMeshes: null });
+    const heroInst = new GLTFInstance({ parsed: rig.parsed, gpuMeshes: null });
     const wpnInst = new GLTFInstance({ parsed: wpnParsed, gpuMeshes: null });
     const shdInst = new GLTFInstance({ parsed: shdParsed, gpuMeshes: null });
-    sirisInst.setTransform([0, 0, 1.0]);
+    heroInst.setTransform([0, 0, 1.0]);
 
     // Start stowed on back (`Idle_Exploration` -> `Draw_Unsheathe`)
-    setGearStowed(sirisInst, wpnInst, shdInst, true, 0);
-    assert.equal(sirisInst.playAnimation('Draw_Unsheathe', { loop: false, crossFade: 0 }), true);
-    sirisInst.update(0);
+    setGearStowed(heroInst, wpnInst, shdInst, true, 0);
+    assert.equal(heroInst.playAnimation('Draw_Unsheathe', { loop: false, crossFade: 0 }), true);
+    heroInst.update(0);
 
-    const getWpnWorldPos = () => [...sirisInst.attachments.get('weapon').worldPos];
-    const getShdWorldPos = () => [...sirisInst.attachments.get('shield').worldPos];
+    const getWpnWorldPos = () => [...heroInst.attachments.get('weapon').worldPos];
+    const getShdWorldPos = () => [...heroInst.attachments.get('shield').worldPos];
 
     let prevWpnPos = getWpnWorldPos();
     let prevShdPos = getShdWorldPos();
@@ -1021,7 +1021,7 @@ test('2. All 146 Items (+10 Holiday Helms = 156 Gear .glb Models) Animated at 60
       const tSec = f * DT_60HZ;
       if (!unsheatheTransferred && tSec >= 0.34) {
         unsheatheTransferred = true;
-        setGearStowed(sirisInst, wpnInst, shdInst, false, 0.16);
+        setGearStowed(heroInst, wpnInst, shdInst, false, 0.16);
         // Zero-pop check right at socket reparent (`dt = 0` before next frame tick): must be < 1mm!
         const afterReparentWpn = getWpnWorldPos();
         const afterReparentShd = getShdWorldPos();
@@ -1039,7 +1039,7 @@ test('2. All 146 Items (+10 Holiday Helms = 156 Gear .glb Models) Animated at 60
         assert.ok(popShd < 0.002, `[${shd.id}] Instant unsheathe shield pop ${popShd.toFixed(4)}m >= 2mm`);
       }
 
-      sirisInst.update(DT_60HZ);
+      heroInst.update(DT_60HZ);
       const curWpnPos = getWpnWorldPos();
       const curShdPos = getShdWorldPos();
       const stepWpn = Math.hypot(
@@ -1065,8 +1065,8 @@ test('2. All 146 Items (+10 Holiday Helms = 156 Gear .glb Models) Animated at 60
     }
 
     // Now step full 60 Hz `Sheathe_Stow` (`WeaponMountR/ShieldMountL -> ChestMount` @ t=0.55s)
-    assert.equal(sirisInst.playAnimation('Sheathe_Stow', { loop: false, crossFade: 0 }), true);
-    sirisInst.update(0);
+    assert.equal(heroInst.playAnimation('Sheathe_Stow', { loop: false, crossFade: 0 }), true);
+    heroInst.update(0);
     prevWpnPos = getWpnWorldPos();
     prevShdPos = getShdWorldPos();
     let sheatheTransferred = false;
@@ -1076,7 +1076,7 @@ test('2. All 146 Items (+10 Holiday Helms = 156 Gear .glb Models) Animated at 60
       const tSec = f * DT_60HZ;
       if (!sheatheTransferred && tSec >= 0.55) {
         sheatheTransferred = true;
-        setGearStowed(sirisInst, wpnInst, shdInst, true, 0.16);
+        setGearStowed(heroInst, wpnInst, shdInst, true, 0.16);
         const afterReparentWpn = getWpnWorldPos();
         const afterReparentShd = getShdWorldPos();
         const popWpn = Math.hypot(
@@ -1093,7 +1093,7 @@ test('2. All 146 Items (+10 Holiday Helms = 156 Gear .glb Models) Animated at 60
         assert.ok(popShd < 0.002, `[${shd.id}] Instant sheathe shield pop ${popShd.toFixed(4)}m >= 2mm`);
       }
 
-      sirisInst.update(DT_60HZ);
+      heroInst.update(DT_60HZ);
       const curWpnPos = getWpnWorldPos();
       const curShdPos = getShdWorldPos();
       const stepWpn = Math.hypot(
@@ -1284,50 +1284,50 @@ test('3. All 28 Wreckers (titan_01..28.glb) Stepped at 60 Hz Through All Canonic
 test('4. V5.2 THREE.AnimationMixer Faded-Out LoopOnce Crossfade Guard (Equip_Weapon_Flourish -> Equip_Shield_Brace) & ?fresh=1 + NG+ Bot Climb', async () => {
   // Part A: Verify crossfading two `LoopOnce` clips on a real `THREE.AnimationMixer` via `renderer_pbr` hook
   // NEVER yanks `activeAnim` back to `Idle_Store_Portrait` when the first faded-out clip's duration expires!
-  const sirisRel = 'assets/models/equipment/siris_arm_06.glb';
-  const sirisBuf = readPublicBuffer(sirisRel);
-  const sirisParsed = getCachedParsedGLB(sirisRel);
-  const sirisThree = await buildThreeAssetFromGLBBuffer(sirisBuf, '', sirisRel);
-  const sirisAsset = { parsed: sirisParsed, threeTemplate: sirisThree, gpuMeshes: null };
+  const heroRel = 'assets/models/equipment/siris_arm_06.glb';
+  const heroBuf = readPublicBuffer(heroRel);
+  const heroParsed = getCachedParsedGLB(heroRel);
+  const heroThree = await buildThreeAssetFromGLBBuffer(heroBuf, '', heroRel);
+  const heroAsset = { parsed: heroParsed, threeTemplate: heroThree, gpuMeshes: null };
 
-  const siris = new GLTFInstance(sirisAsset);
-  siris._assetRef = sirisAsset;
+  const hero = new GLTFInstance(heroAsset);
+  hero._assetRef = heroAsset;
   const fakeRenderer = {
     useThreePipeline: true,
-    assetCache: new Map([[sirisRel, sirisAsset]]),
+    assetCache: new Map([[heroRel, heroAsset]]),
     _ensureThreeObjectForInstance: InfinityBladeRenderer.prototype._ensureThreeObjectForInstance,
     _syncThreeAttachmentForInstance: InfinityBladeRenderer.prototype._syncThreeAttachmentForInstance,
   };
-  fakeRenderer._ensureThreeObjectForInstance(siris);
-  assert.ok(siris._threeMixer, 'Expected live THREE.AnimationMixer attached via renderer_pbr hook');
+  fakeRenderer._ensureThreeObjectForInstance(hero);
+  assert.ok(hero._threeMixer, 'Expected live THREE.AnimationMixer attached via renderer_pbr hook');
 
-  siris.desiredIdleClip = 'Idle_Store_Portrait';
+  hero.desiredIdleClip = 'Idle_Store_Portrait';
   assert.equal(
-    siris.playAnimation('Equip_Weapon_Flourish', { loop: false, speed: 1.0, restart: true, crossFade: 0.12 }),
+    hero.playAnimation('Equip_Weapon_Flourish', { loop: false, speed: 1.0, restart: true, crossFade: 0.12 }),
     true
   );
-  const flourishDur = siris.activeAnim.duration; // ~1.05s
+  const flourishDur = hero.activeAnim.duration; // ~1.05s
   assert.ok(flourishDur > 0.85);
 
   // Step 0.72s into `Equip_Weapon_Flourish` (~68% progress)
   for (let f = 0; f < 43; f += 1) {
-    siris.update(DT_60HZ);
-    siris._threeMixer.update(DT_60HZ);
+    hero.update(DT_60HZ);
+    hero._threeMixer.update(DT_60HZ);
   }
-  assert.equal(siris.activeAnim.name, 'Equip_Weapon_Flourish');
+  assert.equal(hero.activeAnim.name, 'Equip_Weapon_Flourish');
 
   // Now crossfade into `Equip_Shield_Brace` (`~0.95s` LoopOnce)!
   // After ~0.33s (`t_total = 1.05s`), the faded-out `Equip_Weapon_Flourish` action expires inside Three.js!
   assert.equal(
-    siris.playAnimation('Equip_Shield_Brace', { loop: false, speed: 1.0, restart: true, crossFade: 0.12 }),
+    hero.playAnimation('Equip_Shield_Brace', { loop: false, speed: 1.0, restart: true, crossFade: 0.12 }),
     true
   );
-  const braceDur = siris.activeAnim.duration;
+  const braceDur = hero.activeAnim.duration;
   const safeMidBraceSteps = Math.floor((braceDur - 0.05) / DT_60HZ); // ~54 frames (0.90s > remaining 0.33s of Flourish!)
   for (let f = 1; f <= safeMidBraceSteps; f += 1) {
-    siris.update(DT_60HZ);
-    siris._threeMixer.update(DT_60HZ);
-    const st = siris.getActiveAnimationState();
+    hero.update(DT_60HZ);
+    hero._threeMixer.update(DT_60HZ);
+    const st = hero.getActiveAnimationState();
     assert.equal(
       st.clipName,
       'Equip_Shield_Brace',
@@ -1338,33 +1338,33 @@ test('4. V5.2 THREE.AnimationMixer Faded-Out LoopOnce Crossfade Guard (Equip_Wea
 
   // Step past 100% of `Equip_Shield_Brace` -> now it MUST smoothly auto-return to `Idle_Store_Portrait`!
   for (let f = 0; f < 8; f += 1) {
-    siris.update(DT_60HZ);
-    siris._threeMixer.update(DT_60HZ);
+    hero.update(DT_60HZ);
+    hero._threeMixer.update(DT_60HZ);
   }
-  assert.equal(siris.activeAnim.name, 'Idle_Store_Portrait');
-  assert.equal(siris.animLoop, true);
+  assert.equal(hero.activeAnim.name, 'Idle_Store_Portrait');
+  assert.equal(hero.animLoop, true);
 
   // Also verify 3-clip rapid combat crossfade (`Slash_L2R -> Slash_R2L -> Parry_Left`) stays rock-solid!
-  siris.desiredIdleClip = 'Idle_Combat';
-  siris.playAnimation('Slash_L2R', { loop: false, crossFade: 0.08 });
+  hero.desiredIdleClip = 'Idle_Combat';
+  hero.playAnimation('Slash_L2R', { loop: false, crossFade: 0.08 });
   for (let f = 0; f < 20; f += 1) {
-    siris.update(DT_60HZ);
-    siris._threeMixer.update(DT_60HZ);
+    hero.update(DT_60HZ);
+    hero._threeMixer.update(DT_60HZ);
   }
-  siris.playAnimation('Slash_R2L', { loop: false, crossFade: 0.08 });
+  hero.playAnimation('Slash_R2L', { loop: false, crossFade: 0.08 });
   for (let f = 0; f < 20; f += 1) {
-    siris.update(DT_60HZ);
-    siris._threeMixer.update(DT_60HZ);
+    hero.update(DT_60HZ);
+    hero._threeMixer.update(DT_60HZ);
   }
-  siris.playAnimation('Parry_Left', { loop: false, crossFade: 0.08 });
-  const parrySafeSteps = Math.floor((siris.activeAnim.duration - 0.06) / DT_60HZ);
+  hero.playAnimation('Parry_Left', { loop: false, crossFade: 0.08 });
+  const parrySafeSteps = Math.floor((hero.activeAnim.duration - 0.06) / DT_60HZ);
   for (let f = 1; f <= parrySafeSteps; f += 1) {
-    siris.update(DT_60HZ);
-    siris._threeMixer.update(DT_60HZ);
+    hero.update(DT_60HZ);
+    hero._threeMixer.update(DT_60HZ);
     assert.equal(
-      siris.activeAnim.name,
+      hero.activeAnim.name,
       'Parry_Left',
-      `Stale background Slash action yanked Parry_Left to "${siris.activeAnim.name}" at frame ${f}`
+      `Stale background Slash action yanked Parry_Left to "${hero.activeAnim.name}" at frame ${f}`
     );
   }
 

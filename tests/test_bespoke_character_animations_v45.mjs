@@ -85,7 +85,7 @@ const UNIVERSAL_REQUIRED_CLIPS = [
   'Equip_Weapon_Flourish', 'Death_Collapse',
 ];
 
-const SIRIS_PLAYER_CLIPS = [
+const HERO_PLAYER_CLIPS = [
   'Super_Activation',
   'Parry_R', 'Parry_UR', 'Parry_U', 'Parry_UL', 'Parry_L', 'Parry_DL', 'Parry_D', 'Parry_DR',
   'Draw_Unsheathe', 'Sheathe_Stow',
@@ -93,7 +93,7 @@ const SIRIS_PLAYER_CLIPS = [
   'Use_Potion_Drink',
 ];
 
-const SIRIS_STORY_CUTSCENE_CLIPS = [
+const HERO_STORY_CUTSCENE_CLIPS = [
   'Cutscene_March_Challenge',
   'Cutscene_Kneel_Wounded',
   'Cutscene_Execute_Impale',
@@ -128,13 +128,13 @@ test('1. All 37 character GLBs embed 100% of combat, weapon-class & cutscene cli
   const sharedParsed = loadParsedGLB('assets/models/characters/forge_shared_clips.glb');
   assert.ok(sharedParsed.animations.length >= 165, 'Shared bank embeds >=165 clips including all 15 v46 Cutscene_* clips');
 
-  // 1A. All 9 Renn armors (including Dual-Wield & all 10 Siris/Ausar Cutscene Acting clips)
+  // 1A. All 9 Renn armors (including Dual-Wield & all 10 Hero/Wren Cutscene Acting clips)
   for (const arm of ARMORS) {
     const parsed = loadParsedGLB(arm.modelPath);
     const inst = new GLTFInstance(parsed);
     inst.bindSharedAnimations(sharedParsed);
 
-    const needed = [...UNIVERSAL_REQUIRED_CLIPS, ...SIRIS_PLAYER_CLIPS, ...SIRIS_STORY_CUTSCENE_CLIPS, ...DUAL_CLIPS, 'Death_Collapse_Knight'];
+    const needed = [...UNIVERSAL_REQUIRED_CLIPS, ...HERO_PLAYER_CLIPS, ...HERO_STORY_CUTSCENE_CLIPS, ...DUAL_CLIPS, 'Death_Collapse_Knight'];
     for (const clipName of needed) {
       assert.ok(
         inst.nativeClipNames.has(clipName),
@@ -444,69 +444,69 @@ test('5. v46 Expressive Physical Story-Acting Cutscene Clips (15 clips) exhibit 
   };
 
   // 5A. Renn / Renn Story-Acting Clips (`siris_arm_01` & `siris_arm_05`)
-  const siris = new GLTFInstance(loadParsedGLB('assets/models/equipment/siris_arm_01.glb'));
-  siris.update(0);
-  const sPel = siris.nodeNameMap.get('pelvis');
-  const sHd = siris.nodeNameMap.get('head');
-  const sHl = siris.nodeNameMap.get('hand_l');
-  const sHr = siris.nodeNameMap.get('hand_r');
-  const sWpn = siris.resolveBoneNode('WeaponMountR', 15);
-  const bindPelYS = getNodePos(siris, sPel)[1];
+  const hero = new GLTFInstance(loadParsedGLB('assets/models/equipment/siris_arm_01.glb'));
+  hero.update(0);
+  const sPel = hero.nodeNameMap.get('pelvis');
+  const sHd = hero.nodeNameMap.get('head');
+  const sHl = hero.nodeNameMap.get('hand_l');
+  const sHr = hero.nodeNameMap.get('hand_r');
+  const sWpn = hero.resolveBoneNode('WeaponMountR', 15);
+  const bindPelYS = getNodePos(hero, sPel)[1];
 
   // Cutscene_March_Challenge: strides forward >= 0.55m & points sword upward
-  sampleAt(siris, 'Cutscene_March_Challenge', 0.0);
-  const mcZ0 = getNodePos(siris, sPel)[2];
-  sampleAt(siris, 'Cutscene_March_Challenge', 1.64);
-  const mcZ1 = getNodePos(siris, sPel)[2];
-  const mcWpnM = siris.nodeWorldMatrices[sWpn];
+  sampleAt(hero, 'Cutscene_March_Challenge', 0.0);
+  const mcZ0 = getNodePos(hero, sPel)[2];
+  sampleAt(hero, 'Cutscene_March_Challenge', 1.64);
+  const mcZ1 = getNodePos(hero, sPel)[2];
+  const mcWpnM = hero.nodeWorldMatrices[sWpn];
   assert.ok(mcZ1 - mcZ0 >= 0.55, `Cutscene_March_Challenge forward march (${(mcZ1 - mcZ0).toFixed(3)}m) < 0.55m`);
   assert.ok(mcWpnM[5] >= 0.45 && mcWpnM[6] >= 0.70, `Cutscene_March_Challenge sword must point forward-upward (+Y=[${mcWpnM[4].toFixed(2)},${mcWpnM[5].toFixed(2)},${mcWpnM[6].toFixed(2)}])`);
 
   // Cutscene_Kneel_Wounded: pelvis drops -0.49m..-0.41m cleanly + upward gaze >= +15°
-  sampleAt(siris, 'Cutscene_Kneel_Wounded', 1.48);
-  const kwDrop = getNodePos(siris, sPel)[1] - bindPelYS;
-  const kwHdR = getWorldRot3(siris, sHd);
+  sampleAt(hero, 'Cutscene_Kneel_Wounded', 1.48);
+  const kwDrop = getNodePos(hero, sPel)[1] - bindPelYS;
+  const kwHdR = getWorldRot3(hero, sHd);
   const kwGazeDeg = (Math.asin(Math.max(-1, Math.min(1, kwHdR[5]))) * 180) / Math.PI;
   assert.ok(kwDrop <= -0.41 && kwDrop >= -0.49, `Cutscene_Kneel_Wounded pelvis drop (${kwDrop.toFixed(3)}m) must be in [-0.49, -0.41]m`);
   assert.ok(kwGazeDeg >= 15.0, `Cutscene_Kneel_Wounded upward gaze (${kwGazeDeg.toFixed(1)}°) < 15.0°`);
 
   // Cutscene_Vow_Oath: starts kneeling, rises >= 0.38m holding sword vertically before visor
-  sampleAt(siris, 'Cutscene_Vow_Oath', 0.0);
-  const voY0 = getNodePos(siris, sPel)[1];
-  sampleAt(siris, 'Cutscene_Vow_Oath', 1.82);
-  const voY1 = getNodePos(siris, sPel)[1];
+  sampleAt(hero, 'Cutscene_Vow_Oath', 0.0);
+  const voY0 = getNodePos(hero, sPel)[1];
+  sampleAt(hero, 'Cutscene_Vow_Oath', 1.82);
+  const voY1 = getNodePos(hero, sPel)[1];
   assert.ok(voY1 - voY0 >= 0.38, `Cutscene_Vow_Oath kneeling-to-standing rise (${(voY1 - voY0).toFixed(3)}m) < 0.38m`);
-  assert.ok(siris.nodeWorldMatrices[sWpn][5] >= 0.90, 'Cutscene_Vow_Oath sword must be held vertically before visor');
+  assert.ok(hero.nodeWorldMatrices[sWpn][5] >= 0.90, 'Cutscene_Vow_Oath sword must be held vertically before visor');
 
   // Cutscene_Disarmed_Stumble_Kneel & Cutscene_Kneel_Fealty & Cutscene_Reclaim_Sword_Rise
-  sampleAt(siris, 'Cutscene_Disarmed_Stumble_Kneel', 0.0);
-  const dsZ0 = getNodePos(siris, sPel)[2];
-  sampleAt(siris, 'Cutscene_Disarmed_Stumble_Kneel', 1.86);
-  const dsZ1 = getNodePos(siris, sPel)[2];
+  sampleAt(hero, 'Cutscene_Disarmed_Stumble_Kneel', 0.0);
+  const dsZ0 = getNodePos(hero, sPel)[2];
+  sampleAt(hero, 'Cutscene_Disarmed_Stumble_Kneel', 1.86);
+  const dsZ1 = getNodePos(hero, sPel)[2];
   assert.ok(dsZ1 - dsZ0 <= -0.40, `Cutscene_Disarmed_Stumble_Kneel backward recoil (${(dsZ1 - dsZ0).toFixed(3)}m) > -0.40m`);
 
-  sampleAt(siris, 'Cutscene_Kneel_Fealty', 2.40);
-  const kfHdR = getWorldRot3(siris, sHd);
+  sampleAt(hero, 'Cutscene_Kneel_Fealty', 2.40);
+  const kfHdR = getWorldRot3(hero, sHd);
   const kfGazeDeg = (Math.asin(Math.max(-1, Math.min(1, kfHdR[5]))) * 180) / Math.PI;
   assert.ok(kfGazeDeg <= -25.0, `Cutscene_Kneel_Fealty head bow (${kfGazeDeg.toFixed(1)}°) must bow <= -25°`);
 
-  sampleAt(siris, 'Cutscene_Reclaim_Sword_Rise', 0.58);
-  const rsHandY = getNodePos(siris, sHr)[1];
-  sampleAt(siris, 'Cutscene_Reclaim_Sword_Rise', 1.68);
-  const rsRiseY = getNodePos(siris, sPel)[1];
+  sampleAt(hero, 'Cutscene_Reclaim_Sword_Rise', 0.58);
+  const rsHandY = getNodePos(hero, sHr)[1];
+  sampleAt(hero, 'Cutscene_Reclaim_Sword_Rise', 1.68);
+  const rsRiseY = getNodePos(hero, sPel)[1];
   assert.ok(rsHandY <= 0.45, `Cutscene_Reclaim_Sword_Rise floor reach hand_r.y (${rsHandY.toFixed(3)}m) > 0.45m`);
   assert.ok(rsRiseY >= bindPelYS - 0.05, 'Cutscene_Reclaim_Sword_Rise must surge back to full standing height');
 
   // Cutscene_Plunge_Tide_Door & Cutscene_Awe_Hologram
-  sampleAt(siris, 'Cutscene_Plunge_Tide_Door', 1.36);
-  const poApexY = getNodePos(siris, sWpn)[1];
-  assert.ok(siris.nodeWorldMatrices[sWpn][5] <= -0.85, 'Cutscene_Plunge_Tide_Door blade must point vertically tip-down');
-  sampleAt(siris, 'Cutscene_Plunge_Tide_Door', 1.82);
-  const poLowY = getNodePos(siris, sWpn)[1];
+  sampleAt(hero, 'Cutscene_Plunge_Tide_Door', 1.36);
+  const poApexY = getNodePos(hero, sWpn)[1];
+  assert.ok(hero.nodeWorldMatrices[sWpn][5] <= -0.85, 'Cutscene_Plunge_Tide_Door blade must point vertically tip-down');
+  sampleAt(hero, 'Cutscene_Plunge_Tide_Door', 1.82);
+  const poLowY = getNodePos(hero, sWpn)[1];
   assert.ok(poApexY - poLowY >= 0.65, `Cutscene_Plunge_Tide_Door vertical plunge (${(poApexY - poLowY).toFixed(3)}m) < 0.65m`);
 
-  sampleAt(siris, 'Cutscene_Awe_Hologram', 2.18);
-  const ahHdR = getWorldRot3(siris, sHd);
+  sampleAt(hero, 'Cutscene_Awe_Hologram', 2.18);
+  const ahHdR = getWorldRot3(hero, sHd);
   const ahGazeDeg = (Math.asin(Math.max(-1, Math.min(1, ahHdR[5]))) * 180) / Math.PI;
   assert.ok(ahGazeDeg >= 18.0 && ahGazeDeg <= 25.5, `Cutscene_Awe_Hologram gaze elevation (${ahGazeDeg.toFixed(2)}°) must be in [18°, 25.5°]`);
 

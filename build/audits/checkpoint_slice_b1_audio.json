@@ -298,7 +298,7 @@
             }
           },
           {
-            "label": "siris_defiant_draw_jcut",
+            "label": "hero_defiant_draw_jcut",
             "cue": "sword_draw_shing",
             "targetSec": 10.19,
             "align": "onset",
@@ -704,7 +704,7 @@
             }
           },
           {
-            "label": "siris_kneel_collapse",
+            "label": "hero_kneel_collapse",
             "cue": "body_collapse_thud",
             "targetSec": 1.82,
             "align": "peak",
@@ -2152,7 +2152,7 @@
             }
           },
           {
-            "label": "siris_guard_step_jcut",
+            "label": "hero_guard_step_jcut",
             "cue": "boots_step_pair",
             "targetSec": 3.35,
             "align": "onset",
@@ -2607,7 +2607,7 @@
             }
           },
           {
-            "label": "siris_recoil_jcut",
+            "label": "hero_recoil_jcut",
             "cue": "armor_brace_kneel",
             "targetSec": 7.92,
             "align": "onset",
@@ -2637,7 +2637,7 @@
             }
           },
           {
-            "label": "siris_grip_hilt_jcut",
+            "label": "hero_grip_hilt_jcut",
             "cue": "sword_raise_shift",
             "targetSec": 17.51,
             "align": "onset",
@@ -2697,7 +2697,7 @@
             }
           },
           {
-            "label": "siris_step_forward_jcut",
+            "label": "hero_step_forward_jcut",
             "cue": "boots_step_pair",
             "targetSec": 28.23,
             "align": "onset",
@@ -2898,7 +2898,7 @@
             }
           },
           {
-            "label": "siris_stand_jcut",
+            "label": "hero_stand_jcut",
             "cue": "boots_step_pair",
             "targetSec": 6.78,
             "align": "onset",
@@ -2913,7 +2913,7 @@
             }
           },
           {
-            "label": "siris_prepare_blade",
+            "label": "hero_prepare_blade",
             "cue": "sword_raise_shift",
             "targetSec": 9.35,
             "align": "onset",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Cycle 18 Equipped-on-Siris Seasonal Holiday Helms (`hlm_09_a..j`) & Secret Novelty Weapons
+Cycle 18 Equipped-on-Hero Seasonal Holiday Helms (`hlm_09_a..j`) & Secret Novelty Weapons
 (`wpn_20`, `wpn_30`, `wpn_31`, `wpn_35`) `7 x 2 = 14-Cell` Studio Showcase & Clearance Auditor
 (`tools/qa/render_holiday_and_secret_gear.py`)
 
@@ -145,17 +145,17 @@ def main() -> None:
 
     # 1. Exhaustive 9 Armors x 10 Holiday Helms (`90` pairings) & 9 Armors x 4 Novelty Weapons (`36` pairings) Audit!
     for aid in all_arm_ids:
-        asc, wmats, _, siris_verts = armor_cache[aid]
+        asc, wmats, _, hero_verts = armor_cache[aid]
         m_head = wmats[find_node_index(asc, "HeadMount")]
         m_wpn = wmats[find_node_index(asc, "WeaponMountR")]
         head_origin = m_head[:3, 3]
 
         pauldron_mask = (
-            (np.abs(siris_verts[:, 0] - head_origin[0]) > 0.145)
-            & (siris_verts[:, 1] > head_origin[1] + 0.025)
-            & (siris_verts[:, 1] < head_origin[1] + 0.220)
+            (np.abs(hero_verts[:, 0] - head_origin[0]) > 0.145)
+            & (hero_verts[:, 1] > head_origin[1] + 0.025)
+            & (hero_verts[:, 1] < head_origin[1] + 0.220)
         )
-        pauldron_pts = siris_verts[pauldron_mask]
+        pauldron_pts = hero_verts[pauldron_mask]
 
         for hid in holiday_ids:
             _, h_verts, _, _ = equip_cache[hid]
@@ -198,7 +198,7 @@ def main() -> None:
                 if d_arm <= 0.14:
                     failures.append(f"{aid}x{wid}: blade-arm dist {d_arm:.3f}m <= 0.14m")
 
-    # 2. Render `7 x 2 = 14` Equipped-on-Siris Showcase Sheet (`3136 x 1024`, `448 x 512` per cell @ `2x SSAA`)!
+    # 2. Render `7 x 2 = 14` Equipped-on-Hero Showcase Sheet (`3136 x 1024`, `448 x 512` per cell @ `2x SSAA`)!
     cw, ch = 448, 512
     rot_diag = make_z_rot_mat4(-38.0)
     cells: list[np.ndarray] = []
