@@ -1,6 +1,6 @@
 import {CANONICAL_NODE_IDS,CASTLE_NODES,EXPLORATION_SWIPE_PAN_GAIN,POI_CATEGORIES,WORLD_ENCHANTMENT_BONUSES,buildGuidedPoiWalkPlan,computeExplorationPanDeltaFromSwipe,getAvailableOutgoingLinks,getNodeVantagePoints,getNodeVantageWaypoints,getSkeletonKeyCount,resolveEntryVantageSpec,rollChestReward,sampleNodeCameraRail,} from '../data/castle_graph.js';
 export {EXPLORATION_SWIPE_PAN_GAIN,POI_CATEGORIES,buildGuidedPoiWalkPlan,computeExplorationPanDeltaFromSwipe,getNodeVantageWaypoints,getSkeletonKeyCount,resolveEntryVantageSpec,};
-import {ALL_ITEMS,DARK_MECH_LOADOUT_IDS,HOLIDAY_HELM_VARIANTS,ITEMS_BY_ID,STARTER_LOADOUT_IDS,isItemUnlockedInStore,resolveHolidayHelm,} from '../data/items_db.js';
+import {ALL_ITEMS,DROWNED_BELLMAN_LOADOUT_IDS,HOLIDAY_HELM_VARIANTS,ITEMS_BY_ID,STARTER_LOADOUT_IDS,isItemUnlockedInStore,resolveHolidayHelm,} from '../data/items_db.js';
 import {ACHIEVEMENTS_DB,ALL_ACHIEVEMENT_IDS,TOTAL_ACHIEVEMENT_POINTS,getAchievementProgressSummary,} from '../game/achievements.js';
 import {activateObeliskInDungeon,advanceToCastleNode,recordNodeVictory,} from '../game/bloodlines.js';
 import {ALL_18_CUTSCENE_IDS} from '../game/cutscene_director.js';
@@ -218,7 +218,7 @@ return out;
 }
 export function getBranchRouteDescriptors(nodeId,saveSlot={},{onlyUnlocked=false}={}){const node=CASTLE_NODES[nodeId];
 if(!node)throw new Error(`Unknown castle node: ${nodeId}`);
-const runState={ebb:saveSlot?.ebb??1,ngPlusCycle:saveSlot?.ngPlusCycle??0,visitedNodes:saveSlot?.currentRun?.visitedNodes??saveSlot?.visitedNodes??[],obeliskUnlocked:Boolean(saveSlot?.obeliskUnlocked),soulCellsCleared:saveSlot?.soulCellsCleared??{kuero:false,gortoel:false,ealoseum:false},};
+const runState={ebb:saveSlot?.ebb??1,ngPlusCycle:saveSlot?.ngPlusCycle??0,visitedNodes:saveSlot?.currentRun?.visitedNodes??saveSlot?.visitedNodes??[],obeliskUnlocked:Boolean(saveSlot?.obeliskUnlocked),soulCellsCleared:saveSlot?.soulCellsCleared??{tallywife:false,windlass:false,briner:false},};
 const unlockedSet=new Set(getAvailableOutgoingLinks(nodeId,runState).map((l)=>l.id)
 );
 const clearedEncounters=new Set(saveSlot?.currentRun?.clearedEncounterNodes||[]);
@@ -230,9 +230,9 @@ const iconCategory=classifyBranchIconCategory(link.targetNodeId);
 const emblemGlyph=BRANCH_CATEGORY_EMBLEMS[iconCategory]||BRANCH_CATEGORY_EMBLEMS.PATH;
 const isUnlocked=unlockedSet.has(link.id);
 let isCleared=clearedEncounters.has(link.targetNodeId);
-if(link.targetNodeId==='NODE_15'&&cells.kuero)isCleared=true;
-if(link.targetNodeId==='NODE_16'&&cells.gortoel)isCleared=true;
-if(link.targetNodeId==='NODE_17'&&cells.ealoseum)isCleared=true;
+if(link.targetNodeId==='NODE_15'&&cells.tallywife)isCleared=true;
+if(link.targetNodeId==='NODE_16'&&cells.windlass)isCleared=true;
+if(link.targetNodeId==='NODE_17'&&cells.briner)isCleared=true;
 let lockHint=null;
 let requiresInfinityBlade=false;
 if(link.targetNodeId==='NODE_14A'){if(!runState.obeliskUnlocked){requiresInfinityBlade=true;
@@ -240,16 +240,16 @@ lockHint=ownsIB
 ?'Fit Dead Reckoning to the Tide Door to open the Throat'
 :'Dead Reckoning required to open the Tide Door';
 }
-}else if(link.condition==='obelisk_unlocked_and_kuero_alive'||
-link.condition==='obelisk_unlocked_and_gortoel_alive'||
-link.condition==='obelisk_unlocked_and_ealoseum_alive'
+}else if(link.condition==='obelisk_unlocked_and_tallywife_alive'||
+link.condition==='obelisk_unlocked_and_windlass_alive'||
+link.condition==='obelisk_unlocked_and_briner_alive'
 ){if(!runState.obeliskUnlocked){requiresInfinityBlade=true;
 lockHint='Locked — Dead Reckoning required for the Tide Door';
 }else if(isCleared){lockHint='Throat officer already slain';
 }
 }else if(link.condition==='all_soul_cells_cleared'){if(!runState.obeliskUnlocked){requiresInfinityBlade=true;
 lockHint='Locked — Dead Reckoning required for the Tide Door & all 3 Throat vaults';
-}else if(!(cells.kuero&&cells.gortoel&&cells.ealoseum)){lockHint='Locked — Defeat the Tallywife, the Windlass, and the Briner in the 3 Throat vaults';
+}else if(!(cells.tallywife&&cells.windlass&&cells.briner)){lockHint='Locked — Defeat the Tallywife, the Windlass, and the Briner in the 3 Throat vaults';
 }
 }else if(link.condition==='ebb_gte_2'&&!isUnlocked){lockHint='Locked on Ebb 1 — Unlocks on Ebb 2+ (Tide Well route to the Throat)';
 }else if(link.condition==='balcony1_not_visited_this_run'&&visitedSet.has('NODE_03B')){lockHint='Quarter Gallery already visited this Ebb';
@@ -284,7 +284,7 @@ for(const b of branches){branchSummary.push({sourceNodeId:id,targetNodeId:b.targ
 }
 return{totalNodes:nodeIds.length,campaignNodes:CANONICAL_NODE_IDS.filter((id)=>id!=='ARENA_COLISEUM').length,woodenChestCount:woodenChestIds.length,ornateChestCount:ornateChestIds.length,totalChests:woodenChestIds.length+ornateChestIds.length,woodenChestIds,ornateChestIds,totalPickupAnchors:pickupAnchorIds.length,pickupAnchorIds,obeliskCount,vantagePointCount,totalOutgoingLinks:branchSummary.length,branches:branchSummary,};
 }
-const SOUL_CELL_DROP_BY_BOSS_ID=Object.freeze({titan_21:Object.freeze({nodeId:'NODE_15',soulCellKey:'kuero',itemId:'rng_17',bossName:'Isaude Pell, the Tallywife'}),titan_25:Object.freeze({nodeId:'NODE_16',soulCellKey:'gortoel',itemId:'shd_25',bossName:'Hob Capstan, the Windlass'}),titan_18:Object.freeze({nodeId:'NODE_17',soulCellKey:'ealoseum',itemId:'wpn_44',bossName:'The Briner'}),});
+const SOUL_CELL_DROP_BY_BOSS_ID=Object.freeze({titan_21:Object.freeze({nodeId:'NODE_15',soulCellKey:'tallywife',itemId:'rng_17',bossName:'Isaude Pell, the Tallywife'}),titan_25:Object.freeze({nodeId:'NODE_16',soulCellKey:'windlass',itemId:'shd_25',bossName:'Hob Capstan, the Windlass'}),titan_18:Object.freeze({nodeId:'NODE_17',soulCellKey:'briner',itemId:'wpn_44',bossName:'The Briner'}),});
 export function resolveItemObtainabilityDescriptor(itemOrId,slot=null){const item=typeof itemOrId==='string'?ITEMS_BY_ID[itemOrId]:itemOrId;
 if(!item)return null;
 const rule=item.unlockRule||{};
@@ -339,9 +339,9 @@ for(const variant of HOLIDAY_HELM_VARIANTS){const probeDate=new Date(2026,varian
 const resolved=resolveHolidayHelm(probeDate);
 if(resolved?.id)resolvedHolidaySkinIds.add(resolved.id);
 }
-const darkMechSetIds=Object.values(DARK_MECH_LOADOUT_IDS);
+const drownedBellmanSetIds=Object.values(DROWNED_BELLMAN_LOADOUT_IDS);
 const starterSetIds=Object.values(STARTER_LOADOUT_IDS).filter(Boolean);
-return{totalItems:descriptors.length,orphanCount:orphans.length,orphanIds:orphans.map((o)=>o.itemId),countsByTier,starterSetIds,darkMechSetIds,holidayHelmVariantCount:HOLIDAY_HELM_VARIANTS.length,reachableHolidayVariantCount:resolvedHolidaySkinIds.size,descriptors,};
+return{totalItems:descriptors.length,orphanCount:orphans.length,orphanIds:orphans.map((o)=>o.itemId),countsByTier,starterSetIds,drownedBellmanSetIds,holidayHelmVariantCount:HOLIDAY_HELM_VARIANTS.length,reachableHolidayVariantCount:resolvedHolidaySkinIds.size,descriptors,};
 }
 export function claimSoulCellBossDrop(slot,nodeId){if(!['NODE_15','NODE_16','NODE_17'].includes(nodeId)){return{claimed:false,reason:'NOT_A_SOUL_CELL_NODE',itemId:null};
 }

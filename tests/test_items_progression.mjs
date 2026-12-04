@@ -15,7 +15,7 @@ import {
   ALL_ITEMS,
   ITEMS_BY_ID,
   STARTER_LOADOUT_IDS,
-  DARK_MECH_LOADOUT_IDS,
+  DROWNED_BELLMAN_LOADOUT_IDS,
   getItemById,
   getItemsByCategory,
   resolveHolidayHelm,
@@ -426,7 +426,7 @@ test('Store Buy/Sell Lock, Armor Full-Heal, Stat Respec (100,000 * 2^R), Potions
 
   // Spring Tide loanout & Ebb -10 permanent unlock
   applySpringTideLoanout(state);
-  assert.equal(state.equipped.weapon, DARK_MECH_LOADOUT_IDS.weapon);
+  assert.equal(state.equipped.weapon, DROWNED_BELLMAN_LOADOUT_IDS.weapon);
   assert.equal(sellInventoryItem(state, 'wpn_54').reason, 'cannot_sell_loaned_gear');
   exitSpringTideLoanout(state, true);
   assert.equal(state.unlockFlags.reachedSpringTide10, true);
@@ -568,7 +568,7 @@ test('Test 7: Strict RPG Economy & NG+ Progression Monotonicity (Lv 1..200, Resp
     // Simulate mastering this item through NG+0 (Base) -> NG+1 (Item^2) -> NG+2 (Item^3) and allocating the earned SP
     const prog = createFreshPlayerProgressionState({ startingGold: 50_000_000 });
     prog.unlockFlags.defeatedKeeper = true;
-    prog.unlockFlags.defeatedZeroMech = true;
+    prog.unlockFlags.defeatedBellman = true;
     prog.unlockFlags.reachedSpringTide10 = true;
 
     const primaryStat = item.category === 'weapon' ? 'attack'
@@ -605,7 +605,7 @@ test('Test 7: Strict RPG Economy & NG+ Progression Monotonicity (Lv 1..200, Resp
     ALL_ITEMS.filter((it) => isItemUnlockedInStore(it, {
       ngPlusCycle,
       defeatedKeeper: true,
-      defeatedZeroMech: ngPlusCycle >= 1,
+      defeatedBellman: ngPlusCycle >= 1,
       reachedSpringTide10: true,
     })).length,
   );
@@ -893,7 +893,7 @@ test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEM
     },
     unlockFlags: {
       defeatedKeeper: false,
-      defeatedZeroMech: false,
+      defeatedBellman: false,
       reachedSpringTide10: false,
     },
   };
@@ -942,7 +942,7 @@ test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEM
     },
     unlockFlags: {
       defeatedKeeper: true,
-      defeatedZeroMech: true,
+      defeatedBellman: true,
       reachedSpringTide10: true,
     },
   };
@@ -1075,7 +1075,7 @@ test('Test 11: 500-Transaction Seeded Store/Inventory Fuzz Gate (Anti-Arbitrage,
 
   const state = createFreshPlayerProgressionState({ startingGold: 25_000_000, date: fixedDate });
   state.unlockFlags.defeatedKeeper = true;
-  state.unlockFlags.defeatedZeroMech = true;
+  state.unlockFlags.defeatedBellman = true;
   state.unlockFlags.reachedSpringTide10 = true;
 
   const opCounts = {

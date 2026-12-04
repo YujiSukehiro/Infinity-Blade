@@ -1254,7 +1254,7 @@ export class EnemyAIController {
     this.keeperPhase = 1;
     this.midFightDisarmTriggered = false;
     this.prologuePlayerHitsLanded = 0;
-    this.ealoseumDetectedShieldTurtle = false;
+    this.brinerDetectedShieldTurtle = false;
 
     this.iceSlowRemainingSec = 0;
     this.breakInfo = null;
@@ -1361,7 +1361,7 @@ export class EnemyAIController {
       furyProb = 0.75;
     } else if (this.isEnraged) {
       furyProb = 0.60;
-    } else if (this.foe.id === 'titan_18' && this.ealoseumDetectedShieldTurtle) {
+    } else if (this.foe.id === 'titan_18' && this.brinerDetectedShieldTurtle) {
       furyProb = 0.65;
     }
 
@@ -1773,7 +1773,7 @@ export class EnemyAIController {
 
     if (this.foe.id === 'titan_18') {
       const lacksFireOrDrain = !hasElementCI(shieldResistances, 'fire') || !hasElementCI(shieldResistances, 'drain');
-      if (lacksFireOrDrain) this.ealoseumDetectedShieldTurtle = true;
+      if (lacksFireOrDrain) this.brinerDetectedShieldTurtle = true;
     }
 
     if (swingSpec.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE') {
@@ -2137,7 +2137,7 @@ export class RebirthChamberSequenceController {
   constructor({ ngPlusCycle = 0, playerState, seed = 1 } = {}) {
     this.ngPlusCycle = ngPlusCycle;
     this.seed = seed;
-    this.stage = 'ZERO_MECH';
+    this.stage = 'BELLMAN';
     this.potionsLockedBetweenStages = false;
 
     this.playerSnapshot = {
@@ -2157,20 +2157,20 @@ export class RebirthChamberSequenceController {
     });
   }
 
-  transitionAfterZeroMechVictory(endOfZeroMechPlayerState = {}) {
-    if (this.stage !== 'ZERO_MECH' || this.activeController.hp > 0) {
+  transitionAfterBellmanVictory(endOfBellmanPlayerState = {}) {
+    if (this.stage !== 'BELLMAN' || this.activeController.hp > 0) {
       throw new Error('Cannot spawn the Cantor before the Bellman HP reaches 0');
     }
 
     this.playerSnapshot = {
       ...this.playerSnapshot,
-      ...endOfZeroMechPlayerState,
-      hp: endOfZeroMechPlayerState.hp ?? this.playerSnapshot.hp,
-      shieldHp: endOfZeroMechPlayerState.shieldHp ?? this.playerSnapshot.shieldHp,
-      superMeter: endOfZeroMechPlayerState.superMeter ?? this.playerSnapshot.superMeter,
-      ringCooldownSec: endOfZeroMechPlayerState.ringCooldownSec ?? this.playerSnapshot.ringCooldownSec,
+      ...endOfBellmanPlayerState,
+      hp: endOfBellmanPlayerState.hp ?? this.playerSnapshot.hp,
+      shieldHp: endOfBellmanPlayerState.shieldHp ?? this.playerSnapshot.shieldHp,
+      superMeter: endOfBellmanPlayerState.superMeter ?? this.playerSnapshot.superMeter,
+      ringCooldownSec: endOfBellmanPlayerState.ringCooldownSec ?? this.playerSnapshot.ringCooldownSec,
     };
-    this.stage = 'ARCHARIN';
+    this.stage = 'CANTOR';
     this.potionsLockedBetweenStages = true;
 
     this.activeController = new EnemyAIController('titan_08', {
@@ -2184,13 +2184,13 @@ export class RebirthChamberSequenceController {
     });
 
     return {
-      stage: 'ARCHARIN',
-      cutsceneId: 'SCENE_07_ARCHARIN_LINEAGE_REVEAL',
+      stage: 'CANTOR',
+      cutsceneId: 'SCENE_07_CANTOR_LINEAGE_REVEAL',
       healedPlayerHp: 0,
       refilledShieldHp: 0,
       potionsAllowed: false,
       preservedPlayerState: { ...this.playerSnapshot },
-      archarinStats: { ...this.activeController.stats },
+      cantorStats: { ...this.activeController.stats },
     };
   }
 }

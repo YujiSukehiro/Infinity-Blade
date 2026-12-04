@@ -3176,7 +3176,7 @@
             1.75,
             -7.6
           ],
-          "condition": "obelisk_unlocked_and_kuero_alive"
+          "condition": "obelisk_unlocked_and_tallywife_alive"
         },
         {
           "id": "link_14A_to_16",
@@ -3188,7 +3188,7 @@
             1.75,
             -6.5
           ],
-          "condition": "obelisk_unlocked_and_gortoel_alive"
+          "condition": "obelisk_unlocked_and_windlass_alive"
         },
         {
           "id": "link_14A_to_17",
@@ -3200,7 +3200,7 @@
             1.75,
             -7.6
           ],
-          "condition": "obelisk_unlocked_and_ealoseum_alive"
+          "condition": "obelisk_unlocked_and_briner_alive"
         },
         {
           "id": "link_14A_to_18",
@@ -3453,7 +3453,7 @@
         "encounterIndex": 15,
         "isTutorial": false,
         "isBoss": true,
-        "soulCellKey": "kuero",
+        "soulCellKey": "tallywife",
         "fixedFoeId": "titan_21",
         "foePool": [
           "titan_21"
@@ -3622,7 +3622,7 @@
         "encounterIndex": 16,
         "isTutorial": false,
         "isBoss": true,
-        "soulCellKey": "gortoel",
+        "soulCellKey": "windlass",
         "fixedFoeId": "titan_25",
         "foePool": [
           "titan_25"
@@ -3791,7 +3791,7 @@
         "encounterIndex": 17,
         "isTutorial": false,
         "isBoss": true,
-        "soulCellKey": "ealoseum",
+        "soulCellKey": "briner",
         "fixedFoeId": "titan_18",
         "foePool": [
           "titan_18"

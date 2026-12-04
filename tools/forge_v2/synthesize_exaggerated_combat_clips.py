@@ -1965,7 +1965,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
         wpn_rel_sp3_185=[0.10, -0.28, 0.41], y_blade=[0.28, -0.58, 0.76], x_edge=[0.16, 0.82, 0.55],
         pole_r=[-0.84, -0.34, 0.28], shd_rel_sp3_185=[0.42, -0.12, 0.16], rear_foot_pitch_deg=16.0,
     )
-    out_clips["v5_zeromech_hydraulic_slam"] = bake_keyframed_clip(
+    out_clips["v5_bellman_hydraulic_slam"] = bake_keyframed_clip(
         1.82,
         [
             (0.00, dR_cmb0, dp_cmb0),
@@ -2018,7 +2018,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
         wpn_rel_sp3_185=[0.16, -0.22, 0.40], y_blade=[0.48, -0.44, 0.76], x_edge=[0.18, 0.86, 0.48],
         pole_r=[-0.84, -0.32, 0.30], shd_rel_sp3_185=[0.42, -0.08, 0.12], rear_foot_pitch_deg=15.0,
     )
-    out_clips["v5_archarin_mirror_fury"] = bake_keyframed_clip(
+    out_clips["v5_cantor_mirror_fury"] = bake_keyframed_clip(
         1.62,
         [
             (0.00, dR_cmb0, dp_cmb0),
@@ -2510,8 +2510,8 @@ def synthesize_exaggerated_v5_clips_for_slug(
             "v5_super_strike",
             "v5_stab_thrust",
             "v5_keeper_helio_tempest",
-            "v5_zeromech_hydraulic_slam",
-            "v5_archarin_mirror_fury",
+            "v5_bellman_hydraulic_slam",
+            "v5_cantor_mirror_fury",
             "v5_foe_shield_bash_kick",
             "v5_foe_unblockable_sky_cleave",
             "v5_giant_overhead_smash",

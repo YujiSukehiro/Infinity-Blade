@@ -360,7 +360,7 @@ def compute_welded_smooth_normals_and_tangents(
 # Bellman (`titan_28`) Sci-Fi Ivory-Ceramic + Cyan-Core Armored Torso Plastron
 # ==============================================================================
 
-def build_zeromech_chest_plastron(
+def build_bellman_chest_plastron(
     sf: float,
     y_shift: float,
     spine01_joint_slot: int,
@@ -851,7 +851,7 @@ def build_mech_exo_armor_kit(
     W: np.ndarray,
     sk_joints: List[int],
     dst_bind: Dict,
-    is_dark_mech: bool = False,
+    is_drowned_bellman: bool = False,
     uv_plate_64: Optional[List[float]] = None,
     uv_metal: Optional[List[float]] = None,
     uv_glow: Optional[List[float]] = None,
@@ -864,7 +864,7 @@ def build_mech_exo_armor_kit(
       2. **Angular Lamp Court Cybernetic Exo-Visor Helm** (`head` bone) w/ glowing cyan/crimson T-optics & sagittal reactor crest.
       3. **Twin Armored Shoulder Capacitor / Vent Pods** (`upperarm_l` & `upperarm_r` bones) w/ 3 glowing plasma louvers.
       4. **Heavy Segmented Hydraulic Mech Sabaton Boots** (`foot_l/r`, `ball_l/r` & lower `calf_l/r` bones) completely encasing bare toes!
-      5. On `is_dark_mech` (`titan_09`), also welds a matching Obsidian + Crimson Hexagonal Chest Reactor Core (`spine_02`).
+      5. On `is_drowned_bellman` (`titan_09`), also welds a matching Obsidian + Crimson Hexagonal Chest Reactor Core (`spine_02`).
     """
     n2i = dst_bind["name_to_idx"]
     wbm = dst_bind["world_bind_m"]
@@ -889,7 +889,7 @@ def build_mech_exo_armor_kit(
     faces: List[List[int]] = []
 
     full_h = float(V[:, 1].max() - V[:, 1].min())
-    hs = full_h / 3.98  # Normalized ~1.0 on Zero Mech (3.98m), ~0.60 on Dark Mech (2.37m)
+    hs = full_h / 3.98  # Normalized ~1.0 on Bellman (3.98m), ~0.60 on Drowned Bellman (2.37m)
 
     # ------------------------------------------------------------------
     # A) Angular Lamp Court Cybernetic Exo-Visor Helm (`head` bone)
@@ -1218,7 +1218,7 @@ def build_mech_exo_armor_kit(
     # ------------------------------------------------------------------
     # D) Drowned Bellman (`titan_09`) Matching Obsidian + Crimson Chest Reactor Core
     # ------------------------------------------------------------------
-    if is_dark_mech and "spine_02" in n2i:
+    if is_drowned_bellman and "spine_02" in n2i:
         p_sp2 = wbm[n2i["spine_02"], :3, 3]
         w_sp = np.sum(W * (J == sp2_slot), axis=1)
         z_ch = float(np.percentile(V[w_sp > 0.20, 2], 95)) + 0.02 * hs if np.any(w_sp > 0.20) else float(p_sp2[2] + 0.24 * hs)
@@ -3582,7 +3582,7 @@ def get_clip_mapping_for_rig(
         hvy, roll = "v5_giant_overhead_smash", "wh_roll_attack"
     elif rig_class == "RIG_E_MECH":
         carry = "v5_mech_idle_combat"
-        hvy, roll = "v5_zeromech_hydraulic_slam", "v5_mech_jet_leap_slam"
+        hvy, roll = "v5_bellman_hydraulic_slam", "v5_mech_jet_leap_slam"
     else:
         carry = "v5_idle_combat"
         hvy, roll = "v5_combo_finish_huge", "sns_roll_attack"
@@ -3679,20 +3679,20 @@ def get_clip_mapping_for_rig(
         m["Keeper_Lens_Flurry"] = ("shared", "v5_keeper_helio_tempest" if is_heavy_rig else "skill_sovereign_wrath")
         m["Keeper_Helio_Tempest"] = ("shared", "v5_keeper_helio_tempest")
         m["Keeper_Blade_Skyward"] = ("shared", "v5_keeper_blade_skyward")
-        m["Bellman_Hydraulic_Slam"] = ("shared", "v5_zeromech_hydraulic_slam")
-        m["Cantor_Mirror_Fury"] = ("shared", "v5_archarin_mirror_fury")
+        m["Bellman_Hydraulic_Slam"] = ("shared", "v5_bellman_hydraulic_slam")
+        m["Cantor_Mirror_Fury"] = ("shared", "v5_cantor_mirror_fury")
         m["Foe_Shield_Bash_Kick"] = ("shared", "v5_foe_shield_bash_kick")
         m["Foe_Unblockable_Sky_Cleave"] = ("shared", "v5_foe_unblockable_sky_cleave")
         m["Intro_Taunt_Keeper"] = ("shared", "v5_intro_taunt_keeper")
-        m["Intro_Taunt_Bellman"] = ("shared", "v5_intro_taunt_zeromech")
-        m["Intro_Taunt_Windlass"] = ("shared", "v5_intro_taunt_gortoel")
-        m["Intro_Taunt_Tallywife"] = ("shared", "v5_intro_taunt_kuero")
-        m["Intro_Taunt_Briner"] = ("shared", "v5_intro_taunt_ealoseum")
+        m["Intro_Taunt_Bellman"] = ("shared", "v5_intro_taunt_bellman")
+        m["Intro_Taunt_Windlass"] = ("shared", "v5_intro_taunt_windlass")
+        m["Intro_Taunt_Tallywife"] = ("shared", "v5_intro_taunt_tallywife")
+        m["Intro_Taunt_Briner"] = ("shared", "v5_intro_taunt_briner")
         m["Boss_Intro_Keeper"] = ("shared", "v5_intro_taunt_keeper")
-        m["Boss_Intro_Bellman"] = ("shared", "v5_intro_taunt_zeromech")
-        m["Boss_Intro_Windlass"] = ("shared", "v5_intro_taunt_gortoel")
-        m["Boss_Intro_Tallywife"] = ("shared", "v5_intro_taunt_kuero")
-        m["Boss_Intro_Briner"] = ("shared", "v5_intro_taunt_ealoseum")
+        m["Boss_Intro_Bellman"] = ("shared", "v5_intro_taunt_bellman")
+        m["Boss_Intro_Windlass"] = ("shared", "v5_intro_taunt_windlass")
+        m["Boss_Intro_Tallywife"] = ("shared", "v5_intro_taunt_tallywife")
+        m["Boss_Intro_Briner"] = ("shared", "v5_intro_taunt_briner")
 
     # Note: Legacy raw `local_clips_dir` Sovereign mocap files contained inverted humerus/thigh bone rolls
     # (`7.35x-12.25x` mesh stretch on `titan_15/17/18/23/25/28`). All Wreckers now use our per-slug anatomically
@@ -3714,10 +3714,10 @@ def get_clip_mapping_for_rig(
     # Cycle 11 `#234` Item 2.1: Bind bespoke `Intro_Taunt_*` directly to `Intro_Taunt` on each of the 5 named bosses too!
     boss_intro_map = {
         "titan_07": "v5_intro_taunt_keeper",
-        "titan_18": "v5_intro_taunt_ealoseum",
-        "titan_21": "v5_intro_taunt_kuero",
-        "titan_25": "v5_intro_taunt_gortoel",
-        "titan_28": "v5_intro_taunt_zeromech",
+        "titan_18": "v5_intro_taunt_briner",
+        "titan_21": "v5_intro_taunt_tallywife",
+        "titan_25": "v5_intro_taunt_windlass",
+        "titan_28": "v5_intro_taunt_bellman",
     }
     if foe_id in boss_intro_map:
         m["Intro_Taunt"] = ("shared", boss_intro_map[foe_id])
@@ -4504,8 +4504,8 @@ def grade_and_compress_textures(
     rough_scale: float = 1.0,
     emissive_hex: Optional[str] = None,
     emissive_intensity: float = 0.0,
-    stamp_zeromech_swatches: bool = False,
-    stamp_darkmech_swatches: bool = False,
+    stamp_bellman_swatches: bool = False,
+    stamp_drowned_bellman_swatches: bool = False,
     stamp_keeper_swatches: bool = False,
     custom_boss_swatch: Optional[Tuple[int, int, Dict]] = None,
     stamp_dark_maille_swatch: bool = False,
@@ -4839,7 +4839,7 @@ def grade_and_compress_textures(
         nrm_out[r0_p:r1_p, c0_p:c1_p] = np.clip(nrm_patch * 255.0, 0.0, 255.0).astype(np.uint8)
 
     custom_has_emi = (custom_boss_swatch is not None and bool(custom_boss_swatch[2].get("emi_hex")))
-    has_boss_swatch = stamp_zeromech_swatches or stamp_darkmech_swatches or stamp_keeper_swatches or custom_has_emi
+    has_boss_swatch = stamp_bellman_swatches or stamp_drowned_bellman_swatches or stamp_keeper_swatches or custom_has_emi
     if custom_boss_swatch is not None:
         br0, bc0, b_cfg = custom_boss_swatch
         br1 = min(1024, br0 + 28)
@@ -4848,7 +4848,7 @@ def grade_and_compress_textures(
         glow_mr_v = b_cfg.get("glow_mr", [1.00, 0.18, 0.10])
         is_plume_or_slit = not custom_has_emi
         _stamp_hammered_patina_patch(br0, br1, bc0 + 70, bc0 + 98, b_cfg["glow"], glow_mr_v, is_forged_metal=(is_plume_or_slit and b_cfg["glow"][0] > 0.20), seed_p=3)
-    elif stamp_zeromech_swatches:
+    elif stamp_bellman_swatches:
         r0, r1 = 988, 1020
         _stamp_hammered_patina_patch(r0, r1, 8, 34, [0.65, 0.65, 0.62], [0.96, 0.30, 0.32], is_forged_metal=True, seed_p=4)
         _stamp_hammered_patina_patch(r0, r1, 38, 64, [0.11, 0.13, 0.16], [0.88, 0.34, 0.80], is_forged_metal=True, seed_p=5)
@@ -4893,7 +4893,7 @@ def grade_and_compress_textures(
                 0.0,
                 255.0,
             ).astype(np.uint8)
-    elif stamp_darkmech_swatches:
+    elif stamp_drowned_bellman_swatches:
         dr0, dc0 = boss_swatch_block_rc if boss_swatch_block_rc is not None else (988, 0)
         dr1 = min(1024, dr0 + 28)
         _stamp_hammered_patina_patch(dr0, dr1, dc0 + 2, dc0 + 30, [0.16, 0.17, 0.19], [0.94, 0.32, 0.88], is_forged_metal=True, seed_p=7)
@@ -5003,7 +5003,7 @@ def grade_and_compress_textures(
     emi_bytes: Optional[bytes] = None
     emi_factor = [0.0, 0.0, 0.0]
     if (emissive_hex and emissive_hex != "#000000" and emissive_intensity > 0.0) or has_boss_swatch:
-        default_eh = "#FF1744" if stamp_darkmech_swatches else "#00E5FF"
+        default_eh = "#FF1744" if stamp_drowned_bellman_swatches else "#00E5FF"
         eh = (emissive_hex or default_eh).lstrip("#")
         e_rgb = np.array([int(eh[0:2], 16), int(eh[2:4], 16), int(eh[4:6], 16)], dtype=np.float32) / 255.0
         nrm_f = nrm_out.astype(np.float32) / 255.0
@@ -5016,7 +5016,7 @@ def grade_and_compress_textures(
         elif stamp_keeper_swatches:
             rb0, cb0 = boss_swatch_block_rc if boss_swatch_block_rc is not None else (992, 288)
             emi_arr[rb0:min(1024, rb0 + 28), cb0 + 70:cb0 + 98] = np.array([0.08, 0.92, 1.0], dtype=np.float32)
-        elif stamp_darkmech_swatches:
+        elif stamp_drowned_bellman_swatches:
             dr0, dc0 = boss_swatch_block_rc if boss_swatch_block_rc is not None else (988, 0)
             emi_arr[dr0:min(1024, dr0 + 28), dc0 + 70:dc0 + 98] = np.array([1.0, 0.12, 0.22], dtype=np.float32)
         elif has_boss_swatch:
@@ -7253,7 +7253,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         wpn_rel_sp3_185=[0.08, -0.26, 0.38], y_blade=[0.28, -0.52, 0.81], x_edge=[0.16, 0.84, 0.52],
         pole_r=[-0.84, -0.34, 0.28], shd_rel_sp3_185=[0.38, -0.10, 0.20], rear_foot_pitch_deg=16.0,
     )
-    out_clips["v5_zeromech_hydraulic_slam"] = bake_keyframed_clip(1.82, [
+    out_clips["v5_bellman_hydraulic_slam"] = bake_keyframed_clip(1.82, [
         (0.00, dR_cmb0, dp_cmb0),
         (0.16, dR_zm_crouch, dp_zm_crouch),
         (0.32, dR_zm_hoist, dp_zm_hoist),
@@ -7300,7 +7300,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         wpn_rel_sp3_185=[0.14, -0.18, 0.38], y_blade=[0.46, -0.38, 0.80], x_edge=[0.18, 0.88, 0.44],
         pole_r=[-0.84, -0.32, 0.30], shd_rel_sp3_185=[0.38, -0.06, 0.16], rear_foot_pitch_deg=15.0,
     )
-    out_clips["v5_archarin_mirror_fury"] = bake_keyframed_clip(1.62, [
+    out_clips["v5_cantor_mirror_fury"] = bake_keyframed_clip(1.62, [
         (0.00, dR_cmb0, dp_cmb0),
         (0.20, dR_am_coil, dp_am_coil),
         (0.40, dR_am_hit1, dp_am_hit1),
@@ -7519,7 +7519,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         wpn_rel_sp3_185=[-0.30, 0.08, 0.36], y_blade=[-0.08, 0.56, 0.82], x_edge=[0.20, -0.80, 0.56],
         shd_rel_sp3_185=[0.30, 0.08, 0.36],
     )
-    out_clips["v5_intro_taunt_zeromech"] = bake_keyframed_clip(1.92, [
+    out_clips["v5_intro_taunt_bellman"] = bake_keyframed_clip(1.92, [
         (0.00, dR_gi_0, dp_gi_0),
         (0.44, dR_iz_boot, dp_iz_boot),
         (0.90, dR_iz_surge, dp_iz_surge),
@@ -7543,7 +7543,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         wpn_rel_sp3_185=[-0.48, 0.44, 0.12], y_blade=[-0.38, 0.88, 0.28], x_edge=[0.20, -0.28, 0.94],
         pole_r=[-0.88, -0.10, 0.38], shd_rel_sp3_185=[0.48, 0.42, 0.12],
     )
-    out_clips["v5_intro_taunt_gortoel"] = bake_keyframed_clip(1.96, [
+    out_clips["v5_intro_taunt_windlass"] = bake_keyframed_clip(1.96, [
         (0.00, dR_gi_0, dp_gi_0),
         (0.46, dR_ig_bind, dp_ig_bind),
         (0.92, dR_ig_snap, dp_ig_snap),
@@ -7566,7 +7566,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         wpn_r_185=[-0.46, -0.06, 0.26], y_blade_r=[-0.76, 0.28, 0.58], x_edge_r=[0.20, -0.86, 0.47],
         wpn_l_185=[0.46, -0.04, 0.26], y_blade_l=[0.76, 0.32, 0.56], x_edge_l=[-0.20, -0.86, 0.47],
     )
-    out_clips["v5_intro_taunt_kuero"] = bake_keyframed_clip(1.76, [
+    out_clips["v5_intro_taunt_tallywife"] = bake_keyframed_clip(1.76, [
         (0.00, dR_du_0, dp_du_0),
         (0.42, dR_ik_xdraw, dp_ik_xdraw),
         (0.88, dR_ik_crouch, dp_ik_crouch),
@@ -7596,7 +7596,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         wpn_rel_sp3_185=[-0.48, 0.32, 0.16], y_blade=[-0.44, 0.84, 0.31], x_edge=[0.20, -0.32, 0.93],
         pole_r=[-0.88, -0.16, 0.36], shd_rel_sp3_185=[0.46, 0.18, 0.16],
     )
-    out_clips["v5_intro_taunt_ealoseum"] = bake_keyframed_clip(1.84, [
+    out_clips["v5_intro_taunt_briner"] = bake_keyframed_clip(1.84, [
         (0.00, dR_cmb0, dp_cmb0),
         (0.36, dR_ie_hit, dp_ie_hit),
         (0.56, dR_ie_back, dp_ie_back),
@@ -8274,20 +8274,20 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
         "Keeper_Lens_Flurry": ("shared", "skill_sovereign_wrath"),
         "Keeper_Helio_Tempest": ("shared", "v5_keeper_helio_tempest"),
         "Keeper_Blade_Skyward": ("shared", "v5_keeper_blade_skyward"),
-        "Bellman_Hydraulic_Slam": ("shared", "v5_zeromech_hydraulic_slam"),
-        "Cantor_Mirror_Fury": ("shared", "v5_archarin_mirror_fury"),
+        "Bellman_Hydraulic_Slam": ("shared", "v5_bellman_hydraulic_slam"),
+        "Cantor_Mirror_Fury": ("shared", "v5_cantor_mirror_fury"),
         "Foe_Shield_Bash_Kick": ("shared", "v5_foe_shield_bash_kick"),
         "Foe_Unblockable_Sky_Cleave": ("shared", "v5_foe_unblockable_sky_cleave"),
         "Intro_Taunt_Keeper": ("shared", "v5_intro_taunt_keeper"),
-        "Intro_Taunt_Bellman": ("shared", "v5_intro_taunt_zeromech"),
-        "Intro_Taunt_Windlass": ("shared", "v5_intro_taunt_gortoel"),
-        "Intro_Taunt_Tallywife": ("shared", "v5_intro_taunt_kuero"),
-        "Intro_Taunt_Briner": ("shared", "v5_intro_taunt_ealoseum"),
+        "Intro_Taunt_Bellman": ("shared", "v5_intro_taunt_bellman"),
+        "Intro_Taunt_Windlass": ("shared", "v5_intro_taunt_windlass"),
+        "Intro_Taunt_Tallywife": ("shared", "v5_intro_taunt_tallywife"),
+        "Intro_Taunt_Briner": ("shared", "v5_intro_taunt_briner"),
         "Boss_Intro_Keeper": ("shared", "v5_intro_taunt_keeper"),
-        "Boss_Intro_Bellman": ("shared", "v5_intro_taunt_zeromech"),
-        "Boss_Intro_Windlass": ("shared", "v5_intro_taunt_gortoel"),
-        "Boss_Intro_Tallywife": ("shared", "v5_intro_taunt_kuero"),
-        "Boss_Intro_Briner": ("shared", "v5_intro_taunt_ealoseum"),
+        "Boss_Intro_Bellman": ("shared", "v5_intro_taunt_bellman"),
+        "Boss_Intro_Windlass": ("shared", "v5_intro_taunt_windlass"),
+        "Boss_Intro_Tallywife": ("shared", "v5_intro_taunt_tallywife"),
+        "Boss_Intro_Briner": ("shared", "v5_intro_taunt_briner"),
         "Parry_Counter_Slash": ("shared", "v5_parry_counter_slash"),
         "Death_Collapse_Knight": ("shared", "v5_death_collapse_knight"),
         "Death_Collapse_Brute": ("shared", "v5_death_collapse_brute"),
@@ -8742,9 +8742,9 @@ def build_single_forge_character_glb(
     #   - `titan_28` (Bellman, silver-white + cyan Aegis) & `titan_09` (Drowned Bellman, obsidian + crimson Aegis):
     #     Cybernetic Exo-Visor Helm, Twin Shoulder Capacitor/Vent Pods & Segmented Hydraulic Sabaton Boots!
     is_keeper = (foe_id == "titan_07" and "head" in dst_bind["name_to_idx"])
-    is_zeromech = (foe_id == "titan_28" and "spine_01" in dst_bind["name_to_idx"])
-    # v47 Cleanup: Disabled obsolete sci-fi `is_darkmech` (`build_mech_exo_armor_kit`) on medieval `titan_09` Figurehead-Bearer!
-    is_darkmech = False
+    is_bellman = (foe_id == "titan_28" and "spine_01" in dst_bind["name_to_idx"])
+    # v47 Cleanup: Disabled obsolete sci-fi `is_drowned_bellman` (`build_mech_exo_armor_kit`) on medieval `titan_09` Figurehead-Bearer!
+    is_drowned_bellman = False
     custom_boss_swatch: Optional[Tuple[int, int, Dict]] = None
     swatch_64_rc: Optional[Tuple[int, int]] = None
     boss_swatch_block_rc: Optional[Tuple[int, int]] = None
@@ -8763,21 +8763,21 @@ def build_single_forge_character_glb(
         extra_kits.append(build_keeper_helio_sun_crown(
             V, J, W, sk_joints, dst_bind, uv_gold_64=uv_gold_64, uv_bezel=uv_bez_r, uv_aegis=uv_aeg_r
         ))
-    elif is_zeromech:
+    elif is_bellman:
         zr0, zc0, uv_plate_64 = find_empty_uv_patch_64(uv_occ_kits, default_rc=(800, 128))
         swatch_64_rc = (zr0, zc0)
         sp1_node = dst_bind["name_to_idx"]["spine_01"]
         sp1_slot = sk_joints.index(sp1_node) if sp1_node in sk_joints else 2
-        extra_kits.append(build_zeromech_chest_plastron(sf, y_shift, sp1_slot, uv_plate_64=uv_plate_64))
-        extra_kits.append(build_mech_exo_armor_kit(V, J, W, sk_joints, dst_bind, is_dark_mech=False, uv_plate_64=uv_plate_64))
-    elif is_darkmech:
+        extra_kits.append(build_bellman_chest_plastron(sf, y_shift, sp1_slot, uv_plate_64=uv_plate_64))
+        extra_kits.append(build_mech_exo_armor_kit(V, J, W, sk_joints, dst_bind, is_drowned_bellman=False, uv_plate_64=uv_plate_64))
+    elif is_drowned_bellman:
         zr0, zc0, uv_plate_64 = find_empty_uv_patch_64(uv_occ_kits, default_rc=(800, 128))
         swatch_64_rc = (zr0, zc0)
         uv_occ_kits[zr0:min(1024, zr0 + 64), zc0:min(1024, zc0 + 64)] = True
         dr0, dc0, _, uv_met_d, uv_glw_d = find_empty_uv_swatch_block(uv_occ_kits)
         boss_swatch_block_rc = (dr0, dc0)
         extra_kits.append(build_mech_exo_armor_kit(
-            V, J, W, sk_joints, dst_bind, is_dark_mech=True, uv_plate_64=uv_plate_64, uv_metal=uv_met_d, uv_glow=uv_glw_d
+            V, J, W, sk_joints, dst_bind, is_drowned_bellman=True, uv_plate_64=uv_plate_64, uv_metal=uv_met_d, uv_glow=uv_glw_d
         ))
     elif foe_id in BOSS_KIT_SWATCHES and foe_id not in ("titan_09", "titan_17") and "head" in dst_bind["name_to_idx"]:
         b_cfg = BOSS_KIT_SWATCHES[foe_id]
@@ -8938,8 +8938,8 @@ def build_single_forge_character_glb(
         rough_scale=float(grade_cfg.get("rough", 1.0)),
         emissive_hex=emi_hex,
         emissive_intensity=emi_int,
-        stamp_zeromech_swatches=is_zeromech,
-        stamp_darkmech_swatches=is_darkmech,
+        stamp_bellman_swatches=is_bellman,
+        stamp_drowned_bellman_swatches=is_drowned_bellman,
         stamp_keeper_swatches=is_keeper,
         custom_boss_swatch=custom_boss_swatch,
         stamp_dark_maille_swatch=(is_hero_armor or is_paladin_slug),
@@ -9512,10 +9512,10 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     assert giant_coil_dy <= -0.15, f"titan_22 Giant_Overhead_Smash coil too shallow: dY={giant_coil_dy:.3f}m > -0.15m"
     assert giant_pause_drift < 0.025, f"titan_22 Giant_Overhead_Smash 0.16s buried-in-stone pause drifted {giant_pause_drift:.4f}m >= 0.025m"
 
-    kuero_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_21.glb")
-    t21_n2i = {nd.name: i for i, nd in enumerate(kuero_sc.gltf.nodes or []) if nd.name}
-    pts_wr = np.array([kuero_sc.evaluate_world_nodes("Dual_Cross_Scissor", t_q)[t21_n2i["WeaponMountR"]][:3, 3] for t_q in np.linspace(0.0, 1.38, 16)])
-    pts_ol = np.array([kuero_sc.evaluate_world_nodes("Dual_Cross_Scissor", t_q)[t21_n2i["OffhandMountL"]][:3, 3] for t_q in np.linspace(0.0, 1.38, 16)])
+    tallywife_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_21.glb")
+    t21_n2i = {nd.name: i for i, nd in enumerate(tallywife_sc.gltf.nodes or []) if nd.name}
+    pts_wr = np.array([tallywife_sc.evaluate_world_nodes("Dual_Cross_Scissor", t_q)[t21_n2i["WeaponMountR"]][:3, 3] for t_q in np.linspace(0.0, 1.38, 16)])
+    pts_ol = np.array([tallywife_sc.evaluate_world_nodes("Dual_Cross_Scissor", t_q)[t21_n2i["OffhandMountL"]][:3, 3] for t_q in np.linspace(0.0, 1.38, 16)])
     span_wr = float(np.max(np.linalg.norm(pts_wr - pts_wr[0], axis=1)))
     span_ol = float(np.max(np.linalg.norm(pts_ol - pts_ol[0], axis=1)))
     assert span_wr >= 0.55 and span_ol >= 0.55, (
@@ -9607,8 +9607,8 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     # 5. `titan_28` Bellman `Bellman_Hydraulic_Slam` @ t=0.98s (Servo-Stomp -> Twin-Piston Hydraulic Crush!)
     # 6. `titan_08` the Cantor `Cantor_Mirror_Fury` @ t=0.64s (Blazing 3-Beat Descendant Mirror Cross-Flurry!))
     keeper_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_07.glb")
-    archarin_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_08.glb")
-    zeromech_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_28.glb")
+    cantor_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_08.glb")
+    bellman_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_28.glb")
     hlm30_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "hlm_30.glb").collect_posed_drawcalls(None, 0.0)
     shd28_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "shd_28.glb").collect_posed_drawcalls(None, 0.0)
     wpn28_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "wpn_28.glb").collect_posed_drawcalls(None, 0.0)
@@ -9617,8 +9617,8 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     # Cycle 04 Strict Boss Signature & Tabard Assertions:
     for b_sc, b_clip, b_dur, min_p_dy, min_w_span in (
         (keeper_sc, "Keeper_Helio_Tempest", 1.68, 0.45, 0.85),
-        (zeromech_sc, "Bellman_Hydraulic_Slam", 1.82, 0.50, 1.40),
-        (archarin_sc, "Cantor_Mirror_Fury", 1.62, 0.35, 0.85),
+        (bellman_sc, "Bellman_Hydraulic_Slam", 1.82, 0.50, 1.40),
+        (cantor_sc, "Cantor_Mirror_Fury", 1.62, 0.35, 0.85),
     ):
         bn2i = {nd.name: i for i, nd in enumerate(b_sc.gltf.nodes or []) if nd.name}
         b_samples = [b_sc.evaluate_world_nodes(b_clip, u * b_dur) for u in np.linspace(0.0, 1.0, 18)]
@@ -9662,8 +9662,8 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     )
     i4_p3 = render_foe_wpn_shd_panel(keeper_sc, "Keeper_Helio_Tempest", 0.82, yaw=24.0, pitch=10.0, zoom=1.06, w_dcs=wpn_dcs, s_dcs=shd_dcs, h_max=2.55)
     i4_p4 = render_foe_wpn_shd_panel(keeper_sc, "Keeper_Helio_Tempest", 1.06, yaw=28.0, pitch=12.0, zoom=1.06, w_dcs=wpn_dcs, s_dcs=shd_dcs, h_max=2.55)
-    i4_p5 = render_foe_wpn_shd_panel(zeromech_sc, "Bellman_Hydraulic_Slam", 0.98, yaw=26.0, pitch=12.0, zoom=1.02, w_dcs=wpn53_dcs, s_dcs=None, h_max=4.35)
-    i4_p6 = render_foe_wpn_shd_panel(archarin_sc, "Cantor_Mirror_Fury", 0.64, yaw=22.0, pitch=10.0, zoom=1.08, w_dcs=wpn_dcs, s_dcs=shd28_dcs, h_max=2.45)
+    i4_p5 = render_foe_wpn_shd_panel(bellman_sc, "Bellman_Hydraulic_Slam", 0.98, yaw=26.0, pitch=12.0, zoom=1.02, w_dcs=wpn53_dcs, s_dcs=None, h_max=4.35)
+    i4_p6 = render_foe_wpn_shd_panel(cantor_sc, "Cantor_Mirror_Fury", 0.64, yaw=22.0, pitch=10.0, zoom=1.08, w_dcs=wpn_dcs, s_dcs=shd28_dcs, h_max=2.45)
 
     grid_i4 = np.concatenate([
         np.concatenate([i4_p1, i4_p2, i4_p3], axis=1),
@@ -9712,11 +9712,11 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         wide_action=True, with_gear=False, giant_weapon_dcs=wpn35_dcs
     )
     i3_p5 = render_equipped_panel(
-        kuero_sc, "Dual_Cross_Scissor", 0.34, yaw=18.0, pitch=10.0, zoom=1.08,
+        tallywife_sc, "Dual_Cross_Scissor", 0.34, yaw=18.0, pitch=10.0, zoom=1.08,
         wide_action=True, with_gear=False, dual_swords_dcs=wpn22_dcs
     )
     i3_p6 = render_equipped_panel(
-        kuero_sc, "Dual_Cross_Scissor", 0.62, yaw=24.0, pitch=12.0, zoom=1.08,
+        tallywife_sc, "Dual_Cross_Scissor", 0.62, yaw=24.0, pitch=12.0, zoom=1.08,
         wide_action=True, with_gear=False, dual_swords_dcs=wpn22_dcs
     )
     grid_i3 = np.concatenate([

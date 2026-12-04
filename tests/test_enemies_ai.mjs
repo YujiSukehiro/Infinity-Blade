@@ -270,12 +270,12 @@ test('4. Stepback Whiff, Hit-1 Flurry Abort, Scratch! & 1st/2nd RIG_D_GIANT Weap
   assert.deepEqual(trollAi.normalChains, ['D3']);
 
   // the Windlass (`titan_25`) never disarms his skeleton-bound pillar
-  const gortoelAi = new EnemyAIController('titan_25', { ngPlusCycle: 0, seed: 8 });
-  const gSuper = gortoelAi.activatePlayerSuper();
+  const windlassAi = new EnemyAIController('titan_25', { ngPlusCycle: 0, seed: 8 });
+  const gSuper = windlassAi.activatePlayerSuper();
   assert.equal(gSuper.giantDisarm, null);
-  assert.equal(gortoelAi.currentWeaponId, 'prop_skeleton_pillar');
+  assert.equal(windlassAi.currentWeaponId, 'prop_skeleton_pillar');
   // the Windlass takes 1.5x Fire damage
-  const gFire = gortoelAi.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: 'Fire', weaponElemDmg: 100, isSuperSlash: true });
+  const gFire = windlassAi.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: 'Fire', weaponElemDmg: 100, isSuperSlash: true });
   assert.equal(gFire.elementalDamage, 150);
 });
 
@@ -331,15 +331,15 @@ test('5. Prologue Shingle Reeve, the Keeper Lv 50 vs Lv 100+ Immunity & 33% HP D
 
 test('6. the Briner Dual Fire+Drain Shield-Bleed & NODE_18 Bellman -> the Cantor Zero-Heal Mirror Duel', () => {
   // the Briner (`titan_18`, Lv 150, +100/NG+) bleeds Fire+Drain through unresisted shields & heals himself!
-  const ealoseum = new EnemyAIController('titan_18', { ngPlusCycle: 0, seed: 9 });
-  assert.equal(ealoseum.stats.level, 150);
-  assert.equal(ealoseum.stats.maxHp, 42000);
-  ealoseum.hp = 30000; // wounded so we can verify LifeDrain self-heal
-  ealoseum.activeChain = ATTACK_CHAINS.B2;
-  ealoseum._beginStrikeWindup(0);
+  const briner = new EnemyAIController('titan_18', { ngPlusCycle: 0, seed: 9 });
+  assert.equal(briner.stats.level, 150);
+  assert.equal(briner.stats.maxHp, 42000);
+  briner.hp = 30000; // wounded so we can verify LifeDrain self-heal
+  briner.activeChain = ATTACK_CHAINS.B2;
+  briner._beginStrikeWindup(0);
 
   // Block WITHOUT Fire or Drain resistance -> bleeds elemental damage & heals the Briner!
-  const unresistedBlock = ealoseum.resolvePlayerBlock({
+  const unresistedBlock = briner.resolvePlayerBlock({
     playerShieldHp: 50,
     shieldResistances: ['Ice'],
     ebbIndex: 4,
@@ -348,11 +348,11 @@ test('6. the Briner Dual Fire+Drain Shield-Bleed & NODE_18 Bellman -> the Cantor
   assert.equal(unresistedBlock.physicalDamage, 0);
   assert.ok(unresistedBlock.elementalBleedDamage > 0, 'Unresisted Fire+Drain must bleed through shield');
   assert.ok(unresistedBlock.enemyHealed > 0, 'Unresisted Drain must heal the Briner');
-  assert.equal(ealoseum.hp, 30000 + unresistedBlock.enemyHealed);
-  assert.equal(ealoseum.ealoseumDetectedShieldTurtle, true);
+  assert.equal(briner.hp, 30000 + unresistedBlock.enemyHealed);
+  assert.equal(briner.brinerDetectedShieldTurtle, true);
 
   // Block WITH Leviathan Scale (`Fire`, `Shock`, `Drain` resistances) -> 0 bleed, 0 heal!
-  const dragoorBlock = ealoseum.resolvePlayerBlock({
+  const dragoorBlock = briner.resolvePlayerBlock({
     playerShieldHp: 50,
     shieldResistances: ['Fire', 'Shock', 'Drain'],
     ebbIndex: 4,
@@ -361,8 +361,8 @@ test('6. the Briner Dual Fire+Drain Shield-Bleed & NODE_18 Bellman -> the Cantor
   assert.equal(dragoorBlock.enemyHealed, 0);
 
   // NG+1 the Briner scales +100 levels -> Lv 250
-  const ealoseumNg1 = computeEnemyStats('titan_18', { ngPlusCycle: 1 });
-  assert.equal(ealoseumNg1.level, 250);
+  const brinerNg1 = computeEnemyStats('titan_18', { ngPlusCycle: 1 });
+  assert.equal(brinerNg1.level, 250);
 
   // NODE_18 Root: Bellman (Lv 200, 52,000 HP) -> Zero-Heal Transition -> the Cantor Mirror Duel
   const rebirth = new RebirthChamberSequenceController({
@@ -380,7 +380,7 @@ test('6. the Briner Dual Fire+Drain Shield-Bleed & NODE_18 Bellman -> the Cantor
     seed: 12,
   });
 
-  assert.equal(rebirth.stage, 'ZERO_MECH');
+  assert.equal(rebirth.stage, 'BELLMAN');
   assert.equal(rebirth.activeController.stats.level, 200);
   assert.equal(rebirth.activeController.stats.maxHp, 52000);
 
@@ -390,22 +390,22 @@ test('6. the Briner Dual Fire+Drain Shield-Bleed & NODE_18 Bellman -> the Cantor
   assert.equal(killMech.outcome, 'BOSS_CINEMATIC_KO');
   assert.equal(rebirth.activeController.state, AI_STATES.DEFEATED);
 
-  const transition = rebirth.transitionAfterZeroMechVictory({
+  const transition = rebirth.transitionAfterBellmanVictory({
     hp: 4120,
     shieldHp: 12,
     superMeter: 100,
     ringCooldownSec: 6.5,
   });
 
-  assert.equal(transition.stage, 'ARCHARIN');
+  assert.equal(transition.stage, 'CANTOR');
   assert.equal(transition.healedPlayerHp, 0);
   assert.equal(transition.refilledShieldHp, 0);
   assert.equal(transition.potionsAllowed, false);
   assert.equal(transition.preservedPlayerState.hp, 4120);
   assert.equal(transition.preservedPlayerState.shieldHp, 12);
-  assert.equal(transition.archarinStats.maxHp, 15600, 'the Cantor must mirror 100% of Player MaxHP');
-  assert.equal(transition.archarinStats.slashDmg, 1150, 'the Cantor slash = 1.15x Player BaseSlashDmg');
-  assert.deepEqual(transition.archarinStats.attackElements, ['Dark']);
+  assert.equal(transition.cantorStats.maxHp, 15600, 'the Cantor must mirror 100% of Player MaxHP');
+  assert.equal(transition.cantorStats.slashDmg, 1150, 'the Cantor slash = 1.15x Player BaseSlashDmg');
+  assert.deepEqual(transition.cantorStats.attackElements, ['Dark']);
 });
 
 test('7. Low-HP <35% Rage Speed-Up, Ballast-Bearer <40% Rage, Dodge/Block Breaks & Post-KO Finishing Bonus', () => {
@@ -443,9 +443,9 @@ test('7. Low-HP <35% Rage Speed-Up, Ballast-Bearer <40% Rage, Dodge/Block Breaks
 
 test('8. Case-Insensitive Lowercase <-> TitleCase Element Interop (`items_db` / `spells_db` / `combat_fsm`)', () => {
   // Lowercase 'fire' weaponElement against the Windlass (`titan_25`) triggers 1.5x Fire vulnerability
-  const gortoel = new EnemyAIController('titan_25', { ngPlusCycle: 0, seed: 11 });
-  gortoel.activatePlayerSuper();
-  const lcFire = gortoel.applyPlayerAttack({
+  const windlass = new EnemyAIController('titan_25', { ngPlusCycle: 0, seed: 11 });
+  windlass.activatePlayerSuper();
+  const lcFire = windlass.applyPlayerAttack({
     rawPhysDmg: 100,
     weaponElement: 'fire',
     weaponElemDmg: 100,
@@ -454,24 +454,24 @@ test('8. Case-Insensitive Lowercase <-> TitleCase Element Interop (`items_db` / 
   assert.equal(lcFire.elementalDamage, 150, "Lowercase 'fire' must match the Windlass's 1.5x Fire weakness");
 
   // Lowercase shieldResistances `['fire', 'shock', 'drain']` from `items_db.js` blocks the Briner bleed & heal
-  const ealoseum = new EnemyAIController('titan_18', { ngPlusCycle: 0, seed: 11 });
-  ealoseum.hp = 30000;
-  ealoseum.activeChain = ATTACK_CHAINS.B2;
-  ealoseum._beginStrikeWindup(0);
-  const lcShieldBlock = ealoseum.resolvePlayerBlock({
+  const briner = new EnemyAIController('titan_18', { ngPlusCycle: 0, seed: 11 });
+  briner.hp = 30000;
+  briner.activeChain = ATTACK_CHAINS.B2;
+  briner._beginStrikeWindup(0);
+  const lcShieldBlock = briner.resolvePlayerBlock({
     playerShieldHp: 65,
     shieldResistances: ['fire', 'shock', 'drain'],
     ebbIndex: 4,
   });
   assert.equal(lcShieldBlock.elementalBleedDamage, 0);
   assert.equal(lcShieldBlock.enemyHealed, 0);
-  assert.equal(ealoseum.ealoseumDetectedShieldTurtle, false);
+  assert.equal(briner.brinerDetectedShieldTurtle, false);
 
   // Lowercase 'ice' spell against the Tallywife (`titan_21`, Ice immune) -> IMMUNE!; lowercase 'fire' -> 2.0x!
-  const kuero = new EnemyAIController('titan_21', { ngPlusCycle: 0, seed: 11 });
-  const lcIceSpell = kuero.applyPlayerMagic({ spellElement: 'ice', spellDamage: 200 });
+  const tallywife = new EnemyAIController('titan_21', { ngPlusCycle: 0, seed: 11 });
+  const lcIceSpell = tallywife.applyPlayerMagic({ spellElement: 'ice', spellDamage: 200 });
   assert.equal(lcIceSpell.outcome, 'MAGIC_IMMUNE');
-  const lcFireSpell = kuero.applyPlayerMagic({ spellElement: 'fire', spellDamage: 200 });
+  const lcFireSpell = tallywife.applyPlayerMagic({ spellElement: 'fire', spellDamage: 200 });
   assert.equal(lcFireSpell.outcome, 'MAGIC_HIT_STUN');
   assert.equal(lcFireSpell.damageDealt, 400);
 
@@ -536,18 +536,18 @@ test('9. Cycle 20 RIG_C_DUAL Twin-Hit Timing & RIG_D_GIANT 3-Stage (CLUB -> PILL
   }
 
   // Live C1 twin-hit parry sequence on the Tallywife (`titan_21`, `parriesRequiredBase = 3`)
-  const kueroDual = new EnemyAIController('titan_21', { ngPlusCycle: 0, seed: 20 });
-  kueroDual.activeChain = ATTACK_CHAINS.C1;
-  kueroDual._beginStrikeWindup(0); // Hit 1 UL->DR (opposing parry UL = [-0.707, +0.707])
-  const p1 = kueroDual.resolvePlayerParry(DIR_VECTORS.UL, 0.12, { rng: () => 0.99 });
+  const tallywifeDual = new EnemyAIController('titan_21', { ngPlusCycle: 0, seed: 20 });
+  tallywifeDual.activeChain = ATTACK_CHAINS.C1;
+  tallywifeDual._beginStrikeWindup(0); // Hit 1 UL->DR (opposing parry UL = [-0.707, +0.707])
+  const p1 = tallywifeDual.resolvePlayerParry(DIR_VECTORS.UL, 0.12, { rng: () => 0.99 });
   assert.equal(p1.outcome, 'PARRY_CONTINUE');
-  assert.equal(kueroDual.strikeIndex, 1, 'Must advance immediately into Off-Hand Follow Slash Hit 2');
-  const p2 = kueroDual.resolvePlayerParry(DIR_VECTORS.UR, 0.12, { rng: () => 0.99 });
+  assert.equal(tallywifeDual.strikeIndex, 1, 'Must advance immediately into Off-Hand Follow Slash Hit 2');
+  const p2 = tallywifeDual.resolvePlayerParry(DIR_VECTORS.UR, 0.12, { rng: () => 0.99 });
   assert.equal(p2.outcome, 'PARRY_CONTINUE');
-  assert.equal(kueroDual.strikeIndex, 2);
-  const p3 = kueroDual.resolvePlayerParry(DIR_VECTORS.L, 0.12, { rng: () => 0.99 });
+  assert.equal(tallywifeDual.strikeIndex, 2);
+  const p3 = tallywifeDual.resolvePlayerParry(DIR_VECTORS.L, 0.12, { rng: () => 0.99 });
   assert.equal(p3.outcome, 'PARRY_BREAK');
-  assert.equal(kueroDual.state, AI_STATES.DIZZY_BREAK);
+  assert.equal(tallywifeDual.state, AI_STATES.DIZZY_BREAK);
 
   // 2. RIG_D_GIANT 3-Stage (`Stage 0 CLUB/AXE D1 -> Stage 1 PILLAR/TRUNK D2 -> Stage 2 UNARMED D3`) AI Tables & Disarm
   assert.equal(RIG_CLASSES.RIG_D_GIANT.disarmable, true);
@@ -602,10 +602,10 @@ test('9. Cycle 20 RIG_C_DUAL Twin-Hit Timing & RIG_D_GIANT 3-Stage (CLUB -> PILL
   }
 
   // Verify the Windlass (`titan_25`) permanently locks into Stage 1 Skeleton Pillar (`D2`, undisarmable)
-  const gortoel = new EnemyAIController('titan_25', { ngPlusCycle: 0, seed: 20 });
-  assert.equal(gortoel.currentWeaponId, 'prop_skeleton_pillar');
-  assert.deepEqual(gortoel.normalChains, ['D2']);
-  assert.equal(gortoel.activatePlayerSuper().giantDisarm, null);
+  const windlass = new EnemyAIController('titan_25', { ngPlusCycle: 0, seed: 20 });
+  assert.equal(windlass.currentWeaponId, 'prop_skeleton_pillar');
+  assert.deepEqual(windlass.normalChains, ['D2']);
+  assert.equal(windlass.activatePlayerSuper().giantDisarm, null);
 });
 
 test('10. Cycle 21 RIG_E_MECH (E1/E2 Chains, >=620ms Heavy Laser/Leap Floors, <50% HP Overdrive & Elemental Matrix)', () => {
@@ -647,45 +647,45 @@ test('10. Cycle 21 RIG_E_MECH (E1/E2 Chains, >=620ms Heavy Laser/Leap Floors, <5
   }
 
   // 3. Bellman (`titan_28`) `<50%` HP (`lowHpRageThreshold === 0.50`) Servo Overdrive Transition
-  const zeroMech = new EnemyAIController('titan_28', { ngPlusCycle: 0, ebb: 5, seed: 21 });
-  assert.equal(zeroMech.lowHpRageThreshold, 0.50);
-  assert.equal(zeroMech.isEnraged, false);
-  assert.equal(zeroMech.isMechOverdrive, false);
-  const baseSpeed = zeroMech.getEffectiveSpeedScalar();
+  const bellman = new EnemyAIController('titan_28', { ngPlusCycle: 0, ebb: 5, seed: 21 });
+  assert.equal(bellman.lowHpRageThreshold, 0.50);
+  assert.equal(bellman.isEnraged, false);
+  assert.equal(bellman.isMechOverdrive, false);
+  const baseSpeed = bellman.getEffectiveSpeedScalar();
 
   // At 51% HP (26,520 / 52,000), Bellman is NOT yet in Servo Overdrive
-  zeroMech.activatePlayerSuper();
-  zeroMech.applyPlayerAttack({ rawPhysDmg: Math.floor(zeroMech.maxHp * 0.49), isSuperSlash: true });
-  assert.equal(zeroMech.isEnraged, false);
-  assert.equal(zeroMech.isMechOverdrive, false);
+  bellman.activatePlayerSuper();
+  bellman.applyPlayerAttack({ rawPhysDmg: Math.floor(bellman.maxHp * 0.49), isSuperSlash: true });
+  assert.equal(bellman.isEnraged, false);
+  assert.equal(bellman.isMechOverdrive, false);
 
   // Dropping below 50% HP (< 26,000) activates `<50%` HP Servo Overdrive (`1.15x` speed + 75% `E2` overdrive chain selection)
-  zeroMech.applyPlayerAttack({ rawPhysDmg: 1200, isSuperSlash: true });
-  assert.ok(zeroMech.hp / zeroMech.maxHp <= 0.50);
-  assert.equal(zeroMech.isEnraged, true);
-  assert.equal(zeroMech.isMechOverdrive, true);
-  assert.ok(zeroMech.getEffectiveSpeedScalar() > baseSpeed);
-  assert.equal(zeroMech.activatePlayerSuper().giantDisarm, null, 'Bellman must never disarm');
+  bellman.applyPlayerAttack({ rawPhysDmg: 1200, isSuperSlash: true });
+  assert.ok(bellman.hp / bellman.maxHp <= 0.50);
+  assert.equal(bellman.isEnraged, true);
+  assert.equal(bellman.isMechOverdrive, true);
+  assert.ok(bellman.getEffectiveSpeedScalar() > baseSpeed);
+  assert.equal(bellman.activatePlayerSuper().giantDisarm, null, 'Bellman must never disarm');
 
   let e2Selected = 0;
   for (let i = 0; i < 40; i += 1) {
-    if (zeroMech.selectNextChain().id === 'E2') e2Selected += 1;
+    if (bellman.selectNextChain().id === 'E2') e2Selected += 1;
   }
   assert.ok(e2Selected >= 24, `Overdrive Bellman must favor E2 (>=60% observed, got ${e2Selected}/40)`);
 
   // 4. Elemental Weaknesses & Immunities across Bellman (`titan_28`) & Golems (`titan_26`, `titan_27`)
   // Bellman: Immune to Poison, Ice, Shock; 0.5x Resistant to Fire; 2.0x Vulnerable to Light & Dark!
   for (const immElem of ['Poison', 'Ice', 'Shock']) {
-    const mRes = zeroMech.applyPlayerMagic({ spellElement: immElem, spellDamage: 500 });
+    const mRes = bellman.applyPlayerMagic({ spellElement: immElem, spellDamage: 500 });
     assert.equal(mRes.outcome, 'MAGIC_IMMUNE', `Bellman must be immune to ${immElem} magic`);
-    const wRes = zeroMech.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: immElem, weaponElemDmg: 200, isSuperSlash: true });
+    const wRes = bellman.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: immElem, weaponElemDmg: 200, isSuperSlash: true });
     assert.equal(wRes.elementalDamage, 0, `Bellman must take 0 ${immElem} weapon damage`);
   }
-  const fireRes = zeroMech.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: 'Fire', weaponElemDmg: 200, isSuperSlash: true });
+  const fireRes = bellman.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: 'Fire', weaponElemDmg: 200, isSuperSlash: true });
   assert.equal(fireRes.elementalDamage, 100, 'Bellman must resist Fire by 0.5x');
 
   for (const vulnElem of ['Light', 'Dark']) {
-    const vAtk = zeroMech.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: vulnElem, weaponElemDmg: 200, isSuperSlash: true });
+    const vAtk = bellman.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: vulnElem, weaponElemDmg: 200, isSuperSlash: true });
     assert.equal(vAtk.elementalDamage, 400, `Bellman must take 2.0x ${vulnElem} weapon damage`);
   }
 

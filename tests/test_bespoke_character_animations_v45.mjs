@@ -532,26 +532,26 @@ test('5. v46 Expressive Physical Story-Acting Cutscene Clips (15 clips) exhibit 
   sampleAt(keeper, 'Cutscene_Impaled_Collapse', 2.50);
   assert.ok(getNodePos(keeper, rPel)[1] <= 0.36, 'Cutscene_Impaled_Collapse must slump down onto the flagstones');
 
-  const darkKnight = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_17.glb'));
-  sampleAt(darkKnight, 'Cutscene_Champion_Step_Down', 0.0);
-  const dkZ0 = getNodePos(darkKnight, darkKnight.nodeNameMap.get('pelvis'))[2];
-  sampleAt(darkKnight, 'Cutscene_Champion_Step_Down', 1.34);
-  const dkZ1 = getNodePos(darkKnight, darkKnight.nodeNameMap.get('pelvis'))[2];
+  const reeve = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_17.glb'));
+  sampleAt(reeve, 'Cutscene_Champion_Step_Down', 0.0);
+  const dkZ0 = getNodePos(reeve, reeve.nodeNameMap.get('pelvis'))[2];
+  sampleAt(reeve, 'Cutscene_Champion_Step_Down', 1.34);
+  const dkZ1 = getNodePos(reeve, reeve.nodeNameMap.get('pelvis'))[2];
   assert.ok(dkZ1 - dkZ0 >= 0.50, `Cutscene_Champion_Step_Down forward step (${(dkZ1 - dkZ0).toFixed(3)}m) < 0.50m`);
 
-  const gortoel = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_25.glb'));
-  const gHl = gortoel.nodeNameMap.get('hand_l');
-  const gHr = gortoel.nodeNameMap.get('hand_r');
-  sampleAt(gortoel, 'Cutscene_Break_Chains_Roar', 0.0);
-  const span0 = Math.abs(getNodePos(gortoel, gHl)[0] - getNodePos(gortoel, gHr)[0]);
-  sampleAt(gortoel, 'Cutscene_Break_Chains_Roar', 1.18);
-  const span1 = Math.abs(getNodePos(gortoel, gHl)[0] - getNodePos(gortoel, gHr)[0]);
+  const windlass = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_25.glb'));
+  const gHl = windlass.nodeNameMap.get('hand_l');
+  const gHr = windlass.nodeNameMap.get('hand_r');
+  sampleAt(windlass, 'Cutscene_Break_Chains_Roar', 0.0);
+  const span0 = Math.abs(getNodePos(windlass, gHl)[0] - getNodePos(windlass, gHr)[0]);
+  sampleAt(windlass, 'Cutscene_Break_Chains_Roar', 1.18);
+  const span1 = Math.abs(getNodePos(windlass, gHl)[0] - getNodePos(windlass, gHr)[0]);
   assert.ok(span1 - span0 >= 1.40, `the Windlass Cutscene_Break_Chains_Roar chain-snap wingspan delta (${(span1 - span0).toFixed(2)}m) < 1.40m`);
 
-  const archarin = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_08.glb'));
-  sampleAt(archarin, 'Cutscene_Pod_Awaken', 0.0);
-  const paZ0 = getNodePos(archarin, archarin.nodeNameMap.get('pelvis'))[2];
-  sampleAt(archarin, 'Cutscene_Pod_Awaken', 1.66);
-  const paZ1 = getNodePos(archarin, archarin.nodeNameMap.get('pelvis'))[2];
+  const cantor = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_08.glb'));
+  sampleAt(cantor, 'Cutscene_Pod_Awaken', 0.0);
+  const paZ0 = getNodePos(cantor, cantor.nodeNameMap.get('pelvis'))[2];
+  sampleAt(cantor, 'Cutscene_Pod_Awaken', 1.66);
+  const paZ1 = getNodePos(cantor, cantor.nodeNameMap.get('pelvis'))[2];
   assert.ok(paZ1 - paZ0 >= 0.42, `the Cantor Cutscene_Pod_Awaken step forward (${(paZ1 - paZ0).toFixed(3)}m) < 0.42m`);
 });

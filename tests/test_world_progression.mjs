@@ -41,8 +41,8 @@ import {
 
 import {
   CURRENT_SAVE_SCHEMA_VERSION,
-  DARK_MECH_ITEM_IDS,
-  DARK_MECH_LOADOUT,
+  DROWNED_BELLMAN_ITEM_IDS,
+  DROWNED_BELLMAN_LOADOUT,
   MAX_SAVE_SLOTS,
   SAVE_STORAGE_PREFIX,
   GLOBAL_SETTINGS_KEY,
@@ -66,7 +66,7 @@ import {
   completePrologueNormal,
   completeRebirthChamberVictory,
   computeNodeEncounterSpec,
-  continueCurrentCycleAfterArcharin,
+  continueCurrentCycleAfterCantor,
   handlePlayerDeath,
   openCastleChest,
   recordNodeVictory,
@@ -285,7 +285,7 @@ test('5. Secret Spring Tides (-1 to -10), Drowned Bellman unlock, and Restart at
   assert.equal(negRes.enteredSpringTide, true);
   assert.equal(slot.mode, 'SpringTide');
   assert.equal(slot.ebb, -1);
-  assert.deepEqual(slot.equipped, DARK_MECH_LOADOUT);
+  assert.deepEqual(slot.equipped, DROWNED_BELLMAN_LOADOUT);
   assert.equal(slot.maxHP, 3120);
   assert.ok(slot.unlockedAchievements.ach_sounding_taken);
 
@@ -298,7 +298,7 @@ test('5. Secret Spring Tides (-1 to -10), Drowned Bellman unlock, and Restart at
     handlePlayerDeath(slot);
   }
   assert.equal(slot.ebb, -10);
-  assert.equal(slot.darkMechUnlocked, true);
+  assert.equal(slot.drownedBellmanUnlocked, true);
   assert.ok(slot.unlockedAchievements.ach_below_the_waterline);
 
   // Give player earned gold & level, then "Restart at Ebb 1"
@@ -307,11 +307,11 @@ test('5. Secret Spring Tides (-1 to -10), Drowned Bellman unlock, and Restart at
   restartEbbOne(slot);
   assert.equal(slot.mode, 'OriginalGame');
   assert.equal(slot.ebb, 1);
-  assert.equal(slot.darkMechLoanActive, false);
+  assert.equal(slot.drownedBellmanLoanActive, false);
   assert.deepEqual(slot.equipped, STARTER_LOADOUT);
   assert.equal(slot.gold, 85000);
   assert.equal(slot.level, 18);
-  assert.equal(slot.darkMechUnlocked, true);
+  assert.equal(slot.drownedBellmanUnlocked, true);
 });
 
 test('6. Endings A & B, the Keeper scaling/immunity, and "Waste Not, Want Not" 100% run verification', () => {
@@ -476,20 +476,20 @@ test('7. Throat Tide Door, Throat vaults (Leviathan Drops), Zero-Heal the Cantor
 
   // Now NODE_18 (The Root) blast door is open!
   advanceToCastleNode(slot, 'NODE_18');
-  const zeroMechSpec = computeNodeEncounterSpec('NODE_18', slot, { phase: 1 });
-  assert.equal(zeroMechSpec.foeId, 'titan_28');
-  assert.equal(zeroMechSpec.level, 200);
-  assert.equal(zeroMechSpec.zeroHealTransition, true);
+  const bellmanSpec = computeNodeEncounterSpec('NODE_18', slot, { phase: 1 });
+  assert.equal(bellmanSpec.foeId, 'titan_28');
+  assert.equal(bellmanSpec.level, 200);
+  assert.equal(bellmanSpec.zeroHealTransition, true);
 
-  const archarinSpec = computeNodeEncounterSpec('NODE_18', slot, {
+  const cantorSpec = computeNodeEncounterSpec('NODE_18', slot, {
     phase: 2,
     playerMaxHP: 15600,
     playerBaseSlashDmg: 1000
   });
-  assert.equal(archarinSpec.foeId, 'titan_08');
-  assert.equal(archarinSpec.maxHP, 15600, 'the Cantor must mirror 100% of Player MaxHP');
-  assert.equal(archarinSpec.slashDamage, 1150, 'the Cantor deals 1.15x Player BaseSlashDmg');
-  assert.equal(archarinSpec.zeroHealTransition, true);
+  assert.equal(cantorSpec.foeId, 'titan_08');
+  assert.equal(cantorSpec.maxHP, 15600, 'the Cantor must mirror 100% of Player MaxHP');
+  assert.equal(cantorSpec.slashDamage, 1150, 'the Cantor deals 1.15x Player BaseSlashDmg');
+  assert.equal(cantorSpec.zeroHealTransition, true);
 
   const endC = completeRebirthChamberVictory(slot);
   assert.equal(endC.endingCode, 'ENDING_ROOT');
@@ -511,7 +511,7 @@ test('7. Throat Tide Door, Throat vaults (Leviathan Drops), Zero-Heal the Cantor
   assert.equal(computeNodeEncounterSpec('NODE_17', slot).level, 250, 'the Briner scales +100 per NG+');
 
   // Completing an NG+ Ebb awards "New Mastery"
-  continueCurrentCycleAfterArcharin(slot);
+  continueCurrentCycleAfterCantor(slot);
   assert.ok(slot.unlockedAchievements.ach_hand_of_every_trade);
 });
 
@@ -2489,7 +2489,7 @@ test('16. Cycle 15 Stack Exploration Pickups, Wooden vs Ornate Skeleton-Key Ches
   assert.match(rebirthStillLocked.lockHint || '', /Tallywife.*Windlass.*Briner/i);
 
   // Clear all 3 Throat vaults -> `NODE_18` (*The Root*) unlocks cleanly!
-  bl1Slot.soulCellsCleared = { kuero: true, gortoel: true, ealoseum: true };
+  bl1Slot.soulCellsCleared = { tallywife: true, windlass: true, briner: true };
   const rebirthUnlocked = ctrl.getBranches('NODE_14A').find((b) => b.targetNodeId === 'NODE_18');
   assert.equal(rebirthUnlocked.iconCategory, 'BOSS');
   assert.equal(rebirthUnlocked.destinationTitle, 'The Root');
@@ -2498,7 +2498,7 @@ test('16. Cycle 15 Stack Exploration Pickups, Wooden vs Ornate Skeleton-Key Ches
 });
 
 test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan Progression Matrix (Starter, Store, Chests, the Keeper wpn_43, Throat vault Leviathan, BL -10 Drowned Bellman, NG+ & NG+^2 Shard)', async () => {
-  const { ALL_ITEMS, DARK_MECH_LOADOUT_IDS, isItemUnlockedInStore } = await import(
+  const { ALL_ITEMS, DROWNED_BELLMAN_LOADOUT_IDS, isItemUnlockedInStore } = await import(
     '../public/js/data/items_db.js'
   );
   const { buyStoreItem } = await import('../public/js/game/progression_xp.js');
@@ -2566,18 +2566,18 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
   // Stage A: Prologue Death (`0` counter-hits) -> Spring Tide `-1` (Drowned Bellman loanout) -> Ebb `-10` permanent unlock!
   triggerSpringTideFromPrologue(slot, { counterHitsLanded: 0 });
   assert.equal(slot.ebb, -1);
-  assert.equal(slot.equipped.armor, DARK_MECH_LOADOUT_IDS.armor); // `arm_09` (`siris_arm_09.glb`)
-  assert.equal(slot.equipped.helmet, DARK_MECH_LOADOUT_IDS.helmet); // `hlm_31`
-  assert.equal(slot.equipped.weapon, DARK_MECH_LOADOUT_IDS.weapon); // `wpn_54`
-  assert.equal(slot.equipped.shield, DARK_MECH_LOADOUT_IDS.shield); // `shd_29`
-  assert.equal(slot.equipped.ring, DARK_MECH_LOADOUT_IDS.ring); // `rng_23`
+  assert.equal(slot.equipped.armor, DROWNED_BELLMAN_LOADOUT_IDS.armor); // `arm_09` (`siris_arm_09.glb`)
+  assert.equal(slot.equipped.helmet, DROWNED_BELLMAN_LOADOUT_IDS.helmet); // `hlm_31`
+  assert.equal(slot.equipped.weapon, DROWNED_BELLMAN_LOADOUT_IDS.weapon); // `wpn_54`
+  assert.equal(slot.equipped.shield, DROWNED_BELLMAN_LOADOUT_IDS.shield); // `shd_29`
+  assert.equal(slot.equipped.ring, DROWNED_BELLMAN_LOADOUT_IDS.ring); // `rng_23`
 
   while (slot.ebb > -10) {
     handlePlayerDeath(slot);
   }
   assert.equal(slot.ebb, -10);
   assert.equal(slot.reachedSpringTide10, true);
-  for (const dmId of Object.values(DARK_MECH_LOADOUT_IDS)) {
+  for (const dmId of Object.values(DROWNED_BELLMAN_LOADOUT_IDS)) {
     assert.equal(isItemUnlockedInStore(dmId, slot), true, `Drowned Bellman item ${dmId} must unlock permanently at BL -10`);
   }
 
@@ -2712,7 +2712,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   triggerSpringTideFromPrologue(slot, { counterHitsLanded: 0 });
   assert.equal(slot.ebb, -1);
   assert.ok(slot.unlockedAchievements.ach_sounding_taken, '1/15 Howd You Do That?');
-  assert.equal(slot.darkMechLoanActive, true);
+  assert.equal(slot.drownedBellmanLoanActive, true);
 
   // Fall across Spring Tides -1 -> -10, experiencing both Mid-Castle Death (SCENE_03) & Throne Death (SCENE_04C)!
   while (slot.ebb > -10) {
@@ -2723,7 +2723,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
     await playAndVerifyCutscene(dRes.deathCutscene);
   }
   assert.equal(slot.ebb, -10);
-  assert.equal(slot.darkMechUnlocked, true);
+  assert.equal(slot.drownedBellmanUnlocked, true);
   assert.ok(slot.unlockedAchievements.ach_below_the_waterline, '2/15 Delved Too Deeply');
   slot = checkpointSaveRoundTrip(slot, 'Checkpoint 1: Post-Ebb -10');
 
@@ -2733,7 +2733,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   completePrologueNormal(slot, { seed: 77 });
   await playAndVerifyCutscene('SCENE_02_FIRST_EBB');
   assert.equal(slot.ebb, 1);
-  assert.equal(slot.darkMechUnlocked, true, 'Drowned Bellman permanent Store unlock must survive Restart BL 1');
+  assert.equal(slot.drownedBellmanUnlocked, true, 'Drowned Bellman permanent Store unlock must survive Restart BL 1');
   assert.ok(slot.unlockedAchievements.ach_first_ebb, '3/15 Training Day');
 
   /* ========================================================================
@@ -2846,10 +2846,10 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   // Enter `NODE_18` Root: Bellman (`SCENE_08A`) -> Zero-Heal the Cantor (`SCENE_08B`) -> True Awakening (`SCENE_08C`)!
   ctrl.navigateTo('NODE_18');
   await playAndVerifyCutscene('SCENE_08A_BELLMAN');
-  const bruisedPostZeroMechHP = Math.floor(slot.maxHP * 0.74);
-  slot.currentHP = bruisedPostZeroMechHP;
+  const bruisedPostBellmanHP = Math.floor(slot.maxHP * 0.74);
+  slot.currentHP = bruisedPostBellmanHP;
   await playAndVerifyCutscene('SCENE_08B_THE_ROOT');
-  assert.equal(slot.currentHP, bruisedPostZeroMechHP, 'Bellman -> the Cantor transition must enforce zero auto-heal');
+  assert.equal(slot.currentHP, bruisedPostBellmanHP, 'Bellman -> the Cantor transition must enforce zero auto-heal');
 
   const endCRes = completeRebirthChamberVictory(slot);
   await playAndVerifyCutscene(endCRes.cutscene);
@@ -3403,8 +3403,8 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
     s.currentRun.visitedNodes = ['NODE_01', 'NODE_02', 'NODE_03A', 'NODE_04'];
     s.currentRun.openedChests = ['chest_01', 'chest_03'];
     s.obeliskUnlocked = true;
-    s.soulCellsCleared = { kuero: true, gortoel: true, ealoseum: false };
-    s.dragoorDropsClaimed = { kuero: true, gortoel: true, ealoseum: false };
+    s.soulCellsCleared = { tallywife: true, windlass: true, briner: false };
+    s.dragoorDropsClaimed = { tallywife: true, windlass: true, briner: false };
     const tot = computePlayerTotals(s);
     s.maxHP = tot.maxHP;
     s.currentHP = tot.maxHP;
@@ -3430,7 +3430,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   assert.equal(sDeath.itemProgress.wpn_14.xp, 650);
   assert.deepEqual(sDeath.currentRun.openedChests, [], 'The Flood return must reset currentRun.openedChests for new run');
   assert.equal(sDeath.obeliskUnlocked, true, 'Tide Door unlock persists across Ebbs within same NG+ cycle');
-  assert.deepEqual(sDeath.soulCellsCleared, { kuero: true, gortoel: true, ealoseum: false });
+  assert.deepEqual(sDeath.soulCellsCleared, { tallywife: true, windlass: true, briner: false });
 
   // 2) Ending: Tend (`resolveKeeperMidFightChoice('CHOICE_TEND_LIGHT')`)
   const sEndA = structuredClone(baseSnap);
@@ -3463,11 +3463,11 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   assert.deepEqual([...sEndB.ownedItems].sort(), baseOwnedSorted);
   assert.deepEqual(sEndB.currentRun.openedChests, []);
 
-  // 4a) Ending: The Root True Awakening -> Continue Current Cycle (`continueCurrentCycleAfterArcharin`)
+  // 4a) Ending: The Root True Awakening -> Continue Current Cycle (`continueCurrentCycleAfterCantor`)
   const sEndCCont = structuredClone(baseSnap);
   sEndCCont.currentNodeId = 'NODE_18';
   completeRebirthChamberVictory(sEndCCont);
-  continueCurrentCycleAfterArcharin(sEndCCont);
+  continueCurrentCycleAfterCantor(sEndCCont);
   assert.equal(sEndCCont.ebb, 7);
   assert.equal(sEndCCont.ngPlusCycle, 0);
   assert.equal(sEndCCont.newGamePlusEligible, true);
@@ -3475,7 +3475,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   assert.equal(totalSkillPointBudget(sEndCCont), baseSPBudget);
   assert.equal(sEndCCont.gold, 642_500, 'Continuing current cycle after the Cantor preserves all gold');
   assert.deepEqual([...sEndCCont.ownedItems].sort(), baseOwnedSorted, 'Continuing current cycle preserves all gear');
-  assert.deepEqual(sEndCCont.soulCellsCleared, { kuero: true, gortoel: true, ealoseum: false });
+  assert.deepEqual(sEndCCont.soulCellsCleared, { tallywife: true, windlass: true, briner: false });
   assert.deepEqual(sEndCCont.currentRun.openedChests, []);
 
   // 4b) Ending: The Root True Awakening -> Start NewGame+ (`startNewGamePlus`)
@@ -3496,8 +3496,8 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   assert.equal(sEndCNG.itemProgress.wpn_01.xp, 0, 'Active item XP resets to 0 for Item^2 re-mastery');
   assert.equal(isItemMasteredInCycle(sEndCNG, 'wpn_01'), false);
   assert.equal(sEndCNG.obeliskUnlocked, false, 'NewGame+ re-seals Throat Tide Door');
-  assert.deepEqual(sEndCNG.soulCellsCleared, { kuero: false, gortoel: false, ealoseum: false });
-  assert.deepEqual(sEndCNG.dragoorDropsClaimed, { kuero: false, gortoel: false, ealoseum: false });
+  assert.deepEqual(sEndCNG.soulCellsCleared, { tallywife: false, windlass: false, briner: false });
+  assert.deepEqual(sEndCNG.dragoorDropsClaimed, { tallywife: false, windlass: false, briner: false });
   assert.deepEqual(sEndCNG.currentRun.openedChests, []);
 
   // 5) Spring Tides `-1..-10` -> `Restart at Ebb 1` (Early-Exit Smuggle Guard vs BL -10 Permanent Unlock)
@@ -3507,7 +3507,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
     selectedRestartCastle: true,
   });
   assert.equal(negSlot.ebb, -1);
-  assert.equal(negSlot.darkMechLoanActive, true);
+  assert.equal(negSlot.drownedBellmanLoanActive, true);
   assert.equal(negSlot.equipped.weapon, 'wpn_54');
 
   // Descend only to BL -5 (< 10 depth) & call `restartEbbOne` -> must strip loaned Drowned Bellman without unlocking in Store!
@@ -3515,11 +3515,11 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
     handlePlayerDeath(negSlot);
   }
   assert.equal(negSlot.ebb, -5);
-  assert.equal(negSlot.darkMechUnlocked, false);
+  assert.equal(negSlot.drownedBellmanUnlocked, false);
   const earlyExitCopy = structuredClone(negSlot);
   restartEbbOne(earlyExitCopy);
   assert.equal(earlyExitCopy.ebb, 1);
-  assert.equal(earlyExitCopy.darkMechLoanActive, false);
+  assert.equal(earlyExitCopy.drownedBellmanLoanActive, false);
   assert.deepEqual(earlyExitCopy.equipped, STARTER_LOADOUT, 'Leaving Negative BL before -10 must strip loaned Drowned Bellman gear');
   assert.equal(isItemUnlockedInStore('wpn_54', earlyExitCopy), false);
 
@@ -3528,11 +3528,11 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
     handlePlayerDeath(negSlot);
   }
   assert.equal(negSlot.ebb, -10);
-  assert.equal(negSlot.darkMechUnlocked, true);
+  assert.equal(negSlot.drownedBellmanUnlocked, true);
   restartEbbOne(negSlot);
   assert.equal(negSlot.ebb, 1);
-  assert.equal(negSlot.darkMechUnlocked, true);
-  for (const dmId of DARK_MECH_ITEM_IDS) {
+  assert.equal(negSlot.drownedBellmanUnlocked, true);
+  for (const dmId of DROWNED_BELLMAN_ITEM_IDS) {
     assert.equal(isItemUnlockedInStore(dmId, negSlot), true, `${dmId} must remain unlocked in Store after BL -10 -> BL 1`);
   }
 
@@ -3555,7 +3555,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   completePrologueNormal(dynSlot);
   // Unlock the Keeper Store + BL -10 Drowned Bellman in NG+0 so Store tier deltas isolate NG+1 vs NG+2+ unlocks cleanly
   completeKeeperVictory(dynSlot);
-  dynSlot.darkMechUnlocked = true;
+  dynSlot.drownedBellmanUnlocked = true;
   dynSlot.reachedSpringTide10 = true;
   dynSlot.unlockFlags.reachedSpringTide10 = true;
 
@@ -3608,10 +3608,10 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
     }
     dynSlot.currentNodeId = 'NODE_14A';
     activateObeliskInDungeon(dynSlot);
-    const kueroKill1 = recordNodeVictory(dynSlot, 'NODE_15');
-    assert.equal(kueroKill1.droppedItemId, 'rng_17', `NG+${cycle} first the Tallywife kill must drop rng_17`);
-    const kueroKill2Dup = recordNodeVictory(dynSlot, 'NODE_15');
-    assert.equal(kueroKill2Dup.droppedItemId, null, `NG+${cycle} repeat the Tallywife kill in same cycle must NOT duplicate Leviathan drop`);
+    const tallywifeKill1 = recordNodeVictory(dynSlot, 'NODE_15');
+    assert.equal(tallywifeKill1.droppedItemId, 'rng_17', `NG+${cycle} first the Tallywife kill must drop rng_17`);
+    const tallywifeKill2Dup = recordNodeVictory(dynSlot, 'NODE_15');
+    assert.equal(tallywifeKill2Dup.droppedItemId, null, `NG+${cycle} repeat the Tallywife kill in same cycle must NOT duplicate Leviathan drop`);
     recordNodeVictory(dynSlot, 'NODE_16');
     recordNodeVictory(dynSlot, 'NODE_17');
 

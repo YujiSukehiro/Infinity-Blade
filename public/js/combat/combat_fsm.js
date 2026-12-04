@@ -980,7 +980,7 @@ export function resolveBossEnrageAuraState(foe = {}, fsmState = null) {
     });
   }
 
-  if ((foeId === 'titan_08' || foe.isArcharin) && hpRatio < 0.50) {
+  if ((foeId === 'titan_08' || foe.isCantor) && hpRatio < 0.50) {
     const t = (0.50 - hpRatio) / 0.50;
     return Object.freeze({
       intensity: +Math.min(1.0, Math.max(0.68, 0.68 + 0.32 * t)).toFixed(4),
@@ -2088,11 +2088,11 @@ export class CombatFSM {
     };
 
     // the Cantor mirror-stat support (`04` Sec 6.6)
-    const isArcharin = Boolean(foeSpec.isArcharin || foeSpec.id === 'titan_08');
-    const foeMaxHP = isArcharin
+    const isCantor = Boolean(foeSpec.isCantor || foeSpec.id === 'titan_08');
+    const foeMaxHP = isCantor
       ? Math.max(12000, this.player.maxHP)
       : foeSpec.maxHP ?? 360;
-    const foeSlashDmg = isArcharin
+    const foeSlashDmg = isCantor
       ? Math.max(950, Math.round(1.15 * this.player.attackStat))
       : foeSpec.slashDamage ?? 35;
 
@@ -2105,7 +2105,7 @@ export class CombatFSM {
       hp: foeSpec.currentHP ?? foeMaxHP,
       slashDamage: foeSlashDmg,
       elementalType: foeSpec.elementalType ? String(foeSpec.elementalType).toLowerCase() : null,
-      elementalDamage: foeSpec.elementalDamage ?? (isArcharin ? Math.round(foeSlashDmg * 0.45) : 0),
+      elementalDamage: foeSpec.elementalDamage ?? (isCantor ? Math.round(foeSlashDmg * 0.45) : 0),
       innateElement: foeSpec.innateElement ? String(foeSpec.innateElement).toLowerCase() : null,
       immunities: foeSpec.immunities ?? [],
       resistances: foeSpec.resistances ?? [],
@@ -2379,7 +2379,7 @@ export class CombatFSM {
     this.microSlowMoTimerSec = 0;
     this.worldTimeScale = 1.0;
     this._clearDodge('PROLOGUE_ENRAGE');
-    this._emit('PROLOGUE_DARK_KNIGHT_ENRAGE', {
+    this._emit('PROLOGUE_REEVE_ENRAGE', {
       foeId: this.foe.id,
       foeHP: this.foe.hp,
       banner: 'THE REEVE IS ROUSED — UNSTOPPABLE FURY!',

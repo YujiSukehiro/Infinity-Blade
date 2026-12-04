@@ -35,10 +35,10 @@ test("1. Next-Gen v44 pipeline metadata, 9 curated actor voice directories, and 
     "father",
     "keeper",
     "worker",
-    "ealoseum",
-    "kuero",
-    "gortoel",
-    "zero_mech",
+    "briner",
+    "tallywife",
+    "windlass",
+    "bellman",
     "foe",
   ];
   for (const dirName of requiredRoleDirs) {

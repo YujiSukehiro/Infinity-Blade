@@ -345,14 +345,14 @@ export const BESPOKE_FOE_PROFILES = Object.freeze({
   titan_18: mkProf('SOVEREIGN_DUELIST', 'deathless_imperial_command', -3.0, -21, 1.04, 0.035, 'Foe_Unblockable_Sky_Cleave'),
   titan_19: mkProf('PREDATORY_STALKER', 'acrobatic_jester_cocked', 14.5, -36, 1.22, 0.142, 'Jester_Owl_Spin_Flip'),
   titan_20: mkProf('PREDATORY_STALKER', 'reptilian_coiled_raptor', 17.5, -31, 1.26, 0.155, 'Dual_Cross_Scissor'),
-  titan_21: mkProf('SILENT_BLADEMASTER', 'kuero_iaijutsu_coil', 3.5, -35, 1.14, 0.092, 'Dual_Cross_Scissor'),
+  titan_21: mkProf('SILENT_BLADEMASTER', 'tallywife_iaijutsu_coil', 3.5, -35, 1.14, 0.092, 'Dual_Cross_Scissor'),
   titan_22: mkProf('PRIMAL_MONSTER', 'feral_troll_ape_hunch', 18.5, -12, 1.34, 0.145, 'Giant_Overhead_Smash', false),
   titan_23: mkProf('PRIMAL_MONSTER', 'colossal_butcher_slouch', 15.5, -14, 1.30, 0.128, 'Giant_Pillar_Sweep', false),
   titan_24: mkProf('HULKING_BRUTE_JAILER', 'chained_jailer_drag', 11.5, -15, 1.28, 0.112, 'Giant_Overhead_Smash', false),
-  titan_25: mkProf('PRIMAL_MONSTER', 'gortoel_abyssal_behemoth', 19.5, -11, 1.36, 0.152, 'Giant_Overhead_Smash', false),
+  titan_25: mkProf('PRIMAL_MONSTER', 'windlass_abyssal_behemoth', 19.5, -11, 1.36, 0.152, 'Giant_Overhead_Smash', false),
   titan_26: mkProf('MONOLITHIC_CONSTRUCT', 'iron_monolith_sentinel', 4.5, -10, 1.28, 0.058, 'Mech_Jet_Leap_Slam', false),
   titan_27: mkProf('MONOLITHIC_CONSTRUCT', 'gilded_colossus_anvil', 3.2, -9, 1.30, 0.052, 'Mech_Jet_Leap_Slam', false),
-  titan_28: mkProf('CYBERNETIC_MECHA', 'zeromech_servo_turret', 2.0, -8, 1.26, 0.048, 'Bellman_Hydraulic_Slam', false),
+  titan_28: mkProf('CYBERNETIC_MECHA', 'bellman_servo_turret', 2.0, -8, 1.26, 0.048, 'Bellman_Hydraulic_Slam', false),
 });
 
 /**
@@ -753,7 +753,7 @@ export const FOES_DB = Object.freeze([
       minMirrorHp: 12000,
       minMirrorSlashDmg: 950,
       guaranteedDropItemId: null,
-      voiceProfile: 'archarin_mocking_pangean',
+      voiceProfile: 'cantor_mocking_pangean',
     },
   },
 
@@ -1188,7 +1188,7 @@ export const FOES_DB = Object.freeze([
       parriesRequiredBase: 3,
       disarmable: false,
       guaranteedDropItemId: null,
-      voiceProfile: 'dark_knight_hollow_bass',
+      voiceProfile: 'reeve_hollow_bass',
     },
   },
   {
@@ -1241,7 +1241,7 @@ export const FOES_DB = Object.freeze([
       baseBossHp: 42000,
       ngPlusLevelStep: 100,
       guaranteedDropItemId: 'wpn_44',
-      voiceProfile: 'ealoseum_booming_pangean',
+      voiceProfile: 'briner_booming_pangean',
     },
   },
 
@@ -1390,7 +1390,7 @@ export const FOES_DB = Object.freeze([
       baseBossHp: 7200,
       ngPlusLevelStep: 100,
       guaranteedDropItemId: 'rng_17',
-      voiceProfile: 'kuero_whisper_pangean',
+      voiceProfile: 'tallywife_whisper_pangean',
     },
   },
 
@@ -1598,7 +1598,7 @@ export const FOES_DB = Object.freeze([
       baseBossHp: 24500,
       ngPlusLevelStep: 100,
       guaranteedDropItemId: 'shd_25',
-      voiceProfile: 'gortoel_earthshaking_roar',
+      voiceProfile: 'windlass_earthshaking_roar',
     },
   },
 
@@ -1764,7 +1764,7 @@ export const FOES_DB = Object.freeze([
       zeroPostFightHealIntoId: 'titan_08',
       guaranteedDropItemId: null,
       unlocksStoreItemIds: ['wpn_51', 'wpn_53', 'shd_28', 'hlm_30', 'arm_08', 'rng_21', 'rng_22'],
-      voiceProfile: 'zero_mech_synthesized_pa',
+      voiceProfile: 'bellman_synthesized_pa',
     },
   },
 ].map((t) => Object.freeze({

@@ -55,10 +55,10 @@
       "targetF0Hz": 103.189
     },
     "BRINER_VOICE": {
-      "dropInFolder": "assets_src/voices/ealoseum/",
+      "dropInFolder": "assets_src/voices/briner/",
       "referenceSources": [
         {
-          "label": "user:ealoseum/actor_ref_gandalf.wav",
+          "label": "user:briner/actor_ref_gandalf.wav",
           "offsetSec": 20.0,
           "weight": 1.0,
           "f0MedianHz": 108.504,
@@ -68,10 +68,10 @@
       "targetF0Hz": 101.077
     },
     "TALLYWIFE_VOICE": {
-      "dropInFolder": "assets_src/voices/kuero/",
+      "dropInFolder": "assets_src/voices/tallywife/",
       "referenceSources": [
         {
-          "label": "user:kuero/actor_ref_attenborough.wav",
+          "label": "user:tallywife/actor_ref_attenborough.wav",
           "offsetSec": 0.0,
           "weight": 1.0,
           "f0MedianHz": 190.357,
@@ -81,10 +81,10 @@
       "targetF0Hz": 154.196
     },
     "WINDLASS_VOICE": {
-      "dropInFolder": "assets_src/voices/gortoel/",
+      "dropInFolder": "assets_src/voices/windlass/",
       "referenceSources": [
         {
-          "label": "user:gortoel/actor_ref_john_butler.wav",
+          "label": "user:windlass/actor_ref_john_butler.wav",
           "offsetSec": 0.0,
           "weight": 1.0,
           "f0MedianHz": 139.017,
@@ -94,10 +94,10 @@
       "targetF0Hz": 114.259
     },
     "BELLMAN_VOICE": {
-      "dropInFolder": "assets_src/voices/zero_mech/",
+      "dropInFolder": "assets_src/voices/bellman/",
       "referenceSources": [
         {
-          "label": "user:zero_mech/actor_ref_blaidd.wav",
+          "label": "user:bellman/actor_ref_blaidd.wav",
           "offsetSec": 0.0,
           "weight": 1.0,
           "f0MedianHz": 114.496,

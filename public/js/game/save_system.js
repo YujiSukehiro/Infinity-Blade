@@ -59,7 +59,7 @@ export const PROLOGUE_LOADOUT = Object.freeze({
 /**
  * Secret Spring Tides (-1 to -10) Loaned Drowned Bellman Set
  */
-export const DARK_MECH_LOADOUT = Object.freeze({
+export const DROWNED_BELLMAN_LOADOUT = Object.freeze({
   weapon: 'wpn_54', // Drowned Clapper
   shield: 'shd_29', // Drowned Porthole
   helmet: 'hlm_31', // Drowned Dome
@@ -67,7 +67,7 @@ export const DARK_MECH_LOADOUT = Object.freeze({
   ring: 'rng_23',   // Drowned Hitch
 });
 
-export const DARK_MECH_ITEM_IDS = Object.freeze(Object.values(DARK_MECH_LOADOUT));
+export const DROWNED_BELLMAN_ITEM_IDS = Object.freeze(Object.values(DROWNED_BELLMAN_LOADOUT));
 
 export const VALID_COLORBLIND_MODES = Object.freeze([
   'NONE',
@@ -157,10 +157,10 @@ export const LEGACY_IDENTITY_TOKENS = Object.freeze([
 ]);
 export const CURRENT_IDENTITY_TOKENS = Object.freeze([
   'ebb', 'springTideDepth', 'completedEbbsCount', 'ngPlusEbbsCompleted',
-  'ebbIndex', 'defeatedKeeper', 'defeatedZeroMech', 'reachedSpringTide10', 'tendedLight',
+  'ebbIndex', 'defeatedKeeper', 'defeatedBellman', 'reachedSpringTide10', 'tendedLight',
   'keeperKills', 'keeperKillsTotal', 'infinityBladeStoreUnlocked', 'obeliskUnlocked', 'soulCellsCleared',
-  'kuero', 'gortoel', 'ealoseum', 'dragoorDropsClaimed', 'darkMechUnlocked', 'darkMechLoanActive',
-  'darkMechLoadout', 'lensChoiceSeenThisRun', 'slainKuero', 'slainGortoel', 'slainEaloseum',
+  'tallywife', 'windlass', 'briner', 'dragoorDropsClaimed', 'drownedBellmanUnlocked', 'drownedBellmanLoanActive',
+  'drownedBellmanLoadout', 'lensChoiceSeenThisRun', 'slainTallywife', 'slainWindlass', 'slainBriner',
   'loanedSpringTideSet', 'enteredSpringTide', 'foeWins', 'selectedFoeId',
   'selectedFoeTier', 'unlockedFoeIds', 'foesSlain', 'foeGold', 'foeId', 'SpringTide',
   'ENDING_TEND', 'ENDING_BREAK', 'ENDING_ROOT', 'ENDING_TEND_CROWN_LIFTED', 'ENDING_BREAK_LENS_BROKEN',
@@ -425,7 +425,7 @@ export function createFreshSaveSlot(slotIndex = 0, slotLabel = null) {
 
     // Boss & Throat Unlock State (synced with both progression_xp.js unlockFlags and items_db.js top-level flags)
     defeatedKeeper: false,
-    defeatedZeroMech: false,
+    defeatedBellman: false,
     reachedSpringTide10: false,
     tendedLight: false,
     keeperKills: 0,      // Kills in current OG/NG+ cycle (drives the Keeper Lv = 50 + 50*K + 50*C)
@@ -433,17 +433,17 @@ export function createFreshSaveSlot(slotIndex = 0, slotLabel = null) {
     infinityBladeStoreUnlocked: false,
     obeliskUnlocked: false,
     soulCellsCleared: {
-      kuero: false,
-      gortoel: false,
-      ealoseum: false,
+      tallywife: false,
+      windlass: false,
+      briner: false,
     },
     dragoorDropsClaimed: {
-      kuero: false,
-      gortoel: false,
-      ealoseum: false,
+      tallywife: false,
+      windlass: false,
+      briner: false,
     },
-    darkMechUnlocked: false,
-    darkMechLoanActive: false,
+    drownedBellmanUnlocked: false,
+    drownedBellmanLoanActive: false,
 
     // Character Stats & Economy (Synced 1:1 with progression_xp.js)
     characterXP: 0,
@@ -513,11 +513,11 @@ export function migrateSaveSlotSchema(rawCandidate, slotIndex = 0) {
     if (!isPlainObject(migrated.unlockFlags)) {
       migrated.unlockFlags = {
         defeatedKeeper: Boolean(migrated.defeatedKeeper),
-        defeatedZeroMech: Boolean(migrated.defeatedZeroMech),
+        defeatedBellman: Boolean(migrated.defeatedBellman),
         reachedSpringTide10: Boolean(migrated.reachedSpringTide10),
-        slainKuero: Boolean(migrated.soulCellsCleared?.kuero),
-        slainGortoel: Boolean(migrated.soulCellsCleared?.gortoel),
-        slainEaloseum: Boolean(migrated.soulCellsCleared?.ealoseum),
+        slainTallywife: Boolean(migrated.soulCellsCleared?.tallywife),
+        slainWindlass: Boolean(migrated.soulCellsCleared?.windlass),
+        slainBriner: Boolean(migrated.soulCellsCleared?.briner),
       };
     }
     migrated.schemaVersion = CURRENT_SAVE_SCHEMA_VERSION;
@@ -689,8 +689,8 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
   const fallbackLoadout =
     !out.prologueCompleted && out.mode === 'Prologue'
       ? PROLOGUE_LOADOUT
-      : out.darkMechLoanActive
-        ? DARK_MECH_LOADOUT
+      : out.drownedBellmanLoanActive
+        ? DROWNED_BELLMAN_LOADOUT
         : STARTER_LOADOUT;
 
   const rawEq = isPlainObject(migrated.equipped) ? migrated.equipped : {};
@@ -785,35 +785,35 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
 
   const rawCells = isPlainObject(migrated.soulCellsCleared) ? migrated.soulCellsCleared : {};
   out.soulCellsCleared = {
-    kuero: Boolean(rawCells.kuero),
-    gortoel: Boolean(rawCells.gortoel),
-    ealoseum: Boolean(rawCells.ealoseum),
+    tallywife: Boolean(rawCells.tallywife),
+    windlass: Boolean(rawCells.windlass),
+    briner: Boolean(rawCells.briner),
   };
 
   const rawDrops = isPlainObject(migrated.dragoorDropsClaimed) ? migrated.dragoorDropsClaimed : {};
   out.dragoorDropsClaimed = {
-    kuero: Boolean(rawDrops.kuero),
-    gortoel: Boolean(rawDrops.gortoel),
-    ealoseum: Boolean(rawDrops.ealoseum),
+    tallywife: Boolean(rawDrops.tallywife),
+    windlass: Boolean(rawDrops.windlass),
+    briner: Boolean(rawDrops.briner),
   };
 
   const rawUF = isPlainObject(migrated.unlockFlags) ? migrated.unlockFlags : {};
   out.defeatedKeeper = Boolean(migrated.defeatedKeeper || rawUF.defeatedKeeper || out.keeperKillsTotal > 0);
   out.infinityBladeStoreUnlocked = Boolean(migrated.infinityBladeStoreUnlocked || out.defeatedKeeper);
-  out.defeatedZeroMech = Boolean(migrated.defeatedZeroMech || rawUF.defeatedZeroMech);
-  out.newGamePlusEligible = Boolean(migrated.newGamePlusEligible || out.defeatedZeroMech);
+  out.defeatedBellman = Boolean(migrated.defeatedBellman || rawUF.defeatedBellman);
+  out.newGamePlusEligible = Boolean(migrated.newGamePlusEligible || out.defeatedBellman);
   out.reachedSpringTide10 = Boolean(migrated.reachedSpringTide10 || rawUF.reachedSpringTide10);
-  out.darkMechUnlocked = Boolean(migrated.darkMechUnlocked || out.reachedSpringTide10);
+  out.drownedBellmanUnlocked = Boolean(migrated.drownedBellmanUnlocked || out.reachedSpringTide10);
   out.obeliskUnlocked = Boolean(migrated.obeliskUnlocked);
   out.tendedLight = Boolean(migrated.tendedLight);
 
   out.unlockFlags = {
     defeatedKeeper: out.defeatedKeeper,
-    defeatedZeroMech: out.defeatedZeroMech,
+    defeatedBellman: out.defeatedBellman,
     reachedSpringTide10: out.reachedSpringTide10,
-    slainKuero: Boolean(rawUF.slainKuero || out.soulCellsCleared.kuero),
-    slainGortoel: Boolean(rawUF.slainGortoel || out.soulCellsCleared.gortoel),
-    slainEaloseum: Boolean(rawUF.slainEaloseum || out.soulCellsCleared.ealoseum),
+    slainTallywife: Boolean(rawUF.slainTallywife || out.soulCellsCleared.tallywife),
+    slainWindlass: Boolean(rawUF.slainWindlass || out.soulCellsCleared.windlass),
+    slainBriner: Boolean(rawUF.slainBriner || out.soulCellsCleared.briner),
   };
 
   const derivedNegDepth = out.reachedSpringTide10

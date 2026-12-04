@@ -242,7 +242,7 @@
     {
       "sceneId": "SCENE_07B_TALLYWIFE",
       "shortCode": "07B \u2022 THROAT VAULT I",
-      "chapterTitle": "THROAT VAULT I \u2022 KUERO",
+      "chapterTitle": "THROAT VAULT I \u2022 TALLYWIFE",
       "arena": "assets/models/arenas/node_15_soul_cell_kuero.glb",
       "zone": "ZONE_D_SOUL_CELL",
       "heroAnim": "Draw_Unsheathe",
@@ -259,7 +259,7 @@
     {
       "sceneId": "SCENE_07C_WINDLASS",
       "shortCode": "07C \u2022 THROAT VAULT II",
-      "chapterTitle": "THROAT VAULT II \u2022 GORTOEL",
+      "chapterTitle": "THROAT VAULT II \u2022 WINDLASS",
       "arena": "assets/models/arenas/node_16_soul_cell_gortoel.glb",
       "zone": "ZONE_D_SOUL_CELL",
       "heroAnim": "Equip_Shield_Brace",
@@ -276,7 +276,7 @@
     {
       "sceneId": "SCENE_07D_BRINER",
       "shortCode": "07D \u2022 THROAT VAULT III",
-      "chapterTitle": "THROAT VAULT III \u2022 EALOSEUM",
+      "chapterTitle": "THROAT VAULT III \u2022 BRINER",
       "arena": "assets/models/arenas/node_17_soul_cell_ealoseum.glb",
       "zone": "ZONE_D_SOUL_CELL",
       "heroAnim": "talk_emphatic",
@@ -309,7 +309,7 @@
     },
     {
       "sceneId": "SCENE_08B_THE_ROOT",
-      "shortCode": "08B \u2022 ARCHARIN",
+      "shortCode": "08B \u2022 CANTOR",
       "chapterTitle": "BLOOD OF THE ANCESTOR",
       "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
       "zone": "ZONE_D_REBIRTH",

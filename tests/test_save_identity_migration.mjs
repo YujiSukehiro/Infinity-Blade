@@ -90,9 +90,9 @@ test('3. A schema-2 save from before the rename loads through SaveSystem with it
   assert.equal(slot.keeperKillsTotal, 5);
   assert.equal(slot.infinityBladeStoreUnlocked, true);
   assert.equal(slot.obeliskUnlocked, true);
-  assert.deepEqual(slot.soulCellsCleared, { kuero: true, gortoel: false, ealoseum: true });
-  assert.equal(slot.unlockFlags.slainKuero, true);
-  assert.equal(slot.unlockFlags.slainEaloseum, true);
+  assert.deepEqual(slot.soulCellsCleared, { tallywife: true, windlass: false, briner: true });
+  assert.equal(slot.unlockFlags.slainTallywife, true);
+  assert.equal(slot.unlockFlags.slainBriner, true);
   assert.equal(slot.gold, 4321);
   assert.equal(slot.currentNodeId, 'NODE_05');
   // Re-saved under the new key at the new schema; the old key is gone.

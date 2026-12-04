@@ -14,7 +14,7 @@ import {CASTLE_NODES,POI_CATEGORIES,buildGuidedPoiWalkPlan,evaluateCatmullRom3D,
 import {CUTSCENES,VOICE_LINES,formatGenerationalCard,selectThroneConfrontationCutscene} from './data/dialogue_pangean.js';
 import {ALL_ACHIEVEMENT_IDS,ACHIEVEMENTS_DB,evaluateAndUnlockAchievements,} from './game/achievements.js';
 import {SaveSystem,STARTER_LOADOUT,PROLOGUE_LOADOUT,CAREER_STATS_STORAGE_PREFIX,migrateLegacyIdentityTokens} from './game/save_system.js';
-import {beginCastleRun,completePrologueNormal,triggerSpringTideFromPrologue,restartEbbOne,computeNodeEncounterSpec,advanceToCastleNode,collectWorldPickup,openCastleChest,activateObeliskInDungeon,recordNodeVictory,handlePlayerDeath,resolveKeeperMidFightChoice,completeKeeperVictory,completeRebirthChamberVictory,continueCurrentCycleAfterArcharin,startNewGamePlus as startEbbNewGamePlus,SurvivorArenaSession,MultiplayerArenaMatch,ARENA_PLAYABLE_FOES,MP_PLAYABLE_FOES,} from './game/bloodlines.js';
+import {beginCastleRun,completePrologueNormal,triggerSpringTideFromPrologue,restartEbbOne,computeNodeEncounterSpec,advanceToCastleNode,collectWorldPickup,openCastleChest,activateObeliskInDungeon,recordNodeVictory,handlePlayerDeath,resolveKeeperMidFightChoice,completeKeeperVictory,completeRebirthChamberVictory,continueCurrentCycleAfterCantor,startNewGamePlus as startEbbNewGamePlus,SurvivorArenaSession,MultiplayerArenaMatch,ARENA_PLAYABLE_FOES,MP_PLAYABLE_FOES,} from './game/bloodlines.js';
 import {ANIMATION_MANIFEST,CLASH_STRAIN_CLIP_CANDIDATES,PARRY_COUNTER_SLASH_CANDIDATES,FOE_SHIELD_BASH_KICK_CANDIDATES,FOE_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES,resolveFoeBigMoveCandidates,RIG_DEATH_COLLAPSE_BY_RIG,resolveRigDeathCollapseCandidates,resolveRigDeathShockwaveSchedule,BOSS_INTRO_TAUNT_BY_FOE_ID,resolveBossIntroTauntCandidates,resolveDirectionalHitReactCandidates,} from './game/animation_manifest.js';
 import {EQUIP_SLOTS,computePlayerTotals,xpRequiredForNextLevel,getItemMasteryTargetXP,isItemMasteredInCycle,computeBattleVictoryXP,distributeBattleXPToLoadout,masterItemWithGold,equipItem,buyStoreItem,sellInventoryItem,grantFreeItemDrop,allocateSkillPoint,resetAllocatedStats,useHealthPotion,restoreShieldBetweenBattles,computeBattleGoldDrop,} from './game/progression_xp.js';
 import {DIR,DIR_VECTORS,DIR_ANIM_CLIPS,CombatInputController,clampSwipeSensitivity,} from './combat/gestures.js';
@@ -222,7 +222,7 @@ else if(up==='C'||up==='ENDING_ROOT')endingSet.add('ENDING_ROOT');
 }
 if(slot?.tendedLight)endingSet.add('ENDING_TEND');
 if(slot?.defeatedKeeper||(slot?.keeperKillsTotal??0)>0)endingSet.add('ENDING_BREAK');
-if(slot?.defeatedZeroMech||
+if(slot?.defeatedBellman||
 slot?.newGamePlusEligible||
 (slot?.ngPlusCycle??0)>0
 ){endingSet.add('ENDING_ROOT');
@@ -253,7 +253,7 @@ return{foesSlain,flawlessVictories,flawlessDuels:flawlessVictories,highestComboC
 export function syncSaveSlotState(slot){if(!slot.itemProgress)slot.itemProgress={};
 if(!Array.isArray(slot.ownedItems))slot.ownedItems=[];
 if(!slot.itemMastery)slot.itemMastery={};
-if(!slot.unlockFlags){slot.unlockFlags={defeatedKeeper:false,defeatedZeroMech:false,reachedSpringTide10:false,slainKuero:false,slainGortoel:false,slainEaloseum:false,};
+if(!slot.unlockFlags){slot.unlockFlags={defeatedKeeper:false,defeatedBellman:false,reachedSpringTide10:false,slainTallywife:false,slainWindlass:false,slainBriner:false,};
 }
 for(const item of ALL_ITEMS){if(!slot.itemProgress[item.id]){slot.itemProgress[item.id]={itemId:item.id,owned:false,xp:0,masteredCycle:-1,everMastered:false,masteryCount:0,};
 }
@@ -274,20 +274,20 @@ slot.itemMastery[id]={xp:rec.xp,masteredTier:rec.masteryCount||(rec.masteredCycl
 slot.ownedItems=rebuiltOwned;
 slot.defeatedKeeper=Boolean(slot.defeatedKeeper||slot.unlockFlags.defeatedKeeper||slot.keeperKillsTotal>0);
 slot.unlockFlags.defeatedKeeper=slot.defeatedKeeper;
-slot.defeatedZeroMech=Boolean(slot.defeatedZeroMech||slot.unlockFlags.defeatedZeroMech||slot.newGamePlusEligible);
-slot.unlockFlags.defeatedZeroMech=slot.defeatedZeroMech;
+slot.defeatedBellman=Boolean(slot.defeatedBellman||slot.unlockFlags.defeatedBellman||slot.newGamePlusEligible);
+slot.unlockFlags.defeatedBellman=slot.defeatedBellman;
 slot.reachedSpringTide10=Boolean(slot.reachedSpringTide10||
-slot.darkMechUnlocked||
+slot.drownedBellmanUnlocked||
 slot.unlockFlags.reachedSpringTide10||
 slot.ebb<=-10
 );
-slot.darkMechUnlocked=slot.reachedSpringTide10;
+slot.drownedBellmanUnlocked=slot.reachedSpringTide10;
 slot.unlockFlags.reachedSpringTide10=slot.reachedSpringTide10;
-if(slot.soulCellsCleared){if(slot.soulCellsCleared.kuero)slot.unlockFlags.slainKuero=true;
-if(slot.soulCellsCleared.gortoel)slot.unlockFlags.slainGortoel=true;
-if(slot.soulCellsCleared.ealoseum)slot.unlockFlags.slainEaloseum=true;
+if(slot.soulCellsCleared){if(slot.soulCellsCleared.tallywife)slot.unlockFlags.slainTallywife=true;
+if(slot.soulCellsCleared.windlass)slot.unlockFlags.slainWindlass=true;
+if(slot.soulCellsCleared.briner)slot.unlockFlags.slainBriner=true;
 }
-slot.loanedSpringTideSet=Boolean(slot.darkMechLoanActive);
+slot.loanedSpringTideSet=Boolean(slot.drownedBellmanLoanActive);
 slot.restatCount=Math.max(slot.restatCount??0,slot.statRespecCount??0);
 slot.statRespecCount=slot.restatCount;
 const totals=computePlayerTotals(slot);
@@ -1580,7 +1580,7 @@ this.slot.currentNodeId='NODE_11';
 await this.enterNode('NODE_11',{autoEngage:true,skipIntro:true});
 }else if(autostart==='rebirth'){this._grantDebugEndgameKit({withInfinityBlade:true});
 this.slot.obeliskUnlocked=true;
-this.slot.soulCellsCleared={kuero:true,gortoel:true,ealoseum:true};
+this.slot.soulCellsCleared={tallywife:true,windlass:true,briner:true};
 this.slot.currentNodeId='NODE_18';
 await this.enterNode('NODE_18',{autoEngage:true,skipIntro:true});
 }else if(autostart==='store'){if(!this.slot.prologueCompleted){completePrologueNormal(this.slot,this._getWorldEnchantmentTiers());
@@ -2659,7 +2659,7 @@ this.combatFSM=new CombatFSM({rng:this.rng,strictOpposingParryOnly:this.settings
 const rec=this.slot.itemProgress[id]||{xp:0,masteredCycle:-1};
 const targetXP=getItemMasteryTargetXP(id,this.slot.ngPlusCycle);
 return{slot:sl,id,name:ITEMS_BY_ID[id]?.name||id,masteryXP:isItemMasteredInCycle(this.slot,id)?targetXP:rec.xp,masteryTargetXP:targetXP,xpGainMultiplier:totals.enchantments.slotXpGainMultipliers[sl]??1.0,};
-}),},foeSpec:{id:encSpec.foeId,name:dbFoe?.name||'Wrecker',level:encSpec.level,rig:rigClass,maxHP:encSpec.maxHP,slashDamage:encSpec.slashDamage,elementalType:elemType,elementalDamage:elemDmg,immunities:dbFoe?.combatProfile?.innateImmunities||[],resistances:dbFoe?.combatProfile?.innateResistances||[],weaknesses:dbFoe?.combatProfile?.vulnerableElements||[],weaknessMultipliers:encSpec.foeId==='titan_25'?{fire:1.5}:null,isKeeper:encSpec.foeId==='titan_07',isFirstKeeperKillRun:Boolean(encSpec.midFightLensChoiceAtHPFraction),immuneToAllElements:Boolean(encSpec.magicAndElementalImmune),isArcharin:encSpec.foeId==='titan_08',parriesRequiredToBreak:dbFoe?.combatProfile?.baseParriesToBreak??2,undisarmable:encSpec.foeId==='titan_25',speedScalar:encSpec.animRate??1.0,chains:resolvedChains.length>0?resolvedChains:null,},});
+}),},foeSpec:{id:encSpec.foeId,name:dbFoe?.name||'Wrecker',level:encSpec.level,rig:rigClass,maxHP:encSpec.maxHP,slashDamage:encSpec.slashDamage,elementalType:elemType,elementalDamage:elemDmg,immunities:dbFoe?.combatProfile?.innateImmunities||[],resistances:dbFoe?.combatProfile?.innateResistances||[],weaknesses:dbFoe?.combatProfile?.vulnerableElements||[],weaknessMultipliers:encSpec.foeId==='titan_25'?{fire:1.5}:null,isKeeper:encSpec.foeId==='titan_07',isFirstKeeperKillRun:Boolean(encSpec.midFightLensChoiceAtHPFraction),immuneToAllElements:Boolean(encSpec.magicAndElementalImmune),isCantor:encSpec.foeId==='titan_08',parriesRequiredToBreak:dbFoe?.combatProfile?.baseParriesToBreak??2,undisarmable:encSpec.foeId==='titan_25',speedScalar:encSpec.animRate??1.0,chains:resolvedChains.length>0?resolvedChains:null,},});
 if(preserveAllState&&prevFSM){this.combatFSM.player.hp=prevFSM.player.hp;
 this.combatFSM.player.shieldHP=prevFSM.player.shieldHP;
 this.combatFSM.player.shieldBroken=prevFSM.player.shieldBroken;
@@ -3337,7 +3337,7 @@ if(this.slot.currentNodeId==='NODE_00'&&
 const hasRealCombatDefense=Boolean(m&&(m.parries+m.dodges+m.blocks+m.parryBreaks+m.dodgeBreaks+m.blockBreaks+m.clashWins+m.stabsLanded+m.scratches)>0);
 const usePlayableEnrage=Boolean(this._rafId!==null||hasRealCombatDefense||this._forcePlayablePrologueEnrage||this.combatFSM?.forcePlayablePrologueEnrage);
 if(!usePlayableEnrage){this._handlePrologueCounterComplete();
-}else if(!this._prologueEnrageTriggered){this._triggerPrologueDarkKnightEnrage(dbFoe);
+}else if(!this._prologueEnrageTriggered){this._triggerPrologueReeveEnrage(dbFoe);
 }
 }
 break;
@@ -3511,7 +3511,7 @@ this._pendingGearTransfer={mode:'SHEATHE',remainSec:0.55};
 this._handleBattleVictory(evt.rewards);
 break;
 }
-case 'PROLOGUE_DARK_KNIGHT_ENRAGE':{this._applyBossEnrageAura(1.0,'RAGE_CRIMSON');
+case 'PROLOGUE_REEVE_ENRAGE':{this._applyBossEnrageAura(1.0,'RAGE_CRIMSON');
 break;
 }
 case 'PROLOGUE_DISARM_CLIMAX':{const disarmContact=this._syncFoeStrikeApexAndContact(dbFoe,0.35);
@@ -3547,7 +3547,7 @@ default:
 break;
 }
 }
-_triggerPrologueDarkKnightEnrage(dbFoe=null){if(this._prologueEnrageTriggered)return false;
+_triggerPrologueReeveEnrage(dbFoe=null){if(this._prologueEnrageTriggered)return false;
 this._prologueEnrageTriggered=true;
 this._prewarmCutsceneMedia('SCENE_01B_BOARDING',{musicTrackId:'track_02'});
 this._applyBossEnrageAura(1.0,'RAGE_CRIMSON');
@@ -4322,7 +4322,7 @@ this.ui.showScreen(UI_SCREENS.HOLOGRAM_CONSOLE,{endingId,canStartNgPlus:canNgPlu
 break;
 }
 case 'HOLOGRAM_PROCEED_NEXT_EBB':{this.renderer.hologramMode=null;
-if(payload.endingId==='ENDING_ROOT'){continueCurrentCycleAfterArcharin(this.slot,this._getWorldEnchantmentTiers());
+if(payload.endingId==='ENDING_ROOT'){continueCurrentCycleAfterCantor(this.slot,this._getWorldEnchantmentTiers());
 this._persist();
 }
 this.phase='MODAL';
@@ -5906,8 +5906,8 @@ return{id:snap.stabReticle.socket,screenX:sx,screenY:sy,remainingPct:1.0-snap.st
 _syncCombatHUD(){if(!this.ui||!this.combatFSM)return;
 const snap=this.combatFSM.getSnapshot();
 const stabHud=this._projectActiveStabReticle();
-const isPrologueDarkKnight=this.slot?.currentNodeId==='NODE_00'&&this.combatFSM.foe.id==='titan_17';
-const hudFoeName=isPrologueDarkKnight
+const isPrologueReeve=this.slot?.currentNodeId==='NODE_00'&&this.combatFSM.foe.id==='titan_17';
+const hudFoeName=isPrologueReeve
 ?"THE SHINGLE REEVE — BOARDING MASTER"
 :snap.foeName.toUpperCase();
 this.ui.combatHUD.update({playerHP:snap.playerHP,playerMaxHP:snap.maxPlayerHP,foeName:hudFoeName,foeLevel:snap.foeLevel,foeHP:snap.foeHP,foeMaxHP:snap.maxFoeHP,foeAttackElement:this.combatFSM.foe.elementalType,foeResistances:this.combatFSM.foe.resistances,foeImmunities:this.combatFSM.foe.immuneToAllElements

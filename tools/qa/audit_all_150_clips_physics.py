@@ -647,7 +647,7 @@ def main() -> None:
         render_iter20_dual_wield_and_giant_disarm_sheet()
         return
     if "--only-iter21-sheet" in sys.argv:
-        render_iter21_boss_big_moves_and_zeromech_sheet()
+        render_iter21_boss_big_moves_and_bellman_sheet()
         return
     if "--only-iter22-sheet" in sys.argv:
         render_iter22_28foes_active_apex_reach_sheet()
@@ -773,7 +773,7 @@ def main() -> None:
     if "--render-iter20-sheet" in sys.argv:
         render_iter20_dual_wield_and_giant_disarm_sheet()
     if "--render-iter21-sheet" in sys.argv:
-        render_iter21_boss_big_moves_and_zeromech_sheet()
+        render_iter21_boss_big_moves_and_bellman_sheet()
     if "--render-iter22-sheet" in sys.argv:
         render_iter22_28foes_active_apex_reach_sheet()
     if "--render-iter24-sheet" in sys.argv:
@@ -1108,9 +1108,9 @@ def render_iter11_boss_intros_and_stab_sheet() -> None:
         f"Stab_Thrust lunge/pronation check failed: lead_step_z={lead_step_z:.3f}m, pronation={pronation_deg:.1f}° (req >= 42°)"
     )
 
-    kuero_half = render_foe_cell("titan_21", "Intro_Taunt_Tallywife", 0.96, yaw=14.0, zoom=1.18, w=256)
+    tallywife_half = render_foe_cell("titan_21", "Intro_Taunt_Tallywife", 0.96, yaw=14.0, zoom=1.18, w=256)
     ealo_half = render_foe_cell("titan_18", "Intro_Taunt_Briner", 1.24, yaw=14.0, zoom=1.14, w=256)
-    cell_4 = np.concatenate([kuero_half, ealo_half], axis=1)
+    cell_4 = np.concatenate([tallywife_half, ealo_half], axis=1)
 
     top_row = [
         render_foe_cell("titan_07", "Intro_Taunt_Keeper", 0.80, yaw=12.0, zoom=1.18),
@@ -2261,8 +2261,8 @@ def render_iter17_arm08_arm09_omega_trim_sheet() -> None:
         "2. siris_arm_08 Omega (+16 deg) - Chamfer Borders & #00E5FF Conduits",
         f"3. siris_arm_08 Tabard Macro - 0 Slit Px (MinLum={tab_lum.min():.0f}) + Outer Cuisse Rim",
         f"4. siris_arm_08 Full Loadout (hlm_30+wpn_53+shd_24, rSpan={r_spans['siris_arm_08']:.2f})",
-        "5. siris_arm_09 Dark Mech (-20 deg) - #A82842 Gunmetal-Crimson Bevels",
-        "6. siris_arm_09 Dark Mech (+16 deg) - Stealth Obsidian & #FF1744 Conduits",
+        "5. siris_arm_09 Drowned Bellman (-20 deg) - #A82842 Gunmetal-Crimson Bevels",
+        "6. siris_arm_09 Drowned Bellman (+16 deg) - Stealth Obsidian & #FF1744 Conduits",
         f"7. siris_arm_09 Full Loadout (hlm_31+wpn_54+shd_29, rSpan={r_spans['siris_arm_09']:.2f})",
         "8. Endgame Action - Omega Riposte @0.45s | Drowned Bellman Huge Cleave @0.58s",
     ]
@@ -2693,7 +2693,7 @@ def render_iter20_dual_wield_and_giant_disarm_sheet() -> None:
         ("titan_02", "wpn_08", "wpn_08"),  # #02 Assassin (dual daggers/short-blades)
         ("titan_19", "wpn_26", "wpn_26"),  # #19 Rigger (twin Maul of the Maud Ellory blades)
         ("titan_20", "wpn_46", "wpn_46"),  # #20 Flenser (twin Leviathan claws)
-        ("titan_21", "wpn_05", "wpn_45"),  # #21 Kuero (Marrow + Ruin twin Lamp Court blades)
+        ("titan_21", "wpn_05", "wpn_45"),  # #21 Tallywife (Marrow + Ruin twin Lamp Court blades)
     ]
     dual_sig_clips = [
         ("Dual_Cross_Scissor", 1.32),
@@ -2932,7 +2932,7 @@ def render_iter20_dual_wield_and_giant_disarm_sheet() -> None:
     )
 
 
-def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
+def render_iter21_boss_big_moves_and_bellman_sheet() -> None:
     """
     Cycle 21 (`#315` Section 4):
       1. Quantitatively audits *Bellman* (`titan_28`) across `Boss_Intro_Bellman`, `Mech_Laser_Cannon`,
@@ -2941,7 +2941,7 @@ def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
       2. Quantitatively audits Lamp Court Sovereigns: *the Keeper* (`titan_07`) `Keeper_Lens_Flurry`,
          *the Cantor* (`titan_08`) `Combo_Finish_Ultra`, *the Tallywife* (`titan_21`) `Boss_Intro_Tallywife`, and
          *the Windlass* (`titan_25`) `Boss_Intro_Windlass`.
-      3. Renders `build/previews/iter21_boss_big_moves_and_zeromech_sheet.png` (`2048 x 1024`, `4 x 2` = 8 PBR cells @ `2x SSAA`).
+      3. Renders `build/previews/iter21_boss_big_moves_and_bellman_sheet.png` (`2048 x 1024`, `4 x 2` = 8 PBR cells @ `2x SSAA`).
     """
     from PIL import Image, ImageDraw
 
@@ -3095,14 +3095,14 @@ def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
     draw.line([(0, 512), (2048, 512)], fill=(62, 88, 116), width=2)
 
     labels = [
-        "1. Zero Mech (#28) - Boss_Intro_Bellman | Hydraulic Boot->Lock",
-        "2. Zero Mech (#28) - Mech_Laser_Cannon | Aegis Forearm Discharge",
-        f"3. Zero Mech (#28) - Mech_Turret_Spin | {turret_span_deg:.0f} deg Servo Sweep",
-        f"4. Zero Mech (#28) - Mech_Jet_Leap_Slam | +{jet_apex_world_m:.2f}m Jet->Slam",
+        "1. Bellman (#28) - Boss_Intro_Bellman | Hydraulic Boot->Lock",
+        "2. Bellman (#28) - Mech_Laser_Cannon | Aegis Forearm Discharge",
+        f"3. Bellman (#28) - Mech_Turret_Spin | {turret_span_deg:.0f} deg Servo Sweep",
+        f"4. Bellman (#28) - Mech_Jet_Leap_Slam | +{jet_apex_world_m:.2f}m Jet->Slam",
         "5. Keeper (#07) - Keeper_Lens_Flurry | Sovereign Cataclysm",
-        "6. Archarin (#08) - Combo_Finish_Ultra | Skybreaker->Execution",
-        "7. Kuero (#21) - Boss_Intro_Tallywife | Inverted X-Draw->Crouch",
-        "8. Gortoel (#25) - Boss_Intro_Windlass | QIP Shackle-Snap Roar",
+        "6. Cantor (#08) - Combo_Finish_Ultra | Skybreaker->Execution",
+        "7. Tallywife (#21) - Boss_Intro_Tallywife | Inverted X-Draw->Crouch",
+        "8. Windlass (#25) - Boss_Intro_Windlass | QIP Shackle-Snap Roar",
     ]
     for idx, lbl in enumerate(labels):
         r, c = divmod(idx, 4)
@@ -3110,11 +3110,11 @@ def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
         draw.rectangle([x0 - 4, y0 - 2, x0 + 496, y0 + 18], fill=(8, 13, 20))
         draw.text((x0, y0), lbl, fill=(255, 214, 102) if r == 0 else (188, 234, 255))
 
-    out_png = WORKSPACE / "build" / "previews" / "iter21_boss_big_moves_and_zeromech_sheet.png"
+    out_png = WORKSPACE / "build" / "previews" / "iter21_boss_big_moves_and_bellman_sheet.png"
     out_png.parent.mkdir(parents=True, exist_ok=True)
     pil.save(out_png, format="PNG")
     print(
-        f"[render_iter21_boss_big_moves_and_zeromech_sheet] Saved {out_png} "
+        f"[render_iter21_boss_big_moves_and_bellman_sheet] Saved {out_png} "
         f"(turret_span={turret_span_deg:.1f}deg, jet_apex_norm={jet_apex_norm_m:.3f}m, "
         f"jet_apex_world={jet_apex_world_m:.3f}m, min_foot_y={min(min_turret_foot_y, min_jet_foot_y):.4f}m) "
         f"in {time.perf_counter() - t0:.2f}s"
@@ -3285,8 +3285,8 @@ def render_iter22_28foes_active_apex_reach_sheet() -> None:
         short_n = tname.replace(", the Keeper", "").replace("The ", "")
         short_c = (
             cname.replace("Foe_Unblockable_", "")
-            .replace("ZeroMech_", "")
-            .replace("Archarin_", "")
+            .replace("Bellman_", "")
+            .replace("Cantor_", "")
             .replace("Giant_", "")
         )
         lbl1 = f"#{idx:02d} {short_n}"

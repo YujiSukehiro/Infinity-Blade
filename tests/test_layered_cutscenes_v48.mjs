@@ -6,7 +6,7 @@
  *
  * Verifies:
  *   1. Master layered cutscene builder & `vfx_layer_compositor.py` expose Per-Character Armor
- *      Chromaticity Lock (`keeper`, `wren`, `dark_knight`, `hero`), Sanctuary background
+ *      Chromaticity Lock (`keeper`, `wren`, `reeve`, `hero`), Sanctuary background
  *      stone harmonization (while preserving `#ff8428` brazier flames), `24fps` optical-flow
  *      conform (`[0.78x..1.15x]`), and Master AgX 3D Cinema Grade.
  *   2. All 3 rendered multi-layer cutscenes (`SCENE_01_FALSE_LIGHT.mp4`, `SCENE_01B_BOARDING.mp4`,
@@ -185,7 +185,7 @@ test("1. Master layered cutscene builder & vfx_layer_compositor expose armor loc
   ].join("\n");
 
   const res = JSON.parse(execFileSync(PYTHON_BIN, ["-c", pyCheck], { cwd: ROOT_DIR, encoding: "utf8" }).trim());
-  assert.deepEqual(res.profiles, ["wren", "dark_knight", "keeper", "hero"]);
+  assert.deepEqual(res.profiles, ["wren", "reeve", "keeper", "hero"]);
   assert.ok(res.harmChromaGap < res.rawChromaGap * 0.42, "Sanctuary plate harmonization must unify stone chromaticity across rooms");
   assert.ok(res.armorGapAfter < res.armorGapBefore * 0.42, "Per-character armor lock must unify steel across shots");
   assert.ok(res.cyanKept > 0.85, "Armor chromaticity lock must protect cyan Dead Reckoning runes");
@@ -261,7 +261,7 @@ test("2. All 3 multi-layer cutscenes obey shared plate lock, [0.78x..1.15x] conf
   assert.equal(introPlates.intro_1c_s1_keeper_throne_wide, "plate_throne_dais");
   assert.equal(introPlates.intro_1c_s2_keeper_command_closeup, "plate_throne_dais");
   assert.equal(execPlates.exec_2b_keeper_rises_from_throne_vfx, "plate_throne_dais");
-  assert.equal(introPlates.intro_1d_dark_knight_stairs_vfx, "plate_wet_stairs");
+  assert.equal(introPlates.intro_1d_reeve_stairs_vfx, "plate_wet_stairs");
   assert.equal(execPlates.exec_2c_keeper_descends_stairs_vfx, "plate_wet_stairs");
   assert.equal(execPlates.exec_2a_disarm_sword_drop, "plate_sanctuary_floor");
   assert.equal(execPlates.exec_2d_wren_execution_vfx, "plate_sanctuary_floor");

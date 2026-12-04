@@ -521,11 +521,11 @@ def main() -> int:
                   // 2. Prologue (NODE_00 Duel) + 1v1 Shingle Reeve Continuity + Instant Cutscene->Combat (<150ms) + Zero Contact-Flash Shader Recompile
                   g.ui.emit('START_CAMPAIGN', {});
                   await waitUntil(() => !g._transitionLock && g.phase !== 'TITLE', 20000, 'Prologue start');
-                  const cutsceneDarkKnightRef = g.sceneActors?.foe || null;
-                  const darkKnightMountedInCutscene = Boolean(
-                    cutsceneDarkKnightRef &&
-                    cutsceneDarkKnightRef.visible !== false &&
-                    r.instances.has(cutsceneDarkKnightRef) &&
+                  const cutsceneReeveRef = g.sceneActors?.foe || null;
+                  const reeveMountedInCutscene = Boolean(
+                    cutsceneReeveRef &&
+                    cutsceneReeveRef.visible !== false &&
+                    r.instances.has(cutsceneReeveRef) &&
                     g._prewarmedPrologueFoe === null &&
                     g._prologueThroneObserver === null
                   );
@@ -536,13 +536,13 @@ def main() -> int:
                     await waitUntil(() => !g._transitionLock && g.phase === 'COMBAT', 20000, 'Prologue combat');
                     prologueCutsceneToCombatMs = Number((performance.now() - tFight0).toFixed(2));
                   }
-                  const combatDarkKnightRef = g.sceneActors?.foe || null;
+                  const combatReeveRef = g.sceneActors?.foe || null;
                   const foeInstanceCount = [...r.instances].filter((inst) =>
                     /titan_\d+/.test(String(inst?.url || inst?._assetRef?.url || ''))
                   ).length;
                   const prologueContinuity = {
-                    darkKnightMountedInCutscene,
-                    sameDarkKnightInstance: Boolean(cutsceneDarkKnightRef && combatDarkKnightRef === cutsceneDarkKnightRef),
+                    reeveMountedInCutscene,
+                    sameReeveInstance: Boolean(cutsceneReeveRef && combatReeveRef === cutsceneReeveRef),
                     singleFoeInNode00: foeInstanceCount === 1 && g._prologueThroneObserver === null,
                     championCallout: String(g._lastPrologueChampionCallout || ''),
                   };
@@ -573,8 +573,8 @@ def main() -> int:
             page.screenshot(path=str(shot_1c_prologue))
             prologue_cont = (gate2_transitions[-1].get("prologueContinuity") or {}) if gate2_transitions else {}
             if (
-                not prologue_cont.get("darkKnightMountedInCutscene")
-                or not prologue_cont.get("sameDarkKnightInstance")
+                not prologue_cont.get("reeveMountedInCutscene")
+                or not prologue_cont.get("sameReeveInstance")
                 or not prologue_cont.get("singleFoeInNode00")
                 or "THE SHINGLE REEVE" not in prologue_cont.get("championCallout", "")
             ):

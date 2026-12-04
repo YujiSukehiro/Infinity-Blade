@@ -557,7 +557,7 @@ test("4. NODE_10..NODE_18 pre-warm cutscene masters + boss tracks, preserve ambi
     await new Promise((r) => setTimeout(r, 20));
     assert.equal(game.phase, "COMBAT");
     assert.equal(musicCalls.filter((m) => m.tid === expectedTrack).length, 1, `${cellNode} boss track must continue seamlessly`);
-    game.slot.soulCellsCleared[cellNode === "NODE_15" ? "kuero" : cellNode === "NODE_16" ? "gortoel" : "ealoseum"] = true;
+    game.slot.soulCellsCleared[cellNode === "NODE_15" ? "tallywife" : cellNode === "NODE_16" ? "windlass" : "briner"] = true;
   }
 
   // 3) NODE_18 Root: SCENE_08A -> Bellman -> 220ms SCENE_08B J-cut -> the Cantor -> SCENE_08C -> Credits track_11!

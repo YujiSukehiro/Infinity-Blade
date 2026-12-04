@@ -83,7 +83,7 @@ ROLE_REFERENCE_SPECS: Dict[str, dict] = {
         "cfg_weight": 0.55,
     },
     "BRINER_VOICE": {
-        "folder": "ealoseum",
+        "folder": "briner",
         "refs": [("gandalf", 1.0)],
         "offset_sec": 20.0,
         "target_f0_hz": 92.0,
@@ -92,7 +92,7 @@ ROLE_REFERENCE_SPECS: Dict[str, dict] = {
         "cfg_weight": 0.58,
     },
     "TALLYWIFE_VOICE": {
-        "folder": "kuero",
+        "folder": "tallywife",
         "refs": [("attenborough", 1.0)],
         "offset_sec": 0.0,
         "target_f0_hz": 110.0,
@@ -101,7 +101,7 @@ ROLE_REFERENCE_SPECS: Dict[str, dict] = {
         "cfg_weight": 0.54,
     },
     "WINDLASS_VOICE": {
-        "folder": "gortoel",
+        "folder": "windlass",
         "refs": [("john_butler", 1.0)],
         "offset_sec": 0.0,
         "target_f0_hz": 84.0,
@@ -110,7 +110,7 @@ ROLE_REFERENCE_SPECS: Dict[str, dict] = {
         "cfg_weight": 0.56,
     },
     "BELLMAN_VOICE": {
-        "folder": "zero_mech",
+        "folder": "bellman",
         "refs": [("blaidd", 1.0)],
         "offset_sec": 0.0,
         "target_f0_hz": 106.0,

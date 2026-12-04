@@ -628,7 +628,7 @@ test('the Keeper 33% Throne Choice & Lv100+ Immunity, 1.75s Finishing Bonus, 1/N
   bossFsm.player.shieldHP = 11;
   bossFsm.initBattle(
     { maxHP: 1800, totalAttackStat: 250, totalShieldStat: 40 },
-    { id: 'titan_08', name: 'Mistress Evenlode, the Cantor', isArcharin: true },
+    { id: 'titan_08', name: 'Mistress Evenlode, the Cantor', isCantor: true },
     { preserveAllState: true, autoEngage: true, skipIntro: true }
   );
   assert.equal(bossFsm.player.hp, 420); // Zero post-fight heal!
@@ -2004,7 +2004,7 @@ test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) 
   const game = new InfinityBladeGame({ rng: () => 0.5 });
   await game.boot({ searchParams: '?autostart=combat' });
   game.slot.obeliskUnlocked = true;
-  game.slot.soulCellsCleared = { kuero: false, gortoel: false, ealoseum: false };
+  game.slot.soulCellsCleared = { tallywife: false, windlass: false, briner: false };
 
   for (const [foeId, expectedClip, nodeId] of expectedBossIntros) {
     assert.deepEqual(resolveBossIntroTauntCandidates(foeId), [
@@ -3595,7 +3595,7 @@ test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura
     BOSS_ENRAGE_AURA_PALETTES.MECH_ARC
   );
   assert.equal(
-    resolveBossEnrageAuraState({ id: 'titan_08', isArcharin: true, hp: 450, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF).palette,
+    resolveBossEnrageAuraState({ id: 'titan_08', isCantor: true, hp: 450, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF).palette,
     BOSS_ENRAGE_AURA_PALETTES.VOID_VIOLET
   );
   assert.equal(
@@ -4586,14 +4586,14 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
   }
 
   // Verify the Windlass (`titan_25`, `undisarmable: true`) never disarms even at `<= 20%` HP!
-  const gortoelFsm = new CombatFSM({
+  const windlassFsm = new CombatFSM({
     rng: () => 0.5,
     foeSpec: { id: 'titan_25', rig: 'RIG_D_GIANT', maxHP: 5000, currentHP: 900, undisarmable: true },
   });
-  gortoelFsm.engageCombat(true);
-  gortoelFsm._enterBreakWindow('PARRY_BREAK', 2.95, 7);
-  assert.equal(gortoelFsm.foe.disarmStage, 0);
-  assert.equal(gortoelFsm.getGiantWeaponStage(), 'CLUB');
+  windlassFsm.engageCombat(true);
+  windlassFsm._enterBreakWindow('PARRY_BREAK', 2.95, 7);
+  assert.equal(windlassFsm.foe.disarmStage, 0);
+  assert.equal(windlassFsm.getGiantWeaponStage(), 'CLUB');
 
   // =========================================================================
   // 2) `RIG_C_DUAL` Twin-Strike Human Fairness (`>= 420ms` initial, `>= 360ms` inter-blade, `250ms` human latency)
@@ -4622,7 +4622,7 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
       survivorWave: 25,
       playerSpec: { maxHP: 1000 },
       foeSpec: {
-        id: 'titan_21', // Kuero (`RIG_C_DUAL`)
+        id: 'titan_21', // Tallywife (`RIG_C_DUAL`)
         rig: 'RIG_C_DUAL',
         level: 120,
         maxHP: 8000,

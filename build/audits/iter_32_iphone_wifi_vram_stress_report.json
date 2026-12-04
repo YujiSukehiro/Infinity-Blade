@@ -190,8 +190,8 @@
         "maxRenderPixels": 1250000,
         "prologueCutsceneToCombatMs": 10,
         "prologueContinuity": {
-          "darkKnightMountedInCutscene": true,
-          "sameDarkKnightInstance": true,
+          "reeveMountedInCutscene": true,
+          "sameReeveInstance": true,
           "singleFoeInNode00": true,
           "championCallout": "THE SHINGLE REEVE \u2014 KEEPER'S CHAMPION"
         },

@@ -57,7 +57,7 @@ export function createSyntheticStandardGamepad({
 export const PLAYTEST_STAGES = Object.freeze([
   '01_TITLE_AND_ACHIEVEMENTS',
   '02_START_SOLO_PROLOGUE_CUTSCENE',
-  '03_PROLOGUE_DARK_KNIGHT_DUEL',
+  '03_PROLOGUE_REEVE_DUEL',
   '04_EBB_1_TRANSITION',
   '05_NODE_01_EXPLORATION_AND_3D_LOOT',
   '06_STORE_ALL_5_TABS_AND_TURNTABLE',
@@ -1881,14 +1881,14 @@ export class HumanPlaytestBot {
           break;
         }
         if (phase === 'COMBAT' && this.game.slot.currentNodeId === 'NODE_00') {
-          this._advanceStage('03_PROLOGUE_DARK_KNIGHT_DUEL');
+          this._advanceStage('03_PROLOGUE_REEVE_DUEL');
         } else if (phase === 'EXPLORATION') {
           this._advanceStage('05_NODE_01_EXPLORATION_AND_3D_LOOT');
         }
         break;
       }
 
-      case '03_PROLOGUE_DARK_KNIGHT_DUEL': {
+      case '03_PROLOGUE_REEVE_DUEL': {
         if (screen === UI_SCREENS.CUTSCENE) {
           if (!this.game.slot.prologueCompleted) {
             if (this.isGamepadProfile) {

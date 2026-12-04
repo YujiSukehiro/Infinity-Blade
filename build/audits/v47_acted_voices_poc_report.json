@@ -566,7 +566,7 @@
             "maxInternalGapSec": 0.168,
             "takeIdx": 0,
             "kind": "manifold",
-            "preset": "dark_knight_roar"
+            "preset": "reeve_roar"
           },
           "candidates": [
             {
@@ -580,7 +580,7 @@
               "maxInternalGapSec": 0.168,
               "takeIdx": 0,
               "kind": "manifold",
-              "preset": "dark_knight_roar"
+              "preset": "reeve_roar"
             }
           ],
           "directorNote": "Snarling, ruthless armored champion bark \u2014 cruel chest sneer exploding into ferocious power on 'Master!'"
@@ -618,7 +618,7 @@
             "maxInternalGapSec": 0.552,
             "takeIdx": 0,
             "kind": "manifold",
-            "preset": "dark_knight_roar"
+            "preset": "reeve_roar"
           },
           "candidates": [
             {
@@ -632,7 +632,7 @@
               "maxInternalGapSec": 0.552,
               "takeIdx": 0,
               "kind": "manifold",
-              "preset": "dark_knight_roar"
+              "preset": "reeve_roar"
             },
             {
               "score": 123.673,
@@ -645,7 +645,7 @@
               "maxInternalGapSec": 0.132,
               "takeIdx": 1,
               "kind": "manifold",
-              "preset": "dark_knight_roar"
+              "preset": "reeve_roar"
             }
           ],
           "directorNote": "Cold, guttural executioner threat with heavy chest grit swelling on 'stain these stones!'"
@@ -683,7 +683,7 @@
             "maxInternalGapSec": 0.024,
             "takeIdx": 0,
             "kind": "manifold",
-            "preset": "dark_knight_roar"
+            "preset": "reeve_roar"
           },
           "candidates": [
             {
@@ -697,7 +697,7 @@
               "maxInternalGapSec": 0.024,
               "takeIdx": 0,
               "kind": "manifold",
-              "preset": "dark_knight_roar"
+              "preset": "reeve_roar"
             }
           ],
           "directorNote": "Thunderous bridge-guardian warcry \u2014 explosive chest projection blocking Renn's path!"
@@ -735,7 +735,7 @@
             "maxInternalGapSec": 0.06,
             "takeIdx": 0,
             "kind": "manifold",
-            "preset": "dark_knight_roar"
+            "preset": "reeve_roar"
           },
           "candidates": [
             {
@@ -749,7 +749,7 @@
               "maxInternalGapSec": 0.06,
               "takeIdx": 0,
               "kind": "manifold",
-              "preset": "dark_knight_roar"
+              "preset": "reeve_roar"
             },
             {
               "score": 114.786,
@@ -762,7 +762,7 @@
               "maxInternalGapSec": 0.012,
               "takeIdx": 1,
               "kind": "manifold",
-              "preset": "dark_knight_roar"
+              "preset": "reeve_roar"
             }
           ],
           "directorNote": "Venomous mocking sneer on 'Come then, little knight' erupting into a ferocious lethal warcry on 'DIE!'"
@@ -1026,7 +1026,7 @@
             "maxInternalGapSec": 0.048,
             "takeIdx": 0,
             "kind": "manifold",
-            "preset": "dark_knight_roar"
+            "preset": "reeve_roar"
           },
           "candidates": [
             {
@@ -1040,7 +1040,7 @@
               "maxInternalGapSec": 0.048,
               "takeIdx": 0,
               "kind": "manifold",
-              "preset": "dark_knight_roar"
+              "preset": "reeve_roar"
             }
           ],
           "directorNote": "Snarling, breathless, aggressive Shingle Reeve mid-duel bark!"
@@ -1076,7 +1076,7 @@
             "maxInternalGapSec": 0.228,
             "takeIdx": 0,
             "kind": "manifold",
-            "preset": "dark_knight_roar"
+            "preset": "reeve_roar"
           },
           "candidates": [
             {
@@ -1090,7 +1090,7 @@
               "maxInternalGapSec": 0.228,
               "takeIdx": 0,
               "kind": "manifold",
-              "preset": "dark_knight_roar"
+              "preset": "reeve_roar"
             }
           ],
           "directorNote": "Mocking, breathless armored snarl with rising aggressive challenge!"
@@ -1126,7 +1126,7 @@
             "maxInternalGapSec": 0.072,
             "takeIdx": 0,
             "kind": "manifold",
-            "preset": "dark_knight_roar"
+            "preset": "reeve_roar"
           },
           "candidates": [
             {
@@ -1140,7 +1140,7 @@
               "maxInternalGapSec": 0.072,
               "takeIdx": 0,
               "kind": "manifold",
-              "preset": "dark_knight_roar"
+              "preset": "reeve_roar"
             }
           ],
           "directorNote": "Ferocious, roaring Lamp Court champion defiance!"
@@ -1176,7 +1176,7 @@
             "maxInternalGapSec": 0.084,
             "takeIdx": 0,
             "kind": "manifold",
-            "preset": "dark_knight_roar"
+            "preset": "reeve_roar"
           },
           "candidates": [
             {
@@ -1190,7 +1190,7 @@
               "maxInternalGapSec": 0.084,
               "takeIdx": 0,
               "kind": "manifold",
-              "preset": "dark_knight_roar"
+              "preset": "reeve_roar"
             }
           ],
           "directorNote": "Sharp, explosive warrior command mid-clash!"

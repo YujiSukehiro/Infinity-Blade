@@ -519,7 +519,7 @@ test('the Keeper Ending: Break (BEACONS Hologram), Throat vaults, Bellman -> the
   // 2) Throat Throat vaults (`NODE_15` the Tallywife -> guaranteed `Leviathan` `wpn_44` drop!)
   const gameCell = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
   await gameCell.boot({ searchParams: '?autostart=rebirth' });
-  gameCell.slot.soulCellsCleared = { kuero: false, gortoel: false, ealoseum: false };
+  gameCell.slot.soulCellsCleared = { tallywife: false, windlass: false, briner: false };
   delete gameCell.slot.itemProgress.wpn_44;
   syncSaveSlotState(gameCell.slot);
   await gameCell.enterNode('NODE_15', { autoEngage: true, skipIntro: true });
@@ -527,7 +527,7 @@ test('the Keeper Ending: Break (BEACONS Hologram), Throat vaults, Bellman -> the
   gameCell.combatFSM.foe.hp = 10;
   gameCell.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   gameCell.advanceTime(1.85);
-  assert.equal(gameCell.slot.soulCellsCleared.kuero, true);
+  assert.equal(gameCell.slot.soulCellsCleared.tallywife, true);
   assert.equal(gameCell.slot.itemProgress.wpn_44.owned, true); // Guaranteed Leviathan drop!
 
   // 3) Root (`NODE_18`): Bellman -> Zero-Heal Mirror-Stat the Cantor -> Ending: The Root (`COAST_LIGHT`)!
@@ -1638,19 +1638,19 @@ test('8. Cycle 45 1v1 Shingle Reeve Prologue (titan_17 Champion Staging), Englis
   assert.equal(game.phase, 'CUTSCENE');
   assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_01_FALSE_LIGHT');
 
-  const darkKnightIntro = game.sceneActors.foe;
+  const reeveIntro = game.sceneActors.foe;
   const ancestorHero = game.sceneActors.hero;
-  assert.ok(darkKnightIntro && ancestorHero, 'Shingle Reeve and Ancestor Renn must be staged in SCENE_01_FALSE_LIGHT');
+  assert.ok(reeveIntro && ancestorHero, 'Shingle Reeve and Ancestor Renn must be staged in SCENE_01_FALSE_LIGHT');
   assert.equal(game._prewarmedPrologueFoe, null, 'Dual-boss _prewarmedPrologueFoe floor staging must be null');
   assert.equal(game._prologueThroneObserver, null, 'Dual-boss _prologueThroneObserver floor staging must be null');
-  assert.equal(darkKnightIntro.visible, true, 'Shingle Reeve champion must be visible from frame 1');
-  assert.match(String(darkKnightIntro._assetRef?.url || darkKnightIntro.url || ''), /titan_17/);
+  assert.equal(reeveIntro.visible, true, 'Shingle Reeve champion must be visible from frame 1');
+  assert.match(String(reeveIntro._assetRef?.url || reeveIntro.url || ''), /titan_17/);
 
   // 2) Complete `SCENE_01_FALSE_LIGHT` -> Shingle Reeve enters 1v1 combat (EXACT same instance) with clear champion callout!
   game.ui.emit('CUTSCENE_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 40));
   assert.equal(game.phase, 'COMBAT');
-  assert.equal(game.sceneActors.foe, darkKnightIntro, 'Combat Wrecker must be the exact same Shingle Reeve instance seen in SCENE_01');
+  assert.equal(game.sceneActors.foe, reeveIntro, 'Combat Wrecker must be the exact same Shingle Reeve instance seen in SCENE_01');
   assert.equal(game._prologueThroneObserver, null, 'No the Keeper floor observer behind Shingle Reeve in NODE_00 combat');
 
   // 3) Step into `DUEL_STATES.FOE_WINDUP` and verify live diegetic steel blade-glint + early (`u >= 0.12`) `foe_sword` arc ribbon!
@@ -1673,14 +1673,14 @@ test('8. Cycle 45 1v1 Shingle Reeve Prologue (titan_17 Champion Staging), Englis
   assert.equal(sawWindupGlint, true, 'Expected active diegetic Wrecker blade-glint during FOE_WINDUP');
   assert.equal(sawEarlyFoeRibbon, true, 'Expected honed-steel foe_sword arc ribbon during FOE_WINDUP');
 
-  // 4) Land 2 counter-hits -> `SCENE_01B_BOARDING` removes `darkKnightIntro` cleanly and plays execution cinema!
+  // 4) Land 2 counter-hits -> `SCENE_01B_BOARDING` removes `reeveIntro` cleanly and plays execution cinema!
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 5);
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   game.combatFSM.slashBuffer.reset();
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(game.phase, 'CUTSCENE');
-  assert.equal(game.renderer.instances.has(darkKnightIntro), false, 'Defeated Shingle Reeve must be cleanly removed when SCENE_01B_BOARDING plays');
+  assert.equal(game.renderer.instances.has(reeveIntro), false, 'Defeated Shingle Reeve must be cleanly removed when SCENE_01B_BOARDING plays');
 
   // 5) Complete `SCENE_01B_BOARDING` -> Ebb Card displays pure English `"Two hundred and twelve. Start again."` + `SCENE_02 -> NODE_01` preserves exact actors!
   game.ui.emit('CUTSCENE_COMPLETE', {});

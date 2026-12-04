@@ -198,12 +198,12 @@ V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
         "min_pcm_sec": 1.60,
         "max_pcm_sec": 4.20,
         "max_pause_sec": 0.30,
-        "eq_profile": "dark_knight_bark",
+        "eq_profile": "reeve_bark",
         "director_note": "Snarling, ruthless armored champion bark — cruel chest sneer exploding into ferocious power on 'Master!'",
         "takes": [
             {
                 "kind": "manifold",
-                "preset": "dark_knight_roar",
+                "preset": "reeve_roar",
                 "text": "Wreck-taker! Come on, wreck-taker!",
                 "instruct": "Bark fiercely in a snarling, ruthless, battle-hardened dark-fantasy knight baritone! Cruel mocking snarl swelling into a booming warrior shout on 'Master!'",
                 "temp": 0.86,
@@ -222,12 +222,12 @@ V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
         "min_pcm_sec": 1.80,
         "max_pcm_sec": 4.20,
         "max_pause_sec": 0.32,
-        "eq_profile": "dark_knight_bark",
+        "eq_profile": "reeve_bark",
         "director_note": "Cold, guttural executioner threat with heavy chest grit swelling on 'stain these stones!'",
         "takes": [
             {
                 "kind": "manifold",
-                "preset": "dark_knight_roar",
+                "preset": "reeve_roar",
                 "text": "Your blood... WILL STAIN THESE STONES!",
                 "instruct": "Start in a low, menacing armored-knight growl on 'Your blood', then explode upward into a thunderous, ferocious warrior battle-roar on 'WILL STAIN THESE STONES!'",
                 "temp": 0.88,
@@ -235,7 +235,7 @@ V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
             },
             {
                 "kind": "manifold",
-                "preset": "dark_knight_roar",
+                "preset": "reeve_roar",
                 "text": "Your blood will stain these stones!",
                 "instruct": "Roar fiercely in a battle-hardened dark-fantasy knight baritone! Explosive chest attack and rising dramatic fury on 'stain these stones!'",
                 "temp": 0.88,
@@ -254,12 +254,12 @@ V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
         "min_pcm_sec": 1.45,
         "max_pcm_sec": 3.40,
         "max_pause_sec": 0.28,
-        "eq_profile": "dark_knight_bark",
+        "eq_profile": "reeve_bark",
         "director_note": "Thunderous bridge-guardian warcry — explosive chest projection blocking Renn's path!",
         "takes": [
             {
                 "kind": "manifold",
-                "preset": "dark_knight_roar",
+                "preset": "reeve_roar",
                 "text": "No name, no debt!",
                 "instruct": "Roar in a thunderous, furious armored bridge-guardian battle-cry! Explosive chest voice on 'No mortal', fierce commanding shout on 'passes here!'",
                 "temp": 0.87,
@@ -278,20 +278,20 @@ V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
         "min_pcm_sec": 1.80,
         "max_pcm_sec": 4.20,
         "max_pause_sec": 0.30,
-        "eq_profile": "dark_knight_bark",
+        "eq_profile": "reeve_bark",
         "director_note": "Venomous mocking sneer on 'Come then, little knight' erupting into a ferocious lethal warcry on 'DIE!'",
         "takes": [
             {
                 "kind": "manifold",
-                "preset": "dark_knight_roar",
+                "preset": "reeve_roar",
                 "text": "Come then, little knight, die!",
-                "instruct": "Bark a fierce, venomous dark-knight challenge on 'Come then, little knight', then roar furiously with explosive chest power on 'die!'",
+                "instruct": "Bark a fierce, venomous reeve challenge on 'Come then, little knight', then roar furiously with explosive chest power on 'die!'",
                 "temp": 0.86,
                 "seed": 935,
             },
             {
                 "kind": "manifold",
-                "preset": "dark_knight_roar",
+                "preset": "reeve_roar",
                 "text": "Come then, little knight, die!",
                 "instruct": "Shout aggressively like a ruthless armored warrior mid-duel, erupting into a ferocious roar on 'die!'",
                 "temp": 0.85,
@@ -392,14 +392,14 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
         "id": "vox_taunt_knight_01",
         "role": "WRECKER_BARK",
         "script": "Show me your steel!",
-        "eq_profile": "dark_knight_bark",
+        "eq_profile": "reeve_bark",
         "director_note": "Snarling, breathless, aggressive Shingle Reeve mid-duel bark!",
         "takes": [
             {
                 "kind": "manifold",
-                "preset": "dark_knight_roar",
+                "preset": "reeve_roar",
                 "text": "Show me your steel!",
-                "instruct": "Bark aggressively like a snarling, breathless, battle-hardened dark knight mid-swordfight! Fierce guttural warrior attack!",
+                "instruct": "Bark aggressively like a snarling, breathless, battle-hardened shingle reeve mid-swordfight! Fierce guttural warrior attack!",
                 "temp": 0.88,
                 "seed": 205,
             },
@@ -409,12 +409,12 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
         "id": "vox_taunt_knight_02",
         "role": "WRECKER_BARK",
         "script": "Is that all you carry, drowned one?",
-        "eq_profile": "dark_knight_bark",
+        "eq_profile": "reeve_bark",
         "director_note": "Mocking, breathless armored snarl with rising aggressive challenge!",
         "takes": [
             {
                 "kind": "manifold",
-                "preset": "dark_knight_roar",
+                "preset": "reeve_roar",
                 "text": "Is that all you carry, drowned one?!",
                 "instruct": "Bark a fierce, mocking, breathless warrior taunt mid-swordfight with sharp rising aggression on 'mortal?!'",
                 "temp": 0.87,
@@ -426,12 +426,12 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
         "id": "vox_taunt_knight_03",
         "role": "WRECKER_BARK",
         "script": "You cannot break the Lamp Court!",
-        "eq_profile": "dark_knight_bark",
+        "eq_profile": "reeve_bark",
         "director_note": "Ferocious, roaring Lamp Court champion defiance!",
         "takes": [
             {
                 "kind": "manifold",
-                "preset": "dark_knight_roar",
+                "preset": "reeve_roar",
                 "text": "You cannot break the Lamp Court!",
                 "instruct": "Roar ferociously in a gritty, battle-hardened armored champion warcry! Explosive chest power on 'break the Lamp Court!'",
                 "temp": 0.88,
@@ -443,12 +443,12 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
         "id": "vox_taunt_knight_04",
         "role": "WRECKER_BARK",
         "script": "Stand and fight!",
-        "eq_profile": "dark_knight_bark",
+        "eq_profile": "reeve_bark",
         "director_note": "Sharp, explosive warrior command mid-clash!",
         "takes": [
             {
                 "kind": "manifold",
-                "preset": "dark_knight_roar",
+                "preset": "reeve_roar",
                 "text": "Stand and fight!",
                 "instruct": "Shout an explosive, fierce, breathless warrior battle-command mid-duel! Sharp attack on 'STAND' and 'FIGHT!'",
                 "temp": 0.88,
@@ -1005,7 +1005,7 @@ def optimize_v47_speaker_presets(engine, steps: int = 36) -> Tuple[Dict[str, "to
         ("keeper_whisper", [0.22, 0.62, 0.10, 0.06, 0.00], 1.45, 1.05, 0.20, "death", 9.78),
         ("keeper_roar", [0.52, 0.32, 0.10, 0.06, 0.00], 1.05, 0.68, 0.48, "death", 9.68),
         ("hero_vow", [0.72, 0.14, 0.04, 0.04, 0.06], 0.68, 0.22, 0.35, "blaidd", 9.60),
-        ("dark_knight_roar", [0.60, 0.24, 0.10, 0.06, 0.00], 0.92, 0.52, 0.50, "blaidd", 9.66),
+        ("reeve_roar", [0.60, 0.24, 0.10, 0.06, 0.00], 0.92, 0.52, 0.50, "blaidd", 9.66),
         ("brute_roar", [0.46, 0.38, 0.12, 0.04, 0.00], 1.28, 0.85, 0.52, "death", 9.74),
     ]
 
@@ -1105,7 +1105,7 @@ EQ_CHAINS: Dict[str, List[Tuple[float, float, float]]] = {
     "keeper_sub_whisper": [(74.0, 0.80, 3.2), (165.0, 1.00, 1.4), (2750.0, 0.90, 1.2), (6500.0, 1.10, -1.2)],
     "keeper_roar": [(86.0, 0.82, 2.8), (210.0, 1.10, -0.9), (2750.0, 0.88, 1.6), (6800.0, 1.10, -0.9)],
     "hero_heroic_vow": [(112.0, 0.85, 1.9), (245.0, 1.10, -0.7), (2950.0, 0.88, 1.5), (6900.0, 1.10, -0.8)],
-    "dark_knight_bark": [(96.0, 0.84, 2.4), (225.0, 1.10, -0.8), (2900.0, 0.86, 1.7), (6800.0, 1.10, -0.9)],
+    "reeve_bark": [(96.0, 0.84, 2.4), (225.0, 1.10, -0.8), (2900.0, 0.86, 1.7), (6800.0, 1.10, -0.9)],
     "colossus_brute_roar": [(78.0, 0.80, 3.1), (195.0, 1.05, -0.8), (2650.0, 0.90, 1.5), (6600.0, 1.10, -1.0)],
 }
 

@@ -9,7 +9,7 @@
  *      + Unsheathe/Sheathe + Boss Climb (`NODE_00` Shingle Reeve, `NODE_04` Brute, `NODE_06` Giant, `NODE_10`
  *      Shingle Reeve, `NODE_11` the Keeper Phase 1 & <=33% Reclaim Sword Phase 2 -> Ending: Break `FLOOR_GLOW`) + Survivor
  *      Arena + 1v1 Play-as-Foe PvP strictly via real DOM/pointer inputs (`anomalies.length === 0`), PLUS
- *      Giant 1st & 2nd Weapon Disarm, Throat Tide Door -> Throat vaults (Kuero/Gortoel/Ealoseum), and Rebirth
+ *      Giant 1st & 2nd Weapon Disarm, Throat Tide Door -> Throat vaults (Tallywife/Windlass/Briner), and Rebirth
  *      Chamber (`NODE_18` Bellman -> Zero-Heal the Cantor -> Ending: The Root `COAST_LIGHT`).
  *   2. All 146 Canonical Items (+ 10 Feast-Day Hood Calendar Variants = 156 `.glb` gear models: 54 weapons,
  *      29 shields, 41 helms, 9 headless modular Renn armors, 23 rings) equipped & animated at 60 Hz through
@@ -561,7 +561,7 @@ function resolveFoeSwingCandidates(swing, dbFoe) {
 /* Test 1: Full 22-Stage HumanPlaytestBot + Bosses, Disarms, Throat vaults & NG+ */
 /* -------------------------------------------------------------------------- */
 
-test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/Disarm/ZeroMech->the Cantor Real-GLB Audit', async () => {
+test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/Disarm/Bellman->the Cantor Real-GLB Audit', async () => {
   const origFetch = globalThis.fetch;
   const origWin = globalThis.window;
   const origDoc = globalThis.document;
@@ -673,7 +673,7 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
     await bossGame.boot({ searchParams: '' });
     bossGame._grantDebugEndgameKit({ withInfinityBlade: true });
     bossGame.slot.obeliskUnlocked = true;
-    bossGame.slot.soulCellsCleared = { kuero: false, gortoel: false, ealoseum: false };
+    bossGame.slot.soulCellsCleared = { tallywife: false, windlass: false, briner: false };
     delete bossGame.slot.itemProgress.wpn_44;
     syncSaveSlotState(bossGame.slot);
 
@@ -710,9 +710,9 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
     await bossGame.enterNode('NODE_14', { autoEngage: false, skipWalk: true });
     for (let f = 0; f < 10; f += 1) bossGame.stepFrame(DT_60HZ);
     for (const [cellNode, cellKey] of [
-      ['NODE_15', 'kuero'],
-      ['NODE_16', 'gortoel'],
-      ['NODE_17', 'ealoseum'],
+      ['NODE_15', 'tallywife'],
+      ['NODE_16', 'windlass'],
+      ['NODE_17', 'briner'],
     ]) {
       await bossGame.enterNode(cellNode, { autoEngage: true, skipIntro: false });
       if (bossGame.ui.activeScreen === UI_SCREENS.CUTSCENE) {

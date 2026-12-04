@@ -184,7 +184,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "probe_text": "It is not for one such as you to kill a god! Come!",
     },
     "BRINER_VOICE": {
-        "ref_wav": "assets_src/voices/ealoseum/actor_ref_gandalf.wav",
+        "ref_wav": "assets_src/voices/briner/actor_ref_gandalf.wav",
         "acoustic_voices": [("im_nicola", 0.42), ("am_onyx", 0.36), ("bm_daniel", 0.22)],
         "prosody_voices": [("bm_fable", 0.48), ("bm_lewis", 0.32), ("bm_george", 0.20)],
         "espeak_lang": "en-gb",
@@ -199,7 +199,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "probe_text": "Come then, it is time for one of us to truly die.",
     },
     "TALLYWIFE_VOICE": {
-        "ref_wav": "assets_src/voices/kuero/actor_ref_attenborough.wav",
+        "ref_wav": "assets_src/voices/tallywife/actor_ref_attenborough.wav",
         "acoustic_voices": [("bm_fable", 0.44), ("bm_lewis", 0.34), ("am_puck", 0.22)],
         "prosody_voices": [("bm_fable", 0.48), ("am_fenrir", 0.32), ("bm_lewis", 0.20)],
         "espeak_lang": "en-gb",
@@ -214,7 +214,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "probe_text": "Freedom, bought in blood!",
     },
     "WINDLASS_VOICE": {
-        "ref_wav": "assets_src/voices/gortoel/actor_ref_john_butler.wav",
+        "ref_wav": "assets_src/voices/windlass/actor_ref_john_butler.wav",
         "acoustic_voices": [("am_onyx", 0.50), ("jm_kumo", 0.28), ("im_nicola", 0.22)],
         "prosody_voices": [("am_fenrir", 0.48), ("bm_fable", 0.32), ("am_santa", 0.20)],
         "espeak_lang": "en-gb",
@@ -229,7 +229,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "probe_text": "Crush the mortal! I will crush your bones!",
     },
     "BELLMAN_VOICE": {
-        "ref_wav": "assets_src/voices/zero_mech/actor_ref_blaidd.wav",
+        "ref_wav": "assets_src/voices/bellman/actor_ref_blaidd.wav",
         "acoustic_voices": [("am_echo", 0.42), ("am_onyx", 0.34), ("bm_daniel", 0.24)],
         "prosody_voices": [("am_fenrir", 0.44), ("bm_fable", 0.32), ("am_echo", 0.24)],
         "espeak_lang": "en-us",

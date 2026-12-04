@@ -212,7 +212,7 @@ export function evaluateAndUnlockAchievements(slotState, event = {}, timestampIs
   if (slotState.ebb <= -1) {
     grant('ach_sounding_taken');
   }
-  if (slotState.ebb <= -10 || slotState.darkMechUnlocked || slotState.unlockFlags?.reachedSpringTide10) {
+  if (slotState.ebb <= -10 || slotState.drownedBellmanUnlocked || slotState.unlockFlags?.reachedSpringTide10) {
     grant('ach_below_the_waterline');
   }
   if (event.type === 'ENDING_TEND_CROWN_LIFTED' || slotState.tendedLight || slotState.unlockFlags?.tendedLight) {
@@ -235,10 +235,10 @@ export function evaluateAndUnlockAchievements(slotState, event = {}, timestampIs
   }
   const cells = slotState.soulCellsCleared || {};
   const flags = slotState.unlockFlags || {};
-  if ((cells.kuero && cells.gortoel && cells.ealoseum) || (flags.slainKuero && flags.slainGortoel && flags.slainEaloseum)) {
+  if ((cells.tallywife && cells.windlass && cells.briner) || (flags.slainTallywife && flags.slainWindlass && flags.slainBriner)) {
     grant('ach_officers_below');
   }
-  if (event.type === 'ENDING_ROOT_STALK_CUT' || slotState.newGamePlusEligible || slotState.defeatedZeroMech) {
+  if (event.type === 'ENDING_ROOT_STALK_CUT' || slotState.newGamePlusEligible || slotState.defeatedBellman) {
     grant('ach_all_hands_answered');
   }
   if (

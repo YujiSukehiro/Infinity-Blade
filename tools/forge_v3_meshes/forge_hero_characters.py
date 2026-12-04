@@ -286,8 +286,8 @@ def _sculpt_curved_horn_pair(
         base_i = len(verts)
         for k in range(n_seg):
             t = k / float(n_seg - 1)
-            if style == "dark_knight_demon":
-                # Swept obsidian demon horns matching ref_dark_knight.png (capped inside anti-bobblehead width!)
+            if style == "reeve_demon":
+                # Swept obsidian demon horns matching ref_reeve.png (capped inside anti-bobblehead width!)
                 px = head_center[0] + sx * (rx_h * 0.76 + 0.046 * math.sin(t * math.pi * 0.68))
                 py = hy_top - 0.048 + 0.165 * (t ** 1.05)
                 pz = head_center[2] + 0.012 + 0.032 * math.sin(t * math.pi * 0.55)
@@ -302,7 +302,7 @@ def _sculpt_curved_horn_pair(
 
             # Finite-difference tangent frame
             t_n = min(1.0, t + 0.04)
-            if style == "dark_knight_demon":
+            if style == "reeve_demon":
                 nx_p = head_center[0] + sx * (rx_h * 0.76 + 0.046 * math.sin(t_n * math.pi * 0.68))
                 ny_p = hy_top - 0.048 + 0.165 * (t_n ** 1.05)
                 nz_p = head_center[2] + 0.012 + 0.032 * math.sin(t_n * math.pi * 0.55)
@@ -776,7 +776,7 @@ HERO_CHAR_CONFIGS = [
             "rough_bias": 0.08,
             "recessed_visor_slit": {"y": 2.226, "z_max": 0.172},
         },
-        "emi_mode": "dark_knight_visor",
+        "emi_mode": "reeve_visor",
     },
     {
         "char_id": "titan_09",
@@ -943,7 +943,7 @@ def rebuild_single_hero_character(cfg: Dict) -> Dict:
     # Subtle deep-set recessed visor slit glint ONLY inside the recessed T-visor cavity (ZERO forehead orange patch!)
     emi_bytes = None
     emi_fac = [0.0, 0.0, 0.0]
-    if cfg["emi_mode"] == "dark_knight_visor" and baked.get("emi_u8") is not None:
+    if cfg["emi_mode"] == "reeve_visor" and baked.get("emi_u8") is not None:
         emi_bytes = encode_webp_bytes(baked["emi_u8"], quality=84)
         emi_fac = [0.48, 0.13, 0.04]
 

@@ -119,7 +119,7 @@ export function resolvePlayerWeaponAudio(weaponItem = null) {
     };
   }
 
-  const combinedText = `${name} ${arch} ${bladeProf}`;
+  const combinedText = `${arch} ${bladeProf}`;
   const isHeavy =
     HEAVY_PROFILES.has(audioProfile) ||
     HEAVY_ARCHETYPES.has(arch) ||
@@ -205,7 +205,7 @@ export function resolveFoeActionAudio(foeSpec = null, { isHeavy = false } = {}) 
     tid === "titan_27" ||
     tid === "titan_09" ||
     vocalArchetype === FOE_VOCAL_ARCHETYPES.EXO_MECH ||
-    /\b(mech|golem|automaton|zero)\b/.test(name)
+    /\b(mech|golem|automaton|zero|lamp-engine|buoy-walker|bellman)\b/.test(name)
   ) {
     return {
       foeId: tid || null,
@@ -223,7 +223,7 @@ export function resolveFoeActionAudio(foeSpec = null, { isHeavy = false } = {}) 
     tid === "titan_24" ||
     tid === "titan_25" ||
     tid === "titan_14" ||
-    /\b(colossus|gortoel|foreman|stone_sentinel|giant|troll|executioner|warden)\b/.test(name)
+    /\b(colossus|windlass|foreman|stone_sentinel|giant|troll|executioner|warden|tide-ox|mastbreaker|dredger)\b/.test(name)
   ) {
     return {
       foeId: tid || null,
@@ -242,7 +242,7 @@ export function resolveFoeActionAudio(foeSpec = null, { isHeavy = false } = {}) 
     tid === "titan_20" ||
     tid === "titan_21" ||
     vocalArchetype === FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN ||
-    /(assassin|kuero|lizardman|sorok|raider_queen|queen|archer|jester|rogue)/.test(name)
+    /(assassin|tallywife|lizardman|sorok|raider_queen|queen|archer|jester|rogue|gaffman|pressed hand|rigger|flenser)/.test(name)
   ) {
     return {
       foeId: tid || null,

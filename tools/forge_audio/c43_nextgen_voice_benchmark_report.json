@@ -7,10 +7,10 @@
     "WREN_MATE": "assets_src/voices/father/actor_ref_morgan_freeman.wav",
     "KEEPER_VOICE": "assets_src/voices/keeper/actor_ref_death.wav",
     "CANTOR_VOICE": "assets_src/voices/worker/actor_ref_gandalf.wav",
-    "BRINER_VOICE": "assets_src/voices/ealoseum/actor_ref_gandalf.wav",
-    "TALLYWIFE_VOICE": "assets_src/voices/kuero/actor_ref_attenborough.wav",
-    "WINDLASS_VOICE": "assets_src/voices/gortoel/actor_ref_john_butler.wav",
-    "BELLMAN_VOICE": "assets_src/voices/zero_mech/actor_ref_blaidd.wav",
+    "BRINER_VOICE": "assets_src/voices/briner/actor_ref_gandalf.wav",
+    "TALLYWIFE_VOICE": "assets_src/voices/tallywife/actor_ref_attenborough.wav",
+    "WINDLASS_VOICE": "assets_src/voices/windlass/actor_ref_john_butler.wav",
+    "BELLMAN_VOICE": "assets_src/voices/bellman/actor_ref_blaidd.wav",
     "WRECKER_BARK": "assets_src/voices/foe/actor_ref_blaidd.wav"
   },
   "sota2026Survey": [

@@ -221,10 +221,10 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
     } else if (
       beat.actor === 'titan_07' ||
       String(beat.anim || '').startsWith('Keeper_') ||
-      String(beat.anim || '').startsWith('Kuero_') ||
-      String(beat.anim || '').startsWith('Gortoel_') ||
-      String(beat.anim || '').startsWith('ZeroMech_') ||
-      String(beat.anim || '').startsWith('Archarin_')
+      String(beat.anim || '').startsWith('Tallywife_') ||
+      String(beat.anim || '').startsWith('Windlass_') ||
+      String(beat.anim || '').startsWith('Bellman_') ||
+      String(beat.anim || '').startsWith('Cantor_')
     ) {
       speakerActor = 'foe';
     }

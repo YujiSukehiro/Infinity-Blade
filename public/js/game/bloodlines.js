@@ -18,8 +18,8 @@ import {
 } from '../data/dialogue_pangean.js';
 import { evaluateAndUnlockAchievements } from './achievements.js';
 import {
-  DARK_MECH_ITEM_IDS,
-  DARK_MECH_LOADOUT,
+  DROWNED_BELLMAN_ITEM_IDS,
+  DROWNED_BELLMAN_LOADOUT,
   STARTER_LOADOUT,
   STARTER_OWNED_ITEMS
 } from './save_system.js';
@@ -209,8 +209,8 @@ export function triggerSpringTideFromPrologue(slot, {
   slot.savedPositiveEquipped = { ...STARTER_LOADOUT };
   slot.mode = 'SpringTide';
   slot.ebb = -1;
-  slot.darkMechLoanActive = true;
-  slot.equipped = { ...DARK_MECH_LOADOUT };
+  slot.drownedBellmanLoanActive = true;
+  slot.equipped = { ...DROWNED_BELLMAN_LOADOUT };
   // Drowned Fathom Dress grants +50 Health (+3000 HP) atop innate 2 (+120 HP) = 3,120 HP!
   slot.maxHP = 60 * (slot.innateStats.health + slot.allocatedStats.health + 50);
   slot.currentHP = slot.maxHP;
@@ -231,8 +231,8 @@ export function triggerSpringTideFromPrologue(slot, {
  * 100% of Character Level, Skill Points, Gold, Owned/Mastered Equipment, and the Keeper kill count!
  */
 export function restartEbbOne(slot, worldEnchantments = {}) {
-  if (slot.darkMechLoanActive) {
-    slot.darkMechLoanActive = false;
+  if (slot.drownedBellmanLoanActive) {
+    slot.drownedBellmanLoanActive = false;
     // Strip loaned Drowned Bellman pieces unless the player actually purchased them after unlocking BL -10
     slot.equipped = { ...(slot.savedPositiveEquipped || STARTER_LOADOUT) };
   }
@@ -551,9 +551,9 @@ export function recordNodeVictory(slot, nodeId) {
     const key = node.encounter.soulCellKey;
     slot.soulCellsCleared[key] = true;
     if (slot.unlockFlags) {
-      if (key === 'kuero') slot.unlockFlags.slainKuero = true;
-      if (key === 'gortoel') slot.unlockFlags.slainGortoel = true;
-      if (key === 'ealoseum') slot.unlockFlags.slainEaloseum = true;
+      if (key === 'tallywife') slot.unlockFlags.slainTallywife = true;
+      if (key === 'windlass') slot.unlockFlags.slainWindlass = true;
+      if (key === 'briner') slot.unlockFlags.slainBriner = true;
     }
     const dropId = node.encounter.guaranteedDropItemId;
     if (dropId && !slot.dragoorDropsClaimed[key]) {
@@ -589,8 +589,8 @@ function advanceNextEbbGeneration(slot, worldEnchantments = {}) {
 
   if (slot.mode === 'SpringTide' || slot.ebb < 0) {
     slot.ebb -= 1;
-    if (slot.ebb <= -10 && !slot.darkMechUnlocked) {
-      slot.darkMechUnlocked = true;
+    if (slot.ebb <= -10 && !slot.drownedBellmanUnlocked) {
+      slot.drownedBellmanUnlocked = true;
       slot.reachedSpringTide10 = true;
       if (slot.unlockFlags) slot.unlockFlags.reachedSpringTide10 = true;
     }
@@ -696,8 +696,8 @@ export function completeRebirthChamberVictory(slot) {
     slot.currentRun.clearedEncounterNodes.push('NODE_18');
   }
   slot.newGamePlusEligible = true;
-  slot.defeatedZeroMech = true;
-  if (slot.unlockFlags) slot.unlockFlags.defeatedZeroMech = true;
+  slot.defeatedBellman = true;
+  if (slot.unlockFlags) slot.unlockFlags.defeatedBellman = true;
   const unlockedAchievements = evaluateAndUnlockAchievements(slot, { type: 'ENDING_ROOT_STALK_CUT' });
 
   return {
@@ -712,7 +712,7 @@ export function completeRebirthChamberVictory(slot) {
 /**
  * Post-Ending: The Root Option 1: Continue Current Game Cycle (keep all items, gold, and Leviathan gear).
  */
-export function continueCurrentCycleAfterArcharin(slot, worldEnchantments = {}) {
+export function continueCurrentCycleAfterCantor(slot, worldEnchantments = {}) {
   return advanceNextEbbGeneration(slot, worldEnchantments);
 }
 
@@ -735,7 +735,7 @@ export function startNewGamePlus(slot) {
   slot.potions = { small: 0, full: 1, carryCap: slot.potions?.carryCap ?? 99 };
   slot.statRespecCount = 0;
   slot.restatCount = 0;
-  slot.darkMechLoanActive = false;
+  slot.drownedBellmanLoanActive = false;
   slot.loanedSpringTideSet = false;
 
   // Reset inventory to 4-piece starter loadout while keeping historical mastery tiers for Item^(C+1) re-mastery
@@ -753,8 +753,8 @@ export function startNewGamePlus(slot) {
 
   // Re-seal Throat Tide Door & Throat vaults for the new NG+ cycle
   slot.obeliskUnlocked = false;
-  slot.soulCellsCleared = { kuero: false, gortoel: false, ealoseum: false };
-  slot.dragoorDropsClaimed = { kuero: false, gortoel: false, ealoseum: false };
+  slot.soulCellsCleared = { tallywife: false, windlass: false, briner: false };
+  slot.dragoorDropsClaimed = { tallywife: false, windlass: false, briner: false };
 
   // Recompute MaxHP with starter gear (+8 Health from Watch Cap +2 & Oilskin Rig +6) + preserved allocatedStats!
   slot.maxHP = 60 * (slot.innateStats.health + slot.allocatedStats.health + 8);
@@ -768,10 +768,10 @@ export function startNewGamePlus(slot) {
     ownedItems: [...slot.ownedItems],
     masteryTargetMultiplier: slot.ngPlusCycle + 1,
     baselineCastleFoeFloorLevel: 50 * slot.ngPlusCycle + 1,
-    darkMechStoreAvailable: Boolean(slot.darkMechUnlocked),
+    drownedBellmanStoreAvailable: Boolean(slot.drownedBellmanUnlocked),
     ngPlusStoreItemsUnlocked: ['wpn_51', 'wpn_53', 'shd_28', 'hlm_30', 'arm_08', 'rng_21', 'rng_22'].concat(
       slot.ngPlusCycle >= 2 ? ['wpn_52'] : [],
-      slot.darkMechUnlocked ? DARK_MECH_ITEM_IDS : []
+      slot.drownedBellmanUnlocked ? DROWNED_BELLMAN_ITEM_IDS : []
     ),
     generationalCard: runStart.generationalCard
   };

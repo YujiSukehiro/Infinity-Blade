@@ -1853,7 +1853,7 @@
             }
           },
           {
-            "label": "kuero_twin_draw_jcut",
+            "label": "tallywife_twin_draw_jcut",
             "cue": "sword_draw_shing",
             "targetSec": 1.19,
             "align": "onset",
@@ -1868,7 +1868,7 @@
             }
           },
           {
-            "label": "kuero_katana_cross",
+            "label": "tallywife_katana_cross",
             "cue": "blade_clash_twin",
             "targetSec": 1.42,
             "align": "peak",
@@ -2137,7 +2137,7 @@
         ],
         "foleyEvents": [
           {
-            "label": "ealoseum_cell_step",
+            "label": "briner_cell_step",
             "cue": "sovereign_step",
             "targetSec": 0.24,
             "align": "onset",
@@ -2167,7 +2167,7 @@
             }
           },
           {
-            "label": "ealoseum_advance_jcut",
+            "label": "briner_advance_jcut",
             "cue": "sovereign_step",
             "targetSec": 6.96,
             "align": "onset",
@@ -2182,7 +2182,7 @@
             }
           },
           {
-            "label": "ealoseum_dual_draw",
+            "label": "briner_dual_draw",
             "cue": "sword_draw_shing",
             "targetSec": 12.539,
             "align": "peak",
@@ -2197,7 +2197,7 @@
             }
           },
           {
-            "label": "ealoseum_qip_flare",
+            "label": "briner_qip_flare",
             "cue": "qip_surge_charge",
             "targetSec": 12.545,
             "align": "peak",
@@ -2592,7 +2592,7 @@
             }
           },
           {
-            "label": "archarin_emerge_jcut",
+            "label": "cantor_emerge_jcut",
             "cue": "sovereign_step",
             "targetSec": 2.59,
             "align": "onset",
@@ -2622,7 +2622,7 @@
             }
           },
           {
-            "label": "archarin_pace_jcut",
+            "label": "cantor_pace_jcut",
             "cue": "boots_step_pair",
             "targetSec": 11.12,
             "align": "onset",
@@ -2652,7 +2652,7 @@
             }
           },
           {
-            "label": "archarin_turn_jcut",
+            "label": "cantor_turn_jcut",
             "cue": "sovereign_step",
             "targetSec": 19.46,
             "align": "onset",
@@ -2667,7 +2667,7 @@
             }
           },
           {
-            "label": "archarin_scissor_clash",
+            "label": "cantor_scissor_clash",
             "cue": "blade_clash_twin",
             "targetSec": 21.249,
             "align": "peak",
@@ -2682,7 +2682,7 @@
             }
           },
           {
-            "label": "archarin_scissor_shing",
+            "label": "cantor_scissor_shing",
             "cue": "sword_draw_shing",
             "targetSec": 21.255,
             "align": "onset",
@@ -2712,7 +2712,7 @@
             }
           },
           {
-            "label": "archarin_guard_jcut",
+            "label": "cantor_guard_jcut",
             "cue": "sword_raise_shift",
             "targetSec": 33.12,
             "align": "onset",
@@ -2883,7 +2883,7 @@
             }
           },
           {
-            "label": "archarin_fall_jcut",
+            "label": "cantor_fall_jcut",
             "cue": "body_collapse_thud",
             "targetSec": 2.39,
             "align": "onset",

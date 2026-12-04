@@ -491,7 +491,7 @@ CANONICAL_ARMOR_PROFILES: dict[str, dict[str, Any]] = {
         "target_p90_luma": 0.330,
         "preserve_crimson_cape": False,
     },
-    "dark_knight": {
+    "reeve": {
         "metal_chroma": (0.83, 0.90, 1.07),  # Horned blackened-steel obsidian plate
         "target_p55_luma": 0.058,
         "target_p90_luma": 0.245,

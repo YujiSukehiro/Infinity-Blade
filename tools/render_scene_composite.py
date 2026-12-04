@@ -6,7 +6,7 @@ Renders 4 high-definition 1280x720 (2x2 SSAA = 2560x1440 internal) frames matchi
 + `CameraChoreographer` (`camera_rails.js`) + AI Equirectangular Skybox Panoramas (`2048x1024`):
   1. `build/previews/final_scene_01_throne_duel.png` (`NODE_11` Throne Room: Lower-Left Renn vs the Keeper)
   2. `build/previews/final_scene_02_courtyard_brute.png` (`NODE_02` Courtyard Bridge: Renn vs Ballast-Bearer w/ Storm Cliffs & Wet Flagstone Puddles)
-  3. `build/previews/final_scene_03_rebirth_zeromech.png` (`NODE_18` Rebirth Bay: Low-Angle 50deg FOV Renn vs Towering Bellman)
+  3. `build/previews/final_scene_03_rebirth_bellman.png` (`NODE_18` Rebirth Bay: Low-Angle 50deg FOV Renn vs Towering Bellman)
   4. `build/previews/final_scene_04_store_portrait.png` (Full-Bleed Right-58% 3D Inventory/Store Portrait of Renn against Storm Cliffs Skybox)
 """
 from __future__ import annotations

@@ -296,9 +296,9 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
     `NODE_00 entry must NOT fetch titan_07.glb or wpn_43.glb (got: ${loadedUrls.join(', ')})`
   );
 
-  const introDarkKnight = game.sceneActors.foe;
-  assert.ok(introDarkKnight, 'The Dark Knight (titan_17) must be staged cleanly');
-  assert.match(String(introDarkKnight.url || introDarkKnight._assetRef?.url || ''), /titan_17/);
+  const introReeve = game.sceneActors.foe;
+  assert.ok(introReeve, 'The Shingle Reeve (titan_17) must be staged cleanly');
+  assert.match(String(introReeve.url || introReeve._assetRef?.url || ''), /titan_17/);
 
   const foeInstancesDuringIntro = [...game.renderer.instances].filter((inst) =>
     /titan_\d+/.test(String(inst.url || inst._assetRef?.url || ''))
@@ -310,7 +310,7 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
   await new Promise((r) => setTimeout(r, 40));
 
   assert.equal(game.phase, 'COMBAT');
-  assert.equal(game.sceneActors.foe, introDarkKnight, 'NODE_00 combat must reuse exact Shingle Reeve instance with zero pop');
+  assert.equal(game.sceneActors.foe, introReeve, 'NODE_00 combat must reuse exact Shingle Reeve instance with zero pop');
   assert.equal(game._prologueThroneObserver, null, 'the Keeper floor observer must NOT stand behind Shingle Reeve in NODE_00 combat');
 
   const foeInstancesDuringCombat = [...game.renderer.instances].filter((inst) =>
@@ -334,7 +334,7 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
   await new Promise((r) => setTimeout(r, 25));
 
   assert.equal(game.phase, 'CUTSCENE');
-  assert.equal(game.renderer.instances.has(introDarkKnight), false, 'Defeated Shingle Reeve must be removed cleanly');
+  assert.equal(game.renderer.instances.has(introReeve), false, 'Defeated Shingle Reeve must be removed cleanly');
 
   game.ui.emit('CUTSCENE_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 30));

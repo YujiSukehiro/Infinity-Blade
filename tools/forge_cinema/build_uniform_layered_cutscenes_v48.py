@@ -19,7 +19,7 @@ set with 100% uniform architecture, armor palette, lighting, weather, and color 
         + `ref_river_bridge.png`)
   - Layer 1: `ZhengPeng7/BiRefNet` + `SAM 2` Spatio-Temporal Tracked Isolated Foreground Actors
       + Guided Filter + `DISOpticalFlow` Temporal Alpha Stabilization
-      + Per-Character Armor Chromaticity Lock (`keeper`, `wren`, `dark_knight`, `hero`)
+      + Per-Character Armor Chromaticity Lock (`keeper`, `wren`, `reeve`, `hero`)
   - Layer 2: Physical Grounding
       * Smooth-tracked perspective contact ground shadow
       * Vertically flipped blurred wet-stone specular floor reflection
@@ -528,7 +528,7 @@ def render_hybrid_decomposed_sanctuary_shot(
         cobalt-obsidian + #ff8428 brazier reference (with slight inward background border fill so
         optical light-wrap never samples foreground armor!).
       - Layer 1: `BiRefNet + SAM 2` isolated foreground actor(s) with Per-Character Armor
-        Chromaticity Lock (`dark_knight` + `wren` split when dual fighters interact!).
+        Chromaticity Lock (`reeve` + `wren` split when dual fighters interact!).
       - Layer 2: Contact ground shadow reinforcement + wet-stone reflection + `4.5px` optical light-wrap!
     """
     t_sub = time.time()
@@ -1084,7 +1084,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
         end_sec=None,
         target_frames=106,
         plate_id="plate_citadel_storm",
-        primary_armor_profile="dark_knight",
+        primary_armor_profile="reeve",
         zone="citadel_storm",
         camera_push=0.032,
     )
@@ -1198,14 +1198,14 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     # Beat 4 (`intro_1d` = 90f = 3.7500s):
     #   Isolated Horned Shingle Reeve (`f318e556` 94f -> 90f = 0.9574x) walking straight DOWN `plate_wet_stairs`!
     s_1d = render_isolated_actor_on_shared_plate(
-        label="intro_1d_dark_knight_stairs_vfx",
+        label="intro_1d_reeve_stairs_vfx",
         fg_clip_path=VEO_DIR / "Knight_walking_down_stairs_f318e556.mp4",
         fg_start_sec=0.0,
         fg_end_sec=None,
         target_frames=90,
         bg_lin_seq=vault.get_wet_stairs_seq(90, zoom_push=0.022, base_zoom=1.0),
         plate_id="plate_wet_stairs",
-        armor_profile="dark_knight",
+        armor_profile="reeve",
         backdrop_mode="lit_scene",
         roi_box_norm=(0.28, 0.02, 0.72, 1.00),
         anchor_point_norm=(0.50, 0.52),
@@ -1272,8 +1272,8 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     manifest["standaloneVfxClips"]["intro_1c_keeper_command_vfx"] = _save_standalone_vfx_clip(
         "intro_1c_keeper_command_vfx", s_1c_2, "throne_sanctuary"
     )
-    manifest["standaloneVfxClips"]["intro_1d_dark_knight_stairs_vfx"] = _save_standalone_vfx_clip(
-        "intro_1d_dark_knight_stairs_vfx", s_1d, "throne_stairs"
+    manifest["standaloneVfxClips"]["intro_1d_reeve_stairs_vfx"] = _save_standalone_vfx_clip(
+        "intro_1d_reeve_stairs_vfx", s_1d, "throne_stairs"
     )
     manifest["scenes"]["SCENE_01_FALSE_LIGHT"] = {
         "beatDurationsSec": intro_beat_durs,
@@ -1314,7 +1314,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
         end_sec=3.00,
         target_frames=72,
         plate_id="plate_sanctuary_floor",
-        primary_armor_profile="dark_knight",
+        primary_armor_profile="reeve",
         secondary_right_armor_profile="wren",
         zone="sanctuary",
         camera_push=0.020,
@@ -1677,7 +1677,7 @@ V49_SCENES: dict[str, dict[str, Any]] = {
         "lightning_peaks_sec": [3.190, 11.200],
         "shots": [
             dict(label="exec_2a_disarm_sword_drop", kind="hybrid", clip="827986b3", src=(0, 72), n=72, flip_x=True,
-                 plate_id="plate_sanctuary_floor", profile="wren", profile_right="dark_knight", zone="sanctuary", strength=0.88, zoom=(1.040, 1.068)),
+                 plate_id="plate_sanctuary_floor", profile="wren", profile_right="reeve", zone="sanctuary", strength=0.88, zoom=(1.040, 1.068)),
             dict(label="exec_2b_keeper_rises_from_throne_vfx", kind="iso", clip="c4db769d", src=(12, 93), n=93, plate="throne_dais",
                  profile="keeper", backdrop="lit_scene", roi=(0.20, 0.02, 0.80, 0.99), anchor=(0.50, 0.50),
                  emissive=1.30, zoom=(1.080, 1.115)),
@@ -1704,17 +1704,17 @@ V49_SCENES: dict[str, dict[str, Any]] = {
             dict(label="lore_0b_s2_wren_portal", kind="hybrid", clip="637cf4b3", src=(11, 88), n=78,
                  plate_id="plate_sanctuary_portal", profile="wren", zone="sanctuary", strength=0.88, zoom=(1.040, 1.068)),
             dict(label="lore_0b_s3_wren_nave_stride", kind="hybrid", clip="1b757388", src=(0, 66), n=73,
-                 plate_id="plate_sanctuary_nave", profile="wren", profile_right="dark_knight", zone="sanctuary", strength=0.88,
+                 plate_id="plate_sanctuary_nave", profile="wren", profile_right="reeve", zone="sanctuary", strength=0.88,
                  hybrid_res=512, hybrid_stride=4, zoom=(1.070, 1.096)),
             dict(label="intro_1a_ots_draw_point", kind="hybrid", clip="1a1e9325", src=(0, 108), n=120,
-                 plate_id="plate_sanctuary_nave", profile="wren", profile_right="dark_knight", zone="sanctuary", strength=0.88, zoom=(1.120, 1.158)),
+                 plate_id="plate_sanctuary_nave", profile="wren", profile_right="reeve", zone="sanctuary", strength=0.88, zoom=(1.120, 1.158)),
             dict(label="intro_1c_s1_keeper_throne_wide", kind="iso", clip="4d9bac15", src=(0, 17), n=50, pingpong=True, plate="throne_dais",
                  profile="keeper", backdrop="slate_dark", emissive=1.25, zoom=(1.080, 1.102)),
             dict(label="intro_1c_s2_keeper_command_closeup", kind="iso", clip="4d9bac15", src=(17, 93), n=77, plate="throne_dais",
                  profile="keeper", backdrop="slate_dark", scale=1.22, offset=(0.0, 0.40), plate_offset_y=-0.06, dolly_offset_y=-0.06,
                  emissive=1.28, zoom=(1.240, 1.272)),
-            dict(label="intro_1d_dark_knight_stairs_vfx", kind="iso", clip="f318e556", src=(0, 93), n=108, plate="wet_stairs",
-                 profile="dark_knight", backdrop="lit_scene", roi=(0.22, 0.00, 0.78, 1.00), anchor=(0.50, 0.52),
+            dict(label="intro_1d_reeve_stairs_vfx", kind="iso", clip="f318e556", src=(0, 93), n=108, plate="wet_stairs",
+                 profile="reeve", backdrop="lit_scene", roi=(0.22, 0.00, 0.78, 1.00), anchor=(0.50, 0.52),
                  emissive=0.0, refl=0.20, shadow=0.72, zoom=(1.060, 1.105)),
         ],
     },

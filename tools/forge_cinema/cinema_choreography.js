@@ -230,7 +230,7 @@ export const LIGHTING_PRESETS = {
     ],
   },
 
-  SOUL_EALOSEUM_GOLD: {
+  SOUL_BRINER_GOLD: {
     panorama: "/assets/textures/sky_rebirth_cavern.webp",
     bgColor: 0x181a2b,
     bgIntensity: 1.65,
@@ -433,8 +433,8 @@ const KEEPER_ACTOR = {
   infinityGlow: true,
 };
 
-const DARK_KNIGHT_ACTOR = {
-  id: "dark_knight",
+const REEVE_ACTOR = {
+  id: "reeve",
   body: "/assets/models/characters/titan_17.glb",
   wpn: "/assets/models/equipment/wpn_32.glb",
   shd: "/assets/models/equipment/shd_04.glb",
@@ -448,7 +448,7 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_00_prologue_throne.glb",
     lighting: "THRONE_STORM",
     tailHoldSec: 1.65,
-    actors: [WREN_GEAR, KEEPER_ACTOR, DARK_KNIGHT_ACTOR],
+    actors: [WREN_GEAR, KEEPER_ACTOR, REEVE_ACTOR],
     props: [],
     beats: [
       {
@@ -481,7 +481,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.0, 0.45],
           },
-          dark_knight: {
+          reeve: {
             posFrom: [-1.18, 0.355, -5.75],
             posTo: [-1.18, 0.355, -5.75],
             snapFloor: true,
@@ -521,7 +521,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.35, 0.55],
           },
-          dark_knight: {
+          reeve: {
             posFrom: [-1.18, 0.355, -5.75],
             posTo: [-1.12, 0.355, -5.65],
             snapFloor: true,
@@ -563,7 +563,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.35, 1.0],
           },
-          dark_knight: {
+          reeve: {
             posFrom: [-1.12, 0.355, -5.65],
             posTo: [0.05, 0.03, -1.35],
             snapFloor: true,
@@ -587,7 +587,7 @@ export const SCENE_CHOREOGRAPHY = {
     actors: [
       { ...WREN_GEAR, wpn: null },
       KEEPER_ACTOR,
-      { ...DARK_KNIGHT_ACTOR, wpn: null },
+      { ...REEVE_ACTOR, wpn: null },
     ],
     props: [
       {
@@ -619,7 +619,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 41,
         },
         actors: {
-          dark_knight: {
+          reeve: {
             posFrom: [-2.05, 0.03, -1.85],
             posTo: [-2.05, 0.03, -1.85],
             snapFloor: true,
@@ -660,7 +660,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
         vfxEvents: [{ atU: 0.35, kind: "QIP_BURST", pos: [0.06, 1.95, -0.65], color: 0x38e8ff, count: 28 }],
         actors: {
-          dark_knight: {
+          reeve: {
             posFrom: [-2.05, 0.03, -1.85],
             posTo: [-2.05, 0.03, -1.85],
             snapFloor: true,
@@ -707,7 +707,7 @@ export const SCENE_CHOREOGRAPHY = {
           { atU: 0.18, kind: "LIGHTNING_FLASH", strength: 0.90 },
         ],
         actors: {
-          dark_knight: {
+          reeve: {
             posFrom: [-2.05, 0.03, -1.85],
             posTo: [-2.05, 0.03, -1.85],
             snapFloor: true,
@@ -1683,7 +1683,7 @@ export const SCENE_CHOREOGRAPHY = {
     actors: [
       { ...HERO_AEGIS, infinityGlow: true },
       {
-        id: "kuero",
+        id: "tallywife",
         body: "/assets/models/characters/titan_21.glb",
         wpn: "/assets/models/equipment/wpn_05.glb",
         off: "/assets/models/equipment/wpn_45.glb",
@@ -1715,7 +1715,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.0, 0.95],
           },
-          kuero: {
+          tallywife: {
             posFrom: [0.08, 0.03, -2.05],
             posTo: [0.12, 0.03, -1.35],
             snapFloor: true,
@@ -1745,7 +1745,7 @@ export const SCENE_CHOREOGRAPHY = {
             clips: ["Idle_Combat"],
             clipMode: "loop",
           },
-          kuero: {
+          tallywife: {
             posFrom: [0.12, 0.03, -1.35],
             posTo: [0.10, 0.03, -1.22],
             snapFloor: true,
@@ -1770,13 +1770,13 @@ export const SCENE_CHOREOGRAPHY = {
     actors: [
       { ...HERO_AEGIS, infinityGlow: true },
       {
-        id: "gortoel",
+        id: "windlass",
         body: "/assets/models/characters/titan_25.glb",
       },
     ],
     props: [
       {
-        id: "gortoel_shackle_chains",
+        id: "windlass_shackle_chains",
         kind: "QIP_CHAINS_RIG",
         pos: [0.0, 2.25, -1.95],
         snapAtSec: 0.72,
@@ -1808,7 +1808,7 @@ export const SCENE_CHOREOGRAPHY = {
             clips: ["Block_Idle", "Equip_Shield_Brace"],
             clipMode: "loop",
           },
-          gortoel: {
+          windlass: {
             posFrom: [0.0, 0.03, -1.95],
             posTo: [0.0, 0.03, -1.80],
             snapFloor: true,
@@ -1845,7 +1845,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.1, 0.95],
           },
-          gortoel: {
+          windlass: {
             posFrom: [0.0, 0.03, -1.80],
             posTo: [0.0, 0.03, -1.60],
             snapFloor: true,
@@ -1865,12 +1865,12 @@ export const SCENE_CHOREOGRAPHY = {
   // =========================================================================
   SCENE_07D_BRINER: {
     arena: "/assets/models/arenas/node_17_soul_cell_ealoseum.glb",
-    lighting: "SOUL_EALOSEUM_GOLD",
+    lighting: "SOUL_BRINER_GOLD",
     tailHoldSec: 1.65,
     actors: [
       { ...HERO_AEGIS, infinityGlow: true },
       {
-        id: "ealoseum",
+        id: "briner",
         body: "/assets/models/characters/titan_18.glb",
         wpn: "/assets/models/equipment/wpn_47.glb",
         shd: "/assets/models/equipment/shd_27.glb",
@@ -1897,7 +1897,7 @@ export const SCENE_CHOREOGRAPHY = {
             clips: ["idle_marshal_stand", "Idle_Combat"],
             clipMode: "loop",
           },
-          ealoseum: {
+          briner: {
             posFrom: [0.08, 0.03, -2.35],
             posTo: [0.08, 0.03, -1.58],
             snapFloor: true,
@@ -1930,7 +1930,7 @@ export const SCENE_CHOREOGRAPHY = {
             uRange: [0.0, 0.92],
             isSpeaking: true,
           },
-          ealoseum: {
+          briner: {
             posFrom: [0.08, 0.03, -1.58],
             posTo: [0.08, 0.03, -1.52],
             snapFloor: true,
@@ -1961,7 +1961,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.1, 0.98],
           },
-          ealoseum: {
+          briner: {
             posFrom: [0.08, 0.03, -1.52],
             posTo: [0.08, 0.03, -1.38],
             snapFloor: true,
@@ -1986,7 +1986,7 @@ export const SCENE_CHOREOGRAPHY = {
     actors: [
       { ...HERO_AEGIS, infinityGlow: true },
       {
-        id: "zeromech",
+        id: "bellman",
         body: "/assets/models/characters/titan_28.glb",
         wpn: "/assets/models/equipment/wpn_53.glb",
         shd: "/assets/models/equipment/shd_28.glb",
@@ -2015,7 +2015,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.0, 0.95],
           },
-          zeromech: {
+          bellman: {
             posFrom: [0.0, 0.06, -2.18],
             posTo: [0.0, 0.06, -1.85],
             snapFloor: true,
@@ -2051,7 +2051,7 @@ export const SCENE_CHOREOGRAPHY = {
             clips: ["Equip_Shield_Brace", "Idle_Combat"],
             clipMode: "loop",
           },
-          zeromech: {
+          bellman: {
             posFrom: [0.0, 0.06, -1.85],
             posTo: [0.0, 0.06, -1.65],
             snapFloor: true,
@@ -2076,13 +2076,13 @@ export const SCENE_CHOREOGRAPHY = {
     actors: [
       { ...HERO_AEGIS, infinityGlow: true },
       {
-        id: "archarin",
+        id: "cantor",
         body: "/assets/models/characters/titan_08.glb",
         wpn: "/assets/models/equipment/wpn_10.glb",
         shd: "/assets/models/equipment/shd_28.glb",
       },
       {
-        id: "zeromech_wreck",
+        id: "bellman_wreck",
         body: "/assets/models/characters/titan_28.glb",
       },
     ],
@@ -2106,7 +2106,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
         vfxEvents: [{ atU: 0.12, kind: "QIP_BURST", pos: [0.0, 1.25, -3.25], color: 0x4ae8ff, count: 38 }],
         actors: {
-          zeromech_wreck: {
+          bellman_wreck: {
             posFrom: [2.35, 0.06, -2.55],
             posTo: [2.35, 0.06, -2.55],
             snapFloor: true,
@@ -2123,7 +2123,7 @@ export const SCENE_CHOREOGRAPHY = {
             clips: ["idle_marshal_stand"],
             clipMode: "loop",
           },
-          archarin: {
+          cantor: {
             posFrom: [0.0, 0.06, -3.15],
             posTo: [0.0, 0.06, -2.05],
             snapFloor: true,
@@ -2146,7 +2146,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 35,
         },
         actors: {
-          zeromech_wreck: {
+          bellman_wreck: {
             posFrom: [2.35, 0.06, -2.55],
             posTo: [2.35, 0.06, -2.55],
             snapFloor: true,
@@ -2163,7 +2163,7 @@ export const SCENE_CHOREOGRAPHY = {
             clips: ["idle_marshal_stand"],
             clipMode: "loop",
           },
-          archarin: {
+          cantor: {
             posFrom: [0.0, 0.06, -2.05],
             posTo: [0.0, 0.06, -1.62],
             snapFloor: true,
@@ -2187,7 +2187,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 35,
         },
         actors: {
-          zeromech_wreck: {
+          bellman_wreck: {
             posFrom: [2.35, 0.06, -2.55],
             posTo: [2.35, 0.06, -2.55],
             snapFloor: true,
@@ -2206,7 +2206,7 @@ export const SCENE_CHOREOGRAPHY = {
             uRange: [0.0, 0.90],
             isSpeaking: true,
           },
-          archarin: {
+          cantor: {
             posFrom: [0.0, 0.06, -1.62],
             posTo: [0.0, 0.06, -1.58],
             snapFloor: true,
@@ -2228,7 +2228,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 45,
         },
         actors: {
-          zeromech_wreck: {
+          bellman_wreck: {
             posFrom: [2.35, 0.06, -2.55],
             posTo: [2.35, 0.06, -2.55],
             snapFloor: true,
@@ -2245,7 +2245,7 @@ export const SCENE_CHOREOGRAPHY = {
             clips: ["talk_nod_listen", "idle_marshal_stand"],
             clipMode: "loop",
           },
-          archarin: {
+          cantor: {
             posFrom: [0.0, 0.06, -1.58],
             posTo: [0.04, 0.06, -1.52],
             snapFloor: true,
@@ -2268,7 +2268,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 33,
         },
         actors: {
-          zeromech_wreck: {
+          bellman_wreck: {
             posFrom: [2.35, 0.06, -2.55],
             posTo: [2.35, 0.06, -2.55],
             snapFloor: true,
@@ -2287,7 +2287,7 @@ export const SCENE_CHOREOGRAPHY = {
             uRange: [0.15, 0.92],
             isSpeaking: true,
           },
-          archarin: {
+          cantor: {
             posFrom: [0.04, 0.06, -1.52],
             posTo: [0.04, 0.06, -1.52],
             snapFloor: true,
@@ -2310,7 +2310,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
         vfxEvents: [{ atU: 0.18, kind: "SPARK_BURST", pos: [0.18, 1.28, -1.38], color: 0x4ae8ff, count: 24 }],
         actors: {
-          zeromech_wreck: {
+          bellman_wreck: {
             posFrom: [2.35, 0.06, -2.55],
             posTo: [2.35, 0.06, -2.55],
             snapFloor: true,
@@ -2327,7 +2327,7 @@ export const SCENE_CHOREOGRAPHY = {
             clips: ["Idle_Combat"],
             clipMode: "loop",
           },
-          archarin: {
+          cantor: {
             posFrom: [0.04, 0.06, -1.52],
             posTo: [0.08, 0.06, -1.38],
             snapFloor: true,
@@ -2351,7 +2351,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 35,
         },
         actors: {
-          zeromech_wreck: {
+          bellman_wreck: {
             posFrom: [2.35, 0.06, -2.55],
             posTo: [2.35, 0.06, -2.55],
             snapFloor: true,
@@ -2370,7 +2370,7 @@ export const SCENE_CHOREOGRAPHY = {
             uRange: [0.22, 0.96],
             isSpeaking: true,
           },
-          archarin: {
+          cantor: {
             posFrom: [0.08, 0.06, -1.38],
             posTo: [0.08, 0.06, -1.38],
             snapFloor: true,
@@ -2391,7 +2391,7 @@ export const SCENE_CHOREOGRAPHY = {
           fovTo: 39,
         },
         actors: {
-          zeromech_wreck: {
+          bellman_wreck: {
             posFrom: [2.35, 0.06, -2.55],
             posTo: [2.35, 0.06, -2.55],
             snapFloor: true,
@@ -2408,7 +2408,7 @@ export const SCENE_CHOREOGRAPHY = {
             clips: ["Idle_Combat"],
             clipMode: "loop",
           },
-          archarin: {
+          cantor: {
             posFrom: [0.08, 0.06, -1.38],
             posTo: [0.12, 0.06, -1.30],
             snapFloor: true,
@@ -2433,7 +2433,7 @@ export const SCENE_CHOREOGRAPHY = {
     actors: [
       { ...HERO_AEGIS, infinityGlow: true },
       {
-        id: "archarin",
+        id: "cantor",
         body: "/assets/models/characters/titan_08.glb",
       },
     ],
@@ -2479,7 +2479,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.05, 0.92],
           },
-          archarin: {
+          cantor: {
             posFrom: [0.48, 0.06, -0.35],
             posTo: [0.52, 0.06, -0.40],
             snapFloor: true,
@@ -2509,7 +2509,7 @@ export const SCENE_CHOREOGRAPHY = {
             clips: ["idle_marshal_stand"],
             clipMode: "loop",
           },
-          archarin: {
+          cantor: {
             posFrom: [0.90, 0.06, -0.58],
             posTo: [0.98, 0.06, -0.62],
             snapFloor: true,
@@ -2542,7 +2542,7 @@ export const SCENE_CHOREOGRAPHY = {
             uRange: [0.0, 0.92],
             isSpeaking: true,
           },
-          archarin: {
+          cantor: {
             posFrom: [1.18, 0.06, -0.68],
             posTo: [1.18, 0.06, -0.68],
             snapFloor: true,
@@ -2575,7 +2575,7 @@ export const SCENE_CHOREOGRAPHY = {
             uRange: [0.05, 0.96],
             weaponVisible: false,
           },
-          archarin: {
+          cantor: {
             posFrom: [1.28, 0.06, -0.68],
             posTo: [1.28, 0.06, -0.68],
             snapFloor: true,

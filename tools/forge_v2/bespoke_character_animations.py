@@ -300,7 +300,7 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
             "Cutscene_Awe_Hologram": "v5_cutscene_awe_hologram",
         })
 
-    # Native Dual-Wield suite embedded on ALL Renn armors (`combat_fsm.js:168` dual weapons!) AND Dual/Stalker/Archarin Wreckers
+    # Native Dual-Wield suite embedded on ALL Renn armors (`combat_fsm.js:168` dual weapons!) AND Dual/Stalker/Cantor Wreckers
     if is_hero or rig_class == "RIG_C_DUAL" or char_id in ("titan_02", "titan_08", "titan_15"):
         m["Dual_Cross_Scissor"] = "v5_dual_cross_scissor"
         m["Dual_Whirlwind"] = "v5_dual_whirlwind" if spec["allow_spin_360"] else "v5_bespoke_grounded_whirlwind"
@@ -323,13 +323,13 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
             m["Mech_Turret_Spin"] = "v5_bespoke_mech_turret_sweep"
             m["Mech_Laser_Cannon"] = "v5_mech_laser_cannon"
             m["Mech_Jet_Leap_Slam"] = "v5_mech_jet_leap_slam"
-            m["Bellman_Hydraulic_Slam"] = "v5_zeromech_hydraulic_slam"
+            m["Bellman_Hydraulic_Slam"] = "v5_bellman_hydraulic_slam"
 
         if char_id == "titan_07":  # The Keeper of the False Light
             m["Keeper_Lens_Flurry"] = "v5_keeper_helio_tempest"
             m["Keeper_Helio_Tempest"] = "v5_keeper_helio_tempest"
             m["Keeper_Blade_Skyward"] = "v5_keeper_blade_skyward"
-            m["Cantor_Mirror_Fury"] = "v5_archarin_mirror_fury"
+            m["Cantor_Mirror_Fury"] = "v5_cantor_mirror_fury"
             m["Intro_Taunt_Keeper"] = "v5_intro_taunt_keeper"
             m["Boss_Intro_Keeper"] = "v5_intro_taunt_keeper"
             m["Intro_Taunt"] = "v5_intro_taunt_keeper"
@@ -340,35 +340,35 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
             m["Cutscene_Impaled_Collapse"] = "v5_cutscene_impaled_collapse"
             m["Cutscene_Offer_Hand"] = "v5_cutscene_offer_hand"
         elif char_id == "titan_08":  # the Cantor
-            m["Cantor_Mirror_Fury"] = "v5_archarin_mirror_fury"
+            m["Cantor_Mirror_Fury"] = "v5_cantor_mirror_fury"
             m["Cutscene_Pod_Awaken"] = "v5_cutscene_pod_awaken"
             m["Cutscene_Kneel_Wounded"] = "v5_cutscene_kneel_wounded"
             m["Cutscene_Impaled_Collapse"] = "v5_cutscene_impaled_collapse"
             m["Cutscene_March_Challenge"] = "v5_cutscene_march_challenge"
-        elif char_id == "titan_17":  # The Dark Knight (Prologue Champion)
+        elif char_id == "titan_17":  # The Shingle Reeve (Prologue Champion)
             m["Cutscene_Champion_Step_Down"] = "v5_cutscene_champion_step_down"
             m["Cutscene_Impaled_Collapse"] = "v5_cutscene_impaled_collapse"
         elif char_id == "titan_18":  # the Briner
-            m["Intro_Taunt_Briner"] = "v5_intro_taunt_ealoseum"
-            m["Boss_Intro_Briner"] = "v5_intro_taunt_ealoseum"
-            m["Intro_Taunt"] = "v5_intro_taunt_ealoseum"
+            m["Intro_Taunt_Briner"] = "v5_intro_taunt_briner"
+            m["Boss_Intro_Briner"] = "v5_intro_taunt_briner"
+            m["Intro_Taunt"] = "v5_intro_taunt_briner"
             m["Cutscene_Throne_Command"] = "v5_cutscene_throne_command"
             m["Cutscene_Champion_Step_Down"] = "v5_cutscene_champion_step_down"
             m["Cutscene_Offer_Hand"] = "v5_cutscene_offer_hand"
         elif char_id == "titan_21":  # the Tallywife
-            m["Intro_Taunt_Tallywife"] = "v5_intro_taunt_kuero"
-            m["Boss_Intro_Tallywife"] = "v5_intro_taunt_kuero"
-            m["Intro_Taunt"] = "v5_intro_taunt_kuero"
+            m["Intro_Taunt_Tallywife"] = "v5_intro_taunt_tallywife"
+            m["Boss_Intro_Tallywife"] = "v5_intro_taunt_tallywife"
+            m["Intro_Taunt"] = "v5_intro_taunt_tallywife"
             m["Cutscene_Break_Chains_Roar"] = "v5_cutscene_break_chains_roar"
         elif char_id == "titan_25":  # the Windlass
-            m["Intro_Taunt_Windlass"] = "v5_intro_taunt_gortoel"
-            m["Boss_Intro_Windlass"] = "v5_intro_taunt_gortoel"
-            m["Intro_Taunt"] = "v5_intro_taunt_gortoel"
+            m["Intro_Taunt_Windlass"] = "v5_intro_taunt_windlass"
+            m["Boss_Intro_Windlass"] = "v5_intro_taunt_windlass"
+            m["Intro_Taunt"] = "v5_intro_taunt_windlass"
             m["Cutscene_Break_Chains_Roar"] = "v5_cutscene_break_chains_roar"
         elif char_id == "titan_28":  # Bellman
-            m["Intro_Taunt_Bellman"] = "v5_intro_taunt_zeromech"
-            m["Boss_Intro_Bellman"] = "v5_intro_taunt_zeromech"
-            m["Intro_Taunt"] = "v5_intro_taunt_zeromech"
+            m["Intro_Taunt_Bellman"] = "v5_intro_taunt_bellman"
+            m["Boss_Intro_Bellman"] = "v5_intro_taunt_bellman"
+            m["Intro_Taunt"] = "v5_intro_taunt_bellman"
             m["Cutscene_Champion_Step_Down"] = "v5_cutscene_champion_step_down"
             m["Cutscene_Break_Chains_Roar"] = "v5_cutscene_break_chains_roar"
 

@@ -117,12 +117,12 @@ export function resolveFoeVocalArchetype({ foeId = null, rigClass = null, name =
   const rig = String(rigClass || "").trim().toUpperCase();
   const nm = String(name || "").trim().toLowerCase();
   if (tid === "titan_07" || nm.includes("keeper")) return FOE_VOCAL_ARCHETYPES.KEEPER;
-  if (MECH_FOE_IDS.has(tid) || rig === "RIG_E_MECH" || /\b(mech|golem|automaton)\b/.test(nm)) return FOE_VOCAL_ARCHETYPES.EXO_MECH;
-  if (ASSASSIN_FOE_IDS.has(tid) || rig === "RIG_C_DUAL" || /(kuero|lizardman|sorok|archer|queen|assassin|jester|rogue)/.test(nm)) {
+  if (MECH_FOE_IDS.has(tid) || rig === "RIG_E_MECH" || /\b(mech|golem|automaton|lamp-engine|buoy-walker|bellman)\b/.test(nm)) return FOE_VOCAL_ARCHETYPES.EXO_MECH;
+  if (ASSASSIN_FOE_IDS.has(tid) || rig === "RIG_C_DUAL" || /(tallywife|lizardman|sorok|archer|queen|assassin|jester|rogue|gaffman|pressed hand|rigger|flenser)/.test(nm)) {
     return FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN;
   }
   if (MONSTER_FOE_IDS.has(tid) || rig === "RIG_D_GIANT") return FOE_VOCAL_ARCHETYPES.MONSTER;
-  if (BRUTE_WARLORD_FOE_IDS.has(tid) || rig === "RIG_B_BRUTE" || /(brute|colossus|gortoel)/.test(nm)) return FOE_VOCAL_ARCHETYPES.COLOSSUS_BRUTE;
+  if (BRUTE_WARLORD_FOE_IDS.has(tid) || rig === "RIG_B_BRUTE" || /(brute(?<!(corposant|flare|rime|verdigris) brute)|stevedore|colossus|windlass)/.test(nm)) return FOE_VOCAL_ARCHETYPES.COLOSSUS_BRUTE;
   return FOE_VOCAL_ARCHETYPES.DEATHLESS_KNIGHT;
 }
 

@@ -194,7 +194,7 @@ return BOSS_ENRAGE_AURA_PALETTES.HELIO_AEGIS;
 if (raw.includes("MECH") || raw.includes("ARC") || raw.includes("SHOCK") || raw.includes("ZERO")) {
 return BOSS_ENRAGE_AURA_PALETTES.MECH_ARC;
 }
-if (raw.includes("VOID") || raw.includes("VIOLET") || raw.includes("DARK") || raw.includes("ARCHARIN")) {
+if (raw.includes("VOID") || raw.includes("VIOLET") || raw.includes("DARK") || raw.includes("CANTOR")) {
 return BOSS_ENRAGE_AURA_PALETTES.VOID_VIOLET;
 }
 return BOSS_ENRAGE_AURA_PALETTES.RAGE_CRIMSON;

@@ -521,7 +521,7 @@ TANGOFLUX_11_MUSIC_SPECS: List[Tuple[str, float, bool, float, str]] = [
     ),
     (
         "track_10", 21.5, True, -14.6,
-        "Relentless dark knight boss battle symphony orchestra, heavy rhythmic war drums, menacing low brass, driving minor-key strings and dark choir, film score",
+        "Relentless shingle reeve boss battle symphony orchestra, heavy rhythmic war drums, menacing low brass, driving minor-key strings and dark choir, film score",
     ),
     (
         "track_11", 22.0, True, -14.5,

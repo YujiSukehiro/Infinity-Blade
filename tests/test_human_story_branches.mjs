@@ -664,10 +664,10 @@ test('Branch B (humanLatencyMs: 250): the Keeper Duel to <=33% HP -> Diegetic TE
 });
 
 /* -------------------------------------------------------------------------- */
-/* 4. Branch C: Tide Door -> Kuero/Gortoel/Ealoseum -> Zero Mech/Archarin -> C  */
+/* 4. Branch C: Tide Door -> Tallywife/Windlass/Briner -> Bellman/Cantor -> C  */
 /* -------------------------------------------------------------------------- */
 
-test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Kuero/Gortoel/Ealoseum) -> Bellman -> Zero-Heal the Cantor -> Ending: The Root -> NewGame+', async () => {
+test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Tallywife/Windlass/Briner) -> Bellman -> Zero-Heal the Cantor -> Ending: The Root -> NewGame+', async () => {
   const { canvas, uiRoot } = createMockDOM();
   const game = new InfinityBladeGame({
     canvas,
@@ -690,7 +690,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Kue
   game.slot.level = 90;
   game.slot.allocatedStats = { health: 95, attack: 260, shield: 45, magic: 35 };
   game.slot.obeliskUnlocked = false;
-  game.slot.soulCellsCleared = { kuero: false, gortoel: false, ealoseum: false };
+  game.slot.soulCellsCleared = { tallywife: false, windlass: false, briner: false };
   delete game.slot.itemProgress.rng_17;
   delete game.slot.itemProgress.shd_25;
   delete game.slot.itemProgress.wpn_44;
@@ -725,7 +725,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Kue
       foeId: 'titan_21',
       introSceneId: 'SCENE_07B_TALLYWIFE',
       dropId: 'rng_17',
-      cellKey: 'kuero',
+      cellKey: 'tallywife',
     },
     {
       pathText: 'WINDLASS PIT',
@@ -733,7 +733,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Kue
       foeId: 'titan_25',
       introSceneId: 'SCENE_07C_WINDLASS',
       dropId: 'shd_25',
-      cellKey: 'gortoel',
+      cellKey: 'windlass',
     },
     {
       pathText: 'BRINE CISTERN',
@@ -741,7 +741,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Kue
       foeId: 'titan_18',
       introSceneId: 'SCENE_07D_BRINER',
       dropId: 'wpn_44',
-      cellKey: 'ealoseum',
+      cellKey: 'briner',
     },
   ];
 
@@ -823,15 +823,15 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Kue
   game.combatFSM.player.shieldHP = Math.max(8, game.combatFSM.player.shieldHP - 5);
 
   // Fight Bellman genuinely under `250ms` latency until `SCENE_08B_THE_ROOT` (7-beat twist) triggers!
-  let hpAtZeroMechEnd = null;
-  let shieldAtZeroMechEnd = null;
+  let hpAtBellmanEnd = null;
+  let shieldAtBellmanEnd = null;
   await stepHumanConstrainedCombatUntil(
     game,
     bot,
     (g) => {
       if (g.combatFSM && g.combatFSM.foe.id === 'titan_28') {
-        hpAtZeroMechEnd = g.combatFSM.player.hp;
-        shieldAtZeroMechEnd = g.combatFSM.player.shieldHP;
+        hpAtBellmanEnd = g.combatFSM.player.hp;
+        shieldAtBellmanEnd = g.combatFSM.player.shieldHP;
       }
       return g.ui.activeScreen === UI_SCREENS.CUTSCENE && g.rebirthPhase === 2;
     },
@@ -849,8 +849,8 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Kue
   // 4) Phase 2: Zero-Heal Mirror-Stat `the Cantor` (`titan_08`) under `250ms` human latency!
   assert.equal(game.phase, 'COMBAT');
   assert.equal(game.combatFSM.foe.id, 'titan_08');
-  assert.equal(game.combatFSM.player.hp, hpAtZeroMechEnd, 'Bellman -> the Cantor must enforce ZERO post-fight HP heal');
-  assert.equal(game.combatFSM.player.shieldHP, shieldAtZeroMechEnd, 'Bellman -> the Cantor must enforce ZERO shield refill');
+  assert.equal(game.combatFSM.player.hp, hpAtBellmanEnd, 'Bellman -> the Cantor must enforce ZERO post-fight HP heal');
+  assert.equal(game.combatFSM.player.shieldHP, shieldAtBellmanEnd, 'Bellman -> the Cantor must enforce ZERO shield refill');
 
   await stepHumanConstrainedCombatUntil(
     game,
@@ -858,7 +858,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Kue
     (g) => g.ui.activeScreen === UI_SCREENS.VICTORY,
     { maxFrames: 14_000 }
   );
-  assert.deepEqual(bot.unreactableStrikes, [], 'Archarin (1.38x speed) must have ZERO unreactable strikes under 250ms RT');
+  assert.deepEqual(bot.unreactableStrikes, [], 'Cantor (1.38x speed) must have ZERO unreactable strikes under 250ms RT');
 
   // 5) Continue after the Cantor Victory -> `COAST_LIGHT` Hologram + `SCENE_08C_DAWN_CAUSEWAY` -> Credits -> NewGame+!
   bot.clickElement(bot._q('[data-continue]'));
@@ -1325,14 +1325,14 @@ test('Cycle 13 Full 18-Cutscene / 57-Beat Continuous 60 Hz Stepping: Smoothstep 
   assert.equal(defyEvt?.speakerActor, 'hero');
   assert.equal(defyEvt?.speakerGestureClip, 'Equip_Weapon_Flourish');
 
-  const kueroEvt = actingEvents.find((e) => e.sceneId === 'SCENE_07B_TALLYWIFE' && e.beatIndex === 1);
-  assert.equal(kueroEvt?.speakerGestureClip, 'Intro_Taunt_Tallywife');
+  const tallywifeEvt = actingEvents.find((e) => e.sceneId === 'SCENE_07B_TALLYWIFE' && e.beatIndex === 1);
+  assert.equal(tallywifeEvt?.speakerGestureClip, 'Intro_Taunt_Tallywife');
 
-  const gortoelEvt = actingEvents.find((e) => e.sceneId === 'SCENE_07C_WINDLASS' && e.beatIndex === 1);
-  assert.equal(gortoelEvt?.speakerGestureClip, 'Intro_Taunt_Windlass');
+  const windlassEvt = actingEvents.find((e) => e.sceneId === 'SCENE_07C_WINDLASS' && e.beatIndex === 1);
+  assert.equal(windlassEvt?.speakerGestureClip, 'Intro_Taunt_Windlass');
 
-  const ealoseumEvt = actingEvents.find((e) => e.sceneId === 'SCENE_07D_BRINER' && e.beatIndex === 2);
-  assert.equal(ealoseumEvt?.speakerGestureClip, 'Intro_Taunt_Briner');
+  const brinerEvt = actingEvents.find((e) => e.sceneId === 'SCENE_07D_BRINER' && e.beatIndex === 2);
+  assert.equal(brinerEvt?.speakerGestureClip, 'Intro_Taunt_Briner');
 
   const earthHoloEvt = actingEvents.find((e) => e.sceneId === 'SCENE_08C_DAWN_CAUSEWAY' && e.beatIndex === 4);
   assert.match(earthHoloEvt?.subtitle || '', /Another light, further up the coast/i);
@@ -1725,7 +1725,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
     advanceToCastleNode,
     handlePlayerDeath,
   } = await import('../public/js/game/bloodlines.js');
-  const { DARK_MECH_ITEM_IDS } = await import('../public/js/game/save_system.js');
+  const { DROWNED_BELLMAN_ITEM_IDS } = await import('../public/js/game/save_system.js');
   const { isItemUnlockedInStore } = await import('../public/js/data/items_db.js');
   const { getAvailableOutgoingLinks } = await import('../public/js/data/castle_graph.js');
 
@@ -1967,14 +1967,14 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   }
   syncSaveSlotState(gameR3.slot);
   assert.equal(gameR3.slot.ebb, -10);
-  assert.equal(gameR3.slot.darkMechUnlocked, true);
-  for (const dmId of DARK_MECH_ITEM_IDS) {
+  assert.equal(gameR3.slot.drownedBellmanUnlocked, true);
+  for (const dmId of DROWNED_BELLMAN_ITEM_IDS) {
     assert.equal(isItemUnlockedInStore(dmId, gameR3.slot), true, `BL -10 must permanently unlock ${dmId} in Store`);
   }
   gameR3.ui.emit('RESTART_EBB_ONE', {});
   await new Promise((r) => setTimeout(r, 15));
   assert.equal(gameR3.slot.ebb, 1, 'RESTART_EBB_ONE must return cleanly from BL -10 to BL 1');
-  assert.equal(gameR3.slot.darkMechUnlocked, true, 'Drowned Bellman unlock must persist after returning to BL 1');
+  assert.equal(gameR3.slot.drownedBellmanUnlocked, true, 'Drowned Bellman unlock must persist after returning to BL 1');
 
   // Now fight the Keeper to <= 33% HP -> `SCENE_05_THE_LENS` -> Tend (`LENS_CHOICE_TEND`) -> `SCENE_05A_ENDING_TEND`!
   gameR3.slot.defeatedKeeper = false;
@@ -2046,7 +2046,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   grantFreeItemDrop(game.slot, 'wpn_43');
   equipItem(game.slot, 'wpn_43');
   game.slot.obeliskUnlocked = false;
-  game.slot.soulCellsCleared = { kuero: false, gortoel: false, ealoseum: false };
+  game.slot.soulCellsCleared = { tallywife: false, windlass: false, briner: false };
   syncSaveSlotState(game.slot);
 
   await game.enterNode('NODE_14A', { skipWalk: true });
@@ -2055,9 +2055,9 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   assert.equal(game.slot.obeliskUnlocked, true);
 
   for (const cell of [
-    { nodeId: 'NODE_15', sceneId: 'SCENE_07B_TALLYWIFE', key: 'kuero', dropId: 'rng_17' },
-    { nodeId: 'NODE_16', sceneId: 'SCENE_07C_WINDLASS', key: 'gortoel', dropId: 'shd_25' },
-    { nodeId: 'NODE_17', sceneId: 'SCENE_07D_BRINER', key: 'ealoseum', dropId: 'wpn_44' },
+    { nodeId: 'NODE_15', sceneId: 'SCENE_07B_TALLYWIFE', key: 'tallywife', dropId: 'rng_17' },
+    { nodeId: 'NODE_16', sceneId: 'SCENE_07C_WINDLASS', key: 'windlass', dropId: 'shd_25' },
+    { nodeId: 'NODE_17', sceneId: 'SCENE_07D_BRINER', key: 'briner', dropId: 'wpn_44' },
   ]) {
     advanceToCastleNode(game.slot, cell.nodeId);
     await game.enterNode(cell.nodeId, { autoEngage: false, skipWalk: true });
@@ -2665,7 +2665,7 @@ test('11. Cycle 27 Complete 33-VO Skerrant Lexicon Consistency, Zero-Overlapping
   assert.equal(
     evaluateAndUnlockAchievements({
       ebb: 1,
-      soulCellsCleared: { kuero: true, gortoel: true, ealoseum: false },
+      soulCellsCleared: { tallywife: true, windlass: true, briner: false },
       bestSurvivorWave: 9,
     }).length,
     0,
@@ -2734,7 +2734,7 @@ test('11. Cycle 27 Complete 33-VO Skerrant Lexicon Consistency, Zero-Overlapping
     },
     {
       targetId: 'ach_officers_below',
-      slot: { ebb: 1, soulCellsCleared: { kuero: true, gortoel: true, ealoseum: true } },
+      slot: { ebb: 1, soulCellsCleared: { tallywife: true, windlass: true, briner: true } },
       event: {},
     },
     {

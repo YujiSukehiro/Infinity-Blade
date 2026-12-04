@@ -56,7 +56,7 @@
           "baseF0Hz": 90.0
         },
         "BRINER_VOICE": {
-          "referenceWav": "assets_src/voices/ealoseum/actor_ref_gandalf.wav",
+          "referenceWav": "assets_src/voices/briner/actor_ref_gandalf.wav",
           "gradientSteps": 18,
           "initialLoss": 0.50702,
           "finalLoss": 0.09341,
@@ -65,7 +65,7 @@
           "baseF0Hz": 90.0
         },
         "TALLYWIFE_VOICE": {
-          "referenceWav": "assets_src/voices/kuero/actor_ref_attenborough.wav",
+          "referenceWav": "assets_src/voices/tallywife/actor_ref_attenborough.wav",
           "gradientSteps": 18,
           "initialLoss": 1.15637,
           "finalLoss": 0.15848,
@@ -74,7 +74,7 @@
           "baseF0Hz": 120.0
         },
         "WINDLASS_VOICE": {
-          "referenceWav": "assets_src/voices/gortoel/actor_ref_john_butler.wav",
+          "referenceWav": "assets_src/voices/windlass/actor_ref_john_butler.wav",
           "gradientSteps": 18,
           "initialLoss": 0.86881,
           "finalLoss": 0.11201,
@@ -83,7 +83,7 @@
           "baseF0Hz": 84.0
         },
         "BELLMAN_VOICE": {
-          "referenceWav": "assets_src/voices/zero_mech/actor_ref_blaidd.wav",
+          "referenceWav": "assets_src/voices/bellman/actor_ref_blaidd.wav",
           "gradientSteps": 18,
           "initialLoss": 0.95232,
           "finalLoss": 0.09314,

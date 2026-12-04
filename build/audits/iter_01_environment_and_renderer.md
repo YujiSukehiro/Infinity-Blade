@@ -29,7 +29,7 @@ All 22 `.glb` stages meet `uint16` chunking (`<= 18,000` tris/primitive), `27.5k
 - **Critical Visual Defect #2 — Pitch-Black Unreadable Throne Monolith & Unrimmed Throne Perimeter (`build_arenas.py:2018–2074`, visible in `final_scene_01_throne_duel.png`)**:
   - `throne_monolith` uses `obsidian_matte` (`baseColorFactor: [0.13, 0.15, 0.18], metallic: 0.74, roughness: 0.36`, smooth `mat_forged_steel` without edge wear), crushing into a flat `RGB ≈ (6, 8, 11)` silhouette with zero internal bevel catchlights.
   - Between the 12 Lantern columns (`ring_r = 11.75m`), the marble floor drops straight off at `y = 0` into bright golden sky with no carved stone balustrade/parapet curb.
-- **Critical Visual Defect #3 — Root (`NODE_18`) Subfloor Slivers (`build_arenas.py:2502–2505`, visible in `final_scene_03_rebirth_zeromech.png`)**:
+- **Critical Visual Defect #3 — Root (`NODE_18`) Subfloor Slivers (`build_arenas.py:2502–2505`, visible in `final_scene_03_rebirth_bellman.png`)**:
   - `scifi_rebirth_white` beveled floor tiles (`y_base = -0.02`) intersect the `obsidian_matte` base slab (`top = -0.02`), producing jagged dark triangular gaps between foreground floor plates instead of clean recessed glowing/gunmetal expansion joints.
 - **Architectural Bevel Opportunity (`build_arenas.py:354–380`, `1397–1418`, `2285–2296`)**:
   - `NODE_07` (`28.8k` tris, `8` mats) and `NODE_14B` (`27.5k` tris, `7` mats) have the lowest material/architectural richness; adding carved stone stair stringer balustrades, beveled gothic lancet tracery frames, and recessed floor trim brings every interior stair stage up to Throne/Courtyard fidelity.

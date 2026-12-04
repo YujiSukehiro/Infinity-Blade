@@ -11,7 +11,7 @@ import {
   ALL_ITEMS,
   ITEMS_BY_ID,
   STARTER_LOADOUT_IDS,
-  DARK_MECH_LOADOUT_IDS,
+  DROWNED_BELLMAN_LOADOUT_IDS,
   getEffectiveItemSpec,
   isItemUnlockedInStore,
 } from '../data/items_db.js';
@@ -123,11 +123,11 @@ export function createFreshPlayerProgressionState(options = {}) {
     },
     unlockFlags: {
       defeatedKeeper: false,
-      defeatedZeroMech: false,
+      defeatedBellman: false,
       reachedSpringTide10: false,
-      slainKuero: false,
-      slainGortoel: false,
-      slainEaloseum: false,
+      slainTallywife: false,
+      slainWindlass: false,
+      slainBriner: false,
     },
     currentHP: 600,
     currentShieldHP: 19,
@@ -692,7 +692,7 @@ export function sellInventoryItem(state, itemId, date = new Date()) {
   const rec = state.itemProgress[itemId];
   if (!rec?.owned) return { ok: false, reason: 'item_not_owned' };
 
-  if (state.loanedSpringTideSet && Object.values(DARK_MECH_LOADOUT_IDS).includes(itemId)) {
+  if (state.loanedSpringTideSet && Object.values(DROWNED_BELLMAN_LOADOUT_IDS).includes(itemId)) {
     return { ok: false, reason: 'cannot_sell_loaned_gear' };
   }
 
@@ -901,7 +901,7 @@ export function applySpringTideLoanout(state, date = new Date()) {
     state.savedPositiveLoadout = { ...state.equipped };
     state.loanedSpringTideSet = true;
   }
-  for (const [slot, itemId] of Object.entries(DARK_MECH_LOADOUT_IDS)) {
+  for (const [slot, itemId] of Object.entries(DROWNED_BELLMAN_LOADOUT_IDS)) {
     state.itemProgress[itemId].owned = true;
     state.equipped[slot] = itemId;
   }
@@ -916,7 +916,7 @@ export function exitSpringTideLoanout(state, reachedMinus10 = false, date = new 
     state.unlockFlags.reachedSpringTide10 = true;
   }
   if (state.loanedSpringTideSet) {
-    for (const itemId of Object.values(DARK_MECH_LOADOUT_IDS)) {
+    for (const itemId of Object.values(DROWNED_BELLMAN_LOADOUT_IDS)) {
       // Loaned pieces are un-loaned unless purchased permanently later in the Store
       state.itemProgress[itemId].owned = false;
     }
@@ -940,7 +940,7 @@ export function exitSpringTideLoanout(state, reachedMinus10 = false, date = new 
  *   - Resets per-cycle item XP to 0 so all 146 items can be re-mastered at BaseMasteryXP * (C + 1) for +1 SP each!
  */
 export function startNewGamePlus(state, date = new Date()) {
-  state.unlockFlags.defeatedZeroMech = true;
+  state.unlockFlags.defeatedBellman = true;
   state.ngPlusCycle += 1;
   state.ebb = 1;
   state.gold = 0;

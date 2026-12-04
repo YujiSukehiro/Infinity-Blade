@@ -875,7 +875,7 @@ export const STARTER_LOADOUT_IDS = Object.freeze({
   ring: null,
 });
 
-export const DARK_MECH_LOADOUT_IDS = Object.freeze({
+export const DROWNED_BELLMAN_LOADOUT_IDS = Object.freeze({
   weapon: 'wpn_54',
   shield: 'shd_29',
   helmet: 'hlm_31',
@@ -978,11 +978,11 @@ export function isItemUnlockedInStore(itemOrId, unlockState = {}) {
     return Boolean(
       unlockState?.reachedSpringTide10 ||
         uf.reachedSpringTide10 ||
-        unlockState?.darkMechUnlocked ||
+        unlockState?.drownedBellmanUnlocked ||
         (typeof unlockState?.ebb === 'number' && unlockState.ebb <= -10)
     );
   }
-  if (rule.bossId === 'titan_28' && !unlockState?.defeatedZeroMech && !uf.defeatedZeroMech && ngPlus < 1) {
+  if (rule.bossId === 'titan_28' && !unlockState?.defeatedBellman && !uf.defeatedBellman && ngPlus < 1) {
     return false;
   }
   return true;
@@ -1138,7 +1138,7 @@ export function createItemsCatalogObject() {
       totalBaseMasteryXP,
     },
     starterLoadout: STARTER_LOADOUT_IDS,
-    darkMechLoadout: DARK_MECH_LOADOUT_IDS,
+    drownedBellmanLoadout: DROWNED_BELLMAN_LOADOUT_IDS,
     weapons: WEAPONS,
     shields: SHIELDS,
     helmets: HELMETS,
